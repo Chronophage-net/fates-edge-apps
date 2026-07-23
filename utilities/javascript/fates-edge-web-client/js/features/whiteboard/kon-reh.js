@@ -598,6 +598,27 @@ export class KonrehEngine {
     return true;
   }
 
+  // ---------- Cloning (for AI search — cheap, avoids re-running setup) ----------
+  clone() {
+    const copy = Object.create(KonrehEngine.prototype);
+    copy.board = this.board.map(row => row.slice());
+    copy.pieces = this.pieces.map(p => ({ ...p, specialsUsed: [...p.specialsUsed] }));
+    copy.turn = this.turn;
+    copy.winner = this.winner;
+    copy.winReason = this.winReason;
+    copy.openingDoubleMoveDone = this.openingDoubleMoveDone;
+    copy.firstMoveDone = this.firstMoveDone;
+    copy.doubleMoveUsed = new Set(this.doubleMoveUsed);
+    copy.reforgeCountdown = { ...this.reforgeCountdown };
+    copy.blueAlive = { ...this.blueAlive };
+    copy.greenCount = this.greenCount;
+    copy.moveHistory = []; // not needed for search; skip for speed
+    copy.pendingReforge = this.pendingReforge
+      ? { player: this.pendingReforge.player, options: this.pendingReforge.options.map(o => ({ ...o })) }
+      : null;
+    return copy;
+  }
+
   // ---------- Status helpers ----------
   getStatus() {
     if (this.winner === 'draw') return `🤝 Draw — ${this.winReason || 'no legal moves'}`;
@@ -619,6 +640,219 @@ export class KonrehEngine {
     }
     return text;
   }
+}
+// ============================================================
+//  KON'REH AI — "Schools" opponent
+// ============================================================
+//
+// Implements a shallow alpha-beta search whose leaf evaluation is
+// weighted differently per "School," so that each School plays with a
+// genuinely different style rather than just a different name. The
+// core rules never change — only how a School *values* a position:
+// how much it cares about material, mobility/denial, forcing threats,
+// its own Blue's safety, Central Four presence, the Green cap, and
+// Reforge urgency. This mirrors the Concordance's own framing of
+// Schools as doctrines, not rule variants.
+//
+// This file has zero DOM dependencies (pure logic over KonrehEngine),
+// so it can be unit tested the same way as engine.mjs.
+
+export const DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+export const SCHOOLS = {
+  ykrul: {
+    name: 'Ykrul',
+    tagline: 'Control before contact — count exits, not victims.',
+    weights: { material: 0.8, mobility: 2.0, aggression: 0.5, blueSafety: 1.5, cross: -1.5, cap: 0.5, reforge: 1.2, rooted: 1.0 },
+  },
+  vilikari: {
+    name: 'Vilikari',
+    tagline: 'Tempo theft and misdirection — sell them the hour you stole.',
+    weights: { material: 0.8, mobility: 1.0, aggression: 2.0, blueSafety: 0.8, cross: 1.2, cap: 0.6, reforge: 1.0, rooted: 0.6 },
+  },
+  thepyrgosi: {
+    name: 'Thepyrgosi',
+    tagline: 'Proof and parity — refuse noise, prove inevitability.',
+    weights: { material: 1.0, mobility: 1.5, aggression: 0.3, blueSafety: 2.0, cross: -0.8, cap: 0.7, reforge: 1.5, rooted: 1.5 },
+  },
+  aeler: {
+    name: 'Aeler',
+    tagline: 'Ledger and toll — every square pays, or closes.',
+    weights: { material: 1.2, mobility: 0.8, aggression: 0.7, blueSafety: 1.0, cross: -0.3, cap: 2.0, reforge: 1.0, rooted: 0.8 },
+  },
+  lethai: {
+    name: 'Lethai',
+    tagline: 'Single-Stroke — win by inevitability, not attrition.',
+    weights: { material: 0.5, mobility: 1.8, aggression: 0.2, blueSafety: 1.8, cross: -1.0, cap: 0.4, reforge: 2.0, rooted: 1.2 },
+  },
+  vhasian: {
+    name: 'Vhasian',
+    tagline: 'Honor as bait — polish the helm in public, strike in private.',
+    weights: { material: 0.7, mobility: 0.8, aggression: 1.6, blueSafety: 0.7, cross: 1.5, cap: 0.6, reforge: 0.9, rooted: 0.5 },
+  },
+};
+
+const PIECE_VALUE = { red: 100, orange: 180, green: 140, blue: 300 };
+
+// Move generation identical to engine.getValidMoves, but turn-agnostic —
+// used so the evaluator can measure BOTH sides' mobility/threats at a
+// given node regardless of whose turn it technically is.
+function pseudoMoves(engine, piece) {
+  if (!piece.isAlive || piece.rooted) return [];
+  if (piece.type === 'blue') {
+    const slideBasis = engine.getBlueSlides(piece);
+    const specials = engine.getBlueSpecials(piece, slideBasis);
+    const actualSlides = slideBasis
+      .filter(s => !(s.x === piece.x && s.y === piece.y))
+      .map(s => ({ x: s.x, y: s.y, capture: false }));
+    let moves = [...actualSlides, ...specials];
+    moves = moves.filter(m => engine.isValidBlueCrossMove(piece, m));
+    return moves;
+  }
+  return engine.getPieceMoves(piece);
+}
+
+function evaluate(engine, weights, me) {
+  if (engine.winner === me) return 1_000_000;
+  if (engine.winner === 'draw') return 0;
+  if (engine.winner) return -1_000_000;
+
+  const opp = me === 1 ? 2 : 1;
+  let score = 0;
+
+  let myMobility = 0, oppMobility = 0;
+  let myThreats = 0, oppThreats = 0;
+  let myBlueThreatened = false, oppBlueThreatened = false;
+  const myBlue = engine.getBlue(me);
+  const oppBlue = engine.getBlue(opp);
+
+  for (const p of engine.pieces) {
+    if (!p.isAlive) continue;
+    const val = PIECE_VALUE[p.type] * weights.material;
+    score += p.player === me ? val : -val;
+
+    const moves = pseudoMoves(engine, p);
+    const mobility = moves.length;
+    const captures = moves.filter(m => m.capture).length;
+    if (p.player === me) { myMobility += mobility; myThreats += captures; }
+    else { oppMobility += mobility; oppThreats += captures; }
+
+    for (const m of moves) {
+      if (!m.capture) continue;
+      if (p.player === opp && myBlue && m.targetId === myBlue.id) myBlueThreatened = true;
+      if (p.player === me && oppBlue && m.targetId === oppBlue.id) oppBlueThreatened = true;
+    }
+  }
+
+  score += weights.mobility * (myMobility - oppMobility);
+  score += weights.aggression * (myThreats - oppThreats);
+  if (myBlueThreatened) score -= weights.blueSafety * 250;
+  if (oppBlueThreatened) score += weights.blueSafety * 250;
+
+  if (myBlue) {
+    if (engine.isCross(myBlue.x, myBlue.y)) score += weights.cross * (40 - myBlue.crossStays * 10);
+    if (myBlue.rooted) score -= weights.rooted * 60;
+  }
+  if (oppBlue) {
+    if (engine.isCross(oppBlue.x, oppBlue.y)) score -= weights.cross * (40 - oppBlue.crossStays * 10);
+    if (oppBlue.rooted) score += weights.rooted * 60;
+  }
+
+  const myGreens = engine.pieces.filter(p => p.isAlive && p.player === me && p.type === 'green').length;
+  const oppGreens = engine.pieces.filter(p => p.isAlive && p.player === opp && p.type === 'green').length;
+  score += weights.cap * 30 * (myGreens - oppGreens);
+
+  if (!engine.blueAlive[me]) score -= weights.reforge * (6 - engine.reforgeCountdown[me]) * 40;
+  if (!engine.blueAlive[opp]) score += weights.reforge * (6 - engine.reforgeCountdown[opp]) * 40;
+
+  return score;
+}
+
+function candidateMoves(engine, player) {
+  const out = [];
+  for (const piece of engine.pieces) {
+    if (!piece.isAlive || piece.player !== player) continue;
+    for (const mv of engine.getValidMoves(piece.id)) out.push({ pieceId: piece.id, move: mv });
+  }
+  return out;
+}
+
+function search(engine, depth, alpha, beta, weights, me) {
+  if (depth <= 0 || engine.winner) return evaluate(engine, weights, me);
+
+  if (engine.pendingReforge) {
+    const player = engine.pendingReforge.player;
+    const maximizing = player === me;
+    let best = maximizing ? -Infinity : Infinity;
+    for (const opt of engine.pendingReforge.options) {
+      const clone = engine.clone();
+      clone.resolveReforge(opt.key);
+      const val = search(clone, depth - 1, alpha, beta, weights, me);
+      if (maximizing) { best = Math.max(best, val); alpha = Math.max(alpha, val); }
+      else { best = Math.min(best, val); beta = Math.min(beta, val); }
+      if (beta <= alpha) break;
+    }
+    return best;
+  }
+
+  const player = engine.turn;
+  const maximizing = player === me;
+  const moves = candidateMoves(engine, player);
+  if (moves.length === 0) return evaluate(engine, weights, me);
+
+  let best = maximizing ? -Infinity : Infinity;
+  for (const cand of moves) {
+    const clone = engine.clone();
+    clone.makeMove(cand.pieceId, cand.move);
+    const val = search(clone, depth - 1, alpha, beta, weights, me);
+    if (maximizing) { best = Math.max(best, val); alpha = Math.max(alpha, val); }
+    else { best = Math.min(best, val); beta = Math.min(beta, val); }
+    if (beta <= alpha) break;
+  }
+  return best;
+}
+
+// Picks a move for `player`, styled by `schoolId`. Returns null if the
+// player genuinely has no legal move anywhere (shouldn't normally be
+// called in that case — the engine itself declares a draw first).
+export function chooseAiMove(engine, player, schoolId, depth = 3) {
+  const school = SCHOOLS[schoolId] || SCHOOLS.ykrul;
+  const weights = school.weights;
+  const moves = candidateMoves(engine, player);
+  if (moves.length === 0) return null;
+
+  let bestScore = -Infinity;
+  let bestMoves = [];
+  for (const cand of moves) {
+    const clone = engine.clone();
+    clone.makeMove(cand.pieceId, cand.move);
+    const score = search(clone, depth - 1, -Infinity, Infinity, weights, player);
+    if (score > bestScore + 1e-6) {
+      bestScore = score;
+      bestMoves = [cand];
+    } else if (Math.abs(score - bestScore) <= 1e-6) {
+      bestMoves.push(cand);
+    }
+  }
+  return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+}
+
+// Picks a Reforge placement for the pending player, styled by schoolId.
+export function chooseAiReforgeChoice(engine, schoolId, depth = 2) {
+  if (!engine.pendingReforge) return null;
+  const school = SCHOOLS[schoolId] || SCHOOLS.ykrul;
+  const weights = school.weights;
+  const player = engine.pendingReforge.player;
+
+  let bestScore = -Infinity;
+  let bestOpt = null;
+  for (const opt of engine.pendingReforge.options) {
+    const clone = engine.clone();
+    clone.resolveReforge(opt.key);
+    const score = search(clone, depth, -Infinity, Infinity, weights, player);
+    if (score > bestScore) { bestScore = score; bestOpt = opt; }
+  }
+  return bestOpt;
 }
 
 // ============================================================
@@ -721,22 +955,101 @@ export function openKonrehModal() {
   titleRow.appendChild(closeBtnTop);
   gameArea.appendChild(titleRow);
 
+  const setupScreen = document.createElement('div');
+  setupScreen.style.cssText = 'width:100%; display:flex; flex-direction:column; align-items:center; gap:14px; padding: 18px 0 8px;';
+
+  const setupIntro = document.createElement('div');
+  setupIntro.style.cssText = 'text-align:center; color:var(--muted); font-size:13px;';
+  setupIntro.textContent = 'Choose how to play.';
+  setupScreen.appendChild(setupIntro);
+
+  const modeRow = document.createElement('div');
+  modeRow.style.cssText = 'display:flex; gap:10px;';
+  const twoPlayerBtn = document.createElement('button');
+  twoPlayerBtn.className = 'kr-btn primary';
+  twoPlayerBtn.textContent = '👥 Two Players';
+  const vsAiBtn = document.createElement('button');
+  vsAiBtn.className = 'kr-btn';
+  vsAiBtn.textContent = '🤖 vs Computer';
+  modeRow.appendChild(twoPlayerBtn);
+  modeRow.appendChild(vsAiBtn);
+  setupScreen.appendChild(modeRow);
+
+  const schoolPanel = document.createElement('div');
+  schoolPanel.style.cssText = 'width:100%; max-width:460px; display:none; flex-direction:column; gap:12px; align-items:center;';
+  setupScreen.appendChild(schoolPanel);
+
+  const schoolLabel = document.createElement('div');
+  schoolLabel.style.cssText = 'color:var(--gold); font-size:12px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; align-self:flex-start;';
+  schoolLabel.textContent = 'Choose a School';
+  schoolPanel.appendChild(schoolLabel);
+
+  const schoolGrid = document.createElement('div');
+  schoolGrid.style.cssText = 'display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;';
+  schoolPanel.appendChild(schoolGrid);
+
+  let chosenSchool = 'ykrul';
+  let chosenAiPlayer = 2;
+  const schoolCards = {};
+  Object.entries(SCHOOLS).forEach(([id, school]) => {
+    const card = document.createElement('button');
+    card.className = 'kr-btn';
+    card.style.cssText = 'text-align:left; padding:10px 12px; display:flex; flex-direction:column; gap:3px; border:1px solid #3a3b4a;';
+    card.innerHTML = `<div style="font-weight:700; color:var(--gold);">${school.name}</div><div style="font-size:11px; color:var(--muted); font-weight:400;">${school.tagline}</div>`;
+    card.onclick = () => {
+      chosenSchool = id;
+      Object.values(schoolCards).forEach(c => c.style.borderColor = '#3a3b4a');
+      card.style.borderColor = 'var(--gold)';
+    };
+    schoolGrid.appendChild(card);
+    schoolCards[id] = card;
+  });
+  schoolCards[chosenSchool].style.borderColor = 'var(--gold)';
+
+  const sideRow = document.createElement('div');
+  sideRow.style.cssText = 'display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); flex-wrap:wrap; justify-content:center;';
+  const sideLabel = document.createElement('span');
+  sideLabel.textContent = 'Computer plays:';
+  const p1SideBtn = document.createElement('button');
+  p1SideBtn.className = 'kr-btn';
+  p1SideBtn.textContent = 'Player 1 (first)';
+  const p2SideBtn = document.createElement('button');
+  p2SideBtn.className = 'kr-btn primary';
+  p2SideBtn.textContent = 'Player 2 (second, opening double-move)';
+  p1SideBtn.onclick = () => { chosenAiPlayer = 1; p1SideBtn.className = 'kr-btn primary'; p2SideBtn.className = 'kr-btn'; };
+  p2SideBtn.onclick = () => { chosenAiPlayer = 2; p2SideBtn.className = 'kr-btn primary'; p1SideBtn.className = 'kr-btn'; };
+  sideRow.appendChild(sideLabel);
+  sideRow.appendChild(p1SideBtn);
+  sideRow.appendChild(p2SideBtn);
+  schoolPanel.appendChild(sideRow);
+
+  const startBtn = document.createElement('button');
+  startBtn.className = 'kr-btn primary';
+  startBtn.textContent = '▶ Start Game';
+  startBtn.style.cssText = 'margin-top:4px;';
+  schoolPanel.appendChild(startBtn);
+
+  gameArea.appendChild(setupScreen);
+
+  const boardContainer = document.createElement('div');
+  boardContainer.style.cssText = 'width:100%; display:none; flex-direction:column; align-items:center;';
+
   const canvas = document.createElement('canvas');
   canvas.width = 520; canvas.height = 520;
   canvas.style.cssText = 'border: 1px solid var(--line); background: #0c0d12; cursor: pointer; border-radius: 8px; max-width:100%; height:auto;';
-  gameArea.appendChild(canvas);
+  boardContainer.appendChild(canvas);
 
   const statusDiv = document.createElement('div');
   statusDiv.style.cssText = 'margin-top: 12px; font-size: 13.5px; color: var(--ink); text-align: center; min-height: 22px; font-weight:600;';
-  gameArea.appendChild(statusDiv);
+  boardContainer.appendChild(statusDiv);
 
   const infoGrid = document.createElement('div');
   infoGrid.style.cssText = 'width:100%; display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; font-size:12px;';
-  gameArea.appendChild(infoGrid);
+  boardContainer.appendChild(infoGrid);
 
   const choicePanel = document.createElement('div');
   choicePanel.style.cssText = 'width:100%; margin-top:10px; display:none;';
-  gameArea.appendChild(choicePanel);
+  boardContainer.appendChild(choicePanel);
 
   const controlsRow = document.createElement('div');
   controlsRow.style.cssText = 'width:100%; display:flex; gap:8px; margin-top:14px; justify-content:center;';
@@ -744,7 +1057,9 @@ export function openKonrehModal() {
   resetBtn.className = 'kr-btn';
   resetBtn.textContent = '🔄 New Game';
   controlsRow.appendChild(resetBtn);
-  gameArea.appendChild(controlsRow);
+  boardContainer.appendChild(controlsRow);
+
+  gameArea.appendChild(boardContainer);
 
   // ---- Sidebar ----
   const sidebar = document.createElement('div');
@@ -786,12 +1101,60 @@ export function openKonrehModal() {
   let selectedPiece = null;
   let validMoves = [];
   let pendingChoice = null; // { x, y, moves: [...] } awaiting disambiguation
+  let aiConfig = null;      // { schoolId, player } while playing vs computer, else null
+  let aiThinking = false;   // guards against overlapping AI turns
 
   function log(html) {
     const line = document.createElement('div');
     line.innerHTML = html;
     logDiv.appendChild(line);
     logDiv.scrollTop = logDiv.scrollHeight;
+  }
+
+  function beginGame() {
+    game = new KonrehEngine();
+    selectedPiece = null; validMoves = []; pendingChoice = null; aiThinking = false;
+    logDiv.innerHTML = '';
+    setupScreen.style.display = 'none';
+    boardContainer.style.display = 'flex';
+    if (aiConfig) {
+      log(`<i>Game started — vs computer (${SCHOOLS[aiConfig.schoolId].name}, playing Player ${aiConfig.player}).</i>`);
+    } else {
+      log('<i>Game started — Player 1 to move.</i>');
+    }
+    render();
+    maybeTriggerAiMove();
+  }
+
+  // If it's the AI-controlled side's turn (a normal move, or a pending
+  // Reforge placement), compute and play its move after a short delay so
+  // the turn transition reads naturally rather than snapping instantly.
+  function maybeTriggerAiMove() {
+    if (!aiConfig || game.winner || aiThinking) return;
+    const activePlayer = game.pendingReforge ? game.pendingReforge.player : game.turn;
+    if (activePlayer !== aiConfig.player) return;
+
+    aiThinking = true;
+    statusDiv.textContent = `${SCHOOLS[aiConfig.schoolId].name} is thinking…`;
+    setTimeout(() => {
+      if (game.winner) { aiThinking = false; render(); return; }
+      if (game.pendingReforge) {
+        const player = game.pendingReforge.player;
+        const opt = chooseAiReforgeChoice(game, aiConfig.schoolId, 2);
+        game.resolveReforge(opt.key);
+        log(`<span class="p${player}">P${player} (${SCHOOLS[aiConfig.schoolId].name})</span> Reforge → <b>${opt.label}</b>`);
+        aiThinking = false;
+        render();
+        maybeTriggerAiMove();
+        return;
+      }
+      const player = game.turn;
+      const cand = chooseAiMove(game, player, aiConfig.schoolId, 3);
+      aiThinking = false;
+      if (!cand) { render(); return; }
+      const piece = game.pieces.find(p => p.id === cand.pieceId);
+      executeMove(cand.move, piece);
+    }, 450);
   }
 
   function gridToScreen(x, y) {
@@ -915,7 +1278,11 @@ export function openKonrehModal() {
   }
 
   function renderStatus() {
-    statusDiv.textContent = game.getStatus();
+    let statusText = game.getStatus();
+    if (aiConfig && !game.winner && !game.pendingReforge && game.turn === aiConfig.player) {
+      statusText = statusText.replace(`Player ${game.turn}'s Turn`, `Player ${game.turn}'s Turn (${SCHOOLS[aiConfig.schoolId].name})`);
+    }
+    statusDiv.textContent = statusText;
 
     infoGrid.innerHTML = '';
     const addStat = (label, value, cls) => {
@@ -928,7 +1295,10 @@ export function openKonrehModal() {
 
     if (!game.winner && !game.pendingReforge) {
       const activeBlue = game.getBlue(game.turn);
-      addStat('Turn', `Player ${game.turn}`);
+      const turnLabel = (aiConfig && game.turn === aiConfig.player)
+        ? `Player ${game.turn} (${SCHOOLS[aiConfig.schoolId].name})`
+        : `Player ${game.turn}`;
+      addStat('Turn', turnLabel);
       addStat('Green Pool', `${game.greenCount} / 6`);
       if (activeBlue) {
         addStat('Cross Stay', `${activeBlue.crossStays} / 3${activeBlue.crossExclusion ? ` (excl ${activeBlue.crossExclusion})` : ''}`);
@@ -941,21 +1311,28 @@ export function openKonrehModal() {
     // Reforge choice panel
     if (game.pendingReforge) {
       choicePanel.style.display = 'block';
-      choicePanel.innerHTML = `<div style="color:var(--gold); font-weight:700; margin-bottom:8px; text-align:center;">
-          Player ${game.pendingReforge.player}: choose where Blue returns</div>`;
-      for (const opt of game.pendingReforge.options) {
-        const btn = document.createElement('button');
-        btn.className = 'kr-btn primary kr-choice';
-        btn.textContent = opt.label;
-        btn.onclick = () => {
-          const player = game.pendingReforge.player;
-          game.resolveReforge(opt.key);
-          log(`<span class="p${player}">P${player}</span> Reforge → <b>${opt.label}</b>`);
-          selectedPiece = null; validMoves = [];
-          choicePanel.style.display = 'none';
-          render();
-        };
-        choicePanel.appendChild(btn);
+      const isAiReforge = aiConfig && game.pendingReforge.player === aiConfig.player;
+      if (isAiReforge) {
+        choicePanel.innerHTML = `<div style="color:var(--gold); font-weight:700; text-align:center;">
+            ${SCHOOLS[aiConfig.schoolId].name} is choosing where Blue returns…</div>`;
+      } else {
+        choicePanel.innerHTML = `<div style="color:var(--gold); font-weight:700; margin-bottom:8px; text-align:center;">
+            Player ${game.pendingReforge.player}: choose where Blue returns</div>`;
+        for (const opt of game.pendingReforge.options) {
+          const btn = document.createElement('button');
+          btn.className = 'kr-btn primary kr-choice';
+          btn.textContent = opt.label;
+          btn.onclick = () => {
+            const player = game.pendingReforge.player;
+            game.resolveReforge(opt.key);
+            log(`<span class="p${player}">P${player}</span> Reforge → <b>${opt.label}</b>`);
+            selectedPiece = null; validMoves = [];
+            choicePanel.style.display = 'none';
+            render();
+            maybeTriggerAiMove();
+          };
+          choicePanel.appendChild(btn);
+        }
       }
     } else if (!pendingChoice) {
       choicePanel.style.display = 'none';
@@ -982,15 +1359,17 @@ export function openKonrehModal() {
     }
   }
 
-  function executeMove(move) {
-    const piece = selectedPiece;
+  function executeMove(move, movingPiece) {
+    const piece = movingPiece || selectedPiece;
     const player = piece.player;
     const greenBefore = game.greenCount;
     const blueAliveBefore = { 1: game.blueAlive[1], 2: game.blueAlive[2] };
 
     game.makeMove(piece.id, move);
 
-    let entry = `<span class="p${player}">P${player} ${TYPE_LABEL[piece.type]}</span> ${describeMove(game, piece, move)}`;
+    const isAiMove = aiConfig && aiConfig.player === player;
+    const schoolTag = isAiMove ? ` <span class="kr-badge">${SCHOOLS[aiConfig.schoolId].name}</span>` : '';
+    let entry = `<span class="p${player}">P${player} ${TYPE_LABEL[piece.type]}</span>${schoolTag} ${describeMove(game, piece, move)}`;
     if (game.greenCount > greenBefore) entry += ' <span class="kr-badge">Seed</span>';
     if (blueAliveBefore[player === 1 ? 2 : 1] && !game.blueAlive[player === 1 ? 2 : 1]) {
       entry += ' <span class="kr-badge">Blue captured!</span>';
@@ -1000,10 +1379,12 @@ export function openKonrehModal() {
 
     selectedPiece = null; validMoves = []; pendingChoice = null;
     render();
+    maybeTriggerAiMove();
   }
 
   canvas.addEventListener('click', (e) => {
     if (game.winner || game.pendingReforge) return;
+    if (aiConfig && game.turn === aiConfig.player) return; // not the human's turn
     const rect = canvas.getBoundingClientRect();
     const scaleFactor = canvas.width / rect.width;
     const { x, y } = screenToGrid((e.clientX - rect.left) * scaleFactor, (e.clientY - rect.top) * scaleFactor);
@@ -1047,16 +1428,25 @@ export function openKonrehModal() {
     }
   });
 
-  resetBtn.addEventListener('click', () => {
-    game = new KonrehEngine();
-    selectedPiece = null; validMoves = []; pendingChoice = null;
-    logDiv.innerHTML = '';
-    log('<i>New game started.</i>');
-    render();
+  twoPlayerBtn.addEventListener('click', () => {
+    aiConfig = null;
+    beginGame();
   });
 
-  log('<i>Game started — Player 1 to move.</i>');
-  render();
+  vsAiBtn.addEventListener('click', () => {
+    schoolPanel.style.display = schoolPanel.style.display === 'none' ? 'flex' : 'none';
+  });
+
+  startBtn.addEventListener('click', () => {
+    aiConfig = { schoolId: chosenSchool, player: chosenAiPlayer };
+    beginGame();
+  });
+
+  resetBtn.addEventListener('click', () => {
+    boardContainer.style.display = 'none';
+    setupScreen.style.display = 'flex';
+    schoolPanel.style.display = 'none';
+  });
 }
 
 // ============================================================
@@ -1084,6 +1474,7 @@ function getRulesText() {
     <p><b>The Cross:</b> Center 2×2. A Blue may stay up to 3 <i>consecutive</i> turns there; leaving resets that count to 0 for its next visit. After leaving, it's barred from re-entry for 2 full turns.</p>
     <p><b>Setup:</b> each side has 1 Blue, 2 Oranges, 6 Reds, and 1 Green in a tight 4-rank pyramid from its Home Apex — expect the very first move or two to come from the outer Reds, since everything else starts boxed in.</p>
     <p><b>Turn order:</b> P1 moves once; P2 then gets two moves (different pieces) on their first turn only; alternate afterward.</p>
+    <p><b>vs Computer:</b> pick a School (Ykrul, Vilikari, Thepyrgosi, Aeler, Lethai, Vhasian) and the computer will play that side in that School's style — the rules never change, only how it weighs risk, tempo, and the Cross.</p>
     <p style="color:var(--muted); font-size:11px;">Click a piece, then a highlighted square. Squares with several legal moves show a number — click it to choose.</p>
   `;
 }
