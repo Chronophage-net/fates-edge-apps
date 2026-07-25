@@ -49,7 +49,7 @@
 //   // later, to tear down:
 //   connection.destroy();
 
-import { openKonrehModal } from './kon-reh.js';
+import { openKonrehModal } from '../kon-reh/index.js';
 
 export const KONREH_CONNECTED_PROTOCOL_VERSION = 1;
 
