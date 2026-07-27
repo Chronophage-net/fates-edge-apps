@@ -1,18 +1,21 @@
 /**
  * TAGS Calculator – Spellcrafting Interface for Free Casters
  * 
- * "Before you shape the Weave, you must answer three questions."
+ * "Before you shape the Weave, you must answer three questions:
+ *  What do you want? What are you willing to risk? What will you become?"
  * – Lysandra of the Amber Gate
  * 
  * Features:
  * - Tag autocomplete from wiki.json (via fetch)
  * - Visual spell construction with tag badges
  * - DV calculation with breakdown
- * - Backlash risk assessment
- * - Save to spellbook
- * - Spell history
- * - Quick reference for all tags
+ * - Backlash risk assessment with severity preview
+ * - Spell preview in plain language
+ * - Quick templates for common spells
+ * - Save to spellbook with full metadata
+ * - Spell history with success/failure tracking
  * - Roll test with core dice module
+ * - Gamble: simulate the roll and see the outcome
  */
 
 import { getCharacterData, saveCharacter } from '../index.js';
@@ -52,7 +55,8 @@ async function loadWikiTags() {
                                 name: tagName,
                                 mod: entry.cost || 1,
                                 category: entry.category || 'magic',
-                                description: entry.body || ''
+                                description: entry.body || '',
+                                example: entry.example || ''
                             });
                         }
                     }
@@ -75,47 +79,47 @@ async function loadWikiTags() {
 function buildTagDefinitions() {
     const map = new Map();
     const raw = {
-        'Burning': { mod: 1, category: 'Elemental', description: 'Ignite, heat, combustion, smoke' },
-        'Freezing': { mod: 1, category: 'Elemental', description: 'Ice, slowing, brittle shatter, cold' },
-        'Storm': { mod: 1, category: 'Elemental', description: 'Lightning, shock, arc, thunder' },
-        'Stone': { mod: 1, category: 'Elemental', description: 'Walls, spikes, tremors, armor' },
-        'Wave': { mod: 1, category: 'Elemental', description: 'Crushing water, currents, pressure' },
-        'Wind': { mod: 1, category: 'Elemental', description: 'Levitation, gusts, deflection, push/pull' },
-        'Force': { mod: 1, category: 'Force', description: 'Kinetic power, shields, blasts, telekinesis' },
-        'Area': { mod: 1, category: 'Force', description: 'Cone, circle, corridor, zone effect' },
-        'Strike': { mod: 1, category: 'Force', description: 'Single target precision' },
-        'Wall': { mod: 1, category: 'Force', description: 'Barrier or blockade' },
-        'Bind': { mod: 1, category: 'Force', description: 'Restrain, hold, suspend, entangle' },
-        'Dispel': { mod: 1, category: 'Force', description: 'Suppress magic, unravel ongoing effects' },
-        'Veil': { mod: 1, category: 'Mind/Illusion', description: 'Conceal, blur, illusion, silence' },
-        'Scry': { mod: 1, category: 'Mind/Illusion', description: 'Reveal hidden, see distance, read traces' },
-        'Memory': { mod: 1, category: 'Mind/Illusion', description: 'Erase, alter, restore memories' },
-        'Command': { mod: 1, category: 'Mind/Illusion', description: 'Compel a short action (one word)' },
-        'Fear': { mod: 1, category: 'Mind/Illusion', description: 'Panic, flee, break morale' },
-        'HEAL': { mod: 1, category: 'Life/Body', description: 'Close wounds, restore flesh, reduce Harm 1' },
-        'Purify': { mod: 1, category: 'Life/Body', description: 'Remove poison, corruption, disease' },
-        'Strengthen': { mod: 1, category: 'Life/Body', description: 'Enhance body, armor, senses (temporary)' },
-        'Waken': { mod: 1, category: 'Life/Body', description: 'Counter sleep, paralysis, stun' },
-        'Beast': { mod: 1, category: 'Life/Body', description: 'Speak with or influence animals' },
-        'Leap': { mod: 2, category: 'Space/Motion', description: 'Jump far, blink across short space (Near)' },
-        'Fold': { mod: 2, category: 'Space/Motion', description: 'Short-range teleport, vanish-reappear (Far)' },
-        'Gate': { mod: 2, category: 'Space/Motion', description: 'Long distance passage, open/close path' },
-        'Gravity': { mod: 2, category: 'Space/Motion', description: 'Crush, lift, suspend, walk on walls/ceiling' },
-        'Create': { mod: 2, category: 'Creation', description: 'Manifest mundane matter briefly (1 scene)' },
-        'Summon': { mod: 2, category: 'Creation', description: 'Call a being or construct' },
-        'Transmute': { mod: 2, category: 'Creation', description: 'Turn one thing into another (temporary)' },
-        'Animate': { mod: 2, category: 'Creation', description: 'Make objects act with intent (1 scene)' },
-        'Sense': { mod: 1, category: 'Utility', description: 'Detect presence of a named tag/element' },
-        'Reveal': { mod: 1, category: 'Utility', description: 'Unveil hidden, glamoured, or invisible things' },
-        'Light': { mod: 1, category: 'Utility', description: 'Create illumination (glow, torch-bright)' },
-        'Shadow': { mod: 1, category: 'Utility', description: 'Deepen darkness, hide edges, obscure' },
-        'Silence': { mod: 1, category: 'Utility', description: 'Suppress sound in zone or on target' },
-        'Protect': { mod: 1, category: 'Utility', description: 'Reduce/deflect next harm (Armor 1)' },
-        'Counter': { mod: 1, category: 'Reaction', description: 'Interrupt a casting/ritual in its window' },
-        'Reflect': { mod: 2, category: 'Reaction', description: 'Turn next targeted effect back on its source' },
-        'Store': { mod: 2, category: 'Utility', description: 'Bank 1-2 successes in a vessel (once)' },
-        'Curse': { mod: 2, category: 'Affliction', description: 'Attach hostile tag/timer to target' },
-        'Bless': { mod: 1, category: 'Affliction', description: 'Grant favourable tag (luck, favor, ward-key)' }
+        'Burning': { mod: 1, category: 'Elemental', description: 'Ignite, heat, combustion, smoke', example: 'Ember Flick' },
+        'Freezing': { mod: 1, category: 'Elemental', description: 'Ice, slowing, brittle shatter, cold', example: 'Frost Grasp' },
+        'Storm': { mod: 1, category: 'Elemental', description: 'Lightning, shock, arc, thunder', example: 'Cracking Lightning' },
+        'Stone': { mod: 1, category: 'Elemental', description: 'Walls, spikes, tremors, armor', example: 'Grasping Roots' },
+        'Wave': { mod: 1, category: 'Elemental', description: 'Crushing water, currents, pressure', example: 'Tidal Push' },
+        'Wind': { mod: 1, category: 'Elemental', description: 'Levitation, gusts, deflection, push/pull', example: 'Reed Walk' },
+        'Force': { mod: 1, category: 'Force', description: 'Kinetic power, shields, blasts, telekinesis', example: 'Unseen Hand' },
+        'Area': { mod: 1, category: 'Force', description: 'Cone, circle, corridor, zone effect', example: 'Eruption' },
+        'Strike': { mod: 1, category: 'Force', description: 'Single target precision', example: 'Fate\'s Needle' },
+        'Wall': { mod: 1, category: 'Force', description: 'Barrier or blockade', example: 'Stone Wall' },
+        'Bind': { mod: 1, category: 'Force', description: 'Restrain, hold, suspend, entangle', example: 'Grasping Roots' },
+        'Dispel': { mod: 1, category: 'Force', description: 'Suppress magic, unravel ongoing effects', example: 'Cleansing Light' },
+        'Veil': { mod: 1, category: 'Mind/Illusion', description: 'Conceal, blur, illusion, silence', example: 'Shadow Cloak' },
+        'Scry': { mod: 1, category: 'Mind/Illusion', description: 'Reveal hidden, see distance, read traces', example: 'Echoing Trace' },
+        'Memory': { mod: 1, category: 'Mind/Illusion', description: 'Erase, alter, restore memories', example: 'Forgotten Name' },
+        'Command': { mod: 1, category: 'Mind/Illusion', description: 'Compel a short action (one word)', example: 'Blazing Decree' },
+        'Fear': { mod: 1, category: 'Mind/Illusion', description: 'Panic, flee, break morale', example: 'Crushing Dark' },
+        'HEAL': { mod: 1, category: 'Life/Body', description: 'Close wounds, restore flesh, reduce Harm 1', example: 'Lay on Hands' },
+        'Purify': { mod: 1, category: 'Life/Body', description: 'Remove poison, corruption, disease', example: 'Cleansing Light' },
+        'Strengthen': { mod: 1, category: 'Life/Body', description: 'Enhance body, armor, senses (temporary)', example: 'Boon of Vigor' },
+        'Waken': { mod: 1, category: 'Life/Body', description: 'Counter sleep, paralysis, stun', example: 'Rousing Call' },
+        'Beast': { mod: 1, category: 'Life/Body', description: 'Speak with or influence animals', example: 'Verdant Tongue' },
+        'Leap': { mod: 2, category: 'Space/Motion', description: 'Jump far, blink across short space (Near)', example: 'Reed Walk' },
+        'Fold': { mod: 2, category: 'Space/Motion', description: 'Short-range teleport, vanish-reappear (Far)', example: 'Shadow Step' },
+        'Gate': { mod: 2, category: 'Space/Motion', description: 'Long distance passage, open/close path', example: 'Waymark' },
+        'Gravity': { mod: 2, category: 'Space/Motion', description: 'Crush, lift, suspend, walk on walls/ceiling', example: 'Crushing Dark' },
+        'Create': { mod: 2, category: 'Creation', description: 'Manifest mundane matter briefly (1 scene)', example: 'Momentary Forge' },
+        'Summon': { mod: 2, category: 'Creation', description: 'Call a being or construct', example: 'Unquiet Host' },
+        'Transmute': { mod: 2, category: 'Creation', description: 'Turn one thing into another (temporary)', example: 'Shed Skin' },
+        'Animate': { mod: 2, category: 'Creation', description: 'Make objects act with intent (1 scene)', example: 'Living Weapon' },
+        'Sense': { mod: 1, category: 'Utility', description: 'Detect presence of a named tag/element', example: 'Lingering Trace' },
+        'Reveal': { mod: 1, category: 'Utility', description: 'Unveil hidden, glamoured, or invisible things', example: 'Echoing Truth' },
+        'Light': { mod: 1, category: 'Utility', description: 'Create illumination (glow, torch-bright)', example: 'Dawnlight' },
+        'Shadow': { mod: 1, category: 'Utility', description: 'Deepen darkness, hide edges, obscure', example: 'Umbral Veil' },
+        'Silence': { mod: 1, category: 'Utility', description: 'Suppress sound in zone or on target', example: 'Hush' },
+        'Protect': { mod: 1, category: 'Utility', description: 'Reduce/deflect next harm (Armor 1)', example: 'Aegis' },
+        'Counter': { mod: 1, category: 'Reaction', description: 'Interrupt a casting/ritual in its window', example: 'Mage\'s Rebuke' },
+        'Reflect': { mod: 2, category: 'Reaction', description: 'Turn next targeted effect back on its source', example: 'Mirror\'s Edge' },
+        'Store': { mod: 2, category: 'Utility', description: 'Bank 1-2 successes in a vessel (once)', example: 'Reservoir' },
+        'Curse': { mod: 2, category: 'Affliction', description: 'Attach hostile tag/timer to target', example: 'Thorn\'s Bargain' },
+        'Bless': { mod: 1, category: 'Affliction', description: 'Grant favourable tag (luck, favor, ward-key)', example: 'Tide\'s Favor' }
     };
     
     for (const [name, data] of Object.entries(raw)) {
@@ -125,7 +129,7 @@ function buildTagDefinitions() {
 }
 
 // ============================================================
-// CATEGORY COLORS
+// CATEGORY METADATA
 // ============================================================
 
 const CATEGORY_COLORS = {
@@ -152,6 +156,414 @@ const CATEGORY_ICONS = {
     'Affliction': '💀'
 };
 
+const CATEGORY_ORDER = ['Elemental', 'Force', 'Mind/Illusion', 'Life/Body', 'Space/Motion', 'Creation', 'Utility', 'Reaction', 'Affliction'];
+
+// ─── Spell Templates ──────────────────────────────────────────
+
+// ─── Spell Templates ──────────────────────────────────────────
+
+const SPELL_TEMPLATES = [
+    { name: '🔥 Firebolt', tags: ['Burning', 'Strike'], description: 'A bolt of flame strikes a single target.' },
+    { name: '❄️ Frost Grasp', tags: ['Freezing', 'Bind'], description: 'Ice encases a target, holding them in place.' },
+    { name: '🌿 Healing Touch', tags: ['HEAL', 'Strengthen'], description: 'Close wounds and restore vitality to a touched ally.' },
+    { name: '🌀 Telekinetic Push', tags: ['Force', 'Wind', 'Strike'], description: 'A blast of force knocks a target back.' },
+    { name: '🌙 Shadow Veil', tags: ['Veil', 'Shadow', 'Silence'], description: 'Conceal yourself and allies in moving shadow.' },
+    { name: '⚡ Storm Bolt', tags: ['Storm', 'Strike', 'Area'], description: 'A crackling bolt of ' +
+        'lightning arcs through a zone.' },
+    { name: '🛡️ Aegis', tags: ['Protect', 'Strengthen', 'Force'], description: 'A shimmering barrier ' +
+        'protects you from harm.' },
+    { name: '🔮 Scrying Eye', tags: ['Scry', 'Sense', 'Reveal'], description: 'Glimpse a distant place or ' +
+        'hidden truth.' },
+    { name: '💀 Leashed Curse', tags: ['Curse', 'Bind', 'Fear'], description: 'A curse that tightens as the ' +
+        'target struggles.' },
+    { name: '✨ Momentary Forge', tags: ['Create', 'Transmute', 'Animate'], description: 'Shape raw matter ' +
+        'into a temporary tool or weapon.' }
+];
+
+
+// ─── Tag Combination Hints ────────────────────────────────────
+
+const TAG_HINTS = {
+    'Burning': 'Pair with Wind for a spreading fire, or with Strike for a concentrated bolt.',
+    'Freezing': 'Pair with Bind to trap, or with Area for a chilling fog.',
+    'Storm': 'Pair with Strike for a lightning bolt, or with Area for a thunderclap.',
+    'Stone': 'Pair with Wall for a barrier, or with Bind for a cage.',
+    'Wave': 'Pair with Area for a tidal surge, or with Strike for a water jet.',
+    'Wind': 'Pair with Leap for a jump, or with Force for a gust.',
+    'Force': 'The foundation of telekinesis. Pairs with almost anything.',
+    'Area': 'Makes a spell affect a zone. Costs more DV but affects multiple targets.',
+    'Strike': 'Focused single-target damage. Pairs with elemental tags.',
+    'Wall': 'Creates a barrier. Pairs with Stone, Force, or even Shadow.',
+    'Bind': 'Restrains a target. Pairs with Freezing, Stone, or Fear.',
+    'Dispel': 'Counters magic. Pair with Counter for a reactive dispel.',
+    'Veil': 'Concealment and illusion. Pairs with Shadow or Silence.',
+    'Scry': 'Distant perception. Pairs with Sense or Reveal.',
+    'Memory': 'Mind magic. Handle with care—Backlash is steep.',
+    'Command': 'One-word compulsion. High risk, high reward.',
+    'Fear': 'Area morale break. Pairs with Command or Bind.',
+    'HEAL': 'Restoration magic. Safe and reliable.',
+    'Purify': 'Cleansing. Essential for dealing with corruption.',
+    'Strengthen': 'Temporary buffs. Pairs with Protect or HEAL.',
+    'Waken': 'Counter to sleep/stun. Situational but clutch.',
+    'Beast': 'Animal communication. Pairs with Sense.',
+    'Leap': 'Short-range teleport. Pairs with Wind or Shadow.',
+    'Fold': 'Long-range teleport. Very high DV. Use sparingly.',
+    'Gate': 'Create a passage. Requires serious DV.',
+    'Gravity': 'Alter gravity. High risk of Backlash.',
+    'Create': 'Manifest matter. Brief but versatile.',
+    'Summon': 'Call a being. Requires other tags to specify.',
+    'Transmute': 'Change form. High Backlash risk.',
+    'Animate': 'Give objects life. Brief and limited.',
+    'Sense': 'Detection magic. Cheap and reliable.',
+    'Reveal': 'Pierce illusions. Pairs with Sense.',
+    'Light': 'Illumination. Simple and safe.',
+    'Shadow': 'Darkness. Pairs with Veil or Silence.',
+    'Silence': 'Sound suppression. Pairs with Veil.',
+    'Protect': 'Defensive. Pairs with Strengthen.',
+    'Counter': 'Reactive. Triggers when someone casts near you.',
+    'Reflect': 'Redirect magic. Very high risk.',
+    'Store': 'Bank successes. Prep time required.',
+    'Curse': 'Hostile affliction. High risk of spreading.',
+    'Bless': 'Friendly affliction. Reliable and appreciated.'
+};
+
+// ============================================================
+// CALCULATOR FUNCTIONS (declared as functions then assigned to window for global access)
+// ============================================================
+
+function calculatorAddTag(tag) {
+    const upper = tag.toUpperCase();
+    if (!tagDefinitions || !tagDefinitions.has(upper)) {
+        showToast(`Unknown tag: "${tag}" — check the lexicon.`, 'warning');
+        return;
+    }
+    if (activeTags.includes(upper)) {
+        showToast(`"${tag}" already added.`, 'info');
+        return;
+    }
+    activeTags.push(upper);
+    updateResult();
+    // Show hint for the new tag
+    calculatorShowHint(upper);
+}
+
+function calculatorRemoveTag(tag) {
+    activeTags = activeTags.filter(t => t !== tag);
+    updateResult();
+    calculatorClearHint();
+}
+
+function calculatorClear() {
+    activeTags = [];
+    updateResult();
+    const input = document.getElementById('tags-input');
+    if (input) input.value = '';
+    calculatorClearHint();
+}
+
+function calculatorRefresh() {
+    activeTags = [];
+    if (calculatorContainer) renderCalculator(calculatorContainer);
+    showToast('🔄 Calculator refreshed.', 'info');
+}
+
+function calculatorShowHint(tag) {
+    const hintEl = document.getElementById('tag-hint');
+    if (!hintEl) return;
+    const upper = tag.toUpperCase();
+    const def = tagDefinitions ? tagDefinitions.get(upper) : null;
+    const hint = TAG_HINTS[upper] || def?.description || '';
+    if (hint) {
+        hintEl.innerHTML = `💡 <strong>${escHtml(upper)}</strong>: ${escHtml(hint)}`;
+        hintEl.style.color = 'var(--text2)';
+    } else {
+        hintEl.innerHTML = `💡 ${escHtml(upper)} — no specific hints, but experiment!`;
+        hintEl.style.color = 'var(--text3)';
+    }
+}
+
+function calculatorClearHint() {
+    const hintEl = document.getElementById('tag-hint');
+    if (!hintEl) return;
+    if (activeTags.length > 0) {
+        const lastTag = activeTags[activeTags.length - 1];
+        const def = tagDefinitions ? tagDefinitions.get(lastTag) : null;
+        hintEl.innerHTML = `💡 <strong>${escHtml(lastTag)}</strong>: ${def?.description || 'Experiment with combinations!'}`;
+        hintEl.style.color = 'var(--text3)';
+    } else {
+        hintEl.innerHTML = '💡 Select a tag to see how it works with others.';
+        hintEl.style.color = 'var(--text3)';
+    }
+}
+
+function calculatorSaveSpell() {
+    if (activeTags.length === 0) {
+        showToast('Add some tags first.', 'error');
+        return;
+    }
+
+    const char = getCharacterData();
+    if (!char) return;
+
+    const spellName = activeTags.join(' ');
+    const defaultName = spellName.length > 40 ? spellName.substring(0, 37) + '...' : spellName;
+    const name = prompt('Spell name:', defaultName);
+    if (!name) return;
+    const description = prompt('Effect description:', generateSpellDescription(activeTags)) || '';
+
+    // Compute DV
+    const result = calculateDV(activeTags);
+    const dv = result.dv;
+
+    const newSpell = {
+        id: generateId('spell_'),
+        name: name.trim(),
+        description: description.trim(),
+        tags: activeTags.slice(),
+        dv: dv,
+        breakdown: result.breakdown,
+        totalMod: result.totalMod,
+        source: 'calculator',
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        _successes: 0,
+        _failures: 0,
+        _lastUsed: null
+    };
+
+    if (!char.spellbook) char.spellbook = [];
+    // Avoid duplicates
+    const existing = char.spellbook.findIndex(s => s.name === newSpell.name && s.tags?.join(',') === newSpell.tags.join(','));
+    if (existing >= 0) {
+        if (!confirm(`"${newSpell.name}" already exists in your spellbook. Overwrite?`)) return;
+        char.spellbook[existing] = newSpell;
+    } else {
+        char.spellbook.push(newSpell);
+    }
+    saveCharacter({ spellbook: char.spellbook });
+    
+    // Update history
+    spellHistory = char.spellbook.filter(s => s.source === 'calculator' || s.source === 'custom');
+    
+    showToast(`✨ "${newSpell.name}" saved to spellbook (DV ${dv}).`, 'success');
+    activeTags = [];
+    updateResult();
+}
+
+function calculatorTestCast() {
+    if (activeTags.length === 0) {
+        showToast('Add some tags first.', 'error');
+        return;
+    }
+
+    const char = getCharacterData();
+    if (!char) return;
+
+    const { dv } = calculateDV(activeTags);
+
+    // Dice pool: Wits + Arcana
+    const wits = char.wits || 1;
+    const arcana = char.skills?.arcana || 0;
+    const pool = wits + arcana;
+
+    if (pool < 1) {
+        showToast('Dice pool must be at least 1 die. Increase your Wits or Arcana.', 'error');
+        return;
+    }
+
+    // Roll using core dice module
+    const result = performRoll(pool, dv);
+
+    // Determine outcome
+    let outcomeLabel, backlashSeverity, backlashDesc, outcomeColor;
+    if (result.successes >= dv && result.storyBeats === 0) {
+        outcomeLabel = '✨ Clean Success';
+        backlashSeverity = 'None';
+        backlashDesc = 'The Weave bends perfectly. No cost.';
+        outcomeColor = 'var(--gold)';
+    } else if (result.successes >= dv && result.storyBeats > 0) {
+        outcomeLabel = '⚠️ Success with Consequences';
+        backlashSeverity = 'Minor';
+        backlashDesc = 'Fatigue +1 or -1 die on next roll (GM choice).';
+        outcomeColor = 'var(--orange)';
+    } else if (result.successes > 0 && result.successes < dv) {
+        outcomeLabel = '⚠️ Partial Success';
+        backlashSeverity = 'Moderate';
+        backlashDesc = 'Harm 1 (stress) or a minor Condition.';
+        outcomeColor = 'var(--orange)';
+    } else {
+        outcomeLabel = '💀 Miss';
+        backlashSeverity = 'Major';
+        backlashDesc = 'Harm 2, permanent Scar, or reality fracture (GM choice).';
+        outcomeColor = 'var(--red)';
+    }
+
+    const spellName = activeTags.join(' ');
+
+    // Track in character history
+    if (char._spellcraftHistory === undefined) char._spellcraftHistory = [];
+    const spellId = spellName + '-' + activeTags.join('|');
+    let historyEntry = char._spellcraftHistory.find(h => h.spellId === spellId);
+    if (!historyEntry) {
+        historyEntry = { spellId, spellName, tags: activeTags.slice(), successes: 0, failures: 0, lastUsed: null };
+        char._spellcraftHistory.push(historyEntry);
+    }
+    if (result.successes >= dv) {
+        historyEntry.successes++;
+    } else {
+        historyEntry.failures++;
+    }
+    historyEntry.lastUsed = Date.now();
+    saveCharacter({ _spellcraftHistory: char._spellcraftHistory });
+
+    // Show result in a modal
+    const html = `
+        <div style="display:flex;flex-direction:column;gap:0.3rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.2rem;">
+                <span style="font-weight:600;font-size:1.05rem;color:${outcomeColor};">${outcomeLabel}</span>
+                <span style="font-size:0.8rem;color:var(--text3);">DV ${dv}</span>
+            </div>
+            <div style="font-size:0.9rem;font-weight:500;">${escHtml(spellName)}</div>
+            <div style="font-size:0.75rem;color:var(--text2);">Pool: ${pool}d (Wits ${wits} + Arcana ${arcana})</div>
+            <div style="font-size:0.75rem;color:var(--text3);">Roll: ${result.dice.join(', ')} → <strong>${result.successes}</strong> successes</div>
+            ${result.storyBeats > 0 ? `<div style="font-size:0.75rem;color:var(--text3);">📖 ${result.storyBeats} Story Beats generated</div>` : ''}
+            ${result.criticalEffect ? `<div style="font-size:0.75rem;color:var(--gold);">✨ ${result.criticalEffect}</div>` : ''}
+            <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.8rem;color:${backlashSeverity === 'None' ? 'var(--green)' : 'var(--red)'};">
+                <strong>⚡ Backlash:</strong> ${backlashSeverity} — ${backlashDesc}
+            </div>
+            <div style="font-size:0.65rem;color:var(--text3);font-style:italic;margin-top:0.1rem;">
+                ${result.successes >= dv ? '"The Weave remembers your precision." – Lysandra' : '"The Weave\'s receipt is your teacher." – Lysandra'}
+            </div>
+            <div style="font-size:0.6rem;color:var(--text3);margin-top:0.1rem;">
+                Tracked: ${historyEntry.successes} successes · ${historyEntry.failures} failures
+            </div>
+        </div>
+    `;
+
+    showToastWithHTML(html, result.successes >= dv ? 'success' : 'warning');
+}
+
+function calculatorGamble() {
+    if (activeTags.length === 0) {
+        showToast('Add some tags first.', 'error');
+        return;
+    }
+
+    const char = getCharacterData();
+    if (!char) return;
+
+    const { dv } = calculateDV(activeTags);
+    const wits = char.wits || 1;
+    const arcana = char.skills?.arcana || 0;
+    const pool = wits + arcana;
+
+    if (pool < 1) {
+        showToast('Dice pool must be at least 1 die. Increase your Wits or Arcana.', 'error');
+        return;
+    }
+
+    // Simulate 3 rolls
+    const outcomes = [];
+    for (let i = 0; i < 3; i++) {
+        const result = performRoll(pool, dv);
+        let outcome = '';
+        if (result.successes >= dv && result.storyBeats === 0) outcome = '✨ Clean';
+        else if (result.successes >= dv && result.storyBeats > 0) outcome = '⚠️ Success';
+        else if (result.successes > 0 && result.successes < dv) outcome = '⚠️ Partial';
+        else outcome = '💀 Miss';
+        outcomes.push(outcome);
+    }
+
+    const mostLikely = outcomes.filter(o => o === '✨ Clean').length > 1 ? 'Clean Success' :
+                       outcomes.filter(o => o === '💀 Miss').length > 1 ? 'Miss' :
+                       'Mixed Results';
+
+    const spellName = activeTags.join(' ');
+
+    const html = `
+        <div style="display:flex;flex-direction:column;gap:0.3rem;">
+            <div style="font-weight:600;font-size:1rem;color:var(--gold);">🎰 The Weave's Odds</div>
+            <div style="font-size:0.85rem;">${escHtml(spellName)} (DV ${dv})</div>
+            <div style="font-size:0.75rem;color:var(--text3);">Pool: ${pool}d (Wits ${wits} + Arcana ${arcana})</div>
+            <div style="display:flex;gap:0.5rem;font-size:0.8rem;margin:0.2rem 0;">
+                <span>🎲 ${outcomes[0]}</span>
+                <span>🎲 ${outcomes[1]}</span>
+                <span>🎲 ${outcomes[2]}</span>
+            </div>
+            <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.8rem;color:var(--text2);">
+                <strong>Most likely outcome:</strong> ${mostLikely}
+            </div>
+            <div style="font-size:0.65rem;color:var(--text3);font-style:italic;">
+                ${dv <= 3 ? '"The Weave welcomes the bold."' : dv <= 5 ? '"Balance the risk and the reward."' : '"The Weave hungers for the reckless."'}
+            </div>
+            <button class="btn btn-xs btn-secondary" onclick="this.closest('div').parentElement.remove()">Close</button>
+        </div>
+    `;
+
+    showToastWithHTML(html, 'info');
+}
+
+function calculatorShowHistory() {
+    const char = getCharacterData();
+    if (!char) return;
+
+    // Refresh from character
+    if (char.spellbook) {
+        spellHistory = char.spellbook.filter(s => s.source === 'calculator' || s.source === 'custom');
+    }
+
+    if (spellHistory.length === 0) {
+        showToast('No spells created with the calculator yet.', 'info');
+        return;
+    }
+    
+    const list = spellHistory.slice(-8).reverse().map(s => {
+        const successRate = s._successes !== undefined && s._successes + s._failures > 0 ?
+            Math.round((s._successes / (s._successes + s._failures)) * 100) : '—';
+        return `• <strong>${escHtml(s.name)}</strong> (DV ${s.dv}) – ${s.tags.join(' ')}${s._successes !== undefined ? ` <span style="color:var(--text3);font-size:0.7rem;">✨${s._successes} 💀${s._failures || 0}</span>` : ''}`;
+    }).join('<br>');
+    
+    const totalSpells = spellHistory.length;
+    const totalSuccesses = spellHistory.reduce((acc, s) => acc + (s._successes || 0), 0);
+    const totalFailures = spellHistory.reduce((acc, s) => acc + (s._failures || 0), 0);
+    const totalCasts = totalSuccesses + totalFailures;
+    const successRate = totalCasts > 0 ? Math.round((totalSuccesses / totalCasts) * 100) : '—';
+
+    showToastWithHTML(`
+        <div style="display:flex;flex-direction:column;gap:0.3rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-weight:600;font-size:1rem;color:var(--gold);">📜 Spell History</span>
+                <span style="font-size:0.7rem;color:var(--text3);">${totalSpells} spells</span>
+            </div>
+            <div style="font-size:0.75rem;color:var(--text3);">
+                ✨ ${totalSuccesses} successes · 💀 ${totalFailures} failures · 🎯 ${successRate}% success rate
+            </div>
+            <div style="font-size:0.85rem;color:var(--text2);max-height:250px;overflow-y:auto;border-top:1px solid var(--border);padding-top:0.2rem;">
+                ${list}
+            </div>
+            <div style="font-size:0.65rem;color:var(--text3);font-style:italic;margin-top:0.1rem;">
+                "Every cast is a lesson." – Lysandra
+            </div>
+            <button class="btn btn-xs btn-secondary" onclick="this.closest('div').parentElement.remove()">Close</button>
+        </div>
+    `, 'info');
+}
+
+// ============================================================
+// EXPOSE FUNCTIONS TO GLOBAL SCOPE (for HTML event handlers)
+// ============================================================
+
+window.calculatorAddTag = calculatorAddTag;
+window.calculatorRemoveTag = calculatorRemoveTag;
+window.calculatorClear = calculatorClear;
+window.calculatorRefresh = calculatorRefresh;
+window.calculatorShowHint = calculatorShowHint;
+window.calculatorClearHint = calculatorClearHint;
+window.calculatorSaveSpell = calculatorSaveSpell;
+window.calculatorTestCast = calculatorTestCast;
+window.calculatorGamble = calculatorGamble;
+window.calculatorShowHistory = calculatorShowHistory;
+
 // ============================================================
 // MAIN RENDER
 // ============================================================
@@ -163,8 +575,9 @@ async function renderCalculator(el) {
         el.innerHTML = `
             <div style="text-align:center;padding:1rem;color:var(--text3);">
                 <div style="font-size:2rem;">🔮</div>
-                <p>Free Caster calculator is only available for Free Casters.</p>
-                <p style="font-size:0.85rem;">Select a character with the Free Caster magic path.</p>
+                <p><strong>Free Caster Calculator</strong></p>
+                <p style="font-size:0.85rem;">Select a character with the <strong>Free Caster</strong> magic path to access the TAGS calculator.</p>
+                <p style="font-size:0.75rem;color:var(--text3);">Free Casters weave the raw Weave using TAGS – no patron, no codex, only will and grammar.</p>
             </div>
         `;
         return;
@@ -176,16 +589,30 @@ async function renderCalculator(el) {
     // Load spell history from character
     if (char.spellbook) {
         spellHistory = char.spellbook.filter(s => s.source === 'custom' || s.source === 'calculator' || s.source === 'tags-calculator');
+        // Load success/failure data if stored
+        if (char._spellcraftHistory) {
+            spellHistory = spellHistory.map(s => {
+                const hist = char._spellcraftHistory?.find(h => h.spellId === s.id);
+                if (hist) {
+                    s._successes = hist.successes || 0;
+                    s._failures = hist.failures || 0;
+                    s._lastUsed = hist.lastUsed || null;
+                }
+                return s;
+            });
+        }
     }
 
     el.innerHTML = `
         <div class="calculator-container" style="display:flex;flex-direction:column;gap:0.5rem;">
-            <!-- Header -->
-            <div class="calculator-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.3rem;border-bottom:1px solid var(--border);padding-bottom:0.3rem;">
+            <!-- ─── Header ─────────────────────────────────────── -->
+            <div class="calculator-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.3rem;border-bottom:2px solid var(--border);padding-bottom:0.3rem;">
                 <div style="display:flex;align-items:center;gap:0.4rem;">
-                    <span style="font-size:1.2rem;">🔮</span>
-                    <span style="font-weight:600;font-size:1.05rem;color:var(--gold);">The Weave's Grammar</span>
-                    <span style="font-size:0.7rem;color:var(--text3);">TAGS Calculator</span>
+                    <span style="font-size:1.4rem;">🔮</span>
+                    <div>
+                        <span style="font-weight:600;font-size:1.1rem;color:var(--gold);">The Weave's Grammar</span>
+                        <span style="font-size:0.7rem;color:var(--text3);margin-left:0.5rem;">TAGS Calculator</span>
+                    </div>
                 </div>
                 <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
                     <button class="btn btn-xs btn-secondary" onclick="window.calculatorClear()">✕ Clear</button>
@@ -193,25 +620,38 @@ async function renderCalculator(el) {
                 </div>
             </div>
 
-            <!-- Spell Construction -->
+            <!-- ─── Quick Templates ───────────────────────────── -->
+            <div style="display:flex;gap:0.2rem;flex-wrap:wrap;padding:0.1rem 0;border-bottom:1px solid var(--border);">
+                <span style="font-size:0.65rem;color:var(--text3);padding-right:0.3rem;">⚡ Quick:</span>
+                ${SPELL_TEMPLATES.map(t => `
+                    <button class="btn btn-xs btn-ghost template-btn" style="font-size:0.6rem;padding:0.05rem 0.4rem;" data-tags="${t.tags.join(',')}">${escHtml(t.name)}</button>
+                `).join('')}
+            </div>
+
+            <!-- ─── Main Workspace ────────────────────────────── -->
             <div class="calculator-workspace" style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
                 <!-- Left: Input -->
                 <div style="display:flex;flex-direction:column;gap:0.3rem;">
-                    <div style="font-size:0.8rem;color:var(--text3);">"Name your tags. The Weave listens."</div>
+                    <div style="font-size:0.75rem;color:var(--text3);">"Name your tags. The Weave listens."</div>
                     <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
-                        <div style="flex:1;min-width:150px;position:relative;">
-                            <input type="text" id="tags-input" placeholder="Type a tag..." style="width:100%;font-size:0.9rem;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:0.3rem 0.5rem;color:var(--text);" />
-                            <div id="tag-suggestions" style="position:absolute;top:100%;left:0;right:0;background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);max-height:150px;overflow-y:auto;display:none;z-index:10;"></div>
+                        <div style="flex:1;min-width:120px;position:relative;">
+                            <input type="text" id="tags-input" placeholder="Type a tag..." style="width:100%;font-size:0.85rem;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:0.25rem 0.5rem;color:var(--text);" />
+                            <div id="tag-suggestions" style="position:absolute;top:100%;left:0;right:0;background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);max-height:150px;overflow-y:auto;display:none;z-index:20;box-shadow:0 4px 12px rgba(0,0,0,0.3);"></div>
                         </div>
-                        <button class="btn btn-sm btn-primary" id="add-tag-btn">➕ Add Tag</button>
+                        <button class="btn btn-sm btn-primary" id="add-tag-btn">➕ Add</button>
                     </div>
-                    <div id="active-tags" style="display:flex;flex-wrap:wrap;gap:0.2rem;min-height:2rem;padding:0.2rem;background:var(--bg2);border-radius:var(--radius);border:1px dashed var(--border);">
-                        <span style="font-size:0.7rem;color:var(--text3);">Click a tag to remove it.</span>
+                    <div id="active-tags" style="display:flex;flex-wrap:wrap;gap:0.2rem;min-height:2.2rem;padding:0.2rem;background:var(--bg2);border-radius:var(--radius);border:1px dashed var(--border);">
+                        <span style="font-size:0.65rem;color:var(--text3);">Add tags to build your spell.</span>
                     </div>
+                    ${Object.entries(TAG_HINTS).length > 0 ? `
+                        <div id="tag-hint" style="font-size:0.65rem;color:var(--text3);min-height:1.5rem;font-style:italic;padding:0.1rem 0.2rem;">
+                            💡 Select a tag to see how it works with others.
+                        </div>
+                    ` : ''}
                 </div>
 
                 <!-- Right: Result -->
-                <div id="calc-result" style="background:var(--bg2);border-radius:var(--radius);padding:0.5rem;border:1px solid var(--border);min-height:100px;display:flex;flex-direction:column;justify-content:center;">
+                <div id="calc-result" style="background:var(--bg2);border-radius:var(--radius);padding:0.5rem;border:1px solid var(--border);min-height:110px;display:flex;flex-direction:column;justify-content:center;">
                     <div style="text-align:center;color:var(--text3);font-size:0.85rem;">
                         <div style="font-size:2rem;">✧</div>
                         <p>Add tags to weave your spell.</p>
@@ -219,31 +659,33 @@ async function renderCalculator(el) {
                 </div>
             </div>
 
-            <!-- Actions -->
+            <!-- ─── Actions ────────────────────────────────────── -->
             <div style="display:flex;gap:0.3rem;flex-wrap:wrap;padding:0.2rem 0;">
                 <button class="btn btn-sm btn-gold" id="save-spell-btn">💾 Save as Spell</button>
                 <button class="btn btn-sm btn-secondary" id="roll-test-btn">🎲 Test Cast</button>
-                <button class="btn btn-sm btn-secondary" id="clear-tags-btn">🧹 Clear Tags</button>
+                <button class="btn btn-sm btn-secondary" id="gamble-btn">🎰 Gamble</button>
+                <button class="btn btn-sm btn-secondary" id="clear-tags-btn">🧹 Clear</button>
                 <button class="btn btn-sm btn-ghost" onclick="window.calculatorShowHistory()">📜 History</button>
             </div>
 
-            <!-- Tag Library -->
+            <!-- ─── Tag Library ────────────────────────────────── -->
             <div class="calculator-library" style="background:var(--bg2);border-radius:var(--radius);padding:0.3rem 0.5rem;border:1px solid var(--border);">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.2rem;">
                     <span style="font-size:0.8rem;font-weight:600;color:var(--gold);">📖 The Weave's Lexicon</span>
                     <span style="font-size:0.6rem;color:var(--text3);">${tagDefinitions ? tagDefinitions.size : 0} tags</span>
                 </div>
-                <div id="tag-library" style="display:flex;flex-wrap:wrap;gap:0.2rem;max-height:100px;overflow-y:auto;">
+                <div id="tag-library" style="display:flex;flex-wrap:wrap;gap:0.2rem;max-height:120px;overflow-y:auto;">
                     ${tagDefinitions ? renderTagLibrary() : '<span style="font-size:0.7rem;color:var(--text3);">Loading tags...</span>'}
                 </div>
             </div>
 
-            <!-- Quick Reference -->
-            <div class="calculator-quickref" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:0.2rem;font-size:0.6rem;color:var(--text3);background:var(--bg2);border-radius:var(--radius);padding:0.2rem 0.4rem;">
-                <div>📐 <strong>DV:</strong> 1 + tags + modifiers</div>
+            <!-- ─── Quick Reference ────────────────────────────── -->
+            <div class="calculator-quickref" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:0.1rem;font-size:0.6rem;color:var(--text3);background:var(--bg2);border-radius:var(--radius);padding:0.15rem 0.3rem;">
+                <div>📐 <strong>DV:</strong> 1 + tags + mods</div>
                 <div>⚡ <strong>Dangerous:</strong> +2 DV</div>
-                <div>💥 <strong>Backlash:</strong> DV 1-3: Low, 4-5: Medium, 6+: High</div>
+                <div>💥 <strong>Backlash:</strong> by DV</div>
                 <div>📖 <strong>Tags:</strong> Intent + Grammar</div>
+                <div>🎯 <strong>Pool:</strong> Wits + Arcana</div>
             </div>
         </div>
     `;
@@ -270,16 +712,22 @@ function renderTagLibrary() {
     }
     
     let html = '';
-    for (const [category, tags] of Object.entries(groups)) {
+    for (const category of CATEGORY_ORDER) {
+        const tags = groups[category] || [];
+        if (tags.length === 0) continue;
         const color = CATEGORY_COLORS[category] || 'var(--text3)';
         const icon = CATEGORY_ICONS[category] || '📌';
         html += `
-            <div style="display:flex;align-items:center;gap:0.2rem;margin-right:0.5rem;">
-                <span style="font-size:0.6rem;color:${color};">${icon}</span>
-                <span style="font-size:0.55rem;color:${color};">${category}</span>
+            <div style="display:flex;align-items:center;gap:0.2rem;margin-right:0.3rem;flex-wrap:wrap;">
+                <span style="font-size:0.6rem;color:${color};font-weight:600;">${icon} ${category}</span>
                 <span style="display:flex;gap:0.1rem;flex-wrap:wrap;">
                     ${tags.map(t => `
-                        <span class="tag-pill" style="font-size:0.55rem;padding:0.05rem 0.3rem;border-radius:8px;background:var(--bg3);border:1px solid ${color};color:${color};cursor:pointer;" onclick="window.calculatorAddTag('${t}')">${escHtml(t)}</span>
+                        <span class="tag-pill" style="font-size:0.55rem;padding:0.05rem 0.3rem;border-radius:8px;background:var(--bg3);border:1px solid ${color};color:${color};cursor:pointer;" 
+                              onclick="window.calculatorAddTag('${t}')" 
+                              onmouseenter="window.calculatorShowHint('${t}')"
+                              onmouseleave="window.calculatorClearHint()">
+                            ${escHtml(t)}
+                        </span>
                     `).join('')}
                 </span>
             </div>
@@ -298,6 +746,7 @@ function attachEvents(el) {
     const clearBtn = el.querySelector('#clear-tags-btn');
     const saveBtn = el.querySelector('#save-spell-btn');
     const rollBtn = el.querySelector('#roll-test-btn');
+    const gambleBtn = el.querySelector('#gamble-btn');
     const suggestions = el.querySelector('#tag-suggestions');
 
     // Add tag on Enter or button click
@@ -318,9 +767,12 @@ function attachEvents(el) {
                 e.preventDefault();
                 addTag();
             }
+            if (e.key === 'Escape' && suggestions) {
+                suggestions.style.display = 'none';
+            }
         });
         
-        // Autocomplete
+        // Autocomplete with fuzzy matching
         input.addEventListener('input', (e) => {
             const query = e.target.value.trim().toUpperCase();
             if (!query || !tagDefinitions) {
@@ -330,32 +782,61 @@ function attachEvents(el) {
             
             const matches = Array.from(tagDefinitions.keys())
                 .filter(t => t.startsWith(query))
-                .slice(0, 8);
+                .slice(0, 10);
             
-            if (matches.length === 0) {
+            // If no exact starts-with matches, try contains
+            const fuzzyMatches = matches.length === 0 ? 
+                Array.from(tagDefinitions.keys())
+                    .filter(t => t.includes(query))
+                    .slice(0, 8) : matches;
+            
+            const displayMatches = matches.length > 0 ? matches.slice(0, 8) : fuzzyMatches;
+            
+            if (displayMatches.length === 0) {
                 if (suggestions) suggestions.style.display = 'none';
                 return;
             }
             
             if (suggestions) {
                 suggestions.style.display = 'block';
-                suggestions.innerHTML = matches.map(m => `
-                    <div class="suggestion-item" style="padding:0.2rem 0.5rem;cursor:pointer;border-bottom:1px solid var(--border);font-size:0.8rem;color:var(--text);" onclick="window.calculatorAddTag('${m}'); document.getElementById('tags-input').value=''; document.getElementById('tag-suggestions').style.display='none';">
-                        ${escHtml(m)}
-                        ${tagDefinitions.get(m) ? `<span style="font-size:0.6rem;color:var(--text3);">(${tagDefinitions.get(m).category || 'magic'})</span>` : ''}
-                    </div>
-                `).join('');
+                suggestions.innerHTML = displayMatches.map(m => {
+                    const def = tagDefinitions.get(m);
+                    const color = def ? CATEGORY_COLORS[def.category] || 'var(--text3)' : 'var(--text3)';
+                    return `
+                        <div class="suggestion-item" style="display:flex;justify-content:space-between;padding:0.2rem 0.5rem;cursor:pointer;border-bottom:1px solid var(--border);font-size:0.8rem;color:var(--text);" 
+                             onclick="window.calculatorAddTag('${m}'); document.getElementById('tags-input').value=''; document.getElementById('tag-suggestions').style.display='none';">
+                            <span style="font-weight:500;">${escHtml(m)}</span>
+                            <span style="font-size:0.6rem;color:${color};">${def ? def.category || 'magic' : '?'} ${def ? `(+${def.mod})` : ''}</span>
+                        </div>
+                    `;
+                }).join('');
             }
         });
         
         input.addEventListener('blur', () => {
-            setTimeout(() => { if (suggestions) suggestions.style.display = 'none'; }, 200);
+            setTimeout(() => { if (suggestions) suggestions.style.display = 'none'; }, 250);
         });
     }
+
+    // Template buttons
+    el.querySelectorAll('.template-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tags = (btn.dataset.tags || '').split(',').map(t => t.trim().toUpperCase()).filter(Boolean);
+            window.calculatorClear();
+            for (const tag of tags) {
+                if (tag && tagDefinitions && tagDefinitions.has(tag)) {
+                    activeTags.push(tag);
+                }
+            }
+            updateResult();
+            showToast(`Loaded template: ${btn.textContent.trim()}`, 'info');
+        });
+    });
 
     if (clearBtn) clearBtn.addEventListener('click', window.calculatorClear);
     if (saveBtn) saveBtn.addEventListener('click', window.calculatorSaveSpell);
     if (rollBtn) rollBtn.addEventListener('click', window.calculatorTestCast);
+    if (gambleBtn) gambleBtn.addEventListener('click', window.calculatorGamble);
 
     // Click outside to close suggestions
     document.addEventListener('click', (e) => {
@@ -366,187 +847,47 @@ function attachEvents(el) {
 }
 
 // ============================================================
-// GLOBAL FUNCTIONS (onclick handlers)
+// HELPER FUNCTIONS
 // ============================================================
 
-window.calculatorAddTag = function(tag) {
-    const upper = tag.toUpperCase();
-    if (!tagDefinitions || !tagDefinitions.has(upper)) {
-        showToast(`Unknown tag: "${tag}"`, 'warning');
-        return;
+function generateSpellDescription(tags) {
+    if (!tags || tags.length === 0) return '';
+    const descParts = [];
+    for (const tag of tags) {
+        const def = tagDefinitions ? tagDefinitions.get(tag) : null;
+        if (def && def.description) {
+            descParts.push(def.description.split(',')[0].trim());
+        } else {
+            descParts.push(tag);
+        }
     }
-    if (activeTags.includes(upper)) {
-        showToast(`"${tag}" already added.`, 'info');
-        return;
-    }
-    activeTags.push(upper);
-    updateResult();
-};
+    // Capitalize first letter
+    const desc = descParts.join(' with ');
+    return desc.charAt(0).toUpperCase() + desc.slice(1) + '.';
+}
 
-window.calculatorRemoveTag = function(tag) {
-    activeTags = activeTags.filter(t => t !== tag);
-    updateResult();
-};
-
-window.calculatorClear = function() {
-    activeTags = [];
-    updateResult();
-    const input = document.getElementById('tags-input');
-    if (input) input.value = '';
-};
-
-window.calculatorRefresh = function() {
-    activeTags = [];
-    if (calculatorContainer) renderCalculator(calculatorContainer);
-    showToast('🔄 Calculator refreshed.', 'info');
-};
-
-window.calculatorSaveSpell = function() {
-    if (activeTags.length === 0) {
-        showToast('Add some tags first.', 'error');
-        return;
-    }
-
-    const char = getCharacterData();
-    if (!char) return;
-
-    const name = prompt('Spell name:', activeTags.join(' '));
-    if (!name) return;
-    const description = prompt('Effect description:', '') || '';
-
-    // Compute DV
-    let dv = 1 + activeTags.length;
+function calculateDV(tags) {
+    let dv = 1 + tags.length;
     let totalMod = 0;
-    for (const tag of activeTags) {
+    let breakdown = [];
+    let unknownTags = [];
+
+    for (const tag of tags) {
         if (tagDefinitions && tagDefinitions.has(tag)) {
-            totalMod += tagDefinitions.get(tag).mod || 1;
+            const def = tagDefinitions.get(tag);
+            const mod = def.mod || 1;
+            totalMod += mod;
+            const danger = mod > 1 ? '⚡' : '';
+            breakdown.push(`${tag}${danger} (+${mod})`);
+        } else {
+            unknownTags.push(tag);
+            breakdown.push(`${tag} (?)`);
         }
     }
     dv += totalMod;
 
-    const newSpell = {
-        id: generateId('spell_'),
-        name: name.trim(),
-        description: description.trim(),
-        tags: activeTags.slice(),
-        dv: dv,
-        cost: {},
-        source: 'calculator',
-        createdAt: Date.now(),
-        updatedAt: Date.now()
-    };
-
-    if (!char.spellbook) char.spellbook = [];
-    char.spellbook.push(newSpell);
-    saveCharacter({ spellbook: char.spellbook });
-    showToast(`✨ "${name}" saved to spellbook.`, 'success');
-    
-    // Add to history
-    spellHistory.push(newSpell);
-    activeTags = [];
-    updateResult();
-};
-
-window.calculatorTestCast = function() {
-    if (activeTags.length === 0) {
-        showToast('Add some tags first.', 'error');
-        return;
-    }
-
-    const char = getCharacterData();
-    if (!char) return;
-
-    // Compute DV
-    let dv = 1 + activeTags.length;
-    let totalMod = 0;
-    for (const tag of activeTags) {
-        if (tagDefinitions && tagDefinitions.has(tag)) {
-            totalMod += tagDefinitions.get(tag).mod || 1;
-        }
-    }
-    dv += totalMod;
-
-    // Dice pool: Wits + Arcana
-    const wits = char.wits || 1;
-    const arcana = char.skills?.arcana || 0;
-    const pool = wits + arcana;
-
-    if (pool < 1) {
-        showToast('Dice pool must be at least 1 die. Increase your Wits or Arcana.', 'error');
-        return;
-    }
-
-    // Roll using core dice module
-    const result = performRoll(pool, dv);
-
-    // Determine outcome
-    let outcomeLabel, backlashSeverity;
-    if (result.successes >= dv && result.storyBeats === 0) {
-        outcomeLabel = 'Clean Success';
-        backlashSeverity = 'None';
-    } else if (result.successes >= dv && result.storyBeats > 0) {
-        outcomeLabel = 'Success with SB';
-        backlashSeverity = 'Minor';
-    } else if (result.successes > 0 && result.successes < dv) {
-        outcomeLabel = 'Partial Success';
-        backlashSeverity = 'Moderate';
-    } else {
-        outcomeLabel = 'Miss';
-        backlashSeverity = 'Major';
-    }
-
-    let backlashDesc = '';
-    if (backlashSeverity === 'Minor') {
-        backlashDesc = 'Fatigue +1 or -1 die on next roll (GM choice).';
-    } else if (backlashSeverity === 'Moderate') {
-        backlashDesc = 'Harm 1 (stress) or a minor Condition.';
-    } else if (backlashSeverity === 'Major') {
-        backlashDesc = 'Harm 2, permanent Scar, or reality fracture (GM choice).';
-    } else {
-        backlashDesc = 'No backlash.';
-    }
-
-    const spellName = activeTags.join(' ');
-
-    // Show result in a modal
-    const html = `
-        <div style="display:flex;flex-direction:column;gap:0.3rem;">
-            <div><strong>${escHtml(spellName)}</strong> (DV ${dv})</div>
-            <div>Pool: ${pool}d (Wits ${wits} + Arcana ${arcana})</div>
-            <div>Roll: ${result.dice.join(', ')} → ${result.successes} successes</div>
-            ${result.storyBeats > 0 ? `<div style="color:var(--text3);">${result.storyBeats} Story Beats generated</div>` : ''}
-            <div><strong>Outcome:</strong> ${outcomeLabel}</div>
-            ${backlashSeverity !== 'None' ? `<div style="color:var(--red);">⚡ Backlash: ${backlashSeverity} — ${backlashDesc}</div>` : '<div style="color:var(--green);">✅ No backlash.</div>'}
-            ${result.criticalEffect ? `<div style="color:var(--gold);">✨ Critical: ${result.criticalEffect}</div>` : ''}
-            <div style="font-size:0.8rem;color:var(--text2);">"The Weave's receipt is your teacher." – Lysandra</div>
-        </div>
-    `;
-
-    showToastWithHTML(html, result.successes >= dv ? 'success' : 'warning');
-};
-
-window.calculatorShowHistory = function() {
-    if (spellHistory.length === 0) {
-        showToast('No spell history yet.', 'info');
-        return;
-    }
-    
-    const list = spellHistory.slice(-5).reverse().map(s =>
-        `• ${s.name} (DV ${s.dv}) – ${s.tags.join(' ')}`
-    ).join('\n');
-    
-    showToastWithHTML(`
-        <div style="display:flex;flex-direction:column;gap:0.3rem;">
-            <div style="font-weight:600;">📜 Recent Spells</div>
-            <div style="font-size:0.85rem;color:var(--text2);max-height:200px;overflow-y:auto;">${escHtml(list)}</div>
-            <button class="btn btn-xs btn-secondary" onclick="this.closest('div').parentElement.remove()">Close</button>
-        </div>
-    `, 'info');
-};
-
-// ============================================================
-// UPDATE RESULT
-// ============================================================
+    return { dv, totalMod, breakdown, unknownTags };
+}
 
 function updateResult() {
     const resultDiv = document.getElementById('calc-result');
@@ -556,18 +897,27 @@ function updateResult() {
 
     // Update tags display
     if (activeTags.length === 0) {
-        tagsContainer.innerHTML = `<span style="font-size:0.7rem;color:var(--text3);">Click a tag to remove it.</span>`;
+        tagsContainer.innerHTML = `<span style="font-size:0.65rem;color:var(--text3);">Add tags to build your spell.</span>`;
     } else {
         tagsContainer.innerHTML = activeTags.map(tag => {
             const def = tagDefinitions ? tagDefinitions.get(tag) : null;
             const color = def ? CATEGORY_COLORS[def.category] || 'var(--gold)' : 'var(--gold)';
+            const mod = def ? def.mod : 1;
             return `
-                <span class="tag-badge" style="display:inline-flex;align-items:center;gap:0.2rem;padding:0.1rem 0.4rem;border-radius:12px;background:${color}22;border:1px solid ${color};font-size:0.75rem;color:${color};cursor:pointer;" onclick="window.calculatorRemoveTag('${tag}')">
+                <span class="tag-badge" style="display:inline-flex;align-items:center;gap:0.2rem;padding:0.1rem 0.4rem;border-radius:12px;background:${color}22;border:1px solid ${color};font-size:0.7rem;color:${color};cursor:pointer;" 
+                      onclick="window.calculatorRemoveTag('${tag}')"
+                      onmouseenter="window.calculatorShowHint('${tag}')"
+                      onmouseleave="window.calculatorClearHint()">
                     ${escHtml(tag)}
-                    <span style="font-size:0.6rem;">✕</span>
+                    <span style="font-size:0.55rem;opacity:0.7;">+${mod}</span>
+                    <span style="font-size:0.55rem;">✕</span>
                 </span>
             `;
         }).join('');
+        // Update hint for last tag
+        if (activeTags.length > 0) {
+            window.calculatorShowHint(activeTags[activeTags.length - 1]);
+        }
     }
 
     // Compute results
@@ -581,69 +931,67 @@ function updateResult() {
         return;
     }
 
-    let dv = 1 + activeTags.length;
-    let totalMod = 0;
-    let breakdown = [];
-    let unknownTags = [];
-
-    for (const tag of activeTags) {
-        if (tagDefinitions && tagDefinitions.has(tag)) {
-            const def = tagDefinitions.get(tag);
-            const mod = def.mod || 1;
-            totalMod += mod;
-            const danger = mod > 1 ? '⚡' : '';
-            breakdown.push(`${tag}${danger} (${mod})`);
-        } else {
-            unknownTags.push(tag);
-            breakdown.push(`${tag} (?)`);
-        }
-    }
-    dv += totalMod;
+    const { dv, totalMod, breakdown, unknownTags } = calculateDV(activeTags);
 
     // Backlash risk
-    let risk = 'Low';
-    let riskColor = 'var(--green)';
-    if (dv >= 6) { risk = 'High'; riskColor = 'var(--red)'; }
-    else if (dv >= 4) { risk = 'Medium'; riskColor = 'var(--orange)'; }
+    let riskLevel, riskColor, riskDesc;
+    if (dv <= 3) {
+        riskLevel = 'Low';
+        riskColor = 'var(--green)';
+        riskDesc = 'Minor Backlash: Fatigue or -1 die.';
+    } else if (dv <= 5) {
+        riskLevel = 'Moderate';
+        riskColor = 'var(--orange)';
+        riskDesc = 'Moderate Backlash: Harm 1 or a Condition.';
+    } else if (dv <= 7) {
+        riskLevel = 'High';
+        riskColor = 'var(--red)';
+        riskDesc = 'Major Backlash: Harm 2 or a Scar.';
+    } else {
+        riskLevel = 'Catastrophic';
+        riskColor = '#8b0000';
+        riskDesc = 'Catastrophic Backlash: Harm 3, permanent damage, or reality fracture.';
+    }
 
-    // Build spell preview
+    // Spell preview
     const spellName = activeTags.join(' ');
+    const spellEffect = generateSpellDescription(activeTags);
 
     resultDiv.innerHTML = `
-        <div style="display:flex;flex-direction:column;gap:0.2rem;">
+        <div style="display:flex;flex-direction:column;gap:0.2rem;height:100%;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.2rem;">
                 <span style="font-weight:600;font-size:0.95rem;color:var(--gold);">${escHtml(spellName)}</span>
-                <span style="font-size:0.8rem;color:var(--text3);">DV ${dv}</span>
+                <span style="font-size:0.8rem;font-weight:600;color:${riskColor};padding:0.05rem 0.4rem;border-radius:8px;background:${riskColor}22;border:1px solid ${riskColor};">DV ${dv}</span>
             </div>
-            <div style="font-size:0.7rem;color:var(--text3);">
+            <div style="font-size:0.75rem;color:var(--text2);font-style:italic;margin-bottom:0.1rem;">
+                "${escHtml(spellEffect)}"
+            </div>
+            <div style="font-size:0.65rem;color:var(--text3);">
                 ${breakdown.join(' + ')}
                 ${unknownTags.length ? `<span style="color:var(--red);"> ⚠️ Unknown: ${unknownTags.join(', ')}</span>` : ''}
             </div>
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;font-size:0.75rem;">
-                <span>Tags: ${activeTags.length}</span>
-                <span>Modifiers: +${totalMod}</span>
-                <span style="color:${riskColor};">Risk: ${risk}</span>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;font-size:0.7rem;border-top:1px solid var(--border);padding-top:0.1rem;margin-top:0.1rem;">
+                <span>📊 Tags: ${activeTags.length}</span>
+                <span>📐 Modifiers: +${totalMod}</span>
+                <span style="color:${riskColor};">💥 Risk: ${riskLevel}</span>
+                <span style="font-size:0.6rem;color:var(--text3);">${riskDesc}</span>
             </div>
-            ${risk === 'High' ? `<div style="font-size:0.7rem;color:var(--red);">⚠️ High risk of catastrophic backlash!</div>` : ''}
-            <div style="font-size:0.65rem;color:var(--text3);font-style:italic;margin-top:0.1rem;">
-                "The Weave's receipt is your teacher." – Lysandra
-            </div>
+            ${riskLevel === 'Catastrophic' ? `<div style="font-size:0.7rem;color:#8b0000;font-weight:600;">⚠️ THIS SPELL COULD UNMAKE YOU. Proceed with caution.</div>` : ''}
         </div>
     `;
 }
 
 // ============================================================
-// TOAST WITH HTML
+// TOAST WITH HTML (shared)
 // ============================================================
 
 function showToastWithHTML(html, type = 'info') {
-    // Use the same helper from spellbook if available, or fallback
+    // Use the shared helper from the module if available
     if (typeof window.spellbookShowToastWithHTML === 'function') {
         window.spellbookShowToastWithHTML(html, type);
         return;
     }
 
-    // Fallback implementation
     const modal = document.createElement('div');
     modal.style.cssText = `
         position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -653,8 +1001,8 @@ function showToastWithHTML(html, type = 'info') {
     `;
     const inner = document.createElement('div');
     inner.style.cssText = `
-        background: var(--bg1); padding: 1.5rem; border-radius: var(--radius);
-        max-width: 450px; width: 90%; border: 1px solid var(--border);
+        background: var(--bg1); padding: 1.2rem; border-radius: var(--radius);
+        max-width: 420px; width: 90%; border: 1px solid var(--border);
         box-shadow: 0 8px 32px rgba(0,0,0,0.5);
         max-height: 80vh; overflow-y: auto;
     `;
@@ -671,11 +1019,11 @@ function showToastWithHTML(html, type = 'info') {
         document.head.appendChild(style);
     }
 
-    setTimeout(() => { if (modal.parentNode) modal.remove(); }, 10000);
+    setTimeout(() => { if (modal.parentNode) modal.remove(); }, 12000);
 }
 
 // ============================================================
 // EXPORT
 // ============================================================
 
-export { renderCalculator, loadWikiTags }; 
+export { renderCalculator, loadWikiTags };
