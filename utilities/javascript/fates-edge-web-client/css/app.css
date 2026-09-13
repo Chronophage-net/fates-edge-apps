@@ -1954,3 +1954,28 @@ dialog.creature-detail-dialog::backdrop {
 .badge-local { background: var(--blue-glow); color: var(--blue-light); }
 .badge-remote { background: var(--bg4); color: var(--text2); }
 .badge-cloned { background: var(--green-glow); color: var(--green); }
+
+/* ----- Decks: GM guidance on an esoteric draw -----
+   Some generator entries hand the GM a riddle with no stated answer or a
+   consequence the entry names and never defines. Those carry a `gm_note`,
+   rendered as its own collapsible block under the card meaning rather than
+   inline with it: it is advice to the person running the table, not a
+   description of the card, and it is often several paragraphs. Closed by
+   default so a spread still reads as four card meanings at a glance. */
+.deck-gm-note > summary::-webkit-details-marker { display: none; }
+.deck-gm-note > summary::marker { content: ''; }
+.deck-gm-note > summary::before {
+    content: '▸';
+    display: inline-block;
+    margin-inline-end: 0.35rem;
+    transition: transform var(--transition);
+}
+.deck-gm-note[open] > summary::before { transform: rotate(90deg); }
+.deck-gm-note > summary:hover { color: var(--gold-light); }
+.deck-gm-note > summary:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--gold-glow);
+    border-radius: var(--radius-sm);
+}
+.deck-gm-note p:first-child { margin-top: 0; }
+.deck-gm-note p:last-child { margin-bottom: 0; }
