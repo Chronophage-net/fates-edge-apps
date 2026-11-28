@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-11-27T23:18:37.498Z",
+  "generated": "2026-11-28T19:15:17.052Z",
   "documents": [
     {
       "id": "srd",
@@ -1998,6 +1998,20 @@
       "order": 11
     },
     {
+      "id": "the_hunger_that_answers",
+      "title": "The Hunger That Answers",
+      "file": "Fates_-_Edge_-_-The-_-Hunger-_-That-_-Answers.html",
+      "path": "/data/docs/novels/",
+      "category": "novels",
+      "categoryLabel": "Novels & Novellas",
+      "core": false,
+      "active": true,
+      "subcategory": "standalone-novels",
+      "subcategoryLabel": "Standalone Novels",
+      "subcategoryOrder": 8,
+      "order": 6
+    },
+    {
       "id": "the_invokers_guide",
       "title": "The Invokers Guide",
       "file": "Fates_-_Edge_-_-The-_-Invokers-_-Guide.html",
@@ -2532,7 +2546,7 @@
       "active": true
     }
   ],
-  "total_count": 173,
-  "active_count": 173,
+  "total_count": 174,
+  "active_count": 174,
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }
