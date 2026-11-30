@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-11-28T19:15:17.052Z",
+  "generated": "2026-11-30T01:42:10.489Z",
   "documents": [
     {
       "id": "srd",
@@ -2036,6 +2036,20 @@
       "order": 9
     },
     {
+      "id": "the_kindness_of_spiders",
+      "title": "The Kindness of Spiders",
+      "file": "Fates_-_Edge_-_-The-_-Kindness-_-of-_-Spiders.html",
+      "path": "/data/docs/novels/",
+      "category": "novels",
+      "categoryLabel": "Novels & Novellas",
+      "core": false,
+      "active": true,
+      "subcategory": "standalone-novels",
+      "subcategoryLabel": "Standalone Novels",
+      "subcategoryOrder": 8,
+      "order": 7
+    },
+    {
       "id": "the_lady_under_the_waves",
       "title": "The Lady Under the Waves",
       "file": "Fates_-_Edge_-_-The-_-Lady-_-Under-_-the-_-Waves.html",
@@ -2546,7 +2560,7 @@
       "active": true
     }
   ],
-  "total_count": 174,
-  "active_count": 174,
+  "total_count": 175,
+  "active_count": 175,
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }
