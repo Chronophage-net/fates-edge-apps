@@ -210,7 +210,7 @@
 </div>
 <div class="card panel-red">
 <div class="card-title">The Human Element</div>
-<p class="text-sm mt-1"><em>"Soldiers are not numbers. They are names with fears, hopes, and mothers."</em> Morale, exhaustion, loyalty, and fear are the true determinants of battle. <strong>Morale is the army's HP.</strong> Track it, feed it, protect it.</p>
+<p class="text-sm mt-1"><em>"Soldiers are not numbers. They are names with fears, hopes, and mothers."</em> Morale, exhaustion, loyalty, and fear are the true determinants of battle. <strong>Morale is what an army actually loses.</strong> Track it, feed it, protect it.</p>
 </div>
 <div class="card panel-purple">
 <div class="card-title">The Economy of Force</div>
@@ -220,7 +220,7 @@
 <h3 id="core-systems">1.2 War and the Core Systems</h3>
 <p class="text-sm">The Art of War integrates with Fate's Edge's existing mechanics rather than replacing them.</p>
 <ul class="text-sm">
-<li><strong>Dice Pools:</strong> Unit actions use Attribute + Skill pools, exactly like individual actions. Commanders roll Leadership + Tactics to issue orders; units roll Melee + Cohesion to attack.</li>
+<li><strong>Dice Pools:</strong> Unit actions use Attribute + Skill pools, exactly like individual actions. Commanders roll Presence + Insight to issue orders; units roll Melee + Cohesion to attack.</li>
 <li><strong>Position and Effect:</strong> Apply at every scale. A unit charging downhill is Dominant; a unit caught in a crossfire is Desperate.</li>
 <li><strong>Story Beats (SB):</strong> The GM spends SB to introduce friction — a messenger killed, a bridge collapsing, a regiment's morale breaking.</li>
 <li><strong>Boons:</strong> Commanders spend Boons to rally troops, redirect attacks, or gain insight into enemy plans.</li>
@@ -308,7 +308,7 @@
 <li>Entering an enemy's ZoC ends your movement and places you in melee (<span class="badge badge-blue">Controlled</span> with that enemy).</li>
 <li><strong>Leaving ZoC</strong> requires a Disengage test: <span class="badge badge-gray">DV 4</span> plus modifiers. Failure leaves you <span class="badge badge-red">Desperate</span> for your next action.</li>
 <li><strong>Stacked ZoC:</strong> +1 to Disengage DV per extra enemy.</li>
-<li><strong>Pushing through ZoC:</strong> Athletics or Acrobatics vs <span class="badge badge-gray">DV 4 + (N − 1)</span>, where N is the number of enemies. Success continues movement; failure ends it. Either way, take one cost: gain 1 Fatigue, OR the GM gains 1 SB, OR your next action drops a step (Controlled → Risky, or Risky → Desperate).</li>
+<li><strong>Pushing through ZoC:</strong> Athletics or Acrobatics vs <span class="badge badge-gray">DV 4 + (N − 1)</span>, where N is the number of enemies. Success continues movement; failure ends it. Either way, take one cost: gain 1 Fatigue, OR the GM gains 1 SB, OR your next action drops a step (Dominant → Controlled, or Controlled → Desperate).</li>
 </ul>
 <h3 id="cover-position">Cover &amp; Position</h3>
 <ul class="text-sm">
@@ -539,9 +539,9 @@
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <tr><th>Action</th><th>Roll</th><th>Effect</th></tr>
 <tr><td>Rally (Commander)</td><td>Presence + Sway vs. DV (Cohesion deficit)</td><td>Restore up to 2 Cohesion on success; partial restores 1</td></tr>
-<tr><td>Flank</td><td>Tactics vs. enemy Command (opposed)</td><td>Success: +1 Position on next attack. Critical: +2 Position (Dominant)</td></tr>
-<tr><td>Feint</td><td>Deception vs. enemy Perception (opposed)</td><td>Success: next friendly action gains +1 Position. Partial: both sides −1 Position</td></tr>
-<tr><td>Set Against Charge</td><td>Tactics + Command (DV 3)</td><td>Success: +2 Effect vs. charging enemies this round. Failure: Desperate vs. charges</td></tr>
+<tr><td>Flank</td><td>Wits + Insight vs. the enemy commander’s Wits + Insight (opposed)</td><td>Success: +1 Position on next attack. Critical: +2 Position (Dominant)</td></tr>
+<tr><td>Feint</td><td>Wits + Deception vs. the enemy commander’s Wits + Insight (opposed)</td><td>Success: next friendly action gains +1 Position. Partial: both sides −1 Position</td></tr>
+<tr><td>Set Against Charge</td><td>Wits + Insight (DV 3)</td><td>Success: +2 Effect vs. charging enemies this round. Failure: Desperate vs. charges</td></tr>
 <tr><td>Volley Fire (Ranged)</td><td>—</td><td>Area attack; Harm 1 to all in the zone (Harm 2 on critical). Costs 1 Resource</td></tr>
 <tr><td>Suppressive Fire (Ranged)</td><td>—</td><td>Affected units suffer −1 Position until they leave the zone; suppresses one round (two on critical)</td></tr>
 <tr><td>Breach (Infantry)</td><td>Melee + Cohesion vs. enemy Melee + Cohesion (opposed)</td><td>Success: opens a gap in the enemy line. Failure: unit is repulsed (Morale −1)</td></tr>
@@ -648,7 +648,7 @@
 <div class="table-wrap">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <caption>Unit Harm Tracks</caption>
-<tr><th>Cap</th><th>Harm Levels</th></tr>
+<tr><th>Cap</th><th>Harm it can take</th></tr>
 <tr><td>1</td><td>2</td></tr>
 <tr><td>2</td><td>3</td></tr>
 <tr><td>3</td><td>4</td></tr>
@@ -808,7 +808,7 @@
 <caption>Supply Sources</caption>
 <tr><th>Source</th><th>Roll</th><th>Success</th><th>Partial</th><th>Miss</th></tr>
 <tr><td>Local Foraging</td><td>Lore + Cap</td><td>Gain 1 Food</td><td>Gain 1 Food but lose 1 Cohesion (annoying the locals)</td><td>Gain nothing; may provoke local opposition</td></tr>
-<tr><td>Supply Lines</td><td>Command + Logistics</td><td>Supplies arrive; all tracks retreat</td><td>Supplies arrive damaged; retreat one track</td><td>Supplies delayed; tracks advance</td></tr>
+<tr><td>Supply Lines</td><td>Wits + Lore</td><td>Supplies arrive; all tracks retreat</td><td>Supplies arrive damaged; retreat one track</td><td>Supplies delayed; tracks advance</td></tr>
 <tr><td>Requisition (raiding)</td><td>Melee + Cap</td><td>Gain 2 Food/Arms/Materials</td><td>Gain 1 Food; lose a unit</td><td>Gain nothing; lose a unit</td></tr>
 </table></div>
 </div>
@@ -927,7 +927,7 @@
 <div class="table-wrap">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <caption>A.3 Unit Harm</caption>
-<tr><th>Cap</th><th>Harm Levels</th></tr>
+<tr><th>Cap</th><th>Harm it can take</th></tr>
 <tr><td>1</td><td>2</td></tr>
 <tr><td>2</td><td>3</td></tr>
 <tr><td>3</td><td>4</td></tr>
@@ -1204,7 +1204,7 @@
 <ol class="text-sm">
 <li><strong>The First Blood</strong> — a claimant is assassinated or nearly poisoned, and the kingdom erupts into shifting alliances and street-corner skirmishes. Key decision: which claimant do the PCs support, and can they survive the opening weeks of fluid loyalty?</li>
 <li><strong>The Battle of the Three Armies</strong> — all three claimants meet on one field outside the capital. Key decision: join the fight on one side, or attempt a three-way parley (Presence + Sway vs. a DV that rises with each claimant's suspicion; success buys a cease-fire and a shot at power-sharing).</li>
-<li><strong>The Siege of the Capital</strong> — the two victors besiege the last claimant in the ancient capital. Key decision on the defeated claimant's fate: <em>Justice</em> (Wits + Law; a trial that may create a martyr), <em>Exile</em> (removes the danger, but a possible future rebel remains at large), or a <em>Puppet Regime</em> (Presence + Sway to maintain the façade; stable control but risk of future insurgency).</li>
+<li><strong>The Siege of the Capital</strong> — the two victors besiege the last claimant in the ancient capital. Key decision on the defeated claimant's fate: <em>Justice</em> (Wits + Lore; a trial that may create a martyr), <em>Exile</em> (removes the danger, but a possible future rebel remains at large), or a <em>Puppet Regime</em> (Presence + Sway to maintain the façade; stable control but risk of future insurgency).</li>
 </ol>
 <p class="text-sm"><strong>Potential Endings:</strong> the <em>True Heir's Victory</em> (stable but ossified, resistant to change); the <em>Reformer's Victory</em> (dynamic and open, but ancient traditions lost); the <em>Puppet's Victory</em> (wealthy and at peace, but not its own master); or the <em>Peasant's Victory</em> (a fragile new Republic, free of monarchs but weak and fractious).</p>
 <h3 id="optional-twists">Optional Twists (Applicable to Any Seed)</h3>
