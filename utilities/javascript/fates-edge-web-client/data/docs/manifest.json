@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-11-30T01:42:10.489Z",
+  "generated": "2026-11-30T15:01:24.268Z",
   "documents": [
     {
       "id": "srd",
@@ -2154,6 +2154,20 @@
       "order": 2
     },
     {
+      "id": "the_ninth_stitch",
+      "title": "The Ninth Stitch",
+      "file": "Fates_-_Edge_-_-The-_-Ninth-_-Stitch.html",
+      "path": "/data/docs/novels/",
+      "category": "novels",
+      "categoryLabel": "Novels & Novellas",
+      "core": false,
+      "active": true,
+      "subcategory": "standalone-novels",
+      "subcategoryLabel": "Standalone Novels",
+      "subcategoryOrder": 8,
+      "order": 8
+    },
+    {
       "id": "the_paper_table",
       "title": "The Paper Table",
       "file": "Fates_-_Edge_-_-The-_-Paper-_-Table.html",
@@ -2560,7 +2574,7 @@
       "active": true
     }
   ],
-  "total_count": 175,
-  "active_count": 175,
+  "total_count": 176,
+  "active_count": 176,
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }
