@@ -103,18 +103,25 @@
       ]
     },
     {
+      "id": "saikou-lerris",
+      "label": "Saikou Ira and Lerris Fenwood",
+      "order": 8,
+      "files": [
+        "Fates_-_Edge_-_-The-_-Hunger-_-That-_-Answers.html",
+        "Fates_-_Edge_-_-The-_-Kindness-_-of-_-Spiders.html",
+        "Fates_-_Edge_-_-The-_-Ninth-_-Stitch.html"
+      ]
+    },
+    {
       "id": "standalone-novels",
       "label": "Standalone Novels",
-      "order": 8,
+      "order": 9,
       "files": [
         "Fates_-_Edge_-_-The-_-Bell-_-That-_-Counts-_-to-_-Nine.html",
         "Fates_-_Edge_-_-The-_-Guest-_-Who-_-Brought-_-Death.html",
         "Fates_-_Edge_-_-What-_-the-_-Mountain-_-Keeps.html",
         "Fates_-_Edge_-_-The-_-Serpents-_-Coil.html",
-        "Fates_-_Edge_-_-What-_-the-_-Water-_-Kept.html",
-        "Fates_-_Edge_-_-The-_-Hunger-_-That-_-Answers.html",
-        "Fates_-_Edge_-_-The-_-Kindness-_-of-_-Spiders.html",
-        "Fates_-_Edge_-_-The-_-Ninth-_-Stitch.html"
+        "Fates_-_Edge_-_-What-_-the-_-Water-_-Kept.html"
       ]
     }
   ]
