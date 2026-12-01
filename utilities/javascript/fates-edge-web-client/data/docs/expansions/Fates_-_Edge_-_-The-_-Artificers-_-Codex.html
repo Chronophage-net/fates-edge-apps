@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fate's Edge — The Artificer's Codex</title>
+<style>
+    :root {
+        --bg1: #08080c;
+        --bg2: #131318;
+        --bg3: #1c1c24;
+        --bg4: #262630;
+        --text: #e4e2e6;
+        --text2: #ada8b4;
+        --text3: #7c7684;
+        --gold: #74945f;
+        --gold-hover: #8bab74;
+        --border: #33303c;
+        --red: #8e2a2a;
+        --green: #3d7a52;
+        --blue: #3c6e8f;
+        --purple: #5f3f7a;
+        --orange: #a8622a;
+        --brass: #9c7a3c;
+        --mist: #4f6b73;
+        --radius: 8px;
+        --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        background: var(--bg1);
+        background-image: radial-gradient(circle at 50% 0%, #131a13 0%, #08080c 60%);
+        color: var(--text);
+        font-family: var(--font);
+        padding: 1.5rem;
+        max-width: 1100px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+    h1, h2, h3, h4, h5 { color: var(--gold); margin: 0.8rem 0 0.4rem; }
+    h1 { font-size: 1.9rem; border-bottom: 2px solid var(--gold); padding-bottom: 0.3rem; }
+    h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.2rem; margin-top: 1.6rem; }
+    h3 { font-size: 1.12rem; }
+    h4 { font-size: 0.95rem; color: var(--text); }
+    p { margin: 0.4rem 0; }
+    a { color: var(--gold); text-decoration: none; }
+    a:hover { color: var(--gold-hover); }
+    ul, ol { margin: 0.4rem 0 0.4rem 1.4rem; }
+    li { margin: 0.15rem 0; }
+    .panel {
+        background: var(--bg2);
+        border-radius: var(--radius);
+        padding: 0.7rem 0.9rem;
+        border: 1px solid var(--border);
+        margin: 0.6rem 0;
+    }
+    .panel-gold { border-left: 4px solid var(--gold); }
+    .panel-red { border-left: 4px solid var(--red); }
+    .panel-blue { border-left: 4px solid var(--blue); }
+    .panel-green { border-left: 4px solid var(--green); }
+    .panel-purple { border-left: 4px solid var(--purple); }
+    .panel-orange { border-left: 4px solid var(--orange); }
+    .panel-mist { border-left: 4px solid var(--mist); }
+    .panel > strong:first-child, .panel > .panel-title { display: block; color: var(--gold); margin-bottom: 0.3rem; }
+    .badge {
+        display: inline-block;
+        padding: 0.08rem 0.55rem;
+        border-radius: 12px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .badge-gold { background: var(--gold); color: #0c1408; }
+    .badge-red { background: var(--red); color: #fff; }
+    .badge-green { background: var(--green); color: #fff; }
+    .badge-blue { background: var(--blue); color: #fff; }
+    .badge-purple { background: var(--purple); color: #fff; }
+    .badge-orange { background: var(--orange); color: #fff; }
+    .badge-mist { background: var(--mist); color: #fff; }
+    .badge-gray { background: var(--bg4); color: var(--text3); }
+    .flex { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+    .text-muted { color: var(--text3); }
+    .text-gold { color: var(--gold); }
+    .text-sm { font-size: 0.88rem; }
+    .text-xs { font-size: 0.72rem; }
+    .mt-1 { margin-top: 0.5rem; }
+    .rite-box {
+        background: var(--bg3);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--brass);
+        padding: 0.6rem 0.9rem;
+        margin: 0.7rem 0;
+    }
+    .rite-box h4 { color: var(--brass); font-size: 1rem; }
+    .rite-box .rite-meta { margin: 0.15rem 0 0.4rem; }
+    .order-box {
+        background: var(--bg2);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        padding: 0.7rem 0.9rem;
+        margin: 0.8rem 0;
+    }
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 0.6rem 0;
+        font-size: 0.88rem;
+        background: var(--bg2);
+        border-radius: var(--radius);
+        overflow: hidden;
+    }
+    th, td {
+        border: 1px solid var(--border);
+        padding: 0.4rem 0.6rem;
+        text-align: left;
+        vertical-align: top;
+    }
+    th { background: var(--bg4); color: var(--gold); font-weight: 600; }
+    tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+    .toc { background: var(--bg3); border-radius: var(--radius); padding: 0.6rem 0.9rem; border: 1px solid var(--border); }
+    .toc-title { color: var(--gold); font-weight: 600; display: block; margin-bottom: 0.3rem; }
+    .toc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+    .toc a { color: var(--text2); display: block; padding: 0.1rem 0; font-size: 0.85rem; }
+    .toc a:hover { color: var(--gold); }
+    @media (max-width: 700px) { .toc-grid { grid-template-columns: 1fr; } }
+    blockquote {
+        border-left: 3px solid var(--gold);
+        padding-left: 1rem;
+        margin: 0.6rem 0;
+        color: var(--text2);
+        font-style: italic;
+    }
+    footer {
+        font-size: 0.75rem;
+        color: var(--text3);
+        text-align: center;
+        padding: 1.2rem 0 0.4rem;
+    }
+</style>
+<style data-fe-reader-added="styles">
+.fe-reading-document { line-height: 1.75; min-width: 0; overflow-wrap: break-word; }
+.fe-reading-document h1 { margin-top: 3.5rem; margin-bottom: 1.2rem; line-height: 1.25; }
+.fe-reading-document h2 { margin-top: 3rem; margin-bottom: 1rem; padding-top: .6rem; line-height: 1.3; }
+.fe-reading-document h3 { margin-top: 2.2rem; margin-bottom: .8rem; line-height: 1.35; }
+.fe-reading-document h4, .fe-reading-document h5, .fe-reading-document h6 { margin-top: 1.7rem; margin-bottom: .6rem; }
+.fe-reading-document p { margin-block: .8rem; }
+.fe-reading-document li { margin-block: .35rem; }
+.fe-reading-document :target { scroll-margin-top: 2rem; }
+.fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { padding: 1rem 1.2rem; margin-block: 1.2rem 2rem; border: 1px solid var(--border, #888); border-radius: .5rem; font-family: system-ui, sans-serif; text-align: start; font-size: .95rem; line-height: 1.6; }
+.fe-reading-document .fe-reader-note p { margin: .5rem 0; }
+.fe-reading-document .fe-reader-note nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.fe-reading-document .fe-reader-contents summary { cursor: pointer; font-weight: 600; }
+.fe-reading-document .fe-reader-contents ul { padding-inline-start: 1.3rem; }
+.fe-reading-document .fe-table-scroll { max-width: 100%; overflow-x: auto; margin-block: 1.2rem; }
+.fe-reading-document .fe-table-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.fe-reading-document img { max-width: 100%; height: auto; }
+.fe-reading-document pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 600px) { .fe-reading-document h1 { font-size: 1.8rem; } .fe-reading-document h2 { font-size: 1.5rem; } .fe-reading-document .fe-reader-note { padding: .8rem; } }
+@media print { .fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { display: none; } .fe-reading-document h1, .fe-reading-document h2, .fe-reading-document h3 { break-after: avoid; } .fe-reading-document .fe-table-scroll { overflow: visible; } }
+</style></head>
+<body><article class="fe-reading-document" data-fe-reader-wrapper="content"><aside aria-label="Reading context" class="fe-reader-note" data-fe-reader-added="orientation"><p><strong>Expansions · specialist reference</strong></p><p>Read the core rules first, then this document’s scope, prerequisites, and procedures. Apply only changes it explicitly states; a missing restatement is not a general exception. The SRD and extensions in the Player’s and GM Guides remain the core reference, and the core loop still applies.</p><nav aria-label="Library reading links"><a href="../resources/Reading-Guide.html">Where to start: library reading guide</a><a href="../srd/index.html">Core mechanic</a><a href="../complete-worldbook/index.html">Setting: Travel / Worldbook</a></nav></aside><details class="fe-reader-contents" data-fe-reader-added="contents"><summary>On this page</summary><ul><li><a href="#reader-section-1">The Artificer's Codex</a></li><li><a href="#reading-route">How to use this book</a></li><li><a href="#the-philosophy-of-making">The Philosophy of Making</a></li><li><a href="#the-tools-of-the-trade">The Tools of the Trade</a></li><li><a href="#the-crafting-process">The Crafting Process</a></li><li><a href="#maintaining-your-creations">Maintaining Your Creations</a></li><li><a href="#sample-creations">Sample Creations</a></li><li><a href="#the-ninth-rule">The Ninth Rule</a></li><li><a href="#sample-components-by-region">Sample Components by Region</a></li><li><a href="#the-artificers-mantras">The Artificer’s Mantras</a></li></ul></details><h1 id="reader-section-1">The Artificer's Codex</h1>
+<p class="subtitle">A Debate Between Brothers on the Nature of Making</p><section aria-labelledby="reading-route" data-fe-reader-added="reading-route"><h2 id="reading-route">How to use this book</h2><p>Korrin and Durin disagree about everything except the rules: both brothers use the same procedure, which is the core crafting bench with a few additions. Read the letters for the two philosophies, then the rules chapters in order.</p><ul><li><strong>Know the scale:</strong> <a href="#the-spectrum-of-power">The Spectrum of Power</a> sets each tier’s XP, Obligation, Timer and usual DV.</li><li><strong>Set up the bench:</strong> <a href="#the-workshop">The Workshop</a> and <a href="#components">Components</a> decide your Position; neither changes the DV.</li><li><strong>Make it:</strong> <a href="#the-timer">The Timer</a>, <a href="#the-imbuement-roll">The Imbuement Roll</a> and <a href="#flaws">Flaws</a> are one procedure, not three tests.</li><li><strong>Keep it:</strong> <a href="#upkeep">Upkeep</a> and <a href="#item-status">Item Status</a>, then <a href="#sample-creations">Sample Creations</a> for priced examples.</li></ul><p><strong>Changes to keep visible:</strong> the four upper tiers are the core Wonder tiers under the brothers’ names, at the core prices. Cantrip-Infused items are the Codex’s own addition: narrative-only magic at no XP, still costing 1 Obligation. Workshops are ordinary Assets, and the roll that fills a project’s last segment is its imbuement—there is no second roll.</p></section>
+<blockquote>
+<p><em>“The Monad teaches that nothing is ever finished—only briefly sufficient. A blade that cannot be improved is a blade that has already begun to die.”</em> — <strong>Korrin Iron-Stroke</strong>, Runekeeper of the Clockwork Monad</p>
+</blockquote>
+<blockquote>
+<p><em>“The Breath teaches that a thing made with joy is never truly finished—it lives, it breathes, it remembers the hand that shaped it. Perfection is not a direction. It is a cage.”</em> — <strong>Durin Deep-Heart</strong>, Forge-Warden of the First Breath</p>
+</blockquote>
+<p><em>Khaz-Vurim, 832 AR</em></p>
+<h4 id="rules-compatibility">Rules compatibility</h4>
+<p>The core rules comprise the SRD plus the extensions in the Player’s Guide and GM Guide. This expansion applies only its stated additions and exceptions. Keep the core loop: declare intent and approach, set Position and DV, roll Attribute + Skill, count successes and Story Beats, resolve the outcome, and apply consequences.</p>
+<p>Adds artificer projects, workshop procedures and construction timers. Everything here runs on the core crafting procedure (the SRD’s bench, and the Player’s Guide chapter on Gear, Magic Items, and Crafting): a magic item is a <strong>Wonder</strong>, made by filling a Project Timer with <strong>Attribute + Arcana</strong> rolls and paid for in XP and Obligation when it is finished. The Codex adds a fifth, smaller tier of item, workshops as Assets, and a richer vocabulary of components and Flaws. Where it gives a number, the number matches the core. Anything it introduces is an addition to the core loop, not a replacement for it: a named track or timer here is its own measure and never stands in for Fatigue, Harm or the Outcome Matrix, and no option waives the roll, the Story Beats it generates, or the stated cost unless it says so explicitly.</p>
+<h3 id="preface-a-letter-from-korrin">Preface: A Letter from Korrin</h3>
+<p><em>To whoever finds this battered journal—</em></p>
+<p>I am Korrin Iron-Stroke. I am an Aeler, which means I count my breaths, I measure my words, and I respect the proper order of things. I am a Runekeeper of the Clockwork Monad, which means I have spent my life learning that perfection is not a destination—it is a direction. And I am a craftsman, which means I understand that a well-made thing is a promise, and a promise is a weight that must be properly measured before it is incurred.</p>
+<p>My brother Durin disagrees with me. He always has.</p>
+<p>Durin is also an Aeler. He also counts his breaths and measures his words. But he follows the Breath of the First Forge—a patron he insists is older than the Monad, more primal, more <em>true</em>. He claims that the Monad’s obsession with perfection is a sickness, a slow grinding away of the soul. He says that making should be joyful, not exacting. He says that the best things are made in a moment of inspiration, not after a thousand iterations.</p>
+<p>He is wrong, of course. But he is my brother, so I have learned to tolerate his wrongness.</p>
+<p>This book is a record of our arguments. I have written my chapters; he has written his. We have not agreed on a single thing, but we have agreed to present our cases side by side, so that any craftsman who reads this may choose their own path.</p>
+<p>I have also included our practical guides to crafting, because even though we disagree on philosophy, we agree on the fundamentals: a forge must be hot, a hammer must be steady, and a creation must be maintained.</p>
+<p>Choose wisely. The path you take will shape not only your work, but your soul.</p>
+<p>— Korrin Iron-Stroke<br/>
+Khaz-Vurim, 832 AR<br/>
+(stamped with the seal of the Iteration Chorus)</p>
+<h3 id="a-response-from-durin">A Response from Durin</h3>
+<p><em>To whoever finds my brother’s tiresome journal—</em></p>
+<p>I am Durin Deep-Heart. I am also an Aeler. I also count my breaths and measure my words. But unlike my brother, I have not forgotten that a breath is not just a number—it is <em>life</em>. And a word is not just a measurement—it is <em>meaning</em>.</p>
+<p>Korrin thinks the world is a machine that needs to be perfected. He thinks every flaw is a failure, every imperfection a debt to be paid. He has spent his life trying to make things that cannot break, cannot fail, cannot surprise him. And in doing so, he has forgotten the joy of making.</p>
+<p>I follow the Breath of the First Forge. I follow the spark that lit the first fire, the warmth that softened the first metal, the inspiration that made the first craftsman pick up a stone and say, <em>“I can make this better.”</em></p>
+<p>My brother thinks the Breath is primitive. He thinks it is chaos. He thinks that making without a plan is making without purpose.</p>
+<p>He is wrong, of course. But he is my brother, so I have learned to tolerate his wrongness.</p>
+<p>This book is a record of our arguments. I have written my chapters; he has written his. We have not agreed on a single thing, but we have agreed to present our cases side by side, so that any craftsman who reads this may choose their own path.</p>
+<p>I have also included my practical guides to crafting, because even though we disagree on philosophy, we agree on the fundamentals: a forge must be hot, a hammer must be steady, and a creation must be loved.</p>
+<p>Choose wisely. The path you take will shape not only your work, but your joy.</p>
+<p>— Durin Deep-Heart<br/>
+Khaz-Vurim, 832 AR<br/>
+(stamped with the mark of the First Spark)</p>
+<h2 id="the-philosophy-of-making">The Philosophy of Making</h2>
+<h3 id="korrins-view-the-iterative-forge">Korrin’s View: The Iterative Forge</h3>
+<p>The world runs on improvement. Everything you touch, everything you shape, everything you refine—it all remembers the hand that made it better. In the Aeler holds, we say: “The mountain remembers every keystone that was properly measured.” In the Monad’s forge, we say: “The machine remembers every iteration that brought it closer to perfection.”</p>
+<p>When you craft a permanent magic item, you are not simply creating a tool. You are creating a <em>standard</em>. The item will demand that you maintain it, improve it, and never let it stagnate. The Monad who guided your work will expect you to continue the process of refinement. And the world itself will note the new shape you have forced into existence.</p>
+<p><strong>This is not a burden to be feared.</strong> It is a discipline to be embraced. A well-crafted item is like a well-sworn oath: it serves you faithfully if you serve it faithfully. But a neglected item—like a broken promise—will turn against you.</p>
+<p>The Monad does not ask for perfection. It asks for <em>progress</em>. Each iteration brings you closer to the ideal. Each refinement is a step toward the impossible. The journey is the point.</p>
+<p>— Korrin Iron-Stroke</p>
+<h3 id="durins-view-the-first-spark">Durin’s View: The First Spark</h3>
+<p>My brother thinks the world is a machine. He thinks everything can be measured, optimized, and perfected. He is wrong.</p>
+<p>The world is not a machine. It is a <em>forge</em>. It is hot, unpredictable, and alive. The best things are not made by careful planning—they are made by inspiration, by joy, by the sudden flash of understanding that comes when you stop trying to control everything and simply <em>make</em>.</p>
+<p>When you craft a permanent magic item, you are not creating a standard. You are creating a <em>story</em>. The item will remember the hand that shaped it, the heat of the forge, the moment of inspiration that brought it to life. The Breath who guided your work will expect you to <em>enjoy</em> the process. And the world itself will remember the joy you poured into your creation.</p>
+<p><strong>This is not a discipline to be embraced.</strong> It is a gift to be received. A well-crafted item is like a well-told tale: it lives, it breathes, it changes with the telling. But a joyless item—like a story told without heart—will never truly come alive.</p>
+<p>The Breath does not ask for perfection. It asks for <em>joy</em>. Each creation is a celebration. Each imperfection is a reminder that you are alive. The making is the point.</p>
+<p>— Durin Deep-Heart</p>
+<h3 id="the-spectrum-of-power">The Spectrum of Power</h3>
+<h4 id="korrins-table">Korrin’s Table</h4>
+<p>Not all magic items are created equal. I have learned to measure the weight of a creation before I begin the work. Use this scale as a guide:</p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><strong>Tier</strong></th>
+<th><strong>XP Cost</strong></th>
+<th><strong>Usual DV</strong></th>
+<th><strong>Timer</strong></th>
+<th><strong>Obligation</strong></th>
+<th><strong>Example</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cantrip-Infused</td>
+<td>—</td>
+<td>2</td>
+<td>[4]</td>
+<td>1</td>
+<td>A knife that always returns, a bell that rings at dawn</td>
+</tr>
+<tr>
+<td>Minor Enchantment</td>
+<td>2 XP</td>
+<td>3</td>
+<td>[6]</td>
+<td>1</td>
+<td>A cloak that hides your face, a ring that warns of lies</td>
+</tr>
+<tr>
+<td>Standard Item</td>
+<td>4 XP</td>
+<td>3–4</td>
+<td>[6]</td>
+<td>2</td>
+<td>A sword that burns with frost, a shield that remembers oaths</td>
+</tr>
+<tr>
+<td>Major Relic</td>
+<td>6 XP</td>
+<td>4</td>
+<td>[8]</td>
+<td>3</td>
+<td>A crown that bends wills, a staff that speaks to stones</td>
+</tr>
+<tr>
+<td>Masterwork of Legend</td>
+<td>8 XP</td>
+<td>5</td>
+<td>[10]</td>
+<td>4</td>
+<td>The Hammer That Unmakes, a sovereign ward-stone</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last four rows are the core Wonder tiers — Minor, Major, Prestige and Epic — under my names for them. <strong>Cantrip-Infused</strong> items are magic with no mechanical edge: they cost no XP, because XP pays for an edge in play, but they still cost Obligation, because they are still borrowed. DV is set by ambition; the column is the common case. DV 6–8 is open only to Tier IV hands at the ceiling of the craft, as the SRD allows.</p>
+<p><strong>Korrin’s Note:</strong> The Obligation cost is not optional. Even if you have no Patron, the item itself creates a debt—to the world, to the materials, to the memory of what you have shaped. A character who crafts a Major Relic without a Patron may find that the Relic itself <em>becomes</em> a Patron, demanding service and attention. The Monad is patient. The Monad collects.</p>
+<h4 id="durins-response">Durin’s Response</h4>
+<p>My brother’s table is useful, I admit. But it misses the point entirely.</p>
+<p>A thing is not measured by its power. It is measured by the <em>love</em> that went into it. A simple knife, made with joy, is worth more than a crown forged in cold perfection.</p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><strong>What Matters</strong></th>
+<th><strong>Why</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The inspiration</td>
+<td>The spark that began the work</td>
+</tr>
+<tr>
+<td>The process</td>
+<td>The joy of shaping and refining</td>
+</tr>
+<tr>
+<td>The story</td>
+<td>The memory of the making</td>
+</tr>
+<tr>
+<td>The love</td>
+<td>The care that makes it alive</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Durin’s Note:</strong> Yes, you can spend XP. Yes, you can track timers. But if you forget to <em>love</em> what you are making, you are making nothing at all. The Breath does not ask for perfection. It asks for you.</p>
+<h2 id="the-tools-of-the-trade">The Tools of the Trade</h2>
+<h3 id="the-workshop">The Workshop</h3>
+<h4 id="korrins-view-a-place-of-covenants">Korrin’s View: A Place of Covenants</h4>
+<p>Before you can craft anything of worth, you must have a workshop. A workshop is not a room; it is a threshold—a place where the ordinary becomes the extraordinary, and where the world’s rules are bent by the craftsman’s will.</p>
+<p>A proper workshop is measured, organized, and efficient. Every tool has its place. Every material is cataloged. Every project has its own space.</p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><strong>Tier</strong></th>
+<th><strong>XP Cost</strong></th>
+<th><strong>Downtime to Establish</strong></th>
+<th><strong>Benefits</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basic Forge</td>
+<td>4 XP (Minor Asset)</td>
+<td>1 day</td>
+<td>Dominant for Works and Cantrip-Infused or Minor items</td>
+</tr>
+<tr>
+<td>Enchanted Workshop</td>
+<td>8 XP (Standard Asset)</td>
+<td>1 week</td>
+<td>Dominant up to Standard Items</td>
+</tr>
+<tr>
+<td>Monadic Forge</td>
+<td>12 XP (Major Asset)</td>
+<td>1 month</td>
+<td>Dominant for any item; Obligation from work done here goes to the Clockwork Monad</td>
+</tr>
+</tbody>
+</table></div>
+<p>A workshop is an <strong>Asset</strong>: bought with XP, kept with the standard Asset upkeep. Working above its tier is Controlled; working without one is usually Desperate for anything magical. Once per project, spend 1 Boon to activate it: reduce the DV of the next bench roll by 1, or let the work survive one interruption without losing the scene.</p>
+<h4 id="durins-response-1">Durin’s Response</h4>
+<p>My brother’s workshop sounds like a tomb. Cold. Ordered. Dead.</p>
+<p>A proper workshop is not a room. It is a <em>living space</em>. It breathes with the heat of the forge, sings with the ring of the hammer, and remembers every project that has passed through it. Tools should be where you last used them, not where they are “supposed” to be. Materials should be within arm’s reach, not cataloged and locked away.</p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><strong>Tier</strong></th>
+<th><strong>XP Cost</strong></th>
+<th><strong>Downtime to Establish</strong></th>
+<th><strong>Benefits</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hearth Forge</td>
+<td>4 XP</td>
+<td>1 day</td>
+<td>As my brother’s Basic Forge; the forge feels <em>welcome</em></td>
+</tr>
+<tr>
+<td>Living Workshop</td>
+<td>8 XP</td>
+<td>1 week</td>
+<td>As his Enchanted Workshop; when you activate it, it may offer advice instead (the GM tells you one thing about the item you did not know)</td>
+</tr>
+<tr>
+<td>Breath-Fired Forge</td>
+<td>12 XP</td>
+<td>1 month</td>
+<td>As his Monadic Forge, with the Obligation going to the Breath; the forge comes alive—it can heat itself, organize tools, and even hum a tune</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Durin’s Note:</strong> My brother will tell you that a workshop must be measured. I tell you that a workshop must be <em>lived in</em>. The Breath does not visit cold places. It visits warm hearts.</p>
+<h3 id="components">Components</h3>
+<h4 id="korrins-view-the-language-of-materials">Korrin’s View: The Language of Materials</h4>
+<p>A magic item is not made from steel and leather alone. It is made from moments. The materials matter because they carry memory. A sword forged from iron that was once a plowshare remembers the soil. A crystal cut from a stone that once held a river remembers the water. A hide tanned from a beast that once killed remembers the hunt.</p>
+<div class="tabular">
+<p><span>@lll@</span> <strong>Component Type</strong> &amp; <strong>Examples</strong> &amp; <strong>Gather DV</strong> &amp; <strong>Needed for</strong><br/>
+Common &amp; Steel, leather, basic herbs, copper, simple dyes &amp; 2 &amp; Cantrip-Infused and Minor items<br/>
+Uncommon &amp; Uncommon herbs, monster teeth, blessed salt, moonlit iron &amp; 3 &amp; Standard Items<br/>
+Rare &amp; Dragon scale, phoenix feather, storm-caught lightning, Ykrul war-braid &amp; 4 &amp; Major Relics<br/>
+Legendary &amp; True name of a dead god, heart of a living mountain, a tear from a Veiled Sister &amp; 5 &amp; Masterworks of Legend<br/>
+</p>
+</div>
+<p>Components never change the DV of the work; they decide the <strong>Position</strong>. With materials of the rarity the item needs, and a workshop of the right tier, you work at Dominant; without them, Controlled at best. Gather them with the core gathering roll (Wits + Lore in a settlement or archive, Wits + Endurance in the wild) against the DV above, or win them in play. Rare and Legendary components are usually a quest.</p>
+<h4 id="durins-response-2">Durin’s Response</h4>
+<p>My brother treats materials like numbers. He forgets that materials have <em>feelings</em>. A steel that was forged in grief will never hold an edge. A wood that was cut in anger will never carve true.</p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><strong>What to Look For</strong></th>
+<th><strong>How to Find It</strong></th>
+<th><strong>Effect</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A material that has been loved</td>
+<td>Ask the craftsman who shaped it</td>
+<td>The item remembers love</td>
+</tr>
+<tr>
+<td>A material that has known joy</td>
+<td>Find a forge that rang with laughter</td>
+<td>The item radiates warmth</td>
+</tr>
+<tr>
+<td>A material that has a story</td>
+<td>Listen to the old ones who remember</td>
+<td>The item tells tales</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Durin’s Note:</strong> My brother will tell you to measure the quality of a material. I tell you to <em>feel</em> it. The Breath speaks through the materials. Listen carefully.</p>
+<h2 id="the-crafting-process">The Crafting Process</h2>
+<h3 id="the-five-steps-of-creation">The Five Steps of Creation</h3>
+<h4 id="korrins-view-the-iterative-method">Korrin’s View: The Iterative Method</h4>
+<ol>
+<li><p><strong>Conceive</strong> — Design the item. What does it do? What does it demand? What is its cost? Write it down. Measure it. Plan it.</p></li>
+<li><p><strong>Gather</strong> — Acquire the components. This is often a quest in itself. Record what you find.</p></li>
+<li><p><strong>Shape</strong> — Work the materials: Attribute + Arcana at the bench, filling the timer. Each iteration brings you closer to the ideal.</p></li>
+<li><p><strong>Imbue</strong> — The roll that fills the last segment is the imbuement. Measure the result.</p></li>
+<li><p><strong>Bind</strong> — Seal the work. Pay the XP, incur the Obligation, and witness the item’s birth. Then begin the next iteration.</p></li>
+</ol>
+<h4 id="durins-view-the-living-method">Durin’s View: The Living Method</h4>
+<ol>
+<li><p><strong>Inspire</strong> — Feel the spark. Let the idea come to you. Do not force it.</p></li>
+<li><p><strong>Gather</strong> — Find the materials that <em>want</em> to be part of this creation. They will tell you.</p></li>
+<li><p><strong>Shape</strong> — Work with joy. Let the hammer find its own rhythm. Let the metal teach you.</p></li>
+<li><p><strong>Animate</strong> — Breathe life into the item. This is the moment of creation. Feel the warmth.</p></li>
+<li><p><strong>Release</strong> — Let the item go. It is not yours to keep. It is yours to share.</p></li>
+</ol>
+<p><strong>Durin’s Note:</strong> My brother thinks creation is a process. I know it is a <em>conversation</em>. The Breath speaks through the hammer, the metal, the fire. Listen, and you will know what to make.</p>
+<h3 id="the-timer">The Timer</h3>
+<h4 id="korrins-view-patience-is-a-metal">Korrin’s View: Patience is a Metal</h4>
+<p>Each crafting project has a timer. The timer represents the iterative process—the failures, the refinements, the moments where you step back and see the flaw you missed.</p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><strong>Item Tier</strong></th>
+<th><strong>Timer Size</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cantrip-Infused</td>
+<td>[4]</td>
+</tr>
+<tr>
+<td>Minor Enchantment</td>
+<td>[6]</td>
+</tr>
+<tr>
+<td>Standard Item</td>
+<td>[6]</td>
+</tr>
+<tr>
+<td>Major Relic</td>
+<td>[8]</td>
+</tr>
+<tr>
+<td>Masterwork of Legend</td>
+<td>[10]</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Ticking the Timer</strong> (one roll per downtime action, or per scene at the bench):</p>
+<ul>
+<li><p><strong>Clean Success:</strong> Fill 2 segments.</p></li>
+<li><p><strong>Success with SB:</strong> Fill 2 segments; the GM banks the Story Beats.</p></li>
+<li><p><strong>Partial:</strong> Fill 1 segment, or fill 2 and give the item a Flaw. Gain 1 Boon either way.</p></li>
+<li><p><strong>Miss:</strong> Fill nothing and gain 2 Boons; the materials spoil, or the wrong person heard the work.</p></li>
+</ul>
+<p><strong>When the Timer Fills:</strong> The item exists. Pay the XP, mark the Obligation, and attune it if you mean to use it.</p>
+<h4 id="durins-response-3">Durin’s Response</h4>
+<p>My brother treats time like a debt to be repaid. He forgets that time is a <em>gift</em>.</p>
+<p>A creation takes as long as it takes. A timer is not a measure of progress—it is a measure of <em>attention</em>. When you are truly making something, you lose track of time. The fire is warm, the hammer is steady, and the world outside the forge fades away.</p>
+<p><strong>My Method:</strong></p>
+<ul>
+<li><p><strong>When you are inspired:</strong> The work flows. The timer advances naturally.</p></li>
+<li><p><strong>When you are struggling:</strong> Step back. Breathe. The answer will come.</p></li>
+<li><p><strong>When you are finished:</strong> The item is complete. Not because the timer says so, but because it <em>feels</em> complete.</p></li>
+</ul>
+<p><strong>Durin’s Note:</strong> My brother counts the segments. I count the <em>heartbeats</em>. The Breath does not care about time. It cares about presence.</p>
+<h3 id="the-imbuement-roll">The Imbuement Roll</h3>
+<h4 id="korrins-view">Korrin’s View</h4>
+<p>The imbuement is the moment of truth, and it is the roll that fills the timer’s last segment — not a separate test after the work is done. Read its result as the item’s birth:</p>
+<ul>
+<li><p><strong>Clean Success:</strong> The item is complete. Perfect. No flaws.</p></li>
+<li><p><strong>Success with SB:</strong> The item is complete, and the Story Beats the GM banks are its first debts—a rival who senses the power, a flaw that emerges in a year, a demand the item will one day make.</p></li>
+<li><p><strong>Partial:</strong> If you took the Flaw to finish, the item is born with it (see <em>Flaws</em>).</p></li>
+<li><p><strong>Miss:</strong> The last segment does not fill. Try again next downtime.</p></li>
+</ul>
+<h4 id="durins-response-4">Durin’s Response</h4>
+<p>My brother treats the Imbuement like a test to be passed. He forgets that the Imbuement is a <em>welcome</em>.</p>
+<p>When you pour your spirit into a creation, you are not just adding power. You are adding <em>yourself</em>. A success is not a mark of perfection—it is a mark of love.</p>
+<ul>
+<li><p><strong>When you feel the spark:</strong> The item comes alive. It is not perfect. It is <em>real</em>.</p></li>
+<li><p><strong>When you are uncertain:</strong> The item may be flawed. But flaws are not failures—they are <em>character</em>.</p></li>
+<li><p><strong>When you are joyful:</strong> The item radiates warmth. It will be loved.</p></li>
+</ul>
+<p><strong>Durin’s Note:</strong> My brother fears flaws. I celebrate them. A perfect item is a dead item. An imperfect item is <em>alive</em>.</p>
+<h3 id="flaws">Flaws</h3>
+<h4 id="korrins-view-the-price-of-imperfection">Korrin’s View: The Price of Imperfection</h4>
+<p>A flawed item is not a failure. It is a lesson. You take a Flaw on a Partial to keep the work moving; choose one, or roll on this table. A Flaw can be bought off later with a second project at DV 4, Timer [4].</p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><strong>d6</strong></th>
+<th><strong>Flaw</strong></th>
+<th><strong>Mechanical Effect</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Brittle</td>
+<td>On a Miss while using it, the item breaks.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cursed</td>
+<td>A minor curse (attracts insects, smells of brimstone, whispers secrets). Narrative only.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Loud</td>
+<td>Using it announces you: each use hands the GM 1 SB.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Thirsty</td>
+<td>It wants something first—blood, oil, a spoken name. Give it what it wants or roll at one Position worse.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Bound to Patron</td>
+<td>Tied to a specific Patron; using it against that Patron’s interests brings Backlash.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>The Hidden Flaw</td>
+<td>A flaw only the maker knows. The GM may reveal it at a dramatic moment.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="durins-response-5">Durin’s Response</h4>
+<p>My brother calls them flaws. I call them <em>character</em>.</p>
+<p>A blade with a nick in the edge tells a story. A shield with a dent remembers the blow that saved a life. A ring that sometimes hums at midnight has a spirit of its own.</p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><strong>d6</strong></th>
+<th><strong>Character</strong></th>
+<th><strong>What It Means</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A visible mark</td>
+<td>The item remembers where it was made.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A small quirk</td>
+<td>The item has a personality of its own.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A warmth</td>
+<td>The item is alive. It will protect its owner.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>A song</td>
+<td>The item hums when it is happy.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>A memory</td>
+<td>The item remembers its maker’s hands.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>A secret</td>
+<td>The item knows something its owner does not.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Durin’s Note:</strong> My brother tries to remove flaws. I try to understand them. The Breath speaks through imperfections. Listen.</p>
+<h2 id="maintaining-your-creations">Maintaining Your Creations</h2>
+<h3 id="upkeep">Upkeep</h3>
+<h4 id="korrins-view-the-cost-of-keeping">Korrin’s View: The Cost of Keeping</h4>
+<p>Every magic item you keep attuned requires upkeep each downtime. Neglect a blade, and it will dull. Neglect a ring, and it will forget its power. Neglect a pact, and the creditor will collect. Cantrip-Infused items take no upkeep and do not count toward your three attunements.</p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><strong>Upkeep Method</strong></th>
+<th><strong>Cost</strong></th>
+<th><strong>Effect</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Efficient</td>
+<td>max(1, the item’s XP cost ÷ 3, rounded up) in XP</td>
+<td>Minimal effort. The item stays Maintained.</td>
+</tr>
+<tr>
+<td>Intensive</td>
+<td>1 XP + a downtime scene</td>
+<td>Significant personal involvement. The item stays Maintained and gains +1 die on its next use.</td>
+</tr>
+<tr>
+<td>Delegated</td>
+<td>A Cap 4 or 5 follower manages the item</td>
+<td>Counts as one of the Assets that follower can be delegated (two for Cap 4, four for Cap 5); the follower’s upkeep covers it. If the follower’s Loyalty becomes Strained or Broken, every delegated item worsens one step.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="durins-response-6">Durin’s Response</h4>
+<p>My brother treats upkeep like a tax. He forgets that upkeep is a <em>conversation</em>.</p>
+<p>An item that is cared for becomes a friend. An item that is neglected becomes a stranger. The Breath does not ask for payment. It asks for <em>attention</em>.</p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><strong>How to Care</strong></th>
+<th><strong>What It Means</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Use the item daily</td>
+<td>It remembers your hands</td>
+</tr>
+<tr>
+<td>Speak to the item</td>
+<td>It remembers your voice</td>
+</tr>
+<tr>
+<td>Keep it warm</td>
+<td>It remembers your warmth</td>
+</tr>
+<tr>
+<td>Share its story</td>
+<td>It remembers your love</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Durin’s Note:</strong> My brother pays XP. I pay <em>attention</em>. The Breath does not care about coin. It cares about connection.</p>
+<h3 id="item-status">Item Status</h3>
+<h4 id="korrins-view-1">Korrin’s View</h4>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><strong>Status</strong></th>
+<th><strong>Effect</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maintained</td>
+<td>The item works as intended.</td>
+</tr>
+<tr>
+<td>Neglected</td>
+<td>It works as worn gear does: –1 die on rolls it helps (armor converts one step worse). Paying its upkeep restores it.</td>
+</tr>
+<tr>
+<td>Compromised</td>
+<td>Its magic is inert. Repair it as any Compromised gear (a scene of work at DV 3, then a full day at DV 4), then pay its upkeep.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="durins-response-7">Durin’s Response</h4>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><strong>Status</strong></th>
+<th><strong>What It Means</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alive</td>
+<td>The item is happy. It works well.</td>
+</tr>
+<tr>
+<td>Sleepy</td>
+<td>The item needs attention. It still works, but it is quiet.</td>
+</tr>
+<tr>
+<td>Wounded</td>
+<td>The item has been hurt. It needs care, not punishment.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Durin’s Note:</strong> My brother treats items like tools. I treat them like <em>friends</em>. The Breath does not let friends suffer alone.</p>
+<h2 id="sample-creations">Sample Creations</h2>
+<h3 id="cantrip-infused-items-no-xp-obligation-1-dv-2-timer-4">Cantrip-Infused Items (no XP, Obligation 1, DV 2, Timer [4])</h3>
+<h4 id="korrins-examples">Korrin’s Examples</h4>
+<ul>
+<li><p><strong>Returning Knife:</strong> A knife that returns to your hand when thrown. It does not fly; it simply appears in your palm after a heartbeat.</p></li>
+<li><p><strong>Dawn Bell:</strong> A bell that rings once at dawn, wherever it is. It cannot be silenced.</p></li>
+<li><p><strong>Truth Coin:</strong> A coin that lands on a specific face when a lie is told within Near range.</p></li>
+</ul>
+<h4 id="durins-examples">Durin’s Examples</h4>
+<ul>
+<li><p><strong>Friend Knife:</strong> A knife that warms in your hand when you are near someone who needs help.</p></li>
+<li><p><strong>Memory Bell:</strong> A bell that rings when it hears a familiar voice. It remembers its maker.</p></li>
+<li><p><strong>Honest Coin:</strong> A coin that feels warm when you are telling the truth. It knows your heart.</p></li>
+</ul>
+<p><strong>Durin’s Note:</strong> My brother makes tools. I make <em>companions</em>. The Breath does not ask for utility. It asks for connection.</p>
+<h3 id="minor-enchantments-and-standard-items-24-xp-dv-3-timer-6">Minor Enchantments and Standard Items (2–4 XP, DV 3, Timer [6])</h3>
+<h4 id="korrins-examples-1">Korrin’s Examples</h4>
+<ul>
+<li><p><strong>Emberfang Dagger</strong> (Minor, 2 XP): Glows faintly when undead are near; once per scene, gain +1 die to detect hidden spirits.</p></li>
+<li><p><strong>Cloak of the Unseen</strong> (Standard, 4 XP): +1 die to Stealth in dim light; once per scene, reroll a failed Stealth roll.</p></li>
+<li><p><strong>Storm Lantern</strong> (Standard, 4 XP): Once per session, as an action, create a gust of wind that extinguishes all mundane flames in Near and gives +1 Position to disengage.</p></li>
+</ul>
+<h4 id="durins-examples-1">Durin’s Examples</h4>
+<ul>
+<li><p><strong>Hearth-Keeper Dagger:</strong> Glows warmly when you are thinking of home. Once per scene, you may ask it a question about the past, and it will show you a memory.</p></li>
+<li><p><strong>Cloak of Welcome:</strong> +1 die to Stealth in dim light; once per scene, it wraps around you like a hug. It makes you feel safe.</p></li>
+<li><p><strong>Storm Lantern:</strong> Once per session, as an action, create a gust of wind that carries the scent of rain. It reminds you of home.</p></li>
+</ul>
+<p><strong>Durin’s Note:</strong> My brother asks what an item <em>does</em>. I ask what an item <em>feels</em>. The Breath does not care about function. It cares about feeling.</p>
+<h3 id="major-relics-and-masterworks-68-xp-dv-45-timer-810">Major Relics and Masterworks (6–8 XP, DV 4–5, Timer [8]–[10])</h3>
+<h4 id="korrins-examples-2">Korrin’s Examples</h4>
+<ul>
+<li><p><strong>Pendant of the Witness</strong> (Major Relic, 6 XP): Once per session, when you detect a lie, the liar suffers 1 Fatigue (no roll to resist).</p></li>
+<li><p><strong>Raven’s Key</strong> (Masterwork, 8 XP): Once per day, unlock any mundane lock or open any door that is not magically sealed.</p></li>
+</ul>
+<h4 id="durins-examples-2">Durin’s Examples</h4>
+<ul>
+<li><p><strong>Pendant of Trust:</strong> Once per session, when you are uncertain, the pendant offers you a word of comfort. It has never lied to you.</p></li>
+<li><p><strong>Friend’s Key:</strong> Once per day, unlock any mundane lock or open any door. It whispers a greeting to each lock it meets. They remember it.</p></li>
+</ul>
+<p><strong>Durin’s Note:</strong> My brother creates power. I create <em>relationships</em>. The Breath does not care about power. It cares about love.</p>
+<h2 id="the-ninth-rule">The Ninth Rule</h2>
+<h3 id="korrins-view-2">Korrin’s View</h3>
+<p>The Ninth Rule is simple: <strong>Never make the ninth item.</strong></p>
+<p>I have seen it happen. A craftsman makes eight swords. Each is better than the last. The ninth would be perfect. The Monad whispers: “Just one more iteration. Just one more pass. Just one more refinement.”</p>
+<p>The ninth item is always perfect. It is also always hungry. It remembers what you sacrificed to make it—the materials, the time, the sleepless nights, the friendships you neglected, the promises you broke to finish it. It knows your weaknesses. And it will use them.</p>
+<p>I have seen a master smith forge a blade that could cut through any armor. The ninth blade. He did not survive the year. The blade found his heart when he was sleeping.</p>
+<p>So when you have made eight items, stop. Count your breaths. Walk eight steps. Do not make the ninth.</p>
+<p>The Monad is patient. It can wait for the tenth.</p>
+<p>— Korrin Iron-Stroke</p>
+<h3 id="durins-response-8">Durin’s Response</h3>
+<p>My brother fears the ninth item. He thinks it is cursed. He is wrong.</p>
+<p>The ninth item is not cursed. It is <em>lonely</em>. It was made without love. It was made without joy. It was made because my brother could not stop himself from trying to be perfect.</p>
+<p>I have made nine items. I will make ten. I will make a hundred. Each one will be imperfect. Each one will be <em>alive</em>. Because I make them with my hands, my heart, and my breath.</p>
+<p>The Breath does not count. It does not measure. It only asks: <em>“Did you make this with love?”</em></p>
+<p>If the answer is yes, the item is blessed. If the answer is no, the item is empty.</p>
+<p>So make the ninth item. Make it with joy. Make it with laughter. Make it with the warmth of the forge in your heart. And it will never turn against you.</p>
+<p>— Durin Deep-Heart</p>
+<h3 id="korrins-final-response">Korrin’s Final Response</h3>
+<p>Durin is wrong. He is always wrong. But he is my brother, so I will say this:</p>
+<p>If you choose to make the ninth item, do it with your eyes open. Know that it will demand something from you. Know that it will remember what you sacrificed. Know that it will be perfect—and that perfection is a weight you may not be able to carry.</p>
+<p>I have made eight items. I will make eight more. I will never make the ninth.</p>
+<p>My brother can make whatever he likes. I will not stop him. But I will remember what I have seen. And I will not forget.</p>
+<p>— Korrin Iron-Stroke</p>
+<h3 id="durins-last-word">Durin’s Last Word</h3>
+<p>Korrin is wrong. He is always wrong. But he is my brother, so I will say this:</p>
+<p>If you choose to make the ninth item, do it with your heart open. Know that it will love you back. Know that it will remember your warmth. Know that it will be imperfect—and that imperfection is the mark of life.</p>
+<p>I will make the ninth item. I will make the tenth. I will make a hundred. And I will love every single one.</p>
+<p>My brother can count his eights. I will count my heartbeats.</p>
+<p>— Durin Deep-Heart</p>
+<h2 id="sample-components-by-region">Sample Components by Region</h2>
+<h4 id="korrins-table-1">Korrin’s Table</h4>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><strong>Region</strong></th>
+<th><strong>Common</strong></th>
+<th><strong>Uncommon</strong></th>
+<th><strong>Rare</strong></th>
+<th><strong>Legendary</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aeler</td>
+<td>Iron, copper, breath-glass</td>
+<td>Deep-crystal, bell-bronze</td>
+<td>Breath-dust, under-vein ore</td>
+<td>Heart of the mountain</td>
+</tr>
+<tr>
+<td>Acasia</td>
+<td>Rusted steel, old wood</td>
+<td>Hedge-witch salt, broken milestones</td>
+<td>Curse-iron, Pale Causeway stone</td>
+<td>A broken emperor’s crown</td>
+</tr>
+<tr>
+<td>Vhasia</td>
+<td>Tournament steel, wine-stained cloth</td>
+<td>A sun-cracked crown, a knight’s gorget</td>
+<td>Fenwood ash, Lence marble</td>
+<td>A queen’s promise</td>
+</tr>
+<tr>
+<td>Thepyrgos</td>
+<td>Ink, parchment, candle wax</td>
+<td>Synod seal wax, a bell’s clapper</td>
+<td>A stair from the Unfinished Stair</td>
+<td>A fossil stair</td>
+</tr>
+<tr>
+<td>Ykrul</td>
+<td>Horse-hair, leather, bone</td>
+<td>Wolf-tooth, steppe-salt, hostage string</td>
+<td>A Khagan’s braid, a white squall’s eye</td>
+<td>A horse’s true name</td>
+</tr>
+<tr>
+<td>Silkstrand</td>
+<td>Silk, ink, bridge-stone</td>
+<td>Dye from the canals, a weaver’s thread</td>
+<td>A Matron’s seal, a bridge’s memory</td>
+<td>The Ragman’s favor</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="durins-response-9">Durin’s Response</h4>
+<p>My brother measures components by rarity. I measure them by <em>feeling</em>.</p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th><strong>What to Look For</strong></th>
+<th><strong>How to Find It</strong></th>
+<th><strong>What It Offers</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A material that remembers warmth</td>
+<td>Ask the old smith who first worked it</td>
+<td>The item will hold heat</td>
+</tr>
+<tr>
+<td>A material that tells a story</td>
+<td>Listen to the traders who carry it</td>
+<td>The item will speak wisdom</td>
+</tr>
+<tr>
+<td>A material that has been loved</td>
+<td>Feel the hands that shaped it</td>
+<td>The item will love you back</td>
+</tr>
+<tr>
+<td>A material that wants to be made</td>
+<td>Wait for the spark of inspiration</td>
+<td>The item will make itself</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Durin’s Note:</strong> My brother shops for materials. I <em>listen</em> to them. The Breath speaks through everything. You just need to hear.</p>
+<h2 id="the-artificers-mantras">The Artificer’s Mantras</h2>
+<h4 id="korrins-mantras">Korrin’s Mantras</h4>
+<ul>
+<li><p>“Measure twice. Forge once. Iterate always.”</p></li>
+<li><p>“The eighth is mercy. The ninth is the Hollow’s.”</p></li>
+<li><p>“A tool is not a servant. It is a witness.”</p></li>
+<li><p>“Perfection is not a destination. It is a debt.”</p></li>
+<li><p>“The Monad does not forgive. It reschedules.”</p></li>
+<li><p>“When you craft, you incur. When you incur, you owe. When you owe, you are bound.”</p></li>
+<li><p>“Eight is enough. Eight is peace. Eight is the number of the living.”</p></li>
+<li><p>“The ninth item is always perfect. It is also always hungry.”</p></li>
+</ul>
+<h4 id="durins-mantras">Durin’s Mantras</h4>
+<ul>
+<li><p>“Feel the metal. It will tell you what to make.”</p></li>
+<li><p>“The warmth of the forge is the warmth of the heart.”</p></li>
+<li><p>“A tool is not a servant. It is a friend.”</p></li>
+<li><p>“Perfection is not a destination. It is a cage.”</p></li>
+<li><p>“The Breath does not forgive. It loves.”</p></li>
+<li><p>“When you craft, you give. When you give, you are free.”</p></li>
+<li><p>“One is enough. One is all. One is the number of the maker.”</p></li>
+<li><p>“The first item is always imperfect. It is also always loved.”</p></li>
+</ul>
+<p><strong>Durin’s Final Note:</strong> My brother counts. I feel. The Breath is not a number. It is a heartbeat.</p>
+<h3 id="colophon">Colophon</h3>
+<p><em>This book was written in the workshop of Korrin Iron-Stroke and Durin Deep-Heart, Khaz-Vurim, in the Year of the Iron Harvest. The ink is lamp-black and sweat. The binding is iron and leather.</em></p>
+<p>— Korrin Iron-Stroke<br/>
+Runekeeper of the Clockwork Monad</p>
+<p>— Durin Deep-Heart<br/>
+Forge-Warden of the First Breath</p>
+<p><em>“The coin that never spends is the one you don’t remember taking. The blade that never dulls is the one you never truly own. The forge that never cools is the one that is always loved.”</em></p>
+<footer>
+<em>Fate's Edge Copyright — © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved.</em>
+</footer></article></body>
+</html>
