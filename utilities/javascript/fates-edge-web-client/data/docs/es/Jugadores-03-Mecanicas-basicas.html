@@ -109,787 +109,1465 @@
     .branch-label { color: var(--orange); font-weight: 600; font-size: 0.8rem; }
     footer.doc-footer { font-size: 0.75rem; color: var(--text3); text-align: center; padding: 1.5rem 0 0.5rem; border-top: 1px solid var(--border); margin-top: 1.5rem; }
 </style>
-</head>
-<body><aside class="translation-notice" lang="es">Versión en español. Traducción asistida; revisión editorial integral pendiente. <a href="../players-guide/Players-_-Guide-_-03-_-Core-_-Mechanics.html" hreflang="en">Consultar el original en inglés</a></aside>
-<h1>Mecánicas básicas</h1>
-<p class="subtitle">Fate's Edge Guía del jugador — Capítulo 3</p>
-<div class="panel">
-<span class="panel-title">Una palabra de la carretera Raven</span>
-<em>"El camino recuerda. Cada rueda rota deja una marca y cada lámpara iluminada tenía a alguien detrás de ella. La única pregunta es cuál de los que quieres ser."</em>
-<div class="text-sm text-muted mt-1">— Dusana of the Raven Road, Tulkani story-keeper, ganancias <em>El Cordón del Corazón</em></div>
-</div>
-<h2 id="play-loop">El Loop de juego</h2>
-<p><span id="resolution-cycle"></span>Cada acción significativa ejecuta los mismos ocho pasos. Aprende esto y sabes cómo juega Fate's Edge; todo más adelante en este capítulo es detalle colgado en este marco.</p>
-<div class="panel" style="border-left:4px solid var(--gold);">
-<p style="margin:0;"><strong>El bucle en una línea:</strong> diga lo que desea y cómo → el DJ establece Posición y DV → tirada Atributo + Habilidad → cuenta 6s y 1s → lee el resultado → el DJ gasta sus 1s → marca lo que le costó.</p>
-</div>
+<style data-fe-reader-added="styles">
+.fe-reading-document { line-height: 1.75; min-width: 0; overflow-wrap: break-word; }
+.fe-reading-document h1 { margin-top: 3.5rem; margin-bottom: 1.2rem; line-height: 1.25; }
+.fe-reading-document h2 { margin-top: 3rem; margin-bottom: 1rem; padding-top: .6rem; line-height: 1.3; }
+.fe-reading-document h3 { margin-top: 2.2rem; margin-bottom: .8rem; line-height: 1.35; }
+.fe-reading-document h4, .fe-reading-document h5, .fe-reading-document h6 { margin-top: 1.7rem; margin-bottom: .6rem; }
+.fe-reading-document p { margin-block: .8rem; }
+.fe-reading-document li { margin-block: .35rem; }
+.fe-reading-document :target { scroll-margin-top: 2rem; }
+.fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { padding: 1rem 1.2rem; margin-block: 1.2rem 2rem; border: 1px solid var(--border, #888); border-radius: .5rem; font-family: system-ui, sans-serif; text-align: start; font-size: .95rem; line-height: 1.6; }
+.fe-reading-document .fe-reader-note p { margin: .5rem 0; }
+.fe-reading-document .fe-reader-note nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.fe-reading-document .fe-reader-contents summary { cursor: pointer; font-weight: 600; }
+.fe-reading-document .fe-reader-contents ul { padding-inline-start: 1.3rem; }
+.fe-reading-document .fe-table-scroll { max-width: 100%; overflow-x: auto; margin-block: 1.2rem; }
+.fe-reading-document .fe-table-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.fe-reading-document img { max-width: 100%; height: auto; }
+.fe-reading-document pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 600px) { .fe-reading-document h1 { font-size: 1.8rem; } .fe-reading-document h2 { font-size: 1.5rem; } .fe-reading-document .fe-reader-note { padding: .8rem; } }
+@media print { .fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { display: none; } .fe-reading-document h1, .fe-reading-document h2, .fe-reading-document h3 { break-after: avoid; } .fe-reading-document .fe-table-scroll { overflow: visible; } }
+</style></head>
+<body><aside class="translation-notice" lang="es">Versión en español. Traducción asistida; revisión editorial integral pendiente. <a href="../players-guide/Players-_-Guide-_-03-_-Core-_-Mechanics.html" hreflang="en">Consultar el original en inglés</a></aside><article class="fe-reading-document" data-fe-reader-wrapper="content"><aside aria-label="Reading context" class="fe-reader-note" data-fe-reader-added="orientation"><p><strong>Guía del jugador</strong></p><p>Lee primero los capítulos de creación y de procedimientos básicos. Usa este capítulo cuando su tema entre en las decisiones o acciones de tu personaje; consulta en contexto los requisitos, costes y límites impresos.</p><p><strong>Guía del jugador</strong> · Capítulo 3 · Mecánicas básicas</p><nav aria-label="Book navigation"><a href="../players-guide/index.html">Índice del libro</a><a href="Jugadores-02-Creacion-de-personajes.html">Capítulo anterior</a><a href="../players-guide/Players-_-Guide-_-04-_-Magic.html">Capítulo siguiente</a></nav><nav aria-label="Library reading links"><a href="../resources/Reading-Guide.html">Por dónde empezar: guía de lectura de la biblioteca</a><a href="../srd/index.html">Mecánica básica</a><a href="../complete-worldbook/index.html">Ambientación: viajes / libro del mundo</a></nav></aside><details class="fe-reader-contents" data-fe-reader-added="contents"><summary>En esta página</summary><ul><li><a href="#reader-section-1">Mecánicas básicas</a></li><li><a href="#the-90-second-play-loop">El bucle de juego de 90 segundos</a></li><li><a href="#the-core-resolution-cycle">El ciclo básico de resolución</a></li><li><a href="#player-managed-modules">Módulos que gestionan los jugadores</a></li><li><a href="#basic-dice-mechanics">Mecánica básica de dados</a></li><li><a href="#difficulty-value-dv">Valor de Dificultad (DV)</a></li><li><a href="#the-outcome-matrix">La Matriz de Resultados</a></li><li><a href="#boons">Favores</a></li><li><a href="#position">Posición</a></li><li><a href="#story-beats-sb">Golpes de la Historia (SB)</a></li><li><a href="#harm-and-fatigue">Daño y Fatiga</a></li><li><a href="#initiative-and-turn-order">Iniciativa y orden de turno</a></li><li><a href="#weapons-armor">Armas y armaduras</a></li><li><a href="#ranged-options">Opciones a distancia</a></li><li><a href="#followers-and-assets">Seguidores y recursos</a></li><li><a href="#game-structure">Estructura del juego</a></li><li><a href="#action-resolution-steps">Pasos para resolver una acción</a></li><li><a href="#narrative-suggestions">Sugerencias narrativas</a></li></ul></details><article class="fe-reading-document"><span class="legacy-anchor" id="action-resolution"></span><span class="legacy-anchor" id="followers-assets"></span><span class="legacy-anchor" id="initiative"></span><span class="legacy-anchor" id="harm-fatigue"></span><span class="legacy-anchor" id="story-beats"></span><span class="legacy-anchor" id="outcome-matrix"></span><span class="legacy-anchor" id="difficulty-value"></span><span class="legacy-anchor" id="dice-mechanics"></span><span class="legacy-anchor" id="resolution-cycle"></span><span class="legacy-anchor" id="play-loop"></span><h1 id="reader-section-1">Mecánicas básicas</h1><p class="subtitle">Capítulo 3 · Mecánicas básicas</p><section class="level2" id="ch:core-mechanics">
+<blockquote>
+<p><strong><em>Unas palabras desde el Camino del Cuervo</em></strong></p>
+<p><em>«El camino recuerda. Cada rueda rota deja una marca y detrás de cada farol encendido hubo alguien. La única pregunta es cuál de las dos cosas quieres ser».</em> — Dusana del Camino del Cuervo, guardiana de historias tulkani, <em>The Hearth Cord</em></p>
+</blockquote>
+<section class="level3" id="sec:play-loop">
+<h2 id="the-90-second-play-loop">El bucle de juego de 90 segundos</h2>
+<p>En el corazón de cada escena hay un bucle sencillo y rápido que mantiene la historia en marcha:</p>
 <ol>
-<li><strong>El DJ establece el escenario.</strong> Describen la situación y preguntan lo que hacen.</li>
-<li><strong>Declara intención y acercamiento.</strong> Lo que quieres lograr, y cómo vas a hacerlo — que nombra el criterio <strong>Attribute + Skill genes</strong> rodarás.</li>
-<li><strong>El DJ establece Posición y DV.</strong> Posición (Dominante, Controlado, Desesperado) es lo expuesto que estás; DV (2–5) es lo difícil que es la tarea. <em>antes de</em> dados, para que puedas cambiar de opinión.</li>
-<li><strong>Tú rodaste.</strong> Attribute + Habilidad en d10.</li>
-<li><strong>Cuenta dos veces.</strong> Cada uno <strong>6+</strong> es un éxito. <strong>1</strong> es un Punto narrativo para el DJ. Un morir sólo puede ser uno o el otro, y siempre cuenta ambos.</li>
-<li><strong>Leer el resultado.</strong> Compare los éxitos a DV en la matriz Resultado: El éxito limpio, el éxito con SB, resultado parcial, o fallo.</li>
-<li><strong>El DJ pasa el Puntos narrativos.</strong> Complicaciones, temporizadores avanzados, escalada — pagada por fuera de los 1s que rodaste, ya sea o no has logrado.</li>
-<li><strong>Marcas lo que cuesta.</strong> Bonos (1 en un resultado parcial, 2 en un fallo), Fatiga, Daño, Obligación. Entonces el foco pasa.</li>
+<li><p><strong>El DJ prepara el escenario</strong>: describe la situación y pregunta «¿Qué haces?».</p></li>
+<li><p><strong>El jugador declara su intención y su enfoque</strong>: di qué quieres lograr y cómo (Atributo + Habilidad).</p></li>
+<li><p><strong>El DJ fija la Posición y el Valor de Dificultad (DV)</strong>: elige Dominante/Controlado/Desesperado y una DV (2–5+).</p></li>
+<li><p><strong>El jugador tira los dados</strong>: cuenta los éxitos (6+) y los Golpes de la Historia (los 1).</p></li>
+<li><p><strong>Aplica el resultado</strong>: compara los éxitos con la DV (Éxito Limpio / Éxito con SB / Éxito Parcial / Fallo).</p></li>
+<li><p><strong>El DJ gasta Golpes de la Historia (SB)</strong>: introduce complicaciones, hace avanzar temporizadores o intensifica la escena.</p></li>
+<li><p><strong>El jugador marca sus recursos</strong>: gana Favores (1 con un Éxito Parcial, 2 con un Fallo), registra Fatiga y Daño, actualiza la Obligación, etc.</p></li>
+<li><p><strong>Pasa el protagonismo</strong>: actúa el siguiente jugador o el DJ plantea un nuevo momento.</p></li>
 </ol>
-<p>Un pase completo debe tomar acerca de <strong>noventa segundos</strong>. Si se arrastra, recortar a los huesos: una intención clara, un tirada, una consecuencia.</p>
-<div class="panel panel-gold">
-<span class="panel-title">Regla de Oro</span>
-<strong>Cuando en duda, haga la elección que sirve la historia.</strong> Si te encuentras preguntando "¿Cuál es el movimiento óptimo?", intenta refrescarlo como "¿Qué sería más interesante para la historia?"
-</div>
-<h2 id="player-managed-modules">Módulos gestionados por el jugador</h2>
-<p>En Fate's Edge, usted es el principal gerente del estado mecánico de su personaje. Esto no es sólo por conveniencia — es un principio de diseño de núcleo que reduce DJ sobrecabezamiento y mantiene usted comprometido.</p>
-<div class="panel">
-<span class="panel-title">Tú rastreas tu propia historia</span>
-<strong>Lo que usted maneja:</strong>
+<p>Este bucle debería durar unos 90 segundos por acción de jugador. Si se alarga, simplifica: céntrate en la intención, una tirada y una consecuencia clara.</p>
+</section>
+<section class="level3" id="sec:core-resolution-cycle">
+<h2 id="the-core-resolution-cycle">El ciclo básico de resolución</h2>
+<p>Toda acción significativa en Fate’s Edge sigue este ciclo:</p>
+<ol>
+<li><p><strong>Declara acción y enfoque:</strong> di qué quieres lograr y cómo (Atributo + Habilidad).</p></li>
+<li><p><strong>El DJ fija el Valor de Dificultad (DV):</strong> según lo que esté en juego en la narración (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:difficulty-value">Mecánicas básicas</a>).</p></li>
+<li><p><strong>El DJ fija la Posición:</strong> Dominante, Controlado o Desesperado (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:position">Mecánicas básicas</a>).</p></li>
+<li><p><strong>Tira la reserva de dados:</strong> Atributo + Habilidad en d10.</p></li>
+<li><p><strong>Cuenta los éxitos (6+) y los Golpes de la Historia (los 1).</strong></p></li>
+<li><p><strong>Compara con la DV usando la Matriz de Resultados (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:outcome-matrix">Mecánicas básicas</a>).</strong></p></li>
+<li><p><strong>Aplica el resultado:</strong> Éxito Limpio, Éxito con SB, Éxito Parcial o Fallo.</p></li>
+<li><p><strong>El DJ gasta Golpes de la Historia (SB)</strong> en complicaciones y giros.</p></li>
+</ol>
+<blockquote>
+<p><strong>Regla de oro</strong></p>
+<p><strong>En caso de duda, toma la decisión que sirva a la historia.</strong> Si te sorprendes preguntando «¿Cuál es la jugada óptima?», prueba a reformularlo como «¿Qué sería lo más interesante para la historia?».</p>
+</blockquote>
+</section>
+<section class="level3" id="sec:player-managed-modules">
+<h2 id="player-managed-modules">Módulos que gestionan los jugadores</h2>
+<p>En Fate’s Edge, eres el principal responsable del estado mecánico de tu personaje. No es solo una cuestión de comodidad: es un principio de diseño básico que reduce la carga del DJ y te mantiene implicado.</p>
+<blockquote>
+<p><strong>Llevas tu propia historia</strong></p>
+<p><strong>Qué gestionas:</strong></p>
 <ul>
-<li>Razas de Obligación (una por Patron o Symbol)</li>
-<li>temporizadores de corrupción (Cantores, Pact-Whisperers)</li>
-<li>temporizadores de correa (espíritus consumados)</li>
-<li>recurso estados (Flourishing, Stable, Strained, Collapsed)</li>
-<li>Estado seguidor (Loyalty: Fiel/Strained/Broken; Fitness: Ready/Hurt/Down)</li>
-<li>Temporizadores de progresión (Repertorio, Espíritu vínculo)</li>
-<li>Bonos, Favor, Leverage</li>
+<li><p>Contadores de Obligación (uno por Patrón o Símbolo)</p></li>
+<li><p>Temporizadores de Corrupción (cantores, susurradores de pactos)</p></li>
+<li><p>Temporizadores de Correa (espíritus invocados)</p></li>
+<li><p>Estados de Recurso (Floreciente, Estable, Tenso, Hundido)</p></li>
+<li><p>Estados de Seguidor (Lealtad: Leal/Tenso/Roto; Forma: Listo/Herido/Caído)</p></li>
+<li><p>Temporizadores de progresión (Repertorio, Vínculo espiritual)</p></li>
+<li><p>Favores, Favor político, Influencia</p></li>
 </ul>
-<p class="mt-1"><strong>Sus responsabilidades:</strong></p>
+<p><strong>Tus responsabilidades:</strong></p>
 <ol>
-<li><strong>Marca inmediatamente</strong> cuando una regla dice "mark +X".</li>
-<li><strong>Declarar umbrales</strong> ("Mi Obligación está llena!").</li>
-<li><strong>Mantenlo visible</strong> (usar rastreadores todos pueden ver).</li>
-<li><strong>Mantener la propiedad</strong> — conoces tu estado mejor.</li>
+<li><p><strong>Marca de inmediato</strong> cuando una regla diga «marca +X».</p></li>
+<li><p><strong>Anuncia los umbrales</strong> («¡Mi Obligación está llena!»).</p></li>
+<li><p><strong>Tenlo a la vista</strong> (usa marcadores que todos puedan ver).</p></li>
+<li><p><strong>Hazte cargo</strong>: nadie conoce tu estado mejor que tú.</p></li>
 </ol>
-<p class="mt-1"><strong>DJ Apoyo:</strong> El DJ marca y proporciona consecuencias, pero usted conduce la narrativa mecánica de su personaje.</p>
-</div>
-<div class="panel">
-<span class="panel-title">Ejemplo: Seguimiento de su obligación</span>
-    Un personaje con el Espíritu 2 y la Presencia 2 tiene una capacidad de obligación de 4. Invoca un Rite de Patron A (+1), luego empuja un Rite de Patron B (+1), luego se bloquea el sello en un Símbolo (+2). Ahora tiene:
-    <ul>
-<li>Patron A: 1 segmento representativo</li>
-<li>Patron B: 1 segmentación</li>
-<li>Símbolo (Invoker): 2 segmentos</li>
+<p><strong>Apoyo del DJ:</strong> el DJ hace comprobaciones puntuales y aplica consecuencias, pero eres tú quien lleva la narración mecánica de tu personaje.</p>
+</blockquote>
+<blockquote>
+<p><strong>Ejemplo: llevar la cuenta de tu Obligación</strong></p>
+<p>Un personaje con Espíritu 2 y Presencia 2 tiene una Capacidad de Obligación de 4. Invoca un Rito del Patrón A (+1), después fuerza un Rito del Patrón B (+1) y luego rompe el sello de un Símbolo (+2). Ahora tiene:</p>
+<ul>
+<li><p>Patrón A: 1 segmento</p></li>
+<li><p>Patrón B: 1 segmento</p></li>
+<li><p>Símbolo (invocador): 2 segmentos</p></li>
 </ul>
-<p class="mt-1">Obligación Total = 4 → exactamente en Capacidad. No Fatiga todavía. Si invoca un Rito más de cualquier Patron, supera la Capacidad y marca registradas <strong>1 Fatiga</strong> inmediatamente.</p>
-</div>
-<h2 id="dice-mechanics">Diques básicos Mechanics</h2>
-<p>Cuando intentas una acción significativa, enrolla una piscina de dados de diez caras (d10). El tamaño de tu piscina es:</p>
-<p style="text-align:center;font-size:1.1rem;color:var(--gold);">reserva de dados = Attribute + Skill tender</p>
+<p>Obligación total = 4 → justo en su Capacidad. Todavía sin Fatiga. Si invoca un Rito más de cualquier Patrón, supera su Capacidad y marca <strong>1 de Fatiga</strong> de inmediato.</p>
+</blockquote>
+</section>
+<section class="level3" id="sec:dice-mechanics">
+<h2 id="basic-dice-mechanics">Mecánica básica de dados</h2>
+<p>Cuando intentas una acción importante, tiras una reserva de dados de diez caras (d10). El tamaño de tu reserva es:</p>
+<p><span class="math display" style="display:block;text-align:center;margin:0.5rem 0;font-weight:600">Reserva de dados = Atributo + Habilidad</span></p>
 <dl>
-<dt>Atributo (1–5)</dt>
-<dd>Características anchas como Fuerza, Bruja o Charm.</dd>
-<dt>Habilidad (0–5)</dt>
-<dd>Formación en un área específica (por ejemplo, Melee, Stealth, Arcana).</dd>
+<dt>Atributo</dt>
+<dd>
+<p>(1–5) Uno de los rasgos generales de tu personaje: Cuerpo, Ingenio, Espíritu o Presencia.</p>
+</dd>
+<dt>Habilidad</dt>
+<dd>
+<p>(0–5) Formación en un ámbito concreto (p. ej., Cuerpo a Cuerpo, Sigilo, Arcana).</p>
+</dd>
 </dl>
-<div class="panel panel-red">
-<span class="panel-title">Historia de la Caída: el peso de los números</span>
-<em>"El Aeler cuenta sus alientos; el Aelaerem vierte ocho tazas y para. El noveno no es un número — es una herida que no ha cerrado."</em>
-<p class="mt-1">En Fate's Edge, los dados no son meros aleatorizadores. Son el eco de cada juramento juramentado, cada deuda no pagada. Cuando usted roda un 1, usted alimenta el Hollow — y el Hollow alimenta la historia.</p>
-</div>
-<h3>Leyendo los dados</h3>
-<p>Cada uno muere que roda <strong>6 o superior</strong> cuenta como un elemento <strong>Éxito</strong>. Cada uno muere que hace tirar los dados un <strong>1</strong> genera un <strong>Punto narrativo (SB</strong>.</p>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Die Result Resultado</th><th>Efecto</th></tr></thead>
+<blockquote>
+<p><strong><em>Saber de la Caída: el peso de los números</em></strong></p>
+<p><em>«Los aeler cuentan sus alientos; los aelaerem sirven ocho tazas y se detienen. La novena no es un número: es una herida que no ha cerrado».</em> En Fate’s Edge, los dados no son simples generadores de azar. Son el eco de cada juramento pronunciado, de cada deuda sin pagar. Cuando sacas un 1, alimentas el Vacío, y el Vacío alimenta la historia.</p>
+</blockquote>
+<section class="level4 unnumbered" id="reading-the-dice">
+<h3 class="unnumbered">Leer los dados</h3>
+<p>Cada dado que saca <strong>6 o más</strong> cuenta como un <strong>éxito</strong>. Cada dado que saca un <strong>1</strong> genera un <strong>Golpe de la Historia (SB)</strong>.</p>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Resultado del dado</strong></th>
+<th style="text-align: center;"><strong>Efecto</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>6–10</td><td>+ 1 Éxito</td></tr>
-<tr><td>1</td><td>+ 1 Punto narrativo (SB)</td></tr>
-<tr><td>2–5</td><td>Nada.</td></tr>
+<tr>
+<td style="text-align: left;">6–10</td>
+<td style="text-align: center;">+1 éxito</td>
+</tr>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: center;">+1 Golpe de la Historia (SB)</td>
+</tr>
+<tr>
+<td style="text-align: left;">2–5</td>
+<td style="text-align: center;">Nada</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<p><strong>Ejemplo:</strong> Lyra (Ingenio 3 + Stealth 2 = 5 dados) tiradas: 6, 4, 3, 1, 6 → 2 Éxitos, 1 SB. El objetivo DV es 2 — ella tiene éxito, pero el DJ tiene 1 SB para gastar (quizás un guardia revuelva).</p>
-<div class="panel panel-purple">
-<span class="panel-title">Cuándo tirar los dados</span>
-    Tú rodas sólo cuando:
-    <ul>
-<li>El resultado es incierto, <strong>y</strong></li>
-<li>El fracaso importaría la historia, <strong>y</strong></li>
-<li>La acción es lo suficientemente importante como para merecer un foco.</li>
+<section class="level6" id="example-2">
+<h5>Ejemplo:</h5>
+<p>Lyra (Ingenio 3 + Sigilo 2 = 5 dados) saca: 6, 4, 3, 1, 6 → 2 éxitos, 1 SB. La DV es 2: tiene éxito, pero el DJ tiene 1 SB para gastar (quizá un guardia se remueve).</p>
+<blockquote>
+<p><strong>Cuándo tirar</strong></p>
+<p>Solo tiras cuando:</p>
+<ul>
+<li><p>El resultado es incierto, <strong>y</strong></p></li>
+<li><p>El fracaso importaría para la historia, <strong>y</strong></p></li>
+<li><p>La acción es lo bastante importante como para merecer protagonismo.</p></li>
 </ul>
-<p class="mt-1">Para acciones rutinarias sin riesgo real, el grupo simplemente puede estar de acuerdo en que tienes éxito. <em>Ejemplo:</em> Escalando una cuerda anudada en tiempo tranquilo → no tirada. Escalando la misma cuerda mientras los duendes disparan flechas → roll.</p>
-</div>
-<h2 id="difficulty-value">Valor de dificultad (DV)</h2>
-<p>El director de juego establece un criterio <strong>Dificultad valor agregado</strong> — el número objetivo de éxitos necesarios.</p>
-<div class="panel">
-<span class="panel-title">Valor de dificultad (DV)</span>
-<div class="table-wrap">
-<table>
-<thead><tr><th>DV</th><th>Situación</th></tr></thead>
+<p>Para las acciones rutinarias sin riesgo real, el grupo puede acordar sin más que tienes éxito. <em>Ejemplo:</em> trepar por una cuerda con nudos con buen tiempo → sin tirada. Trepar por la misma cuerda mientras unos trasgos disparan flechas → tirada.</p>
+</blockquote>
+</section>
+</section>
+</section>
+<section class="level3" id="sec:difficulty-value">
+<h2 id="difficulty-value-dv">Valor de Dificultad (DV)</h2>
+<p>El Director de Juego fija un <strong>Valor de Dificultad</strong>: el número de éxitos necesarios.</p>
+<blockquote>
+<p><strong>Escala del Valor de Dificultad (DV)</strong></p>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: center;"><strong>DV</strong></th>
+<th style="text-align: left;"><strong>Situación</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>2</td><td>Rutina, sin presión</td></tr>
-<tr><td><strong>3</strong></td><td><strong>Oposición moderada (default) moderada</strong></td></tr>
-<tr><td>4</td><td>Dificultad, resistencia activa</td></tr>
-<tr><td>5</td><td>Extrema, apuestas elevadas</td></tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">Rutina, sin presión</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>3</strong></td>
+<td style="text-align: left;"><strong>Bajo presión, oposición leve (por defecto)</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: left;">Difícil, resistencia activa</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: left;">Extremo, mucho en juego</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-</div>
-<p><strong>DV 3 es el predeterminado.</strong> Si el DJ pide un tirada, algo está en juego. No inflar los DVs — ya hacen su trabajo.</p>
-<p><strong>La excepción limitada: DV 6–8.</strong> Solo en Nivel IV+, una obra mágica con el máximo de etiquetas o un obstáculo que exija trabajo en equipo de escala épica puede requerir DV 6, 7 u 8 — ver el capítulo de Nivel Épico de la Guía del DJ. Esto no es una herramienta de escalada general; por debajo de Nivel IV, y para tareas ordinarias en cualquier nivel, la escala sigue terminando en 5.</p>
-<h2 id="outcome-matrix">La Matrix del resultado</h2>
-<p>Compare sus éxitos al DV para determinar el resultado.</p>
-<div class="panel">
-<span class="panel-title">Matriz de resultados</span>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Resultado</th><th>Lo que significa</th></tr></thead>
+</blockquote>
+<p><strong>La DV 3 es el valor por defecto.</strong> Si el DJ pide una tirada, hay algo en juego. No infles las DV: ya cumplen su función.</p>
+<p><strong>La excepción estrecha: DV 6–8.</strong> Solo a partir del Nivel IV, una obra mágica con el máximo de etiquetas o un obstáculo que exija trabajo en equipo a escala épica pueden requerir DV 6, 7 u 8; consulta el capítulo de Nivel Épico de la Guía del DJ. No es una herramienta general de escalada; por debajo del Nivel IV, y para las tareas corrientes en cualquier nivel, la escala sigue terminando en 5.</p>
+</section>
+<section class="level3" id="sec:outcome-matrix">
+<h2 id="the-outcome-matrix">La Matriz de Resultados</h2>
+<p>Compara tus éxitos con la DV para determinar el resultado.</p>
+<blockquote>
+<p><strong>Matriz de Resultados</strong></p>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Resultado</strong></th>
+<th style="text-align: left;"><strong>Qué significa</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td><strong>Éxito limpio</strong> (S ≥ DV</td><td>Usted consigue su objetivo sin complicación.</td></tr>
-<tr><td><strong>Éxito con SB</strong> (S ≥ DV, SB&gt; 0)</td><td>Tienes éxito, pero el DJ gasta SB para añadir un giro.</td></tr>
-<tr><td><strong>Resultado parcial</strong> (0 &lt; S &lt; DV</td><td>Haces progresos, pero la situación sigue sin resolver. Ganas 1 Bono.</td></tr>
-<tr><td><strong>Fallo</strong> (S = 0</td><td>Fallas, y la situación se intensifica. Ganas 2 Bonos.</td></tr>
+<tr>
+<td style="text-align: left;"><strong>Éxito Limpio</strong> (É ≥ DV)</td>
+<td style="text-align: left;">Logras tu objetivo sin complicaciones.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Éxito con SB</strong> (É ≥ DV, SB&gt;0)</td>
+<td style="text-align: left;">Tienes éxito, pero el DJ gasta SB para añadir un giro.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Éxito Parcial</strong> (0 &lt; É &lt; DV)</td>
+<td style="text-align: left;">Avanzas, pero la situación sigue sin resolverse. Ganas 1 Favor.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Fallo</strong> (É = 0)</td>
+<td style="text-align: left;">Fallas y la situación se intensifica. Una tirada significativa otorga 2 Favores.</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-</div>
-<p><strong>Lo que significa un resultado parcial.</strong> A resultado parcial no es un fracaso — que mueve la historia hacia adelante. Ejemplos:</p>
+</blockquote>
+<section class="level6" id="what-a-partial-means.">
+<h5>Qué significa un Éxito Parcial.</h5>
+<p>Un Éxito Parcial no es un fracaso: hace avanzar la historia. Ejemplos:</p>
 <ul>
-<li>Mejora tu posición para el próximo intento (ver Posición, abajo).</li>
-<li>Reducir el efectivo DV del próximo tirada.</li>
-<li>Succedido a escala reducida o duración.</li>
-<li>Revela información o abre un nuevo camino.</li>
+<li><p>Mejorar tu Posición para el siguiente intento (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:position">Mecánicas básicas</a>).</p></li>
+<li><p>Reducir la DV efectiva de la siguiente tirada.</p></li>
+<li><p>Tener éxito a menor escala o con menor duración.</p></li>
+<li><p>Revelar información o abrir un camino nuevo.</p></li>
 </ul>
-<div class="panel panel-red">
-<span class="panel-title">Avanzar con el fallo</span>
-    A <strong>Fallo</strong> Nunca es "nada sucede." El DJ debe introducir una complicación, avanzar un temporizador, o revelar un peligro oculto. Usted gana 2 Bonos — la historia se mueve, y usted consigue recursos para intentar de nuevo.
-    <p class="mt-1"><em>Ejemplo:</em> Usted no puede elegir una cerradura (fallo). El DJ dice: "Su elección se rompe, pero usted escucha los pasos del guardia — está a punto de girar la esquina. Usted tiene un golpe para ocultar." La historia avanza.</p>
-</div>
-<h3>Sucesos críticos</h3>
-<p>Un tirada de <strong>10</strong> cuenta como <strong>dos éxitos</strong>. Si el tirada tiene éxito, cada 10 añade peso narrativo.</p>
-<div class="table-wrap">
-<table>
-<thead><tr><th>10s</th><th>Efecto</th></tr></thead>
+<blockquote>
+<p><strong>Fallar hacia delante</strong></p>
+<p>Un <strong>Fallo</strong> nunca es «no pasa nada». El DJ debe introducir una complicación, hacer avanzar un temporizador o revelar un peligro oculto. Una tirada significativa otorga 2 Favores: la historia avanza y tú obtienes recursos para volver a intentarlo. Buscar Favores a propósito no es significativo.</p>
+<p><em>Ejemplo:</em> no consigues forzar una cerradura (Fallo). El DJ dice: «Se te parte la ganzúa, pero oyes los pasos del guardia: está a punto de doblar la esquina. Tienes un instante para esconderte». La historia avanza.</p>
+</blockquote>
+</section>
+<section class="level4" id="sec:critical-success">
+<h3>Éxitos críticos</h3>
+<p>Un <strong>10</strong> cuenta como <strong>dos éxitos</strong>. Si la tirada tiene éxito, cada 10 añade peso narrativo.</p>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>10s</strong></th>
+<th style="text-align: left;"><strong>Efecto</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>1</td><td>Fuerte éxito — mejorar su posición por un paso en su siguiente acción esta escena, o ganar una ventaja menor (DJ's discretion).</td></tr>
-<tr><td>2</td><td>El éxito excepcional — elegir dos beneficios de la lista anterior.</td></tr>
-<tr><td>3</td><td>El éxito legendario — victoria decisiva; claro 1 segmento de un temporizador relevante.</td></tr>
-<tr><td>4+</td><td>El éxito místico — remodela la escena; claro 1–2 segmentos de un temporizador relevante.</td></tr>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">Éxito contundente: mejora tu Posición un paso en tu siguiente acción de esta escena, u obtén una ventaja menor (a criterio del DJ).</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Éxito excepcional: elige dos beneficios de la lista anterior.</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">Éxito legendario: victoria decisiva; elimina 1 segmento de un temporizador pertinente.</td>
+</tr>
+<tr>
+<td style="text-align: left;">4+</td>
+<td style="text-align: left;">Éxito mítico: transforma la escena; elimina 1–2 segmentos de un temporizador pertinente.</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<p><strong>Importante:</strong> Un tirada que muestra un aspecto <strong>10</strong> nunca se re-rolla, incluso por efectos de Posición u otros mecánicos. Los efectos críticos se aplican sólo si el tirada total de éxito.</p>
-<div class="panel panel-gold">
-<span class="panel-title">Ejemplo: Rolling a 10</span>
-    Lyra rolls conveniencia 3 dados: <strong>10</strong>, 8, 1. Ella consigue: 2 éxitos (desde la premisa 10) + 1 éxito (desde el 8) = 3 éxitos. El tirada también genera 1 SB (desde el 1). Debido a que ella rodó un aspecto 10, el objetivo DJ otorga un beneficio extra: "Tu flecha perfora el hombro del bandido — deja caer su espada." <em>(beneficio narrativo elegido por DJ.)</em>
-</div>
-<h2 id="boons">Bonos</h2>
-<p>Bonos representan el impulso y el apalancamiento narrativo. <strong>5 Bonos</strong>.</p>
-<div class="panel panel-gold">
-<span class="panel-title">Trasfondo del Toque de Terciopelo</span>
-<em>"La moneda que nunca pasa es la que no recuerdas tomar."</em>
-<p class="mt-1">Bonos son el mejor amigo del ladrón — una segunda oportunidad cuando la cerradura hace clic mal, una sombra repentina cuando el guardia gira. En Silkstrand, dicen que un Bono es una deuda a la suerte, y la suerte siempre cobra.</p>
-</div>
-<div class="panel panel-green">
-<span class="panel-title">¿Por qué deberías gastar Bonos — Las matemáticas de Fun</span>
-<strong>El acaparamiento Bonos para la conversión XP conduce a menos compromiso y niveles de diversión más bajos.</strong>
-<p class="mt-1">Cada Bono que sostienes es un momento dramático esperando a suceder:</p>
+<p><strong>Importante:</strong> un dado que muestra un <strong>10</strong> nunca se repite, ni siquiera por efectos de Posición u otras mecánicas. Los efectos críticos solo se aplican si la tirada en conjunto tiene éxito.</p>
+<blockquote>
+<p><strong>Ejemplo: sacar un 10</strong></p>
+<p>Lyra tira 3 dados: <strong>10</strong>, 8, 1. Obtiene: 2 éxitos (del 10) + 1 éxito (del 8) = 3 éxitos. La tirada también genera 1 SB (del 1). Como ha sacado un 10, el DJ concede un beneficio adicional: «Tu flecha atraviesa el hombro del bandido: suelta la espada». <em>(Beneficio narrativo elegido por el DJ.)</em></p>
+</blockquote>
+</section>
+</section>
+<section class="level3" id="sec:boons">
+<h2 id="boons">Favores</h2>
+<p>Los Favores representan impulso y ventaja narrativa. Puedes tener hasta <strong>5 Favores</strong>.</p>
+<blockquote>
+<p><strong><em>Saber del Toque de Terciopelo</em></strong></p>
+<p><em>«La moneda que nunca se gasta es la que no recuerdas haber cogido».</em> Los Favores son los mejores amigos del ladrón: una segunda oportunidad cuando la cerradura chasquea mal, una sombra repentina cuando el guardia se gira. En Silkstrand dicen que un Favor es una deuda con la suerte, y la suerte siempre cobra.</p>
+</blockquote>
+<blockquote>
+<p><strong>Por qué deberías gastar Favores: las cuentas de la diversión</strong></p>
+<p><strong>Acumular Favores para convertirlos en XP conduce a menos implicación y a menos diversión.</strong></p>
+<p>Cada Favor que guardas es un momento dramático esperando a ocurrir:</p>
 <ul>
-<li>Re-rollar un fracaso crítico convierte la desesperación en triunfo.</li>
-<li>Mejorar la posición antes de un tirada arriesgado convierte un juego desesperado en una oportunidad Controlada.</li>
-<li>Activar un recurso trae la red de tu personaje en la historia.</li>
+<li><p>Repetir un fallo crítico convierte la desesperación en triunfo.</p></li>
+<li><p>Mejorar la Posición antes de una tirada arriesgada convierte una apuesta Desesperada en una ocasión Controlada.</p></li>
+<li><p>Activar un Recurso trae a la historia la red de tu personaje.</p></li>
 </ul>
-<p class="mt-1"><strong>XP de Bonos es un truco (max 2 por sesión).</strong> La verdadera recompensa es ganar <em>agencia</em>. Pase Bonos libremente — no son XP tokens.</p>
-<p class="mt-1"><em>Ejemplo:</em> Usted tiene 3 Bonos. En lugar de convertirlos más tarde, utilice 1 para re-rollar un bloqueo perdido, otro para mejorar su posición antes de una pelea, y guardar el último para una emergencia. Así es como las leyendas se hacen.</p>
-</div>
-<h3>Ganancia Bonos</h3>
+<p><strong>El XP que dan los Favores es un goteo (máx. 2 por sesión).</strong> La verdadera recompensa es la <em>capacidad de actuar</em>. Gasta Favores con libertad: no son fichas de XP.</p>
+<p><em>Ejemplo:</em> tienes 3 Favores. En lugar de convertirlos más tarde, usa 1 para repetir una ganzúa fallida, otro para mejorar tu Posición antes de una pelea y guarda el último para una emergencia. Así se forjan las leyendas.</p>
+</blockquote>
+<section class="level4" id="sec:earning-boons">
+<h3>Cómo se ganan Favores</h3>
 <ul>
-<li><strong>resultado parcial Éxito:</strong> Ganar 1 Bono (ver la matriz de resultados, arriba).</li>
-<li><strong>fallo:</strong> Ganar 2 Bonos.</li>
-<li><strong>vínculo-Driven Acción:</strong> Una vez por vínculo por sesión, ganar 1 Bono cuando una acción implica significativamente que la unión (vínculos se establecen en la creación de personajes — Capítulo 2, Paso 8.</li>
-<li><strong>DJ Premio:</strong> Para la creatividad, el sacrificio o el juego narrativo fuerte.</li>
+<li><p><strong>Éxito Parcial:</strong> ganas 1 Favor (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:outcome-matrix">Mecánicas básicas</a>).</p></li>
+<li><p><strong>Fallo:</strong> ganas 2 Favores si la tirada era significativa; buscar Favores a propósito no es significativo.</p></li>
+<li><p><strong>Acción guiada por un vínculo:</strong> una vez por vínculo y sesión, ganas 1 Favor cuando una acción implica ese vínculo de forma significativa (los Vínculos se establecen en la creación de personajes).</p></li>
+<li><p><strong>Concesión del DJ:</strong> por creatividad, sacrificio o un juego narrativo destacado.</p></li>
 </ul>
-<p><strong>Cuando no se concede:</strong> El ensayo seguro, las sondas de riesgo nulo o los intentos idénticos repetidos en la misma escena no generan Bonos.</p>
-<h3>Gasto Bonos</h3>
+<p><strong>Cuándo no se conceden:</strong> los ensayos sin riesgo, los tanteos sin peligro o los intentos idénticos repetidos en la misma escena no generan Favores.</p>
+</section>
+<section class="level4" id="sec:spending-boons">
+<h3>Cómo se gastan Favores</h3>
 <ul>
-<li>Re-rollar una sola muerte (después de ver el resultado)</li>
-<li>Activar una pantalla recurso (1 Bono</li>
-<li>Mejorar la posición por 1 paso antes de un tirada (ver Posición, abajo)</li>
-<li>Potencia ciertos Ritos o habilidades (ver el capítulo Mágico)</li>
-<li>Convertir en XP (2 Bonos = 1 XP, una vez por sesión durante el tiempo de inactividad, max 2 XP por sesión)</li>
+<li><p>Repetir un solo dado (después de ver el resultado)</p></li>
+<li><p>Activar un Recurso en escena (1 Favor)</p></li>
+<li><p>Mejorar la Posición 1 paso antes de una tirada (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:position">Mecánicas básicas</a>)</p></li>
+<li><p>Alimentar ciertos Ritos o capacidades (consulta <a href="../players-guide/Players-_-Guide-_-04-_-Magic.html">Magia y capacidades especiales</a>)</p></li>
+<li><p>Convertir en XP (2 Favores = 1 XP, una vez por sesión durante el tiempo entre aventuras, máx. 2 XP por sesión)</p></li>
 </ul>
-<p><strong>Sustituyendo Fatiga por Bonos.</strong> Si usted no tiene Bonos restante (o desea conservarlos), usted puede pagar ganancias <strong>1 Fatiga</strong> en lugar de 1 Bono para activar cualquier efecto que normalmente cuesta un Bono. Esto representa empujar a través del agotamiento, confiando en el esfuerzo crudo, o aceptando un peaje físico menor. DJ puede vetar esta sustitución si la ficción lo hace implacable (por ejemplo, activando un delicado espíritu recurso usando esta opción no cambia el resultado del efecto o genera adicional Puntos narrativos; simplemente cambia el recurso gastado.</p>
-<h3>Límite de conservación</h3>
-<p>Al final de cada escena, reduzca Bonos a un máximo de ingredientes <strong>2</strong>. El exceso se pierde — gastarlos o perderlos.</p>
+<section class="level6" id="substituting-fatigue-for-boons">
+<h5>Sustituir Favores por Fatiga</h5>
+<p>Si no te quedan Favores (o quieres conservarlos), puedes pagar <strong>1 de Fatiga</strong> en lugar de 1 Favor para activar cualquier efecto que normalmente cueste un Favor. Representa sobreponerse al agotamiento, tirar de puro esfuerzo o aceptar un pequeño peaje físico. El DJ puede vetar esta sustitución si la ficción la hace inverosímil (p. ej., activar un Recurso delicado estando agotado). Usar esta opción no cambia el resultado del efecto ni genera Golpes de la Historia adicionales; solo cambia el recurso que se gasta.</p>
+</section>
+</section>
+<section class="level4" id="sec:boon-carryover">
+<h3>Límite de arrastre</h3>
+<p>Al final de cada escena, reduce tus Favores a un máximo de <strong>2</strong>. El exceso se pierde: gástalos o piérdelos.</p>
+</section>
+</section>
+<section class="level3" id="sec:position">
 <h2 id="position">Posición</h2>
-<p>Cada acción tiene lugar desde un signo <strong>Posición</strong> que refleja la ventaja del personaje.</p>
-<div class="panel">
-<span class="panel-title">Efectos de posición</span>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Posición</th><th>Marco narrativo</th><th>Efecto mecánico</th></tr></thead>
+<p>Toda acción ocurre desde una <strong>Posición</strong> que refleja la ventaja del personaje.</p>
+<blockquote>
+<p><strong>Efectos de la Posición</strong></p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Posición</strong></th>
+<th style="text-align: left;"><strong>Marco narrativo</strong></th>
+<th style="text-align: left;"><strong>Efecto mecánico</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Dominante</td><td>Usted presiona su ventaja</td><td>Re-rollar un elemento <em>fracaso</em>.</td></tr>
-<tr><td>Controlada</td><td>Equilibrado, sin embargo</td><td>Sin repeticiones de dados.</td></tr>
-<tr><td>Desesperada</td><td>Actúas bajo duressiera</td><td>Re-rollar un elemento <em>éxito</em>.</td></tr>
+<tr>
+<td style="text-align: left;">Dominante</td>
+<td style="text-align: left;">Aprovechas tu ventaja</td>
+<td style="text-align: left;">Repite un <em>fallo</em>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Controlado</td>
+<td style="text-align: left;">Equilibrio normal</td>
+<td style="text-align: left;">Sin repeticiones.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Desesperado</td>
+<td style="text-align: left;">Actúas bajo presión</td>
+<td style="text-align: left;">Repite un <em>éxito</em>.</td>
+</tr>
 </tbody>
-</table>
-</div>
-<p class="mt-1">Puedes gastarlo <strong>1 Bono</strong> para mejorar la Posición por un paso antes de tirar los dados. El DJ puede pasar <strong>2 SB</strong> para empeorar su posición por un paso (después del tirada).</p>
-<p>Su nombre <strong>patrimonio</strong> también cambia Posición: cada gente tiene un signo <strong>Afinidad</strong> que lo mejora y una combinación <strong>Limitación</strong> que lo empeora, en tiradas usando los Atributos y Habilidades que se llaman (ver <em>Mundo, Regiones y Culturas específicas</em>). La posición nunca se eleva por encima de Dominant o cae por debajo de Desesperado — en cualquier extremo, otros modificadores no hacen nada más que convertirse en dados.</p>
-</div>
-<p><strong>Importante:</strong> Un tirada que muestra un aspecto <strong>10</strong> nunca es re-rollado, incluso por posición desesperada.</p>
-<div class="panel panel-blue">
-<span class="panel-title">Una Lección de Duelista Vhasian</span>
-<em>"En el Pont-du-Tithe, la Posición es todo. Quédate con el sol en tu espalda — eres Dominant. Pieza en una tabla resbaladiza — Desesperada. El puente no se preocupa por tu orgullo."</em>
-<p class="mt-1">Su posición es el juicio de la historia de su riesgo. Cambia la ficción, y la posición sigue.</p>
-</div>
-<p><strong>Bono Interacción con Fatiga</strong> Cuando Fatiga fuerza una re-roll de éxito (ver Fatiga Track, abajo), el gasto 1 Bono nega <em>uno de ellos</em> tal re-roll. Usted puede pasar Bonos después de ver el resultado de una re-roll Fatiga.</p>
-<div class="panel panel-green">
-<span class="panel-title">Bono Economía en un Glance</span>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Acción</th><th>Bono Cambiar ventaja</th></tr></thead>
+</table></div>
+<p>Puedes gastar <strong>1 Favor</strong> para mejorar la Posición un paso antes de tirar. El DJ puede gastar <strong>2 SB</strong> para empeorar tu Posición un paso (después de la tirada).</p>
+<p>Tu <strong>herencia</strong> también mueve la Posición: cada pueblo tiene una Afinidad que la mejora y un Límite que la empeora en las tiradas que usan los Atributos y Habilidades que nombran (consulta <a href="../players-guide/Players-_-Guide-_-12-_-World-_-Regions-_-and-_-Cultures.html#sec:peoples-mechanics">Regiones y culturas del mundo</a>). La Posición nunca sube por encima de Dominante ni baja por debajo de Desesperado: en cualquiera de los dos extremos, los modificadores adicionales no hacen nada en lugar de convertirse en dados.</p>
+</blockquote>
+<p><strong>Importante:</strong> un dado que muestra un <strong>10</strong> nunca se repite, ni siquiera en Posición Desesperada.</p>
+<blockquote>
+<p><strong><em>La lección de un duelista vhasio</em></strong></p>
+<p><em>«En el Pont-du-Tithe, la Posición lo es todo. Ponte con el sol a la espalda: eres Dominante. Los pies en una tabla resbaladiza: Desesperado. Al puente le trae sin cuidado tu orgullo».</em> Tu Posición es el juicio de la historia sobre tu riesgo. Cambia la ficción y la Posición la seguirá.</p>
+</blockquote>
+<section class="level6" id="boon-interaction-with-fatigue">
+<h5>Interacción de los Favores con la Fatiga:</h5>
+<p>Cuando la Fatiga obliga a repetir un éxito (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:fatigue">Mecánicas básicas</a>), gastar 1 Favor anula <em>una</em> de esas repeticiones. Puedes gastar Favores después de ver el resultado de una repetición por Fatiga.</p>
+<blockquote>
+<p><strong>La economía de los Favores de un vistazo</strong></p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Acción</strong></th>
+<th style="text-align: left;"><strong>Cambio de Favores</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>resultado parcial Éxito</td><td>Ganar 1 Bono</td></tr>
-<tr><td>Fallo</td><td>Ganar 2 Bonos</td></tr>
-<tr><td>vínculo-Driven Action</td><td>Gain 1 Bono (once/bond/session)</td></tr>
-<tr><td>DJ Premio</td><td>+ 1 Bono (rare)</td></tr>
-<tr><td>Re-rollar un diestro</td><td>Spend 1 Bono</td></tr>
-<tr><td>Activar recurso</td><td>Spend 1 Bono</td></tr>
-<tr><td>Mejorar la posición (antes del tirada)</td><td>Spend 1 Bono</td></tr>
-<tr><td>Convertir en XP (tiempo inferior)</td><td>Spend 2 Bonos → 1 XP (max 2 XP/session)</td></tr>
+<tr>
+<td style="text-align: left;">Éxito Parcial</td>
+<td style="text-align: left;">Ganas 1 Favor</td>
+</tr>
+<tr>
+<td style="text-align: left;">Fallo</td>
+<td style="text-align: left;">Ganas 2 Favores si es significativo</td>
+</tr>
+<tr>
+<td style="text-align: left;">Acción guiada por un vínculo</td>
+<td style="text-align: left;">Ganas 1 Favor (una vez por vínculo y sesión)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Concesión del DJ</td>
+<td style="text-align: left;">+1 Favor (raro)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Repetir un dado</td>
+<td style="text-align: left;">Gasta 1 Favor</td>
+</tr>
+<tr>
+<td style="text-align: left;">Activar un Recurso</td>
+<td style="text-align: left;">Gasta 1 Favor</td>
+</tr>
+<tr>
+<td style="text-align: left;">Mejorar la Posición (antes de tirar)</td>
+<td style="text-align: left;">Gasta 1 Favor</td>
+</tr>
+<tr>
+<td style="text-align: left;">Convertir en XP (tiempo entre aventuras)</td>
+<td style="text-align: left;">Gasta 2 Favores → 1 XP (máx. 2 XP por sesión)</td>
+</tr>
 </tbody>
-</table>
-</div>
-<p class="mt-1"><strong>Máximo sostenido:</strong> 5 Bonos. Al final de la escena, reduzca a <strong>2</strong> (exceso perdido).</p>
-</div>
-<div class="panel panel-blue">
-<strong>Posición</strong> (Dominant/Controlled/Desperate) = ¿Qué tan arriesgado es esta acción? — determina la gravedad de la falla y re-tiradas.<br/>
-<strong>Efecto</strong> (Limited/Standard/Great) = ¿Cuánto se obtiene en un éxito? — determina el alcance, la escala o la calidad.
-    <p class="mt-1 text-sm"><em>Ejemplo:</em> Desarmar una trampa — Efecto limitado permite a una persona cruzar, Standard permite dos, Grande permite a los cuatro.</p>
-</div>
-<h2 id="story-beats">Puntos narrativos (SB</h2>
-<p>Puntos narrativos son herramientas narrativas que el DJ gasta para introducir giros. Mantienen la historia viva con complicaciones.</p>
-<h3>SB Spend Ejemplos ganancias</h3>
+</table></div>
+<p><strong>Máximo en reserva:</strong> 5 Favores. Al final de la escena, reduce a <strong>2</strong> (el exceso se pierde).</p>
+</blockquote>
+<blockquote>
+<p><strong>Posición y Efecto: riesgo frente a recompensa</strong></p>
+<p><strong>Posición</strong> (Dominante/Controlado/Desesperado) = ¿Cuán arriesgada es esta acción? Determina la gravedad del fallo y las repeticiones.<br/><strong>Efecto</strong> (Limitado/Estándar/Grandioso) = ¿Cuánto logras con un éxito? Determina el alcance, la escala o la calidad.</p>
+<p><em>Ejemplo:</em> desactivar una trampa: con Efecto Limitado cruza una persona, con Estándar dos y con Grandioso las cuatro.</p>
+</blockquote>
+</section>
+</section>
+<section class="level3" id="sec:story-beats">
+<h2 id="story-beats-sb">Golpes de la Historia (SB)</h2>
+<p>Los Golpes de la Historia son herramientas narrativas que el DJ gasta para introducir giros. Mantienen viva la historia con complicaciones.</p>
+<section class="level4" id="sec:sb-spend">
+<h3>Ejemplos de gasto de SB</h3>
 <ul>
-<li><strong>1 SB:</strong> Complicación menor — ruido, traza, +1 segmento de suministro.</li>
-<li><strong>2 SB:</strong> Retrocedimiento moderado — alarma levantada, perder cubierta, menor enemigo aparece, o avanzar una facción o temporizador frontal por 1 segmento.</li>
-<li><strong>3 SB:</strong> Problemas serios — refuerzos, rupturas de engranajes clave.</li>
-<li><strong>4 + SB:</strong> Mayor giro — primaveras trampa, la autoridad llega, cambios de escena.</li>
+<li><p><strong>1 SB:</strong> complicación menor: un ruido, un rastro, +1 segmento de Suministros.</p></li>
+<li><p><strong>2 SB:</strong> contratiempo moderado: salta la alarma, pierdes la cobertura, aparece un enemigo menor o avanza 1 segmento un temporizador de facción o de frente.</p></li>
+<li><p><strong>3 SB:</strong> problema serio: refuerzos, se rompe equipo clave.</p></li>
+<li><p><strong>4+ SB:</strong> giro mayor: salta una trampa, llega la autoridad, la escena cambia.</p></li>
 </ul>
-<p><strong>Consejos del jugador:</strong> No temas Puntos narrativos — son combustible para el drama, no el castigo. Cada vez que rodas un 1, das una chispa al DJ. Esa chispa puede encender un fuego que hace que la historia queme más brillante.</p>
-<h2 id="harm-fatigue">Daño y Fatiga</h2>
-<h3>Fatiga Track</h3>
-<p>Cada personaje tiene una pista Fatiga igual a medida <strong>Cuerpo</strong>Mark Fatiga para el esfuerzo, la tensión mágica, o el estrés.</p>
+<section class="level6" id="player-advice">
+<h5>Consejo para jugadores:</h5>
+<p>No temas a los Golpes de la Historia: son combustible para el drama, no un castigo. Cada vez que sacas un 1, das al DJ una chispa. Esa chispa puede encender un fuego que haga arder la historia con más fuerza.</p>
+</section>
+</section>
+</section>
+<section class="level3" id="sec:harm-fatigue">
+<h2 id="harm-and-fatigue">Daño y Fatiga</h2>
+<section class="level4" id="sec:fatigue">
+<h3>Contador de Fatiga</h3>
+<p>Cada personaje tiene un contador de Fatiga igual a su <strong>Cuerpo</strong>. Marca Fatiga por esfuerzo, tensión mágica o estrés.</p>
 <ul>
-<li>Cada paso Fatiga empeora su posición: Dominant → Controlado → Desesperado (ver Posición, arriba).</li>
-<li>Si ya Desesperado, aplicar -1 morir por Fatiga en lugar.</li>
-<li>Sanciones de Fatiga y Daño <strong>pila</strong>. Por ejemplo, un personaje con Daño 1 (- 1 muere) que también es Desesperado de Fatiga sufre ambas penas.</li>
-<li><strong>Sobreflujo:</strong> Cuando la pista se llena, aumentar Daño por 1 paso (ver Daño Niveles, abajo) y limpiar todo Fatiga.</li>
-<li><strong>Recuperación:</strong> Descanso corto 1–2 Fatiga; el descanso de la noche completa aclara todo.</li>
+<li><p>Cada paso de Fatiga empeora tu Posición: Dominante → Controlado → Desesperado (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:position">Mecánicas básicas</a>).</p></li>
+<li><p>Si ya estás en Desesperado, aplica –1 dado por cada Fatiga.</p></li>
+<li><p>Las penalizaciones de Fatiga y Daño se <strong>acumulan</strong>. Por ejemplo, un personaje con Daño 1 (–1 dado) que además está en Desesperado por Fatiga sufre ambas penalizaciones.</p></li>
+<li><p><strong>Desbordamiento:</strong> cuando el contador se llena, aumenta el Daño 1 paso (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:harm">Mecánicas básicas</a>) y elimina toda la Fatiga.</p></li>
+<li><p><strong>Recuperación:</strong> un descanso corto elimina 1–2 de Fatiga; una noche completa la elimina toda.</p></li>
 </ul>
-<div class="panel panel-orange">
-<span class="panel-title">Aeler Breath-Counting genes</span>
-<em>"Los vigilantes profundos dicen: ocho alientos es un pasillo, dieciséis es una cámara, treinta y dos es un tonto que olvidó regresar. Fatiga es su respiración que se agota — marca, o la montaña te marcará."</em>
-<p class="mt-1">Fatiga no es sólo cansancio; es el peso de cada elección dura que ya has hecho.</p>
-</div>
-<h3>El efecto Roller-Coaster (Tomar Daño Clears Fatiga)</h3>
-<p>Cuando tomas Daño, el shock de la herida despeja temporalmente tu Fatiga. Esto crea oscilaciones dramáticas naturales — un personaje cerca del colapso que toma una herida y de repente encuentra un segundo viento.</p>
-<p><strong>Ejemplo:</strong> Mateo está en contacto Fatiga 3 (Desesperado, -2 dados). Un goblin le apuñala para ganar Daño 1. Siguiendo el procedimiento siguiente, el criterio Daño despeja su reputación Fatiga (paso) 2), entonces él añade el convertido Fatiga (paso) 3). Termina con ventaja Daño 1, Fatiga 0 — herido pero de cabeza clara.</p>
-<h3>Daño Niveles iguales</h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Daño Nivel nominal</th><th>Efecto</th></tr></thead>
+<blockquote>
+<p><strong><em>La cuenta de alientos de los aeler</em></strong></p>
+<p><em>«Los Vigías de las Profundidades dicen: ocho alientos son un pasillo; dieciséis, una cámara; treinta y dos, un necio que olvidó dar la vuelta. La Fatiga es tu aliento que se agota: márcala, o la montaña te marcará a ti».</em> La Fatiga no es solo cansancio: es el peso de cada decisión difícil que ya has tomado.</p>
+</blockquote>
+</section>
+<section class="level4" id="sec:roller-coaster">
+<h3>El efecto montaña rusa (recibir Daño elimina la Fatiga)</h3>
+<p>Cuando recibes Daño, el impacto de la herida elimina temporalmente tu Fatiga. Esto crea vaivenes dramáticos naturales: un personaje al borde del colapso que recibe una herida y de pronto encuentra un segundo aliento.</p>
+<section class="level6" id="example-3">
+<h5>Ejemplo:</h5>
+<p>Mateo está en Fatiga 3 (Desesperado, –2 dados). Un trasgo lo apuñala con Daño 1. Siguiendo el procedimiento de <a href="Jugadores-03-Mecanicas-basicas.html#sec:take-harm-fatigue">Mecánicas básicas</a>, el Daño elimina su Fatiga (paso 2) y después añade la Fatiga convertida (paso 3). Termina con Daño 1 y Fatiga 0: herido pero despejado.</p>
+</section>
+</section>
+<section class="level4" id="sec:harm">
+<h3>Niveles de Daño</h3>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Nivel de Daño</strong></th>
+<th style="text-align: left;"><strong>Efecto</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Daño 1</td><td>-1 mueren en acciones relacionadas</td></tr>
-<tr><td>Daño 2</td><td>-1 muere en la mayoría de las acciones hasta tratar</td></tr>
-<tr><td>Daño 3</td><td>Incapacitados o moribundos</td></tr>
+<tr>
+<td style="text-align: left;">Daño 1</td>
+<td style="text-align: left;">–1 dado en acciones relacionadas</td>
+</tr>
+<tr>
+<td style="text-align: left;">Daño 2</td>
+<td style="text-align: left;">–1 dado en la mayoría de las acciones hasta recibir tratamiento</td>
+</tr>
+<tr>
+<td style="text-align: left;">Daño 3</td>
+<td style="text-align: left;">Incapacitado o moribundo</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<h3>Tomando Daño y Fatiga — El Procedimiento (Perspectiva del jugador)</h3>
-<p><strong>Cuando te golpean, el valor DJ indica el valor Daño. Calculas la conversión usando tu tipo de armadura, luego aplicas el resultado en este orden:</strong></p>
+</section>
+<section class="level4" id="sec:take-harm-fatigue">
+<h3>Recibir Daño y Fatiga: el procedimiento (desde el punto de vista del jugador)</h3>
+<p><strong>Cuando te alcanzan, el DJ indica el valor de Daño. Tú calculas la conversión según tu tipo de armadura y aplicas el resultado en este orden:</strong></p>
 <ol>
-<li><strong>DJ Estados Daño:</strong> El DJ narra el ataque y le dice el valor entrante Daño (por ejemplo, "Tomas Daño 3").
-    <ul>
-<li>Su trabajo es conocer su tipo de armadura y aplicar la conversión usted mismo.</li>
-<li>El DJ hace <em>no</em> calcular la conversión para usted.</li>
-</ul>
-</li>
-<li><strong>Calcular la Conversión:</strong> Utilizando la tabla de conversión de armaduras (ver abajo), determinar:
-    <ul>
-<li><strong>Fatiga ganado:</strong> El costo Fatiga del golpe (mínimo 1).</li>
-<li><strong>Daño restante:</strong> Cualquier Daño que despacha tu armadura.</li>
-</ul>
-<p class="text-sm mt-1"><em>Ejemplo:</em> DJ: "Usted toma ventaja Daño 2Tú (Light Armor): "Daño 2 en Ligero Armor → Daño 1 restante, Fatiga 1 ganado."</p>
-</li>
-<li><strong>Apply Remaining Daño First:</strong>
+<li><p><strong>El DJ indica el Daño:</strong> el DJ narra el ataque y te dice el valor de Daño entrante (p. ej., «Recibes Daño 3»).</p>
 <ul>
-<li>Borrar <strong>todos</strong> existente Fatiga (el shock de la lesión reinicia el agotamiento).</li>
-<li>Aumente su nivel Daño por el valor restante Daño que calculaste.</li>
-</ul>
-<p class="text-sm mt-1"><em>Ejemplo:</em> Usted calculó Daño restante = 1 → Clear Fatiga, Daño +=1.</p>
-</li>
-<li><strong>Añada el Fatiga:</strong>
+<li><p>Tu trabajo es conocer tu tipo de armadura y aplicar tú mismo la conversión.</p></li>
+<li><p>El DJ <em>no</em> calcula la conversión por ti.</p></li>
+</ul></li>
+<li><p><strong>Calcula la conversión:</strong> con la <strong>tabla de conversión de la Armadura</strong> (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:armor">Mecánicas básicas</a>), determina:</p>
 <ul>
-<li>Añada el Fatiga ganado de su cálculo a su Fatiga pista.</li>
-<li>Si esto llena o supera su pista (valor de cuerpo), resolver <strong>Desbordamiento</strong> (ver Fatiga Track, above).</li>
+<li><p><strong>Fatiga ganada:</strong> el coste en Fatiga del impacto (mínimo 1).</p></li>
+<li><p><strong>Daño restante:</strong> el Daño que atraviesa tu armadura.</p></li>
 </ul>
-<p class="text-sm mt-1"><em>Ejemplo:</em> Usted calculó Fatiga ganado = 2 → 2 Fatiga, entonces compruebe si Fatiga ≥ Cuerpo.</p>
-</li>
-<li><strong>Narrar el resultado:</strong>
 <ul>
-<li>Describe cómo es cuando tu personaje toma el éxito.</li>
-<li>"La hoja se desliza bajo mi escudo — Siento el picadura (1 Daño) como se desvanece el agotamiento (1 Fatiga añadido)."</li>
-<li>O: "Mi pectoral absorbe el impacto — el golpe me rattle los dientes (2 Fatiga) pero no dibuja sangre."</li>
+<li><p><strong>Ejemplo:</strong></p>
+<ul>
+<li><p><em>DJ:</em> «Recibes Daño 2».</p></li>
+<li><p><em>Tú (armadura ligera):</em> «Daño 2 con armadura ligera → queda Daño 1, gano Fatiga 1».</p></li>
+</ul></li>
+</ul></li>
+<li><p><strong>Aplica primero el Daño restante:</strong></p>
+<ul>
+<li><p>Elimina <strong>toda</strong> la Fatiga existente (el impacto de la herida reinicia el agotamiento).</p></li>
+<li><p>Aumenta tu nivel de Daño en el valor de Daño restante que has calculado.</p></li>
 </ul>
-</li>
+<ul>
+<li><p><strong>Ejemplo:</strong> has calculado un Daño restante = 1 → elimina la Fatiga, Daño +=1.</p></li>
+</ul></li>
+<li><p><strong>Añade la Fatiga:</strong></p>
+<ul>
+<li><p>Añade a tu contador de Fatiga la Fatiga ganada según tu cálculo.</p></li>
+<li><p>Si con esto llenas o superas tu contador (el valor de Cuerpo), resuelve el <strong>desbordamiento</strong> (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:fatigue">Mecánicas básicas</a>).</p></li>
+</ul>
+<ul>
+<li><p><strong>Ejemplo:</strong> has calculado una Fatiga ganada = 2 → añade 2 de Fatiga y comprueba si Fatiga ≥ Cuerpo.</p></li>
+</ul></li>
+<li><p><strong>Narra el resultado:</strong></p>
+<ul>
+<li><p>Describe cómo se ve cuando tu personaje encaja el golpe.</p></li>
+<li><p>«La hoja se desliza bajo mi escudo: noto el escozor (1 de Daño) mientras el agotamiento se desvanece (1 de Fatiga añadida)».</p></li>
+<li><p>O bien: «Mi peto absorbe el impacto: el golpe me hace castañetear los dientes (2 de Fatiga), pero no me hace sangrar».</p></li>
+</ul></li>
 </ol>
-<div class="panel panel-gold">
-<span class="panel-title">Tip del jugador: Propio de su conversión</span>
-<strong>Usted es responsable de calcular su propia conversión de armadura.</strong> Su trabajo es:
-    <ul>
-<li>Conozca su tipo de armadura (Luz/Medium/Heavy/Superior/Mythic).</li>
-<li>Consulte la tabla de conversión cuando el DJ declara entrando Daño.</li>
-<li>Aplicar el resultado en el orden correcto: <strong>Daño primera observación</strong> (clarar Fatiga), luego <strong>Fatiga</strong> (ver el desbordamiento).</li>
-<li>Narrar el resultado para mantener viva la ficción.</li>
+<blockquote>
+<p><strong>Consejo para jugadores: hazte cargo de tu conversión</strong></p>
+<p><strong>Eres responsable de calcular tu propia conversión de armadura.</strong> Tu trabajo es:</p>
+<ul>
+<li><p>Conocer tu tipo de armadura (Ligera/Media/Pesada/Superior/Mítica).</p></li>
+<li><p>Consultar la tabla de conversión cuando el DJ indique el Daño entrante.</p></li>
+<li><p>Aplicar el resultado en el orden correcto: <strong>primero el Daño</strong> (elimina la Fatiga) y después la <strong>Fatiga</strong> (comprueba el desbordamiento).</p></li>
+<li><p>Narrar el resultado para mantener viva la ficción.</p></li>
 </ul>
-<p class="mt-1"><em>Esto mantiene el motor de presión funcionando: el DJ narra el ataque, usted maneja sus recursos, y la historia permanece viva.</em></p>
-</div>
-<h3>Tabla de conversión de armadura (Referencia del jugador)</h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Armor Tipo</th><th>Daño 1</th><th>Daño 2</th><th>Daño 3</th><th>Daño 4</th><th>Daño 5</th></tr></thead>
+<p><em>Así se mantiene en marcha el motor de la presión: el DJ narra el ataque, tú gestionas tus recursos y la historia sigue viva.</em></p>
+</blockquote>
+<section class="level6" id="sec:armor">
+<h5>Tabla de conversión de la Armadura (referencia del jugador)</h5>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Tipo de Armadura</strong></th>
+<th colspan="5" style="text-align: center;"><strong>Daño entrante</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Ligera</td><td>F1</td><td>H1 + F1 genes</td><td>H2 + F1 genes</td><td>H3 + F1 genes</td><td>H4 + F1 genes</td></tr>
-<tr><td>Media</td><td>F1</td><td>F1</td><td>H2 + F1 genes</td><td>H3 + F1 genes</td><td>H4 + F1 genes</td></tr>
-<tr><td>Pesada</td><td>F1</td><td>F1</td><td>F2</td><td>H1 + F2 representativo</td><td>H2 + F2 HomeGain</td></tr>
-<tr><td>Superior</td><td>F1</td><td>F1</td><td>F1</td><td>F3</td><td>H1 + F3 recuerdos</td></tr>
-<tr><td>Mitoísta</td><td>F1</td><td>F1</td><td>F1</td><td>F1</td><td>F4</td></tr>
+<tr>
+<td style="text-align: left;"><span>2-6</span></td>
+<td style="text-align: center;"><strong>Daño 1</strong></td>
+<td style="text-align: center;"><strong>Daño 2</strong></td>
+<td style="text-align: center;"><strong>Daño 3</strong></td>
+<td style="text-align: center;"><strong>Daño 4</strong></td>
+<td style="text-align: center;"><strong>Daño 5</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Ligera</td>
+<td style="text-align: center;">F1</td>
+<td style="text-align: center;">H1 + F1</td>
+<td style="text-align: center;">H2 + F1</td>
+<td style="text-align: center;">H3 + F1</td>
+<td style="text-align: center;">H4 + F1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Media</td>
+<td style="text-align: center;">F1</td>
+<td style="text-align: center;">F1</td>
+<td style="text-align: center;">H1 + F1</td>
+<td style="text-align: center;">H2 + F1</td>
+<td style="text-align: center;">H3 + F1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pesada</td>
+<td style="text-align: center;">F1</td>
+<td style="text-align: center;">F1</td>
+<td style="text-align: center;">F2</td>
+<td style="text-align: center;">H1 + F2</td>
+<td style="text-align: center;">H2 + F2</td>
+</tr>
+<tr>
+<td style="text-align: left;">Superior</td>
+<td style="text-align: center;">F1</td>
+<td style="text-align: center;">F1</td>
+<td style="text-align: center;">F2</td>
+<td style="text-align: center;">F3</td>
+<td style="text-align: center;">H1 + F3</td>
+</tr>
+<tr>
+<td style="text-align: left;">Mítica</td>
+<td style="text-align: center;">F1</td>
+<td style="text-align: center;">F1</td>
+<td style="text-align: center;">F2</td>
+<td style="text-align: center;">F3</td>
+<td style="text-align: center;">F4</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<p class="text-sm text-muted"><em>Mínimo 1 Fatiga por golpe, incluso si la conversión daría 0. "F" = Fatiga ganado; "H" = Daño restante.</em></p>
-<h4>Comprender el patrón</h4>
-<p>La tabla de conversión de armaduras sigue un patrón simple. Cada tipo de armadura tiene un elemento <strong>Paso</strong> (Light = 1, Medium = 2, Heavy = 3, Superior = 4, Mythic = 5). Para cualquier entrada Daño:</p>
+<p><em>Mínimo 1 de Fatiga por impacto, aunque la conversión diera 0.</em> <em>«F» = Fatiga ganada; «H» = Daño restante.</em></p>
+</section>
+<section class="level6" id="understanding-the-pattern">
+<h5>Entender el patrón</h5>
+<p>La tabla de conversión de la armadura sigue un patrón sencillo. Cada tipo de armadura tiene un <strong>Escalón</strong> (Ligera = 1, Media = 2, Pesada = 3, Superior = 4, Mítica = 5). Para cualquier Daño entrante:</p>
 <ul>
-<li><strong>Si Daño ≤ Paso:</strong> Todo Daño se convierte en Fatiga. El Fatiga ganado es menos 1 que el valor Daño (minimum 1).</li>
-<li><strong>Si Daño &gt; Paso:</strong> Los primeros pasos de Daño se convierten a Fatiga (Step − 1 Fatiga), y los puntos restantes Daño se aplican directamente.</li>
+<li><p><strong>Si Daño ≤ Escalón:</strong> todo el Daño se convierte en Fatiga. La Fatiga ganada es 1 menos que el valor de Daño (mínimo 1).</p></li>
+<li><p><strong>Si Daño &gt; Escalón:</strong> los primeros puntos de Daño hasta el Escalón se convierten en Fatiga (Escalón - 1 de Fatiga) y el Daño restante se aplica directamente.</p></li>
 </ul>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Armor paso</th><th>Convertirs</th><th>Fatiga por Paso inevitable</th></tr></thead>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Escalón de Armadura</strong></th>
+<th style="text-align: center;"><strong>Convierte</strong></th>
+<th style="text-align: center;"><strong>Fatiga por Escalón</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>1 (Ligera)</td><td>1 Daño</td><td>1 Fatiga</td></tr>
-<tr><td>2 (Media)</td><td>2 Daño</td><td>1 Fatiga</td></tr>
-<tr><td>3 (Pesada)</td><td>3 Daño</td><td>2 Fatiga</td></tr>
-<tr><td>4 (Superior)</td><td>4 Daño</td><td>3 Fatiga</td></tr>
-<tr><td>5 (Mítica)</td><td>5 Daño</td><td>4 Fatiga</td></tr>
+<tr>
+<td style="text-align: left;">1 (Ligera)</td>
+<td style="text-align: center;">1 de Daño</td>
+<td style="text-align: center;">1 de Fatiga</td>
+</tr>
+<tr>
+<td style="text-align: left;">2 (Media)</td>
+<td style="text-align: center;">2 de Daño</td>
+<td style="text-align: center;">1 de Fatiga</td>
+</tr>
+<tr>
+<td style="text-align: left;">3 (Pesada)</td>
+<td style="text-align: center;">3 de Daño</td>
+<td style="text-align: center;">2 de Fatiga</td>
+</tr>
+<tr>
+<td style="text-align: left;">4 (Superior)</td>
+<td style="text-align: center;">4 de Daño</td>
+<td style="text-align: center;">3 de Fatiga</td>
+</tr>
+<tr>
+<td style="text-align: left;">5 (Mítica)</td>
+<td style="text-align: center;">5 de Daño</td>
+<td style="text-align: center;">4 de Fatiga</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<h4>Ejemplos de jugadores (proceso de conversión total)</h4>
+</section>
+<section class="level6" id="player-examples-full-conversion-process">
+<h5>Ejemplos para jugadores (proceso de conversión completo)</h5>
 <ul>
-<li><strong>Ejemplo 1 — Armador de Luz:</strong>
+<li><p><strong>Ejemplo 1: armadura ligera</strong></p>
 <ul>
-<li><em>DJ:</em> "Tomas Daño 2."</li>
-<li><em>Tú (Light Armor):</em> "Daño 2 en armadura de luz → Daño 1 restante, Fatiga 1 ganado."</li>
-<li><em>Aplicar:</em> Clear Fatiga, Daño += 1, luego añadir 1 Fatiga.</li>
-<li><em>Narrativo:</em> "La hoja se desliza bajo mi escudo — Siento el picadura (Daño 1) como se desvanece el agotamiento (Fatiga 1 añadido)."</li>
-</ul>
-</li>
-<li><strong>Ejemplo 2 — Armadura pesada (Conversión Completa):</strong>
+<li><p><em>DJ:</em> «Recibes Daño 2».</p></li>
+<li><p><em>Tú (armadura ligera):</em> «Daño 2 con armadura ligera → queda Daño 1, gano Fatiga 1».</p></li>
+<li><p><em>Aplicar:</em> elimina la Fatiga, Daño +=1, y después añade 1 de Fatiga.</p></li>
+<li><p><em>Narración:</em> «La hoja se desliza bajo mi escudo: noto el escozor (Daño 1) mientras el agotamiento se desvanece (Fatiga 1 añadida)».</p></li>
+</ul></li>
+<li><p><strong>Ejemplo 2: armadura pesada (conversión total)</strong></p>
 <ul>
-<li><em>DJ:</em> "Tomas Daño 3."</li>
-<li><em>Tú (Heavy Armor):</em> "Daño 3 en armadura pesada → Daño 0 restante, Fatiga 2 ganado."</li>
-<li><em>Aplicar:</em> No Daño a aplicar (Fatiga no está claro), a continuación, añadir 2 Fatiga.</li>
-<li><em>Narrativo:</em> "Mi pectoral absorbe el impacto completo — el golpe me rattles los dientes (2 Fatiga) pero no dibuja sangre."</li>
-</ul>
-</li>
-<li><strong>Ejemplo 3 — Armadura pesada (Excess Daño):</strong>
+<li><p><em>DJ:</em> «Recibes Daño 3».</p></li>
+<li><p><em>Tú (armadura pesada):</em> «Daño 3 con armadura pesada → queda Daño 0, gano Fatiga 2».</p></li>
+<li><p><em>Aplicar:</em> no hay Daño que aplicar (la Fatiga no se elimina) y después añade 2 de Fatiga.</p></li>
+<li><p><em>Narración:</em> «Mi peto absorbe todo el impacto: el golpe me hace castañetear los dientes (2 de Fatiga), pero no me hace sangrar».</p></li>
+</ul></li>
+<li><p><strong>Ejemplo 3: armadura pesada (Daño sobrante)</strong></p>
 <ul>
-<li><em>DJ:</em> "Tomas Daño 4."</li>
-<li><em>Tú (Heavy Armor):</em> "Daño 4 en armadura pesada → Daño 1 restante, Fatiga 2 ganado."</li>
-<li><em>Aplicar:</em> Clear Fatiga, Daño += 1, luego añadir 2 Fatiga.</li>
-<li><em>Narrativo:</em> "El golpe pasa por encima de mi guardia — Siento la mordida de la espada (Daño 1) como el impacto agita mis huesos (Fatiga 2 añadido)."</li>
-</ul>
-</li>
-<li><strong>Ejemplo 4 — Armor Superior:</strong>
+<li><p><em>DJ:</em> «Recibes Daño 4».</p></li>
+<li><p><em>Tú (armadura pesada):</em> «Daño 4 con armadura pesada → queda Daño 1, gano Fatiga 2».</p></li>
+<li><p><em>Aplicar:</em> elimina la Fatiga, Daño +=1, y después añade 2 de Fatiga.</p></li>
+<li><p><em>Narración:</em> «El golpe se cuela bajo mi guardia: siento el mordisco de la hoja (Daño 1) mientras el impacto me sacude los huesos (Fatiga 2 añadida)».</p></li>
+</ul></li>
+<li><p><strong>Ejemplo 4: armadura superior</strong></p>
 <ul>
-<li><em>DJ:</em> "Tomas Daño 4."</li>
-<li><em>Usted (Superior Armor):</em> "Daño 4 en Armor Superior → Daño 0 restante, Fatiga 3 ganado."</li>
-<li><em>Aplicar:</em> No Daño a aplicar (Fatiga no está claro), a continuación, añadir 3 Fatiga.</li>
-<li><em>Narrativo:</em> "El golpe aterriza cuadrado en mi pecho — la armadura sostiene, pero la fuerza conduce el aire de mis pulmones (3 Fatiga)."</li>
-</ul>
-</li>
-<li><strong>Ejemplo 5 — Armador Mitónico:</strong>
+<li><p><em>DJ:</em> «Recibes Daño 4».</p></li>
+<li><p><em>Tú (armadura superior):</em> «Daño 4 con armadura superior → queda Daño 0, gano Fatiga 3».</p></li>
+<li><p><em>Aplicar:</em> no hay Daño que aplicar (la Fatiga no se elimina) y después añade 3 de Fatiga.</p></li>
+<li><p><em>Narración:</em> «El golpe me da de lleno en el pecho: la armadura aguanta, pero la fuerza me saca el aire de los pulmones (3 de Fatiga)».</p></li>
+</ul></li>
+<li><p><strong>Ejemplo 5: armadura mítica</strong></p>
 <ul>
-<li><em>DJ:</em> "Tomas Daño 5."</li>
-<li><em>Usted ( Armador Mitético):</em> "Daño 5 en el Armor Mito → Daño 0 restante, Fatiga 4 ganó."</li>
-<li><em>Aplicar:</em> No Daño a aplicar (Fatiga no está claro), a continuación, añadir 4 Fatiga.</li>
-<li><em>Narrativo:</em> "El martillo golpea mi pauldron — la aleación mítica canta, absorbiendo el golpe, pero mis brazos tiemblan con el esfuerzo (4 Fatiga)."</li>
-</ul>
-</li>
-<li><strong>Ejemplo 6 — Armadura Mística (Exceso Daño):</strong>
+<li><p><em>DJ:</em> «Recibes Daño 5».</p></li>
+<li><p><em>Tú (armadura mítica):</em> «Daño 5 con armadura mítica → queda Daño 0, gano Fatiga 4».</p></li>
+<li><p><em>Aplicar:</em> no hay Daño que aplicar (la Fatiga no se elimina) y después añade 4 de Fatiga.</p></li>
+<li><p><em>Narración:</em> «El martillo golpea mi hombrera: la aleación mítica canta al absorber el golpe, pero me tiemblan los brazos por el esfuerzo (4 de Fatiga)».</p></li>
+</ul></li>
+<li><p><strong>Ejemplo 6: armadura mítica (Daño sobrante)</strong></p>
 <ul>
-<li><em>DJ:</em> "Tomas Daño 6."</li>
-<li><em>Usted ( Armador Mitético):</em> "Daño 6 en el Armor Mito → Daño 1 restante, Fatiga 4 ganó."</li>
-<li><em>Aplicar:</em> Clear Fatiga, Daño += 1, luego añadir 4 Fatiga.</li>
-<li><em>Narrativo:</em> "La hoja encuentra una brecha en el mito plating — Siento la picadura fría de acero (Daño 1) como el impacto me lleva a mis rodillas (Fatiga 4 añadido)."</li>
-</ul>
-</li>
-<li><strong>Ejemplo 7 — Desbordamiento (Perspectiva del jugador):</strong>
+<li><p><em>DJ:</em> «Recibes Daño 6».</p></li>
+<li><p><em>Tú (armadura mítica):</em> «Daño 6 con armadura mítica → queda Daño 1, gano Fatiga 4».</p></li>
+<li><p><em>Aplicar:</em> elimina la Fatiga, Daño +=1, y después añade 4 de Fatiga.</p></li>
+<li><p><em>Narración:</em> «La hoja encuentra un hueco en las placas míticas: siento el frío mordisco del acero (Daño 1) mientras el impacto me pone de rodillas (Fatiga 4 añadida)».</p></li>
+</ul></li>
+<li><p><strong>Ejemplo 7: desbordamiento (desde el punto de vista del jugador)</strong></p>
 <ul>
-<li><em>DJ:</em> "Tomas Daño 3."</li>
-<li><em>Tú (Armadura pesada, Cuerpo 2, Fatiga 1:</em> "Daño 3 en armadura pesada → Daño 0 restante, Fatiga 2 ganado."</li>
-<li><em>Aplicar:</em> No Daño a aplicar (Fatiga no está claro), a continuación, añadir 2 Fatiga.</li>
-<li><em>Regreso de comprobación:</em> Fatiga era 1, ahora 3 (en inglés)≥ Body 2) → ¡Desbordamiento! Daño +=1, limpiar todo Fatiga.</li>
-<li><em>Narrativo:</em> "El golpe de trituración rompe mi guardia — dolor bengalas (Daño 1) como el agotamiento desaparece (Fatiga despejado)."</li>
+<li><p><em>DJ:</em> «Recibes Daño 3».</p></li>
+<li><p><em>Tú (armadura pesada, Cuerpo 2, Fatiga 1):</em> «Daño 3 con armadura pesada → queda Daño 0, gano Fatiga 2».</p></li>
+<li><p><em>Aplicar:</em> no hay Daño que aplicar (la Fatiga no se elimina) y después añade 2 de Fatiga.</p></li>
+<li><p><em>Comprobar desbordamiento:</em> la Fatiga era 1 y ahora es 3 (≥ Cuerpo 2) → ¡desbordamiento! Daño +=1, elimina toda la Fatiga.</p></li>
+<li><p><em>Narración:</em> «El golpe demoledor quiebra mi guardia: estalla el dolor (Daño 1) mientras el agotamiento desaparece (Fatiga eliminada)».</p></li>
+</ul></li>
 </ul>
-</li>
-</ul>
-<h4>Reminders clave reemplazar</h4>
+</section>
+<section class="level6" id="key-reminders">
+<h5>Recordatorios clave</h5>
 <ul>
-<li><strong>Aplicar siempre Daño primer criterio</strong> (que aclara Fatiga), luego añadir Fatiga.</li>
-<li><strong>Mínimo Fatiga por golpe es 1</strong>, incluso si la mesa dice 0.</li>
-<li><strong>El desbordamiento se produce cuando Fatiga ≥</strong>, no cuando excede.</li>
-<li><strong>La tabla es la regla.</strong> No calcule más allá de lo que muestra.</li>
-<li><strong>Narrar el resultado</strong> — hace la ficción más rica y mantiene a todos comprometidos.</li>
-<li><strong>Armadura de más alto nivel</strong> (Superior, Mythic) es raro. Su DJ le dirá si está disponible.</li>
+<li><p><strong>Aplica siempre primero el Daño</strong> (que elimina la Fatiga) y después añade la Fatiga.</p></li>
+<li><p><strong>El mínimo de Fatiga por impacto es 1</strong>, aunque la tabla diga 0.</p></li>
+<li><p><strong>El desbordamiento se produce cuando Fatiga ≥ Cuerpo</strong>, no cuando la supera.</p></li>
+<li><p><strong>La tabla es la regla.</strong> No calcules más allá de lo que muestra.</p></li>
+<li><p><strong>Narra el resultado</strong>: enriquece la ficción y mantiene a todos implicados.</p></li>
+<li><p><strong>Las armaduras de nivel superior</strong> (Superior, Mítica) son raras. Tu DJ te dirá si están disponibles.</p></li>
 </ul>
+</section>
+</section>
+<section class="level4" id="sec:harm-fatigue-recovery">
 <h3>Recuperación</h3>
 <ul>
-<li><strong>Fatiga:</strong> Descanso corto (alimentos/agua) elimina 2 Fatiga; noche completa elimina todo.</li>
-<li><strong>Daño:</strong> Requiere atención médica y tiempo — reducción de tratamiento menor Daño, cuidado adecuado lo elimina.</li>
+<li><p><strong>Fatiga:</strong> un descanso corto (comida y agua) elimina 2 de Fatiga; una noche completa la elimina toda.</p></li>
+<li><p><strong>Daño:</strong> requiere atención médica y tiempo: un tratamiento menor rebaja el Daño y unos cuidados adecuados lo eliminan.</p></li>
 </ul>
-<h2 id="initiative">Iniciativas y giro orden público</h2>
-<p><strong>Predeterminado: iniciativa narrativa.</strong> Fate's Edge no utiliza la iniciativa fija. El orden de giro sigue la ficción:</p>
+</section>
+</section>
+<section class="level3" id="sec:initiative">
+<h2 id="initiative-and-turn-order">Iniciativa y orden de turno</h2>
+<section class="level6" id="default-narrative-initiative.">
+<h5>Por defecto: iniciativa narrativa.</h5>
+<p>Fate’s Edge no usa una iniciativa fija. El orden de turno sigue a la ficción:</p>
 <ul>
-<li><strong>Decisión narrativa:</strong> El DJ enmarca el orden del foco basado en circunstancias.</li>
-<li><strong>Entrada del jugador:</strong> Los jugadores pueden sugerir actuar cuando tiene sentido.</li>
-<li><strong>Sorpresa:</strong> Los emboscados actúan primero; los objetivos responden después.</li>
-<li><strong>Flexibilidad:</strong> El foco puede cambiar el escenario medio si es apropiado ficticiamente.</li>
+<li><p><strong>Decisión narrativa:</strong> el DJ ordena el protagonismo según las circunstancias.</p></li>
+<li><p><strong>Aportación de los jugadores:</strong> los jugadores pueden proponer actuar cuando tenga sentido.</p></li>
+<li><p><strong>Sorpresa:</strong> quienes tienden la emboscada actúan primero; los objetivos responden después.</p></li>
+<li><p><strong>Flexibilidad:</strong> el protagonismo puede cambiar a mitad de escena si la ficción lo justifica.</p></li>
 </ul>
-<p class="text-sm text-muted">(Los sistemas de iniciativa estructurados opcionales — palomitas de maíz, de base lateral, ranuras de velocidad — están disponibles en la Guía DJ si su tabla los prefiere.)</p>
+<p>(Si tu mesa lo prefiere, la Guía del DJ incluye sistemas opcionales de iniciativa estructurada: palomitas, por bandos o por franjas de velocidad).</p>
+</section>
+<section class="level4" id="sec:turn-economy">
 <h3>Economía de turno (reglas rápidas)</h3>
-<p>Cada personaje toma ventaja <strong>1 Acción y 1</strong> Las acciones y movimientos pueden tomarse en cualquier orden; no se permite repetir la misma Acción a menos que se note.</p>
-<p><strong>Mover:</strong> Traverse hasta llegar a <strong>una banda de rango</strong> (Cerrar → Cerca → Alcanzar → Lejos, o el reverso).</p>
+<p>Cada personaje realiza <strong>1 acción y 1 movimiento</strong> en su turno. Las acciones y los movimientos pueden hacerse en cualquier orden; no se puede repetir la misma acción salvo que se indique.</p>
+<section class="level6" id="move">
+<h5>Movimiento:</h5>
+<p>Recorre hasta <strong>una banda de alcance</strong> (Contacto → Cerca → Lejos, o al revés).</p>
 <ul>
-<li><strong>Levantarse:</strong> Utilice su movimiento para mantenerse de prono.</li>
+<li><p><strong>Levantarse:</strong> usa tu movimiento para levantarte del suelo.</p></li>
 </ul>
-<p><strong>Opciones de acción:</strong> En su acción, usted puede:</p>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Acción</th><th>Efecto</th><th>Notas</th></tr></thead>
+</section>
+<section class="level6" id="action-options">
+<h5>Opciones de acción:</h5>
+<p>En tu acción puedes:</p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Acción</strong></th>
+<th style="text-align: left;"><strong>Efecto</strong></th>
+<th style="text-align: left;"><strong>Notas</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Ataque</td><td>Hacer un ataque de melee o de rango contra un objetivo.</td><td>Rango en Close es competencia <strong>Desesperada</strong>.</td></tr>
-<tr><td>Retirarse</td><td>Permitir el movimiento seguro.</td><td>Tu movimiento no provoca ataques de oportunidad; no puedes Atacar este giro.</td></tr>
-<tr><td>Empujar</td><td>Empuje un objetivo de vuelta una banda de gama (Close → Cerca).</td><td>Cuerpo Opuesto + Atletismo vs. Cuerpo + Atletismo. Sobre el éxito, el objetivo se mueve hacia atrás y sufre -1 Posición sobre su próxima acción.</td></tr>
-<tr><td>Agarrar</td><td>Aprovechar un objetivo para restringir o controlar.</td><td>Cuerpo Opuesto + Melee vs. Cuerpo + Atletismo. En el éxito, ambos están enganchados (no se pueden separar). El objetivo del púrpura sufre -1 morir en todas las acciones. La ruptura libre requiere un nuevo tirada opuesto como una acción.</td></tr>
-<tr><td>Carga (volver completamente)</td><td>Mueva dos bandas hacia un enemigo + hacer un ataque de melee.</td><td>Costos 1 Fatiga, siguiente defensa Desesperada, requiere terreno abierto. <strong>Dejando un rango cercano durante una carga provoca ataques de oportunidad como normal.</strong></td></tr>
-<tr><td>Skirmish (volver completo)</td><td>Mover dos bandas lejos de un enemigo + hacer un ataque rango.</td><td>Costos 1 Fatiga, siguiente defensa Desesperada, requiere terreno abierto. <strong>Dejando un rango cercano durante una Skirmish provoca ataques de oportunidad como normal.</strong></td></tr>
-<tr><td>Observe / Cambio Posicionamiento</td><td>Ganar + 1 Posición una vez.</td><td>Una vez por turno.</td></tr>
-<tr><td>Configuración (Trabajo en equipo)</td><td>Una Configuración exitosa e incierta o arriesgada concede a un aliado +1 Posición en su siguiente acción.</td><td>Solo requiere tirada cuando el resultado es incierto y arriesgado; no consume del límite de +3 dados de Asistencia.</td></tr>
-<tr><td>Asistencia (Teamwork)</td><td>Pase 1 Bono para dar + 1 morir a un tirada de aliado.</td><td>Sólo un asistente puede utilizar Ayuda en una acción dada. Max asistencia total dados de todas las fuentes (incluyendo Configuración y otras habilidades) es competencia <strong>+3</strong>.</td></tr>
-<tr><td>Proteger</td><td>Adopta una postura de guardia o te interpones físicamente por un aliado cercano.</td><td>Hasta tu siguiente turno, puedes interceptar un golpe dirigido a ese aliado y tirar para resistirlo; ver <em>Reacciones</em>, más abajo, para defenderte a ti mismo.</td></tr>
-<tr><td>Canal / Tejemos vencer</td><td>guardián de runas/preparación ritual.</td><td>La interrupción puede empeorar Posición.</td></tr>
-<tr><td>Cast Rite / Canción solemne</td><td>Realizar una acción mágica.</td><td>May Push (cost Fatiga/Corruption).</td></tr>
-<tr><td>Interactúa</td><td>Manipular un objeto o medio ambiente.</td><td>DJ sets DV.</td></tr>
-<tr><td>Temas libres</td><td>Gritos cortos, bajando un elemento.</td><td>Las acciones más largas requieren tipos de acción adecuados.</td></tr>
+<tr>
+<td style="text-align: left;">Atacar</td>
+<td style="text-align: left;">Haz un ataque cuerpo a cuerpo o a distancia contra un objetivo.</td>
+<td style="text-align: left;">Atacar a distancia en Contacto es <strong>Desesperado</strong>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Retirarse</td>
+<td style="text-align: left;">Permite moverse con seguridad.</td>
+<td style="text-align: left;">Tu movimiento no provoca ataques de oportunidad; no puedes Atacar este turno.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Empujar</td>
+<td style="text-align: left;">Haz retroceder a un objetivo una banda de alcance (Contacto → Cerca).</td>
+<td style="text-align: left;">Tirada enfrentada de Cuerpo + Atletismo contra Cuerpo + Atletismo. Con un éxito, el objetivo retrocede y sufre –1 de Posición en su siguiente acción.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Apresar</td>
+<td style="text-align: left;">Agarra a un objetivo para inmovilizarlo o controlarlo.</td>
+<td style="text-align: left;">Tirada enfrentada de Cuerpo + Cuerpo a Cuerpo contra Cuerpo + Atletismo. Con un éxito, ambos quedan Trabados (no pueden separarse). El objetivo apresado sufre –1 dado en todas sus acciones. Liberarse requiere una nueva tirada enfrentada como acción.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Carga (turno completo)</td>
+<td style="text-align: left;">Avanza dos bandas hacia un enemigo y haz un ataque cuerpo a cuerpo.</td>
+<td style="text-align: left;">Cuesta 1 de Fatiga, tu siguiente defensa es Desesperada y requiere terreno despejado. <strong>Salir del alcance de Contacto durante una Carga provoca ataques de oportunidad con normalidad.</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Escaramuza (turno completo)</td>
+<td style="text-align: left;">Aléjate dos bandas de un enemigo y haz un ataque a distancia.</td>
+<td style="text-align: left;">Cuesta 1 de Fatiga, tu siguiente defensa es Desesperada y requiere terreno despejado. <strong>Salir del alcance de Contacto durante una Escaramuza provoca ataques de oportunidad con normalidad.</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Observar / cambiar de Posición</td>
+<td style="text-align: left;">Gana +1 de Posición una vez.</td>
+<td style="text-align: left;">Una vez por turno.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Preparación (trabajo en equipo)</td>
+<td style="text-align: left;">Una Preparación incierta o arriesgada que tiene éxito da a un aliado +1 de Posición en su siguiente acción.</td>
+<td style="text-align: left;">Solo exige tirada cuando el resultado es incierto y arriesgado; no cuenta para el límite de +3 dados de Ayuda.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Ayuda (trabajo en equipo)</td>
+<td style="text-align: left;">Gasta 1 Favor para dar +1 dado a la tirada de un aliado.</td>
+<td style="text-align: left;">Solo un ayudante puede usar Ayuda en una acción dada. Los dados de ayuda de todas las fuentes tienen un límite total de <strong>+3</strong>. La Preparación da Posición y no cuenta para ese límite de dados.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Proteger</td>
+<td style="text-align: left;">Adopta una postura de guardia o cubre con tu cuerpo a un aliado cercano.</td>
+<td style="text-align: left;">Hasta tu siguiente turno, puedes interceptar un golpe dirigido a él y tirar para resistirlo; consulta <em>Reacciones</em>, más abajo, para defenderte a ti mismo.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Canalizar / Tejer</td>
+<td style="text-align: left;">Preparación rúnica o ritual.</td>
+<td style="text-align: left;">Una interrupción puede empeorar la Posición.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Lanzar Rito / Canto</td>
+<td style="text-align: left;">Realiza una acción mágica.</td>
+<td style="text-align: left;">Puede forzarse (cuesta Fatiga o Corrupción).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Interactuar</td>
+<td style="text-align: left;">Manipula un objeto o el entorno.</td>
+<td style="text-align: left;">El DJ fija la DV.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Gestos gratuitos</td>
+<td style="text-align: left;">Gritos breves, soltar un objeto.</td>
+<td style="text-align: left;">Las acciones más largas requieren el tipo de acción adecuado.</td>
+</tr>
 </tbody>
-</table>
-</div>
-<h4>Reacciones (defenderte a ti mismo)</h4>
-<p>Defenderte no es una acción de turno — es una <strong>Reacción</strong>, que gastas fuera de tu turno contra la presión de un adversario. Tienes <strong>1 Reacción por turno</strong>. Cuando un golpe se acerca, el DJ indica el Daño entrante y tú decides:</p>
+</table></div>
+</section>
+<section class="level6" id="sec:reactions">
+<h5>Reacciones (defenderte)</h5>
+<p>Defenderte no es una acción de turno: es una <strong>Reacción</strong>, que se gasta fuera de tu turno frente a la presión de un adversario. Tienes <strong>1 Reacción por turno</strong>. Cuando se acerca un golpe, el DJ indica el Daño entrante y tú decides:</p>
 <ul>
-<li><strong>Gastar tu Reacción:</strong> Tira una prueba de defensa. <strong>DV = el Daño entrante.</strong> Un Éxito lo evita por completo; un Éxito Parcial lo reduce a la protección menor acordada antes de la tirada (la mitad del Daño, redondeando hacia arriba, salvo que la ficción diga lo contrario); un Fallo recibe el Daño completo. Una Reacción gastada se recupera en tu siguiente turno — o de inmediato, por <strong>1 Favor</strong>.</li>
-<li><strong>Mantener tu Reacción:</strong> El golpe llega de forma pasiva. Aplica el Daño indicado directamente a través de tu Conversión de Armadura, sin tirada de ningún lado.</li>
+<li><p><strong>Gasta tu Reacción:</strong> tira una prueba de defensa. <strong>DV = el Daño entrante.</strong> Un éxito lo evita por completo; un Éxito Parcial lo reduce a la protección menor acordada antes de la tirada (la mitad del Daño, redondeando hacia arriba, salvo que la ficción diga otra cosa); un Fallo recibe el Daño completo. Una Reacción gastada vuelve en tu siguiente turno, o de inmediato por <strong>1 Favor</strong>.</p></li>
+<li><p><strong>Guarda tu Reacción:</strong> el golpe te alcanza de forma pasiva. Aplica el Daño indicado directamente a través de la conversión de tu Armadura, sin tirada por ninguna parte.</p></li>
 </ul>
-<p>Los Talentos defensivos que se activan por presión entrante (Contrahechizo, Interceptar, y similares) son <em>pasivos</em> — se disparan por su propio detonante impreso y nunca consumen tu reserva de Reacciones, así que usar uno nunca te deja sin Reacción para la tirada anterior.</p>
-<h4>Strike de paso lateral (Cerrar o dar un paso atrás)</h4>
-<p>Como parte de una acción de ataque de melee, usted puede mover ventaja <strong>una banda de rango</strong> (Cerrar ↔ Cerca, Cerca ↔ Alcance, o Llegar ↔ Lejos) sin usar su acción de movimiento para el turno. Si lo hace, su posición para ese ataque empeora por un paso (por ejemplo, Controlado se convierte en Desesperado, Dominant se controla). También no puede utilizar su acción de movimiento regular en el mismo turno.</p>
-<p>Esto representa un pulmón atrevido a una distancia cercana o un paso atrás rápido para crear espacio, sacrificando la seguridad para posicionamiento táctico.</p>
+<p>Los Talentos defensivos que se activan ante una presión entrante (Contrahechizo, Interceptar y similares) son <em>pasivos</em>: se disparan con su propio desencadenante impreso y nunca gastan de tu reserva de Reacción, así que usar uno nunca te deja sin Reacción para la tirada anterior.</p>
+</section>
+<section class="level6" id="sec:sidestep-strike">
+<h5>Golpe con paso lateral (acercarse o retroceder)</h5>
+<p>Como parte de una acción de ataque cuerpo a cuerpo, puedes moverte <strong>una banda de alcance</strong> (Contacto ↔ Cerca, o Cerca ↔ Lejos) sin usar tu movimiento del turno. Si lo haces, tu Posición para ese ataque empeora un paso (p. ej., Controlado pasa a Desesperado, Dominante pasa a Controlado). No puedes usar además tu movimiento normal en el mismo turno.</p>
+<p>Representa una arremetida audaz para acortar distancias o un paso atrás rápido para ganar espacio, sacrificando seguridad a cambio de posición táctica.</p>
 <ul>
-<li><strong>Ejemplo (Rogue):</strong> Lyra está en rango cercano con un cuchillo (arma ligera). Declara una huelga lateral, moviéndose hacia el rango cercano a medida que ataca. Su posición cae de Controlado a Desesperado, pero ahora se beneficia de la bonificación del cuchillo Cerrar (+2d). Rodea con la Desesperada re-roll (los éxitos se re-rollan una vez) pero se pone +2</li>
-<li><strong>Ejemplo (Spear Fighter):</strong> Mateo está en el rango cercano con una lanza (medium arma, +1d en Close, +2d en Near). Él camina de regreso a Cerca como parte de su ataque, empeorando su posición de Controlado a Desesperado, pero gana +2d en lugar de +1d.</li>
+<li><p><strong>Ejemplo (pícara):</strong> Lyra está a alcance Cerca con un cuchillo (arma ligera). Declara un Golpe con paso lateral y entra en Contacto mientras ataca. Su Posición baja de Controlado a Desesperado, pero ahora aprovecha la bonificación del cuchillo en Contacto (+2d). Tira con la repetición de Desesperado (los éxitos se repiten una vez), pero obtiene +2 dados de su arma.</p></li>
+<li><p><strong>Ejemplo (lancero):</strong> Mateo está en Contacto con una lanza (arma media, +1d en Contacto, +2d Cerca). Retrocede a Cerca como parte de su ataque, empeora su Posición de Controlado a Desesperado, pero obtiene +2d en lugar de +1d.</p></li>
 </ul>
-<h4>Oportunidad Ataques conveniencia</h4>
-<p>Dejando a un enemigo <strong>Cerrar</strong> rango sin utilizar <em>Retirarse</em> provoca un ataque libre (Posición Controlada, sin costo de acción). Además, las siguientes acciones provocan un ataque de oportunidad si se realiza mientras que vende <strong>comprometidos en Close</strong> con un enemigo:</p>
+</section>
+<section class="level6" id="sec:opportunity-attacks">
+<h5>Ataques de oportunidad</h5>
+<p>Salir del alcance de <strong>Contacto</strong> de un enemigo sin usar <em>Retirarse</em> provoca un ataque cuerpo a cuerpo gratuito (Posición Controlada, sin coste de acción). Además, las siguientes acciones provocan un ataque de oportunidad si se realizan mientras estás <strong>trabado en Contacto</strong> con un enemigo:</p>
 <ul>
-<li>Haciendo un ataque variado (arco, arco cruzado, arma lanzada).</li>
-<li>Casting un hechizo que no tiene el signo <code>[TOUCH]</code> o <code>[WARD]</code> atributo.</li>
+<li><p>Hacer un ataque a distancia (arco, ballesta, arma arrojadiza).</p></li>
+<li><p>Lanzar un conjuro que no tenga el atributo <code>[TOUCH]</code> o <code>[WARD]</code>.</p></li>
 </ul>
-<p>A <strong>Cargar</strong> o <strong>Escaramuza</strong> que te saca de la gama Cerrar de un enemigo provoca un ataque de oportunidad como de costumbre (a menos que haya usado la Separación de antemano). <strong>Strike paso lateral</strong> para salir de Close range también provoca un ataque de oportunidad a menos que también usó Disengage.</p>
-<h4>Posición y Modificadores de dados</h4>
+<p>Una <strong>Carga</strong> o una <strong>Escaramuza</strong> que te saque del alcance de Contacto de un enemigo provoca un ataque de oportunidad con normalidad (salvo que hayas usado Retirarse antes). Usar el <strong>Golpe con paso lateral</strong> para salir de Contacto también provoca un ataque de oportunidad salvo que también hayas usado Retirarse.</p>
+</section>
+<section class="level6" id="sec:position-dice">
+<h5>Posición y modificadores de dados</h5>
 <ul>
-<li><strong>La escalera:</strong> Desesperada → Controlada → Dominant. Tres peldaños, y eso es todo.</li>
-<li><strong>La escalera termina.</strong> La posición nunca se eleva por encima de Dominant o cae por debajo de Desesperado. A cualquier lado, los modificadores adicionales simplemente no hacen nada — que no se convierten en dados.</li>
-<li><strong>¿Por qué?</strong> tu piscina es sólo por lo que pagaste. Un personaje cuyo Attribute es 1 y Skill es 0 roda uno muere en su peor día, no ninguno, y ninguna pila de sanciones puede quitar eso. La pregunta que el juego hace siempre es conveniente <em>lo mal que puede ser</em>, nunca será <em>puede que lo intente en todo</em>.</li>
-<li><strong>Qué hacer en su lugar:</strong> una cuarta fuente de ventaja en un tirada ya-Dominant no se desperdicia — es la señal de DJ bajar el DV, ensanchar el efecto, o simplemente decir sí.</li>
+<li><p><strong>Escala de Posición:</strong> Desesperado → Controlado → Dominante.</p></li>
+<li><p><strong>Mejorar la Posición:</strong> cada paso por encima de Dominante concede <strong>+1 dado</strong> en su lugar.</p></li>
+<li><p><strong>Empeorar la Posición:</strong> cada paso por debajo de Desesperado impone <strong>-1 dado</strong> en su lugar.</p></li>
+<li><p><strong>Ejemplo:</strong> si las bonificaciones subieran la Posición dos pasos por encima de Dominante, ganas <strong>+2 dados</strong>. Si las penalizaciones te bajaran dos pasos por debajo de Desesperado, sufres <strong>-2 dados</strong>.</p></li>
 </ul>
-<p><strong>Caveats y Talentos:</strong></p>
+</section>
+<section class="level6" id="caveats-and-talents">
+<h5>Salvedades y talentos:</h5>
 <ul>
-<li><strong>Cargar</strong> y <strong>Escaramuza</strong> requieren terreno abierto (no terreno difícil) a menos que un talento diga lo contrario (ver el capítulo Talentos).</li>
-<li>Talentos tales como <em>Carga sin esfuerzo</em> (4 XP <em>Effortless Skirmish innovaciones</em> (4 XP) permite ignorar el costo Fatiga una vez por escena.</li>
-<li>El <em>Implacable</em> talento (6 XP) permite Carga o Esquímica sobre terrenos difíciles (Fatiga costo todavía se aplica).</li>
+<li><p>La <strong>Carga</strong> y la <strong>Escaramuza</strong> requieren terreno despejado (sin terreno difícil) salvo que un talento diga otra cosa (consulta <a href="../players-guide/Players-_-Guide-_-06-_-Talents.html">Talentos y capacidades especiales</a>).</p></li>
+<li><p>Talentos como <em>Carga sin Esfuerzo</em> (4 XP) o <em>Escaramuza sin Esfuerzo</em> (4 XP) permiten ignorar el coste de Fatiga una vez por escena.</p></li>
+<li><p>El talento <em>Implacable</em> (6 XP) permite cargar o hacer escaramuzas por terreno difícil (el coste de Fatiga se mantiene).</p></li>
 </ul>
-<div class="panel">
-<span class="panel-title">Combate en breve</span>
+<blockquote>
+<p><strong>El combate en resumen</strong></p>
 <ul>
-<li><strong>Turno:</strong> 1 Acción + 1 Move.</li>
-<li><strong>Mover:</strong> Cerrar ↔ Cerca de ↔ Alcance ↔ Far.</li>
-<li><strong>Ataque:</strong> Roll Attribute + Skill vs. DV (defensa del enemigo). Ataque extendido mientras que en Close range → Desperate.</li>
-<li><strong>Empujar:</strong> Cuerpo opuesto + Atletismo vs. Cuerpo + Atletismo. Empujar objetivo una banda.</li>
-<li><strong>Grapple: adelanto</strong> Cuerpo Opuesto + Melee vs. Body + Atletismo. Ambos Engaged; objetivo sufre -1 morir.</li>
-<li><strong>Strike de paso lateral:</strong> Mueva una banda como parte de un ataque de melee; empeora Posición por un paso.</li>
-<li><strong>Daño:</strong> Cuando golpeas, las marcas de destino Daño (ver el procedimiento anterior). Los enemigos usan los mismos niveles Daño como jugadores.</li>
-<li><strong>Fatiga:</strong> Cada punto empeora su Posición (o -1 muere si ya es Desesperada). Tomar Daño despeja Fatiga — el "rollador-coaster".</li>
-<li><strong>Temporizadores:</strong> Los transgénicos utilizan a menudo temporizadores para refuerzos, colapso ambiental o moral enemiga.</li>
+<li><p><strong>Turno:</strong> 1 acción + 1 movimiento.</p></li>
+<li><p><strong>Movimiento:</strong> Contacto ↔ Cerca ↔ Lejos.</p></li>
+<li><p><strong>Ataque:</strong> tira Atributo + Habilidad contra la DV (la defensa del enemigo). Atacar a distancia en Contacto → Desesperado.</p></li>
+<li><p><strong>Reacción:</strong> 1 por turno (se recupera por 1 Favor). Gástala para tirar una prueba de defensa, DV = Daño entrante; guárdala y el golpe te alcanza de forma pasiva.</p></li>
+<li><p><strong>Empujar:</strong> tirada enfrentada de Cuerpo + Atletismo contra Cuerpo + Atletismo. Haz retroceder al objetivo una banda.</p></li>
+<li><p><strong>Apresar:</strong> tirada enfrentada de Cuerpo + Cuerpo a Cuerpo contra Cuerpo + Atletismo. Ambos quedan Trabados; el objetivo sufre –1 dado.</p></li>
+<li><p><strong>Golpe con paso lateral:</strong> muévete una banda como parte de un ataque cuerpo a cuerpo; la Posición empeora un paso.</p></li>
+<li><p><strong>Daño:</strong> cuando aciertas, el objetivo marca Daño (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:take-harm-fatigue">Mecánicas básicas</a>). Los enemigos usan los mismos niveles de Daño que los jugadores.</p></li>
+<li><p><strong>Fatiga:</strong> cada punto empeora tu Posición (o –1 dado si ya estás en Desesperado). Recibir Daño elimina la Fatiga: la «montaña rusa».</p></li>
+<li><p><strong>Temporizadores:</strong> los DJ suelen usar temporizadores para refuerzos, derrumbes del entorno o la moral enemiga.</p></li>
 </ul>
-<p class="text-sm text-muted mt-1"><em>Reglas de combate completas están en la Guía DJ.</em></p>
-</div>
-<h2 id="weapons-armor">Armas &amp;</h2>
-<div class="panel panel-green">
-<span class="panel-title">Acero de hebra de seda</span>
-<em>"Una espada de luz es la promesa de un cortesano — rápido, elegante, fácil de ocultar. Una espada pesada es un ultimátum del capitán de condota — lento, brutal y final."</em>
-<p class="mt-1">Elige tu peso mientras elijas tus palabras. Ambos pueden cortar.</p>
-</div>
-<h3>Armas por clase de peso</h3>
+<p><em>Las reglas completas de combate están en la Guía del DJ.</em></p>
+</blockquote>
+</section>
+</section>
+</section>
+<section class="level3" id="sec:weapons-armor">
+<h2 id="weapons-armor">Armas y armaduras</h2>
+<blockquote>
+<p><strong><em>Acero de Silkstrand</em></strong></p>
+<p><em>«Una hoja Ligera es la promesa de un cortesano: rápida, elegante, fácil de esconder. Una hoja Pesada es el ultimátum de un capitán de condotta: lenta, brutal y definitiva».</em> Elige tu peso como eliges tus palabras. Ambas pueden cortar.</p>
+</blockquote>
+<section class="level4" id="sec:weapon-weight">
+<h3>Armas por categoría de peso</h3>
 <ul>
-<li><strong>Luz (4 XP</strong> — rápido, ocultable.</li>
-<li><strong>Medium (8 XP</strong> — balanceado, estándar de campo de batalla.</li>
-<li><strong>Heavy (12 XP</strong> — castigo, lento.</li>
+<li><p><strong>Ligera (4 XP)</strong>: rápida, ocultable.</p></li>
+<li><p><strong>Media (8 XP)</strong>: equilibrada, estándar en el campo de batalla.</p></li>
+<li><p><strong>Pesada (12 XP)</strong>: castigadora, lenta.</p></li>
 </ul>
-<h3>Melee Modificadores</h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Peso</th><th>Cerrar</th><th>Cerca de</th><th>Alcance</th><th>Notas</th></tr></thead>
+</section>
+<section class="level4" id="sec:melee-modifiers">
+<h3>Modificadores cuerpo a cuerpo</h3>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Peso</strong></th>
+<th style="text-align: left;"><strong>Contacto</strong></th>
+<th style="text-align: left;"><strong>Cerca</strong></th>
+<th style="text-align: left;"><strong>Notas</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Ligera</td><td>+2d</td><td>+1d</td><td>—</td><td>Rápido en trimestres ajustados</td></tr>
-<tr><td>Media</td><td>+1d</td><td>+2d</td><td>—</td><td>Establecer una vez / escena o -1d primer ataque</td></tr>
-<tr><td>Pesada</td><td>-1d</td><td>+3d</td><td>+0d</td><td>Establecer un ataque inicial / escena o -2d primero</td></tr>
+<tr>
+<td style="text-align: left;">Ligera</td>
+<td style="text-align: left;">+2d</td>
+<td style="text-align: left;">+1d</td>
+<td style="text-align: left;">Rápida en espacios reducidos</td>
+</tr>
+<tr>
+<td style="text-align: left;">Media</td>
+<td style="text-align: left;">+1d</td>
+<td style="text-align: left;">+2d</td>
+<td style="text-align: left;">Afianzar una vez por escena o –1d en el primer ataque</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pesada</td>
+<td style="text-align: left;">–1d</td>
+<td style="text-align: left;">+3d</td>
+<td style="text-align: left;">Afianzar una vez por escena o –2d en el primer ataque</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<p><strong>Alcance</strong> es la banda un haft cruces y una espada no lanza —, polearm, gran espada. Las armas pesadas lo amenazan nativamente, sin bonificación: es donde pueden llegar, no donde golpean más duro. Una arma Luz o Media amenaza sólo con el Secreto <code>Hafted</code> tag, también en +0d. Un dash significa que el arma no amenaza a esa banda en absoluto.</p>
-<p class="text-sm text-muted">El peso y la distancia nunca comparten una palabra: ningún arma es Close o Reach, y ninguna banda es Light, Medium o Heavy. "Un arma media en rango cercano" lee exactamente una manera.</p>
-<h3>Rango &amp; Tempo ganancias</h3>
-<p>Las armas de alcance fijo tienen un aspecto <strong>Ritmo</strong> que determina cómo interactúan con el movimiento, apuntando y recargando.</p>
-<p><strong>Tempo Tipos compuestos</strong></p>
+</section>
+<section class="level4" id="sec:ranged-tempo">
+<h3>Armas a distancia y tempo</h3>
+<p>Las armas a distancia tienen un <strong>Tempo</strong> que determina cómo interactúan con el movimiento, la puntería y la recarga.</p>
+<section class="level6" id="tempo-types">
+<h5>Tipos de tempo</h5>
 <dl>
-<dt>Rápida</dt>
-<dd>Usted puede ser <strong>Muévete y dispara en el mismo turno</strong>. <em>Ejemplos:</em> cuchillos de lanzamiento, arco cruzado ligero (si pre-cargado), sling.</dd>
+<dt>Rápido</dt>
+<dd>
+<p>: puedes <strong>moverte y disparar en el mismo turno</strong>. <em>Ejemplos:</em> cuchillos arrojadizos, ballesta ligera (si está cargada), honda.</p>
+</dd>
 <dt>Estándar</dt>
-<dd>Usted puede o bien hacer <strong>Mover</strong> o <strong>Disparos</strong> en tu turno, no en ambos. Como una acción especial, puedes <strong>Aim</strong> (gain +1d o +1 Efecto en su siguiente disparo), pero Aim reemplaza su ataque que gira. <em>Ejemplos:</em> arco largo, arco cruzado pesado (si pre-cargado), musket.</dd>
-<dt>Lenta</dt>
-<dd>El arma requiere un elemento <strong>completo redondo para cargar</strong> (o set/brace). <em>Ronda 1:</em> Utilice su acción para cargar (sin ataque). Todavía puede moverse, pero moverse mientras la carga está en la posición desesperada a menos que tenga un talento. <em>Ronda 2:</em> Dispara (y puede moverse después). Luego debe volver a cargar para otro disparo. <em>Ejemplos:</em> balista, cañón de mano, arquebus pesado.
-  <p class="text-sm text-muted mt-1">Tu acción y tu movimiento pueden ser tomados en cualquier orden, así que cargar <em>después de</em> en movimiento alrededor 1 y disparar <em>antes de</em> moviéndose en la vuelta 2: la carga y el tiro aterrizan hacia atrás y todavía se mueven ambas rondas. El costo de un arma lenta no se pierde tiempo, es que todo el mundo actúa entre los dos — se ha dicho a la mesa donde usted será y lo que usted está a punto de hacer.</p></dd>
+<dd>
+<p>: puedes <strong>moverte</strong> o <strong>disparar</strong> en tu turno, no ambas cosas. Como acción especial puedes <strong>apuntar</strong> (ganas +1d o +1 de Efecto en tu siguiente disparo), pero apuntar sustituye tu ataque de ese turno. <em>Ejemplos:</em> arco largo, ballesta pesada (si está cargada), mosquete.</p>
+</dd>
+<dt>Lento</dt>
+<dd>
+<p>: el arma requiere <strong>un asalto completo para cargarse</strong> (o afianzarse). <em>Asalto 1:</em> usa tu acción para cargar (sin ataque). Puedes moverte igualmente, pero moverte mientras cargas es en Posición Desesperada salvo que tengas un talento. <em>Asalto 2:</em> dispara (y puedes moverte después). Luego tienes que recargar para otro disparo. <em>Ejemplos:</em> balista, cañón de mano, arcabuz pesado.</p>
+</dd>
 </dl>
-<p><strong>Modificadores Rangos por Peso.</strong> Note que Close es un símbolo <em>Posición</em>, no un modificador de dados — un arco no es más difícil apuntar a la longitud del brazo, es más difícil sobrevivir usando. <strong>Las armas extendidas tratan a Reach como cerca de</strong>; a un arquero no le importa si la lanza está a distancia de espada o haft distancia.</p>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Peso</th><th>Ritmo</th><th>Cerrar</th><th>Cerca de</th><th>Far</th></tr></thead>
+</section>
+<section class="level6" id="ranged-modifiers-by-weight">
+<h5>Modificadores a distancia por peso</h5>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Peso</strong></th>
+<th style="text-align: left;"><strong>Tempo</strong></th>
+<th style="text-align: left;"><strong>Contacto</strong></th>
+<th style="text-align: left;"><strong>Cerca</strong></th>
+<th style="text-align: left;"><strong>Lejos</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Luz (4 XP</td><td>Rápida</td><td>Controlada</td><td>+1d</td><td>—</td></tr>
-<tr><td>Medium (8 XP</td><td>Estándar</td><td>Desesperada</td><td>+2d</td><td>+1d</td></tr>
-<tr><td>Heavy (12 XP</td><td>Lenta</td><td>Desesperada</td><td>+1d</td><td>+3d</td></tr>
+<tr>
+<td style="text-align: left;">Ligera (4 XP)</td>
+<td style="text-align: left;">Rápido</td>
+<td style="text-align: left;">Controlado</td>
+<td style="text-align: left;">+1d</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">Media (8 XP)</td>
+<td style="text-align: left;">Estándar</td>
+<td style="text-align: left;">Desesperado</td>
+<td style="text-align: left;">+2d</td>
+<td style="text-align: left;">+1d</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pesada (12 XP)</td>
+<td style="text-align: left;">Lento</td>
+<td style="text-align: left;">Desesperado</td>
+<td style="text-align: left;">+1d</td>
+<td style="text-align: left;">+3d</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<p><strong>Tempo Quick Referencia</strong></p>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Ritmo</th><th>Mover + Shoot?</th><th>¿Opción de objetivos?</th><th>Recargar obligatorio</th></tr></thead>
+</section>
+<section class="level6" id="tempo-quick-reference">
+<h5>Referencia rápida del tempo</h5>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Tempo</strong></th>
+<th style="text-align: center;"><strong>¿Moverse y disparar?</strong></th>
+<th style="text-align: center;"><strong>¿Opción de apuntar?</strong></th>
+<th style="text-align: center;"><strong>Recarga necesaria</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Rápida</td><td>Sí (samo giro)</td><td>No</td><td>Ninguno (o libre)</td></tr>
-<tr><td>Estándar</td><td>No (move o disparar)</td><td>Sí (+1d/+ 1 Efecto)</td><td>Ninguno (Aim costs action)</td></tr>
-<tr><td>Lenta</td><td>No (cargar una vuelta, disparar siguiente)</td><td>No</td><td>Ronda completa</td></tr>
+<tr>
+<td style="text-align: left;">Rápido</td>
+<td style="text-align: center;">Sí (mismo turno)</td>
+<td style="text-align: center;">No</td>
+<td style="text-align: center;">Ninguna (o gratuita)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Estándar</td>
+<td style="text-align: center;">No (moverse o disparar)</td>
+<td style="text-align: center;">Sí (+1d/+1 de Efecto)</td>
+<td style="text-align: center;">Ninguna (apuntar cuesta la acción)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Lento</td>
+<td style="text-align: center;">No (carga un turno, dispara el siguiente)</td>
+<td style="text-align: center;">No</td>
+<td style="text-align: center;">Asalto completo</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<h3>Etiquetas de arma (Opcional, + 4 XP cada, max 2</h3>
-<p><code>Hafted</code>, <code>Infighting</code>, Preciso, Brutal, Garfio, Concealable, Quickdraw, Dos-Handed, Off-Hand.</p>
-<ul>
-<li><strong>Con asta</strong> — una lanza, un cuarto de personal o una polera ligera. Una arma ligera o media con esta etiqueta amenaza la conducta <strong>Alcance</strong> banda en +0d, que su clase de peso de otra manera no puede.</li>
-<li><strong>Combate cerrado</strong> — construido para la prensa: un palillo de pandeo, una cuchilla principal, una cuchilla cortada. +1d en Objetivo <strong>Cerrar</strong>.</li>
-</ul>
-<h3>Escudos (Opcional)</h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Escudo</th><th>XP</th><th>Beneficio</th><th>Contrapartida</th></tr></thead>
+</section>
+</section>
+<section class="level4" id="sec:weapon-tags">
+<h3>Etiquetas de arma (opcionales, +4 XP cada una, máx. 2)</h3>
+<p>Alcance, Corta distancia, Precisa, Brutal, Gancho, Ocultable, Desenfundado rápido, A dos manos, Mano torpe.</p>
+</section>
+<section class="level4" id="sec:shields">
+<h3>Escudos (opcional)</h3>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Escudo</strong></th>
+<th style="text-align: left;"><strong>XP</strong></th>
+<th style="text-align: left;"><strong>Beneficio</strong></th>
+<th style="text-align: left;"><strong>Contrapartida</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Broquel</td><td>4</td><td>+1d Defend vs melee or + 1 DV una vez demostrado</td><td>Ocupado fuera de la mano</td></tr>
-<tr><td>Escudo triangular</td><td>8</td><td>+1d Defend; convert 1 Daño→ 1 Fatiga</td><td>-1d A distancia</td></tr>
-<tr><td>Pavés</td><td>12</td><td>Planta: cubierta pesada coneciendo</td><td>Lenta para moverse; voluminosos</td></tr>
+<tr>
+<td style="text-align: left;">Rodela</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">+1d a Defensa contra cuerpo a cuerpo o +1 DV una vez</td>
+<td style="text-align: left;">Mano torpe ocupada</td>
+</tr>
+<tr>
+<td style="text-align: left;">Escudo de lágrima</td>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">+1d a Defensa; convierte 1 de Daño→1 de Fatiga</td>
+<td style="text-align: left;">–1d a Distancia</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pavés</td>
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">Plantarlo: cono de cobertura pesada</td>
+<td style="text-align: left;">Lento de mover; voluminoso</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
+</section>
+<section class="level4" id="sec:armor-table">
 <h3>Armadura</h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Armadura</th><th>XP</th><th>Conversión (Daño → Fatiga</th><th>Penalización</th></tr></thead>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Armadura</strong></th>
+<th style="text-align: left;"><strong>XP</strong></th>
+<th style="text-align: left;"><strong>Conversión (Daño → Fatiga)</strong></th>
+<th style="text-align: left;"><strong>Penalización</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Ligera</td><td>4</td><td>1→1 (minimum 1 Fatiga per hit)</td><td>—</td></tr>
-<tr><td>Media</td><td>8</td><td>2→1 (minimum 1 Fatiga per hit)</td><td>-1d habilidades físicas</td></tr>
-<tr><td>Pesada</td><td>12</td><td>3→2 (minimum 1 Fatiga per hit)</td><td>-2d físico, no sprint en rudo</td></tr>
+<tr>
+<td style="text-align: left;">Ligera</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">1→1 (mínimo 1 de Fatiga por impacto)</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">Media</td>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">2→1 (mínimo 1 de Fatiga por impacto)</td>
+<td style="text-align: left;">–1d a habilidades físicas</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pesada</td>
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">3→2 (mínimo 1 de Fatiga por impacto)</td>
+<td style="text-align: left;">–2d a lo físico, sin esprintar en terreno abrupto</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<p class="text-sm text-muted"><em>Notas:</em> La conversión se aplica por Daño instancia a través de DJ consulta (ver el procedimiento anterior). Esta tabla muestra lo que el DJ regresará cuando usted reporte Daño valor y tipo de armadura.</p>
-<h3>Condición &amp; Upkeep genes</h3>
+<p><em>Notas:</em> la conversión se aplica a cada instancia de Daño consultando con el DJ (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:take-harm-fatigue">Mecánicas básicas</a>). Esta tabla muestra lo que te devolverá el DJ cuando le indiques el valor de Daño y tu tipo de armadura.</p>
+</section>
+<section class="level4" id="sec:equipment-condition">
+<h3>Estado y mantenimiento</h3>
 <dl>
 <dt>Descuidado</dt>
-<dd>Armas: -1d; Armor: la conversión empeora por un paso (por ejemplo, Luz se comporta como una armadura, Pesada como Media).</dd>
-<dt>Comprometidos</dt>
-<dd>Armas: -1d primer ataque cada ronda; Armor: no conversion.</dd>
+<dd>
+<p>Armas: –1d; armadura: la conversión empeora un paso (p. ej., la Ligera se comporta como sin armadura, la Pesada como Media).</p>
+</dd>
+<dt>Comprometido</dt>
+<dd>
+<p>Armas: –1d en el primer ataque de cada asalto; armadura: sin conversión.</p>
+</dd>
 </dl>
-<p class="text-sm text-muted"><em>Fijación:</em> Descanso corto con las herramientas elimina Neglected (no es necesario tirar los dados). Una escena de trabajo o un herrero elimina Compromiso; un exitoso tirada Artesanal (DV 3) puede reducir el tiempo a un descanso corto.</p>
-<h2 id="ranged-options">Opciones de alcance</h2>
+<p><em>Arreglo:</em> un descanso corto con herramientas elimina Descuidado (sin tirada). Una escena de trabajo o un herrero elimina Comprometido; una tirada de Oficio con éxito (DV 3) puede reducir el tiempo a un descanso corto.</p>
+</section>
+</section>
+<section class="level3" id="sec:ranged-options">
+<h2 id="ranged-options">Opciones a distancia</h2>
 <ul>
-<li><strong>Aim:</strong> +1 muere o + 1 Efecto siguiente disparo (perdido si se mueve o se interrumpe).</li>
-<li><strong>Descarga:</strong> Pasar una munición adicional para +1 morir (max +2).</li>
-<li><strong>Suppress: adelanto</strong> Zona bajo fuego; enemigos allí actúan en -1 morir o Efecto Limitado hasta que cambian de cobertura.</li>
-<li><strong>Fuego de cobertura:</strong> Prepare un disparo Controlado en un disparador claro cruzando su línea.</li>
+<li><p><strong>Apuntar:</strong> +1 dado o +1 de Efecto en el siguiente disparo (se pierde si te mueves o te interrumpen).</p></li>
+<li><p><strong>Andanada:</strong> gasta munición extra para +1 dado (máx. +2).</p></li>
+<li><p><strong>Fuego de supresión:</strong> una zona bajo el fuego; los enemigos que estén en ella actúan con –1 dado o Efecto Limitado hasta que cambien de cobertura.</p></li>
+<li><p><strong>Vigilancia:</strong> prepara un disparo Controlado ante un desencadenante claro que cruce tu línea de tiro.</p></li>
 </ul>
-<h2 id="followers-assets">Seguidores y recursos</h2>
+</section>
+<section class="level3" id="sec:followers-assets">
+<h2 id="followers-and-assets">Seguidores y recursos</h2>
+<section class="level4" id="followers">
 <h3>Seguidores</h3>
-<p>Los seguidores son nombrados PNJ con una relación personal con su personaje.</p>
+<p>Los Seguidores son PNJ con nombre que mantienen una relación personal con tu personaje. Ellos:</p>
 <ul>
-<li>Asistencia durante escenas a través de vínculos y Ayudas (ver Capítulo 2, Paso 8).</li>
-<li>Actúa fuera de pantalla para recopilar información o gestionar tareas.</li>
-<li>Tener motivos y vulnerabilidades — el DJ puede ponerlos en riesgo.</li>
+<li><p>Ayudan durante las escenas mediante Vínculos y Ayudas (consulta las reglas de trabajo en equipo).</p></li>
+<li><p>Actúan fuera de escena para reunir información o encargarse de tareas.</p></li>
+<li><p>Tienen motivos y vulnerabilidades: el DJ puede ponerlos en peligro.</p></li>
 </ul>
-<p>Los seguidores no son herramientas desechables. Pueden crecer, cambiar o perderse.</p>
-<h4>Seguidor de Estados</h4>
-<p>En vez de temporizadores numéricos, rastrea el rastro de un seguidor <strong>La lealtad</strong> y <strong>Estado físico</strong> como uno de los tres estados cada uno.</p>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Estado</th><th>Significado</th><th>Efecto mecánico</th></tr></thead>
+<p>Los Seguidores no son herramientas desechables. Pueden crecer, cambiar o perderse.</p>
+<section class="level5" id="follower-states">
+<h4>Estados de los Seguidores</h4>
+<p>En lugar de temporizadores numéricos, lleva la <strong>Lealtad</strong> y la <strong>Forma</strong> de un seguidor como uno de tres estados cada una.</p>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Estado</strong></th>
+<th style="text-align: left;"><strong>Significado</strong></th>
+<th style="text-align: left;"><strong>Efecto mecánico</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td colspan="3" style="text-align:center;"><em>La lealtad</em></td></tr>
-<tr><td>Fidelidad</td><td>Comprometidos, confiables</td><td>Asistencia normal, acciones independientes disponibles</td></tr>
-<tr><td>Bajo presión</td><td>Dudosa, presionada</td><td>Asistencia a -1 morir; puede rechazar órdenes arriesgadas</td></tr>
-<tr><td>Quebrado</td><td>Traicionado o desertado</td><td>hojas de seguimiento o se vuelve hostil</td></tr>
-<tr><td colspan="3" style="text-align:center;"><em>Estado físico</em></td></tr>
-<tr><td>Listo</td><td>Injuriado, descansado</td><td>Función completa</td></tr>
-<tr><td>Herido</td><td>Herido, agotado</td><td>Asistencia a -1 morir; ninguna acción independiente</td></tr>
-<tr><td>Caído</td><td>Incapacitados</td><td>Requiere rescate o cuidado médico</td></tr>
+<tr>
+<td colspan="3" style="text-align: center;"><em>Lealtad</em></td>
+</tr>
+<tr>
+<td style="text-align: left;">Leal</td>
+<td style="text-align: left;">Comprometido, digno de confianza</td>
+<td style="text-align: left;">Ayuda normal; puede actuar por su cuenta</td>
+</tr>
+<tr>
+<td style="text-align: left;">Tenso</td>
+<td style="text-align: left;">Dubitativo, presionado</td>
+<td style="text-align: left;">Ayuda con –1 dado; puede negarse a órdenes arriesgadas</td>
+</tr>
+<tr>
+<td style="text-align: left;">Roto</td>
+<td style="text-align: left;">Traicionado o desertor</td>
+<td style="text-align: left;">El seguidor se marcha o se vuelve hostil</td>
+</tr>
+<tr>
+<td colspan="3" style="text-align: center;"><em>Forma</em></td>
+</tr>
+<tr>
+<td style="text-align: left;">Listo</td>
+<td style="text-align: left;">Ileso, descansado</td>
+<td style="text-align: left;">Funcionamiento pleno</td>
+</tr>
+<tr>
+<td style="text-align: left;">Herido</td>
+<td style="text-align: left;">Herido, agotado</td>
+<td style="text-align: left;">Ayuda con –1 dado; sin acciones por su cuenta</td>
+</tr>
+<tr>
+<td style="text-align: left;">Caído</td>
+<td style="text-align: left;">Incapacitado</td>
+<td style="text-align: left;">Necesita rescate o atención médica</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<p>El cambio indica cuando la ficción lo exige (por ejemplo, después de una misión fallida, un compromiso moral o un daño).</p>
+<p>Cambia los estados cuando lo exija la ficción (p. ej., tras una misión fallida, un compromiso moral o al recibir daño). Sin tiradas.</p>
+</section>
+<section class="level5" id="sec:high-cap-followers">
 <h4>Seguidores de alta capacidad (Cap 4–5)</h4>
-<p>Los seguidores con Capacidad 4 o 5 son tenientes de confianza, administradores o comandantes. Pueden ser delegados la gestión de su recursos, liberando de la supervisión directa.</p>
+<p>Los Seguidores con Capacidad 4 o 5 son lugartenientes, administradores o comandantes de confianza. Se les puede delegar la gestión de tus Recursos, lo que te libera de supervisarlos directamente.</p>
 <ul>
-<li>A <strong>Cap 4</strong> seguidor se puede delegar <strong>hasta 2 recursos</strong>.</li>
-<li>A <strong>Cap 5</strong> seguidor se puede delegar <strong>hasta 4 recursos</strong>.</li>
+<li><p>A un seguidor de <strong>Cap 4</strong> se le pueden delegar <strong>hasta 2 Recursos</strong>.</p></li>
+<li><p>A un seguidor de <strong>Cap 5</strong> se le pueden delegar <strong>hasta 4 Recursos</strong>.</p></li>
 </ul>
-<p>Cuando un recurso se delegue a un seguidor, el propio mantenimiento del seguidor (pagado en XP o acción de tiempo de inactividad) <strong>automáticamente cubre el mantenimiento de esos recursos</strong> — usted no paga por separado recurso mantenimiento. El seguidor maneja la logística, el personal, o el mantenimiento político como parte de su papel.</p>
-<p>Si la lealtad del seguidor se convierte en <strong>Bajo presión</strong> o <strong>Quebrado</strong>, todos los delegados recursos inmediatamente convertirse <strong>Descuidado</strong> así hasta que el seguidor sea restaurado. Si un seguidor es <strong>Comprometidos</strong>, esos activos se pierden.</p>
+<p>Cuando se delega un Recurso en un seguidor, el mantenimiento propio del seguidor (pagado en XP o en acción de tiempo entre aventuras) <strong>cubre automáticamente el mantenimiento de esos Recursos</strong>: no pagas el mantenimiento del Recurso por separado. El seguidor se ocupa de la logística, el personal o el mantenimiento político como parte de su papel.</p>
+<p>Si la Lealtad del seguidor pasa a <strong>Tenso</strong> o <strong>Roto</strong>, todos los Recursos delegados pasan también de inmediato a <strong>Descuidado</strong> hasta que el seguidor se recupere. Si un seguidor queda <strong>Comprometido</strong>, esos recursos se pierden.</p>
+</section>
+</section>
+<section class="level4" id="assets">
 <h3>Recursos</h3>
-<p>recursos son recursos duraderos o posiciones bajo su control — centros de seguridad, redes, oficinas políticas, reliquias.</p>
+<p>Los Recursos son medios o posiciones duraderos bajo tu control: pisos francos, redes, cargos políticos, reliquias. Ellos:</p>
 <ul>
-<li>Crear ventajas que persisten más allá de una sola escena.</li>
-<li>Resolver los problemas que los dados por sí solo no pueden.</li>
-<li>Costo Bonos para activar (el DJ determina el impacto).</li>
+<li><p>Crean ventajas que perduran más allá de una sola escena.</p></li>
+<li><p>Resuelven problemas que los dados por sí solos no pueden resolver.</p></li>
+<li><p>Cuestan Favores al activarse (el DJ determina el impacto).</p></li>
 </ul>
-<p>recursos puede ser amenazado, degradado o perdido. Sobreutilización atrae la atención.</p>
-<h4>recurso Estado aplicable</h4>
-<p>recursos tienen un único elemento unificado <strong>Estado</strong> que describe su salud general y usabilidad.</p>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Estado</th><th>Significado</th><th>Efecto</th></tr></thead>
+<p>Los Recursos pueden verse amenazados, deteriorarse o perderse. El abuso atrae la atención.</p>
+<section class="level5" id="asset-status">
+<h4>Estado de los Recursos</h4>
+<p>Los Recursos tienen un único <strong>Estado</strong> que describe su salud y su utilidad en general.</p>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Estado</strong></th>
+<th style="text-align: left;"><strong>Significado</strong></th>
+<th style="text-align: left;"><strong>Efecto</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Próspero</td><td>Bien mantenido, respetado</td><td>+1 mueren en tiradas que involucran al activo, + 1 Yield innovaciones</td></tr>
-<tr><td>Estable</td><td>Funcionamiento normal</td><td>Sin modificador</td></tr>
-<tr><td>Bajo presión</td><td>Problemas accumulación precoz</td><td>-1 muere en tiradas relacionados con activos, no Yield vender</td></tr>
-<tr><td>Collapsed ventaja</td><td>No funcional</td><td>Requiere búsqueda o mayor tiempo de inactividad para restaurar</td></tr>
+<tr>
+<td style="text-align: left;">Floreciente</td>
+<td style="text-align: left;">Bien mantenido, respetado</td>
+<td style="text-align: left;">+1 dado en las tiradas relacionadas con el recurso, +1 de Rendimiento</td>
+</tr>
+<tr>
+<td style="text-align: left;">Estable</td>
+<td style="text-align: left;">Funcionamiento normal</td>
+<td style="text-align: left;">Sin modificador</td>
+</tr>
+<tr>
+<td style="text-align: left;">Tenso</td>
+<td style="text-align: left;">Se acumulan los problemas</td>
+<td style="text-align: left;">–1 dado en las tiradas relacionadas con el recurso, sin Rendimiento</td>
+</tr>
+<tr>
+<td style="text-align: left;">Hundido</td>
+<td style="text-align: left;">No funciona</td>
+<td style="text-align: left;">Requiere una misión o mucho tiempo entre aventuras para restaurarlo</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<p>El Estado empeora cuando el activo es descuidado, atacado o sufre un fracaso público. Mejora a través de acciones específicas de tiempo de inactividad o misiones exitosas que benefician al activo.</p>
-<h3>Seguidores vs. recursos</h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th></th><th>Seguidores</th><th>Recursos</th></tr></thead>
+<p>El Estado empeora cuando el recurso se descuida, se ataca o sufre un fracaso público. Mejora mediante acciones dedicadas en el tiempo entre aventuras o misiones exitosas que lo beneficien.</p>
+</section>
+</section>
+<section class="level4" id="followers-vs.-assets">
+<h3>Seguidores frente a Recursos</h3>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;"><strong>Seguidores</strong></th>
+<th style="text-align: left;"><strong>Recursos</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Naturaleza</td><td>Personas</td><td>Recursos/Structures</td></tr>
-<tr><td>Función primaria</td><td>Apoyo personal</td><td>Aprovechamiento estratégico</td></tr>
-<tr><td>Activación</td><td>Asistencia (habla Bono) o interacción narrativa</td><td>Bono gastos</td></tr>
-<tr><td>Riesgo</td><td>Emocional, narrativa</td><td>Structural, politique</td></tr>
-<tr><td>Crecimiento</td><td>Puede convertirse en PJ</td><td>Puede expandirse o colapsar</td></tr>
+<tr>
+<td style="text-align: left;">Naturaleza</td>
+<td style="text-align: left;">Personas</td>
+<td style="text-align: left;">Medios/estructuras</td>
+</tr>
+<tr>
+<td style="text-align: left;">Función principal</td>
+<td style="text-align: left;">Apoyo personal</td>
+<td style="text-align: left;">Influencia estratégica</td>
+</tr>
+<tr>
+<td style="text-align: left;">Activación</td>
+<td style="text-align: left;">Ayudas (gastando un Favor) o interacción narrativa</td>
+<td style="text-align: left;">Gasto de Favores</td>
+</tr>
+<tr>
+<td style="text-align: left;">Riesgo</td>
+<td style="text-align: left;">Emocional, narrativo</td>
+<td style="text-align: left;">Estructural, político</td>
+</tr>
+<tr>
+<td style="text-align: left;">Crecimiento</td>
+<td style="text-align: left;">Pueden convertirse en PJ</td>
+<td style="text-align: left;">Pueden ampliarse o hundirse</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<p><strong>Principio de diseño:</strong> Los seguidores crean <em>profundidad</em>. recursos crear <em>Alcance</em>. Juego de alto nivel depende de la gestión de ambos.</p>
+<section class="level6" id="design-principle">
+<h5>Principio de diseño:</h5>
+<p>Los Seguidores crean <em>profundidad</em>. Los Recursos crean <em>alcance</em>. El juego de alto nivel depende de gestionar ambos.</p>
+</section>
+</section>
+</section>
+<section class="level3" id="sec:game-structure">
 <h2 id="game-structure">Estructura del juego</h2>
-<h3>Tiempo Escalas</h3>
+<section class="level4" id="time-scales">
+<h3>Escalas de tiempo</h3>
 <dl>
-<dt>Momentamiento</dt>
-<dd>Un latido de corazón, una sola acción.</dd>
-<dt>Algún tiempo</dt>
-<dd>Unos minutos, una actividad corta.</dd>
-<dt>Tiempo significativo</dt>
-<dd>Horas, esfuerzo extendido.</dd>
+<dt>Instante</dt>
+<dd>
+<p>Un latido, una sola acción.</p>
+</dd>
+<dt>Un rato</dt>
+<dd>
+<p>Unos minutos, una actividad breve.</p>
+</dd>
+<dt>Tiempo considerable</dt>
+<dd>
+<p>Horas, un esfuerzo prolongado.</p>
+</dd>
 <dt>Días</dt>
-<dd>Grandes esfuerzos.</dd>
+<dd>
+<p>Empresas a gran escala.</p>
+</dd>
 </dl>
+</section>
+<section class="level4" id="game-units">
 <h3>Unidades de juego</h3>
 <dl>
 <dt>Escena</dt>
-<dd>Unidad narrativa básica, cubre un conflicto específico.</dd>
+<dd>
+<p>Unidad narrativa básica; abarca un conflicto concreto.</p>
+</dd>
 <dt>Sesión</dt>
-<dd>Una sesión de juego (3–6 horas).</dd>
+<dd>
+<p>Una sesión de juego (3–6 horas).</p>
+</dd>
 <dt>Campaña</dt>
-<dd>Historia entera arc.</dd>
+<dd>
+<p>Todo el arco de la historia.</p>
+</dd>
 </dl>
-<h2 id="action-resolution">Resolución de acción Pasos avance</h2>
+</section>
+</section>
+<section class="level3" id="sec:action-resolution">
+<h2 id="action-resolution-steps">Pasos para resolver una acción</h2>
 <ol>
-<li>Describir su intención y método.</li>
-<li>Build reserva de dados: Attribute + Habilidad (+ engranaje, ayuda).</li>
-<li>Roll d10; count Successes (6+) and Puntos narrativos (1s).</li>
-<li>Compara los éxitos a DV.</li>
-<li>Aplicar el resultado de la matriz de resultados (ver arriba).</li>
-<li>DJ pasa SB si es aplicable (ver Puntos narrativos, arriba).</li>
-<li>Ganar Bonos para resultado parcial o fallo (ver Bonos, arriba).</li>
+<li><p>Describe tu intención y tu método.</p></li>
+<li><p>Forma la reserva de dados: Atributo + Habilidad (+ equipo, ayudas).</p></li>
+<li><p>Tira los d10; cuenta los éxitos (6+) y los Golpes de la Historia (los 1).</p></li>
+<li><p>Compara los éxitos con la DV.</p></li>
+<li><p>Aplica el resultado de la Matriz de Resultados (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:outcome-matrix">Mecánicas básicas</a>).</p></li>
+<li><p>El DJ gasta SB si procede (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:story-beats">Mecánicas básicas</a>).</p></li>
+<li><p>Gana Favores con un Éxito Parcial o un Fallo (consulta <a href="Jugadores-03-Mecanicas-basicas.html#sec:boons">Mecánicas básicas</a>).</p></li>
 </ol>
-<div class="panel panel-blue">
-<span class="panel-title">Referencia rápida</span>
-<strong>reserva de dados:</strong> Attribute + Skill d10<br/>
-<strong>Éxito:</strong> Morir ≥ 6<br/>
-<strong>Punto narrativo (SB):</strong> Die = 1 da SB a DJ<br/>
-<strong>DV:</strong> 2 (fácil) a 5 + (extreme) — default 3<br/>
-<strong>Daño:</strong> 3-nivel sistema; vea el procedimiento anterior<br/>
-<strong>Bonos:</strong> 2 de la señorita, 1 en parcial<br/>
-<strong>Conversión de armadura:</strong> Informe Daño valor + tipo de armadura a DJ; recibir Fatiga ganado + Daño restante<br/>
-<strong>Posición:</strong> Dominant (insuficiencia de re-tirada), Controlled (normal), Desperate (re-roll success)<br/>
-<strong>Fatiga:</strong> Posición de Worsens (o -1 mueren si Desesperan). Tema completo → Daño + 1, claro Fatiga.<br/>
-<strong>Daño:</strong> 1 (-1 morir), 2 (- 2 dados), 3 (incapacitado). Tomar Daño despeja Fatiga primero.
-</div>
-<h2 id="narrative-suggestions">Narrative Sugerencias específicas</h2>
+<blockquote>
+<p><strong>Referencia rápida</strong></p>
+<p><strong>Reserva de dados:</strong> Atributo + Habilidad en d10<br/><strong>Éxito:</strong> dado ≥ 6<br/><strong>Golpe de la Historia (SB):</strong> un dado = 1 da un SB al DJ<br/><strong>DV:</strong> de 2 (fácil) a 5+ (extremo); por defecto 3<br/><strong>Daño:</strong> sistema de 3 niveles; consulta el procedimiento en <a href="Jugadores-03-Mecanicas-basicas.html#sec:take-harm-fatigue">Mecánicas básicas</a><br/><strong>Favores:</strong> 2 con un Fallo, 1 con un Éxito Parcial<br/><strong>Conversión de la Armadura:</strong> comunica al DJ el valor de Daño y tu tipo de armadura; recibes la Fatiga ganada y el Daño restante<br/><strong>Posición:</strong> Dominante (repite un fallo), Controlado (normal), Desesperado (repite un éxito)<br/><strong>Fatiga:</strong> empeora la Posición (o –1 dado si estás en Desesperado). Contador lleno → Daño+1, elimina la Fatiga.<br/><strong>Daño:</strong> 1 (–1 dado), 2 (–2 dados), 3 (incapacitado). Recibir Daño elimina primero la Fatiga.<br/></p>
+</blockquote>
+</section>
+<section class="level3" id="sec:narrative-suggestions">
+<h2 id="narrative-suggestions">Sugerencias narrativas</h2>
 <ul>
-<li><strong>Framing de escena colaborativa:</strong> Los jugadores pueden sugerir elementos de escena (otras reacciones PNJ) con aprobación DJ.</li>
-<li><strong>Resolución escrita por intención: específicas</strong> Si el éxito está razonablemente asegurado, el DJ puede pedir a los jugadores que describen <em>cómo</em> en lugar de tirar los dados.</li>
-<li><strong>Declaraciones de Flashback:</strong> Pase 1 Bono para declarar un flashback que establece la preparación del pasado, y describir la escena.</li>
-<li><strong>Asistencia descriptiva:</strong> Los jugadores pueden ayudar proporcionando descripciones vívidas, otorgando un +1 mueren al actor principal.</li>
-<li><strong>Narración proactiva:</strong> Los jugadores pueden sugerir detalles menos favorables (un útil PNJ, un elemento útil a mano) sujeto a la aprobación DJ.</li>
+<li><p><strong>Planteamiento de escena colaborativo:</strong> los jugadores pueden proponer elementos de la escena (el tiempo, las reacciones de los PNJ) con la aprobación del DJ.</p></li>
+<li><p><strong>Resolución guiada por la intención:</strong> si el éxito está razonablemente asegurado, el DJ puede pedir a los jugadores que describan <em>cómo</em> en lugar de tirar.</p></li>
+<li><p><strong>Declaraciones de flashback:</strong> gasta 1 Favor para declarar un flashback que establezca una preparación previa y describe la escena.</p></li>
+<li><p><strong>Ayuda descriptiva:</strong> los jugadores pueden ayudar aportando descripciones vívidas, lo que da +1 dado al actor principal.</p></li>
+<li><p><strong>Narración proactiva:</strong> los jugadores pueden proponer pequeños detalles favorables (un PNJ servicial, un objeto útil a mano), sujetos a la aprobación del DJ.</p></li>
 </ul>
-<div class="panel">
-<span class="panel-title">Mecánica de núcleos de referencia rápida</span>
-<div class="table-wrap">
-<table>
-<thead><tr><th>¿Qué?</th><th>¿Cómo?</th></tr></thead>
+<blockquote>
+<p><strong>Referencia rápida de las mecánicas básicas</strong></p>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Qué</strong></th>
+<th style="text-align: left;"><strong>Cómo</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>reserva de dados</td><td>Attribute + Skill d10</td></tr>
-<tr><td>Éxito</td><td>Morir ≥ 6</td></tr>
-<tr><td>Punto narrativo (SB</td><td>Morir = 1</td></tr>
-<tr><td>Dificultad (DV)</td><td>Default 3 (2 =easy, 4=hard, 5+=extreme)</td></tr>
-<tr><td>Resultado</td><td>Éxito limpio (S≥DV, SB=0); Éxito con SB (S≥DV, SB&gt;0); resultado parcial (en inglés)0&lt;Siendo&lt;DV → ganancia 1 Bono); fallo (S=0 → ganancia 2 Bonos)</td></tr>
-<tr><td>Bonos</td><td>Max 5; trim a 2 al final de la escena. Paso: re-roll, mejorar la posición, activar recurso, convertir 2→ 1 XP.</td></tr>
-<tr><td>Posición</td><td>Dominant (insuficiencia de re-tirada), Controlled (normal), Desperate (re-roll success)</td></tr>
-<tr><td>Fatiga</td><td>Posición de Worsens (o -1 mueren si Desesperan). Tema completo → Daño + 1, claro Fatiga.</td></tr>
-<tr><td>Daño</td><td>1 (-1 morir), 2 (- 2 dados), 3 (incapacitado). Tomar Daño despeja Fatiga primero.</td></tr>
-<tr><td>Armor Conversión</td><td>Informe Daño valor + tipo de armadura a DJ; aplicar devuelto Fatiga ganado/Daño restante</td></tr>
-<tr><td>Strike paso lateral</td><td>Mover una banda como parte del ataque de la melee; empeorar la posición por un paso.</td></tr>
-<tr><td>Empujar</td><td>Cuerpo Opuesto + Atletismo. Puja objetivo una banda.</td></tr>
-<tr><td>Agarrar</td><td>Cuerpo Opuesto + Melee. Ambos Engaged; objetivo sufre -1 morir.</td></tr>
+<tr>
+<td style="text-align: left;">Reserva de dados</td>
+<td style="text-align: left;">Atributo + Habilidad en d10</td>
+</tr>
+<tr>
+<td style="text-align: left;">Éxito</td>
+<td style="text-align: left;">Dado ≥ 6</td>
+</tr>
+<tr>
+<td style="text-align: left;">Golpe de la Historia (SB)</td>
+<td style="text-align: left;">Dado = 1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Dificultad (DV)</td>
+<td style="text-align: left;">Por defecto 3 (2=fácil, 4=difícil, 5+=extremo)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Resultados</td>
+<td style="text-align: left;">Éxito Limpio (É≥DV, SB=0)</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Éxito con SB (É≥DV, SB&gt;0)</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Éxito Parcial (0&lt;É&lt;DV → ganas 1 Favor)</td>
+</tr>
+<tr>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Fallo (É=0 → ganas 2 Favores si es significativo)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Favores</td>
+<td style="text-align: left;">Máx. 5; al final de la escena, quédate con 2. Gasto: repetir, mejorar la Posición, activar un Recurso, convertir 2→1 XP.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Posición</td>
+<td style="text-align: left;">Dominante (repite un fallo), Controlado (normal), Desesperado (repite un éxito)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Fatiga</td>
+<td style="text-align: left;">Empeora la Posición (o –1 dado si estás en Desesperado). Contador lleno → Daño+1, elimina la Fatiga.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Daño</td>
+<td style="text-align: left;">1 (–1 dado), 2 (–2 dados), 3 (incapacitado). Recibir Daño elimina primero la Fatiga.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Conversión de la Armadura</td>
+<td style="text-align: left;">Comunica al DJ el valor de Daño y tu tipo de armadura; aplica la Fatiga ganada y el Daño restante que te devuelva</td>
+</tr>
+<tr>
+<td style="text-align: left;">Golpe con paso lateral</td>
+<td style="text-align: left;">Muévete una banda como parte de un ataque cuerpo a cuerpo; la Posición empeora un paso.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Empujar</td>
+<td style="text-align: left;">Cuerpo + Atletismo enfrentados. Haz retroceder al objetivo una banda.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Apresar</td>
+<td style="text-align: left;">Cuerpo + Cuerpo a Cuerpo enfrentados. Ambos Trabados; el objetivo sufre –1 dado.</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-</div>
-<footer class="doc-footer">
-    Fate's Edge Copyright — (c) 2024 - 2026 Nicholas A. Gasper. Utilizado con permiso, Todos los derechos reservados.
-</footer>
-</body>
+</blockquote>
+</section>
+</section><footer class="doc-footer">Fate's Edge Copyright — (c) 2024 - 2026 Nicholas A. Gasper. Usado con permiso. Todos los derechos reservados.</footer></article></article></body>
 </html>
-

@@ -109,576 +109,968 @@
     .branch-label { color: var(--orange); font-weight: 600; font-size: 0.8rem; }
     footer.doc-footer { font-size: 0.75rem; color: var(--text3); text-align: center; padding: 1.5rem 0 0.5rem; border-top: 1px solid var(--border); margin-top: 1.5rem; }
 </style>
-</head>
-<body>
-<aside class="translation-notice" lang="de">Deutsche Version. Maschinell unterstützte Übersetzung; vollständige redaktionelle Überarbeitung steht noch aus. <a href="../players-guide/Players-_-Guide-_-02-_-Character-_-Creation.html" hreflang="en">Original auf Englisch ansehen</a></aside>
-<h1 id="reader-section-1">Charaktererstellung — Zusammenfassung</h1>
-<p class="subtitle">Fate's Edge Spielerhandbuch — Kapitel 2</p>
-<div class="panel panel-blue">
-<span class="panel-title">Schnellstart</span>
-    Dieses Kapitel führt dich in etwa 10–15 Minuten durch die Erstellung eines Charakters. Folge den Schritten der Reihe nach. Die meisten Entscheidungen ergeben sich aus deinem Charakterkonzept; die Zahlen kommen später.
-</div>
-<h2 id="mindset">Wie ein Fate's-Edge-Spieler denkt</h2>
-<p>Bevor du auch nur einen Punkt Erfahrung vergibst, nimm dir einen Moment, um die Denkweise zu verstehen, die Fate's Edge zum Klingen bringt. Dies ist kein Spiel der Optimierung oder perfekter Builds — es ist ein Spiel bedeutsamer Entscheidungen, dramatischer Risiken und gemeinsamen Erzählens.</p>
+<style data-fe-reader-added="styles">
+.fe-reading-document { line-height: 1.75; min-width: 0; overflow-wrap: break-word; }
+.fe-reading-document h1 { margin-top: 3.5rem; margin-bottom: 1.2rem; line-height: 1.25; }
+.fe-reading-document h2 { margin-top: 3rem; margin-bottom: 1rem; padding-top: .6rem; line-height: 1.3; }
+.fe-reading-document h3 { margin-top: 2.2rem; margin-bottom: .8rem; line-height: 1.35; }
+.fe-reading-document h4, .fe-reading-document h5, .fe-reading-document h6 { margin-top: 1.7rem; margin-bottom: .6rem; }
+.fe-reading-document p { margin-block: .8rem; }
+.fe-reading-document li { margin-block: .35rem; }
+.fe-reading-document :target { scroll-margin-top: 2rem; }
+.fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { padding: 1rem 1.2rem; margin-block: 1.2rem 2rem; border: 1px solid var(--border, #888); border-radius: .5rem; font-family: system-ui, sans-serif; text-align: start; font-size: .95rem; line-height: 1.6; }
+.fe-reading-document .fe-reader-note p { margin: .5rem 0; }
+.fe-reading-document .fe-reader-note nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.fe-reading-document .fe-reader-contents summary { cursor: pointer; font-weight: 600; }
+.fe-reading-document .fe-reader-contents ul { padding-inline-start: 1.3rem; }
+.fe-reading-document .fe-table-scroll { max-width: 100%; overflow-x: auto; margin-block: 1.2rem; }
+.fe-reading-document .fe-table-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.fe-reading-document img { max-width: 100%; height: auto; }
+.fe-reading-document pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 600px) { .fe-reading-document h1 { font-size: 1.8rem; } .fe-reading-document h2 { font-size: 1.5rem; } .fe-reading-document .fe-reader-note { padding: .8rem; } }
+@media print { .fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { display: none; } .fe-reading-document h1, .fe-reading-document h2, .fe-reading-document h3 { break-after: avoid; } .fe-reading-document .fe-table-scroll { overflow: visible; } }
+</style></head>
+<body><aside class="translation-notice" lang="de">Deutsche Version. Maschinell unterstützte Übersetzung; vollständige redaktionelle Überarbeitung steht noch aus. <a href="../players-guide/Players-_-Guide-_-02-_-Character-_-Creation.html" hreflang="en">Original auf Englisch ansehen</a></aside><article class="fe-reading-document" data-fe-reader-wrapper="content"><aside aria-label="Reading context" class="fe-reader-note" data-fe-reader-added="orientation"><p><strong>Spielerhandbuch</strong></p><p>Lest zuerst die Kapitel zur Erschaffung und zu den Grundverfahren. Nutzt dieses Kapitel, wenn sein Thema die Entscheidungen oder Handlungen eures Charakters betrifft; zieht die abgedruckten Voraussetzungen, Kosten und Grenzen im Zusammenhang heran.</p><p><strong>Spielerhandbuch</strong> · Kapitel 2 · Überblick über die Charaktererschaffung</p><nav aria-label="Book navigation"><a href="../players-guide/index.html">Inhalt des Buches</a><a href="Spieler-01-Schnellstart.html">Vorheriges Kapitel</a><a href="Spieler-03-Kernmechaniken.html">Nächstes Kapitel</a></nav><nav aria-label="Library reading links"><a href="../resources/Reading-Guide.html">Wo anfangen: Leseleitfaden der Bibliothek</a><a href="../srd/index.html">Grundmechanik</a><a href="../complete-worldbook/index.html">Spielwelt: Reisen / Weltbuch</a></nav></aside><details class="fe-reader-contents" data-fe-reader-added="contents"><summary>Auf dieser Seite</summary><ul><li><a href="#reader-section-1">Charaktererstellung — Zusammenfassung</a></li><li><a href="#how-to-think-like-a-fate-s-edge-player">Wie man als Fate’s-Edge-Spieler denkt</a></li><li><a href="#reader-section-3">Einstiegsdiagramm für Spielerbeteiligung</a></li><li><a href="#reader-section-4">Überblick</a></li><li><a href="#reader-section-5">Schritt 1 – Konzept</a></li><li><a href="#reader-section-6">Schritt 2 – Attribute</a></li><li><a href="#reader-section-7">Schritt 3 – Fertigkeiten</a></li><li><a href="#reader-section-8">Schritt 4 – Talente</a></li><li><a href="#reader-section-9">Schritt 5 – Patron (optional)</a></li><li><a href="#reader-section-10">Schritt 7 – Güter und Gefolgsleute (optional)</a></li><li><a href="#step-8-bonds-complications">Schritt 8 – Bindungen und Komplikationen</a></li><li><a href="#step-9-gear-final-touches">Schritt 9 – Ausrüstung und letzter Schliff</a></li><li><a href="#reader-section-13">Build-Beispiele</a></li><li><a href="#reader-section-14">Startausrüstungs-Optionen</a></li><li><a href="#reader-section-15">Nächste Schritte</a></li><li><a href="#reader-section-16">Leitfaden zur Gruppenzusammensetzung</a></li></ul></details><article class="fe-reading-document"><span class="legacy-anchor" id="reader-section-16-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-15-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-14-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-13-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-10-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-9-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-8-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-7-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-6-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-5-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-4-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-3-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-16-section-section-section"></span><span class="legacy-anchor" id="reader-section-15-section-section-section"></span><span class="legacy-anchor" id="reader-section-14-section-section-section"></span><span class="legacy-anchor" id="reader-section-13-section-section-section"></span><span class="legacy-anchor" id="reader-section-10-section-section-section"></span><span class="legacy-anchor" id="reader-section-9-section-section-section"></span><span class="legacy-anchor" id="reader-section-8-section-section-section"></span><span class="legacy-anchor" id="reader-section-7-section-section-section"></span><span class="legacy-anchor" id="reader-section-6-section-section-section"></span><span class="legacy-anchor" id="reader-section-5-section-section-section"></span><span class="legacy-anchor" id="reader-section-4-section-section-section"></span><span class="legacy-anchor" id="reader-section-3-section-section-section"></span><span class="legacy-anchor" id="reader-section-16-section"></span><span class="legacy-anchor" id="reader-section-15-section"></span><span class="legacy-anchor" id="reader-section-14-section"></span><span class="legacy-anchor" id="reader-section-13-section"></span><span class="legacy-anchor" id="reader-section-10-section"></span><span class="legacy-anchor" id="reader-section-9-section"></span><span class="legacy-anchor" id="reader-section-8-section"></span><span class="legacy-anchor" id="reader-section-7-section"></span><span class="legacy-anchor" id="reader-section-6-section"></span><span class="legacy-anchor" id="reader-section-5-section"></span><span class="legacy-anchor" id="reader-section-4-section"></span><span class="legacy-anchor" id="reader-section-3-section"></span><span class="legacy-anchor" id="reader-section-18"></span><span class="legacy-anchor" id="character-adaptation"></span><span class="legacy-anchor" id="party-composition"></span><span class="legacy-anchor" id="starting-gear"></span><span class="legacy-anchor" id="step9"></span><span class="legacy-anchor" id="step8"></span><span class="legacy-anchor" id="step7"></span><span class="legacy-anchor" id="step6"></span><span class="legacy-anchor" id="step5"></span><span class="legacy-anchor" id="step4"></span><span class="legacy-anchor" id="step3"></span><span class="legacy-anchor" id="step2"></span><span class="legacy-anchor" id="step1"></span><span class="legacy-anchor" id="engagement-flowchart"></span><span class="legacy-anchor" id="mindset"></span><span class="legacy-anchor" id="reader-section-3-section-section"></span><span class="legacy-anchor" id="reader-section-4-section-section"></span><span class="legacy-anchor" id="reader-section-5-section-section"></span><span class="legacy-anchor" id="reader-section-6-section-section"></span><span class="legacy-anchor" id="reader-section-7-section-section"></span><span class="legacy-anchor" id="reader-section-8-section-section"></span><span class="legacy-anchor" id="reader-section-9-section-section"></span><span class="legacy-anchor" id="reader-section-10-section-section"></span><span class="legacy-anchor" id="reader-section-13-section-section"></span><span class="legacy-anchor" id="reader-section-14-section-section"></span><span class="legacy-anchor" id="reader-section-15-section-section"></span><span class="legacy-anchor" id="reader-section-16-section-section"></span><span class="legacy-anchor" id="reader-section-3-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-4-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-5-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-6-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-7-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-8-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-9-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-10-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-13-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-14-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-15-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-16-section-section-section-section"></span><h1 id="reader-section-1">Charaktererstellung — Zusammenfassung</h1><p class="subtitle">Kapitel 2 · Überblick über die Charaktererschaffung</p><section class="level2" id="ch:character-creation">
+<blockquote>
+<p><strong>Schnellstart</strong></p>
+<p>Dieses Kapitel führt euch in etwa 10–15 Minuten durch die Erschaffung eines Charakters. Folgt den Schritten der Reihe nach. Die meisten Entscheidungen ergeben sich aus eurem Charakterkonzept; die Zahlen kommen später.</p>
+</blockquote>
+<section class="level3" id="how-to-think-like-a-fates-edge-player">
+<h2 id="how-to-think-like-a-fate-s-edge-player">Wie man als Fate’s-Edge-Spieler denkt</h2>
+<p>Bevor ihr auch nur einen EP vergebt, nehmt euch einen Moment, um die Haltung zu verstehen, die Fate’s Edge zum Klingen bringt. Es ist kein Spiel der Optimierung oder perfekten Builds – es ist ein Spiel bedeutsamer Entscheidungen, dramatischer Risiken und gemeinsamen Erzählens.</p>
+<section class="level4" id="embrace-the-fiction">
 <h3>Nimm die Fiktion ernst</h3>
-<p>Dein Charakter ist keine Ansammlung von Zahlen — er ist eine lebendige Geschichte. Wenn du eine Handlung ansagst, denke zuerst daran, was dein Charakter in diesem Moment tun würde, und lass erst danach die Mechanik folgen. Die Würfel sind keine Hürde für deine Kreativität — sie sind ein Gesprächspartner. Eine gewürfelte 1 ist kein Scheitern — sie ist eine Einladung an die Welt, zurückzudrängen, und genau dieses Zurückdrängen macht die Geschichte unvergesslich.</p>
+<p>Euer Charakter ist keine Sammlung von Zahlen – er ist eine lebendige Geschichte. Wenn ihr eine Handlung ansagt, denkt zuerst daran, was euer Charakter in diesem Moment tun würde, und lasst erst dann die Mechanik folgen. Die Würfel sind kein Hindernis für eure Kreativität; sie sind ein Gesprächspartner. Eine gewürfelte 1 ist kein Scheitern – sie ist eine Einladung an die Welt, zurückzudrängen, und dieses Zurückdrängen macht die Geschichte unvergesslich.</p>
+</section>
+<section class="level4" id="spend-your-boons">
 <h3>Gib deine Gunsten aus</h3>
 <p>Gunsten sind keine EP-Marken. Sie sind dramatischer Treibstoff. Wer sie für die Umwandlung horten (2 Gunsten → 1 EP), hungert den Tisch nach Spannung aus und beraubt sich selbst des eigenen Sicherheitsnetzes. Eine Gunst, ausgegeben, um einen kritischen Fehlschlag neu zu würfeln oder die Position vor einem verzweifelten Wagnis zu verbessern, schafft einen Moment, an den sich der ganze Tisch erinnern wird. Die EP kommen aus deinen Abenteuern; die Gunsten sind für die Geschichten, die du gerade jetzt erzählst.</p>
+</section>
+<section class="level4" id="embrace-failure">
 <h3>Nimm das Scheitern an</h3>
-<p>Ein Fehlschlag bedeutet niemals „nichts passiert". Er ist eine Gelegenheit für die SL zu eskalieren, für deinen Charakter zu lernen, und für die Gruppe sich anzupassen. Wenn du scheiterst, erhältst du 2 Gunsten — das System belohnt dich dafür, dich ins Risiko zu lehnen. Behandle jeden Fehlschlag als Geschenk: Er verändert die Lage, gibt dir Ressourcen und macht den späteren Erfolg süßer.</p>
+<p>Ein Fehlschlag ist nie „nichts passiert“. Er ist eine Gelegenheit für die SL zu eskalieren, für euren Charakter zu lernen und für die Gruppe, sich anzupassen. Ein bedeutsamer Fehlschlag bringt 2 Gunst, ob der Wurf Story-Beats erzeugt hat oder nicht; ein offensichtlicher Versuch, Gunst abzugreifen, ist nicht bedeutsam. Seht ein folgenreiches Scheitern als Chance, die Lage zu verändern und Ressourcen für einen anderen Ansatz zu gewinnen.</p>
+</section>
+<section class="level4" id="you-are-a-co-creator">
 <h3>Du bist Mitgestalter/-in</h3>
-<p>Die SL setzt den Druck; du treibst die Fiktion voran. Du versuchst nicht, das Spiel zu „schlagen" oder die SL auszutricksen. Ihr arbeitet zusammen, um eine mitreißende Geschichte zu erzählen. Wenn du deine Handlungen detailreich beschreibst — den Staub in den Augen zeigst, das Zittern im Arm, das verzweifelte Gebet, das du flüsterst — gibst du der SL die Erlaubnis, dich mit Position, Effekt oder sogar einer kostenlosen Gunst zu belohnen. Ausschmückung ist kostenlos, und sie ist dein größtes Werkzeug.</p>
+<p>Die SL baut den Druck auf; ihr treibt die Fiktion an. Ihr versucht nicht, das Spiel zu „schlagen“ oder die SL zu überlisten. Ihr arbeitet zusammen, um eine packende Geschichte zu erzählen. Wenn ihr eure Handlungen ausführlich beschreibt – den Staub in den Augen, das Zittern im Arm, das verzweifelte Gebet, das ihr flüstert –, gebt ihr der SL die Erlaubnis, euch mit Position, Effekt oder sogar einer kostenlosen Gunst zu belohnen. Ausschmückung kostet nichts und ist euer stärkstes Werkzeug.</p>
+</section>
+<section class="level4" id="know-your-resources">
 <h3>Kenne deine Ressourcen</h3>
-<p>Du führst selbst Buch über deine Verpflichtung, Erschöpfung, Schaden und Gunsten. Halte deinen Bogen sichtbar und deine Zähler aktuell. Wenn deine Verpflichtung fast ihre Kapazität erreicht, ist das keine Warnung — es ist ein Versprechen künftiger Abenteuer. Wenn deine Erschöpfung hoch ist, ist das keine Strafe — es ist eine Chance für ein dramatisches Comeback. Nimm deine Ressourcen in Besitz und nutze sie als erzählerische Hebel.</p>
+<p>Ihr verwaltet eure Verpflichtung, Erschöpfung, euren Schaden und eure Gunst selbst. Haltet euren Bogen sichtbar und eure Zähler aktuell. Ist eure Verpflichtung fast ausgeschöpft, ist das keine Warnung – es ist das Versprechen künftiger Abenteuer. Ist eure Erschöpfung hoch, ist das keine Strafe – es ist die Chance auf ein dramatisches Comeback. Übernehmt eure Ressourcen und nutzt sie als erzählerische Hebel.</p>
+</section>
+<section class="level4" id="trust-the-system">
 <h3>Vertrau dem System</h3>
 <p>Der Kernablauf (Attribut + Fertigkeit, Position, DV, Ergebnismatrix) trägt jede Szene zuverlässig. Wenn du eine Regel vergisst, greife auf die Goldene Regel zurück: Triff die Wahl, die der Geschichte dient. Der Rest folgt von selbst.</p>
+</section>
+<section class="level4" id="play-to-find-out">
 <h3>Spiel, um herauszufinden</h3>
-<p>Du weißt nicht, wie die Szene endet — genauso wenig wie die SL. Diese Ungewissheit ist der Herzschlag des Spiels. Lehn dich hinein. Stell Fragen, geh Risiken ein und lass die Würfel singen. Die unvergesslichsten Sitzungen entstehen aus Charakteren, die mutig handeln und die Konsequenzen akzeptieren.</p>
+<p>Ihr wisst so wenig wie die SL, wie die Szene endet. Diese Ungewissheit ist der Herzschlag des Spiels. Lasst euch darauf ein. Stellt Fragen, geht Risiken ein und lasst die Würfel singen. Die unvergesslichsten Runden entstehen durch Charaktere, die kühn handeln und die Folgen tragen.</p>
 <blockquote>
-„Die Straße verspricht keine sichere Reise — nur eine wahre."
-<span class="attribution">— Der Graue Wanderer</span>
+<p><em>„Die Straße verspricht keine sichere Reise – nur eine wahre.“</em><br/>— Der Graue Wanderer</p>
 </blockquote>
-<h2 id="engagement-flowchart">Einstiegsdiagramm für Spielerbeteiligung</h2>
-<p>Fate's Edge ist von Natur aus modular. Ihr könnt nur mit dem Kernwürfelsystem spielen und sonst nichts — oder Schicht für Schicht Komplexität hinzufügen, sobald sich euer Tisch damit wohlfühlt. Das folgende Diagramm hilft euch bei dieser Wahl. Beginnt oben und folgt dem Pfad, der zu eurem bevorzugten Spielstil passt. Denkt daran: Ihr könnt euch jederzeit für oder gegen Teilsysteme entscheiden, wenn sich euer Charakter weiterentwickelt und die Kampagne es verlangt.</p>
-<div class="panel panel-gold">
-<span class="panel-title">Komplexitäts-Einstiegsdiagramm für Fate's-Edge-Spieler</span>
-<div class="tree">
+</section>
+</section>
+<section class="level3" id="player-engagement-flowchart">
+<h2 id="reader-section-3">Einstiegsdiagramm für Spielerbeteiligung</h2>
+<p>Fate’s Edge ist bewusst modular. Ihr könnt nur mit der Grundauflösung spielen und sonst nichts – oder Schichten an Komplexität hinzufügen, sobald sich eure Runde damit wohlfühlt. Das folgende Flussdiagramm hilft euch bei dieser Wahl. Beginnt oben und folgt dem Pfad, der zu eurem bevorzugten Spielstil passt. Denkt daran: Ihr könnt Subsysteme jederzeit hinzunehmen (oder weglassen), wenn sich euer Charakter entwickelt und die Kampagne es verlangt.</p>
+<figure data-latex-placement="h" id="fig:flowchart">
+<figcaption>Flussdiagramm zur wählbaren Komplexität für Fate’s-Edge-Spieler</figcaption>
+</figure>
+<section class="level4 unnumbered" id="how-to-use-this-flowchart">
+<h3 class="unnumbered">So benutzt ihr dieses Diagramm</h3>
 <ul>
-<li><strong>Beginnt hier:</strong> Was wollt ihr?
-            <ul>
-<li><span class="branch-label">Nur mit dem Kernwürfelsystem spielen?</span>
-<ul>
-<li><span class="branch-label">Ja →</span> <strong>Nur Kernablauf</strong> — Attribute + Fertigkeiten, keine Talente, keine Vorteile.</li>
-<li><span class="branch-label">Nein →</span> Wollt ihr eine besondere Stärke?
-                            <ul>
-<li><span class="branch-label">Nein →</span> Nehmt 1–2 <strong>kleine Talente</strong>, dann weiter zu: Wollt ihr Magie?</li>
-<li><span class="branch-label">Ja →</span> Wollt ihr Magie?
-                                    <ul>
-<li><span class="branch-label">Nein →</span> Wählt eine <strong>Schutzmacht + einen Magiepfad</strong>, dann weiter zu: Wollt ihr Einfluss abseits der Bühne?</li>
-<li><span class="branch-label">Ja →</span> Wollt ihr Einfluss abseits der Bühne?
-                                            <ul>
-<li><span class="branch-label">Nein →</span> Erwerbt einen <strong>Vorteil oder Gefolgsmann</strong>, dann weiter zu: Wollt ihr ein gemeinsames Vermächtnis aufbauen?</li>
-<li><span class="branch-label">Ja →</span> Wollt ihr ein gemeinsames Vermächtnis aufbauen?
-                                                    <ul>
-<li><span class="branch-label">Nein →</span> Gründet einen <strong>Trust</strong> mit eurer Gruppe.</li>
-<li><span class="branch-label">Ja →</span> <strong>Mischt alle Ebenen!</strong></li>
+<li><p><strong>Nur der Grundablauf:</strong> Ideal für One-Shots oder Spieler, die ein rein erzählerisches Erlebnis wollen. Ihr seid in jeder Szene voll wirksam – Attribute und Fertigkeiten geben euch genug Würfel.</p></li>
+<li><p><strong>Kleine Talente:</strong> Fügt ein oder zwei markante Kniffe hinzu (z. B. Scharfe Sinne, Zweiter Atem), um eurem Charakter eine mechanische Identität ohne großen Aufwand zu geben.</p></li>
+<li><p><strong>Patron + Magie:</strong> Wählt einen Patron und einen der fünf grundlegenden magischen Pfade (Runenhüter, Anrufer, Kantor, Beschwörer oder Freier Zauberer). Das bringt Ressourcenverwaltung (Verpflichtung, Verderbnis usw.) mit sich, eröffnet aber neue erzählerische und mechanische Möglichkeiten.</p></li>
+<li><p><strong>Vorteile/Gefolgsleute:</strong> Erweitert euren Einfluss über euren Charakterbogen hinaus. Vorteile sind Ressourcen abseits der Bühne; Gefolgsleute sind Verbündete auf der Bühne. Beide brauchen Pflege, bieten dafür aber dauerhaften Hebel.</p></li>
+<li><p><strong>Stiftungen:</strong> Legt EP mit eurer Gruppe zusammen, um eine gemeinsame Organisation aufzubauen – eine Gilde, eine Handelskompanie, ein Spionagenetz. Das ist für lange Kampagnen und ein gemeinsames Vermächtnis gedacht.</p></li>
+<li><p><strong>Mischen und kombinieren:</strong> Ihr könnt jede beliebige oder alle Ebenen kombinieren. Das System ist modular; ihr seid nicht auf einen einzigen Pfad festgelegt. Ihr könnt einfach beginnen und Komplexität hinzufügen, während eure Kampagne wächst.</p></li>
 </ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</div>
-</div>
-<h3>So benutzt ihr dieses Diagramm</h3>
-<ul>
-<li><strong>Nur Kernablauf:</strong> Perfekt für Einzelabenteuer oder Spieler, die eine reine Erzählerfahrung wollen. Ihr seid in jeder Szene voll handlungsfähig — Attribute und Fertigkeiten geben euch reichlich Würfel.</li>
-<li><strong>Kleine Talente:</strong> Fügt ein oder zwei markante Kniffe hinzu (z. B. Scharfe Sinne, Zweiter Atem), um eurem Charakter eine mechanische Identität ohne großen Aufwand zu geben.</li>
-<li><strong>Schutzmacht + Magie:</strong> Wählt eine Schutzmacht und einen der fünf Magiepfade (Runenwahrer/-in, Anrufer/-in, Kantor/-in, Beschwörer/-in oder Freie/-r Zauberer/Zauberin). Das bringt Ressourcenverwaltung (Verpflichtung, Korruption usw.) mit sich, eröffnet aber neue erzählerische und mechanische Möglichkeiten.</li>
-<li><strong>Vorteile/Gefolgsleute:</strong> Erweitert euren Einfluss über euren Charakterbogen hinaus. Vorteile sind Ressourcen abseits der Bühne; Gefolgsleute sind Verbündete auf der Bühne. Beide brauchen Pflege, bieten dafür aber dauerhaften Hebel.</li>
-<li><strong>Trusts:</strong> Legt EP mit eurer Gruppe zusammen, um eine gemeinsame Organization aufzubauen — eine Gilde, ein Handelshaus, ein Spionagenetzwerk. Das ist für lange Kampagnen und kollektives Vermächtnis gedacht.</li>
-<li><strong>Mischen und kombinieren:</strong> Ihr könnt jede beliebige oder alle Ebenen kombinieren. Das System ist modular; ihr seid nicht auf einen einzigen Pfad festgelegt. Ihr könnt einfach beginnen und Komplexität hinzufügen, während eure Kampagne wächst.</li>
-</ul>
-<h3>Eine Anmerkung zum Fortschritt</h3>
-<p>Ihr werdet niemals dafür bestraft, den einfacheren Pfad zu wählen. Ein Charakter mit hohen Attributen und Fertigkeiten ist genauso fähig wie einer mit vielen Talenten und Schutzmächten — sie drücken ihre Stärke nur unterschiedlich aus. Das Spiel wiegt Breite gegen Tiefe auf, und beides ist gültig. Wählt, was euch begeistert, und ändert später eure Meinung. Die Straße ist lang, und der Graue Wanderer geht sie mit euch.</p>
-<h2 id="overview">Überblick</h2>
-<p>Mit der Philosophie und dem Einstiegsrahmen im Hinterkopf seid ihr bereit, euren Charakter zu bauen. Ihr beginnt auf <strong>Stufe I (Novize/Novizin)</strong> mit <strong>32 Erfahrungspunkten (EP)</strong>. Bindungen und Komplikationen können zusammen bis zu <strong>+4 EP</strong> hinzufügen — je +2, insgesamt vier, wie auch immer ihr sie aufteilt (siehe Schritt 8). Maximale Start-EP: <strong>36</strong>.</p>
-<div class="table-wrap">
+</section>
+<section class="level4 unnumbered" id="a-note-on-progression">
+<h3 class="unnumbered">Eine Anmerkung zum Fortschritt</h3>
+<p>Ihr werdet nie dafür bestraft, einen einfacheren Weg zu wählen. Ein Charakter mit hohen Attributen und Fertigkeiten ist ebenso fähig wie einer mit vielen Talenten und Patronen – er drückt seine Macht nur anders aus. Das Spiel wägt Breite gegen Tiefe ab, und beides ist gültig. Wählt, was euch begeistert, und entscheidet später um. Der Weg ist lang, und der Graue Wanderer geht ihn mit euch.</p>
+</section>
+</section>
+<section class="level3" id="overview">
+<h2 id="reader-section-4">Überblick</h2>
+<p>Mit dieser Haltung und dem wählbaren Rahmen im Kopf seid ihr bereit, euren Charakter zu erschaffen. Ihr beginnt auf <strong>Stufe I (Novize)</strong> mit <strong>32 Erfahrungspunkten (EP)</strong>. Durch bedeutsame <strong>Bindungen</strong> (mit anderen Spielercharakteren) und <strong>Komplikationen</strong> könnt ihr bis zu <strong>+4 EP</strong> erhalten (siehe <a href="Spieler-02-Charaktererstellung.html#sec:bonds-complications">Überblick über die Charaktererschaffung</a>). Höchstens <strong>36</strong> Start-EP.</p>
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Schritt</th><th>Wo die Regeln stehen</th><th>Zeit</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Schritt</strong></th>
+<th style="text-align: center;"><strong>Wo die Regeln stehen</strong></th>
+<th style="text-align: center;"><strong>Zeit</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td><a href="#step1">1. Konzept &amp; Abstammung</a></td><td>Hier; Herkunftstabelle in Kapitel 12</td><td>2 Min.</td></tr>
-<tr><td><a href="#step2">2. Attribute</a></td><td>Kapitel Kernmechaniken</td><td>2 Min.</td></tr>
-<tr><td><a href="#step3">3. Fertigkeiten</a></td><td>Kapitel Kernmechaniken</td><td>2 Min.</td></tr>
-<tr><td><a href="#step4">4. Talente (optional)</a></td><td>Kapitel Talente</td><td>3 Min.</td></tr>
-<tr><td><a href="#step5">5. Schutzmacht (optional)</a></td><td>Kapitel Weltmächte &amp; Schutzmächte</td><td>2 Min.</td></tr>
-<tr><td><a href="#step6">6. Kulturelle Affinität</a></td><td>Kapitel Welt, Regionen &amp; Kulturen</td><td>1 Min.</td></tr>
-<tr><td><a href="#step7">7. Vorteile &amp; Gefolgsleute (optional)</a></td><td>Kapitel Vorteile &amp; Gefolgsleute</td><td>1 Min.</td></tr>
-<tr><td><a href="#step8">8. Bindungen &amp; Komplikationen</a></td><td>Hier</td><td>2 Min.</td></tr>
-<tr><td><a href="#step9">9. Ausrüstung &amp; letzte Details</a></td><td>Hier</td><td>1 Min.</td></tr>
+<tr>
+<td style="text-align: left;">1. Konzept</td>
+<td style="text-align: center;">Überall</td>
+<td style="text-align: center;">2 Min.</td>
+</tr>
+<tr>
+<td style="text-align: left;">2. Attribute</td>
+<td style="text-align: center;"><a href="../players-guide/Players-_-Guide-_-07-_-Advancement.html#sec:core-attributes">Charakterentwicklung und Fähigkeiten</a></td>
+<td style="text-align: center;">2 Min.</td>
+</tr>
+<tr>
+<td style="text-align: left;">3. Fertigkeiten</td>
+<td style="text-align: center;"><a href="../players-guide/Players-_-Guide-_-07-_-Advancement.html#sec:skills">Charakterentwicklung und Fähigkeiten</a></td>
+<td style="text-align: center;">2 Min.</td>
+</tr>
+<tr>
+<td style="text-align: left;">4. Talente</td>
+<td style="text-align: center;"><a href="../players-guide/Players-_-Guide-_-06-_-Talents.html">Talente und besondere Fähigkeiten</a></td>
+<td style="text-align: center;">3 Min.</td>
+</tr>
+<tr>
+<td style="text-align: left;">5. Patron (optional)</td>
+<td style="text-align: center;"><a href="../players-guide/Players-_-Guide-_-13-_-World-_-Powers-_-and-_-Patrons.html">Mächte der Welt und Einfluss</a></td>
+<td style="text-align: center;">2 Min.</td>
+</tr>
+<tr>
+<td style="text-align: left;">6. Güter / Gefolgsleute (optional)</td>
+<td style="text-align: center;"><a href="../players-guide/Players-_-Guide-_-10-_-Assets-_-and-_-Followers.html">Güter und Gefolgsleute</a></td>
+<td style="text-align: center;">1 Min.</td>
+</tr>
+<tr>
+<td style="text-align: left;">7. Bindungen und Komplikationen</td>
+<td style="text-align: center;"><a href="Spieler-02-Charaktererstellung.html#sec:bonds-complications">Überblick über die Charaktererschaffung</a></td>
+<td style="text-align: center;">2 Min.</td>
+</tr>
+<tr>
+<td style="text-align: left;">8. Ausrüstung und letzter Schliff</td>
+<td style="text-align: center;"><a href="Spieler-02-Charaktererstellung.html#sec:starting-gear">Überblick über die Charaktererschaffung</a></td>
+<td style="text-align: center;">1 Min.</td>
+</tr>
 </tbody>
 </table></div>
 </div>
-<h2 id="step1">Schritt 1 — Konzept &amp; Herkunft</h2>
-<p>Schreibt einen Satz, der die <strong>Herkunft, den Beruf und ein prägendes Merkmal</strong> eures Charakters beschreibt. Beispiele:</p>
+</section>
+<section class="level3" id="step-1-concept">
+<h2 id="reader-section-5">Schritt 1 – Konzept</h2>
+<p>Schreibt einen Satz, der <strong>Herkunft, Beruf und einen prägenden Wesenszug</strong> eures Charakters beschreibt. Beispiele:</p>
 <ul>
-<li>„Eine Aeler-Tunnelbauerin, die ihre Atemzählung verlor und nun den Stein singen hört."</li>
-<li>„Ein vhasianischer Duellant mit vernarbtem Gesicht und dem Schwur, nie wieder zu verlieren."</li>
-<li>„Ein Ykrul-Himmelssprecher, der einem rivalisierenden Klan einen Blutpreis schuldet."</li>
+<li><p>„Eine Aeler-Tunnelbauerin, die ihre Atemzählung verloren hat und nun den Stein singen hört.“</p></li>
+<li><p>„Ein vhasischer Duellant mit vernarbtem Gesicht und dem Schwur, nie wieder zu verlieren.“</p></li>
+<li><p>„Eine Ykrul-Himmelssprecherin, die einem rivalisierenden Clan einen Blutpreis schuldet.“</p></li>
 </ul>
-<p>Wählt dann eure <strong>Herkunft</strong> — das Volk, dem ihr entstammt. Herkunft kostet nichts und gewährt keine Würfel. Sie gewährt <strong>Position</strong>: eine Stufe besser bei Würfen, die die Stärken eures Volkes ausspielen, eine Stufe schlechter bei dem, wofür es nie gemacht war.</p>
-<div class="table-wrap">
-<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Herkunft</th><th>Affinität (+1 Position)</th><th>Grenze (−1 Position)</th></tr></thead>
-<tbody>
-<tr><td><strong>Aeler</strong> (Unter dem Berg)</td><td>Körper <em>oder</em> Handwerk</td><td>Ausstrahlung</td></tr>
-<tr><td><strong>Aelinnel</strong> (Kleines Volk, Protokoll)</td><td>Verstand <em>oder</em> Handwerk</td><td>Körper</td></tr>
-<tr><td><strong>Aelaerem</strong> (Kleines Volk, Herdfeuer)</td><td>Ausstrahlung <em>oder</em> Heimlichkeit</td><td>Körper</td></tr>
-<tr><td><strong>Lethai-al</strong> (Von den Wäldern)</td><td>Verstand <em>oder</em> Heimlichkeit</td><td>Ausstrahlung</td></tr>
-<tr><td><strong>Lethai-thora</strong> (Von den Schulen)</td><td>Verstand <em>oder</em> Wissen</td><td>Körper</td></tr>
-<tr><td><strong>Lethai-ar</strong> (Vom Karmesintal)</td><td>Ausstrahlung <em>oder</em> Täuschung</td><td>Geist</td></tr>
-<tr><td><strong>Ykrul</strong> (Von der Steppe)</td><td>Körper <em>oder</em> Ausdauer</td><td>Ausstrahlung</td></tr>
-<tr><td><strong>Narethi</strong></td><td>Geist <em>oder</em> Arkana</td><td>Körper</td></tr>
-<tr><td><strong>Mensch</strong> (jede Kultur)</td><td>Jede Fertigkeit, in der ihr <em>keine</em> Ränge habt</td><td>Keine</td></tr>
-<tr><td><strong>Gemischt</strong></td><td>Affinität eines Elternteils</td><td>Grenze des anderen Elternteils</td></tr>
-</tbody>
-</table></div>
-</div>
-<div class="panel panel-gold">
-<span class="panel-title">Wie Affinität und Grenze funktionieren</span>
+<p>Wählt außerdem die <strong>Abstammung</strong> eures Charakters (siehe <a href="../players-guide/Players-_-Guide-_-12-_-World-_-Regions-_-and-_-Cultures.html#sec:peoples-mechanics">Regionen und Kulturen der Welt</a>). Die Abstammung fügt keine Würfel hinzu und nimmt keine weg – sie gibt euch eine <strong>Affinität</strong>, die eure Position bei manchen Würfen verbessert, und eine <strong>Grenze</strong>, die sie bei anderen verschlechtert:</p>
 <ul>
-<li>Jede ist ein <strong>Attribut</strong> und (bei Affinität) eine <strong>Fertigkeit</strong>. Berührt der Wurf eines davon, gilt die Stufe.</li>
-<li><strong>Sie heben sich auf.</strong> Ein Wurf, der sowohl eure Affinität als auch eure Grenze berührt, bleibt schlicht unverändert.</li>
-<li><strong>Sie stapeln sich nicht mit sich selbst.</strong> Ein Wurf, der eurer Affinitäts-Attribut <em>und</em> eure Affinitäts-Fertigkeit nutzt, verbessert die Position trotzdem nur um eine Stufe, nicht um zwei.</li>
-<li><strong>Die Leiter endet.</strong> Position verläuft Verzweifelt → Kontrolliert → Dominant. Besser als Dominant bleibt Dominant; es wird nie in Würfel umgewandelt.</li>
+<li><p>Kleines Volk (Aelaerem / Aelinnel)</p></li>
+<li><p>Aeler (Zwerg)</p></li>
+<li><p>Lethai (Wald-, Hoch- oder Dunkelelf)</p></li>
+<li><p>Ykrul (Ork)</p></li>
+<li><p>Gemischte Abstammung</p></li>
+<li><p>Mensch (jede Kultur: ecktorisch, vhasisch, viterranisch, Linn usw.)</p></li>
 </ul>
-<p class="mt-1 text-sm text-muted">Vollständige Beschreibungen jedes Volkes stehen in Kapitel 12 (Welt, Regionen und Kulturen).</p>
-</div>
-<h2 id="step2">Schritt 2 — Attribute</h2>
+</section>
+<section class="level3" id="step-2-attributes">
+<h2 id="reader-section-6">Schritt 2 – Attribute</h2>
 <p>Ihr habt vier <strong>Attribute</strong> (1–5). Gebt EP aus, um sie von einem Grundwert von je 1 zu erhöhen.</p>
-<p><strong>Kosten:</strong> Jede Stufe kostet <strong>neuer Wert × 3 EP</strong>. Das ist inkrementell:</p>
+<section class="level6" id="cost">
+<h5>Kosten:</h5>
+<p>Jede Stufe kostet <strong>neuer Wert × 3 EP</strong>. Das ist schrittweise:</p>
 <ul>
-<li>1 → 2 kostet 6 EP (2 × 3)</li>
-<li>2 → 3 kostet 9 EP (3 × 3)</li>
-<li>3 → 4 kostet 12 EP (4 × 3)</li>
-<li>4 → 5 kostet 15 EP (5 × 3)</li>
+<li><p>1 → 2 kostet 6 EP (2 × 3)</p></li>
+<li><p>2 → 3 kostet 9 EP (3 × 3)</p></li>
+<li><p>3 → 4 kostet 12 EP (4 × 3)</p></li>
+<li><p>4 → 5 kostet 15 EP (5 × 3)</p></li>
 </ul>
 <p>Ein Attribut von 1 auf 3 zu erhöhen kostet also 6 + 9 = <strong>15 EP insgesamt</strong>.</p>
-<p><strong>Empfohlene Startwerte:</strong></p>
+</section>
+<section class="level6" id="recommended-starting-ranges">
+<h5>Empfohlene Startwerte:</h5>
 <ul>
-<li>Primärattribut (das, das ihr am häufigsten nutzt): <strong>3</strong> (kostet insgesamt 15 EP: 1→2 = 6, 2→3 = 9)</li>
-<li>Sekundärattribute: je <strong>2</strong> (kostet je 6 EP: 1→2 = 6)</li>
+<li><p>Primärattribut (das, das ihr am häufigsten nutzt): <strong>3</strong> (kostet insgesamt 15 EP: 1→2 = 6, 2→3 = 9)</p></li>
+<li><p>Sekundärattribute: je <strong>2</strong> (kostet je 6 EP: 1→2 = 6)</p></li>
 </ul>
-<p><strong>Beispiel:</strong> Körper 3 (1→2 = 6, 2→3 = 9 → insgesamt 15 EP), Verstand 2 (1→2 = 6 EP) → 21 EP ausgegeben. Geist und Ausstrahlung bleiben bei 1.</p>
-<h2 id="step3">Schritt 3 — Fertigkeiten</h2>
+</section>
+<section class="level6" id="example">
+<h5>Beispiel:</h5>
+<p>Körper 3 (1→2 = 6, 2→3 = 9 → insgesamt 15 EP), Verstand 2 (1→2 = 6 EP) → 21 EP ausgegeben. Geist und Ausstrahlung bleiben bei 1.</p>
+<p>Ausführliche Beschreibungen findet ihr unter <a href="../players-guide/Players-_-Guide-_-07-_-Advancement.html#sec:core-attributes">Charakterentwicklung und Fähigkeiten</a>.</p>
+</section>
+</section>
+<section class="level3" id="step-3-skills">
+<h2 id="reader-section-7">Schritt 3 – Fertigkeiten</h2>
 <p>Wählt <strong>Fertigkeiten</strong> (0–5), die zu eurem Konzept passen. <strong>Schlüsselfertigkeiten</strong> (häufig genutzt) sollten 2–3 betragen; andere 0–1.</p>
-<p><strong>Kosten:</strong> Jede Stufe kostet <strong>neue Stufe × 2 EP</strong>. Das ist inkrementell:</p>
+<section class="level6" id="cost-1">
+<h5>Kosten:</h5>
+<p>Jede Stufe kostet <strong>neue Stufe × 2 EP</strong>. Das ist schrittweise:</p>
 <ul>
-<li>0 → 1 kostet 2 EP (1 × 2)</li>
-<li>1 → 2 kostet 4 EP (2 × 2)</li>
-<li>2 → 3 kostet 6 EP (3 × 2)</li>
-<li>3 → 4 kostet 8 EP (4 × 2)</li>
-<li>4 → 5 kostet 10 EP (5 × 2)</li>
+<li><p>0 → 1 kostet 2 EP (1 × 2)</p></li>
+<li><p>1 → 2 kostet 4 EP (2 × 2)</p></li>
+<li><p>2 → 3 kostet 6 EP (3 × 2)</p></li>
+<li><p>3 → 4 kostet 8 EP (4 × 2)</p></li>
+<li><p>4 → 5 kostet 10 EP (5 × 2)</p></li>
 </ul>
 <p>Eine Fertigkeit von 0 auf 2 zu erhöhen kostet also 2 + 4 = <strong>6 EP insgesamt</strong>.</p>
-<p><strong>Empfohlener Startbetrag:</strong> Gebt <strong>8–12 EP</strong> für Fertigkeiten aus.</p>
-<p><strong>Beispiel:</strong> Nahkampf 2 (0→1 = 2, 1→2 = 4 → insgesamt 6 EP), Athletik 1 (0→1 = 2 EP), Ausdauer 1 (0→1 = 2 EP) → insgesamt 10 EP.</p>
-<h2 id="step4">Schritt 4 — Talente</h2>
-<div class="panel panel-blue">
-<span class="panel-title">Ihr braucht keine Talente, um handlungsfähig zu sein</span>
-    Ein Charakter mit <strong>nur Attributen und Fertigkeiten</strong> ist ein vollständiger, tragfähiger Charakter — <em>besonders auf Stufe I</em>.
-    <p class="mt-1">Talente sind <strong>optionale Extras</strong>. Sie geben euch eine markante Stärke, sind aber nicht nötig, um sinnvoll zur Gruppe beizutragen. Ein Krieger mit Körper 3 + Nahkampf 2 ohne Talente würfelt im Kampf trotzdem 5 Würfel. Ein Gelehrter mit Geist 3 + Wissen 2 ohne Talente würfelt trotzdem 5 Würfel, um uralte Geheimnisse abzurufen.</p>
-<p class="mt-1"><strong>Beginnt einfach.</strong> Nehmt 0–2 Talente. Fügt später mehr hinzu. Das System ist so gestaltet, dass Attribute und Fertigkeiten die Hauptarbeit leisten.</p>
-</div>
-<p>Talente sind besondere Fähigkeiten. Beginnt mit <strong>0–3 Talenten</strong>. Viele Konzepte funktionieren gut mit zwei kleinen Talenten (je 2–3 EP) oder einem großen Talent (4–6 EP). Manche Konzepte funktionieren perfekt mit <strong>null</strong> Talenten — eure Attribute und Fertigkeiten reichen aus.</p>
-<p><strong>Talente für Magiezugang (wenn ihr Magie wollt):</strong></p>
+</section>
+<section class="level6" id="recommended-starting-total">
+<h5>Empfohlene Startsumme:</h5>
+<p>Gebt <strong>8–12 EP</strong> für Fertigkeiten aus.</p>
+</section>
+<section class="level6" id="example-1">
+<h5>Beispiel:</h5>
+<p>Nahkampf 2 (0→1 = 2, 1→2 = 4 → insgesamt 6 EP), Athletik 1 (0→1 = 2 EP), Ausdauer 1 (0→1 = 2 EP) → insgesamt 10 EP.</p>
+<p>Die vollständige Fertigkeitenliste findet ihr unter <a href="../players-guide/Players-_-Guide-_-07-_-Advancement.html#sec:skills">Charakterentwicklung und Fähigkeiten</a>.</p>
+</section>
+</section>
+<section class="level3" id="step-4-talents">
+<h2 id="reader-section-8">Schritt 4 – Talente</h2>
+<blockquote>
+<p><strong>Ihr braucht keine Talente, um wirksam zu sein</strong></p>
+<p>Ein Charakter mit <strong>nur Attributen und Fertigkeiten</strong> ist ein vollständiger, spielbarer Charakter – <em>besonders auf Stufe I</em>.</p>
+<p>Talente sind <strong>optionale Extras</strong>. Sie geben euch eine markante Stärke, sind aber nicht nötig, um sinnvoll zur Gruppe beizutragen. Ein Krieger mit Körper 3 + Nahkampf 2 ohne Talente würfelt im Kampf trotzdem 5 Würfel. Ein Gelehrter mit Geist 3 + Wissen 2 ohne Talente würfelt trotzdem 5 Würfel, um uralte Geheimnisse abzurufen.</p>
+<p><strong>Beginnt einfach.</strong> Nehmt 0–2 Talente. Fügt später mehr hinzu. Das System ist so gestaltet, dass Attribute und Fertigkeiten die Hauptarbeit leisten.</p>
+</blockquote>
+<p>Talente sind besondere Fähigkeiten. Beginnt mit <strong>0–3 Talenten</strong>. Viele Konzepte funktionieren gut mit zwei kleineren Talenten (je 2–3 EP) oder einem größeren Talent (4–6 EP). Manche funktionieren perfekt mit <strong>null</strong> Talenten – eure Attribute und Fertigkeiten genügen.</p>
+<section class="level6" id="magic-access-talents-if-you-want-magic">
+<h5>Talente für den Zugang zur Magie (wenn ihr Magie wollt):</h5>
 <ul>
-<li><strong>Zauberkunst (6 EP)</strong> — freies Zaubern</li>
-<li><strong>Vertrauter (2 EP) + Kodex (4 EP)</strong> — Runenwahrer/-in (Riten)</li>
-<li><strong>Symbol der Schutzmacht (4 EP)</strong> — Anrufer/-in (Rituale)</li>
-<li><strong>Pfad des Kantors (8 EP)</strong> — Kantor/-in (Lieder)</li>
-<li><strong>Pakt-Flüsterer (2 EP) + Geringer Paktschreiber (2 EP)</strong> — Beschwörer/-in</li>
+<li><p><strong>Zauberkunst (6 EP)</strong> – freies Zaubern</p></li>
+<li><p><strong>Vertrauter (2 EP) + Kodex (4 EP)</strong> – Runenhüter (Riten)</p></li>
+<li><p><strong>Symbol des Patrons (4 EP)</strong> – Anrufer (Rituale)</p></li>
+<li><p><strong>Pfad des Kantors (8 EP)</strong> – Kantor (Lieder)</p></li>
+<li><p><strong>Paktflüsterer (2 EP) + Geringer Paktschmied (2 EP)</strong> – Beschwörer</p></li>
 </ul>
-<p><strong>Talente ohne Magiebezug (Beispiele):</strong></p>
-<div class="table-wrap">
+</section>
+<section class="level6" id="non-magic-talents-examples">
+<h5>Nichtmagische Talente (Beispiele):</h5>
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Talent</th><th>Kosten</th><th>Effekt</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Talent</strong></th>
+<th style="text-align: left;"><strong>Kosten</strong></th>
+<th style="text-align: left;"><strong>Effekt</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td><em>Keins</em></td><td><em>0 EP</em></td><td><em>Ein gültiger, vollständiger Charakter. Attribute + Fertigkeiten leisten die Arbeit.</em></td></tr>
-<tr><td>Scharfe Sinne</td><td>2 EP</td><td>+1 Würfel bei Wahrnehmungsproben.</td></tr>
-<tr><td>Defensives Überleben</td><td>3 EP</td><td>+1 Würfel bei Nahkampfverteidigung, wandelt Schaden in Erschöpfung um.</td></tr>
-<tr><td>Waffenmeister/-in</td><td>5 EP</td><td>+2 Würfel mit einer gewählten Waffe.</td></tr>
+<tr>
+<td style="text-align: left;"><em>Keins</em></td>
+<td style="text-align: left;"><em>0 EP</em></td>
+<td style="text-align: left;"><em>Ein gültiger, vollständiger Charakter. Attribute + Fertigkeiten leisten die Arbeit.</em></td>
+</tr>
+<tr>
+<td style="text-align: left;">Scharfe Sinne</td>
+<td style="text-align: left;">2 EP</td>
+<td style="text-align: left;">+1 Würfel auf Einsicht-Proben, um Gefahren oder verborgene Details zu bemerken.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Defensives Überleben</td>
+<td style="text-align: left;">3 EP</td>
+<td style="text-align: left;">+1 Würfel bei Nahkampfverteidigung, wandelt Schaden in Erschöpfung um.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Waffenmeister/-in</td>
+<td style="text-align: left;">5 EP</td>
+<td style="text-align: left;">+2 Würfel mit einer gewählten Waffe.</td>
+</tr>
 </tbody>
 </table></div>
 </div>
-<p class="text-sm text-muted">Die vollständige Liste findet ihr im Kapitel Talente.</p>
-<h2 id="step5">Schritt 5 — Schutzmacht (optional)</h2>
-<p>Wenn euer Charakter Magie über eine <strong>Schutzmacht</strong> nutzt, wählt eine (siehe Kapitel Weltmächte und Verpflichtung). Die sechs für Erstcharaktere empfohlenen sind:</p>
-<div class="table-wrap">
+<p>Die vollständige Liste findet ihr unter <a href="../players-guide/Players-_-Guide-_-06-_-Talents.html">Talente und besondere Fähigkeiten</a>.</p>
+</section>
+</section>
+<section class="level3" id="step-5-patron-optional">
+<h2 id="reader-section-9">Schritt 5 – Patron (optional)</h2>
+<p>Wenn euer Charakter Magie über einen <strong>Patron</strong> wirkt, wählt einen aus (siehe <a href="../players-guide/Players-_-Guide-_-13-_-World-_-Powers-_-and-_-Patrons.html">Mächte der Welt und Einfluss</a>). Die sechs für erste Charaktere empfohlenen sind:</p>
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Schutzmacht</th><th>Thema</th></tr></thead>
 <tbody>
-<tr><td>Schwur der Flamme &amp; des Lichts</td><td>Schwüre, Strahlen, Züchtigung</td></tr>
-<tr><td>Der Wanderer</td><td>Straßen, sichere Reise</td></tr>
-<tr><td>Inaea (Engel der Spinne)</td><td>Gnade, Gemeinschaft</td></tr>
-<tr><td>Die Zeugin</td><td>Wahrheit, Erinnerung</td></tr>
-<tr><td>Aasgeierkönig</td><td>Verfall, Erneuerung</td></tr>
-<tr><td>Ikasha (Die Schlafende)</td><td>Schatten, Geheimnisse</td></tr>
+<tr>
+<td style="text-align: left;"><strong>Patron</strong></td>
+<td style="text-align: left;"><strong>Thema</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Schwur der Flamme &amp; des Lichts</td>
+<td style="text-align: left;">Schwüre, Strahlen, Züchtigung</td>
+</tr>
+<tr>
+<td style="text-align: left;">Der Wanderer</td>
+<td style="text-align: left;">Straßen, sichere Reise</td>
+</tr>
+<tr>
+<td style="text-align: left;">Inaea (Engel der Spinne)</td>
+<td style="text-align: left;">Gnade, Gemeinschaft</td>
+</tr>
+<tr>
+<td style="text-align: left;">Die Zeugin</td>
+<td style="text-align: left;">Wahrheit, Erinnerung</td>
+</tr>
+<tr>
+<td style="text-align: left;">Aasgeierkönig</td>
+<td style="text-align: left;">Verfall, Erneuerung</td>
+</tr>
+<tr>
+<td style="text-align: left;">Ikasha (Die Schlafende)</td>
+<td style="text-align: left;">Schatten, Geheimnisse</td>
+</tr>
 </tbody>
 </table></div>
 </div>
 <p>Ihr braucht <strong>keine</strong> Schutzmacht, wenn ihr Freie/-r Zauberer/-in (Zauberkunst) oder Psioniker/-in (optional) seid.</p>
-<h2 id="step6">Schritt 6 — Kulturelle Affinität</h2>
-<p>Eure Herkunft bestimmt, wer euer Volk ist. Eure <strong>kulturelle Affinität</strong> bestimmt, wo ihr aufgewachsen seid — und das ist oft nicht derselbe Ort. Wählt eine Region aus Kapitel 12 (Welt, Regionen und Kulturen). Sie gewährt einen Vorteil einmal pro Sitzung, der sich daraus ergibt, wie es an diesem Ort tatsächlich zugeht.</p>
-<p><strong>Stapeln.</strong> Eure Herkunftsaffinität und eure kulturelle Affinität sind getrennte Dinge und können beide in einer Szene auftauchen — verbessern aber beide dieselbe Wurfposition, erhaltet ihr <strong>eine Stufe, nicht zwei</strong>. Position hat drei Sprossen; über Dominant hinaus gibt es nichts.</p>
-<h2 id="step7">Schritt 7 — Vorteile &amp; Gefolgsleute (optional)</h2>
+<section class="level4" id="step-6-cultural-affinity">
+<h3>Schritt 6 – Kulturelle Affinität</h3>
+<p>Wählt eine kulturelle Affinität aus der Region, in der euer Charakter aufgewachsen ist (siehe das Kapitel über Regionen und Kulturen). Sie gewährt einmal pro Sitzung einen Vorteil.</p>
+<section class="level6" id="note-on-stacking.">
+<h5>Hinweis zum Stapeln.</h5>
+<p>Wenn eure Ahnengabe (von eurem Volk) und eure kulturelle Affinität denselben Vorteil bieten (z. B. beide verbessern die Position), stapeln sie sich nicht. Ihr könnt eine pro Szene nutzen. Wählt im Bedarfsfall, welche gilt.</p>
+</section>
+</section>
+</section>
+<section class="level3" id="step-7-assets-followers-optional">
+<h2 id="reader-section-10">Schritt 7 – Güter und Gefolgsleute (optional)</h2>
 <p>Ihr könnt EP ausgeben für:</p>
 <ul>
-<li><strong>Kleiner Vorteil (4 EP)</strong> — z. B. ein Unterschlupf, eine Werkstatt</li>
-<li><strong>Gefolgsmann (Cap² EP)</strong> — z. B. Cap-2-Kundschafter/-in (4 EP), Cap-3-Leutnant (9 EP)</li>
+<li><p><strong>Kleineres Gut (4 EP)</strong> – z. B. ein Unterschlupf, eine Werkstatt</p></li>
+<li><p><strong>Gefolgsmann (Cap² EP)</strong> – z. B. ein Späher mit Cap 2 (4 EP), ein Leutnant mit Cap 3 (9 EP)</p></li>
 </ul>
-<p>Die meisten Startcharaktere überspringen dies oder nehmen einen kleinen Vorteil. Siehe Kapitel Vorteile &amp; Gefolgsleute.</p>
-<h2 id="step8">Schritt 8 — Bindungen &amp; Komplikationen</h2>
-<p><strong>Bindungen:</strong> Legt <strong>bis zu zwei Bindungen</strong> zu anderen Spielercharakteren fest. Jede Bindung gewährt einmal pro Sitzung eine Gunst, wenn ihr mit einer ausführlichen Beschreibung nach ihr handelt. Auf Stufe III (ab 90 EP) erlauben Bindungen auch die Übertragung von Gunsten.</p>
-<p><strong>Komplikationen:</strong> Ihr könnt bis zu <strong>zwei Komplikationen</strong> nehmen (z. B. eine Fehde, ein verfluchtes Item, eine Schuld). Jede gibt <strong>+2 EP</strong>, aber jeder Charakter mit einer Komplikation fügt frühen Szenen <strong>+1 gebankten Story-Beat</strong> hinzu. Sprecht euch mit eurer SL ab.</p>
-<p class="text-sm text-muted">Beispiele findet ihr im Kapitel Hintergründe.</p>
-<h2 id="step9">Schritt 9 — Ausrüstung &amp; letzte Details</h2>
-<p><strong>Startausrüstung (vorausgesetzt):</strong></p>
+<p>Die meisten Startcharaktere lassen das aus oder nehmen ein kleineres Gut. Siehe <a href="../players-guide/Players-_-Guide-_-10-_-Assets-_-and-_-Followers.html">Güter und Gefolgsleute</a>.</p>
+</section>
+<section class="level3" id="sec:bonds-complications">
+<h2 id="step-8-bonds-complications">Schritt 8 – Bindungen und Komplikationen</h2>
+<p><strong>Start-Aufhänger:</strong> Wählt insgesamt bis zu <strong>zwei bedeutsame Bindungen und/oder wesentliche Komplikationen</strong> in beliebiger Mischung. Jede bringt +2 Start-EP, bis höchstens 36 EP. Jede ungelöste Start-Komplikation gibt der SL zudem zu Beginn jeder Szene +1 gespeicherten SB, bis sie gelöst ist. Gebt alle Start-EP bei der Erschaffung aus; spart sie nicht auf.</p>
+<p><strong>Bindungen:</strong> Knüpft Bindungen zu anderen Spielercharakteren. Jede Bindung gewährt einmal pro Sitzung eine Gunst, wenn ihr mit einer ausführlichen Beschreibung danach handelt. Ab Stufe III (90+ EP) erlauben Bindungen auch Gunst-Übertragungen.</p>
+<p><strong>Komplikationen:</strong> Eine wesentliche Komplikation (z. B. eine Fehde, ein verfluchter Gegenstand, eine Schuld) kann einer eurer zwei Start-Aufhänger sein. Jede ungelöste Start-Komplikation gibt der SL zu Beginn jeder Szene +1 gespeicherten Story-Beat, bis sie gelöst ist. Arbeitet mit eurer SL zusammen, um sie ins Spiel einzubinden.</p>
+<p>Beispiele findet ihr unter <a href="../players-guide/Players-_-Guide-_-16-_-Character-_-Backgrounds.html">Charakterhintergründe</a>.</p>
+</section>
+<section class="level3" id="sec:starting-gear">
+<h2 id="step-9-gear-final-touches">Schritt 9 – Ausrüstung und letzter Schliff</h2>
+<section class="level6" id="starting-gear-assumed">
+<h5>Startausrüstung (vorausgesetzt):</h5>
 <ul>
-<li>Ein Satz Kleidung, passend zu eurer Kultur</li>
-<li>Eine leichte Nahkampfwaffe oder Fernkampfwaffe mit Munition</li>
-<li>Leichte Rüstung (falls euer Konzept es verlangt)</li>
-<li>Ein Rucksack, ein Wasserschlauch, 1W6 Tage Rationen, ein Mehrzweckmesser, Feuerstein und Stahl, eine kleine Laterne oder Kerze</li>
-<li>Werkzeuge, die eure Fertigkeiten erfordern (z. B. Dietriche, Heiler-Ausrüstung, Schreibmaterial)</li>
+<li><p>Ein Satz Kleidung, passend zu eurer Kultur</p></li>
+<li><p>Eine leichte Nahkampfwaffe oder Fernkampfwaffe mit Munition</p></li>
+<li><p>Leichte Rüstung (falls euer Konzept es verlangt)</p></li>
+<li><p>Ein Rucksack, ein Wasserschlauch, 1W6 Tage Rationen, ein Mehrzweckmesser, Feuerstein und Stahl, eine kleine Laterne oder Kerze</p></li>
+<li><p>Alle Werkzeuge, die eure Fertigkeiten erfordern (z. B. Dietriche, Heilerausrüstung, Schreibzeug)</p></li>
 </ul>
 <p>Für besondere Ausrüstung (schwere Rüstung, schwere Waffen, magische Gegenstände) gebt EP aus oder erwerbt sie im Spiel.</p>
-<p><strong>Endabrechnung der EP:</strong></p>
+</section>
+<section class="level6" id="final-xp-tally">
+<h5>Endabrechnung der EP:</h5>
 <ul>
-<li>Beginnt mit <strong>32 EP</strong>.</li>
-<li>Fügt <strong>+2 EP</strong> für jede genommene Bindung oder Komplikation hinzu, bis zu einem kombinierten Höchstwert von <strong>+4</strong>.</li>
-<li>Maximale Start-EP: <strong>36</strong>.</li>
+<li><p>Beginnt mit <strong>32 EP</strong>.</p></li>
+<li><p>Nehmt insgesamt bis zu <strong>zwei Bindungen und/oder Komplikationen</strong> in beliebiger Mischung; jede bringt <strong>+2 EP</strong> (höchstens +4).</p></li>
+<li><p>Maximale Start-EP: <strong>36</strong>.</p></li>
 </ul>
-<p><strong>Gebt alles aus.</strong> Start-EP können nicht gebankt werden — was ihr ungenutzt lasst, ist einfach verloren.</p>
-<div class="panel panel-gold">
-<span class="panel-title">Exakt auf 32 landen</span>
-    Attribute kosten in Vielfachen von 3 und Fertigkeiten in Vielfachen von 2, daher bleiben Builds gerne einen Punkt zu kurz. Zwei günstige Wege, die Lücke zu schließen: ein <strong>Cap-1-Gefolgsmann</strong> (1 EP — ein Lehrling, ein Hund, ein Laufbursche, der die Gassen kennt) oder ein Talent mit ungeradem Preis, wie <em>Defensives Überleben</em> (3 EP) oder <em>Waffenmeister/-in</em> (5 EP). Beide sind in den Builds unten zu sehen.
-</div>
-<h2 id="build-examples">Build-Beispiele</h2>
+<p>Gebt alle EP aus; Start-EP können nicht aufgespart werden.</p>
+</section>
+</section>
+<section class="level3" id="build-examples">
+<h2 id="reader-section-13">Build-Beispiele</h2>
 <p>Sechs vollständige Charaktere, jeder gibt <strong>genau 32 EP</strong> aus. Jeder von ihnen würfelt in seiner Spezialität einen Pool von fünf Würfeln. Keiner braucht mehr als ein Talent; zwei brauchen gar keins. Jeder Eintrag endet mit einem Vorschlag, was mit den <strong>+4 EP</strong> zu tun ist, falls euer Tisch Bindungen und Komplikationen nutzt.</p>
+<section class="level4" id="build-1-the-duelist">
 <h3>Build 1: Der/die Duellant/-in</h3>
 <ul>
-<li><strong>Attribute:</strong> Körper 3 (15), Verstand 2 (6) → <strong>21</strong></li>
-<li><strong>Fertigkeiten:</strong> Nahkampf 2 (6) → <strong>6</strong></li>
-<li><strong>Talente:</strong> Waffenmeister/-in (5) → <strong>5</strong></li>
-<li><strong>Gesamt: 32 EP</strong></li>
+<li><p><strong>Attribute:</strong> Körper 3 (15), Verstand 2 (6) → <strong>21</strong></p></li>
+<li><p><strong>Fertigkeiten:</strong> Nahkampf 2 (6) → <strong>6</strong></p></li>
+<li><p><strong>Talente:</strong> Waffenmeister/-in (5) → <strong>5</strong></p></li>
+<li><p><strong>Gesamt: 32 EP</strong></p></li>
 </ul>
 <p><strong>Pool:</strong> Körper 3 + Nahkampf 2 = 5 Würfel — 7 mit ihrer bevorzugten Klinge. Eng gefasst und tödlich: Sie hat eine Antwort, und es ist eine sehr gute Antwort.</p>
 <p><strong>Mit +4:</strong> Athletik 1 (2) und Ausdauer 1 (2), damit sie jagen und durchhalten kann.</p>
-<h3>Build 2: Der/die Gelehrte <span class="text-sm text-muted">(keine Talente)</span></h3>
+</section>
+<section class="level4" id="build-2-the-scholar-no-talents">
+<h3>Build 2: Der Gelehrte (ohne Talente)</h3>
 <ul>
-<li><strong>Attribute:</strong> Verstand 2 (6), Geist 2 (6), Ausstrahlung 2 (6) → <strong>18</strong></li>
-<li><strong>Fertigkeiten:</strong> Wissen 3 (12), Einsicht 1 (2) → <strong>14</strong></li>
-<li><strong>Gesamt: 32 EP</strong></li>
+<li><p><strong>Attribute:</strong> Verstand 2 (6), Geist 2 (6), Ausstrahlung 2 (6) → <strong>18</strong></p></li>
+<li><p><strong>Fertigkeiten:</strong> Wissen 3 (12), Einsicht 1 (2) → <strong>14</strong></p></li>
+<li><p><strong>Gesamt: 32 EP</strong></p></li>
 </ul>
 <p><strong>Pool:</strong> Verstand 2 + Wissen 3 = 5 Würfel. Beachtet den Tausch: Er hat Tiefe in der <em>Fertigkeit</em> gekauft statt im Attribut, was günstiger ist, und die Differenz in Kompetenz überall sonst investiert. Dieselben fünf Würfel in seiner Spezialität; ein deutlich runderer Charakter außerhalb davon.</p>
 <p><strong>Mit +4:</strong> Einsicht 1 (2) und Überzeugung 1 (2) — die beiden Fertigkeiten, die sein Wissen in Handlungen anderer verwandeln.</p>
+</section>
+<section class="level4" id="build-3-the-scout">
 <h3>Build 3: Der/die Kundschafter/-in</h3>
 <ul>
-<li><strong>Attribute:</strong> Verstand 3 (15), Körper 2 (6) → <strong>21</strong></li>
-<li><strong>Fertigkeiten:</strong> Heimlichkeit 2 (6), Athletik 1 (2) → <strong>8</strong></li>
-<li><strong>Talente:</strong> Scharfe Sinne (2) → <strong>2</strong></li>
-<li><strong>Gefolgsmann:</strong> Spürhund, Cap 1 (1) → <strong>1</strong></li>
-<li><strong>Gesamt: 32 EP</strong></li>
+<li><p><strong>Attribute:</strong> Verstand 3 (15), Körper 2 (6) → <strong>21</strong></p></li>
+<li><p><strong>Fertigkeiten:</strong> Heimlichkeit 2 (6), Athletik 1 (2) → <strong>8</strong></p></li>
+<li><p><strong>Talente:</strong> Scharfe Sinne (2) → <strong>2</strong></p></li>
+<li><p><strong>Gefolgsmann:</strong> Spürhund, Cap 1 (1) → <strong>1</strong></p></li>
+<li><p><strong>Gesamt: 32 EP</strong></p></li>
 </ul>
 <p><strong>Pool:</strong> Verstand 3 + Heimlichkeit 2 = 5 Würfel; 6, wenn sie nach etwas sucht. Der Hund ist der ungerade Punkt, und er wird der Grund sein, warum sie eine Nacht überlebt.</p>
 <p><strong>Mit +4:</strong> Ausdauer 1 (2) und Einsicht 1 (2) — die Beine, um weiterzumachen, und den Verstand, um zu wissen, wann nicht.</p>
+</section>
+<section class="level4" id="build-4-the-healer">
 <h3>Build 4: Der/die Heiler/-in</h3>
 <ul>
-<li><strong>Attribute:</strong> Geist 3 (15), Verstand 2 (6) → <strong>21</strong></li>
-<li><strong>Fertigkeiten:</strong> Handwerk 2 (6), Einsicht 1 (2) → <strong>8</strong></li>
-<li><strong>Talente:</strong> Defensives Überleben (3) → <strong>3</strong></li>
-<li><strong>Gesamt: 32 EP</strong></li>
+<li><p><strong>Attribute:</strong> Geist 3 (15), Verstand 2 (6) → <strong>21</strong></p></li>
+<li><p><strong>Fertigkeiten:</strong> Handwerk 2 (6), Einsicht 1 (2) → <strong>8</strong></p></li>
+<li><p><strong>Talente:</strong> Defensives Überleben (3) → <strong>3</strong></p></li>
+<li><p><strong>Gesamt: 32 EP</strong></p></li>
 </ul>
 <p><strong>Pool:</strong> Geist 3 + Handwerk 2 = 5 Würfel. Defensives Überleben lässt ihn Schaden in Erschöpfung umwandeln, was die ganze Aufgabe ist: Er ist derjenige, der hinterher noch stehen muss.</p>
-<p><strong>Mit +4:</strong> Wissen 1 (2) und Athletik 1 (2) — oder Vertrauter (2) plus ein Fertigkeitspunkt, wenn er sich in Richtung des Runenwahrer-Pfades bewegt.</p>
+<p><strong>Mit +4:</strong> Wissen 1 (2) und Athletik 1 (2) – oder Vertrauter (2) plus ein Fertigkeitspunkt, wenn er den Pfad des Runenhüters anstrebt.</p>
+</section>
+<section class="level4" id="build-5-the-commander">
 <h3>Build 5: Der/die Befehlshaber/-in</h3>
 <ul>
-<li><strong>Attribute:</strong> Ausstrahlung 3 (15), Verstand 2 (6) → <strong>21</strong></li>
-<li><strong>Fertigkeiten:</strong> Überzeugung 2 (6), Einsicht 1 (2), Wissen 1 (2) → <strong>10</strong></li>
-<li><strong>Gefolgsmann:</strong> Herold, Cap 1 (1) → <strong>1</strong></li>
-<li><strong>Gesamt: 32 EP</strong></li>
+<li><p><strong>Attribute:</strong> Ausstrahlung 3 (15), Verstand 2 (6) → <strong>21</strong></p></li>
+<li><p><strong>Fertigkeiten:</strong> Überzeugung 2 (6), Einsicht 1 (2), Wissen 1 (2) → <strong>10</strong></p></li>
+<li><p><strong>Gefolgsmann:</strong> Herold, Cap 1 (1) → <strong>1</strong></p></li>
+<li><p><strong>Gesamt: 32 EP</strong></p></li>
 </ul>
 <p><strong>Pool:</strong> Ausstrahlung 3 + Überzeugung 2 = 5 Würfel. Gar keine Talente. Der Herold ist kein Leibwächter — sie ist eine Stimme, die vor ihm eintrifft, was oft die nützlichere Waffe ist.</p>
-<p><strong>Mit +4:</strong> Befehlsgewalt (4), falls die Kampagne eurer SL ein Schlachtfeld enthält. Sonst Täuschung 1 und Nahkampf 1.</p>
+<p><strong>Mit +4:</strong> Befehlsgewalt (4), wenn die Kampagne eurer SL ein Schlachtfeld enthält. Ansonsten Täuschung 1 und Nahkampf 1.</p>
+</section>
+<section class="level4" id="build-6-the-rogue">
 <h3>Build 6: Der/die Gauner/-in</h3>
 <ul>
-<li><strong>Attribute:</strong> Verstand 3 (15), Körper 2 (6) → <strong>21</strong></li>
-<li><strong>Fertigkeiten:</strong> Heimlichkeit 2 (6), Täuschung 1 (2), Einsicht 1 (2) → <strong>10</strong></li>
-<li><strong>Gefolgsmann:</strong> Straßeninformant/-in, Cap 1 (1) → <strong>1</strong></li>
-<li><strong>Gesamt: 32 EP</strong></li>
+<li><p><strong>Attribute:</strong> Verstand 3 (15), Körper 2 (6) → <strong>21</strong></p></li>
+<li><p><strong>Fertigkeiten:</strong> Heimlichkeit 2 (6), Täuschung 1 (2), Einsicht 1 (2) → <strong>10</strong></p></li>
+<li><p><strong>Gefolgsmann:</strong> Straßeninformant/-in, Cap 1 (1) → <strong>1</strong></p></li>
+<li><p><strong>Gesamt: 32 EP</strong></p></li>
 </ul>
 <p><strong>Pool:</strong> Verstand 3 + Heimlichkeit 2 = 5 Würfel. Einsicht ist dabei, weil zu wissen, wann man belogen wird, dieselbe Fertigkeit ist wie gut zu lügen — nur von der anderen Seite betrachtet.</p>
 <p><strong>Mit +4:</strong> Täuschung auf 2 (4). Ein Würfel mehr dort, wo es am meisten zählt.</p>
-<div class="panel panel-blue">
-<span class="panel-title">Was diese sechs gemeinsam haben</span>
-    Fünf Würfel in dem, wofür sie da sind. Das ist die Zahl, auf die man zielt, und es gibt mehrere Wege dorthin: Attribut 3 + Fertigkeit 2, oder Attribut 2 + Fertigkeit 3 (günstiger, und lässt Kleingeld für Breite übrig). Alles andere auf diesen Bögen — das Talent, der Hund, der Herold — ist Charakter, keine Kompetenz.
-</div>
-<h2 id="starting-gear">Startausrüstungs-Optionen</h2>
-<h3>Waffen und Rüstung</h3>
-<div class="table-wrap">
+<blockquote>
+<p><strong>Was diese sechs gemeinsam haben</strong></p>
+<p>Fünf Würfel in dem, wofür sie da sind. Das ist die Zahl, die ihr anstreben solltet, und es gibt mehrere Wege dorthin: Attribut 3 + Fertigkeit 2 oder Attribut 2 + Fertigkeit 3 (billiger, und es bleibt etwas für die Breite übrig). Alles andere auf diesen Bögen – das Talent, der Hund, die Herold – ist Charakter, nicht Können.</p>
+</blockquote>
+</section>
+</section>
+<section class="level3" id="starting-gear-options">
+<h2 id="reader-section-14">Startausrüstungs-Optionen</h2>
+<section class="level4 unnumbered" id="weapons-and-armor">
+<h3 class="unnumbered">Waffen und Rüstung</h3>
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Gegenstand</th><th>EP-Kosten</th><th>Notizen</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Gegenstand</strong></th>
+<th style="text-align: left;"><strong>EP-Kosten</strong></th>
+<th style="text-align: left;"><strong>Hinweise</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Leichte Waffe (Dolch, Kurzschwert)</td><td>Kostenlos (oder 4 EP für Besonderes)</td><td>Schaden 1, +2W Nah, +1W Mittel</td></tr>
-<tr><td>Mittlere Waffe (Langschwert, Speer)</td><td>Kostenlos (oder 8 EP für Besonderes)</td><td>Schaden 2, +1W Nah, +2W Mittel</td></tr>
-<tr><td>Schwere Waffe (Zweihänder, Hellebarde)</td><td>12 EP</td><td>Schaden 3, -1W Nah, +3W Mittel</td></tr>
-<tr><td>Leichte Rüstung</td><td>4 EP</td><td>Schaden 1 → Erschöpfung 1</td></tr>
-<tr><td>Mittlere Rüstung</td><td>8 EP</td><td>Schaden 2 → Erschöpfung 1</td></tr>
-<tr><td>Schwere Rüstung</td><td>12 EP</td><td>Schaden 3 → Erschöpfung 2</td></tr>
+<tr>
+<td style="text-align: left;">Leichte Waffe (Dolch, Kurzschwert)</td>
+<td style="text-align: left;">Kostenlos (oder 4 EP für Besonderes)</td>
+<td style="text-align: left;">Schaden 1, +2W Nah, +1W Mittel</td>
+</tr>
+<tr>
+<td style="text-align: left;">Mittlere Waffe (Langschwert, Speer)</td>
+<td style="text-align: left;">Kostenlos (oder 8 EP für Besonderes)</td>
+<td style="text-align: left;">Schaden 2, +1W Nah, +2W Mittel</td>
+</tr>
+<tr>
+<td style="text-align: left;">Schwere Waffe (Zweihänder, Hellebarde)</td>
+<td style="text-align: left;">12 EP</td>
+<td style="text-align: left;">Schaden 3, -1W Nah, +3W Mittel</td>
+</tr>
+<tr>
+<td style="text-align: left;">Leichte Rüstung</td>
+<td style="text-align: left;">4 EP</td>
+<td style="text-align: left;">Schaden 1 → Erschöpfung 1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Mittlere Rüstung</td>
+<td style="text-align: left;">8 EP</td>
+<td style="text-align: left;">Schaden 2 → Erschöpfung 1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Schwere Rüstung</td>
+<td style="text-align: left;">12 EP</td>
+<td style="text-align: left;">Schaden 3 → Erschöpfung 2</td>
+</tr>
 </tbody>
 </table></div>
 </div>
 <p>Die meisten Startcharaktere nehmen eine kostenlose leichte Waffe und leichte Rüstung. Schwere Waffen und Rüstungen sind bedeutende Investitionen.</p>
-<div class="panel panel-green">
-<span class="panel-title">Der Rat des Grauen Wanderers</span>
-    „Nimm die kostenlose Waffe. Zwölf Erfahrung kauft einen Zweihänder, und ein Zweihänder kauft dir einen Punkt mehr Schaden und eine schlechtere Zeit in jeder Tür, Gasse und jedem Treppenhaus der Welt. Gib es für Rüstung aus, wenn du musst. Gib es für einen Freund aus, wenn du klug bist."
-</div>
-<h2 id="next-steps">Nächste Schritte</h2>
+<blockquote>
+<p><strong>Der Rat des Grauen Wanderers</strong></p>
+<p>„Ein Krieger mit Körper 3 und Nahkampf 2 würfelt 5 Würfel. Keine Talente nötig. Ein Gelehrter mit Verstand 3 und Wissen 2 würfelt 5 Würfel. Keine Talente nötig. Die Würfel erledigen die Arbeit. Talente sind Würze – sie fügen einen Markenzug hinzu, aber sie bestimmen nicht euer Können. Wenn ihr einen einfachen Charakter wollt, lasst Talente ganz weg. Ihr bleibt trotzdem wirksam. Ihr bleibt trotzdem Helden.“</p>
+</blockquote>
+</section>
+</section>
+<section class="level3" id="next-steps">
+<h2 id="reader-section-15">Nächste Schritte</h2>
 <ul>
-<li>Lest das Kapitel Kernmechaniken, um zu lernen, wie man würfelt, Position nutzt und Gunsten ausgibt.</li>
-<li>Lest das Kapitel Magie, wenn euer Charakter Magie nutzt.</li>
-<li>Lest das Kapitel Weltinteraktion für Reise-, Zeit- und Sozialregeln.</li>
-<li>Sprecht mit eurer SL über die Startsituation und Kampagnen-Zähler.</li>
+<li><p>Lest <a href="Spieler-03-Kernmechaniken.html">Grundmechaniken</a>, um zu lernen, wie man würfelt, die Position nutzt und Gunst ausgibt.</p></li>
+<li><p>Lest <a href="../players-guide/Players-_-Guide-_-04-_-Magic.html">Magie und besondere Fähigkeiten</a>, wenn euer Charakter Magie nutzt.</p></li>
+<li><p>Lest <a href="../players-guide/Players-_-Guide-_-14-_-World-_-Interaction.html">Interaktion mit der Welt</a> für Regeln zu Reisen, Zeit und sozialem Umgang.</p></li>
+<li><p>Sprecht mit eurer SL über die Startsituation und Kampagnen-Zähler.</p></li>
 </ul>
-<div class="panel panel-green">
-<span class="panel-title">Der Rat des Grauen Wanderers</span>
-    „Versucht nicht, einen perfekten Charakter zu bauen. Baut einen, der etwas schuldet, eine Narbe trägt und einen Namen hat, den jemand anderes laut aussprechen wird. Die Zahlen folgen der Geschichte. Sie haben sie noch nie angeführt."
-</div>
-<h2 id="party-composition">Leitfaden zur Gruppenzusammensetzung</h2>
-<div class="panel panel-blue">
-<span class="panel-title">Eine ausgewogene Gruppe aufbauen</span>
-    Fate's Edge verlangt keine „ausgewogene" Gruppe im herkömmlichen Sinn. Eine Gruppe aus vier Duellanten ist tragfähig — sie werden Probleme einfach mit Stahl statt mit Worten lösen. Gruppen, die mehrere Rollen abdecken, haben jedoch mehr Werkzeuge und sind widerstandsfähiger, wenn etwas schiefgeht.
-    <p class="mt-1">Dieser Leitfaden hilft euch zu überlegen, welche Rollen eure Gruppe abdecken könnte, wie verschiedene Charakter-Builds diese Rollen ausfüllen können, und — entscheidend — wie <strong>Gefolgsleute</strong> Lücken füllen können, wenn kein Spielercharakter eine benötigte Rolle abdeckt. Nutzt ihn als Gesprächsanlass während der Sitzung Null.</p>
-</div>
+<blockquote>
+<p><strong>Der Rat des Grauen Wanderers</strong></p>
+<p>„Versucht nicht, einen ‚perfekten‘ Charakter zu bauen. Baut einen, der etwas schuldet, eine Narbe trägt und einen Namen hat, an den sich jemand erinnern wird. Die Zahlen folgen der Geschichte – nicht umgekehrt.</p>
+<p>Und denkt daran: Ein Charakter <strong>ohne Talente</strong> ist trotzdem ein vollständiger Charakter. Attribute und Fertigkeiten sind alles, was ihr braucht. Talente sind Würze, keine Voraussetzung. Wenn ihr es einfach halten wollt, lasst sie weg. Ihr würfelt trotzdem reichlich.“</p>
+</blockquote>
+</section>
+<section class="level3" id="party-composition-guide">
+<h2 id="reader-section-16">Leitfaden zur Gruppenzusammensetzung</h2>
+<blockquote>
+<p><strong>Eine ausgewogene Gruppe aufstellen</strong></p>
+<p>Fate’s Edge verlangt keine im klassischen Sinn „ausgewogene“ Gruppe. Eine Gruppe aus vier Duellanten ist spielbar – sie löst Probleme eben mit Stahl statt mit Worten. Gruppen, die mehrere Rollen abdecken, haben jedoch mehr Werkzeuge und stecken es besser weg, wenn etwas schiefgeht.</p>
+<p>Dieser Leitfaden hilft euch zu überlegen, welche Rollen eure Gruppe abdecken könnte, wie unterschiedliche Charakter-Builds diese Rollen füllen können und – ganz entscheidend – wie <strong>Gefolgsleute</strong> Lücken schließen können, wenn kein Spielercharakter eine benötigte Rolle übernimmt. Nutzt ihn als Gesprächsanstoß in der Sitzung null.</p>
+</blockquote>
+<section class="level4" id="the-five-roles">
 <h3>Die fünf Rollen</h3>
-<div class="panel panel-blue">
-<span class="panel-title">Lest sie als Attribut + Fertigkeit</span>
-    Jede Rolle unten ist ein <strong>Attribut</strong> und eine oder zwei <strong>Schlüsselfertigkeiten</strong>. Diese Paarung ist die Rolle; die aufgeführten Talente sind Würze. Ein Tank ist Körper und Nahkampf. Eine Unterstützung ist Geist und Handwerk. Habt ihr das Paar, habt ihr die Aufgabe.
-</div>
-<p>Fate's-Edge-Charaktere definieren sich durch <em>Vorgehensweise</em>, nicht durch Klasse. Dieselbe Mechanik kann unterschiedliche Spielstile tragen. Denkt an diese Rollen als <strong>das, was ihr am Tisch tut</strong>, nicht als <strong>das, was euer Charakter ist</strong>.</p>
-<div class="table-wrap">
+<blockquote>
+<p><strong>Attribute und Fertigkeiten genügen</strong></p>
+<p>Jede Rolle unten wird durch ihr <strong>Hauptattribut</strong> und ihre <strong>Schlüsselfertigkeiten</strong> bestimmt. Das ist das Fundament. Talente sorgen für Spezialisierung, aber der Kern jeder Rolle ist Attribut + Fertigkeit. Ein Tank braucht Körper und Nahkampf; eine Unterstützung braucht Geist und Handwerk. Talente sind Zugaben, keine Voraussetzungen.</p>
+</blockquote>
+<p>Charaktere in Fate’s Edge werden durch ihren <em>Ansatz</em> bestimmt, nicht durch eine Klasse. Dieselbe Mechanik trägt unterschiedliche Spielstile. Versteht diese Rollen als <strong>das, was ihr am Tisch tut</strong>, nicht als <strong>das, was euer Charakter ist</strong>.</p>
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Rolle</th><th>Primärattribut</th><th>Was ihr tut</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Rolle</strong></th>
+<th style="text-align: left;"><strong>Hauptattribut</strong></th>
+<th style="text-align: left;"><strong>Was ihr tut</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td><strong>Tank</strong></td><td>Körper</td><td>Vorne stehen, Schaden absorbieren, Verbündete schützen</td></tr>
-<tr><td><strong>Angreifer/-in</strong></td><td>Körper oder Verstand</td><td>Schaden austeilen, Bedrohungen ausschalten, Linien durchbrechen</td></tr>
-<tr><td><strong>Kontrolleur/-in</strong></td><td>Geist oder Ausstrahlung</td><td>Das Schlachtfeld formen, Zustände auferlegen, Furcht steuern</td></tr>
-<tr><td><strong>Unterstützung</strong></td><td>Geist</td><td>Heilen, Zustände entfernen, Lasten übertragen</td></tr>
-<tr><td><strong>Vielseitigkeit</strong></td><td>Verstand oder Geist</td><td>Informationen sammeln, Rätsel lösen, mit Geistern verhandeln</td></tr>
+<tr>
+<td style="text-align: left;"><strong>Tank</strong></td>
+<td style="text-align: left;">Körper</td>
+<td style="text-align: left;">Vorne stehen, Schaden absorbieren, Verbündete schützen</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Angreifer/-in</strong></td>
+<td style="text-align: left;">Körper oder Verstand</td>
+<td style="text-align: left;">Schaden austeilen, Bedrohungen ausschalten, Linien durchbrechen</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Kontrolleur/-in</strong></td>
+<td style="text-align: left;">Geist oder Ausstrahlung</td>
+<td style="text-align: left;">Das Schlachtfeld formen, Zustände auferlegen, Furcht steuern</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Unterstützung</strong></td>
+<td style="text-align: left;">Geist</td>
+<td style="text-align: left;">Heilen, Zustände entfernen, Lasten übertragen</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Vielseitigkeit</strong></td>
+<td style="text-align: left;">Verstand oder Geist</td>
+<td style="text-align: left;">Informationen sammeln, Rätsel lösen, mit Geistern verhandeln</td>
+</tr>
 </tbody>
 </table></div>
 </div>
+<section class="level5" id="tank-the-wall">
 <h4>Tank — Die Mauer</h4>
-<p>Ihr steht zwischen der Gefahr und den Menschen, die ihr beschützt. Ihr müsst nicht den meisten Schaden austeilen — ihr müsst am schwersten zu töten sein.</p>
+<p>Ihr steht zwischen der Gefahr und denen, die ihr beschützt. Ihr müsst nicht den meisten Schaden anrichten – ihr müsst am schwersten umzubringen sein.</p>
 <p><strong>Schlüsselmechaniken:</strong></p>
 <ul>
-<li>Hoher Körper (4+ für Erschöpfungsleiste und Verteidigung)</li>
-<li>Schwere Rüstung (wandelt Schaden in Erschöpfung um)</li>
-<li>Defensive Talente (Defensives Überleben, Schildträger/-in) — optional</li>
+<li><p>Hoher Körper (4+ für Erschöpfungsleiste und Verteidigung)</p></li>
+<li><p>Schwere Rüstung (wandelt Schaden in Erschöpfung um)</p></li>
+<li><p>Defensive Talente (Defensives Überleben, Schildträger/-in) — optional</p></li>
 </ul>
-<p><strong>Build-Beispiel (32 EP):</strong> Körper 3 (15), Geist 2 (6), Nahkampf 2 (6), Ausdauer 1 (2), Defensives Überleben (3) = <strong>32 EP</strong>. Mit +4: Athletik 1 (2), mittlere Rüstung ist außer Reichweite — steckt die Bindungs-EP stattdessen in Athletik und Einsicht, oder spart im Spiel auf schwere Rüstung (12).</p>
-<p><strong>Würfelpool:</strong> Körper 3 + Nahkampf 2 = 5 Würfel. Defensives Überleben wandelt Schaden in Erschöpfung um, was eine Mauer tatsächlich zur Mauer macht.</p>
+<p><strong>Build-Beispiel (36 EP mit Bindung):</strong></p>
+<ul>
+<li><p>Körper 3 (15 EP), Geist 2 (6 EP) → 21 EP</p></li>
+<li><p>Nahkampf 2 (6 EP), Athletik 1 (2 EP), Ausdauer 1 (2 EP) → 10 EP</p></li>
+<li><p>Defensives Überleben (3 EP) → 3 EP</p></li>
+<li><p>1 Bindung (+2 EP) → 36 EP</p></li>
+</ul>
+<p><strong>Würfelpool:</strong> Körper 3 + Nahkampf 2 = 5 Würfel.</p>
+</section>
+<section class="level5" id="striker-the-blade">
 <h4>Angreifer/-in — Die Klinge</h4>
 <p>Ihr schaltet Bedrohungen aus. Ob durch Präzision oder überwältigende Kraft, eure Aufgabe ist es, Kämpfe zu beenden.</p>
 <p><strong>Schlüsselmechaniken:</strong></p>
 <ul>
-<li>Hoher Körper (Nahkampf) oder Verstand (Fernkampf)</li>
-<li>Waffenmeister/-in (optional — fügt +2 Würfel hinzu)</li>
+<li><p>Hoher Körper (Nahkampf) oder Verstand (Fernkampf)</p></li>
+<li><p>Waffenmeister (optional – bringt +2 Würfel)</p></li>
 </ul>
-<p><strong>Build-Beispiel (32 EP):</strong> Körper 3 (15), Verstand 2 (6), Nahkampf 2 (6), Waffenmeister/-in (5) = <strong>32 EP</strong> — das ist Build 1 (Der/die Duellant/-in) von oben. Mit +4: Athletik 1 (2) und Heimlichkeit 1 (2), damit sie den Kampf erreichen und wieder verlassen kann.</p>
-<p><strong>Würfelpool:</strong> Körper 3 + Nahkampf 2 + Waffenmeister/-in 2 = 7 Würfel mit der gewählten Waffe.</p>
+<p><strong>Build-Beispiel (36 EP mit Bindung):</strong></p>
+<ul>
+<li><p>Körper 3 (15 EP), Verstand 2 (6 EP) → 21 EP</p></li>
+<li><p>Nahkampf 2 (6 EP), Athletik 1 (2 EP), Heimlichkeit 1 (2 EP) → 10 EP</p></li>
+<li><p>Waffenmeister (5 EP) → 5 EP</p></li>
+<li><p>1 Bindung (+2 EP) → 36 EP (21 + 8 + 5 + 2 = 36)</p></li>
+</ul>
+<p><strong>Würfelpool:</strong> Körper 3 + Nahkampf 2 + Waffenmeister 2 = 7 Würfel mit der gewählten Waffe.</p>
+</section>
+<section class="level5" id="controller-the-weaver">
 <h4>Kontrolleur/-in — Die Weberin</h4>
 <p>Ihr formt das Schlachtfeld. Furcht, Zustände und Positionierung sind eure Waffen.</p>
 <p><strong>Schlüsselmechaniken:</strong></p>
 <ul>
-<li>Hoher Geist (Willenskraft) oder Ausstrahlung (Einschüchterung)</li>
-<li>Soziale Fertigkeiten (Überzeugung, Täuschung) sind das Fundament</li>
+<li><p>Hoher Geist (Willenskraft) oder Ausstrahlung (Einschüchterung)</p></li>
+<li><p>Soziale Fertigkeiten (Überzeugung, Täuschung) sind das Fundament</p></li>
 </ul>
-<p><strong>Build-Beispiel (32 EP):</strong> Ausstrahlung 3 (15), Geist 2 (6), Überzeugung 2 (6), Täuschung 1 (2), Einsicht 1 (2), plus ein Cap-1-Gefolgsmann (1) = <strong>32 EP</strong>. Mit +4: Befehlsgewalt (4).</p>
+<p><strong>Build-Beispiel (32 EP):</strong></p>
+<ul>
+<li><p>Ausstrahlung 3 (15 EP), Geist 2 (6 EP) → 21 EP</p></li>
+<li><p>Überzeugung 2 (6 EP), Täuschung 1 (2 EP), Einsicht 1 (2 EP) → 10 EP</p></li>
+<li><p>Herold mit Cap 1 (1 EP)</p></li>
+<li><p><strong>Gesamt:</strong> 21 + 10 + 1 = <strong>32 EP</strong></p></li>
+</ul>
 <p><strong>Würfelpool:</strong> Ausstrahlung 3 + Überzeugung 2 = 5 Würfel.</p>
+</section>
+<section class="level5" id="support-the-mender">
 <h4>Unterstützung — Der/die Heiler/-in</h4>
 <p>Ihr haltet die Gruppe auf den Beinen. Heilung, Zustandsentfernung und Lastenübertragung sind eure Domäne.</p>
 <p><strong>Schlüsselmechaniken:</strong></p>
 <ul>
-<li>Hoher Geist (Willenskraft) oder Verstand (Medizin)</li>
-<li>Handwerk ist das Fundament</li>
+<li><p>Hoher Geist (Willenskraft) oder Verstand (Medizin)</p></li>
+<li><p>Handwerk ist das Fundament</p></li>
 </ul>
-<p><strong>Build-Beispiel (32 EP):</strong> Geist 3 (15), Verstand 2 (6), Handwerk 2 (6), Einsicht 1 (2), Defensives Überleben (3) = <strong>32 EP</strong> — das ist Build 4 (Der/die Heiler/-in) von oben. Mit +4: Wissen 1 (2) und Athletik 1 (2).</p>
+<p><strong>Build-Beispiel (32 EP):</strong></p>
+<ul>
+<li><p>Geist 3 (15 EP), Verstand 2 (6 EP) → 21 EP</p></li>
+<li><p>Handwerk 2 (6 EP), Einsicht 1 (2 EP), Wissen 1 (2 EP) → 10 EP</p></li>
+<li><p>Praxisgehilfe mit Cap 1 (1 EP)</p></li>
+<li><p><strong>Gesamt:</strong> 21 + 10 + 1 = <strong>32 EP</strong></p></li>
+</ul>
 <p><strong>Würfelpool:</strong> Geist 3 + Handwerk 2 = 5 Würfel.</p>
+</section>
+<section class="level5" id="utility-the-eyes-and-ears">
 <h4>Vielseitigkeit — Augen und Ohren</h4>
 <p>Ihr löst Probleme, die nicht mit Stahl gelöst werden können. Information, Verhandlung und Geisterbefragung sind eure Werkzeuge.</p>
 <p><strong>Schlüsselmechaniken:</strong></p>
 <ul>
-<li>Hoher Verstand (Wahrnehmung) oder Geist (Intuition)</li>
-<li>Wissensfertigkeiten (Wissen, Einsicht) sind das Fundament</li>
+<li><p>Hoher Verstand (Wahrnehmung) oder Geist (Intuition)</p></li>
+<li><p>Wissensfertigkeiten (Wissen, Einsicht) sind das Fundament</p></li>
 </ul>
-<p><strong>Build-Beispiel (32 EP):</strong> Verstand 3 (15), Geist 2 (6), Wissen 2 (6), Einsicht 1 (2), Einsicht 1 (2), plus ein Cap-1-Gefolgsmann — ein Informant, ein Archivlehrling (1) = <strong>32 EP</strong>. Mit +4: Überzeugung 1 (2) und Heimlichkeit 1 (2).</p>
-<p><strong>Würfelpool:</strong> Verstand 3 + Wissen 2 = 5 Würfel. Build 2 (Der/die Gelehrte) erreicht denselben Pool günstiger, indem er Wissen 3 statt Verstand 2 kauft — vergleicht sie.</p>
+<p><strong>Build-Beispiel (32 EP):</strong></p>
+<ul>
+<li><p>Verstand 3 (15 EP), Geist 2 (6 EP) → 21 EP</p></li>
+<li><p>Wissen 2 (6 EP), Einsicht 1 (2 EP), Überzeugung 1 (2 EP) → 10 EP</p></li>
+<li><p>Bibliotheksgehilfe mit Cap 1 (1 EP)</p></li>
+<li><p><strong>Gesamt:</strong> 21 + 10 + 1 = <strong>32 EP</strong></p></li>
+</ul>
+<p><strong>Würfelpool:</strong> Verstand 3 + Wissen 2 = 5 Würfel.</p>
+</section>
+</section>
+<section class="level4" id="filling-gaps-with-followers">
 <h3>Lücken mit Gefolgsleuten füllen</h3>
-<p>Nicht jede Gruppe hat einen Spieler, der jede Rolle spielen will. Hier kommen <strong>Gefolgsleute</strong> ins Spiel (siehe Kapitel 10, Vorteile &amp; Gefolgsleute). Ein gut gewählter Gefolgsmann kann eine fehlende Rolle abdecken, spezialisierte Unterstützung bieten oder Aufgaben übernehmen, die kein Spielercharakter erledigen will.</p>
+<p>Nicht jede Gruppe hat jemanden, der jede Rolle spielen will. Hier kommen <strong>Gefolgsleute</strong> ins Spiel (siehe das Kapitel über Güter und Gefolgsleute). Ein gut gewählter Gefolgsmann kann eine fehlende Rolle abdecken, spezialisierte Hilfe leisten oder Aufgaben übernehmen, die kein Spielercharakter erledigen will.</p>
+<section class="level5" id="when-to-use-a-follower">
 <h4>Wann ihr einen Gefolgsmann einsetzt</h4>
 <ul>
-<li><strong>Niemand will Unterstützung spielen:</strong> Ein Gefolgsmann mit Handwerk (Medizin) oder heilenden Riten kann die Gruppe am Leben halten.</li>
-<li><strong>Niemand will Tank spielen:</strong> Ein Gefolgsmann mit schwerer Rüstung und Schild kann die Linie halten.</li>
-<li><strong>Niemand hat hohe Einsicht:</strong> Ein Kundschafter- oder Informanten-Gefolgsmann kann abseits der Bühne Informationen sammeln.</li>
-<li><strong>Niemand spricht eine bestimmte Sprache oder kennt die Bräuche einer Region:</strong> Ein einheimischer Führer-Gefolgsmann kann kulturelle Fallstricke umschiffen.</li>
-<li><strong>Die Gruppe braucht einen Spezialisten für eine einzelne Mission:</strong> Ein Gefolgsmann kann für die Dauer einer Aufgabe angeheuert werden.</li>
+<li><p><strong>Niemand will Unterstützung spielen:</strong> Ein Gefolgsmann mit Handwerk (Medizin) oder heilenden Riten kann die Gruppe am Leben halten.</p></li>
+<li><p><strong>Niemand will Tank spielen:</strong> Ein Gefolgsmann mit schwerer Rüstung und Schild kann die Linie halten.</p></li>
+<li><p><strong>Niemand hat hohe Einsicht:</strong> Ein Kundschafter- oder Informanten-Gefolgsmann kann abseits der Bühne Informationen sammeln.</p></li>
+<li><p><strong>Niemand spricht eine bestimmte Sprache oder kennt die Bräuche einer Region:</strong> Ein ortskundiger Führer als Gefolgsmann kann kulturelle Fallstricke umschiffen.</p></li>
+<li><p><strong>Die Gruppe braucht einen Spezialisten für eine einzelne Mission:</strong> Ein Gefolgsmann kann für die Dauer einer Aufgabe angeheuert werden.</p></li>
 </ul>
+</section>
+<section class="level5" id="follower-roles-by-capability">
 <h4>Gefolgsmann-Rollen (nach Fähigkeit)</h4>
-<div class="table-wrap">
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Gefolgsmann-Typ</th><th>Cap-Bereich</th><th>Was sie können</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Art des Gefolgsmanns</strong></th>
+<th style="text-align: left;"><strong>Cap-Bereich</strong></th>
+<th style="text-align: left;"><strong>Was er kann</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td><strong>Leibwächter/-in (Tank)</strong></td><td>2–3</td><td>Eine Linie halten, Schaden absorbieren, eine Spielfigur schützen</td></tr>
-<tr><td><strong>Kundschafter/-in (Vielseitigkeit)</strong></td><td>2–3</td><td>Informationen sammeln, navigieren, Gefahren erspähen</td></tr>
-<tr><td><strong>Heiler/-in (Unterstützung)</strong></td><td>2–3</td><td>Wunden stabilisieren, Erschöpfung abbauen, Zustände entfernen</td></tr>
-<tr><td><strong>Gelehrte/-r (Vielseitigkeit)</strong></td><td>2–3</td><td>Forschen, übersetzen, Relikte identifizieren</td></tr>
-<tr><td><strong>Söldner/-in (Angreifer/-in)</strong></td><td>2–3</td><td>Schaden im Kampf austeilen, Befehlen folgen</td></tr>
-<tr><td><strong>Führer/-in (Vielseitigkeit)</strong></td><td>2–3</td><td>Gelände navigieren, lokale Bräuche deuten, übersetzen</td></tr>
-<tr><td><strong>Hehler/-in (Kontrolleur/-in/Vielseitigkeit)</strong></td><td>2</td><td>Zugang zu Schwarzmärkten, Gerüchte streuen, Druckmittel schaffen</td></tr>
-<tr><td><strong>Lehrling (Beliebig)</strong></td><td>1–2</td><td>Unterstützt eine Spielfigur in ihrer Spezialität (fügt Unterstützungswürfel hinzu)</td></tr>
+<tr>
+<td style="text-align: left;"><strong>Leibwächter/-in (Tank)</strong></td>
+<td style="text-align: left;">2–3</td>
+<td style="text-align: left;">Eine Linie halten, Schaden absorbieren, eine Spielfigur schützen</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Kundschafter/-in (Vielseitigkeit)</strong></td>
+<td style="text-align: left;">2–3</td>
+<td style="text-align: left;">Informationen sammeln, navigieren, Gefahren erspähen</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Heiler/-in (Unterstützung)</strong></td>
+<td style="text-align: left;">2–3</td>
+<td style="text-align: left;">Wunden stabilisieren, Erschöpfung abbauen, Zustände entfernen</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gelehrte/-r (Vielseitigkeit)</strong></td>
+<td style="text-align: left;">2–3</td>
+<td style="text-align: left;">Forschen, übersetzen, Relikte identifizieren</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Söldner/-in (Angreifer/-in)</strong></td>
+<td style="text-align: left;">2–3</td>
+<td style="text-align: left;">Schaden im Kampf austeilen, Befehlen folgen</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Führer/-in (Vielseitigkeit)</strong></td>
+<td style="text-align: left;">2–3</td>
+<td style="text-align: left;">Gelände navigieren, lokale Bräuche deuten, übersetzen</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Hehler/-in (Kontrolleur/-in/Vielseitigkeit)</strong></td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Zugang zu Schwarzmärkten, Gerüchte streuen, Druckmittel schaffen</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Lehrling (Beliebig)</strong></td>
+<td style="text-align: left;">1–2</td>
+<td style="text-align: left;">Unterstützt eine Spielfigur in ihrer Spezialität (fügt Unterstützungswürfel hinzu)</td>
+</tr>
 </tbody>
 </table></div>
 </div>
+</section>
+<section class="level5" id="follower-costs-and-upkeep">
 <h4>Gefolgsmann-Kosten und Pflege</h4>
 <p>Gefolgsleute werden durch das Ausgeben von EP erworben: Cap² EP (Cap 1 = 1 EP, Cap 2 = 4 EP, Cap 3 = 9 EP). Sie brauchen Pflege:</p>
 <ul>
-<li><strong>Effizient:</strong> Zahlt max(1, Erwerbs-EP ÷ 3, aufgerundet) pro Ruhephase — 1 EP bei Cap 1, 2 bei Cap 2, 3 bei Cap 3. Keine Szene nötig.</li>
-<li><strong>Intensiv:</strong> Zahlt 1 EP und verbringt eine Szene damit, die Beziehung zu pflegen (Training, ein gemeinsames Mahl, das Lösen eines persönlichen Problems).</li>
+<li><p><strong>Effizient:</strong> Zahlt in jeder Auszeit EP in Höhe des Cap des Gefolgsmanns (mindestens 1 EP). Keine Szene nötig.</p></li>
+<li><p><strong>Intensiv:</strong> Zahlt 1 EP und verbringt eine Szene damit, die Beziehung zu pflegen (Training, ein gemeinsames Mahl, das Lösen eines persönlichen Problems).</p></li>
 </ul>
 <p><strong>Folgen der Vernachlässigung:</strong></p>
 <ul>
-<li>Loyalität verschlechtert sich: Treu → Angespannt → Zerbrochen.</li>
-<li>Ein angespannter Gefolgsmann unterstützt mit -1 Würfel; ein zerbrochener Gefolgsmann geht oder wird feindselig.</li>
-<li>Wird ein Gefolgsmann zwei Ruhephasen hintereinander vernachlässigt, verlässt er euch dauerhaft (oder schlimmer — er schließt sich einem Rivalen an).</li>
+<li><p>Loyalität verschlechtert sich: Treu → Angespannt → Zerbrochen.</p></li>
+<li><p>Ein angespannter Gefolgsmann unterstützt mit -1 Würfel; ein zerbrochener Gefolgsmann geht oder wird feindselig.</p></li>
+<li><p>Wird ein Gefolgsmann zwei Auszeiten in Folge vernachlässigt, verlässt er euch endgültig (oder schlimmer – er schließt sich einem Rivalen an).</p></li>
 </ul>
-<div class="panel panel-gold">
-<span class="panel-title">Spielertipp: Der Gefolgsmann als Nachfolger</span>
-    Ein Cap-3+-Gefolgsmann kann euer Nachfolger werden, wenn euer Charakter in den Ruhestand geht oder fällt. Er erbt euer Ansehen bei der Fraktion, eine ungelöste Last und eine Vermächtnis-Bindung. Wenn ihr eine lange Kampagne spielt, erwägt, in einen Gefolgsmann zu investieren, dem ihr zutrauen würdet, euer Banner zu tragen. Siehe Kapitel 17 (Die Vermächtnis-Maschine) für die vollständigen Regeln.
-</div>
+<blockquote>
+<p><strong>Spielertipp: Der Gefolgsmann als Nachfolger</strong></p>
+<p>Ein Gefolgsmann mit Cap 3+ kann euer Nachfolger werden, wenn euer Charakter sich zur Ruhe setzt oder fällt. Er erbt euer Ansehen bei den Fraktionen, eine ungelöste Bürde und eine Vermächtnisbindung. Spielt ihr eine lange Kampagne, lohnt es sich, in einen Gefolgsmann zu investieren, dem ihr euer Banner anvertrauen würdet. Die vollständigen Regeln stehen im Kapitel über Güter und Gefolgsleute.</p>
+</blockquote>
+</section>
+</section>
+<section class="level4" id="party-composition-at-a-glance">
 <h3>Gruppenzusammensetzung auf einen Blick</h3>
 <p>Nutzt diese Tabelle, um zu sehen, ob eure Gruppe Lücken hat. Ein Charakter kann mehrere Rollen abdecken. Gefolgsleute können die mit (F) markierten Lücken füllen.</p>
-<div class="table-wrap">
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Gruppengröße</th><th>Empfohlene Abdeckung</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Gruppengröße</strong></th>
+<th style="text-align: left;"><strong>Empfohlene Abdeckung</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td><strong>2 Spieler</strong></td><td>1 Tank/Angreifer/-in + 1 Unterstützung/Kontrolleur/-in (F für fehlende Rollen)</td></tr>
-<tr><td><strong>3 Spieler</strong></td><td>Tank + Angreifer/-in + Unterstützung (oder Kontrolleur/-in); F für die fehlende Rolle</td></tr>
-<tr><td><strong>4 Spieler</strong></td><td>Tank + Angreifer/-in + Kontrolleur/-in + Unterstützung (Vielseitigkeit geht oft in Unterstützung oder Kontrolleur/-in auf)</td></tr>
-<tr><td><strong>5+ Spieler</strong></td><td>Alle Rollen abgedeckt; erwägt Zweitrollen</td></tr>
+<tr>
+<td style="text-align: left;"><strong>2 Spieler</strong></td>
+<td style="text-align: left;">1 Tank/Angreifer/-in + 1 Unterstützung/Kontrolleur/-in (F für fehlende Rollen)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3 Spieler</strong></td>
+<td style="text-align: left;">Tank + Angreifer/-in + Unterstützung (oder Kontrolleur/-in); F für die fehlende Rolle</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4 Spieler</strong></td>
+<td style="text-align: left;">Tank + Angreifer/-in + Kontrolleur/-in + Unterstützung (Vielseitigkeit geht oft in Unterstützung oder Kontrolleur/-in auf)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>5+ Spieler</strong></td>
+<td style="text-align: left;">Alle Rollen abgedeckt; erwägt Zweitrollen</td>
+</tr>
 </tbody>
 </table></div>
 </div>
+</section>
+<section class="level4" id="sample-party-compositions">
 <h3>Beispiel-Gruppenzusammensetzungen</h3>
+<section class="level5" id="the-balanced-party-4-players-32-xp-each">
 <h4>Die ausgewogene Gruppe (4 Spieler, je 32 EP)</h4>
 <ul>
-<li><strong>Tank:</strong> Körper 3, Nahkampf 2 (5 Würfel). Schwere Rüstung.</li>
-<li><strong>Angreifer/-in:</strong> Körper 3, Nahkampf 2 (5 Würfel). Mittlere Waffe.</li>
-<li><strong>Unterstützung:</strong> Geist 3, Handwerk 2 (5 Würfel). HEILUNG-Zauberspruch.</li>
-<li><strong>Vielseitigkeit:</strong> Verstand 3, Wissen 2 (5 Würfel). Forschungsausrüstung.</li>
+<li><p><strong>Tank:</strong> Körper 3, Nahkampf 2 (5 Würfel). Schwere Rüstung.</p></li>
+<li><p><strong>Angreifer/-in:</strong> Körper 3, Nahkampf 2 (5 Würfel). Mittlere Waffe.</p></li>
+<li><p><strong>Unterstützung:</strong> Geist 3, Handwerk 2 (5 Würfel). HEILUNG-Zauberspruch.</p></li>
+<li><p><strong>Vielseitigkeit:</strong> Verstand 3, Wissen 2 (5 Würfel). Forschungsausrüstung.</p></li>
 </ul>
-<p><strong>Anmerkung:</strong> Keiner dieser vier hat ein Talent, und alle vier sind voll handlungsfähig. Jeder gibt etwa <strong>27–29 EP</strong> für die obige Paarung aus, was drei bis fünf Punkte übrig lässt für eine zweite Fertigkeit, einen Cap-1-Gefolgsmann oder ein kleines Talent — je nachdem, was der Charakter will, statt was die Gruppe braucht.</p>
+<p><strong>Hinweis:</strong> Diese Gruppe hat <strong>null Talente</strong> und ist trotzdem voll wirksam. Jeder Build gibt genau 32 EP aus, einschließlich seines Gefolgsmanns mit Cap 1.</p>
+</section>
+<section class="level5" id="the-aggressive-party-3-players-follower">
 <h4>Die aggressive Gruppe (3 Spieler + Gefolgsmann)</h4>
 <ul>
-<li><strong>Angreifer/-in/Tank:</strong> Körper 3, Nahkampf 2 (5 Würfel). Mittlere Rüstung.</li>
-<li><strong>Angreifer/-in:</strong> Verstand 3, Heimlichkeit 2 (5 Würfel). Leichte Waffen.</li>
-<li><strong>Vielseitigkeit/Unterstützung:</strong> Geist 3, Arkana 2 (5 Würfel). Zauberkunst.</li>
-<li><strong>Gefolgsmann: Heiler/-in (Cap 2, 4 EP)</strong> — hält die Gruppe am Leben.</li>
+<li><p><strong>Angreifer/-in/Tank:</strong> Körper 3, Nahkampf 2 (5 Würfel). Mittlere Rüstung.</p></li>
+<li><p><strong>Angreifer/-in:</strong> Verstand 3, Heimlichkeit 2 (5 Würfel). Leichte Waffen.</p></li>
+<li><p><strong>Vielseitigkeit/Unterstützung:</strong> Geist 3, Arkana 2 (5 Würfel). Zauberkunst.</p></li>
+<li><p><strong>Gefolgsmann: Heiler/-in (Cap 2, 4 EP)</strong> — hält die Gruppe am Leben.</p></li>
 </ul>
+</section>
+<section class="level5" id="the-social-party-3-players-follower">
 <h4>Die soziale Gruppe (3 Spieler + Gefolgsmann)</h4>
 <ul>
-<li><strong>Kontrolleur/-in:</strong> Ausstrahlung 3, Überzeugung 2 (5 Würfel).</li>
-<li><strong>Vielseitigkeit:</strong> Verstand 3, Täuschung 2 (5 Würfel).</li>
-<li><strong>Unterstützung/Vielseitigkeit:</strong> Geist 3, Wissen 2 (5 Würfel).</li>
-<li><strong>Gefolgsmann: Leibwächter/-in (Cap 2, 4 EP)</strong> — schützt die Diplomaten.</li>
+<li><p><strong>Kontrolleur/-in:</strong> Ausstrahlung 3, Überzeugung 2 (5 Würfel).</p></li>
+<li><p><strong>Vielseitigkeit:</strong> Verstand 3, Täuschung 2 (5 Würfel).</p></li>
+<li><p><strong>Unterstützung/Vielseitigkeit:</strong> Geist 3, Wissen 2 (5 Würfel).</p></li>
+<li><p><strong>Gefolgsmann: Leibwächter/-in (Cap 2, 4 EP)</strong> — schützt die Diplomaten.</p></li>
 </ul>
+</section>
+</section>
+<section class="level4" id="final-advice-from-the-gray-wanderer">
 <h3>Abschließender Rat des Grauen Wanderers</h3>
 <blockquote>
-„Versteift euch nicht auf die Gruppenzusammensetzung. Das Spiel ist flexibel. Eine Gruppe aus vier Duellanten ist tragfähig — sie werden Probleme einfach mit Stahl statt mit Worten lösen. Eine Gruppe aus vier Gelehrten ist tragfähig — sie werden verhandeln, forschen und den Weg finden, der Kampf ganz vermeidet. Die Frage ist nicht, ob eure Gruppe ‚ausgewogen' ist. Die Frage ist, ob eure Gruppe für die Art von Problemen bereit ist, die eure SL präsentieren wird. Sprecht mit eurer SL. Fragt, was für eine Kampagne sie leitet. Baut dann entsprechend. Und wenn euch eine Rolle fehlt, heuert einen Gefolgsmann an. Er ist nicht so stark wie eine Spielfigur, aber besser als nichts — und kann zu etwas Größerem werden.
-<p class="mt-1">„Ein Gefolgsmann ist kein Diener. Ein Gefolgsmann ist eine Beziehung. Behandelt ihn gut, und er wird euch das Leben retten. Behandelt ihn schlecht, und er wird sich erinnern. Die Straße ist lang. Geht sie mit Leuten, denen ihr vertraut — oder zahlt zumindest pünktlich."</p>
+<p><em>„Verbeißt euch nicht in die Gruppenzusammensetzung. Das Spiel ist flexibel. Eine Gruppe aus vier Duellanten ist spielbar – sie löst Probleme eben mit Stahl statt mit Worten. Eine Gruppe aus vier Gelehrten ist spielbar – sie verhandelt, forscht und findet den Weg, der den Kampf ganz vermeidet. Die Frage ist nicht, ob eure Gruppe ‚ausgewogen‘ ist. Die Frage ist, ob sie auf die Art von Problemen vorbereitet ist, die eure SL stellen wird. Sprecht mit eurer SL. Fragt, was für eine Kampagne sie leitet. Dann baut entsprechend. Und fehlt euch eine Rolle, heuert einen Gefolgsmann an. Er ist nicht so stark wie ein SC, aber besser als nichts – und er kann mehr werden.</em></p>
+<p><em>„Ein Gefolgsmann ist kein Diener. Ein Gefolgsmann ist eine Beziehung. Behandelt ihn gut, und er rettet euch das Leben. Behandelt ihn schlecht, und er wird es nicht vergessen. Der Weg ist lang. Geht ihn mit Leuten, denen ihr vertraut – oder zahlt wenigstens pünktlich.“</em></p>
 </blockquote>
+</section>
+<section class="level4" id="covering-gaps-with-followers-quick-reference">
 <h3>Lücken mit Gefolgsleuten füllen (Schnellreferenz)</h3>
-<div class="table-wrap">
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Fehlende Rolle</th><th>Empfohlener Gefolgsmann</th><th>Was er tut</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Fehlende Rolle</strong></th>
+<th style="text-align: left;"><strong>Empfohlener Gefolgsmann</strong></th>
+<th style="text-align: left;"><strong>Was er tut</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Kein Tank</td><td>Leibwächter/-in (Cap 2–3)</td><td>Die Linie halten, Schaden absorbieren, eine Spielfigur schützen</td></tr>
-<tr><td>Kein/e Angreifer/-in</td><td>Söldner/-in (Cap 2–3)</td><td>Schaden im Kampf austeilen, Befehlen folgen</td></tr>
-<tr><td>Kein/e Kontrolleur/-in</td><td>Verhörspezialist/-in oder Hexe/Hexer (Cap 2–3)</td><td>Furcht auferlegen, Zustände verwalten, manipulieren</td></tr>
-<tr><td>Keine Unterstützung</td><td>Heiler/-in (Cap 2–3)</td><td>Stabilisieren, Erschöpfung abbauen, Zustände entfernen</td></tr>
-<tr><td>Keine Vielseitigkeit</td><td>Gelehrte/-r oder Führer/-in (Cap 2–3)</td><td>Forschen, übersetzen, navigieren, identifizieren</td></tr>
+<tr>
+<td style="text-align: left;">Kein Tank</td>
+<td style="text-align: left;">Leibwächter/-in (Cap 2–3)</td>
+<td style="text-align: left;">Die Linie halten, Schaden absorbieren, eine Spielfigur schützen</td>
+</tr>
+<tr>
+<td style="text-align: left;">Kein/e Angreifer/-in</td>
+<td style="text-align: left;">Söldner/-in (Cap 2–3)</td>
+<td style="text-align: left;">Schaden im Kampf austeilen, Befehlen folgen</td>
+</tr>
+<tr>
+<td style="text-align: left;">Kein/e Kontrolleur/-in</td>
+<td style="text-align: left;">Verhörspezialist/-in oder Hexe/Hexer (Cap 2–3)</td>
+<td style="text-align: left;">Furcht auferlegen, Zustände verwalten, manipulieren</td>
+</tr>
+<tr>
+<td style="text-align: left;">Keine Unterstützung</td>
+<td style="text-align: left;">Heiler/-in (Cap 2–3)</td>
+<td style="text-align: left;">Stabilisieren, Erschöpfung abbauen, Zustände entfernen</td>
+</tr>
+<tr>
+<td style="text-align: left;">Keine Vielseitigkeit</td>
+<td style="text-align: left;">Gelehrte/-r oder Führer/-in (Cap 2–3)</td>
+<td style="text-align: left;">Forschen, übersetzen, navigieren, identifizieren</td>
+</tr>
 </tbody>
 </table></div>
 </div>
-<h2 id="character-adaptation">Ein Charakterkonzept anpassen</h2>
+<blockquote>
+<p><strong>Der Rat des Grauen Wanderers</strong></p>
+<p>„Eine Gruppe ohne Tank kann trotzdem gewinnen – sie muss nur klüger sein. Eine Gruppe ohne Angreifer kann trotzdem gewinnen – sie muss nur geduldig sein. Eine Gruppe ohne Unterstützung kann trotzdem gewinnen – sie muss nur vorsichtig sein. Eine Gruppe ohne Allrounder kann trotzdem gewinnen – sie muss nur die richtigen Fragen stellen. Die einzige Gruppe, die nicht gewinnen kann, ist die, deren Mitglieder nicht miteinander reden. Abstimmung ist die einzige Rolle, die zählt. Und fehlt euch eine Rolle, heuert einen Gefolgsmann an. Der Weg ist lang. Geht ihn mit Leuten, denen ihr vertraut – oder zahlt wenigstens pünktlich.“</p>
+</blockquote>
+</section>
+<section class="level4" id="adapting-a-character-concept">
+<h3>Ein Charakterkonzept anpassen</h3>
 <p>Diese Anleitung nutzt bestehende Charakterregeln. Sie fügt kein Klassensystem und keine neuen Fähigkeiten hinzu.</p>
-<h2 id="start-with-the-character">Beginnt mit dem Charakter, den ihr spielen wollt</h2>
+</section>
+<section class="level4" id="start-with-the-character">
+<h3>Beginnt mit dem Charakter, den ihr spielen wollt</h3>
 <p>Schreibt drei kurze Aussagen, bevor ihr nach mechanischen Entsprechungen sucht:</p>
-<ol><li><strong>Rolle:</strong> Was trägt dieser Charakter bei? Beispiele sind das Halten eines Durchgangs, das Finden eines verborgenen Wegs, das Behandeln der Verwundeten oder das Verhandeln mit gefährlichen Mächten.</li><li><strong>Methode:</strong> Wie machen sie es? Ein Schild, geduldige Beobachtung, ein eingeübter Ritus und ein bindendes Versprechen erzeugen unterschiedliche Charaktere, selbst wenn sie derselben Rolle dienen.</li><li><strong>Signatur:</strong> Welcher eine oder zwei Momente würden den Charakter wiedererkennbar machen? „Ich stehe zwischen der Gefahr und meinen Verbündeten" ist hier nützlicher als eine Liste von zwanzig Klassenmerkmalen.</li></ol>
+<ol>
+<li><p><strong>Rolle:</strong> Was trägt dieser Charakter bei? Beispiele sind das Halten eines Durchgangs, das Finden eines verborgenen Wegs, das Behandeln der Verwundeten oder das Verhandeln mit gefährlichen Mächten.</p></li>
+<li><p><strong>Methode:</strong> Wie machen sie es? Ein Schild, geduldige Beobachtung, ein eingeübter Ritus und ein bindendes Versprechen erzeugen unterschiedliche Charaktere, selbst wenn sie derselben Rolle dienen.</p></li>
+<li><p><strong>Signatur:</strong> Welcher eine oder zwei Momente würden den Charakter wiedererkennbar machen? „Ich stehe zwischen der Gefahr und meinen Verbündeten" ist hier nützlicher als eine Liste von zwanzig Klassenmerkmalen.</p></li>
+</ol>
 <p>Eine Unterklasse schärft normalerweise die Methode oder die Signatur: Zwei Krieger teilen sich vielleicht militärische Ausbildung, während der eine ein Unternehmen beschützt und der andere sich durch sorgfältig vorbereitete Hinterhalte kämpft. Ihr müsst die Klassengrenze des Ausgangsspiels nicht bewahren, um diese Unterscheidung zu bewahren.</p>
-<h2 id="conversion-process">Wandelt das Konzept in sechs Schritten um</h2>
-<ol><li><strong>Einigt euch auf den Ausgangspunkt.</strong> Wählt die Fate's-Edge-Stufe der Kampagne, das Erstellungsverfahren und das verfügbare Material. Ein hochstufiger Charakter in einem anderen Spiel legt kein Fate's-Edge-Startbudget fest.</li><li><strong>Trennt gewöhnliche Fähigkeit von Ausnahmen.</strong> Schwertkampf, Heimlichkeit, Ausdauer, Überzeugungskraft und Forschung beginnen meist mit Attributen und vorhandenen Fertigkeiten. Ein Ausgangsmerkmal, das einen Charakter trainiert oder kompetent macht, braucht vielleicht gar kein Talent.</li><li><strong>Wählt die wesentliche Signatur.</strong> Findet ein veröffentlichtes Talent oder einen Pfad, der tatsächlich den gewünschten Effekt erzeugt. Lest Auslöser, Voraussetzungen, Handlung oder Timing, Kosten, Grenzen und Konsequenzen. Ähnliche Namen allein sind keine Übereinstimmung.</li><li><strong>Baut mit den Zielregeln.</strong> Zahlt die angegebenen Fate's-Edge-Kosten und erfüllt die Voraussetzungen. Notiert die genaue Quelle jeder Sonderoption. Ausrüstung, Gefolgsleute und Vorteile nutzen ihre eigenen Erwerbs- und Nutzungsregeln.</li><li><strong>Setzt spätere Merkmale auf eine Fortschrittsliste.</strong> Bewahrt ein wiedererkennbares Startkonzept, anstatt eine vollständige hochstufige Merkmalsliste in einen Novizen-Build zu zwingen. Die Liste ist ein Plan, kein Anspruch auf kostenlose Fähigkeiten.</li><li><strong>Testet den Build in repräsentativen Szenen.</strong> Testet seinen gewöhnlichen Beitrag, seine Signaturhandlung und seine Reaktion auf einen Rückschlag. Passt die Auswahl innerhalb der vereinbarten Charakterregeln der Kampagne an, wenn die Erfahrung nicht zum Konzept passt.</li></ol>
-<h2 id="feature-map">Übersetzt Merkmale nach dem, was sie tun</h2>
-<table><thead><tr><th>Ausgangsmerkmal</th><th>Sucht in Fate's Edge nach</th><th>Haltet explizit fest</th></tr></thead><tbody>
-<tr><td>Waffentraining, Erkundungsexpertise oder soziale Kompetenz</td><td>Attribute und die relevanten vorhandenen Fertigkeiten; wo zutreffend Ausrüstung.</td><td>Training gewährt nicht automatisch eine besondere Handlung, einen Bonuswürfel oder Immunität.</td></tr>
-<tr><td>Eine Verteidigungshaltung, ein Trickschuss oder ein Signatur-Kampfmanöver</td><td>Eine gewöhnliche Handlung unter dem Kernverfahren, oder ein veröffentlichtes Talent, wenn eine Ausnahme wesentlich ist.</td><td>Nutzt Timing, Effekt und Häufigkeit der gewählten Option. Kopiert nicht die Aktionsökonomie des Ausgangsspiels.</td></tr>
-<tr><td>Eine Zauberliste oder übernatürliche Disziplin</td><td>Einen Fate's-Edge-Magiepfad und seine erlaubten Wirkungen oder Riten.</td><td>Zugang, Umfang, Kosten, Rückschlag und Konsequenzen stammen aus diesem Pfad, nicht aus dem Ausgangszauber.</td></tr>
-<tr><td>Ein Haustier, beschworener Verbündeter, gebundenes Wesen oder Gefolge</td><td>Die passenden Vertrauten-, Beschwörungs-, Gefolgsmann- oder Vorteilsregeln.</td><td>Das sind unterschiedliche Beziehungen. Passt die Rolle des Wesens an und nutzt die Kosten und Grenzen der gewählten Beziehung.</td></tr>
-<tr><td>Ein Schwur, eine Schutzmacht, ein Orden oder eine geerbte Verpflichtung</td><td>Beziehungen im Setting und den relevanten veröffentlichten Pfad oder Charakteroptionen.</td><td>Eine erzählerische Beziehung ist nicht automatisch ein mechanischer Vorteil oder ein gekaufter Vorteil.</td></tr>
-<tr><td>Extra Züge, automatischer Erfolg, Immunität oder Konsequenzaufhebung</td><td>Eine genau formulierte veröffentlichte Ausnahme, falls sie existiert und der Charakter sie erfüllt.</td><td>Leitet die Ausnahme nicht aus der Ausgangsklasse ab. Bewahrt ihr Fate's-Edge-Gate, Auslöser, Kosten und Grenze.</td></tr>
-</tbody></table>
-<h2 id="numbers-and-resources">Lasst die Zahlen des Ausgangsspiels hinter euch</h2>
+</section>
+<section class="level4" id="conversion-process">
+<h3>Wandelt das Konzept in sechs Schritten um</h3>
+<ol>
+<li><p><strong>Einigt euch auf den Ausgangspunkt.</strong> Wählt die Fate's-Edge-Stufe der Kampagne, das Erstellungsverfahren und das verfügbare Material. Ein hochstufiger Charakter in einem anderen Spiel legt kein Fate's-Edge-Startbudget fest.</p></li>
+<li><p><strong>Trennt gewöhnliche Fähigkeit von Ausnahmen.</strong> Schwertkampf, Heimlichkeit, Ausdauer, Überzeugungskraft und Forschung beginnen meist mit Attributen und vorhandenen Fertigkeiten. Ein Ausgangsmerkmal, das einen Charakter trainiert oder kompetent macht, braucht vielleicht gar kein Talent.</p></li>
+<li><p><strong>Wählt die wesentliche Signatur.</strong> Findet ein veröffentlichtes Talent oder einen Pfad, der tatsächlich den gewünschten Effekt erzeugt. Lest Auslöser, Voraussetzungen, Handlung oder Timing, Kosten, Grenzen und Konsequenzen. Ähnliche Namen allein sind keine Übereinstimmung.</p></li>
+<li><p><strong>Baut mit den Zielregeln.</strong> Zahlt die angegebenen Fate's-Edge-Kosten und erfüllt die Voraussetzungen. Notiert die genaue Quelle jeder Sonderoption. Ausrüstung, Gefolgsleute und Vorteile nutzen ihre eigenen Erwerbs- und Nutzungsregeln.</p></li>
+<li><p><strong>Setzt spätere Merkmale auf eine Fortschrittsliste.</strong> Bewahrt ein wiedererkennbares Startkonzept, anstatt eine vollständige hochstufige Merkmalsliste in einen Novizen-Build zu zwingen. Die Liste ist ein Plan, kein Anspruch auf kostenlose Fähigkeiten.</p></li>
+<li><p><strong>Testet den Build in repräsentativen Szenen.</strong> Testet seinen gewöhnlichen Beitrag, seine Signaturhandlung und seine Reaktion auf einen Rückschlag. Passt die Auswahl innerhalb der vereinbarten Charakterregeln der Kampagne an, wenn die Erfahrung nicht zum Konzept passt.</p></li>
+</ol>
+</section>
+<section class="level4" id="feature-map">
+<h3>Übersetzt Merkmale nach dem, was sie tun</h3>
+<p>Ursprüngliches Merkmal: Waffenausbildung, Erkundungsexpertise oder soziale Kompetenz</p>
+<p>In Fate’s Edge suchen: Attribute und die passenden vorhandenen Fertigkeiten; gegebenenfalls Ausrüstung.</p>
+<p>Ausdrücklich festhalten: Ausbildung gewährt nicht automatisch eine Sonderaktion, einen Bonuswürfel oder eine Immunität.</p>
+<p>Ursprüngliches Merkmal: eine Verteidigungshaltung, ein Kunstschuss oder ein charakteristisches Kampfmanöver</p>
+<p>In Fate’s Edge suchen: eine gewöhnliche Handlung nach dem Grundverfahren oder ein veröffentlichtes Talent, wenn eine Ausnahme unverzichtbar ist.</p>
+<p>Ausdrücklich festhalten: Verwendet Zeitpunkt, Wirkung und Häufigkeit der gewählten Option. Übernehmt nicht die Aktionsökonomie des Ursprungsspiels.</p>
+<p>Ursprüngliches Merkmal: eine Zauberliste oder eine übernatürliche Disziplin</p>
+<p>In Fate’s Edge suchen: einen magischen Pfad von Fate’s Edge und dessen erlaubte Wirkungen oder Riten.</p>
+<p>Ausdrücklich festhalten: Zugang, Reichweite, Kosten, Rückschlag und Folgen stammen von diesem Pfad, nicht vom ursprünglichen Zauber.</p>
+<p>Ursprüngliches Merkmal: ein Haustier, ein beschworener Verbündeter, eine gebundene Kreatur oder ein Gefolge</p>
+<p>In Fate’s Edge suchen: die passenden Regeln für Vertraute, Beschwörung, Gefolgsleute oder Güter.</p>
+<p>Ausdrücklich festhalten: Das sind unterschiedliche Beziehungen. Passt die Rolle der Kreatur an und nutzt Kosten und Grenzen der gewählten Beziehung.</p>
+<p>Ursprüngliches Merkmal: ein Gelübde, ein Patron, ein Orden oder eine ererbte Verpflichtung</p>
+<p>In Fate’s Edge suchen: Beziehungen zur Spielwelt und den passenden veröffentlichten Pfad oder Charakteroptionen.</p>
+<p>Ausdrücklich festhalten: Eine erzählerische Beziehung ist nicht automatisch ein mechanischer Vorteil oder ein gekauftes Gut.</p>
+<p>Ursprüngliches Merkmal: zusätzliche Züge, automatischer Erfolg, Immunität oder Aufhebung von Folgen</p>
+<p>In Fate’s Edge suchen: eine konkret formulierte veröffentlichte Ausnahme, falls es eine gibt und der Charakter sie erfüllt.</p>
+<p>Ausdrücklich festhalten: Leitet die Ausnahme nicht aus der Ursprungsklasse ab. Bewahrt ihre Voraussetzung, ihren Auslöser, ihre Kosten und ihre Grenze in Fate’s Edge.</p>
+</section>
+<section class="level4" id="numbers-and-resources">
+<h3>Lasst die Zahlen des Ausgangsspiels hinter euch</h3>
 <p>Wandelt Stufen nicht direkt in EP um, Trefferpunkte nicht in Schaden, Rüstungswerte nicht in DV oder Zauberplätze nicht in Erschöpfung. Diese Werte gehören zu unterschiedlichen Verfahren. Wählt die beabsichtigte Fähigkeit, dann wendet das Fate's-Edge-Verfahren an, das sie ausdrückt.</p>
 <p>Dasselbe gilt für Ressourcenzeitpläne. Ein Ausgangsmerkmal, das sich nach einer Rast erneuert, übernimmt diesen Erneuerungszeitplan nicht in Fate's Edge. Ist das gewählte Talent einmal pro Szene oder einmal pro Sitzung, ist das die Regel, die ihr nutzt. Eine anders benannte Ausgangsressource rechtfertigt nicht das Hinzufügen einer weiteren Leiste.</p>
 <p>Nutzt vorhandene Fertigkeiten. Die Meditation eines Mönchs kann Geist + Ausdauer unter dem angegebenen Verfahren nutzen; sie braucht keine eigene Meditationsfertigkeit. Psionik ist eine explizite zusätzliche Fertigkeit in ihrer eigenen Erweiterung, keine Vorlage, um für jede Klasse eine Fertigkeit zu erfinden.</p>
 <p>Änderungen an Position, Effekt, Würfeln, DV, Erschöpfung, Schaden und Story-Beats sind keine austauschbaren Boni. Nutzt den spezifischen Vorteil und die Kosten der gewählten Option. Talente, die Story-Beats aufheben, gehören zu höheren Stufen; ein Ausgangsmerkmal kann dieses Gate nicht umgehen oder Aufhebung durch Analogie erzeugen.</p>
-<h2 id="worked-outlines">Vier ausgearbeitete Build-Gliederungen</h2>
+</section>
+<section class="level4" id="worked-outlines">
+<h3>Vier ausgearbeitete Build-Gliederungen</h3>
 <p>Diese Beispiele zeigen, wie man Entscheidungen trifft. Sie sind keine vollständigen Charakterbögen oder kostenlosen Pakete: Legt Werte, Kosten, Talente und Ausrüstung mit den von der Kampagne gewählten Erstellungsregeln endgültig fest.</p>
-<h3>Der/die geschworene Beschützer/-in</h3>
-<p><strong>Konzept:</strong> ein disziplinierter Wächter, der einen Durchgang hält und einen Gefährten beschützt. Beginnt mit Körper und relevanten militärischen Fertigkeiten wie Nahkampf und Ausdauer. Lest <a href="../expansions/Fates_-_Edge_-_-Way-_-of-_-Warrior.html#martial-archetypes" hreflang="en">die militärischen Archetypen des Weg des Kriegers</a> für mögliche Verteidigungsoptionen. Wählt eine Option für ihren tatsächlichen Schutzeffekt, prüft dann Kosten und Voraussetzungen.</p>
+<section class="level5" id="the-sworn-protector">
+<h4>Der/die geschworene Beschützer/-in</h4>
+<p><strong>Konzept:</strong> ein disziplinierter Wächter, der einen Durchgang hält und einen Gefährten beschützt. Beginnt mit Körper und passenden Kampffertigkeiten wie Nahkampf und Ausdauer. Lest die Kampfarchetypen aus Way of Warrior, um mögliche Verteidigungsoptionen zu finden. Wählt eine Option nach ihrer tatsächlichen Schutzwirkung und prüft dann Kosten und Voraussetzungen.</p>
 <p><strong>Unterklassenunterscheidung:</strong> Macht den Schwur und die Menschen, die er bindet, zu einem Teil der Beziehungen des Charakters. Ist übernatürlicher Schutz wesentlich, wählt zusätzlich einen passenden veröffentlichten Magiepfad; eine heilige Beschreibung allein gewährt keinen Zauber und keine Immunität. Setzt Fähigkeiten, die sich der Startcharakter noch nicht leisten kann, auf die Fortschrittsliste.</p>
-<h3>Der/die schwer fassbare Infiltrator/-in</h3>
+</section>
+<section class="level5" id="the-elusive-infiltrator">
+<h4>Der/die schwer fassbare Infiltrator/-in</h4>
 <p><strong>Konzept:</strong> jemand, der unbemerkt eindringt, ein Geheimnis erfährt und wieder herauskommt. Verstand und Heimlichkeit sind ein Ausgangspunkt für die Methode; wählt weitere Fertigkeiten, um darzustellen, wie der Charakter mit Menschen und Hindernissen umgeht. Legt fest, was der Charakter will, bevor ihr jede Infiltration als Angriff behandelt.</p>
 <p><strong>Unterklassenunterscheidung:</strong> Ein Hinterhalts-Spezialist und ein sozialer Infiltrator teilen sich vielleicht Heimlichkeitstraining, investieren aber unterschiedlich in ihre nächsten Wahlen. Nutzt das Kampfverfahren oder ein genau veröffentlichtes Talent für einen Angriff aus der Deckung. Importiert keinen Schadensmultiplikator des Ausgangsspiels nur weil die Ausgangsklasse einen erhält.</p>
-<h3>Der/die paktgebundene Zauberer/-in</h3>
+</section>
+<section class="level5" id="the-pact-bound-caster">
+<h4>Der/die paktgebundene Zauberer/-in</h4>
 <p><strong>Konzept:</strong> Macht, vermittelt durch eine Beziehung, die eine Gegenleistung verlangen kann. Wählt den Fate's-Edge-Pfad, dessen Zugang, Effekte und Verpflichtungen zu dieser Beziehung passen. Die Bezeichnung „Pakt" eines Ausgangsspiels allein bestimmt nicht, welcher Fate's-Edge-Pfad zu nutzen ist.</p>
 <p><strong>Unterklassenunterscheidung:</strong> Drückt den Einfluss der Schutzmacht durch den gewählten Pfad, seine erlaubten Wirkungen und die Beziehungen des Charakters im Setting aus. Enthält das Konzept einen Gefährten, lest die relevanten Vertrauten- oder Gefolgsmann-Regeln separat. Bündelt keinen kostenlosen Gefährten in ein magisches Merkmal.</p>
-<h3>Der/die disziplinierte Asket/-in</h3>
-<p><strong>Konzept:</strong> Kontrolle über Atem, Balance und Bewegung. Nutzt die Kernattribute und -fertigkeiten, dann lest <a href="../expansions/Fates_-_Edge_-_-The-_-Complete-_-Guide-_-to-_-Monks.html#talents" hreflang="en">Mönchs-Talente</a> für den gewünschten Signatureffekt. Meditation nutzt ihr veröffentlichtes Verfahren und die vorhandene Ausdauer-Fertigkeit.</p>
-<p><strong>Unterklassenunterscheidung:</strong> Wählt eine <a href="../expansions/Fates_-_Edge_-_-The-_-Complete-_-Guide-_-to-_-Monks.html#traditions" hreflang="en">Klostertradition</a> für ihre angegebenen Optionen und Verpflichtungen. Definieren psychische Effekte das Konzept, nutzt die <a href="../expansions/Fates_-_Edge_-_-Psionics.html" hreflang="en">Psionik-Erweiterung</a> mit ihren Zugangs- und Mentale-Belastung-Regeln. Führt keinen separaten Pool ein, nur um den Ressourcennamen einer Ausgangsklasse nachzuahmen.</p>
-<h2 id="edgewalker-build">Kantengänger/-in — der/die unscheinbare Unterhändler/-in</h2>
+</section>
+<section class="level5" id="the-disciplined-ascetic">
+<h4>Der/die disziplinierte Asket/-in</h4>
+<p><strong>Konzept:</strong> Beherrschung von Atem, Gleichgewicht und Bewegung. Nutzt die Grundattribute und -fertigkeiten und lest dann die Mönchstalente für die gewünschte charakteristische Wirkung. Meditation folgt ihrem veröffentlichten Verfahren und nutzt die vorhandene Fertigkeit Ausdauer.</p>
+<p><strong>Unterschied der Unterklasse:</strong> Wählt eine Klostertradition wegen ihrer angegebenen Optionen und Verpflichtungen. Prägen psychische Effekte das Konzept, nutzt die Erweiterung Psionik mit ihren Zugangs- und Geistesbelastungsregeln. Führt keinen eigenen Pool ein, nur um den Ressourcennamen einer Ursprungsklasse nachzuahmen.</p>
+</section>
+</section>
+<section class="level4" id="edgewalker-build">
+<h3>Kantengänger/-in — der/die unscheinbare Unterhändler/-in</h3>
 <p><strong>Konzept:</strong> ein/e Aeler-Gauner/-in, aus dem angesehenen Leben der Halle verstoßen, aber immer noch beitragend, indem er/sie Chancen nach Hause bringt: Getreideverträge, Zugang, Aufklärung, Bergungsrechte oder ein nützliches Bündnis. Die Halle mag das Ergebnis akzeptieren und dem/der Gauner/-in dennoch keinen Platz an ihrem Tisch gewähren. Dies ist auch ein Fate's-Edge-Ziel für einen Strippenzieher, Fixer oder intrigenfokussierten Gauner aus einem anderen Spiel.</p>
 <p><strong>Signatur:</strong> Der Beamte mag euch nicht, versteht aber genau, was eine Ablehnung kosten würde, und unterschreibt. Euer Einfluss beruht auf Vorbereitung und glaubwürdigem Druckmittel. Ihr könnt schroff und sozial unbeliebt sein und trotzdem Aufmerksamkeit befehligen; unscheinbar bedeutet nicht handlungsunfähig in einer sozialen Szene.</p>
-<h3 id="edgewalker-starting-package">Startpaket</h3>
-<p>Dieses Beispiel nutzt das <a href="../srd/characters.html#step-2-attributes" hreflang="en">SRD-Start-Attributarray</a> und seine sechs Fertigkeitspunkte. Nutzt das von eurer Kampagne gewählte Erstellungsverfahren, falls es abweicht; dieses Paket liefert keine zusätzlichen EP, Ausrüstung oder Kontakte.</p>
+<section class="level5" id="edgewalker-starting-package">
+<h4>Startpaket</h4>
+<p>Dieses Beispiel verwendet die Startattributsverteilung des SRD und seine sechs Fertigkeitspunkte. Nutzt das in eurer Kampagne gewählte Erschaffungsverfahren, falls es abweicht; dieses Paket liefert keine zusätzlichen EP, keine Ausrüstung und keine Kontakte.</p>
 <ul>
-<li><strong>Attribute:</strong> Körper 1, Verstand 3, Geist 2, Ausstrahlung 2. Verstand unterstützt Vorbereitung und schnelles Urteilsvermögen; Ausstrahlung stellt die Fähigkeit dar, eine Forderung durchzusetzen, ohne Wärme oder Charme zu benötigen. Körper 1 hinterlässt eine echte Verwundbarkeit, wenn eine Verhandlung körperlich wird.</li>
-<li><strong>Fertigkeiten:</strong> Überzeugung 2, Einsicht 2, Täuschung 1, Wissen 1. Sechs Punkte, keiner über 2. Überzeugung übernimmt offene Verhandlung und Einschüchterung; Einsicht liest Menschen und Beweise; Täuschung deckt verdeckte Ansätze und Bluffen ab; Wissen liefert gelernten Kontext für Bräuche und Institutionen. Dieser/diese Gauner/-in beginnt als Verhandler/-in, nicht als vollendete/r Einbrecher/-in.</li>
-<li><strong>Optionales erstes Talent:</strong> <a href="../srd/talents.html#scout-talents" hreflang="en">Seidene Handflächen (2 EP)</a>, gekauft aus dem verfügbaren Talentbudget der Kampagne. Eine Bestechung oder ein Geschenk an einen niederen Beamten gewährt den vorübergehenden Faden <em>Erkaufte Verschwiegenheit</em>; seine Aktivierung senkt den DV um 1 bei einer Petitions- oder Vermittlungshandlung mit diesem Beamten und verbraucht ihn. Er deckt nicht jede Verhandlung ab und verleiht keine Autorität über hochrangige Beamte.</li>
-<li><strong>Praktische Ausrüstung:</strong> Schreibmaterial, Kopien relevanter Vereinbarungen, Reisekleidung und ein gewöhnliches Mittel zur Selbstverteidigung, erworben über das normale Ausrüstungsverfahren. Eine kopierte Vereinbarung ist nur dann nützlicher Beweis, wenn sie echt und relevant ist; Papier zu tragen erzeugt für sich genommen keinen Anspruch.</li>
-<li><strong>Startbeziehungen, mit der SL festzulegen:</strong> ein Hallenkontakt, der eure Chancen annimmt, ein oberflächlicher Vermittler, der eure Arbeit kennt, und jemand, der sich an die Kosten eures letzten Erfolgs erinnert. Das sind Beziehungsanstöße. Bezahlt für jeden mechanischen Gefolgsmann, Vorteil oder anderen Nutzen nach dessen eigenen Regeln.</li>
+<li><p><strong>Attribute:</strong> Körper 1, Verstand 3, Geist 2, Ausstrahlung 2. Verstand trägt Vorbereitung und schnelles Urteil; Ausstrahlung steht für die Fähigkeit, eine Forderung durchzusetzen, ohne Wärme oder Charme zu brauchen. Körper 1 lässt eine echte Schwachstelle, wenn eine Verhandlung handgreiflich wird.</p></li>
+<li><p><strong>Fertigkeiten:</strong> Überzeugung 2, Einsicht 2, Täuschung 1, Wissen 1. Sechs Punkte, keiner über 2. Überzeugung übernimmt offene Verhandlung und Einschüchterung; Einsicht liest Menschen und Beweise; Täuschung deckt verdeckte Ansätze und Bluffen ab; Wissen liefert gelernten Kontext für Bräuche und Institutionen. Dieser/diese Gauner/-in beginnt als Verhandler/-in, nicht als vollendete/r Einbrecher/-in.</p></li>
+<li><p><strong>Optionales erstes Talent:</strong> Seidene Handflächen (2 EP), gekauft aus dem in der Kampagne verfügbaren Talentbudget. Ein Bestechungsgeld oder Geschenk an einen niederen Beamten gewährt den vorübergehenden Faden <em>Erkauftes Schweigen</em>; ihn zu aktivieren senkt die DV bei einer Bittgesuch- oder Vermittlungshandlung, die diesen Beamten betrifft, um 1 und verbraucht ihn. Er deckt nicht jede Verhandlung ab und verleiht keine Macht über höhere Beamte.</p></li>
+<li><p><strong>Praktische Ausrüstung:</strong> Schreibzeug, Abschriften relevanter Vereinbarungen, Reisekleidung und ein gewöhnliches Mittel zur Selbstverteidigung, erworben über das normale Ausrüstungsverfahren. Eine abgeschriebene Vereinbarung ist nur dann ein nützlicher Beleg, wenn sie echt und relevant ist; Papier bei sich zu tragen, begründet für sich keinen Anspruch.</p></li>
+<li><p><strong>Startbeziehungen, mit der SL festzulegen:</strong> ein Hallenkontakt, der eure Chancen annimmt, ein oberflächlicher Vermittler, der eure Arbeit kennt, und jemand, der sich an die Kosten eures letzten Erfolgs erinnert. Das sind Beziehungsanstöße. Bezahlt für jeden mechanischen Gefolgsmann, Vorteil oder anderen Nutzen nach dessen eigenen Regeln.</p></li>
 </ul>
-<h3 id="edgewalker-at-the-table">Wie der Build am Tisch funktioniert</h3>
+</section>
+<section class="level5" id="edgewalker-at-the-table">
+<h4>Wie der Build am Tisch funktioniert</h4>
 <ol>
-<li><strong>Untersucht die Abhängigkeit.</strong> Findet heraus, wer die Entscheidung gewähren kann, was sie einschränkt und welche Beweise eure Schlussfolgerung stützen. Nutzt Einsicht oder Wissen, wenn der Ansatz es verlangt; ein erratenes Geheimnis ist kein etabliertes Druckmittel.</li>
-<li><strong>Erwerbt eine glaubwürdige Alternative.</strong> Verhandelt mit dem/der Gläubiger/-in, arrangiert eine andere Route oder organisiert die Menschen, die euer Interesse teilen. Löst diese Handlungen normal auf und akzeptiert ihre Kosten. Ihr könnt nicht verkünden, dass ihr die Schulden des Beamten bereits besitzt, nur weil ihr ein/e Kantengänger/-in seid.</li>
-<li><strong>Stellt eine präzise Forderung.</strong> „Gebt unsere inspizierte Fracht zum festgelegten Preis frei, und ich gegenzeichne die Verlängerung." Nutzt Überzeugung für die offene Verhandlung. Wählt das Attribut, das zum tatsächlichen Ansatz unter den Kernregeln passt; Verstand ist kein pauschaler Ersatz für Ausstrahlung, nur weil es euer höchster Wert ist.</li>
-<li><strong>Löst auf und haltet das Ergebnis ein.</strong> Legt Position und DV fest, würfelt bei Ungewissheit, zählt Erfolge und Story-Beats, löst dann Ergebnis und Konsequenzen auf. Wendet nur die Vorteile an, die die etablierte Fiktion oder eine gekaufte Option gewähren. Nehmt bei Erfolg das tatsächliche Zugeständnis. Erfüllt, was ihr im Gegenzug versprochen habt.</li>
+<li><p><strong>Untersucht die Abhängigkeit.</strong> Findet heraus, wer die Entscheidung gewähren kann, was sie einschränkt und welche Beweise eure Schlussfolgerung stützen. Nutzt Einsicht oder Wissen, wenn der Ansatz es verlangt; ein erratenes Geheimnis ist kein etabliertes Druckmittel.</p></li>
+<li><p><strong>Verschafft euch eine glaubwürdige Alternative.</strong> Verhandelt mit dem Gläubiger, organisiert einen anderen Weg oder bringt die Leute zusammen, die euer Interesse teilen. Löst diese Handlungen normal ab und nehmt ihre Kosten in Kauf. Ihr könnt nicht verkünden, dass euch die Schulden des Beamten bereits gehören, nur weil ihr Kantengänger seid.</p></li>
+<li><p><strong>Stellt eine präzise Forderung.</strong> „Gebt unsere inspizierte Fracht zum festgelegten Preis frei, und ich gegenzeichne die Verlängerung." Nutzt Überzeugung für die offene Verhandlung. Wählt das Attribut, das zum tatsächlichen Ansatz unter den Kernregeln passt; Verstand ist kein pauschaler Ersatz für Ausstrahlung, nur weil es euer höchster Wert ist.</p></li>
+<li><p><strong>Handelt das Ergebnis ab und haltet euch daran.</strong> Legt Position und DV fest, würfelt bei Ungewissheit, zählt Erfolge und Story-Beats und handelt dann Ergebnis und Folgen ab. Wendet nur die Vorteile an, die die etablierte Fiktion oder eine gekaufte Option liefert. Bei Erfolg erhaltet ihr das tatsächliche Zugeständnis. Erfüllt, was ihr im Gegenzug versprochen habt.</p></li>
 </ol>
-<p><strong>Eine Szene zum Testen:</strong> ein/e Hafenmeister/-in hält den Lotsen eures Unternehmens fest. Findet heraus, welche Kapitäne diesen Lotsen brauchen, sichert deren Zustimmung zu warten, und legt dem/der Hafenmeister/-in die daraus entstehenden Verzögerungskosten vor. Jedes Glied muss echt sein. Weigern sich die Kapitäne, baut einen anderen Ansatz; stimmen sie zu und gelingt eure Verhandlung, verlässt der Lotse das Gebäude, auch wenn der/die Hafenmeister/-in euch immer noch verachtet. Siehe <a href="../complete-worldbook/Worldbook-_-12-_-World-_-Travel-_-&amp;-_-Gateways.html#sec:edgewalker-leverage" hreflang="en">die Worldbook-Notizen zum Kantengänger</a> für das vollständige Beispiel und die Prioritäten der anderen Reisenden.</p>
+<p><strong>Eine Szene zum Testen:</strong> Ein Hafenmeister hält den Lotsen eurer Kompanie fest. Findet heraus, welche Kapitäne diesen Lotsen brauchen, bringt sie dazu, zu warten, und legt dem Hafenmeister die daraus entstehenden Verzögerungskosten vor. Jedes Glied muss echt sein. Lehnen die Kapitäne ab, sucht einen anderen Ansatz; stimmen sie zu und eure Verhandlung gelingt, geht der Lotse frei, auch wenn der Hafenmeister euch weiterhin verachtet. Das vollständige Beispiel und die Prioritäten der anderen Reisenden stehen in den Notizen des Kantengängers im Weltbuch.</p>
 <p><strong>Fortschritt:</strong> Verbessert Überzeugung für direkte Verhandlung, Einsicht, um den Druckpunkt zu finden, und Wissen oder Täuschung je nach eurer Methode. Fügt Heimlichkeit für verdeckten Zugang hinzu, Ausdauer für harte Reisen, oder eine militärische Fertigkeit für eine schiefgehende Flucht. Kauft jede Steigerung zu ihren veröffentlichten Kosten. Kontakte und Vorteile können eure Reichweite erweitern, wenn sie nach ihren Regeln erworben werden; der angesehene Patron, der Türen öffnet, kann jemand anderes in der Gruppe sein.</p>
 <p><strong>Charakterspannung:</strong> Entscheidet, welche Gelegenheit eure Rückkehr rechtfertigen würde, ob ihr diese Rückkehr noch wollt, und welche Kosten ihr euch weigert, in die Niederlande zu exportieren. Euer Zynismus kann kohärent sein, ohne universell zu sein: Manche Menschen halten einen Eid auch um einen ruinösen Preis. Lernt, was sie wertschätzen, statt anzunehmen, dass jede Ablehnung einen höheren Preis verbirgt.</p>
 <p><strong>Regelgrenze:</strong> Dieser Build fügt keine Klasse, Fertigkeit, automatischen Faden, Gelegenheits-Zähler oder garantierten sozialen Erfolg hinzu. Jedes separat veröffentlichte Aeler-Erweiterungsverfahren erfordert, dass diese Erweiterung genutzt wird, und folgt ihren angegebenen Bedingungen. Der Build funktioniert über den Kernablauf auch ohne sie.</p>
-<h2 id="conversion-worksheet">Umwandlungs-Arbeitsblatt</h2>
-<table><thead><tr><th>Eintrag</th><th>Eure Antwort</th></tr></thead><tbody>
-<tr><td>Ausgangsklasse oder -unterklasse; Kampagnen-Startstufe und Erstellungsverfahren</td><td>________________________________</td></tr>
-<tr><td>Rolle, Methode und ein oder zwei Signaturmomente</td><td>________________________________</td></tr>
-<tr><td>Kernattribute und -fertigkeiten, die gewöhnliche Handlungen unterstützen</td><td>________________________________</td></tr>
-<tr><td>Gewähltes Talent oder gewählter Pfad; genaue Fate's-Edge-Quelle</td><td>________________________________</td></tr>
-<tr><td>Voraussetzungen, Kosten, Auslöser, Timing, Häufigkeit und Konsequenzen</td><td>________________________________</td></tr>
-<tr><td>Ausrüstung, Beziehungen, Gefolgsleute oder Vorteile und ihre Erwerbsregeln</td><td>________________________________</td></tr>
-<tr><td>Spätere Fortschrittswahlen und ungelöste Merkmale</td><td>________________________________</td></tr>
-<tr><td>Explizite Ergänzungen oder Änderungen, die die Gruppe vereinbart hat</td><td>________________________________</td></tr>
-</tbody></table>
-<footer class="doc-footer">
-    Fate's Edge Copyright — (c) 2024 - 2026 Nicholas A. Gasper. Verwendet mit Genehmigung, Alle Rechte vorbehalten.
-</footer>
-</body>
+</section>
+</section>
+<section class="level4" id="conversion-worksheet">
+<h3>Umwandlungs-Arbeitsblatt</h3>
+<p>Notiert: Ursprungsklasse oder -unterklasse; Startstufe der Kampagne und Erschaffungsverfahren</p>
+<p>Eure Antwort:</p>
+<p>Notiert: Rolle, Methode und ein oder zwei charakteristische Momente</p>
+<p>Eure Antwort:</p>
+<p>Notiert: Grundattribute und -fertigkeiten, die gewöhnliche Handlungen tragen</p>
+<p>Eure Antwort:</p>
+<p>Notiert: gewähltes Talent oder gewählter Pfad; genaue Fundstelle in Fate’s Edge</p>
+<p>Eure Antwort:</p>
+<p>Notiert: Voraussetzungen, Kosten, Auslöser, Zeitpunkt, Häufigkeit und Folgen</p>
+<p>Eure Antwort:</p>
+<p>Notiert: Ausrüstung, Beziehungen, Gefolgsleute oder Güter und ihre Erwerbsregeln</p>
+<p>Eure Antwort:</p>
+<p>Notiert: spätere Entwicklungsentscheidungen und offene Merkmale</p>
+<p>Eure Antwort:</p>
+<p>Notiert: ausdrückliche Ergänzungen oder Änderungen, auf die sich die Gruppe geeinigt hat</p>
+<p>Eure Antwort:</p>
+</section>
+</section>
+</section><footer class="doc-footer">Fate's Edge Copyright — (c) 2024 - 2026 Nicholas A. Gasper. Verwendet mit Genehmigung, Alle Rechte vorbehalten.</footer></article></article></body>
 </html>

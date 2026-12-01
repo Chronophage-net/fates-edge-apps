@@ -41,64 +41,126 @@
         .step-num { font-weight: 600; color: var(--gold); margin-right: 0.4rem; }
         hr { border: none; border-top: 1px solid var(--border); margin: 0.8rem 0; }
     </style>
-</head>
-<body>
-<aside class="translation-notice" lang="de">Deutsche Version. Maschinell unterstützte Übersetzung; vollständige redaktionelle Überarbeitung steht noch aus. <a href="../quickstart/Fates_-_Edge_-_-Quickstart.html" hreflang="en">Original auf Englisch ansehen</a></aside>
-<h1>Fate's Edge — Schnellstart</h1>
+<style data-fe-reader-added="styles">
+.fe-reading-document { line-height: 1.75; min-width: 0; overflow-wrap: break-word; }
+.fe-reading-document h1 { margin-top: 3.5rem; margin-bottom: 1.2rem; line-height: 1.25; }
+.fe-reading-document h2 { margin-top: 3rem; margin-bottom: 1rem; padding-top: .6rem; line-height: 1.3; }
+.fe-reading-document h3 { margin-top: 2.2rem; margin-bottom: .8rem; line-height: 1.35; }
+.fe-reading-document h4, .fe-reading-document h5, .fe-reading-document h6 { margin-top: 1.7rem; margin-bottom: .6rem; }
+.fe-reading-document p { margin-block: .8rem; }
+.fe-reading-document li { margin-block: .35rem; }
+.fe-reading-document :target { scroll-margin-top: 2rem; }
+.fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { padding: 1rem 1.2rem; margin-block: 1.2rem 2rem; border: 1px solid var(--border, #888); border-radius: .5rem; font-family: system-ui, sans-serif; text-align: start; font-size: .95rem; line-height: 1.6; }
+.fe-reading-document .fe-reader-note p { margin: .5rem 0; }
+.fe-reading-document .fe-reader-note nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.fe-reading-document .fe-reader-contents summary { cursor: pointer; font-weight: 600; }
+.fe-reading-document .fe-reader-contents ul { padding-inline-start: 1.3rem; }
+.fe-reading-document .fe-table-scroll { max-width: 100%; overflow-x: auto; margin-block: 1.2rem; }
+.fe-reading-document .fe-table-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.fe-reading-document img { max-width: 100%; height: auto; }
+.fe-reading-document pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 600px) { .fe-reading-document h1 { font-size: 1.8rem; } .fe-reading-document h2 { font-size: 1.5rem; } .fe-reading-document .fe-reader-note { padding: .8rem; } }
+@media print { .fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { display: none; } .fe-reading-document h1, .fe-reading-document h2, .fe-reading-document h3 { break-after: avoid; } .fe-reading-document .fe-table-scroll { overflow: visible; } }
+</style></head>
+<body><aside class="translation-notice" lang="de">Deutsche Version. Maschinell unterstützte Übersetzung; vollständige redaktionelle Überarbeitung steht noch aus. <a href="../quickstart/Fates_-_Edge_-_-Quickstart.html" hreflang="en">Original auf Englisch ansehen</a></aside><article class="fe-reading-document" data-fe-reader-wrapper="content"><aside aria-label="Reading context" class="fe-reader-note" data-fe-reader-added="orientation"><p><strong>Schnellstart · Einstieg</strong></p><p>Lest den angegebenen Umfang dieses Dokuments, bevor ihr es nutzt. Ein Schnellstart ist ein Ausgangspunkt; folgt seinen Verweisen, wenn ihr Details braucht, und haltet die vollständigen Regeln für Fragen bereit, die eine kurze Einführung nicht abdeckt.</p><nav aria-label="Library reading links"><a href="../resources/Reading-Guide.html">Wo anfangen: Leseleitfaden der Bibliothek</a><a href="../srd/index.html">Grundmechanik</a><a href="../complete-worldbook/index.html">Spielwelt: Reisen / Weltbuch</a></nav></aside><details class="fe-reader-contents" data-fe-reader-added="contents"><summary>Auf dieser Seite</summary><ul><li><a href="#reader-section-1">Fate's Edge — Schnellstart</a></li><li><a href="#reader-section-2">1. Worum es in diesem Spiel geht</a></li><li><a href="#reader-section-3">2. Der Grundablauf</a></li><li><a href="#reader-section-4">3. Gunsten &amp; Story-Beats</a></li><li><a href="#reader-section-5">4. Einen Charakter in 5 Minuten erstellen</a></li><li><a href="#pregens">5. Vorgefertigte Charaktere zum sofortigen Spielen</a></li><li><a href="#reader-section-7">6. Sicherheit am Tisch, Kurzfassung</a></li></ul></details>
+<h1 id="reader-section-1">Fate's Edge — Schnellstart</h1>
 <p class="text-muted" style="margin-bottom:0.8rem;"><span class="badge badge-gold">15 Minuten Lesezeit</span> <span class="badge badge-gold">Ein Tisch, eine Sitzung</span></p>
-<p style="color:var(--text2);">Hier ist alles, was ihr braucht, um heute Abend ein Einzelabenteuer zu leiten. Dieses Dokument lässt die vollständigen Erschöpfungs-/Schadenstabellen, die Rüstungsumrechnung und die Aufstiegsmathematik aus — die vollständigen Regeln findet ihr im <a href="../resources/Fates_-_Edge_-_-Essentials.html" hreflang="en">Essential Guide (auf Englisch)</a>. Für ein spielfertiges Szenario springt zu <a href="../adventures/Fates_-_Edge_-_-Lantern-_-at-_-Dusk.html" hreflang="en">The Lantern at Dusk (auf Englisch)</a>.</p>
+<p style="color:var(--text2);">Hier ist alles, was ihr braucht, um heute Abend ein Einzelabenteuer zu leiten. Dieses Dokument lässt die vollständigen Erschöpfungs-/Schadenstabellen, die Rüstungsumrechnung und die Aufstiegsmathematik aus — die vollständigen Regeln findet ihr im <a href="Wesentliche-Regeln.html" hreflang="en">Essential Guide (auf Englisch)</a>. Für ein spielfertiges Szenario springt zu <a href="../adventures/Fates_-_Edge_-_-Lantern-_-at-_-Dusk.html" hreflang="en">The Lantern at Dusk (auf Englisch)</a>.</p>
 <blockquote>„Die Münze, die man nie ausgibt, ist die, an deren Diebstahl man sich nicht erinnert.“<span style="display:block; color:var(--text3); font-size:0.85rem; margin-top:0.2rem;">— Serafine vom Samtenen Griff</span></blockquote>
-<h2>1. Worum es in diesem Spiel geht</h2>
+<h2 id="reader-section-2">1. Worum es in diesem Spiel geht</h2>
 <p>Fate's Edge stellt die Erzählung an erste Stelle: Würfel bedeuten nie nur Erfolg/Misserfolg, sie treiben die Geschichte irgendwohin. Am Tisch bleibt nichts stehen — ein Fehlschlag eskaliert, statt in einer Sackgasse zu enden, und auch ein Erfolg kann euch etwas kosten.</p>
-<h2>2. Der Grundablauf</h2>
+<h2 id="reader-section-3">2. Der Grundablauf</h2>
 <div class="step-box"><span class="step-num">1.</span> <strong>Sagt, was ihr wollt und wie.</strong> („Ich will mich am Wächter vorbeischleichen, mit Geist + Heimlichkeit.“)</div>
 <div class="step-box"><span class="step-num">2.</span> <strong>Die SL legt Position &amp; Schwierigkeit (DV) fest.</strong> Siehe Tabellen unten.</div>
 <div class="step-box"><span class="step-num">3.</span> <strong>Würfelt Attribut + Fertigkeit in W10.</strong> 6–9 = 1 Erfolg, 10 = 2 Erfolge, 1 = 1 Story-Beat für die SL.</div>
 <div class="step-box"><span class="step-num">4.</span> <strong>Vergleicht die Erfolge mit der DV</strong> anhand der Ergebnistabelle.</div>
 <div class="step-box"><span class="step-num">5.</span> <strong>Die SL gibt Story-Beats aus</strong> für Komplikationen; der Spieler markiert Gunsten.</div>
 <h3>Schwierigkeitswert (DV)</h3>
-<table><tr><th>DV</th><th>Situation</th></tr>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<tr><th>DV</th><th>Situation</th></tr>
 <tr><td>2</td><td>Routine, fast garantiert</td></tr>
 <tr><td>3</td><td>Standard — leichter Widerstand, etwas Risiko</td></tr>
 <tr><td>4</td><td>Schwer — ernster Widerstand oder schlechter Winkel</td></tr>
-<tr><td>5+</td><td>Extrem — großer Endgegner oder dramatisches Wagnis</td></tr></table>
+<tr><td>5</td><td>Extrem: hoher Einsatz oder heftiger Widerstand</td></tr>
+</table></div>
+<p class="text-muted">Die Standardleiter endet bei DV 5. DV 6–8 ist epischen Herausforderungen ab Stufe IV vorbehalten; ansonsten erhöht ihr den Einsatz über Position, Effekt oder einen Zähler.</p>
 <h3>Position</h3>
-<table><tr><th>Position</th><th>Rahmen</th><th>Effekt</th></tr>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<tr><th>Position</th><th>Rahmen</th><th>Effekt</th></tr>
 <tr><td>Dominant</td><td>Ihr nutzt den Vorteil aus</td><td>Einen Fehlschlag neu würfeln</td></tr>
 <tr><td>Kontrolliert</td><td>Ausgeglichen, normal</td><td>Kein Nachwurf</td></tr>
-<tr><td>Verzweifelt</td><td>Ihr handelt unter Zwang</td><td>Einen Erfolg neu würfeln</td></tr></table>
+<tr><td>Verzweifelt</td><td>Ihr handelt unter Zwang</td><td>Würfelt einen Erfolg neu (nie eine 10)</td></tr>
+</table></div>
 <p class="text-muted">Gebt 1 Gunst aus, um die Position vor dem Wurf um eine Stufe zu verbessern.</p>
-<h3>Ergebnis</h3>
-<table><tr><th>Ergebnis</th><th>Ausgang</th><th>Was passiert</th></tr>
+<h3>Ausgang</h3>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<tr><th>Ergebnis</th><th>Ausgang</th><th>Was passiert</th></tr>
 <tr><td>Erfolge ≥ DV, keine 1en</td><td>Klarer Erfolg</td><td>Ihr bekommt, was ihr wolltet, ohne Komplikation</td></tr>
 <tr><td>Erfolge ≥ DV, einige 1en</td><td>Erfolg + Story-Beat</td><td>Ihr bekommt es, aber die SL gibt SB für eine Komplikation aus</td></tr>
 <tr><td>0 &lt; Erfolge &lt; DV</td><td>Teilerfolg</td><td>Fortschritt erzielt; ihr erhaltet 1 Gunst</td></tr>
-<tr><td>0 Erfolge</td><td>Fehlschlag</td><td>Kein Fortschritt; ihr erhaltet 2 Gunsten; die SL eskaliert</td></tr></table>
-<h2>3. Gunsten &amp; Story-Beats</h2>
+<tr><td>0 Erfolge</td><td>Fehlschlag</td><td>Kein Fortschritt; bei einem bedeutsamen Wurf erhaltet ihr 2 Gunst; die SL eskaliert</td></tr>
+</table></div>
+<section id="core-skills">
+<h3>Grundfertigkeiten</h3>
+<p>Fate’s Edge verwendet diese zwölf Grundfertigkeiten. Jede auf einem vorgefertigten Charakter nicht aufgeführte Fertigkeit hat den Wert 0.</p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<tr><th>Kampf</th><td>Nahkampf (bewaffnet oder unbewaffnet), Fernkampf</td></tr>
+<tr><th>Körperlich</th><td>Athletik, Heimlichkeit, Ausdauer</td></tr>
+<tr><th>Praktisch</th><td>Handwerk</td></tr>
+<tr><th>Sozial</th><td>Überzeugung, Täuschung, Auftreten</td></tr>
+<tr><th>Geistig</th><td>Einsicht, Wissen</td></tr>
+<tr><th>Magie</th><td>Arkana</td></tr>
+</table></div>
+<p>Ältere Texte nennen Handwerk mitunter „Medizin“, Einsicht „Ermitteln“, Täuschung „List“ oder Nahkampf „Waffenlos“. Das alles decken die zwölf Grundfertigkeiten oben ab; es sind keine zusätzlichen Fertigkeiten.</p>
+</section>
+<section id="magic-rolls">
+<h3>Magiewürfe</h3>
+<p>Verwendet den Pool oder das Verfahren, das Zauber, Ritus oder Gabe nennt. Dies sind die üblichen Regeln:</p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<tr><th>Magischer Ansatz</th><th>Wurf oder Verfahren</th></tr>
+<tr><td>Freies Zaubern</td><td>Verstand oder Geist + Arkana, je nach Ansatz</td></tr>
+<tr><td>Ritus des Runenhüters</td><td>Attribut + Wissen, nur wenn der Ritus einen Wurf verlangt</td></tr>
+<tr><td>Ritus des Anrufers</td><td>Folgt dem Verfahren des Ritus; die Anrufung kostet meist Zeit und Verpflichtung, ohne eigenen Wurf, sofern nicht anders angegeben</td></tr>
+<tr><td>Lied des Kantors</td><td>Wissen + Auftreten</td></tr>
+<tr><td>Heckengabe (Hexerei)</td><td>Kein Wurf</td></tr>
+<tr><td>Schnelles Wirken (Hexerei)</td><td>Verstand + Wissen, Geist + Einsicht oder Ausstrahlung + Überzeugung (die SL wählt)</td></tr>
+<tr><td>Universelles Ritual</td><td>Geist + Wissen oder eine andere passende Fertigkeit</td></tr>
+<tr><td>Beschwörung</td><td>Grundlegendes Rufen und Binden folgen ihrem angegebenen Verfahren; gewürfelt wird nur, wenn ein Effekt eine Probe verlangt</td></tr>
+</table></div>
+<p class="text-muted">Vollständige Verfahren und Ausnahmen findet ihr in den <a href="Wesentliche-Regeln.html">Wesentlichen Regeln</a> und im Spielerhandbuch.</p>
+</section>
+<h2 id="reader-section-4">3. Gunsten &amp; Story-Beats</h2>
 <div class="panel panel-gold"><strong>Gunsten (eure):</strong> verdient bei Teilerfolgen, Fehlschlägen und beim Ausspielen eurer Bande. Gebt sie aus, um einen Würfel neu zu würfeln, die Position zu verbessern oder einen Vorteil (Asset) zu aktivieren. Haltet höchstens 5; am Ende einer Szene auf 2 reduzieren.</div>
 <div class="panel panel-red"><strong>Story-Beats (die der SL):</strong> verdient, wann immer jemand eine 1 würfelt. Die SL gibt 1 SB für eine kleine Komplikation aus, 2 für eine mäßige, 3+ für eine große. Setzt sie offensiv ein — ungenutzter Druck ist verschwendete Dynamik.</div>
-<h2>4. Einen Charakter in 5 Minuten erstellen</h2>
+<h2 id="reader-section-5">4. Einen Charakter in 5 Minuten erstellen</h2>
 <p>Schnellster Weg: greift unten zu einem <a href="#pregens">Vorgefertigten Charakter</a>, oder baut von Grund auf mit 32 EP:</p>
 <ol>
 <li>Ein Satz Konzept (Herkunft + Beruf + Charakterzug).</li>
 <li>Attribute (Körper/Geist/Seele/Präsenz, Grundwert 1): setzt einen auf 3, einen auf 2. (~21 EP)</li>
 <li>Fertigkeiten (0–5): 2–3 Schlüsselfertigkeiten mit je 1–2. (~8–12 EP)</li>
 <li>0–3 Talente, falls noch EP übrig sind — optional, nicht nötig, um effektiv zu sein.</li>
-<li>1 Band mit einer anderen Spielfigur (+2 EP), optional 1 Komplikation (+2 EP).</li>
+<li>Bis zu 2 gegenseitige Bindungen (+1 EP je Bindung) und optional 0–2 Komplikationen (+2 EP je Komplikation; jede ungelöste Komplikation gibt der SL zu Beginn jeder Szene 1 gespeicherten SB).</li>
 <li>Startausrüstung: Kleidung, eine Waffe, leichte Rüstung, Abenteurerausrüstung.</li>
 </ol>
 <h2 id="pregens">5. Vorgefertigte Charaktere zum sofortigen Spielen</h2>
-<table><tr><th>Name</th><th>Konzept</th><th>Am besten in</th></tr>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<tr><th>Name</th><th>Konzept</th><th>Am besten in</th></tr>
 <tr><td>Levi</td><td>Soldat — einst Legionär, jetzt Söldner</td><td>Nahkampf</td></tr>
-<tr><td>Lyra</td><td>Gelehrte — wegen verbotener Forschung ausgeschlossen</td><td>Wissen &amp; Ermittlung</td></tr>
-<tr><td>Sera</td><td>Schatten — ehemalige Gildendiebin</td><td>Heimlichkeit &amp; Hinterlist</td></tr>
-<tr><td>Mira</td><td>Heilerin — der Hexerei bezichtigt</td><td>Medizin &amp; Einsicht</td></tr>
-<tr><td>Kael</td><td>Runenwahrer — Wanderer im Dienst eines Patrons</td><td>Magie (optional, Stufe II)</td></tr>
-</table>
-<p class="text-muted">Vollständige Werteblöcke finden sich im <a href="../resources/Fates_-_Edge_-_-Essentials.html" hreflang="en">Essential Guide (auf Englisch)</a>, Kapitel 4.</p>
-<h2>6. Sicherheit am Tisch, Kurzfassung</h2>
+<tr><td>Lyra</td><td>Gelehrte — wegen verbotener Forschung ausgeschlossen</td><td>Wissen und Einsicht</td></tr>
+<tr><td>Sera</td><td>Schatten — ehemalige Gildendiebin</td><td>Heimlichkeit und Täuschung</td></tr>
+<tr><td>Mira</td><td>Heilerin — der Hexerei bezichtigt</td><td>Handwerk und Einsicht</td></tr>
+<tr><td>Kael</td><td>Runenhüter – ein Wanderer, der dem Reisenden geschworen hat</td><td>Magie (Stufe I)</td></tr>
+</table></div>
+<div class="panel panel-gold"><strong>Startzustand:</strong> Stufe I; Basis von 32 EP plus eine gegenseitige Bindung (+1 EP); 0 Gunst, 0 Erschöpfung, 0 Schaden. Nicht aufgeführte Grundfertigkeiten haben den Wert 0.</div>
+<div class="panel"><h3>Levi – Soldat</h3><p><strong>Attribute:</strong> Körper 3, Verstand 2, Geist 1, Ausstrahlung 1. <strong>Fertigkeiten:</strong> Nahkampf 2, Athletik 1, Ausdauer 1.</p><p><strong>Talent:</strong> Kampfreflexe. <strong>Ausrüstung:</strong> mittleres Schwert, leichte Rüstung, Reiseausrüstung.</p><p><strong>Bindung:</strong> „Ich habe dir vor Millhaven das Leben gerettet.“ Einigt euch mit einem anderen SC darauf, was ihr einander schuldet.</p></div>
+<div class="panel"><h3>Lyra – Gelehrte</h3><p><strong>Attribute:</strong> Körper 2, Verstand 3, Geist 1, Ausstrahlung 1. <strong>Fertigkeiten:</strong> Wissen 2, Arkana 1, Einsicht 1.</p><p><strong>Talent:</strong> Geschärfte Sinne. <strong>Ausrüstung:</strong> Stab, leichte Rüstung, Gelehrtenwerkzeug und Notizen.</p><p><strong>Bindung:</strong> „Wir haben beide unseren Platz in Silkstrand verloren.“ Einigt euch mit einem anderen SC darauf, was geschah und was euch verbindet.</p></div>
+<div class="panel"><h3>Sera – Schatten</h3><p><strong>Attribute:</strong> Körper 2, Verstand 3, Geist 1, Ausstrahlung 1. <strong>Fertigkeiten:</strong> Heimlichkeit 2, Täuschung 1, Einsicht 1.</p><p><strong>Talent:</strong> Spurloser Schritt. <strong>Ausrüstung:</strong> zwei leichte Klingen, leichte Rüstung, Schlosswerkzeug.</p><p><strong>Bindung:</strong> „Du hast mein Geheimnis bewahrt, als die Wachen kamen.“ Einigt euch mit einem anderen SC auf das Geheimnis und darauf, warum er euch geschützt hat.</p></div>
+<div class="panel"><h3>Mira – Heilerin</h3><p><strong>Attribute:</strong> Körper 1, Verstand 2, Geist 3, Ausstrahlung 1. <strong>Fertigkeiten:</strong> Handwerk 2, Einsicht 1, Ausdauer 1.</p><p><strong>Talent:</strong> Feldverband. <strong>Ausrüstung:</strong> leichte Waffe, leichte Rüstung, Heilerinnenwerkzeug.</p><p><strong>Bindung:</strong> „Du hast mir vertraut, als es sonst niemand tat.“ Einigt euch mit einem anderen SC darauf, was ihr für ihn riskiert habt.</p></div>
+<div class="panel"><h3>Kael – Runenhüter</h3><p><strong>Attribute:</strong> Körper 1, Verstand 2, Geist 3, Ausstrahlung 1. <strong>Fertigkeiten:</strong> Wissen 1, Arkana 1, Einsicht 1.</p><p><strong>Talente:</strong> Vertrauter, Kodex. <strong>Bekannte Riten:</strong> Wegsinn (Verpflichtung 4) und Gunst des Reisenden (Verpflichtung 5); die Verpflichtung wird beim Anrufen gezahlt.</p><p><strong>Ausrüstung:</strong> Wanderstab, leichte Rüstung, Reiseausrüstung, Kodex des Reisenden. <strong>Bindung:</strong> „Der Weg hat uns zusammengeführt.“ Einigt euch mit einem anderen SC auf die Reise oder die Schuld, die euch verbindet.</p></div>
+<p class="text-muted">Alle fünf Charaktere unten sind spielbereit. Vollständige Regeln und Erstellungshinweise stehen in den <a href="Wesentliche-Regeln.html#ch:pregens">Wesentlichen Regeln</a>, Kapitel 4.</p>
+<h2 id="reader-section-7">6. Sicherheit am Tisch, Kurzfassung</h2>
 <p>Haltet eine <strong>X-Karte</strong> sichtbar — jede und jeder kann „X“ sagen, um unangenehme Inhalte zu überspringen, ohne Fragen. Einigt euch vor Spielbeginn auf <strong>Linien</strong> (harte Tabus) und <strong>Schleier</strong> (Abblende-Momente).</p>
 <hr/>
 <p class="text-muted">Das ist das ganze Spiel. Alles Weitere — Erschöpfung, Schaden, Rüstung, Magiepfade, Aufstieg — baut auf diesem Ablauf auf, ohne ihn zu verändern. Spielt es im Browser-Toolkit: Würfel, Charakterbögen und Zähler inklusive.</p>
-</body>
+</article></body>
 </html>

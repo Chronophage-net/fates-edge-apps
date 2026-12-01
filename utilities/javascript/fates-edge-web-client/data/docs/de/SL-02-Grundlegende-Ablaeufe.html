@@ -1,10 +1,12 @@
 <!DOCTYPE html>
+<!-- ============ GM-_-Guide-_-02-_-Core-_-Procedures.html ============ -->
+<!DOCTYPE html>
 
 <html dir="ltr" lang="de">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Fate's Edge SL-Handbuch — Kapitel 2: Grundlegende Abläufe (Deutsch)</title>
+<title>Fate’s Edge SL-Handbuch — Kapitel 3: Das Spiel leiten: Kernabläufe (Deutsch)</title>
 <style>
     :root {
         --bg1: #0d0d1a;
@@ -39,27 +41,30 @@
     h1 { font-size: 1.8rem; border-bottom: 2px solid var(--gold); padding-bottom: 0.3rem; }
     h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.2rem; margin-top: 1.2rem; }
     h3 { font-size: 1.1rem; margin-top: 0.8rem; }
-    h4 { font-size: 0.95rem; color: var(--text); }
+    h4 { font-size: 0.95rem; color: var(--text); margin-top: 0.6rem; }
+    h5 { font-size: 0.9rem; color: var(--text2); margin-top: 0.5rem; }
+    p { margin: 0.5rem 0; }
     a { color: var(--gold); text-decoration: none; }
     a:hover { color: var(--gold-hover); text-decoration: underline; }
-    p { margin: 0.4rem 0; }
-    p.subtitle { color: var(--text2); font-size: 1rem; margin-bottom: 1rem; }
     ul, ol { margin: 0.4rem 0 0.6rem 1.4rem; }
     li { margin: 0.15rem 0; }
+    dl { margin: 0.4rem 0; }
+    dt { font-weight: 600; color: var(--gold); margin-top: 0.4rem; }
+    dd { margin: 0.1rem 0 0.3rem 1rem; color: var(--text2); }
+    .subtitle { color: var(--text3); font-size: 0.95rem; margin-top: -0.2rem; margin-bottom: 1rem; }
     .panel {
         background: var(--bg2);
         border-radius: var(--radius);
-        padding: 0.6rem 0.8rem;
+        padding: 0.6rem 0.9rem;
         border: 1px solid var(--border);
-        margin: 0.6rem 0;
+        margin: 0.7rem 0;
     }
+    .panel-title { color: var(--gold); font-weight: 700; margin-bottom: 0.3rem; }
     .panel-gold { border-left: 4px solid var(--gold); }
     .panel-red { border-left: 4px solid var(--red); }
     .panel-blue { border-left: 4px solid var(--blue); }
     .panel-green { border-left: 4px solid var(--green); }
     .panel-purple { border-left: 4px solid var(--purple); }
-    .panel-orange { border-left: 4px solid var(--orange); }
-    .panel-title { color: var(--gold); font-weight: 700; display: block; margin-bottom: 0.3rem; }
     .badge {
         display: inline-block;
         padding: 0.05rem 0.5rem;
@@ -71,25 +76,24 @@
         border: 1px solid var(--border);
     }
     .badge-gold { background: var(--gold); color: #1a1400; border-color: var(--gold); }
+    .badge-red { background: var(--red); color: #fff; border-color: var(--red); }
+    .badge-green { background: var(--green); color: #fff; border-color: var(--green); }
+    .badge-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .badge-purple { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .badge-orange { background: var(--orange); color: #fff; border-color: var(--orange); }
     .text-muted { color: var(--text3); }
     .text-gold { color: var(--gold); }
     .text-sm { font-size: 0.85rem; }
-    .text-xs { font-size: 0.7rem; }
-    .mt-1 { margin-top: 0.5rem; }
-    .mb-1 { margin-bottom: 0.5rem; }
-    .flex { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
-    th, td { padding: 0.4rem 0.6rem; border: 1px solid var(--border); text-align: left; }
+    table { width: 100%; border-collapse: collapse; margin: 0.6rem 0; }
+    th, td { padding: 0.4rem 0.6rem; border: 1px solid var(--border); text-align: left; vertical-align: top; }
     th { background: var(--bg4); color: var(--gold); font-weight: 600; }
     tr:nth-child(even) { background: var(--bg2); }
     blockquote {
         font-style: italic;
         border-left: 4px solid var(--gold);
         padding: 0.5rem 1rem;
-        margin: 0.5rem 0;
+        margin: 0.6rem 0;
         background: var(--bg2);
         border-radius: var(--radius);
         color: var(--text2);
@@ -97,525 +101,742 @@
     blockquote .attribution { display: block; font-style: normal; color: var(--text3); font-size: 0.85rem; margin-top: 0.3rem; }
     code { background: var(--bg4); padding: 0.1rem 0.3rem; border-radius: 4px; font-size: 0.85rem; color: var(--gold); }
     hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
-    dl { margin: 0.4rem 0 0.6rem 0.4rem; }
-    dt { color: var(--gold); font-weight: 700; margin-top: 0.4rem; }
-    dd { margin: 0.1rem 0 0.3rem 1.2rem; color: var(--text2); }
-    .multicols { column-count: 2; column-gap: 2rem; }
-    @media (max-width: 600px) { .multicols { column-count: 1; } }
-    .tree { margin: 0.4rem 0 0.4rem 1rem; }
-    .tree ul { list-style: none; border-left: 1px dashed var(--border); margin-left: 0.6rem; padding-left: 0.9rem; }
-    .tree > ul { border-left: none; margin-left: 0; padding-left: 0; }
-    .tree li { margin: 0.25rem 0; }
-    .branch-label { color: var(--orange); font-weight: 600; font-size: 0.8rem; }
-    footer.doc-footer { font-size: 0.75rem; color: var(--text3); text-align: center; padding: 1.5rem 0 0.5rem; border-top: 1px solid var(--border); margin-top: 1.5rem; }
+    footer { text-align: center; color: var(--text3); font-size: 0.8rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    .flow-list { list-style: none; margin: 0.6rem 0; padding: 0; }
+    .flow-list li { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.4rem 0.7rem; margin: 0.3rem 0; }
+    .flow-list .flow-arrow { text-align: center; color: var(--text3); margin: 0.1rem 0; }
 </style>
-</head>
-<body>
-<aside class="translation-notice" lang="de">Deutsche Version. Maschinell unterstützte Übersetzung; vollständige redaktionelle Überarbeitung steht noch aus. <a href="../gm-guide/GM-_-Guide-_-02-_-Core-_-Procedures.html" hreflang="en">Original auf Englisch ansehen</a></aside>
-<h1 id="reader-section-1">Kapitel 2: Das Spiel leiten — Grundlegende Abläufe</h1>
-<p class="subtitle">Fate's Edge SL-Handbuch — Kapitel 2</p>
-<div class="panel panel-blue">
-<div class="panel-title">Fate's Edge leiten — Grundlegende Abläufe in Kürze</div>
+<style data-fe-reader-added="styles">
+.fe-reading-document { line-height: 1.75; min-width: 0; overflow-wrap: break-word; }
+.fe-reading-document h1 { margin-top: 3.5rem; margin-bottom: 1.2rem; line-height: 1.25; }
+.fe-reading-document h2 { margin-top: 3rem; margin-bottom: 1rem; padding-top: .6rem; line-height: 1.3; }
+.fe-reading-document h3 { margin-top: 2.2rem; margin-bottom: .8rem; line-height: 1.35; }
+.fe-reading-document h4, .fe-reading-document h5, .fe-reading-document h6 { margin-top: 1.7rem; margin-bottom: .6rem; }
+.fe-reading-document p { margin-block: .8rem; }
+.fe-reading-document li { margin-block: .35rem; }
+.fe-reading-document :target { scroll-margin-top: 2rem; }
+.fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { padding: 1rem 1.2rem; margin-block: 1.2rem 2rem; border: 1px solid var(--border, #888); border-radius: .5rem; font-family: system-ui, sans-serif; text-align: start; font-size: .95rem; line-height: 1.6; }
+.fe-reading-document .fe-reader-note p { margin: .5rem 0; }
+.fe-reading-document .fe-reader-note nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.fe-reading-document .fe-reader-contents summary { cursor: pointer; font-weight: 600; }
+.fe-reading-document .fe-reader-contents ul { padding-inline-start: 1.3rem; }
+.fe-reading-document .fe-table-scroll { max-width: 100%; overflow-x: auto; margin-block: 1.2rem; }
+.fe-reading-document .fe-table-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.fe-reading-document img { max-width: 100%; height: auto; }
+.fe-reading-document pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 600px) { .fe-reading-document h1 { font-size: 1.8rem; } .fe-reading-document h2 { font-size: 1.5rem; } .fe-reading-document .fe-reader-note { padding: .8rem; } }
+@media print { .fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { display: none; } .fe-reading-document h1, .fe-reading-document h2, .fe-reading-document h3 { break-after: avoid; } .fe-reading-document .fe-table-scroll { overflow: visible; } }
+</style></head>
+<body><aside class="translation-notice" lang="de">Deutsche Version. Maschinell unterstützte Übersetzung; vollständige redaktionelle Überarbeitung steht noch aus. <a href="../gm-guide/GM-_-Guide-_-02-_-Core-_-Procedures.html" hreflang="en">Original auf Englisch ansehen</a></aside><article class="fe-reading-document" data-fe-reader-wrapper="content"><aside aria-label="Reading context" class="fe-reader-note" data-fe-reader-added="orientation"><p><strong>SL-Handbuch</strong></p><p>Lest dies als Leitfaden für Vorbereitung und Spielleitung. Beginnt mit den Kernabläufen und nutzt dann den Abschnitt, der zur Lage an eurem Tisch passt. Behaltet die Auflösungsschleife im Blick, wenn ihr einen Spezialablauf anwendet.</p><p><strong>SL-Handbuch</strong> · Kapitel 3 · Das Spiel leiten: Kernabläufe</p><nav aria-label="Book navigation"><a href="../gm-guide/index.html">Inhalt des Buchs</a><a href="../gm-guide/GM-_-Guide-_-02a-_-The-_-GMs-_-Job.html">Vorheriges Kapitel</a><a href="../gm-guide/GM-_-Guide-_-03-_-Managing-_-Resources.html">Nächstes Kapitel</a></nav><nav aria-label="Library reading links"><a href="../resources/Reading-Guide.html">Wo anfangen: Leseleitfaden der Bibliothek</a><a href="../srd/index.html">Grundmechanik</a><a href="../complete-worldbook/index.html">Spielwelt: Reisen / Weltbuch</a></nav></aside><details class="fe-reader-contents" data-fe-reader-added="contents"><summary>Auf dieser Seite</summary><ul><li><a href="#reader-section-1">Das Spiel leiten: Kernabläufe</a></li><li><a href="#how-to-think-in-fate-s-edge">Wie man in Fate’s Edge denkt</a></li><li><a href="#narrative-time-rounds-turns-scenes-and-arcs">Erzählte Zeit: Runden, Züge, Szenen und Bögen</a></li><li><a href="#the-core-resolution-cycle">Der grundlegende Auflösungszyklus</a></li><li><a href="#position-difficulty-value">Position &amp; Schwierigkeitswert</a></li><li><a href="#learning-through-examples">Lernen durch Beispiele</a></li><li><a href="#risk-as-the-engine-of-drama">Risiko als Motor des Dramas</a></li><li><a href="#your-toolkit">Euer Werkzeugkasten</a></li></ul></details><article class="fe-reading-document"><span class="legacy-anchor" id="risk"></span><span class="legacy-anchor" id="learning-examples"></span><span class="legacy-anchor" id="position-dv"></span><span class="legacy-anchor" id="resolution-cycle"></span><span class="legacy-anchor" id="narrative-time"></span><span class="legacy-anchor" id="core-loop"></span><span class="legacy-anchor" id="mindset"></span><h1 id="reader-section-1">Das Spiel leiten: Kernabläufe</h1><p class="subtitle">Kapitel 3 · Das Spiel leiten: Kernabläufe</p><section class="level2" id="ch:gm-core">
+<blockquote>
+<p><strong><strong>Fate’s Edge leiten – die Kernabläufe in Kürze</strong></strong></p>
 <p><strong>Eure Aufgabe:</strong> Druck rahmen, Konsequenzen verfolgen, die Fiktion vorantreiben lassen.</p>
-<p><strong>Standardeinstellungen</strong> — DV = 3 · Position = Kontrolliert · Ein kurzer Zähler</p>
+<p><strong>Standardwerte</strong> DV = 3 Position = Kontrolliert Ein kurzer Zähler</p>
 <p><strong>Der Kernablauf (jede bedeutsame Handlung)</strong></p>
 <ol>
-<li>Spieler verkündet Absicht &amp; Vorgehen (Attribut + Fertigkeit)</li>
-<li>Ihr nennt die Position &amp; setzt relevante Zähler</li>
-<li>Spieler würfelt W10; zählt <strong>Erfolge</strong> (6–9 = 1, eine 10 = 2) &amp; <strong>Story-Beats (1en)</strong></li>
-<li>Vergleicht mit dem DV → nutzt die <strong>Ergebnismatrix</strong></li>
-<li>Wendet Konsequenzen an &amp; aktualisiert die Fiktion</li>
+<li><p>Spieler verkündet Absicht &amp; Vorgehen (Attribut + Fertigkeit)</p></li>
+<li><p>Ihr nennt die Position &amp; setzt relevante Zähler</p></li>
+<li><p>Der Spieler würfelt W10; zählt <strong>Erfolge (6+)</strong> und <strong>Story-Beats (1en)</strong></p></li>
+<li><p>Vergleicht mit der DV → nutzt die <strong>Ergebnismatrix</strong></p></li>
+<li><p>Wendet Konsequenzen an &amp; aktualisiert die Fiktion</p></li>
 </ol>
 <p><strong>Ergebnismatrix (was ihr tut)</strong></p>
 <ul>
-<li><strong>Klarer Erfolg</strong> (E ≥ DV, SB=0) → Absicht erreicht, keine Komplikation</li>
-<li><strong>Erfolg mit SB</strong> (E ≥ DV, SB&gt;0) → Absicht erreicht, gebt SB für eine Wendung aus</li>
-<li><strong>Teilerfolg</strong> (0 &lt; E &lt; DV) → Fortschritt erzielt, Spieler erhält 1 Gunst</li>
-<li><strong>Fehlschlag</strong> (E = 0) → kein Fortschritt, Spieler erhält 2 Gunsten, gebt SB aus, um zu eskalieren</li>
+<li><p><strong>Klarer Erfolg</strong> (E ≥ DV, SB=0) → Absicht erreicht, keine Komplikation</p></li>
+<li><p><strong>Erfolg mit SB</strong> (E ≥ DV, SB&gt;0) → Absicht erreicht, gebt SB für eine Wendung aus</p></li>
+<li><p><strong>Teilerfolg</strong> (0 &lt; E &lt; DV) → Fortschritt erzielt, Spieler erhält 1 Gunst</p></li>
+<li><p><strong>Fehlschlag</strong> (S = 0) → kein Fortschritt; ein bedeutsamer Wurf bringt 2 Gunst; gebt SB aus, um zu eskalieren</p></li>
 </ul>
-<p><strong>Story-Beats (SB) — gebt sie aus, um Drama zu erzeugen</strong></p>
+<p><strong>Story-Beats (SB) – gebt sie aus, um Drama zu erzeugen</strong></p>
 <ul>
-<li><strong>1 SB:</strong> Gering — Lärm, ein Zähler tickt, kleiner Rückschlag</li>
-<li><strong>2 SB:</strong> Mäßig — Alarm ausgelöst, Vorteil verloren, Position verschlechtert sich</li>
-<li><strong>3+ SB:</strong> Groß — Verstärkung, Szenenwechsel, ein Vorteil bricht</li>
+<li><p><strong>1 SB:</strong> Gering – Lärm, ein Zähler rückt vor, kleiner Rückschlag</p></li>
+<li><p><strong>2 SB:</strong> Mittel – Alarm wird ausgelöst, Vorteil geht verloren, Position verschlechtert sich</p></li>
+<li><p><strong>3+ SB:</strong> Schwer – Verstärkung, Szenenwechsel, ein Gut geht kaputt</p></li>
 </ul>
-<p><strong>Goldene Regel</strong><br/>
-<em>Im Zweifel entscheidet so, dass die Geschichte in Bewegung bleibt.</em><br/>
-    Setzt DV=3, Position=Kontrolliert, fordert den Wurf, und löst mit der Ergebnismatrix auf.</p>
-</div>
-<div class="panel">
-<p><strong>Position</strong> (Dominant/Kontrolliert/Verzweifelt) = Wie riskant ist diese Handlung? — bestimmt die Schwere des Scheiterns und Neuwürfe.<br/>
-<strong>Effekt</strong> (Begrenzt/Standard/Groß) = Wie viel erreicht der Spieler bei Erfolg? — bestimmt Umfang, Ausmaß oder Qualität.</p>
-<p class="text-sm"><em>Beispiel:</em> Eine Falle entschärfen — Begrenzter Effekt lässt eine Person durchqueren, Standard lässt zwei, Groß lässt alle vier.</p>
-</div>
-<div class="panel panel-green">
-<div class="panel-title">Erste Sitzung als SL? Fangt hier an</div>
+<p><strong>Goldene Regel</strong></p>
+<p><em>Im Zweifel entscheidet so, dass die Geschichte in Bewegung bleibt.</em><br/>Setzt DV=3, Position=Kontrolliert, verlangt den Wurf und handelt ihn mit der Ergebnismatrix ab.</p>
+</blockquote>
+<blockquote>
+<p><strong>Position und Effekt: Risiko gegen Ertrag</strong></p>
+<p><strong>Position</strong> (Dominant/Kontrolliert/Verzweifelt) = Wie riskant ist diese Handlung? – bestimmt die Schwere des Scheiterns und die Nachwürfe.<br/><strong>Effekt</strong> (Begrenzt/Standard/Groß) = Wie viel erreicht ihr bei Erfolg? – bestimmt Umfang, Maßstab oder Qualität.</p>
+<p><em>Beispiel:</em> Eine Falle entschärfen – Begrenzter Effekt lässt eine Person hinüber, Standard zwei, Groß alle vier.</p>
+</blockquote>
+<blockquote>
+<p><strong>Zum ersten Mal SL? Hier anfangen</strong></p>
 <p>Ihr müsst dieses Kapitel nicht vor eurer ersten Sitzung auswendig lernen. Das braucht ihr wirklich:</p>
 <ol>
-<li><strong>Den Kernablauf</strong> (oben) — kennt die fünf Schritte.</li>
-<li><strong>DV 3, Position Kontrolliert</strong> — eure Standardeinstellungen.</li>
-<li><strong>Die Ergebnismatrix</strong> — Klar/SB/Teilerfolg/Fehlschlag.</li>
-<li><strong>Gebt SB früh aus</strong> — eine starke Komplikation ist besser als drei schwache.</li>
+<li><p><strong>Die Grundschleife</strong> (oben) – kennt die fünf Schritte.</p></li>
+<li><p><strong>DV 3, Position Kontrolliert</strong> – eure Standardwerte.</p></li>
+<li><p><strong>Die Ergebnismatrix</strong> – Klar/SB/Teil/Fehlschlag.</p></li>
+<li><p><strong>Gebt SB früh aus</strong> – eine starke Komplikation ist besser als drei schwache.</p></li>
 </ol>
 <p>Alles andere in diesem Kapitel ist Referenzmaterial. <strong>Ihr könnt eine vollständige Sitzung nur mit diesen vier Dingen leiten.</strong> Die Beispiele am Ende des Kapitels zeigen euch, wie.</p>
-<p><em>Wenn ihr eine Regel vergesst — und das werdet ihr — greift auf die Goldene Regel zurück. Die Geschichte steht an erster Stelle.</em></p>
-</div>
-<div class="panel panel-red">
-<div class="panel-title">Die Handlung verkaufen — Wenn Spieler euch Gold geben</div>
-<blockquote>„Sag mir nicht nur, dass du dein Schwert schwingst. Zeig mir den Staub in deinen Augen, das Zittern in deinem Arm, das verzweifelte Gebet, das du dem Wanderer zuflüsterst."<br/>
-    „Und mal mir nicht nur ein hübsches Bild — zeig mir, was dein Charakter in diesem Moment riskiert, fürchtet oder liebt."</blockquote>
-<p>Wenn ein Spieler <strong>die Handlung verkauft</strong> — nicht indem er Adjektive aufhäuft, sondern indem er offenbart, was seinem Charakter wichtig ist, was er zu verlieren hat, oder warum dieser Moment zählt — habt ihr die Erlaubnis, ihm einen mechanischen Vorteil zu geben. Das ist eine Belohnung für <strong>Rollenspiel-Investment</strong>, nicht für Wortschatz.</p>
+<p><em>Wenn ihr eine Regel vergesst – und das werdet ihr –, greift auf die Goldene Regel zurück. Die Geschichte kommt zuerst.</em></p>
+</blockquote>
+<blockquote>
+<p><strong>Die Aktion verkaufen</strong></p>
+<p><em>„Sagt mir nicht nur, dass ihr das Schwert schwingt. Zeigt mir den Staub in euren Augen, das Zittern in eurem Arm, das verzweifelte Gebet, das ihr dem Reisenden zuflüstert.“</em><br/><em>„Und malt nicht nur ein hübsches Bild – zeigt mir, was eure Figur in diesem Moment riskiert, fürchtet oder liebt.“</em></p>
+<p>Wenn ein Spieler <strong>die Aktion verkauft</strong> – nicht durch gehäufte Adjektive, sondern indem er zeigt, was seiner Figur wichtig ist, was sie zu verlieren hat oder warum dieser Moment zählt –, dürft ihr ihm einen mechanischen Vorteil geben. Das ist eine Belohnung für <strong>Rollenspiel-Einsatz</strong>, nicht für Wortschatz.</p>
 <p><strong>Wie ihr es beurteilt</strong></p>
 <ul>
-<li><strong>Grundlegende Beschreibung:</strong> „Ich greife den Kobold an." — Kein Bonus.</li>
-<li><strong>Taktische Beschreibung:</strong> Der Spieler nutzt die Umgebung, Positionierung oder eine clevere Taktik. <em>Beispiel:</em> „Ich täusche hoch an, dann ramme ich meine Schulter in den Schild des Kobolds, stoße ihn zur Seite, um seine Flanke zu öffnen." → <strong>Verbessert die Position um eine Stufe</strong> (z. B. Kontrolliert → Dominant) für diesen Wurf.</li>
-<li><strong>Charaktergetriebene Beschreibung:</strong> Der Spieler nennt einen Einsatz, ruft eine Bindung an, offenbart eine Furcht oder macht eine schwere Entscheidung sichtbar. <em>Ein aufrichtiger Satz zählt mehr als ein Absatz voller Adjektive.</em> <em>Beispiel:</em> „Ich denke an meine Mutter, die starb, weil ich nicht mutig genug war. Das lasse ich nicht noch einmal geschehen. Ich stelle mich fest hin und fordere den Kobold heraus, durch mich hindurchzukommen." → <strong>Verbessert die Position um eine Stufe <em>und</em> bankt 1 Story-Beat</strong> (oder verbessert Effekt um eine Stufe, eure Wahl).</li>
+<li><p><strong>Einfache Beschreibung:</strong> „Ich greife den Goblin an.“ – Kein Bonus.</p></li>
+<li><p><strong>Taktische Beschreibung:</strong> Der Spieler nutzt Umgebung, Stellung oder eine clevere Taktik. <em>Beispiel:</em> „Ich täusche hoch an, ramme dann die Schulter gegen den Schild des Goblins und schiebe ihn beiseite, um seine Flanke zu öffnen.“ Ihr könnt dies mit einem mechanischen Vorteil belohnen: Position um eine Stufe verbessern, einen Würfel zum Pool hinzufügen oder einen Story-Beat für später zurücklegen.</p></li>
+<li><p><strong>Figurengetriebene Beschreibung:</strong> Der Spieler nennt einen Einsatz, beruft sich auf eine Bindung, offenbart eine Angst oder macht eine schwere Entscheidung sichtbar. <em>Ein aufrichtiger Satz zählt mehr als ein Absatz voller Adjektive.</em> <em>Beispiel:</em> „Ich denke an meine Mutter, die starb, weil ich nicht mutig genug war. Das lasse ich nicht noch einmal geschehen. Ich stemme die Füße in den Boden und fordere den Goblin heraus, an mir vorbeizukommen.“ Ihr könnt dies mit einem mechanischen Vorteil belohnen: Position um eine Stufe verbessern, einen Würfel zum Pool hinzufügen oder einen Story-Beat für später zurücklegen.</p></li>
 </ul>
 <p><strong>Was zählt (und was nicht)</strong></p>
 <p><strong>Zählt:</strong></p>
 <ul>
-<li>Einen klaren Einsatz nennen („Wenn ich scheitere, isst meine Schwester nicht.")</li>
-<li>Eine Bindung mitten in der Handlung anrufen („Ich schulde Michael mein Leben. Ich lasse ihn dem nicht allein gegenüberstehen.")</li>
-<li>Eine mit dem Wurf verbundene Furcht oder Hoffnung offenbaren („Ich habe schreckliche Angst vor Feuer, aber ich greife den Balken — die Kinder sind hinter mir.")</li>
-<li>Eine schwere Entscheidung sichtbar machen („Ich könnte rennen, aber ich tue es nicht. Rennen ist es, was mich ins Exil gebracht hat.")</li>
+<li><p>Einen klaren Einsatz nennen („Wenn ich scheitere, hat meine Schwester nichts zu essen.“)</p></li>
+<li><p>Sich mitten in der Aktion auf eine Bindung berufen („Ich verdanke Michael mein Leben. Ich lasse ihn das nicht allein durchstehen.“)</p></li>
+<li><p>Eine Angst oder Hoffnung offenbaren, die mit dem Wurf verknüpft ist („Ich habe schreckliche Angst vor Feuer, aber ich packe den Balken – die Kinder sind hinter mir.“)</p></li>
+<li><p>Eine schwere Entscheidung sichtbar machen („Ich könnte weglaufen, aber ich tue es nicht. Weglaufen hat mich ins Exil gebracht.“)</p></li>
 </ul>
 <p><strong>Zählt nicht:</strong></p>
 <ul>
-<li>Adjektive aufhäufen („glänzend", „mächtig", „uralt") ohne Einsätze.</li>
-<li>Passive Wäschelisten sinnlicher Eindrücke („der kalte Wind, die nassen Steine, das schwache Licht").</li>
-<li>Dieselbe blumige Beschreibung bei jedem Wurf wiederholen.</li>
+<li><p>Adjektive anhäufen („glänzend“, „mächtig“, „uralt“) ohne Einsatz.</p></li>
+<li><p>Passive Aufzählungen von Sinneseindrücken („der kalte Wind, die nassen Steine, das trübe Licht“).</p></li>
+<li><p>Dieselbe blumige Beschreibung bei jedem Wurf wiederholen.</p></li>
 </ul>
 <p><strong>Richtlinien für faires Spiel</strong></p>
 <ul>
-<li><strong>Keine Strafe für schlichte Sprache.</strong> Bestraft niemals einen Spieler, der müde, schüchtern ist oder einfach schnelle Auflösung bevorzugt. Der Bonus ist ein Geschenk, keine Steuer.</li>
-<li><strong>Seid konsistent.</strong> Belohnt echtes Engagement, nicht Wortschatz. Ein stiller Spieler, der einen ehrlichen Satz liefert, verdient den Bonus genauso wie ein eloquenter Geschichtenerzähler.</li>
-<li><strong>Lasst die Fiktion den Bonus lenken.</strong> Eine verzweifelte, waghalsige Handlung mit echten Einsätzen beschrieben könnte den Effekt verbessern, aber die Position verschlechtern — die Mechanik sollte die Fiktion widerspiegeln.</li>
-<li><strong>Ladet stille Spieler ein.</strong> Stellt leitende Fragen: „Was steht für deinen Charakter gerade auf dem Spiel?" oder „Wovor hast du Angst, wenn du scheiterst?" Sanfte Anstöße helfen schüchternen Spielern, ihren Moment zu finden.</li>
-<li><strong>Gruppen-„Verkaufen".</strong> Wenn der ganze Tisch dazu beiträgt, eine Gruppenhandlung zu beschreiben (ein koordinierter Hinterhalt, ein gemeinsames Ritual), gewährt den Bonus der Hauptperson des Wurfs oder gebt jedem Teilnehmer einen kleinen Vorteil (z. B. einmalig +1 Würfel).</li>
+<li><p><strong>Keine Strafe für schlichte Worte.</strong> Bestraft niemals einen Spieler, der müde oder schüchtern ist oder einfach eine schnelle Abwicklung bevorzugt. Der Vorteil ist ein Geschenk, keine Steuer.</p></li>
+<li><p><strong>Seid konsequent.</strong> Belohnt echten Einsatz, nicht Wortschatz. Ein stiller Spieler, der einen ehrlichen Satz sagt, verdient den Vorteil ebenso wie ein wortgewandter Erzähler.</p></li>
+<li><p><strong>Lasst die Fiktion den Vorteil bestimmen.</strong> Wählt die Option, die die Herangehensweise der Figur und die Umstände der Aktion am besten widerspiegelt.</p></li>
+<li><p><strong>Bezieht stille Spieler ein.</strong> Stellt Leitfragen: „Was steht für deine Figur gerade auf dem Spiel?“ oder „Wovor hast du Angst, wenn du scheiterst?“ Sanfte Anstöße helfen schüchternen Spielern, ihren Moment zu finden.</p></li>
+<li><p><strong>Gruppenbeschreibungen.</strong> Wenn der ganze Tisch zur Beschreibung einer Gruppenaktion beiträgt (ein abgestimmter Hinterhalt, ein gemeinsames Ritual), wählt einen der genannten Vorteile für den Hauptwürfelnden.</p></li>
 </ul>
 <p><strong>Beispiel</strong></p>
 <blockquote>
-<strong>Grundlegend:</strong> „Ich schleiche am Wachposten vorbei." (Kein Bonus, würfelt normal.)<br/><br/>
-<strong>Taktisch:</strong> „Ich warte, bis der Wind die Fensterläden klappern lässt, dann tapse ich über die nassen Pflastersteine — Ferse, Zehen, Ferse, Zehen — und halte den Stapel Fässer zwischen mir und dem Blick des Wachpostens." Die SL nickt: „Großartig. Weil du den Wind und die Fässer nutzt, würfle bei <strong>Position Dominant</strong>."<br/><br/>
-<strong>Charaktergetrieben:</strong> „Mein kleiner Bruder ist in diesem Lager. Ich habe mich vor jedem Kampf versteckt, seit wir von zu Hause weg sind — aber nicht dieses Mal. Ich schleiche vor, nicht mehr leise, denn er muss wissen, dass jemand für ihn gekommen ist." Die SL: „Das ist der Kern der Sache. Würfle bei <strong>Position Dominant</strong>, und ich banke einen Story-Beat, damit seine Reaktion zählt."
-    </blockquote>
-<p class="text-sm"><em>Die Würfel entscheiden immer noch über Erfolg oder Scheitern. Aber eine gut erzählte Handlung macht die Geschichte reicher — und verschafft dem Spieler einen Vorteil, wenn die Würfel fallen.</em></p>
-</div>
-<h2 id="mindset">Wie man in Fate's Edge denkt</h2>
-<p><strong>Fate's Edge</strong> zu leiten hat weniger mit dem Beurteilen von Schwierigkeit zu tun als mit der Verwaltung von Schwung. Eure Hauptaufgabe ist es nicht, Erfolg zu blockieren, Ergebnisse zu schützen oder Realismus zu simulieren — es ist, <strong>Druck zu rahmen</strong>, <strong>Konsequenzen zu verfolgen</strong> und <strong>die Fiktion voranzutreiben</strong>.</p>
-<p>Wenn ihr euch dabei ertappt zu fragen „Wie schwer sollte das sein?", seid ihr schon einen Schritt hinterher. Fragt stattdessen:</p>
+<p><strong>Einfach:</strong> „Ich schleiche an der Wache vorbei.“ (Kein Bonus, normal würfeln.)</p>
+<p><strong>Taktisch:</strong> „Ich warte, bis der Wind an den Fensterläden rüttelt, dann tappe ich über das nasse Pflaster – Ferse, Spitze, Ferse, Spitze – und halte den Fässerstapel zwischen mir und dem Blick der Wache.“ Die SL nickt: „Super. Weil du Wind und Fässer nutzt, würfelst du in <strong>dominanter Position</strong>.“</p>
+<p><strong>Figurengetrieben:</strong> „Mein kleiner Bruder ist in diesem Lager. Seit wir von zu Hause fort sind, habe ich mich vor jedem Kampf versteckt – aber diesmal nicht. Ich schleiche vorwärts, nicht mehr leise, denn er muss wissen, dass jemand seinetwegen gekommen ist.“ Die SL: „Das ist der Kern. Ich lege einen Story-Beat zurück, damit seine Reaktion Gewicht hat.“</p>
+</blockquote>
+<p><em>Die Würfel entscheiden weiterhin über Erfolg oder Misserfolg. Eine gut beschriebene Aktion kann die Geschichte bereichern und dem Spieler einen mechanischen Vorteil einbringen.</em></p>
+</blockquote>
+<section class="level3" id="sec:gm-mindset">
+<h2 id="how-to-think-in-fate-s-edge">Wie man in Fate’s Edge denkt</h2>
+<p> </p>
+<p>Bei <strong>Fate’s Edge</strong> geht es weniger darum, Schwierigkeiten zu bewerten, als darum, Schwung zu lenken. Eure Hauptaufgabe ist nicht, Erfolg zu verhindern, Ergebnisse zu schützen oder Realismus zu simulieren – sondern <strong>Druck aufzubauen</strong>, <strong>Folgen nachzuhalten</strong> und <strong>die Fiktion voranzubringen</strong>.</p>
+<p>Wenn ihr euch bei der Frage „Wie schwer sollte das sein?“ ertappt, seid ihr schon einen Schritt hinterher. Fragt stattdessen:</p>
 <ul>
-<li>Was steht gerade auf dem Spiel?</li>
-<li>Was passiert, wenn das schiefgeht?</li>
-<li>Welcher Druck ist bereits im Spiel?</li>
+<li><p>Was steht gerade auf dem Spiel?</p></li>
+<li><p>Was passiert, wenn das schiefgeht?</p></li>
+<li><p>Welcher Druck ist bereits im Spiel?</p></li>
 </ul>
 <p>Die Regeln existieren, um diese Fragen zu beantworten — nicht, um sie zu ersetzen.</p>
-<div class="panel panel-blue">
-<div class="panel-title">SL-Denkweise: Die Druckmaschine</div>
+<blockquote>
+<p><strong>SL-Denkweise: Der Druckmotor</strong></p>
 <p>Stellt euch jede Szene als <strong>Druckmaschine</strong> vor:</p>
-<div class="table-wrap">
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <tbody>
-<tr><td><strong>Würfel</strong></td><td>erzeugen Ergebnisse</td></tr>
-<tr><td><strong>Zähler</strong></td><td>verfolgen Nachwirkungen</td></tr>
-<tr><td><strong>Story-Beats</strong></td><td>befeuern Eskalation</td></tr>
-<tr><td><strong>Gunsten</strong></td><td>belohnen Risiko</td></tr>
+<tr>
+<td style="text-align: center;"><strong>Würfel</strong></td>
+<td style="text-align: center;">erzeugen Ergebnisse</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Zähler</strong></td>
+<td style="text-align: center;">verfolgen Nachwirkungen</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Story-Beats</strong></td>
+<td style="text-align: center;">befeuern Eskalation</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Gunsten</strong></td>
+<td style="text-align: center;">belohnen Risiko</td>
+</tr>
 </tbody>
 </table></div>
 </div>
 <p>Eure Aufgabe ist es, diese Maschine am Laufen zu halten — nicht zu entscheiden, wo sie endet. Lasst die Verfahren die Arbeit tun. Eure Aufmerksamkeit gehört der Fiktion.</p>
-</div>
-<h2 id="core-loop">Der Kernablauf</h2>
-<p>Das vollständige Verfahren ist <a href="#resolution-cycle">Der Kernauflösungszyklus</a>, unten, und die Übersicht am Anfang dieses Kapitels ist die Version, die ihr auf dem Bildschirm behaltet. Was hier zu sagen lohnt, ist, <em>wofür</em> der Ablauf da ist:</p>
-<p><strong>Sucht nicht nach dem „richtigen" Wurf.</strong> Wenn die Handlung wichtig ist, gilt das Verfahren — dieselben acht Schritte, ob es sich um einen Schwertkampf, eine gefälschte Urkunde oder eine Entschuldigung handelt. Wenn die Handlung nicht wichtig ist, würfelt gar nicht — sagt ja und macht weiter.</p>
+</blockquote>
+<section class="level4" id="subsec:gm-core-loop">
+<h3>Die Grundschleife (in der Praxis)</h3>
+<p>Jede bedeutsame Aktion folgt derselben einfachen Schleife:</p>
+<ol>
+<li><p><strong>Der Spieler erklärt Absicht und Herangehensweise.</strong></p></li>
+<li><p><strong>Ihr nennt die Position und setzt relevante Zähler.</strong></p></li>
+<li><p><strong>Der Wurf entscheidet den Moment.</strong></p></li>
+<li><p><strong>Ihr wendet Folgen an und aktualisiert die Fiktion.</strong></p></li>
+</ol>
+<p>Sucht nicht nach dem „richtigen Wurf“. Wenn die Aktion zählt, gilt der Ablauf.</p>
+</section>
+<section class="level4" id="subsec:gm-defaults">
 <h3>Eure Standardwerte</h3>
 <p>Vertraut im Zweifel der Fiktion. Das System folgt. Greift auf diese Standardwerte zurück:</p>
 <ul>
-<li><strong>DV</strong>: 3</li>
-<li><strong>Position</strong>: Kontrolliert</li>
-<li><strong>Konsequenz</strong>: Erschöpfung, Zeitdruck oder Aufmerksamkeit</li>
-<li><strong>Zähler</strong>: Ein kurzer, an die Szene gebundener Zähler</li>
+<li><p><strong>DV</strong>: 3</p></li>
+<li><p><strong>Position</strong>: Kontrolliert</p></li>
+<li><p><strong>Konsequenz</strong>: Erschöpfung, Zeitdruck oder Aufmerksamkeit</p></li>
+<li><p><strong>Zähler</strong>: Ein kurzer, an die Szene gebundener Zähler</p></li>
 </ul>
 <p>Eskaliert nur, wenn die Fiktion es verlangt.</p>
+</section>
+<section class="level4" id="what-you-are-not-doing">
 <h3>Was ihr <em>nicht</em> tut</h3>
 <p>Ihr tut <em>nicht</em>:</p>
 <ul>
-<li>Würfe fordern, um Fortschritt zu blockieren</li>
-<li>Schwierigkeit aufblähen, um die Spieler zu „fordern"</li>
-<li>NSC-Pläne vor Störung schützen</li>
-<li>Informationen hinter unnötigen Proben verstecken</li>
+<li><p>Würfe fordern, um Fortschritt zu blockieren</p></li>
+<li><p>die Schwierigkeit aufblähen, um die Spieler „herauszufordern“</p></li>
+<li><p>NSC-Pläne vor Störung schützen</p></li>
+<li><p>Informationen hinter unnötigen Proben verstecken</p></li>
 </ul>
 <p>Wenn die Spieler entschlossen handeln, muss die Welt entschlossen antworten.</p>
+</section>
+<section class="level4" id="what-you-are-doing">
 <h3>Was ihr <em>tut</em></h3>
 <p>Ihr <em>tut</em>:</p>
 <ul>
-<li>Position klar und selbstbewusst nennen</li>
-<li>Teilerfolge die Geschichte voranbringen lassen</li>
-<li>Story-Beats ausgeben, um Scheitern interessant zu machen</li>
-<li>Erfolg neue Probleme erzeugen lassen</li>
+<li><p>Position klar und selbstbewusst nennen</p></li>
+<li><p>Teilerfolge die Geschichte voranbringen lassen</p></li>
+<li><p>Story-Beats ausgeben, um Scheitern interessant zu machen</p></li>
+<li><p>Erfolg neue Probleme erzeugen lassen</p></li>
 </ul>
 <p>Das Spiel funktioniert am besten, wenn nichts stockt.</p>
-<h2 id="narrative-time">Erzählte Zeit: Runden, Züge, Szenen und Bögen</h2>
-<p>Fate's Edge misst Zeit nach erzählerischem Gewicht, nicht nach realen Sekunden. Nutzt diese gemeinsamen Definitionen, um den Tisch aufeinander abzustimmen.</p>
+</section>
+</section>
+<section class="level3" id="sec:narrative-time">
+<h2 id="narrative-time-rounds-turns-scenes-and-arcs">Erzählte Zeit: Runden, Züge, Szenen und Bögen</h2>
+<p>Fate’s Edge misst Zeit nach erzählerischem Gewicht, nicht in echten Sekunden. Nutzt diese gemeinsamen Begriffe, damit der Tisch auf einer Linie bleibt.</p>
 <dl>
 <dt>Runde</dt>
-<dd>Rampenlicht-Züge für alle Beteiligten eines Konflikts (einschließlich Handlungen, Bewegungen und Reaktionen). Eine Runde endet, wenn jeder Anwesende die Gelegenheit zu handeln hatte.</dd>
+<dd>
+<p>Rampenlicht-Züge für alle Beteiligten eines Konflikts (einschließlich Handlungen, Bewegungen und Reaktionen). Eine Runde endet, wenn jeder Anwesende die Gelegenheit zu handeln hatte.</p>
+</dd>
 <dt>Zug</dt>
-<dd>Rampenlicht für einen einzelnen Spieler: eine Handlung und eine Bewegung (siehe den Kernauflösungszyklus im SRD). Züge sind die Grundeinheit der Spielerhandlungsmacht.</dd>
+<dd>
+<p>Rampenlicht für einen einzelnen Spieler: eine Aktion und eine Bewegung (siehe <a href="SL-02-Grundlegende-Ablaeufe.html#sec:core-resolution-cycle">Das Spiel leiten: Kernabläufe</a> im SRD). Züge sind die Grundeinheit der Handlungsfreiheit der Spieler.</p>
+</dd>
 <dt>Bedeutsame Zeit</dt>
-<dd>Drei oder mehr Runden strukturierten Konflikts, oder jeder Zeitraum außerhalb des Kampfes, der ausgedehnte Anstrengung erfordert (z. B. ein Ritual, eine Verfolgungsjagd oder mehrere Stunden Reise). Nutzt Bedeutsame Zeit, um langfristige Zähler und Ruhephasenhandlungen auszulösen.</dd>
+<dd>
+<p>Drei oder mehr Runden strukturierten Konflikts, oder jeder Zeitraum außerhalb des Kampfes, der ausgedehnte Anstrengung erfordert (z. B. ein Ritual, eine Verfolgungsjagd oder mehrere Stunden Reise). Nutzt Bedeutsame Zeit, um langfristige Zähler und Ruhephasenhandlungen auszulösen.</p>
+</dd>
 <dt>Szene</dt>
-<dd>Eine Erzähleinheit, die einen bestimmten Konflikt, Ort oder eine bestimmte Situation abdeckt. Entspricht einer D&amp;D-„Begegnung" (vermeidet aber diesen Vergleich; eine Szene kann sozial, erkundend oder eine Montage sein). Eine Szene endet, wenn ihre zentrale Frage gelöst ist.</dd>
+<dd>
+<p>Eine Einheit erzählerischen Spiels, die einen bestimmten Konflikt, Ort oder eine Lage umfasst. Entspricht einer „Begegnung“ in D&amp;D (aber vermeidet diesen Vergleich; eine Szene kann sozial, erkundend oder eine Montage sein). Eine Szene endet, wenn ihre zentrale Frage geklärt ist.</p>
+</dd>
 <dt>Sitzung</dt>
-<dd>Eine Spielsitzung (typischerweise 3–6 Stunden). Eine Sitzung kann eine große Szene oder mehrere kleinere Szenen enthalten und endet mit der Vergabe von Erfahrungspunkten und Zähler-Updates.</dd>
+<dd>
+<p>Eine Spielsitzung (typischerweise 3–6 Stunden). Eine Sitzung kann eine große Szene oder mehrere kleinere Szenen enthalten und endet mit der Vergabe von Erfahrungspunkten und Zähler-Updates.</p>
+</dd>
 <dt>Bogen</dt>
-<dd>Ein vollständiger Handlungsbogen (3–6 Sitzungen), der Charakterziele vorantreibt, eine große Front löst und einen Kampagnenzähler bewegt. Am Ende eines Bogens kann die SL eine Kronenauslage aufrufen oder ein Finale auslösen.</dd>
+<dd>
+<p>Ein vollständiger Handlungsbogen (3–6 Sitzungen), der Charakterziele vorantreibt, eine große Front löst und einen Kampagnenzähler bewegt. Am Ende eines Bogens kann die SL eine Kronenauslage aufrufen oder ein Finale auslösen.</p>
+</dd>
 </dl>
-<h4>Bedeutsame Zeit im Spiel</h4>
+<section class="level6" id="significant-time-in-play">
+<h5>Bedeutsame Zeit im Spiel</h5>
 <p>Wenn die Fiktion Bedeutsame Zeit verlangt (z. B. ein Ritual durchführen, eine Klippe erklimmen oder eine Stunde rasten), kann die SL:</p>
 <ul>
-<li>Einen relevanten Zähler um 1 Segment vorrücken lassen.</li>
-<li>Der Gruppe erlauben, 1–2 Erschöpfung zu löschen (wenn die Umstände es zulassen).</li>
-<li>Einen einzigen Wurf fordern, um die gesamte ausgedehnte Anstrengung darzustellen (DV nach dem Umfang der Aufgabe festgelegt).</li>
+<li><p>Einen relevanten Zähler um 1 Segment vorrücken lassen.</p></li>
+<li><p>Der Gruppe erlauben, 1–2 Erschöpfung zu löschen (wenn die Umstände es zulassen).</p></li>
+<li><p>Einen einzigen Wurf fordern, um die gesamte ausgedehnte Anstrengung darzustellen (DV nach dem Umfang der Aufgabe festgelegt).</p></li>
 </ul>
-<h2 id="resolution-cycle">Der Kernauflösungszyklus</h2>
+</section>
+</section>
+<section class="level3" id="sec:core-resolution-cycle">
+<h2 id="the-core-resolution-cycle">Der grundlegende Auflösungszyklus</h2>
 <p>Wenn ein Spieler würfelt, tritt er durch Risiko, Konsequenz und Entdeckung mit der Welt in Beziehung.</p>
 <ol>
-<li><strong>Handlung &amp; Vorgehen verkünden:</strong> Der Spieler nennt seine Absicht, Attribut + Fertigkeit.</li>
-<li><strong>Schwierigkeitswert (DV) festlegen:</strong> Basierend auf erzählerischen Einsätzen.</li>
-<li><strong>Position festlegen:</strong> Dominant, Kontrolliert oder Verzweifelt.</li>
-<li><strong>Pool aus W10 würfeln.</strong></li>
-<li><strong>Erfolge zählen (6–9 = 1, eine 10 = 2) und Story-Beats (1en).</strong></li>
-<li><strong>Gegen den DV prüfen</strong> mithilfe der Ergebnismatrix.</li>
-<li><strong>Ergebnis anwenden:</strong> Klarer Erfolg, Erfolg mit SB, Teilerfolg oder Fehlschlag.</li>
-<li><strong>SB ausgeben</strong> für Komplikationen und Wendungen.</li>
+<li><p><strong>Handlung &amp; Vorgehen verkünden:</strong> Der Spieler nennt seine Absicht, Attribut + Fertigkeit.</p></li>
+<li><p><strong>Schwierigkeitswert (DV) festlegen:</strong> Basierend auf erzählerischen Einsätzen.</p></li>
+<li><p><strong>Position festlegen:</strong> Dominant, Kontrolliert oder Verzweifelt.</p></li>
+<li><p><strong>Pool aus W10 würfeln.</strong></p></li>
+<li><p><strong>Zählt Erfolge (6+) und Story-Beats (jede 1).</strong></p></li>
+<li><p><strong>Mit der DV vergleichen</strong> anhand der Ergebnismatrix.</p></li>
+<li><p><strong>Ergebnis anwenden:</strong> Klarer Erfolg, Erfolg mit SB, Teilerfolg oder Fehlschlag.</p></li>
+<li><p><strong>SB ausgeben</strong> für Komplikationen und Wendungen.</p></li>
 </ol>
-<p><strong>Klarer Erfolg.</strong> Die Handlung gelingt wie beabsichtigt. Keine Story-Beats erzeugt, sofern nicht anders angegeben. Die Fiktion schreitet sauber voran.</p>
-<p><strong>Erfolg mit SB.</strong> Die Handlung gelingt, erzeugt aber <strong>Story-Beats</strong>. Der Erfolg bleibt bestehen; die Kosten sind, dass die SL diese SB ausgibt, idealerweise angewendet auf die auslösende Handlung oder ihre unmittelbaren Konsequenzen.</p>
-<p><strong>Fehlschlag.</strong> Die Handlung scheitert und erzeugt <strong>Story-Beats</strong>. Die SL nutzt diese SB, um Komplikationen einzuführen, Widerstand voranzutreiben oder die Situation gegen den Charakter zu wenden.</p>
-<p><strong>Teilerfolg (Beurteilung durch die SL).</strong> Ein Teilerfolg zeigt Fortschritt, aber keine vollständige Auflösung an. Wie sich das äußert, entscheidet die SL, basierend auf Kontext, Umfang und erzählerischen Einsätzen.</p>
+<section class="level6" id="clean-success.">
+<h5>Klarer Erfolg.</h5>
+<p>Die Aktion gelingt wie beabsichtigt. Es entstehen keine Story-Beats, sofern nicht anders angegeben. Die Fiktion schreitet glatt voran.</p>
+</section>
+<section class="level6" id="success-with-sb.">
+<h5>Erfolg mit SB.</h5>
+<p>Die Aktion gelingt, erzeugt aber <strong>Story-Beats</strong>. Der Erfolg bleibt bestehen; der Preis ist, dass die SL diese SB ausgibt – idealerweise auf die auslösende Aktion oder deren unmittelbare Folgen.</p>
+</section>
+<section class="level6" id="miss.">
+<h5>Fehlschlag.</h5>
+<p>Die Aktion misslingt und erzeugt <strong>Story-Beats</strong>. Die SL nutzt diese SB, um Komplikationen einzuführen, die Gegenseite voranzubringen oder die Lage gegen die Figur zu wenden.</p>
+</section>
+<section class="level6" id="partial-success-gm-adjudication.">
+<h5>Teilerfolg (Entscheidung der SL).</h5>
+<p>Ein Teilerfolg bedeutet Fortschritt, aber keine vollständige Auflösung. Wie er sich zeigt, bestimmt die SL anhand von Kontext, Größenordnung und erzählerischem Einsatz.</p>
 <p>Teilerfolgsergebnisse können:</p>
 <ul>
-<li>Die <strong>Position</strong> des Charakters bei einem Folgeversuch verbessern</li>
-<li>Den effektiven <strong>DV</strong> des nächsten Wurfs senken</li>
-<li>Das Ziel in reduziertem Umfang oder mit begrenzter Dauer erreichen</li>
-<li>Vollständig gelingen, aber einen <strong>Story-Beat</strong> als Kosten oder Komplikation erzeugen</li>
-<li>Informationen enthüllen oder eine neue Gelegenheit statt sofortiger Auflösung schaffen</li>
+<li><p>Die <strong>Position</strong> der Figur bei einem Folgeversuch verbessern</p></li>
+<li><p>Den effektiven <strong>DV</strong> des nächsten Wurfs senken</p></li>
+<li><p>Das Ziel in reduziertem Umfang oder mit begrenzter Dauer erreichen</p></li>
+<li><p>Vollständig gelingen, aber einen <strong>Story-Beat</strong> als Kosten oder Komplikation erzeugen</p></li>
+<li><p>Informationen enthüllen oder eine neue Gelegenheit statt sofortiger Auflösung schaffen</p></li>
 </ul>
-<p><strong>Leitprinzip.</strong> Teilerfolge stehen für <em>bedeutsamen Fortschritt</em>. Wandelt Fortschritt je nachdem, was der Fiktion am besten dient, in Vorteil, Auflösung oder Komplikation um.</p>
-<div class="panel">
-<div class="panel-title">Positionseffekte</div>
-<div class="table-wrap">
+</section>
+<section class="level6" id="guiding-principle.">
+<h5>Leitprinzip.</h5>
+<p>Teilerfolge stehen für <em>bedeutsamen Fortschritt</em>. Wandelt diesen Fortschritt in Vorteil, Auflösung oder Komplikation um – je nachdem, was der Fiktion am besten dient.</p>
+<blockquote>
+<p><strong>Auswirkungen der Position</strong></p>
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Position</th><th>Mechanischer Effekt</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Position</strong></th>
+<th style="text-align: left;"><strong>Mechanische Wirkung</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Dominant</td><td>Darf einen Fehlschlag neu würfeln (Würfel &lt; 6).</td></tr>
-<tr><td>Kontrolliert</td><td>Standardzustand; keine Neuwürfe.</td></tr>
-<tr><td>Verzweifelt</td><td>Muss einen Erfolg neu würfeln (ein Würfel von 6–9), wobei das zweite Ergebnis gilt. Eine 10 wird nie neu gewürfelt.</td></tr>
+<tr>
+<td style="text-align: left;">Dominant</td>
+<td style="text-align: left;">Darf einen Fehlschlag neu würfeln (Würfel &lt; 6).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Kontrolliert</td>
+<td style="text-align: left;">Standardzustand; keine Neuwürfe.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Verzweifelt</td>
+<td style="text-align: left;">Muss einen Erfolg (Würfel 6+) neu würfeln und das zweite Ergebnis behalten.</td>
+</tr>
 </tbody>
 </table></div>
-</div>
-</div>
-<div class="panel">
-<div class="panel-title">Schwierigkeitsleiter — Einsteigerfokus</div>
-<div class="table-wrap">
+</blockquote>
+<blockquote>
+<p><strong>Schwierigkeitsleiter – für Einsteiger</strong></p>
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>DV</th><th>Wann zu nutzen</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>DV</strong></th>
+<th style="text-align: left;"><strong>Wann verwenden</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>2</td><td>Routine: freier Weg, kein Druck, fast garantiert.</td></tr>
-<tr><td>3</td><td>Standard: milde Herausforderung, etwas Risiko — am häufigsten genutzt.</td></tr>
-<tr><td>4</td><td>Schwer: ernster Widerstand, schlechter Winkel oder starker Widerstand.</td></tr>
-<tr><td>5+</td><td>Extrem: große Boss-Begegnungen oder dramatische Wagnisse.</td></tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Routine: freier Weg, kein Druck, fast garantiert.</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">Standard: leichte Herausforderung, etwas Risiko – am häufigsten verwenden.</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">Schwer: ernster Widerstand, schlechter Winkel oder starker Widerstand.</td>
+</tr>
+<tr>
+<td style="text-align: left;">5+</td>
+<td style="text-align: left;">Extrem: große Boss-Begegnungen oder dramatische Wagnisse.</td>
+</tr>
 </tbody>
 </table></div>
-</div>
-</div>
-<h2 id="position-dv">Position &amp; Schwierigkeitswert</h2>
+</blockquote>
+</section>
+</section>
+<section class="level3" id="sec:position-dv">
+<h2 id="position-difficulty-value">Position &amp; Schwierigkeitswert</h2>
 <p>Position und DV sind eure primären Regler zur Festlegung von Einsätzen und Schwierigkeit. Sie wirken zusammen, beantworten aber unterschiedliche Fragen:</p>
 <ul>
-<li><strong>DV (Schwierigkeitswert)</strong> — Wie <em>schwer</em> ist die Aufgabe? (2 = Routine, 3 = unter Druck, 4 = schwer, 5+ = extrem)</li>
-<li><strong>Position</strong> — Wie <em>riskant</em> ist der Versuch? (Dominant = sicher, Kontrolliert = ausgeglichen, Verzweifelt = gefährlich)</li>
+<li><p><strong>DV (Schwierigkeitswert)</strong> – Wie <em>schwer</em> ist die Aufgabe? (2 = Routine, 3 = unter Druck, 4 = schwer, 5+ = extrem)</p></li>
+<li><p><strong>Position</strong> – Wie <em>riskant</em> ist der Versuch? (Dominant = sicher, Kontrolliert = ausgewogen, Verzweifelt = gefährlich)</p></li>
 </ul>
+<section class="level4" id="dv-3-as-default">
 <h3>DV 3 als Standard</h3>
-<p>Sofern die Fiktion nicht klar etwas anderes anzeigt, beginnt bei <strong>DV 3</strong>. Das ergibt eine Erfolgsrate von etwa 50–60 % für einen durchschnittlichen Pool (4–6 Würfel) und lässt Raum für Teilerfolge und Fehlschläge. <strong>Bläht DV nicht auf, um Spieler zu „fordern"</strong> — nutzt stattdessen Position, Zähler und SB-Ausgaben.</p>
+<p>Sofern die Fiktion nicht eindeutig etwas anderes nahelegt, beginnt mit <strong>DV 3</strong>. Das ergibt bei einem durchschnittlichen Pool (4–6 Würfel) eine Erfolgsquote von etwa 50–60 % und lässt Raum für Teilerfolge und Fehlschläge. <strong>Bläht die DV nicht auf, um die Spieler „herauszufordern“</strong> – nutzt stattdessen Position, Zähler und SB-Ausgaben.</p>
+</section>
+<section class="level4" id="when-to-worsen-position">
 <h3>Wann ihr die Position verschlechtert</h3>
 <p>Verschlechtert die Position, wenn die Fiktion den Charakter benachteiligt:</p>
 <ul>
-<li>Exponiert oder umzingelt → Verzweifelt</li>
-<li>Gehetzt oder abgelenkt → Kontrolliert oder Verzweifelt</li>
-<li>Überrascht oder überfallen → Verzweifelt</li>
+<li><p>Exponiert oder umzingelt → Verzweifelt</p></li>
+<li><p>Gehetzt oder abgelenkt → Kontrolliert oder Verzweifelt</p></li>
+<li><p>Überrascht oder überfallen → Verzweifelt</p></li>
 </ul>
-<p><em>Verschlechtert</em> die Position <em>nie</em> nur, um einen Wurf „schwerer" zu machen. Position handelt von <strong>erzählerischer Gefahr</strong>, nicht von Arithmetik.</p>
+<p>Verschlechtert die Position <em>niemals</em> nur, um einen Wurf „schwerer“ zu machen. Bei der Position geht es um <strong>erzählerische Gefahr</strong>, nicht um Rechnerei.</p>
+</section>
+<section class="level4" id="the-golden-rule">
 <h3>Die Goldene Regel</h3>
-<div class="panel panel-gold">
-<div class="panel-title">Goldene Regel</div>
+<blockquote>
+<p><strong>Goldene Regel</strong></p>
 <p><strong>Im Zweifel entscheidet so, dass die Geschichte in Bewegung bleibt.</strong></p>
 <p>Wenn ihr euch an eine Regel nicht erinnert, setzt DV = 3, Position = Kontrolliert, und bittet den Spieler zu würfeln. Löst das Ergebnis mit der Ergebnismatrix auf. Ihr könnt die Regel nach der Sitzung nachschlagen.</p>
-</div>
+</blockquote>
+</section>
+<section class="level4" id="subsec:bridge-sb-example">
 <h3>Beispiel: SB nutzen, um eine Szene zu eskalieren</h3>
-<div class="panel">
-<div class="panel-title">SB für Drama ausgeben (Die Brücke)</div>
+<blockquote>
+<p><strong>SB für Drama ausgeben (die Brücke)</strong></p>
 <p>Die Gruppe verhandelt auf einer schmalen Gebirgsbrücke. Ein rivalisierender Söldnerhauptmann verlangt Schmiergeld.</p>
 <ul>
-<li><strong>Der Spieler würfelt einen Teilerfolg.</strong> Die SL erhält 2 SB.</li>
-<li><strong>Die SL gibt 1 SB aus:</strong> „Der Hauptmann stützt sich auf sein Schwert — du bemerkst, wie seine Hand zum Griff kriecht. <em>Die Spannung steigt</em>." (Ein neuer Zähler tickt: <strong>Gemüter kochen hoch [4]</strong>.)</li>
-<li><strong>Die SL gibt das zweite SB aus:</strong> „Ein loser Stein fällt von der Brücke und platscht weit unten in den Fluss. Die Bogenschützen des Hauptmanns legen Pfeile ein. <strong>Die Position verschlechtert sich zu Verzweifelt</strong>."</li>
+<li><p><strong>Der Spieler würfelt einen Teilerfolg.</strong> Die SL erhält 2 SB.</p></li>
+<li><p><strong>Die SL gibt 1 SB aus:</strong> „Der Hauptmann stützt sich auf sein Schwert – ihr bemerkt, wie seine Hand zum Griff wandert. <em>Die Spannung steigt</em>.“ (Startet einen neuen Zähler: <strong>Die Gemüter erhitzen sich [4]</strong>.)</p></li>
+<li><p><strong>Die SL gibt den zweiten SB aus:</strong> „Ein loser Stein fällt von der Brücke und klatscht tief unten in den Fluss. Die Bogenschützen des Hauptmanns legen Pfeile auf. <strong>Die Position verschlechtert sich zu Verzweifelt</strong>.“</p></li>
 </ul>
 <p>Der Spieler hat immer noch erfolgreich einen niedrigeren Zoll ausgehandelt, aber die SL hat SB genutzt, um eskalierenden Druck und einen sichtbaren Zähler einzuführen. Die Szene knistert nun vor Gefahr.</p>
-</div>
+</blockquote>
+</section>
+<section class="level4" id="subsec:outcome-matrix">
 <h3>Ergebnismatrix</h3>
-<div class="panel">
-<div class="panel-title">Ergebnismatrix</div>
-<div class="table-wrap">
+<blockquote>
+<p><strong>Ergebnismatrix</strong></p>
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Wurfergebnis</th><th>Was geschieht</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Wurfergebnis</strong></th>
+<th style="text-align: left;"><strong>Was geschieht</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Erfolge ≥ DV, SB = 0</td><td><strong>Klarer Erfolg</strong> — Absicht erreicht, keine Komplikation.</td></tr>
-<tr><td>Erfolge ≥ DV, SB &gt; 0</td><td><strong>Erfolg mit SB</strong> — Absicht erreicht; die SL gibt SB für eine Komplikation aus.</td></tr>
-<tr><td>0 &lt; Erfolge &lt; DV</td><td><strong>Teilerfolg</strong> — Fortschritt mit Komplikation; Spieler erhält 1 Gunst.</td></tr>
-<tr><td>Erfolge = 0</td><td><strong>Fehlschlag</strong> — kein Fortschritt; die SL eskaliert mit SB; Spieler erhält 2 Gunsten.</td></tr>
+<tr>
+<td style="text-align: left;">Erfolge ≥ DV, SB = 0</td>
+<td style="text-align: left;"><strong>Klarer Erfolg</strong> – Absicht erreicht, keine Komplikation.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Erfolge ≥ DV, SB &gt; 0</td>
+<td style="text-align: left;"><strong>Erfolg mit SB</strong> – Absicht erreicht; die SL gibt SB für eine Komplikation aus.</td>
+</tr>
+<tr>
+<td style="text-align: left;">0 &lt; Erfolge &lt; DV</td>
+<td style="text-align: left;"><strong>Teilerfolg</strong> – Fortschritt mit Komplikation; der Spieler erhält 1 Gunst.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Erfolge = 0</td>
+<td style="text-align: left;"><strong>Fehlschlag</strong> – kein Fortschritt; die SL eskaliert mit SB; ein bedeutsamer Wurf bringt 2 Gunst.</td>
+</tr>
 </tbody>
 </table></div>
-</div>
-</div>
-<div class="panel panel-gold">
+</blockquote>
+<blockquote>
+<p><strong>Tipp</strong></p>
 <p>Erinnert die Spieler daran, dass sie 1 <strong>Gunst</strong> vor einem Wurf ausgeben können, um den Effekt um eine Stufe zu erhöhen.</p>
-</div>
+</blockquote>
+</section>
+<section class="level4" id="subsec:armor-conversion">
 <h3>Reaktionen, dann Rüstungsumwandlung &amp; Erschöpfungslöschung</h3>
-<p><strong>Jede Spielfigur hat 1 Reaktion pro Zug.</strong> Wenn der Druck eines Gegners eine Spielfigur bedroht, kündigt den eingehenden Schaden an und lasst den Spieler entscheiden, ob er seine Reaktion einsetzt:</p>
+<p><strong>Jeder SC hat 1 Reaktion pro Zug.</strong> Wenn der Druck eines Gegners einen SC bedroht, kündigt den eingehenden Schaden an und lasst den Spieler entscheiden, ob er seine Reaktion ausgibt:</p>
 <ul>
-<li><strong>Reaktion eingesetzt:</strong> Der Spieler würfelt eine Verteidigungsprobe. Der DV entspricht dem eingehenden Schaden. Ein Erfolg wehrt den Schaden vollständig ab; ein Teilerfolg reduziert ihn auf den vor dem Wurf vereinbarten geringeren Schutz (Schaden halbieren, aufgerundet, sofern die Fiktion nichts anderes sagt); ein Fehlschlag nimmt den vollen Schaden. Eine eingesetzte Reaktion ist bis zum nächsten Zug der Spielfigur weg, mit einer Ausnahme: Der Spieler kann <strong>1 Gunst</strong> ausgeben, um im selben Zug eine zusätzliche Reaktion zu erhalten.</li>
-<li><strong>Keine Reaktion eingesetzt:</strong> Der Standard ist passiv — springt direkt zum Anwenden des genannten Schadens. Es gibt nichts zu würfeln.</li>
+<li><p><strong>Reaktion ausgegeben:</strong> Der Spieler würfelt eine Verteidigungsprobe. Die DV entspricht dem eingehenden Schaden. Ein Erfolg verhindert den Schaden vollständig; ein Teilerfolg senkt ihn auf den vor dem Wurf vereinbarten geringeren Schutz (halber Schaden, aufgerundet, sofern die Fiktion nichts anderes sagt); ein Fehlschlag nimmt den vollen Schaden. Eine ausgegebene Reaktion ist bis zum nächsten Zug des SC verbraucht, mit einer Ausnahme: Der Spieler kann <strong>1 Gunst</strong> ausgeben, um im selben Zug eine zusätzliche Reaktion zu erhalten.</p></li>
+<li><p><strong>Keine Reaktion eingesetzt:</strong> Der Standard ist passiv — springt direkt zum Anwenden des genannten Schadens. Es gibt nichts zu würfeln.</p></li>
 </ul>
-<p><strong>Defensive Talente</strong>, die durch eingehenden Druck auslösen (Gegenzauber, Abfangen und Ähnliches), sind <em>passiv</em> — sie feuern nach ihrem eigenen gedruckten Auslöser und greifen nicht auf denselben Reaktionspool zu. Die beiden getrennt zu halten vermeidet den Doppelausgaben-Grenzfall, bei dem die Nutzung eines defensiven Talents die einzige Reaktion des Tisches kosten und die Spielfigur unfähig machen würde, in diesem Zug auch die Basis-Verteidigung zu würfeln.</p>
+<p><strong>Defensive Talente</strong>, die durch eingehenden Druck ausgelöst werden (Gegenzauber, Abfangen und Ähnliches), sind <em>passiv</em> – sie greifen bei ihrem eigenen aufgedruckten Auslöser und zehren nicht vom selben Reaktionsvorrat. Beides getrennt zu halten vermeidet den Sonderfall der Doppelausgabe, bei dem ein defensives Talent die einzige Reaktion kosten und den SC daran hindern würde, in diesem Zug auch die Grundverteidigung zu würfeln.</p>
 <p><strong>Eure Aufgabe als SL ist in jedem Fall einfach:</strong> Sobald der Schaden, der tatsächlich durchkommt, feststeht, nennt diesen Wert. <strong>Der Spieler wendet seine eigene Rüstungsumwandlung an</strong> mithilfe der Rüstungsumwandlungstabelle auf seinem Bogen. Das hält eure Hände frei für Erzählung und Tempo.</p>
 <ol>
-<li><strong>Ihr sagt:</strong> „Eingehend — Messer, Schaden 1. Reaktion einsetzen?"</li>
-<li><strong>Der Spieler:</strong> Entscheidet, würfelt, falls er sie einsetzt, und nennt euch den durchkommenden Schaden.</li>
-<li><strong>Der Spieler:</strong> Konsultiert seinen Rüstungstyp auf der Tabelle, wendet die Umwandlung an und beschreibt das Ergebnis.</li>
-<li><strong>Ihr:</strong> Erzählt die Fiktion basierend darauf, was er markiert.</li>
+<li><p><strong>Ihr sagt:</strong> „Eingehend – Messer, Schaden 1. Gibst du deine Reaktion aus?“</p></li>
+<li><p><strong>Der Spieler:</strong> Entscheidet, würfelt, falls er sie einsetzt, und nennt euch den durchkommenden Schaden.</p></li>
+<li><p><strong>Der Spieler:</strong> Konsultiert seinen Rüstungstyp auf der Tabelle, wendet die Umwandlung an und beschreibt das Ergebnis.</p></li>
+<li><p><strong>Ihr:</strong> Erzählt die Fiktion basierend darauf, was er markiert.</p></li>
 </ol>
 <p>Die Tabelle selbst ist spielerseitig (siehe Anhang A.5). Eure einzige Verantwortung ist es, den Schadenswert anzukündigen und darauf zu vertrauen, dass der Spieler die Rechnung übernimmt.</p>
-<div class="panel panel-gold">
-<div class="panel-title">SL-Tipp: Der Achterbahn-Effekt</div>
-<p><strong>Das erzeugt dramatische erzählerische Schwankungen:</strong> Wenn Schaden angewendet und durch Rüstungsumwandlung reduziert wird, kann der Schock der Verletzung bestehende Erschöpfung löschen. Das stellt einen „zweiten Atem" dar — einen Charakter kurz vor dem Zusammenbruch, der eine Wunde nimmt und plötzlich durch Adrenalin Klarheit findet.</p>
+<blockquote>
+<p><strong>SL-Tipp: Der Achterbahn-Effekt</strong></p>
+<p><strong>Das erzeugt dramatische Umschwünge in der Erzählung:</strong> Wird Schaden angewendet und durch Rüstungsumwandlung verringert, kann der Schock der Verletzung bestehende Erschöpfung tilgen. Das steht für einen „zweiten Atem“ – eine Figur kurz vor dem Zusammenbruch wird verwundet und findet durch das Adrenalin plötzlich Klarheit.</p>
 <p><em>Lasst den Spieler beschreiben, wie das aussieht.</em> Ein Kämpfer, der nach Luft rang (Erschöpfung 3), nimmt einen Streifschuss (Schaden 1, umgewandelt zu Erschöpfung 1, was Überlauf auslöst) und steht plötzlich aufrecht, blutend, aber fokussiert. Die Mechanik und die Fiktion verstärken einander.</p>
-<p><strong>Eure Aufgabe:</strong> Fragt den Spieler: „Wie sieht das aus?" Lasst ihn den Moment besitzen.</p>
-</div>
-<h2 id="learning-examples">Lernen durch Beispiele</h2>
+<p><strong>Eure Aufgabe:</strong> Fragt den Spieler: „Wie sieht das aus?“ Lasst ihn den Moment für sich beanspruchen.</p>
+</blockquote>
+</section>
+</section>
+<section class="level3" id="sec:learning-examples">
+<h2 id="learning-through-examples">Lernen durch Beispiele</h2>
 <p>Dieser Abschnitt führt dieselbe Situation durch mehrere Durchgänge und fügt jeweils eine Regel hinzu. Nutzt es als gedankliche Vorlage, wenn ihr improvisiert.</p>
-<h4>Beispiel 1 — Keine SB, keine Gunsten</h4>
-<div class="panel">
-<p>Lyra versucht, an einem Wächter in einem engen Flur vorbeizuschleichen. (Körper + Heimlichkeit = 5W10).<br/>
-    SL: normales Risiko, DV 3, Position Kontrolliert.<br/>
-    Wurf: 3, 5, 6, 7, 9 → 3 Erfolge (6,7,9).<br/>
-    DV 3 mit 3 Erfolgen = <strong>Erfolg</strong>.<br/>
-    SL: „Du schlüpfst leise am Wächter vorbei. Du bist hinter ihm in Position, falls du handeln willst."</p>
+<section class="level4 unnumbered" id="subsec:ex-core-only">
+<h3 class="unnumbered">Beispiel 1: Nur die Grundschleife</h3>
+<blockquote>
+<p><strong>Beispiel 1 – Keine SB, keine Gunst</strong></p>
+<p>Lyra versucht, sich in einem engen Gang an einem Wächter vorbeizuschleichen (Verstand + Heimlichkeit = 5W10).<br/>SL: normales Risiko, DV 3, Position Kontrolliert.<br/>Wurf: 3, 5, 6, 7, 9 → 3 Erfolge (6,7,9).<br/>DV 3 mit 3 Erfolgen = <strong>Erfolg</strong>.<br/>SL: „Du schlüpfst leise am Wächter vorbei. Wenn du handeln willst, stehst du in Position hinter ihm.“</p>
+</blockquote>
+</section>
+<section class="level4 unnumbered" id="subsec:ex-sb-only">
+<h3 class="unnumbered">Beispiel 2: Nur Story-Beats hinzufügen</h3>
+<blockquote>
+<p><strong>Beispiel 2 – Story-Beats hinzufügen</strong></p>
+<p>Gleiche Lage. Lyra würfelt 5W10: 1, 4, 6, 6, 8.<br/>Erfolge: 3 (6,6,8). Eine 1 → 1 SB für die SL.<br/>DV 3 mit 3 Erfolgen = <strong>Erfolg</strong> mit 1 SB.<br/>Ausgabe der SL (1 SB = gering): „Du kommst am Wächter vorbei, aber dein Umhang verfängt sich und reißt. Das Geräusch hallt – im nächsten Raum gilt ein Malus von -1 auf die Position bei Heimlichkeitsproben.“</p>
+</blockquote>
+</section>
+<section class="level4 unnumbered" id="subsec:ex-boons-only">
+<h3 class="unnumbered">Beispiel 3: Nur Gunst hinzufügen</h3>
+<blockquote>
+<p><strong>Beispiel 3 – Gunst hinzufügen</strong></p>
+<p>Später erklettert Lyra eine lockere Steinmauer (Körper + Athletik = 4W10). DV 3.<br/>Wurf: 2,3,4,5 → 0 Erfolge = <strong>Fehlschlag</strong>.<br/>Die SL vergibt <strong>2 Gunst</strong>. „Du rutschst ab und landest hart, 1 Schaden. Notiere 2 Gunst – damit kannst du später das Blatt wenden.“<br/>Beim nächsten Versuch gibt Lyra 1 Gunst aus, um einen Würfel neu zu werfen, und verwandelt Misserfolg in Erfolg.</p>
+</blockquote>
+</section>
+<section class="level4 unnumbered" id="subsec:ex-full">
+<h3 class="unnumbered">Beispiel 4: Alles zusammen</h3>
+<blockquote>
+<p><strong>Beispiel 4 – SB + Gunst + Position</strong></p>
+<p>Die Gruppe flieht, während der Turm einstürzt. Eine bröckelnde Treppe versperrt den Ausgang.<br/>SL: „Verzweifelt. DV 4, damit alle sicher hinüberkommen.“<br/>Lyra geht voran und würfelt 6W10 (Körper + Athletik + Hilfe): 1,2,6,7,7,9.<br/>4 Erfolge gegen DV 4 = Erfolg. 1 Würfel zeigt eine 1 = 1 SB für die SL. Position Verzweifelt.<br/>SL: „Ihr kommt alle hinüber, aber die letzte Stufe bricht hinter euch weg. Ich gebe 1 SB aus: Euer Fluchtweg ist fort. Ihr braucht einen neuen Weg nach draußen.“<br/><strong>Lektion:</strong> Selbst bei einem Erfolg könnt ihr mit SB die Fiktion zum Drama hin biegen, ohne den Sieg des Spielers zu tilgen.</p>
+</blockquote>
+<div class="center">
 </div>
-<h4>Beispiel 2 — Story-Beats hinzufügen</h4>
-<div class="panel">
-<p>Gleiche Situation. Lyra würfelt 5W10: 1, 4, 6, 6, 8.<br/>
-    Erfolge: 3 (6,6,8). Eine 1 → 1 SB für die SL.<br/>
-    DV 3 mit 3 Erfolgen = <strong>Erfolg</strong> mit 1 SB.<br/>
-    SL-Ausgabe (1 SB = Gering): „Du kommst am Wächter vorbei, aber dein Umhang verhakt sich und reißt. Das Geräusch hallt wider — der nächste Raum hat -1 Position bei Heimlichkeitsproben."</p>
-</div>
-<h4>Beispiel 3 — Gunsten hinzufügen</h4>
-<div class="panel">
-<p>Später erklimmt Lyra eine lose Steinmauer (Athletik + Körper = 4W10). DV 3.<br/>
-    Wurf: 2,3,4,5 → 0 Erfolge = <strong>Fehlschlag</strong>.<br/>
-    Die SL gewährt <strong>2 Gunsten</strong>. „Du rutschst ab und landest hart, nimmst 1 Schaden. Markiere 2 Gunsten — du kannst sie später nutzen, um das Blatt zu wenden."<br/>
-    Beim nächsten Versuch gibt Lyra 1 Gunst aus, um einen Würfel neu zu würfeln, und verwandelt Scheitern in Erfolg.</p>
-</div>
-<h4>Beispiel 4 — SB + Gunsten + Position</h4>
-<div class="panel">
-<p>Die Gruppe flieht, während der Turm einstürzt. Eine bröckelnde Treppe blockiert den Ausgang.<br/>
-    SL: „Verzweifelt. DV 4, um alle sicher hinüberzubringen."<br/>
-    Lyra führt an und würfelt 6W10 (Körper + Athletik + Hilfe): 1,2,6,7,7,9.<br/>
-    4 Erfolge gegen DV 4 = Erfolg. Eine gewürfelte 1 = 1 SB für die SL. Position Verzweifelt.<br/>
-    SL: „Ihr schafft es alle hinüber, aber die letzte Stufe stürzt hinter euch ein. Ich gebe 1 SB aus: Euer Fluchtweg ist verschwunden. Ihr braucht einen neuen Weg hinaus."<br/>
-<strong>Lektion:</strong> Selbst bei einem Erfolg lassen SB euch die Fiktion in Richtung Drama biegen, ohne den Sieg des Spielers auszulöschen.</p>
-</div>
-<h3>Kernablauf-Flussdiagramm</h3>
-<p class="text-sm text-muted">Das Folgende fasst das Kernablauf-Flussdiagramm des Kapitels als lineares Verfahren zusammen.</p>
-<ul class="flow-list">
-<li><strong>Die Szene rahmen</strong> (was steht auf dem Spiel?)</li>
-<li class="flow-arrow">↓</li>
-<li><strong>Der Spieler verkündet seine Absicht</strong> (Attribut + Fertigkeit)</li>
-<li class="flow-arrow">↓</li>
-<li><strong>Die SL legt die Position fest</strong> (Dominant/Kontrolliert/Verzweifelt)</li>
-<li class="flow-arrow">↓</li>
-<li><strong>Die SL legt den DV fest</strong> (Standard 3)</li>
-<li class="flow-arrow">↓</li>
-<li><strong>Der Spieler würfelt den Würfelpool</strong> — zählt Erfolge (6–9 = 1, eine 10 = 2) und 1en (SB)</li>
-<li class="flow-arrow">↓</li>
-<li><strong>Vergleicht Erfolge mit dem DV:</strong>
+<blockquote>
+<p><strong>Kapitelzusammenfassung: Die Kernabläufe auf einer Seite</strong></p>
 <ul>
-<li>E ≥ DV, SB = 0 → <strong>Klarer Erfolg</strong></li>
-<li>E ≥ DV, SB &gt; 0 → <strong>Erfolg mit SB</strong></li>
-<li>0 &lt; E &lt; DV → <strong>Teilerfolg</strong> (1 Gunst erhalten)</li>
-<li>E = 0 → <strong>Fehlschlag</strong> (2 Gunsten erhalten)</li>
+<li><p><strong>Eure Aufgabe:</strong> Druck rahmen, Konsequenzen verfolgen, die Fiktion in Bewegung halten.</p></li>
+<li><p><strong>Standardeinstellungen:</strong> DV 3, Position Kontrolliert, ein kurzer Zähler.</p></li>
+<li><p><strong>Kernablauf:</strong> Verkünden → Position/DV festlegen → Würfeln → Ergebnis → Konsequenzen.</p></li>
+<li><p><strong>Ergebnisse:</strong> Klarer Erfolg, Erfolg mit SB, Teilerfolg (1 Gunst erhalten), bedeutsamer Fehlschlag (2 Gunst erhalten).</p></li>
+<li><p><strong>Story-Beats:</strong> Gebt 1 (gering), 2 (mäßig), 3+ (groß) aus.</p></li>
+<li><p><strong>Goldene Regel:</strong> Im Zweifel entscheidet zugunsten der Geschichte. Schlagt es später nach.</p></li>
 </ul>
-</li>
-<li class="flow-arrow">↓</li>
-<li>Klarer Erfolg geht direkt zum nächsten Spieler über. Erfolg mit SB, Teilerfolg und Fehlschlag laufen über: <strong>Die SL gibt SB aus</strong> (Komplikationen, Zähler)</li>
-<li class="flow-arrow">↓</li>
-<li><strong>Das Rampenlicht an den nächsten Spieler weitergeben</strong></li>
-</ul>
-<div class="panel panel-blue">
-<div class="panel-title">Kapitelzusammenfassung: Grundlegende Abläufe auf einer Seite</div>
-<ul>
-<li><strong>Eure Aufgabe:</strong> Druck rahmen, Konsequenzen verfolgen, die Fiktion in Bewegung halten.</li>
-<li><strong>Standardeinstellungen:</strong> DV 3, Position Kontrolliert, ein kurzer Zähler.</li>
-<li><strong>Kernablauf:</strong> Verkünden → Position/DV festlegen → Würfeln → Ergebnis → Konsequenzen.</li>
-<li><strong>Ergebnisse:</strong> Klarer Erfolg, Erfolg mit SB, Teilerfolg (1 Gunst erhalten), Fehlschlag (2 Gunsten erhalten).</li>
-<li><strong>Story-Beats:</strong> Gebt 1 (gering), 2 (mäßig), 3+ (groß) aus.</li>
-<li><strong>Goldene Regel:</strong> Im Zweifel entscheidet zugunsten der Geschichte. Schlagt es später nach.</li>
-</ul>
-</div>
-<h2 id="risk">Risiko</h2>
-<p>Warum Risiko der Motor dieses Spiels ist — und warum Sicherheit langweilig ist —, steht in Kapitel 1. Was folgt, ist der Teil, den ihr am Tisch nutzt: was ein Story-Beat eigentlich ist, und wann man einen ausgibt.</p>
+</blockquote>
+</section>
+</section>
+<section class="level3" id="sec:gm-risk-drama">
+<h2 id="risk-as-the-engine-of-drama">Risiko als Motor des Dramas</h2>
+<p><strong>Fate’s Edge</strong> beruht auf <strong>bedeutsamem Risiko</strong>. Sicherheit ist langweilig. Wenn Figuren etwas zu verlieren haben – Ruf, Verbündete, Ideale, ihr Leben –, werden ihre Taten heldenhaft oder auf tragische Weise unvergesslich.</p>
+<p>Euer wichtigstes Werkzeug zur Risikosteuerung ist die <strong>Story-Beat-(SB-)</strong>Ökonomie. Zeigen die Würfel eine <strong>1</strong>, reagiert die Welt. Die SL erhält SB, um Komplikationen einzuführen, Bedrohungen zu steigern oder verborgene Gefahren zu enthüllen. <strong>Wichtig:</strong> SB entstehen bei <em>jedem</em> Wurf, der eine 1 zeigt – egal, ob der Wurf insgesamt gelingt oder misslingt. Sie sind keine Strafe, sondern Treibstoff für eine unvorhersehbare, lebendige Erzählung.</p>
+<p>Beispiel: Ein gelungener Schwerthieb besiegt einen Gegner. Ein ausgegebener Story-Beat könnte bedeuten, dass die Klinge schartig wird oder dass die Niederlage einen mächtigeren Feind anlockt. Das Drama geht weiter.</p>
+<section class="level4" id="sub:what-are-story-beats">
 <h3>Was sind Story-Beats wirklich?</h3>
-<p>Neue SLs fragen oft: <em>„Was sind Story-Beats eigentlich? Sind sie nur Komplikationen? Sind sie eine Ressource, die ich für den großen Moment horten sollte?"</em></p>
-<p>Die Antwort ist einfacher und tiefgründiger, als ihr erwarten würdet. <strong>Story-Beats sind die Erlaubnis des Spiels, die Dinge interessant zu machen.</strong></p>
-<p>Jedes Mal, wenn ein Spieler eine 1 würfelt, lädt er die Welt ein, zurückzudrängen. Die Würfel haben gesprochen: Etwas ist leicht schiefgegangen, oder leicht abgewichen, oder leicht <em>unerwartet</em>. Das SB ist eure Lizenz, diese Einladung zu ehren. Es ist keine Bestrafung. Es ist keine Strafe. Es ist das Universum, das sagt: <em>„Ja, und…"</em></p>
-<div class="panel panel-gold">
-<div class="panel-title">Die Geheimwaffe der SL</div>
+<p>Neue SL fragen oft: <em>„Was sind Story-Beats eigentlich? Nur Komplikationen? Eine Ressource, die ich für den großen Moment horten sollte?“</em></p>
+<p>Die Antwort ist einfacher und tiefer, als ihr vielleicht erwartet. <strong>Story-Beats sind die Erlaubnis des Spiels, die Dinge interessant zu machen.</strong></p>
+<p>Jedes Mal, wenn ein Spieler eine 1 würfelt, lädt er die Welt ein, zurückzuschlagen. Die Würfel haben gesprochen: Etwas ist ein wenig schiefgegangen, ein wenig aus dem Ruder gelaufen oder ein wenig <em>unerwartet</em>. Der SB ist eure Lizenz, diese Einladung anzunehmen. Er ist keine Strafe. Kein Malus. Er ist das Universum, das sagt: <em>„Ja, und …“</em></p>
+<blockquote>
+<p><strong>Die Geheimwaffe der SL</strong></p>
 <p><strong>Story-Beats sind euer primäres Tempo-Werkzeug.</strong></p>
 <p>Eine Szene ohne SB ist eine Szene, in der die Spieler die Kontrolle haben. Eine Szene mit SB ist eine Szene, in der die Welt zurückdrängt. Die beiden sollten sich abwechseln. Wenn ihr SB früh und oft ausgebt, erzeugt ihr Druck. Wenn ihr sie hortet, wirkt die Szene flach.</p>
-<blockquote><em>„Spart eure Story-Beats nicht für den Höhepunkt. Der Höhepunkt besteht aus den Story-Beats, die ihr unterwegs ausgegeben habt."</em>
-<span class="attribution">— Der Graue Wanderer</span></blockquote>
-</div>
+<p><em>„Spart eure Story-Beats nicht für den Höhepunkt auf. Der Höhepunkt besteht aus den Story-Beats, die ihr unterwegs ausgegeben habt.“</em> — Der Graue Wanderer</p>
+</blockquote>
+<section class="level5" id="what-sb-are-not">
 <h4>Was SB nicht sind</h4>
 <p>SB sind nicht:</p>
 <ul>
-<li><strong>Bestrafungen.</strong> Sie sind nicht die Art der SL zu sagen „du hast versagt". Sie sind die Art der Welt zu sagen „etwas Interessantes ist passiert".</li>
-<li><strong>Eine begrenzte Ressource.</strong> Ihr seid nicht durch SB eingeschränkt. Wenn die Fiktion eine Komplikation verlangt, führt sie ein — selbst mit 0 SB. SB sagen euch nur: <em>Spieler haben hier 1en gewürfelt; sie wollen, dass die Welt zurückdrängt.</em></li>
-<li><strong>Einmalige Effekte.</strong> Ein einzelnes SB kann eine Komplikation erzeugen, die durch die ganze Sitzung nachhallt. Ein Wächter, der jetzt alarmiert ist, wird später ein Problem sein.</li>
+<li><p><strong>Strafen.</strong> Sie sind nicht die Art der SL zu sagen „du bist gescheitert“. Sie sind die Art der Welt zu sagen „etwas Interessantes ist passiert“.</p></li>
+<li><p><strong>Eine begrenzte Ressource.</strong> Ihr seid nicht durch SB eingeschränkt. Wenn die Fiktion eine Komplikation verlangt, führt sie ein — selbst mit 0 SB. SB sagen euch nur: <em>Spieler haben hier 1en gewürfelt; sie wollen, dass die Welt zurückdrängt.</em></p></li>
+<li><p><strong>Einmalige Effekte.</strong> Ein einzelnes SB kann eine Komplikation erzeugen, die durch die ganze Sitzung nachhallt. Ein Wächter, der jetzt alarmiert ist, wird später ein Problem sein.</p></li>
 </ul>
+</section>
+<section class="level5" id="what-sb-are">
 <h4>Was SB sind</h4>
 <p>SB sind:</p>
 <ul>
-<li><strong>Erzählerischer Treibstoff.</strong> Sie geben euch die Erlaubnis zu eskalieren, zu verdrehen, zu überraschen.</li>
-<li><strong>Spielererzeugter Druck.</strong> Die Spieler haben 1en gewürfelt. Sie sagen euch: <em>„Mach das interessant."</em></li>
-<li><strong>Spannungserzeuger.</strong> Jedes ausgegebene SB ist ein Moment, in dem die Pläne der Spieler leicht schiefgehen — oder komplizierter werden.</li>
-<li><strong>Geschichtssamen.</strong> Eine kleine Komplikation jetzt kann später zu einem großen Handlungsstrang heranwachsen.</li>
+<li><p><strong>Erzählerischer Treibstoff.</strong> Sie geben euch die Erlaubnis zu eskalieren, zu verdrehen, zu überraschen.</p></li>
+<li><p><strong>Von den Spielern erzeugter Druck.</strong> Die Spieler haben 1en gewürfelt. Sie sagen euch: <em>„Macht das interessant.“</em></p></li>
+<li><p><strong>Spannungserzeuger.</strong> Jeder ausgegebene SB ist ein Moment, in dem die Pläne der Spieler ein wenig schiefgehen – oder komplizierter werden.</p></li>
+<li><p><strong>Geschichtssamen.</strong> Eine kleine Komplikation jetzt kann später zu einem großen Handlungsstrang heranwachsen.</p></li>
 </ul>
+</section>
+<section class="level5" id="a-practical-example">
 <h4>Ein praktisches Beispiel</h4>
 <p>Stellt euch vor, die Gruppe schleicht an einem Wächter vorbei. Der Gauner würfelt Heimlichkeit und erhält 3 Erfolge gegen DV 3 — ein Klarer Erfolg. Aber einer der Würfel zeigt eine 1. Die SL erhält 1 SB.</p>
 <p><em>Was bedeutet das SB?</em></p>
-<p>Es bedeutet nicht, dass der Gauner scheitert. Es bedeutet, dass die Welt es bemerkt. Der Wächter sieht den Gauner nicht, aber ein loser Stein schrammt über den Boden. Der Wächter blickt auf, späht in die Dunkelheit und murmelt: <em>„Wahrscheinlich nur eine Ratte…"</em>, bevor er zu seinem Posten zurückkehrt. Der Wächter ist nun <em>leicht misstrauisch</em>. Später, wenn die Gruppe tiefer in der Anlage ist, wird dieser Wächter aufmerksamer sein. Ein späterer Fehlschlag könnte einen vollständigen Alarm auslösen.</p>
+<p>Es bedeutet nicht, dass der Schurke scheitert. Es bedeutet, dass die Welt etwas bemerkt. Die Wache sieht den Schurken nicht, aber ein loser Stein kullert über den Boden. Die Wache blickt auf, späht ins Dunkel und murmelt: <em>„Bestimmt nur eine Ratte …“</em>, bevor sie auf ihren Posten zurückkehrt. Die Wache ist jetzt <em>leicht misstrauisch</em>. Später, wenn die Gruppe tiefer im Gelände ist, wird diese Wache aufmerksamer sein. Ein späterer Fehlschlag könnte vollen Alarm auslösen.</p>
 <p><strong>Das ist ein Story-Beat.</strong> Eine kleine Konsequenz, die mit der Zeit wächst. Ein Samen, gepflanzt für künftiges Drama.</p>
+</section>
+</section>
+<section class="level4" id="sub:sb-spend-menu">
 <h3>Das SB-Ausgabemenü</h3>
 <p>Nutzt dieses Menü, um eure Ausgaben zu leiten. Die aufgeführten Kosten sind Richtlinien, keine Regeln. Eine 1-SB-Komplikation in einer Szene könnte in einer anderen eine 2-SB-Komplikation sein.</p>
-<div class="table-wrap">
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>SB-Kosten</th><th>Effekt</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>SB-Kosten</strong></th>
+<th style="text-align: left;"><strong>Effekt</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>1 SB</td><td><strong>Geringer Druck:</strong> Lärm, Ablenkung, ein 4–6-Segment-Zähler tickt +1, Position verschlechtert sich um eine Stufe.</td></tr>
-<tr><td>2 SB</td><td><strong>Mäßiger Rückschlag:</strong> Alarm ausgelöst, Deckung/Vorteil verloren, geringerer Feind erscheint, Gruppe wird kurzzeitig getrennt.</td></tr>
-<tr><td>3+ SB</td><td><strong>Ernste Schwierigkeiten:</strong> Verstärkung trifft ein, wichtige Ausrüstung geht kaputt, eine große Wendung verschiebt die Szene, Autorität trifft ein, die Umgebung ändert sich dramatisch.</td></tr>
+<tr>
+<td style="text-align: left;">1 SB</td>
+<td style="text-align: left;"><strong>Geringer Druck:</strong> Lärm, Ablenkung, ein 4–6-Segment-Zähler tickt +1, Position verschlechtert sich um eine Stufe.</td>
+</tr>
+<tr>
+<td style="text-align: left;">2 SB</td>
+<td style="text-align: left;"><strong>Mäßiger Rückschlag:</strong> Alarm ausgelöst, Deckung/Vorteil verloren, geringerer Feind erscheint, Gruppe wird kurzzeitig getrennt.</td>
+</tr>
+<tr>
+<td style="text-align: left;">3+ SB</td>
+<td style="text-align: left;"><strong>Ernste Schwierigkeiten:</strong> Verstärkung trifft ein, wichtige Ausrüstung geht kaputt, eine große Wendung verschiebt die Szene, Autorität trifft ein, die Umgebung ändert sich dramatisch.</td>
+</tr>
 </tbody>
 </table></div>
 </div>
 <p><strong>Profi-Tipp:</strong> Ein starker Beat (z. B. 3 SB für Verstärkung) erzeugt mehr Drama als drei schwache Beats (1+1+1 SB für Lärm). Seid großzügig — ungenutztes SB ist verschwendeter Schwung. Ein starker Beat erzeugt eine Erinnerung. Drei schwache Beats erzeugen eine Unschärfe. Die Spieler werden sich an die Verstärkung erinnern. Sie werden sich nicht an die drei Male erinnern, in denen ein Wächter aufblickte.</p>
-<p><em>Gebt eure SB aus. Gebt sie früh aus. Gebt sie oft aus. Der große Moment besteht aus den kleinen Momenten, die ihr bereits ausgegeben habt. Denkt aber daran, auch große Momente zu haben.</em></p>
+<p><em>Gebt eure SB aus. Gebt sie früh aus. Gebt sie oft aus. Der große Moment besteht aus den kleinen Momenten, die ihr schon ausgegeben habt – aber denkt daran, große Momente zu <strong>haben</strong>.</em></p>
+</section>
+<section class="level4" id="sub:complication-craft">
+<h3>Die Kunst der Komplikation</h3>
+<p> </p>
+<p>Zu wissen, was ein SB kostet, ist die leichte Hälfte. Die schwere Hälfte ist zu wissen, was man damit <em>kauft</em> – und das ist Handwerk, keine Tabelle. Die zugrunde liegende Regel ist kurz:</p>
+<blockquote>
+<p><strong>Der Prüfstein einer guten Komplikation</strong></p>
+<p><strong>Eine gute Komplikation gibt dem Spieler eine Wahl. Eine schlechte nimmt ihm eine.</strong></p>
+<p>Bevor ihr ausgebt, stellt drei Fragen:</p>
+<ul>
+<li><p><strong>Gibt das dem Tisch eine Entscheidung?</strong> Wenn die einzig mögliche Antwort „oh nein“ ist, habt ihr ein Ergebnis geschrieben, keine Komplikation.</p></li>
+<li><p><strong>Bringt das die Geschichte irgendwohin?</strong> Eine Komplikation, die die Szene an ihren Anfang zurücksetzt, hat euch einen SB für nichts gekostet.</p></li>
+<li><p><strong>Ist das interessanter als das, was gerade passieren wollte?</strong> Wenn nicht, legt den SB zurück und gebt ihn aus, wenn es so weit ist.</p></li>
+</ul>
+</blockquote>
+<section class="level5" id="the-same-beat-written-twice">
+<h4>Derselbe Beat, zweimal geschrieben</h4>
+<p>Der Unterschied liegt selten in der Schwere. Fast immer liegt er darin, ob dem Spieler noch etwas zu tun bleibt.</p>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Nimmt die Wahl</strong></th>
+<th style="text-align: left;"><strong>Gibt eine Wahl zurück</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">„Die Wache sieht dich. Du bist erwischt.“</td>
+<td style="text-align: left;">„Die Wache dreht sich zum Geräusch um. Du hast einen Atemzug, bevor sie dich sieht. Was tust du?“</td>
+</tr>
+<tr>
+<td style="text-align: left;">„Du erleidest Schaden 2.“</td>
+<td style="text-align: left;">„Die Klinge kommt tief, und du kannst nicht zugleich das Gleichgewicht halten und das Kontobuch festhalten. Was lässt du los?“</td>
+</tr>
+<tr>
+<td style="text-align: left;">„Du scheiterst. Das Schloss geht nicht auf.“</td>
+<td style="text-align: left;">„Der Dietrich bricht im Schloss ab. Jetzt klemmt es endgültig – brichst du die Tür auf und weckst das Haus, oder suchst du einen anderen Weg hinein?“</td>
+</tr>
+<tr>
+<td style="text-align: left;">„Die Brücke stürzt ein. Du fällst.“</td>
+<td style="text-align: left;">„Die Brücke gibt nach. Du kannst allein die andere Seite erreichen oder das Seil halten und mit dem stürzen, der hinter dir ist.“</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Jeder Eintrag rechts kostet denselben SB wie der links daneben. Jeder ist für die Figuren mindestens genauso schlimm. Der Unterschied ist, dass die Spieler weiterhin spielen.</p>
+</section>
+<section class="level5" id="three-shapes-that-always-work">
+<h4>Drei Formen, die immer funktionieren</h4>
+<ul>
+<li><p><strong>Die Gabelung.</strong> Zwei Kosten, wählt eine. „Ihr könnt die Pferde retten oder die Ladung.“ Die Spieler zeigen euch, was ihnen wichtig ist, und ihr wisst nun, was ihr nächste Sitzung bedrohen könnt.</p></li>
+<li><p><strong>Die Uhr läuft.</strong> Noch geht nichts schief – etwas <em>beginnt</em> schiefzugehen. „Vier Straßen weiter beginnt die Alarmglocke zu läuten.“ Rückt einen Bedrohungszähler vor und lasst den Tisch den Countdown spüren.</p></li>
+<li><p><strong>Der angehängte Preis.</strong> Sie bekommen genau, was sie wollten, und die Welt schickt die Rechnung. Das ist der Teufelspakt: Bietet ihn laut an und lasst sie ihn ablehnen.</p></li>
+</ul>
+<p>Eine vierte Form verdient einen Namen, weil man so leicht zu ihr greift und sie so selten die beste ist: <strong>der glatte Treffer</strong>. „Es greift an; du erleidest Schaden 2.“ Das ist eine legitime Ausgabe und manchmal genau richtig – aber es ist die einzige Option, die vom Spieler nichts verlangt. Wenn ihr in einer Szene dreimal danach greift, würfelt ihr Schaden in einem Spiel, das keine Schadenswürfe kennt. Siehe <em>Gegnerzüge</em> in „Szenarien leiten“, worauf ihr stattdessen ausgeben könnt.</p>
+</section>
+<section class="level5" id="do-not-spend-to-punish">
+<h4>Gebt nicht aus, um zu bestrafen</h4>
+<p>Am deutlichsten liegt man falsch, wenn man einen SB als Rechnung für einen schlechten Wurf behandelt. Eine 1 ist kein Fehler des Spielers; es ist ein Würfel, den er ohnehin werfen musste, und der daraus entstandene SB ist das Spiel, das euch eine Erlaubnis gibt – nicht ihm eine Strafe. Wenn eine Komplikation nur befriedigt, weil der Spieler schlecht gewürfelt hat, ist sie eine Strafe im Gewand einer Komplikation. Legt sie zurück.</p>
+</section>
+</section>
+<section class="level4" id="sub:sb-cycle">
 <h3>Der SB-Kreislauf</h3>
 <p>Die SB-Ökonomie erzeugt einen positiven Kreislauf:</p>
 <ol>
-<li><strong>Spieler würfeln.</strong> Sie gelingen oder scheitern, aber die Würfel zeigen 1en.</li>
-<li><strong>Die SL erhält SB.</strong> Der Welt wird die Erlaubnis gegeben, zurückzudrängen.</li>
-<li><strong>Die SL gibt SB aus.</strong> Eine Komplikation wird eingeführt.</li>
-<li><strong>Spieler reagieren.</strong> Sie passen sich an, überwinden, oder scheitern erneut.</li>
-<li><strong>Der Kreislauf wiederholt sich.</strong> Jeder Wurf erzeugt neue SB, neue Komplikationen, neues Drama.</li>
+<li><p><strong>Spieler würfeln.</strong> Sie gelingen oder scheitern, aber die Würfel zeigen 1en.</p></li>
+<li><p><strong>Die SL erhält SB.</strong> Der Welt wird die Erlaubnis gegeben, zurückzudrängen.</p></li>
+<li><p><strong>Die SL gibt SB aus.</strong> Eine Komplikation wird eingeführt.</p></li>
+<li><p><strong>Spieler reagieren.</strong> Sie passen sich an, überwinden, oder scheitern erneut.</p></li>
+<li><p><strong>Der Kreislauf wiederholt sich.</strong> Jeder Wurf erzeugt neue SB, neue Komplikationen, neues Drama.</p></li>
 </ol>
-<p>Der Kreislauf stoppt nie, weil die Würfel nie aufhören zu rollen. Ein Fehlschlag erzeugt 2 Gunsten, und die SL gibt SB aus. Ein Teilerfolg erzeugt 1 Gunst. Sogar ein Klarer Erfolg mit einer 1 erzeugt SB. Die Geschichte bewegt sich immer vorwärts.</p>
-<blockquote><em>„Die SB-Ökonomie ist der Motor des Dramas. Sie verwandelt jeden Wurf in eine Frage: Was passiert als Nächstes?"</em>
-<span class="attribution">— Der Graue Wanderer</span></blockquote>
+<p>Der Kreislauf hört nie auf, weil die Würfel nie aufhören zu rollen. Ein bedeutsamer Fehlschlag erzeugt 2 Gunst, und die SL gibt etwaige SB aus. Ein Teilerfolg erzeugt 1 Gunst. Selbst ein Klarer Erfolg mit einer 1 erzeugt SB. Die Geschichte bewegt sich immer vorwärts.</p>
+<p><em>„Die SB-Ökonomie ist der Motor des Dramas. Sie macht aus jedem Wurf eine Frage: Was geschieht als Nächstes?“</em> — Der Graue Wanderer</p>
+</section>
+</section>
+<section class="level3" id="sec:gm-toolkit">
+<h2 id="your-toolkit">Euer Werkzeugkasten</h2>
+<p>Um euch beim Lenken der Geschichte zu helfen, bietet <strong>Fate’s Edge</strong> miteinander verzahnte Werkzeuge:</p>
+<ul>
+<li><p><strong>Würfelpool:</strong> Attribut + Fertigkeit in W10. 6+ = Erfolg. 1 = ein Story-Beat (SB) für euch. Vergleicht die Erfolge mit dem nach Einsatz festgelegten Schwierigkeitswert (DV).</p></li>
+<li><p><strong>Position und Effekt:</strong> Die Position (Dominant/Kontrolliert/Verzweifelt) legt fest, was bei einem Misserfolg auf dem Spiel steht. Der Effekt (Begrenzt/Standard/Groß) beschreibt, was ein klarer Erfolg erreicht.</p></li>
+<li><p><strong>Zähler:</strong> visuelle Anzeigen für laufende Herausforderungen (z. B. Schloss mit 4 Segmenten, Aufstieg einer Fraktion mit 8 Segmenten).</p></li>
+<li><p><strong>Konsequenzendeck (optional):</strong> Ein normales Kartendeck, um thematische Komplikationen zu erzeugen, wenn SB ausgegeben werden. Die Farben deuten die Art des Ärgers an.</p></li>
+</ul>
+<p>Diese Werkzeuge sind darauf ausgelegt, schnell gelernt und intuitiv genutzt zu werden, und treten in den Hintergrund, damit ihr und eure Spieler euch auf die Geschichte konzentrieren könnt.</p>
+<section class="level4" id="sub:dv-and-challenge">
 <h3>Über Schwierigkeitswerte und Herausforderung</h3>
 <p>Ein Spieler mit 8 Würfeln bewältigt DV 3 mühelos. Das ist kein Problem. Das ist das System, das wie beabsichtigt funktioniert.</p>
+<section class="level5" id="do-not-inflate-dvs-arbitrarily">
 <h4>Bläht DVs nicht willkürlich auf</h4>
-<p>Die Versuchung ist verständlich: Ein Spieler würfelt viele Würfel, also wollt ihr die Dinge „schwerer" machen. Also setzt ihr DV 4, wo DV 3 reichen würde. Dann DV 5, wo DV 4 reichen würde.</p>
+<p>Die Versuchung ist verständlich: Ein Spieler würfelt viele Würfel, also wollt ihr es „schwerer“ machen. Also setzt ihr DV 4, wo DV 3 reichen würde. Dann DV 5, wo DV 4 reichen würde.</p>
 <p><strong>Tut das nicht.</strong></p>
 <p>Hier ist warum:</p>
 <ul>
-<li><strong>Niedrige DVs sind kein Versagen der Herausforderung.</strong> Ein Spieler, der in einen großen Würfelpool investiert hat, hat sich das Recht <em>verdient</em>, bei Grundaufgaben routinemäßig erfolgreich zu sein. DV 3 ist der Standard. Das ist beabsichtigt.</li>
-<li><strong>Erfolg ohne Story-Beats ist immer noch Erfolg.</strong> Ein Klarer Erfolg (E ≥ DV, SB = 0) ist ein gültiges Ergebnis. Der Spieler ist sauber erfolgreich gewesen. Seine Kompetenz wurde belohnt.</li>
-<li><strong>Klare Erfolge hungern die Gunst-Ökonomie aus.</strong> Wenn ein Spieler 8 Würfel gegen DV 3 würfelt und sauber erfolgreich ist, hat er keine Gunsten verdient. Das ist kein Fehler — es ist der Kompromiss dafür, hochkompetent zu sein. Er hat dramatische Umschwünge gegen Verlässlichkeit eingetauscht.</li>
-<li><strong>Willkürliche DV-Inflation bricht die Mathematik.</strong> Wenn ihr für jedes gewöhnliche Schloss DV 4 setzt, bestraft ihr effektiv den Spieler dafür, in seine Fertigkeiten investiert zu haben. Die Wahrscheinlichkeiten des Spiels gehen davon aus, dass DV 3 die Grundlage ist.</li>
+<li><p><strong>Niedrige DVs sind kein Versagen der Herausforderung.</strong> Ein Spieler, der in einen großen Würfelpool investiert hat, hat sich das Recht <em>verdient</em>, bei Grundaufgaben routinemäßig erfolgreich zu sein. DV 3 ist der Standard. Das ist beabsichtigt.</p></li>
+<li><p><strong>Erfolg ohne Story-Beats ist immer noch Erfolg.</strong> Ein Klarer Erfolg (E ≥ DV, SB = 0) ist ein gültiges Ergebnis. Der Spieler ist sauber erfolgreich gewesen. Seine Kompetenz wurde belohnt.</p></li>
+<li><p><strong>Klare Erfolge hungern die Gunst-Ökonomie aus.</strong> Wenn ein Spieler 8 Würfel gegen DV 3 würfelt und sauber erfolgreich ist, hat er keine Gunsten verdient. Das ist kein Fehler — es ist der Kompromiss dafür, hochkompetent zu sein. Er hat dramatische Umschwünge gegen Verlässlichkeit eingetauscht.</p></li>
+<li><p><strong>Willkürliches Aufblähen der DV zerstört die Mathematik.</strong> Wenn ihr für jedes gewöhnliche Schloss DV 4 ansetzt, bestraft ihr den Spieler faktisch dafür, in seine Fertigkeiten investiert zu haben. Die Wahrscheinlichkeiten des Spiels gehen von DV 3 als Grundwert aus.</p></li>
 </ul>
+</section>
+<section class="level5" id="when-to-raise-dv">
 <h4>Wann ihr den DV erhöht</h4>
 <p>Erhöht den Schwierigkeitswert, wenn die Fiktion es verlangt:</p>
 <ul>
-<li>Ein gewöhnliches Schloss ist DV 3.</li>
-<li>Ein Meisterschloss, von einem Gildenhandwerker gefertigt, ist DV 4.</li>
-<li>Ein magisch geschützter Tresor, von einem Runenwahrer versiegelt, ist DV 5.</li>
-<li>Die fünf Schutzsiegel an der Tresortür sind keine einzelne DV-Probe — sie sind ein <strong>Zähler</strong>.</li>
+<li><p>Ein gewöhnliches Schloss ist DV 3.</p></li>
+<li><p>Ein Meisterschloss, von einem Gildenhandwerker gefertigt, ist DV 4.</p></li>
+<li><p>Ein magisch geschützter Tresor, von einem Runenwahrer versiegelt, ist DV 5.</p></li>
+<li><p>Die fünf Schutzsiegel an der Tresortür sind keine einzelne DV-Probe — sie sind ein <strong>Zähler</strong>.</p></li>
 </ul>
 <p>Der DV sagt dem Spieler <em>wie schwer dieses spezifische Schloss ist</em>. Die Fiktion sagt ihm <em>warum</em>.</p>
+</section>
+<section class="level5" id="the-timer-a-better-tool-than-inflated-dv">
 <h4>Der Zähler: Ein besseres Werkzeug als aufgeblähter DV</h4>
 <p>Betrachtet die Tresortür mit fünf Schutzsiegeln. Ein einziger Wurf, um alle fünf zu knacken, wäre ein hoher DV (5+), aber es wäre auch ein langweiliger Wurf. Stattdessen:</p>
 <ol>
-<li>Legt das Ziel fest: <em>„Der Tresor hat fünf Schutzsiegel. Jedes muss der Reihe nach gebrochen werden."</em></li>
-<li>Setzt einen sichtbaren Zähler: <strong>Tresorsiegel [6]</strong>.</li>
-<li>Jeder erfolgreiche Handwerks- oder Arkanawurf (DV 3–4) löscht ein Segment des Zählers.</li>
-<li>Jeder Fehlschlag lässt einen Bedrohungszähler ticken: <strong>Wachpatrouille [4]</strong> oder <strong>Alarmfortschritt [4]</strong>.</li>
+<li><p>Legt das Ziel fest: <em>„Der Tresor hat fünf Schutzzauber. Jeder muss der Reihe nach gebrochen werden.“</em></p></li>
+<li><p>Setzt einen sichtbaren Zähler: <strong>Tresorsiegel [6]</strong>.</p></li>
+<li><p>Jeder erfolgreiche Handwerks- oder Arkanawurf (DV 3–4) löscht ein Segment des Zählers.</p></li>
+<li><p>Jeder Fehlschlag lässt einen Bedrohungszähler ticken: <strong>Wachpatrouille [4]</strong> oder <strong>Alarmfortschritt [4]</strong>.</p></li>
 </ol>
-<p>Nun würfelt der Spieler weiterhin seine 8 Würfel gegen einen vernünftigen DV (3–4), aber die Herausforderung liegt in der <em>Anhäufung</em> von Erfolgen, nicht in der willkürlichen Höhe eines einzelnen Ziels. Der Spieler fühlt sich kompetent. Die Spannung ist real. Die Geschichte schreitet voran.</p>
+<p>Nun würfeln die 8 Würfel des Spielers weiterhin gegen eine vernünftige DV (3–4), aber die Herausforderung liegt im <em>Ansammeln</em> von Erfolgen, nicht in der willkürlichen Höhe eines einzelnen Ziels. Der Spieler fühlt sich kompetent. Die Spannung ist echt. Die Geschichte geht voran.</p>
+</section>
+<section class="level5" id="players-should-seek-harder-challenges">
 <h4>Spieler sollten schwerere Herausforderungen suchen</h4>
 <p>Wenn Charaktere wachsen, sollten Spieler größere Herausforderungen suchen <em>wollen</em> — nicht weil die SL DVs aufgebläht hat, sondern weil die Welt sie präsentiert:</p>
 <ul>
-<li>Ein Gauner auf Stufe I knackt Schlösser für seinen Lebensunterhalt. DV 3 ist ihr täglich Brot.</li>
-<li>Ein Gauner auf Stufe III knackt Tresore für seinen Lebensunterhalt. Sie knackt nicht dieselben Schlösser — sie knackt <em>bessere</em> Schlösser. Die Schlösser sind DV 4, weil sie <em>bessere</em> Schlösser <em>sind</em>, nicht weil die SL beschlossen hat, die Dinge schwerer zu machen.</li>
-<li>Ein Gauner auf Stufe V knackt überhaupt keine Schlösser mehr. Sie verhandelt mit dem Geist der Tür, oder geht mithilfe eines Ritus durch die Wand, oder hat den Schlosser bereits bestochen. Die Herausforderung hat sich gewandelt.</li>
+<li><p>Ein Gauner auf Stufe I knackt Schlösser für seinen Lebensunterhalt. DV 3 ist ihr täglich Brot.</p></li>
+<li><p>Ein Gauner auf Stufe III knackt Tresore für seinen Lebensunterhalt. Sie knackt nicht dieselben Schlösser — sie knackt <em>bessere</em> Schlösser. Die Schlösser sind DV 4, weil sie <em>bessere</em> Schlösser <em>sind</em>, nicht weil die SL beschlossen hat, die Dinge schwerer zu machen.</p></li>
+<li><p>Eine Schurkin der Stufe V knackt überhaupt keine Schlösser mehr. Sie verhandelt mit dem Geist der Tür, geht mittels eines Ritus durch die Wand oder hat den Schlosser längst bestochen. Die Herausforderung hat sich verwandelt.</p></li>
 </ul>
-<p>Die Rolle der SL ist es nicht, alte Herausforderungen schwerer zu machen. Es ist, <em>neue</em> Herausforderungen zu präsentieren, die dem Wachstum der Charaktere entsprechen.</p>
+<p>Die Aufgabe der SL ist nicht, alte Herausforderungen schwerer zu machen. Sie besteht darin, <em>neue</em> Herausforderungen zu bieten, die zum Wachstum der Figuren passen.</p>
+</section>
+<section class="level5" id="the-golden-rule-of-dv">
 <h4>Die Goldene Regel des DV</h4>
-<div class="panel">
-<div class="panel-title">Die Goldene Regel des DV</div>
-<p><strong>Legt den DV basierend auf der Fiktion fest, nicht auf dem Würfelpool des Spielers.</strong></p>
+<blockquote>
+<p><strong>Die Goldene Regel der DV</strong></p>
+<p><strong>Legt die DV nach der Fiktion fest, nicht nach dem Würfelpool des Spielers.</strong></p>
 <p>Ein Schloss ist DV 3, weil es ein Schloss ist. Ein Schutzsiegel ist DV 4, weil es ein Schutzsiegel ist. Ein Tresor ist ein Zähler, weil er ein Tresor ist.</p>
 <p>Wenn der Spieler in einen großen Würfelpool investiert hat, lasst ihn ihn genießen. Er hat ihn sich verdient. Seine Belohnung ist Verlässlichkeit — die Fähigkeit, bei Grundaufgaben ohne Drama erfolgreich zu sein.</p>
 <p>Wenn ihr Drama wollt, nutzt:</p>
 <ul>
-<li><strong>Position:</strong> Macht sie Verzweifelt.</li>
-<li><strong>Zähler:</strong> Fügt einen Zähler hinzu.</li>
-<li><strong>Story-Beats:</strong> Gebt SB aus, um Erfolg zu komplizieren.</li>
-<li><strong>Fiktion:</strong> Gebt ihnen schwerere Schlösser zu knacken, nicht schwerere Würfe zu machen.</li>
+<li><p><strong>Position:</strong> Macht sie Verzweifelt.</p></li>
+<li><p><strong>Zähler:</strong> Fügt einen Zähler hinzu.</p></li>
+<li><p><strong>Story-Beats:</strong> Gebt SB aus, um Erfolg zu komplizieren.</p></li>
+<li><p><strong>Fiktion:</strong> Gebt ihnen schwerere Schlösser zu knacken, nicht schwerere Würfe zu machen.</p></li>
 </ul>
-</div>
+</blockquote>
+</section>
+<section class="level5" id="a-practical-example-1">
 <h4>Ein praktisches Beispiel</h4>
-<p>Der Gauner der Gruppe hat <strong>Verstand 4</strong> und <strong>Handwerk 3</strong>. Sie würfelt 7 Würfel, um ein Schloss zu knacken.</p>
-<p><strong>Falsch:</strong> SL: „Das Schloss ist knifflig. DV 4."</p>
-<p><strong>Richtig:</strong> SL: „Das Schloss ist ein Standard-Gildenschloss. DV 3. Du knackst es mühelos — Klarer Erfolg. Keine Gunsten. Das ist der Vorteil, eine Meisterin zu sein."</p>
-<p>Später: <em>„Die Tresortür hat fünf Schutzsiegel. Jedes ist eine DV-3-Probe, aber ihr müsst alle fünf schaffen, bevor die Wachpatrouille ihre Runde beendet. Ich starte einen Wachpatrouille-[6]-Zähler."</em></p>
+<p>Die Schurkin der Gruppe hat <strong>Verstand 4</strong> und <strong>Handwerk 3</strong>. Sie würfelt 7 Würfel, um ein Schloss zu knacken.</p>
+<p><strong>Falsch:</strong> SL: „Das Schloss ist knifflig. DV 4.“</p>
+<p><strong>Richtig:</strong> SL: „Das Schloss ist ein gewöhnliches Gildenschloss. DV 3. Du knackst es mühelos – Klarer Erfolg. Keine Gunst. Das ist der Vorteil einer Meisterin.“</p>
+<p>Später: <em>„Die Tresortür hat fünf Schutzzauber. Jeder ist eine Probe gegen DV 3, aber du musst alle fünf brechen, bevor die Wachpatrouille ihre Runde beendet. Ich starte einen Zähler Wachpatrouille [6].“</em></p>
 <p>Der Spieler würfelt 7 Würfel gegen DV 3, gelingt wiederholt und löscht den Zähler. Sie fühlt sich kompetent. Die Herausforderung lag im Zeitdruck, nicht in der willkürlichen Schwierigkeit eines einzelnen Wurfs.</p>
+</section>
+<section class="level5" id="final-thought">
 <h4>Abschließender Gedanke</h4>
-<p>Niedrige DVs sind kein leichter Modus. Sie sind die Grundlage. Der große Würfelpool des Spielers ist kein zu lösendes Problem — er ist eine zu feiernde Eigenschaft.</p>
+<p>Niedrige DV sind kein leichter Modus. Sie sind die Grundlinie. Der große Würfelpool des Spielers ist kein Problem, das gelöst werden muss – sondern eine Stärke, die gefeiert werden will.</p>
 <p>Lasst den Spieler seine Kompetenz genießen. Gebt ihm dann <em>neue</em> Probleme, die eine andere Art von Fertigkeit verlangen.</p>
-<blockquote><em>„Eine Meisterdiebin knackt keine schwereren Schlösser. Sie knackt andere Schlösser — Schlösser, die Geheimnisse bewachen, Schlösser, die sprechen, Schlösser, die nie geöffnet werden sollten. Im Spiel geht es nicht darum, den Wurf schwerer zu machen. Es geht darum, die Entscheidung wichtig zu machen."</em>
-<span class="attribution">— Der Graue Wanderer</span></blockquote>
+<p><em>„Eine Meisterdiebin knackt keine schwereren Schlösser. Sie knackt andere Schlösser – Schlösser, die Geheimnisse hüten, Schlösser, die sprechen, Schlösser, die nie geöffnet werden sollten. Es geht nicht darum, den Wurf schwerer zu machen. Es geht darum, der Wahl Gewicht zu geben.“</em> — Der Graue Wanderer</p>
+</section>
+</section>
+<section class="level4" id="sub:why-no-fewer-dice">
 <h3>Kann ich weniger Würfel würfeln? Nein!</h3>
 <p>Eine Frage, die oft aufkommt, besonders von Spielern mit Erfahrung in Systemen, in denen schlechtes Würfeln bestraft wird, lautet:</p>
-<p><em>„Ich würfle 8 Würfel. Das sind viele Chancen, 1en zu würfeln. Kann ich mich entscheiden, weniger Würfel zu würfeln, um Story-Beats zu vermeiden?"</em></p>
+<p><em>„Ich würfle 8 Würfel. Das sind viele Chancen auf 1en. Darf ich weniger Würfel werfen, um keine Story-Beats zu erzeugen?“</em></p>
 <p><strong>Nein. Absolut nicht. Hier ist warum.</strong></p>
-<p>In manchen Spielen ist das Würfeln einer 1 ein <strong>Scheiternszustand</strong> — es bedeutet, dass etwas Schlechtes passiert. Spieler lernen, diese Seiten zu fürchten. Sie versuchen, ihre Würfelpools zu minimieren, um schlechte Ergebnisse zu vermeiden. <strong>Fate's Edge ist nicht dieses Spiel.</strong></p>
-<p>In Fate's Edge ist eine 1 <strong>kein</strong> Scheitern. Es ist ein <strong>Story-Beat (SB)</strong> — eine Ressource, die die Erzählung befeuert. Wenn ihr eine 1 würfelt, werdet ihr nicht bestraft. Ihr reicht der SL einen Funken, um ein Feuer zu entzünden, das die Geschichte heller brennen lässt.</p>
-<div class="panel">
-<div class="panel-title">Die Goldene Regel der Würfelpools</div>
-<p><strong>Reduziert nie den Würfelpool eines Spielers.</strong></p>
-<p>Der Würfelpool ist der primäre Ausdruck der Kompetenz des Charakters eines Spielers. Ein Charakter mit Körper 4 und Nahkampf 4 hat erhebliche EP investiert — er hat sich diese 8 Würfel verdient.</p>
+<p>In manchen Spielen ist eine 1 auf einem Würfel ein <strong>Fehlerzustand</strong> – sie bedeutet, dass etwas Schlimmes passiert. Spieler lernen, diese Seiten zu fürchten. Sie versuchen, ihre Würfelpools klein zu halten, um schlechte Ergebnisse zu vermeiden. <strong>Fate’s Edge ist nicht dieses Spiel.</strong></p>
+<p>In Fate’s Edge ist eine 1 <strong>kein</strong> Misserfolg. Sie ist ein <strong>Story-Beat (SB)</strong> – eine Ressource, die die Erzählung antreibt. Wenn ihr eine 1 würfelt, werdet ihr nicht bestraft. Ihr reicht der SL einen Funken, um ein Feuer zu entfachen, das die Geschichte heller brennen lässt.</p>
+<blockquote>
+<p><strong>Die Goldene Regel der Würfelpools</strong></p>
+<p><strong>Verkleinert niemals den Würfelpool eines Spielers.</strong></p>
+<p>Der Würfelpool ist der wichtigste Ausdruck der Kompetenz einer Figur. Eine Figur mit Körper 4 und Nahkampf 4 hat viele EP investiert – sie hat sich diese 8 Würfel verdient.</p>
 <p>Wenn ihr eine Herausforderung schwerer machen wollt, nutzt:</p>
 <ul>
-<li><strong>Position:</strong> Macht sie Verzweifelt. Der Spieler würfelt Erfolge neu.</li>
-<li><strong>DV:</strong> Erhöht den Schwierigkeitswert, wenn die Fiktion es verlangt.</li>
-<li><strong>Zähler:</strong> Fügt einen Zähler hinzu. Der Spieler muss erfolgreich sein, bevor er sich füllt.</li>
-<li><strong>Story-Beats:</strong> Gebt SB aus, um Komplikationen einzuführen.</li>
+<li><p><strong>Position:</strong> Macht sie Verzweifelt. Der Spieler würfelt Erfolge neu.</p></li>
+<li><p><strong>DV:</strong> Erhöht den Schwierigkeitswert, wenn die Fiktion es verlangt.</p></li>
+<li><p><strong>Zähler:</strong> Fügt einen Zähler hinzu. Der Spieler muss erfolgreich sein, bevor er sich füllt.</p></li>
+<li><p><strong>Story-Beats:</strong> Gebt SB aus, um Komplikationen einzuführen.</p></li>
 </ul>
 <p><strong>Nehmt ihnen nicht ihre Würfel weg. Sie haben sie sich verdient.</strong></p>
-</div>
-<p>Ein Spieler, der bittet, weniger Würfel zu würfeln, bittet um ein <em>sicheres</em> Ergebnis. Er will Komplikationen vermeiden. Aber Fate's Edge ist kein Spiel über Sicherheit — es ist ein Spiel über Risiko, Drama und die Freude, eine Handvoll Würfel zu würfeln und zu sehen, was passiert.</p>
-<blockquote><em>„Die Würfel sind keine zu rationierende Ressource. Sie sind eine Erklärung der Kompetenz. Lasst die Spieler ihren vollen Pool würfeln. Nutzt dann Position, DV und SB, um das Ergebnis zu formen. Das ist das Spiel."</em>
-<span class="attribution">— Der Graue Wanderer</span></blockquote>
-<footer class="doc-footer">Fate's Edge Copyright — (c) 2024 - 2026 Nicholas A. Gasper. Verwendet mit Genehmigung, Alle Rechte vorbehalten.</footer>
-</body>
+</blockquote>
+<p>Ein Spieler, der weniger Würfel werfen will, bittet um ein <em>sicheres</em> Ergebnis. Er will Komplikationen vermeiden. Aber Fate’s Edge ist kein Spiel über Sicherheit – es ist ein Spiel über Risiko, Drama und die Freude, eine Handvoll Würfel zu werfen und zu sehen, was passiert.</p>
+<p><em>„Die Würfel sind keine Ressource, die man rationiert. Sie sind eine Erklärung von Kompetenz. Lasst die Spieler ihren vollen Pool werfen. Dann formt das Ergebnis mit Position, DV und SB. Das ist das Spiel.“</em> — Der Graue Wanderer</p>
+</section>
+</section>
+</section></article></article></body>
 </html>

@@ -109,573 +109,968 @@
     .branch-label { color: var(--orange); font-weight: 600; font-size: 0.8rem; }
     footer.doc-footer { font-size: 0.75rem; color: var(--text3); text-align: center; padding: 1.5rem 0 0.5rem; border-top: 1px solid var(--border); margin-top: 1.5rem; }
 </style>
-</head>
-<body><aside class="translation-notice" lang="fr">Version française. Traduction assistée ; révision éditoriale complète en attente. <a href="../players-guide/Players-_-Guide-_-02-_-Character-_-Creation.html" hreflang="en">Consulter l'original en anglais</a></aside>
-<h1 id="reader-section-1">Résumé de la création de personnage</h1>
-<p class="subtitle">Fate's Edge Guide du Joueur — Chapitre 2</p>
-<div class="panel panel-blue">
-<span class="panel-title">Démarrage rapide</span>
-    Ce chapitre vous guide dans la création d'un personnage en environ 10 à 15 minutes. Suivez les étapes dans l'ordre. La plupart des choix sont guidés par le concept de votre personnage ; les chiffres viennent ensuite.
-</div>
-<h2 id="mindset">Comment penser en tant que joueur de Fate's Edge</h2>
-<p>Avant d'attribuer le moindre point d'XP, prenez un moment pour comprendre l'état d'esprit qui fait chanter Fate's Edge. Ce n'est pas un jeu d'optimisation ou de build parfait — c'est un jeu de choix significatifs, de risques dramatiques, et de narration partagée.</p>
+<style data-fe-reader-added="styles">
+.fe-reading-document { line-height: 1.75; min-width: 0; overflow-wrap: break-word; }
+.fe-reading-document h1 { margin-top: 3.5rem; margin-bottom: 1.2rem; line-height: 1.25; }
+.fe-reading-document h2 { margin-top: 3rem; margin-bottom: 1rem; padding-top: .6rem; line-height: 1.3; }
+.fe-reading-document h3 { margin-top: 2.2rem; margin-bottom: .8rem; line-height: 1.35; }
+.fe-reading-document h4, .fe-reading-document h5, .fe-reading-document h6 { margin-top: 1.7rem; margin-bottom: .6rem; }
+.fe-reading-document p { margin-block: .8rem; }
+.fe-reading-document li { margin-block: .35rem; }
+.fe-reading-document :target { scroll-margin-top: 2rem; }
+.fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { padding: 1rem 1.2rem; margin-block: 1.2rem 2rem; border: 1px solid var(--border, #888); border-radius: .5rem; font-family: system-ui, sans-serif; text-align: start; font-size: .95rem; line-height: 1.6; }
+.fe-reading-document .fe-reader-note p { margin: .5rem 0; }
+.fe-reading-document .fe-reader-note nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.fe-reading-document .fe-reader-contents summary { cursor: pointer; font-weight: 600; }
+.fe-reading-document .fe-reader-contents ul { padding-inline-start: 1.3rem; }
+.fe-reading-document .fe-table-scroll { max-width: 100%; overflow-x: auto; margin-block: 1.2rem; }
+.fe-reading-document .fe-table-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.fe-reading-document img { max-width: 100%; height: auto; }
+.fe-reading-document pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 600px) { .fe-reading-document h1 { font-size: 1.8rem; } .fe-reading-document h2 { font-size: 1.5rem; } .fe-reading-document .fe-reader-note { padding: .8rem; } }
+@media print { .fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { display: none; } .fe-reading-document h1, .fe-reading-document h2, .fe-reading-document h3 { break-after: avoid; } .fe-reading-document .fe-table-scroll { overflow: visible; } }
+</style></head>
+<body><aside class="translation-notice" lang="fr">Version française. Traduction assistée ; révision éditoriale complète en attente. <a href="../players-guide/Players-_-Guide-_-02-_-Character-_-Creation.html" hreflang="en">Consulter l'original en anglais</a></aside><article class="fe-reading-document" data-fe-reader-wrapper="content"><aside aria-label="Reading context" class="fe-reader-note" data-fe-reader-added="orientation"><p><strong>Guide du joueur</strong></p><p>Lisez d'abord les chapitres de création et de procédures de base. Utilisez ce chapitre quand son sujet entre dans les choix ou les actions de votre personnage ; consultez en contexte les prérequis, coûts et limites imprimés.</p><p><strong>Guide du joueur</strong> · Chapitre 2 · Résumé de la création de personnage</p><nav aria-label="Book navigation"><a href="../players-guide/index.html">Sommaire du livre</a><a href="Joueurs-01-Demarrage-rapide.html">Chapitre précédent</a><a href="Joueurs-03-Mecaniques-completes.html">Chapitre suivant</a></nav><nav aria-label="Library reading links"><a href="../resources/Reading-Guide.html">Par où commencer : guide de lecture de la bibliothèque</a><a href="../srd/index.html">Mécanique de base</a><a href="../complete-worldbook/index.html">Univers : voyages / livre du monde</a></nav></aside><details class="fe-reader-contents" data-fe-reader-added="contents"><summary>Sur cette page</summary><ul><li><a href="#reader-section-1">Résumé de la création de personnage</a></li><li><a href="#how-to-think-like-a-fate-s-edge-player">Penser comme un joueur de Fate’s Edge</a></li><li><a href="#reader-section-3">Diagramme d'engagement du joueur</a></li><li><a href="#reader-section-4">Vue d'ensemble</a></li><li><a href="#reader-section-5">Étape 1 – Concept</a></li><li><a href="#reader-section-6">Étape 2 – Attributs</a></li><li><a href="#reader-section-7">Étape 3 – Compétences</a></li><li><a href="#reader-section-8">Étape 4 – Talents</a></li><li><a href="#reader-section-9">Étape 5 – Patron (facultatif)</a></li><li><a href="#reader-section-10">Étape 7 – Atouts et Suivants (facultatif)</a></li><li><a href="#step-8-bonds-complications">Étape 8 – Liens et Complications</a></li><li><a href="#step-9-gear-final-touches">Étape 9 – Équipement et touches finales</a></li><li><a href="#reader-section-13">Exemples de création</a></li><li><a href="#reader-section-14">Options d'équipement de départ</a></li><li><a href="#reader-section-15">Étapes suivantes</a></li><li><a href="#reader-section-16">Guide de composition du groupe</a></li></ul></details><article class="fe-reading-document"><span class="legacy-anchor" id="reader-section-16-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-15-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-14-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-13-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-10-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-9-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-8-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-7-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-6-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-5-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-4-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-3-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-16-section-section-section"></span><span class="legacy-anchor" id="reader-section-15-section-section-section"></span><span class="legacy-anchor" id="reader-section-14-section-section-section"></span><span class="legacy-anchor" id="reader-section-13-section-section-section"></span><span class="legacy-anchor" id="reader-section-10-section-section-section"></span><span class="legacy-anchor" id="reader-section-9-section-section-section"></span><span class="legacy-anchor" id="reader-section-8-section-section-section"></span><span class="legacy-anchor" id="reader-section-7-section-section-section"></span><span class="legacy-anchor" id="reader-section-6-section-section-section"></span><span class="legacy-anchor" id="reader-section-5-section-section-section"></span><span class="legacy-anchor" id="reader-section-4-section-section-section"></span><span class="legacy-anchor" id="reader-section-3-section-section-section"></span><span class="legacy-anchor" id="reader-section-16-section"></span><span class="legacy-anchor" id="reader-section-15-section"></span><span class="legacy-anchor" id="reader-section-14-section"></span><span class="legacy-anchor" id="reader-section-13-section"></span><span class="legacy-anchor" id="reader-section-10-section"></span><span class="legacy-anchor" id="reader-section-9-section"></span><span class="legacy-anchor" id="reader-section-8-section"></span><span class="legacy-anchor" id="reader-section-7-section"></span><span class="legacy-anchor" id="reader-section-6-section"></span><span class="legacy-anchor" id="reader-section-5-section"></span><span class="legacy-anchor" id="reader-section-4-section"></span><span class="legacy-anchor" id="reader-section-3-section"></span><span class="legacy-anchor" id="reader-section-18"></span><span class="legacy-anchor" id="character-adaptation"></span><span class="legacy-anchor" id="party-composition"></span><span class="legacy-anchor" id="starting-gear"></span><span class="legacy-anchor" id="step9"></span><span class="legacy-anchor" id="step8"></span><span class="legacy-anchor" id="step7"></span><span class="legacy-anchor" id="step6"></span><span class="legacy-anchor" id="step5"></span><span class="legacy-anchor" id="step4"></span><span class="legacy-anchor" id="step3"></span><span class="legacy-anchor" id="step2"></span><span class="legacy-anchor" id="step1"></span><span class="legacy-anchor" id="engagement-flowchart"></span><span class="legacy-anchor" id="mindset"></span><span class="legacy-anchor" id="reader-section-3-section-section"></span><span class="legacy-anchor" id="reader-section-4-section-section"></span><span class="legacy-anchor" id="reader-section-5-section-section"></span><span class="legacy-anchor" id="reader-section-6-section-section"></span><span class="legacy-anchor" id="reader-section-7-section-section"></span><span class="legacy-anchor" id="reader-section-8-section-section"></span><span class="legacy-anchor" id="reader-section-9-section-section"></span><span class="legacy-anchor" id="reader-section-10-section-section"></span><span class="legacy-anchor" id="reader-section-13-section-section"></span><span class="legacy-anchor" id="reader-section-14-section-section"></span><span class="legacy-anchor" id="reader-section-15-section-section"></span><span class="legacy-anchor" id="reader-section-16-section-section"></span><span class="legacy-anchor" id="reader-section-3-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-4-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-5-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-6-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-7-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-8-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-9-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-10-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-13-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-14-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-15-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-16-section-section-section-section"></span><h1 id="reader-section-1">Résumé de la création de personnage</h1><p class="subtitle">Chapitre 2 · Résumé de la création de personnage</p><section class="level2" id="ch:character-creation">
+<blockquote>
+<p><strong>Démarrage rapide</strong></p>
+<p>Ce chapitre vous guide pour créer un personnage en 10–15 minutes environ. Suivez les étapes dans l'ordre. La plupart des choix découlent de votre concept ; les chiffres viennent ensuite.</p>
+</blockquote>
+<section class="level3" id="how-to-think-like-a-fates-edge-player">
+<h2 id="how-to-think-like-a-fate-s-edge-player">Penser comme un joueur de Fate’s Edge</h2>
+<p>Avant d'attribuer le moindre point d'XP, prenez un moment pour comprendre l'état d'esprit qui fait vibrer Fate’s Edge. Ce n'est pas un jeu d'optimisation ni de créations parfaites : c'est un jeu de choix significatifs, de risques dramatiques et de récit partagé.</p>
+<section class="level4" id="embrace-the-fiction">
 <h3>Embrassez la fiction</h3>
-<p>Votre personnage n'est pas une collection de chiffres — c'est une histoire vivante. Quand vous déclarez une action, pensez d'abord à ce que ferait votre personnage à cet instant, et laissez ensuite la mécanique suivre. Les dés ne sont pas un obstacle à votre créativité ; ils sont un partenaire de conversation. Un 1 n'est pas un échec — c'est une invitation pour le monde à riposter, et cette riposte est ce qui rend l'histoire mémorable.</p>
+<p>Votre personnage n'est pas un ensemble de chiffres : c'est une histoire vivante. Quand vous déclarez une action, pensez d'abord à ce que votre personnage ferait à cet instant, et laissez ensuite la mécanique suivre. Les dés ne sont pas un obstacle à votre créativité : ce sont des partenaires de conversation. Un 1 n'est pas un échec : c'est une invitation pour le monde à répondre, et c'est cette réponse qui rend l'histoire mémorable.</p>
+</section>
+<section class="level4" id="spend-your-boons">
 <h3>Dépensez vos Faveurs</h3>
 <p>Les Faveurs ne sont pas des jetons d'XP. Elles sont du carburant dramatique. Les thésauriser pour les convertir (2 Faveurs → 1 XP) prive la table de tension et vous prive de votre filet de sécurité. Une Faveur dépensée pour relancer un échec critique ou améliorer la Position avant un pari désespéré crée un moment que toute la table retiendra. L'XP viendra de vos aventures ; les Faveurs sont pour les histoires que vous racontez maintenant.</p>
+</section>
+<section class="level4" id="embrace-failure">
 <h3>Embrassez l'échec</h3>
-<p>Un Échec n'est jamais « il ne se passe rien ». C'est une opportunité pour le MJ de faire escalader la situation, pour votre personnage d'apprendre, et pour le groupe de s'adapter. Quand vous échouez, vous gagnez 2 Faveurs — le système vous récompense de prendre des risques. Traitez chaque Échec comme un cadeau : il change la situation, vous donne des ressources, et rend la réussite finale plus douce.</p>
+<p>Un Échec n'est jamais « il ne se passe rien ». C'est l'occasion pour le MJ de faire monter la tension, pour votre personnage d'apprendre et pour le groupe de s'adapter. Un Échec significatif rapporte 2 Faveurs, qu'il ait généré des Points d'Histoire ou non ; une tentative évidente de pêcher des Faveurs n'est pas significative. Voyez un échec lourd de conséquences comme une chance de changer la situation et de gagner des ressources pour tenter une autre approche.</p>
+</section>
+<section class="level4" id="you-are-a-co-creator">
 <h3>Vous êtes un co-créateur</h3>
-<p>Le MJ cadre la pression ; vous pilotez la fiction. Vous n'essayez pas de « battre » le jeu ou de déjouer le MJ. Vous collaborez pour raconter une histoire captivante. Quand vous décrivez vos actions en détail — montrant la poussière dans vos yeux, le tremblement de votre bras, la prière désespérée que vous murmurez — vous donnez au MJ la permission de vous récompenser avec de la Position, de l'Effet, ou même une Faveur gratuite. La saveur est gratuite, et c'est votre meilleur outil.</p>
+<p>Le MJ installe la pression ; vous menez la fiction. Vous ne cherchez pas à « battre » le jeu ni à être plus malin que le MJ : vous collaborez pour raconter une histoire captivante. Quand vous décrivez vos actions en détail — la poussière dans vos yeux, le tremblement de votre bras, la prière désespérée que vous murmurez —, vous permettez au MJ de vous récompenser par de la Position, de l'Effet, voire une Faveur gratuite. La couleur ne coûte rien, et c'est votre meilleur outil.</p>
+</section>
+<section class="level4" id="know-your-resources">
 <h3>Connaissez vos ressources</h3>
-<p>Vous suivez vous-même votre Obligation, votre Fatigue, votre Dommage, et vos Faveurs. Gardez votre feuille visible et vos jauges à jour. Quand votre Obligation approche de sa capacité maximale, ce n'est pas un avertissement — c'est une promesse d'aventure future. Quand votre Fatigue est élevée, ce n'est pas une pénalité — c'est une chance pour un retournement dramatique. Prenez possession de vos ressources, et utilisez-les comme leviers narratifs.</p>
+<p>Vous suivez vous-même votre Obligation, votre Fatigue, vos Dommages et vos Faveurs. Gardez votre fiche visible et vos compteurs à jour. Quand votre Obligation approche de sa capacité, ce n'est pas un avertissement : c'est la promesse d'aventures à venir. Quand votre Fatigue est élevée, ce n'est pas une pénalité : c'est la chance d'un retour spectaculaire. Assumez vos ressources et servez-vous-en comme de leviers narratifs.</p>
+</section>
+<section class="level4" id="trust-the-system">
 <h3>Faites confiance au système</h3>
-<p>La boucle de base (Attribut + Compétence, Position, DV, Matrice des résultats) est assez robuste pour porter n'importe quelle scène. Si vous oubliez une règle, reposez-vous sur la Règle d'or : faites le choix qui sert l'histoire. Le reste suivra.</p>
+<p>La boucle de base (Attribut + Compétence, Position, DV, Matrice des Résultats) est assez robuste pour porter n'importe quelle scène. Si vous oubliez une règle, reposez-vous sur la Règle d'or : faites le choix qui sert l'histoire. Le reste suivra.</p>
+</section>
+<section class="level4" id="play-to-find-out">
 <h3>Jouez pour découvrir</h3>
-<p>Vous ne savez pas comment la scène se terminera, pas plus que le MJ. Cette incertitude est le cœur battant du jeu. Embrassez-la. Posez des questions, prenez des risques, et laissez les dés chanter. Les séances les plus mémorables viennent de personnages qui agissent avec audace et acceptent les conséquences.</p>
+<p>Vous ne savez pas plus que le MJ comment la scène se terminera. Cette incertitude est le cœur battant du jeu. Appuyez-vous dessus. Posez des questions, prenez des risques et laissez chanter les dés. Les séances les plus mémorables naissent de personnages qui agissent avec audace et assument les conséquences.</p>
 <blockquote>
-« La route ne promet pas un voyage sûr — seulement un voyage vrai. »
-<span class="attribution">— Le Vagabond Gris</span>
+<p><em>« La route ne promet pas un voyage sûr — seulement un voyage vrai. »</em><br/>— Le Vagabond gris</p>
 </blockquote>
-<h2 id="engagement-flowchart">Organigramme d'engagement du joueur</h2>
-<p>Fate's Edge est modulaire par conception. Vous pouvez jouer avec seulement la boucle de résolution de base et rien d'autre — ou ajouter des couches de complexité à mesure que votre table se sent à l'aise. L'organigramme suivant vous aide à naviguer ce choix. Commencez en haut et suivez le chemin qui correspond à votre style de jeu préféré. Rappelez-vous : vous pouvez toujours activer (ou désactiver) des sous-systèmes à mesure que votre personnage évolue et que la campagne l'exige.</p>
-<div class="panel panel-gold">
-<span class="panel-title">Organigramme d'adoption de la complexité pour les joueurs de Fate's Edge</span>
-<div class="tree">
+</section>
+</section>
+<section class="level3" id="player-engagement-flowchart">
+<h2 id="reader-section-3">Diagramme d'engagement du joueur</h2>
+<p>Fate’s Edge est modulaire par conception. Vous pouvez jouer avec la seule boucle de résolution de base, ou ajouter des couches de complexité à mesure que votre table prend ses aises. Le diagramme suivant vous aide à faire ce choix. Partez du haut et suivez le chemin qui correspond à votre style de jeu préféré. N'oubliez pas : vous pouvez toujours adopter (ou abandonner) des sous-systèmes à mesure que votre personnage évolue et que la campagne l'exige.</p>
+<figure data-latex-placement="h" id="fig:flowchart">
+<figcaption>Diagramme de complexité à la carte pour les joueurs de Fate’s Edge</figcaption>
+</figure>
+<section class="level4 unnumbered" id="how-to-use-this-flowchart">
+<h3 class="unnumbered">Comment utiliser ce diagramme</h3>
 <ul>
-<li><strong>Commencez ici :</strong> Que voulez-vous ?
-            <ul>
-<li><span class="branch-label">Juste jouer avec la résolution de base ?</span>
-<ul>
-<li><span class="branch-label">Oui →</span> <strong>Boucle de base uniquement</strong> — Attributs + Compétences, aucun Talent, aucun atout.</li>
-<li><span class="branch-label">Non →</span> Voulez-vous un avantage signature ?
-                            <ul>
-<li><span class="branch-label">Non →</span> Prenez 1–2 <strong>Talents mineurs</strong>, puis continuez vers : Voulez-vous la magie ?</li>
-<li><span class="branch-label">Oui →</span> Voulez-vous la magie ?
-                                    <ul>
-<li><span class="branch-label">Non →</span> Choisissez un <strong>Patron + une voie magique</strong>, puis continuez vers : Voulez-vous une influence hors scène ?</li>
-<li><span class="branch-label">Oui →</span> Voulez-vous une influence hors scène ?
-                                            <ul>
-<li><span class="branch-label">Non →</span> Acquérez un <strong>Atout ou un Suivant</strong>, puis continuez vers : Voulez-vous bâtir un héritage commun ?</li>
-<li><span class="branch-label">Oui →</span> Voulez-vous bâtir un héritage commun ?
-                                                    <ul>
-<li><span class="branch-label">Non →</span> Formez une <strong>Confiance</strong> avec votre groupe.</li>
-<li><span class="branch-label">Oui →</span> <strong>Combinez toutes les couches !</strong></li>
+<li><p><strong>Boucle de base seulement :</strong> parfait pour les one-shots ou les joueurs qui veulent une expérience purement narrative. Vous restez pleinement efficace dans n'importe quelle scène : Attributs et Compétences vous donnent bien assez de dés.</p></li>
+<li><p><strong>Talents mineurs :</strong> ajoutez un ou deux coups signatures (par ex. Sens aiguisés, Second souffle) pour donner une identité mécanique à votre personnage sans trop de gestion.</p></li>
+<li><p><strong>Patron + magie :</strong> choisissez un Patron et l'une des cinq voies magiques de base (Gardien des runes, Invocateur, Chantre, Convocateur ou Incantateur libre). Cela ajoute un suivi de ressources (Obligation, Corruption, etc.) mais ouvre de nouvelles possibilités narratives et mécaniques.</p></li>
+<li><p><strong>Atouts/Suivants :</strong> étendez votre influence au-delà de votre fiche. Les Atouts sont des ressources hors scène ; les Suivants sont des alliés en scène. Les deux demandent de l'entretien mais offrent un levier durable.</p></li>
+<li><p><strong>Fondations :</strong> mettez en commun de l'XP avec votre groupe pour bâtir une organisation partagée — une guilde, une compagnie marchande, un réseau d'espions. C'est pour les longues campagnes et un héritage collectif.</p></li>
+<li><p><strong>Mélangez à votre guise :</strong> vous pouvez combiner une partie ou la totalité de ces couches. Le système est modulaire ; vous n'êtes pas enfermé dans une seule voie. Vous pouvez commencer simple et ajouter de la complexité au fil de la campagne.</p></li>
 </ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</div>
-</div>
-<h3>Comment utiliser cet organigramme</h3>
-<ul>
-<li><strong>Boucle de base uniquement :</strong> Parfait pour les one-shots ou les joueurs qui veulent une expérience narrative pure. Vous restez pleinement efficace dans n'importe quelle scène — Attributs et Compétences vous donnent largement de quoi lancer les dés.</li>
-<li><strong>Talents mineurs :</strong> Ajoutez un ou deux coups signature (par ex. Sens Aiguisés, Second Souffle) pour donner à votre personnage une identité mécanique sans grande complexité.</li>
-<li><strong>Patron + Magie :</strong> Choisissez un Patron et l'une des cinq voies magiques (Gardien des runes, Invocateur, Chantre, Invocateur de créatures, ou Lanceur libre). Cela ajoute un suivi de ressources (Obligation, Corruption, etc.) mais ouvre de nouvelles possibilités narratives et mécaniques.</li>
-<li><strong>Atouts/Suivants :</strong> Étendez votre influence au-delà de votre feuille de personnage. Les Atouts sont des ressources hors scène ; les Suivants sont des alliés en scène. Les deux nécessitent un entretien mais offrent un levier durable.</li>
-<li><strong>Confiances :</strong> Mettez en commun votre XP avec votre groupe pour bâtir une organization partagée — une guilde, une compagnie marchande, un réseau d'espions. C'est pour les campagnes de longue durée et l'héritage collectif.</li>
-<li><strong>Combiner :</strong> Vous pouvez combiner tout ou partie de ces couches. Le système est modulaire ; vous n'êtes pas enfermé dans une seule voie. Vous pouvez commencer simple et ajouter de la complexité à mesure que votre campagne évolue.</li>
-</ul>
-<h3>Une note sur la progression</h3>
-<p>Vous n'êtes jamais pénalisé pour avoir choisi une voie plus simple. Un personnage avec des Attributs et des Compétences élevés est aussi capable qu'un personnage avec de nombreux Talents et Patrons — ils expriment simplement leur pouvoir différemment. Le jeu équilibre l'étendue face à la profondeur, et les deux sont valides. Choisissez ce qui vous enthousiasme, et changez d'avis plus tard. La route est longue, et le Vagabond Gris la parcourt avec vous.</p>
-<h2 id="overview">Vue d'ensemble</h2>
-<p>Avec la philosophie et le cadre d'adoption en tête, vous êtes prêt à créer votre personnage. Vous commencez au <strong>Palier I (Novice)</strong> avec <strong>32 Points d'Expérience (XP)</strong>. Les Liens et les Complications peuvent ajouter jusqu'à <strong>+4 XP</strong> à eux deux — +2 chacun, quatre au total, répartis comme vous voulez (voir l'Étape 8). XP de départ maximum : <strong>36</strong>.</p>
-<div class="table-wrap">
+</section>
+<section class="level4 unnumbered" id="a-note-on-progression">
+<h3 class="unnumbered">Comment utiliser cet organigramme</h3>
+<p>Vous n'êtes jamais pénalisé pour avoir choisi une voie plus simple. Un personnage aux Attributs et Compétences élevés est aussi capable qu'un autre doté de nombreux Talents et Patrons : il exprime simplement sa puissance autrement. Le jeu équilibre largeur et profondeur, et les deux sont valables. Choisissez ce qui vous enthousiasme, et changez d'avis plus tard. La route est longue, et le Vagabond gris la parcourt avec vous.</p>
+</section>
+</section>
+<section class="level3" id="overview">
+<h2 id="reader-section-4">Vue d'ensemble</h2>
+<p>Avec cette philosophie et ce cadre à la carte en tête, vous êtes prêt à créer votre personnage. Vous commencez au <strong>Palier I (Novice)</strong> avec <strong>32 Points d'Expérience (XP)</strong>. Vous pouvez gagner jusqu'à <strong>+4 XP</strong> en prenant des <strong>Liens</strong> significatifs (avec d'autres personnages joueurs) et des <strong>Complications</strong> (voir le <a href="Joueurs-02-Creation-de-personnage.html#sec:bonds-complications">résumé de la création de personnage</a>). XP de départ maximum : <strong>36</strong>.</p>
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Étape</th><th>Où trouver les règles</th><th>Temps</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Étape</strong></th>
+<th style="text-align: center;"><strong>Où trouver les règles</strong></th>
+<th style="text-align: center;"><strong>Temps</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td><a href="#step1">1. Concept et Ascendance</a></td><td>Ici ; table d'héritage au Chapitre 12</td><td>2 min</td></tr>
-<tr><td><a href="#step2">2. Attributs</a></td><td>Chapitre Mécaniques de base</td><td>2 min</td></tr>
-<tr><td><a href="#step3">3. Compétences</a></td><td>Chapitre Mécaniques de base</td><td>2 min</td></tr>
-<tr><td><a href="#step4">4. Talents (optionnel)</a></td><td>Chapitre Talents</td><td>3 min</td></tr>
-<tr><td><a href="#step5">5. Patron (optionnel)</a></td><td>Chapitre Puissances du Monde et Patrons</td><td>2 min</td></tr>
-<tr><td><a href="#step6">6. Affinité culturelle</a></td><td>Chapitre Monde, Régions et Cultures</td><td>1 min</td></tr>
-<tr><td><a href="#step7">7. Atouts et Suivants (optionnel)</a></td><td>Chapitre Atouts et Suivants</td><td>1 min</td></tr>
-<tr><td><a href="#step8">8. Liens et Complications</a></td><td>Ici</td><td>2 min</td></tr>
-<tr><td><a href="#step9">9. Équipement et touches finales</a></td><td>Ici</td><td>1 min</td></tr>
+<tr>
+<td style="text-align: left;">1. Concept</td>
+<td style="text-align: center;">N'importe où</td>
+<td style="text-align: center;">2 min</td>
+</tr>
+<tr>
+<td style="text-align: left;">2. Attributs</td>
+<td style="text-align: center;"><a href="../players-guide/Players-_-Guide-_-07-_-Advancement.html#sec:core-attributes">Progression et capacités du personnage</a></td>
+<td style="text-align: center;">2 min</td>
+</tr>
+<tr>
+<td style="text-align: left;">3. Compétences</td>
+<td style="text-align: center;"><a href="../players-guide/Players-_-Guide-_-07-_-Advancement.html#sec:skills">Progression et capacités du personnage</a></td>
+<td style="text-align: center;">2 min</td>
+</tr>
+<tr>
+<td style="text-align: left;">4. Talents</td>
+<td style="text-align: center;"><a href="../players-guide/Players-_-Guide-_-06-_-Talents.html">Talents et capacités spéciales</a></td>
+<td style="text-align: center;">3 min</td>
+</tr>
+<tr>
+<td style="text-align: left;">5. Patron (facultatif)</td>
+<td style="text-align: center;"><a href="../players-guide/Players-_-Guide-_-13-_-World-_-Powers-_-and-_-Patrons.html">Puissances du monde et influence</a></td>
+<td style="text-align: center;">2 min</td>
+</tr>
+<tr>
+<td style="text-align: left;">6. Atouts / Suivants (facultatif)</td>
+<td style="text-align: center;"><a href="../players-guide/Players-_-Guide-_-10-_-Assets-_-and-_-Followers.html">Atouts et suivants</a></td>
+<td style="text-align: center;">1 min</td>
+</tr>
+<tr>
+<td style="text-align: left;">7. Liens et Complications</td>
+<td style="text-align: center;"><a href="Joueurs-02-Creation-de-personnage.html#sec:bonds-complications">Résumé de la création de personnage</a></td>
+<td style="text-align: center;">2 min</td>
+</tr>
+<tr>
+<td style="text-align: left;">8. Équipement et touches finales</td>
+<td style="text-align: center;"><a href="Joueurs-02-Creation-de-personnage.html#sec:starting-gear">Résumé de la création de personnage</a></td>
+<td style="text-align: center;">1 min</td>
+</tr>
 </tbody>
 </table></div>
 </div>
-<h2 id="step1">Étape 1 — Concept et Héritage</h2>
-<p>Écrivez une phrase qui décrit l'<strong>origine, la profession, et un trait caractéristique</strong> de votre personnage. Exemples :</p>
+</section>
+<section class="level3" id="step-1-concept">
+<h2 id="reader-section-5">Étape 1 – Concept</h2>
+<p>Écrivez une phrase qui décrit <strong>l'origine, le métier et un trait marquant</strong> de votre personnage. Exemples :</p>
 <ul>
-<li>« Une tailleuse de tunnels Aeler qui a perdu son compte de souffle et entend désormais la pierre chanter. »</li>
-<li>« Un duelliste Vhasian au visage balafré et au vœu de ne plus jamais perdre. »</li>
-<li>« Un parleur du ciel Ykrul qui doit un prix du sang à un clan rival. »</li>
+<li><p>« Une creuseuse de tunnels aeler qui a perdu son compte de souffles et entend désormais chanter la pierre. »</p></li>
+<li><p>« Un duelliste vhasien au visage balafré, qui a juré de ne plus jamais perdre. »</p></li>
+<li><p>« Une parleuse du ciel ykrul qui doit un prix du sang à un clan rival. »</p></li>
 </ul>
-<p>Choisissez ensuite votre <strong>héritage</strong> — le peuple dont vous êtes issu. L'héritage ne coûte rien et n'accorde aucun dé. Il accorde une <strong>Position</strong> : un cran meilleur sur les jets qui jouent sur les forces de votre peuple, un cran pire sur ce pour quoi il n'a jamais été fait.</p>
-<div class="table-wrap">
-<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Héritage</th><th>Affinité (+1 Position)</th><th>Limite (−1 Position)</th></tr></thead>
-<tbody>
-<tr><td><strong>Aeler</strong> (sous-montagne)</td><td>Corps <em>ou</em> Artisanat</td><td>Prestance</td></tr>
-<tr><td><strong>Aelinnel</strong> (petit peuple, protocole)</td><td>Esprit <em>ou</em> Artisanat</td><td>Corps</td></tr>
-<tr><td><strong>Aelaerem</strong> (petit peuple, foyer)</td><td>Prestance <em>ou</em> Discrétion</td><td>Corps</td></tr>
-<tr><td><strong>Lethai-al</strong> (des forêts)</td><td>Esprit <em>ou</em> Discrétion</td><td>Prestance</td></tr>
-<tr><td><strong>Lethai-thora</strong> (des écoles)</td><td>Esprit <em>ou</em> Savoir</td><td>Corps</td></tr>
-<tr><td><strong>Lethai-ar</strong> (de la Vallée Cramoisie)</td><td>Prestance <em>ou</em> Tromperie</td><td>Âme</td></tr>
-<tr><td><strong>Ykrul</strong> (de la steppe)</td><td>Corps <em>ou</em> Endurance</td><td>Prestance</td></tr>
-<tr><td><strong>Narethi</strong></td><td>Âme <em>ou</em> Arcanes</td><td>Corps</td></tr>
-<tr><td><strong>Humain</strong> (toute culture)</td><td>N'importe quelle Compétence où vous n'avez <em>aucun</em> rang</td><td>Aucune</td></tr>
-<tr><td><strong>Mixte</strong></td><td>L'Affinité d'un parent</td><td>La Limite de l'autre parent</td></tr>
-</tbody>
-</table></div>
-</div>
-<div class="panel panel-gold">
-<span class="panel-title">Comment fonctionnent l'Affinité et la Limite</span>
+<p>Choisissez aussi l'<strong>ascendance</strong> de votre personnage (voir <a href="../players-guide/Players-_-Guide-_-12-_-World-_-Regions-_-and-_-Cultures.html#sec:peoples-mechanics">Régions et cultures du monde</a>). L'ascendance n'ajoute ni ne retire de dés : elle vous donne une <strong>Affinité</strong> qui améliore votre Position sur certains jets et une <strong>Limite</strong> qui la dégrade sur d'autres :</p>
 <ul>
-<li>Chacune est un <strong>Attribut</strong> et (pour l'Affinité) une <strong>Compétence</strong>. Si le jet utilise l'un ou l'autre, le cran s'applique.</li>
-<li><strong>Elles s'annulent.</strong> Un jet qui touche à la fois votre Affinité et votre Limite est simplement non modifié.</li>
-<li><strong>Elles ne se cumulent pas avec elles-mêmes.</strong> Un jet utilisant votre Attribut d'Affinité <em>et</em> votre Compétence d'Affinité améliore quand même la Position d'un seul cran, pas deux.</li>
-<li><strong>L'échelle a une limite.</strong> La Position va Désespéré → Maîtrisé → Dominant. Mieux que Dominant reste Dominant ; cela ne se convertit jamais en dés.</li>
+<li><p>Petit Peuple (Aelaerem / Aelinnel)</p></li>
+<li><p>Aeler (nain)</p></li>
+<li><p>Lethai (elfe des bois, haut ou noir)</p></li>
+<li><p>Ykrul (orque)</p></li>
+<li><p>Héritage mixte</p></li>
+<li><p>Humain (toute culture : ecktorienne, vhasienne, viterrane, linn, etc.)</p></li>
 </ul>
-<p class="mt-1 text-sm text-muted">Les descriptions complètes de chaque peuple se trouvent au Chapitre 12 (Monde, Régions, et Cultures).</p>
-</div>
-<h2 id="step2">Étape 2 — Attributs</h2>
+</section>
+<section class="level3" id="step-2-attributes">
+<h2 id="reader-section-6">Étape 2 – Attributs</h2>
 <p>Vous avez quatre <strong>Attributs</strong> (1–5). Dépensez de l'XP pour les augmenter depuis une base de 1 chacun.</p>
-<p><strong>Coût :</strong> Chaque cran coûte <strong>le nouveau niveau × 3 XP</strong>. C'est incrémental :</p>
+<section class="level6" id="cost">
+<h5>Coût :</h5>
+<p>Chaque palier coûte <strong>nouvelle valeur × 3 XP</strong>. C'est progressif :</p>
 <ul>
-<li>1 → 2 coûte 6 XP (2 × 3)</li>
-<li>2 → 3 coûte 9 XP (3 × 3)</li>
-<li>3 → 4 coûte 12 XP (4 × 3)</li>
-<li>4 → 5 coûte 15 XP (5 × 3)</li>
+<li><p>1 → 2 coûte 6 XP (2 × 3)</p></li>
+<li><p>2 → 3 coûte 9 XP (3 × 3)</p></li>
+<li><p>3 → 4 coûte 12 XP (4 × 3)</p></li>
+<li><p>4 → 5 coûte 15 XP (5 × 3)</p></li>
 </ul>
 <p>Ainsi, faire passer un Attribut de 1 à 3 coûte 6 + 9 = <strong>15 XP au total</strong>.</p>
-<p><strong>Fourchettes de départ recommandées :</strong></p>
+</section>
+<section class="level6" id="recommended-starting-ranges">
+<h5>Plages de départ recommandées :</h5>
 <ul>
-<li>Attribut principal (celui que vous utilisez le plus) : <strong>3</strong> (coûte 15 XP au total : 1→2 = 6, 2→3 = 9)</li>
-<li>Attributs secondaires : <strong>2</strong> chacun (coûte 6 XP chacun : 1→2 = 6)</li>
+<li><p>Attribut principal (celui que vous utilisez le plus) : <strong>3</strong> (coûte 15 XP au total : 1→2 = 6, 2→3 = 9)</p></li>
+<li><p>Attributs secondaires : <strong>2</strong> chacun (coûte 6 XP chacun : 1→2 = 6)</p></li>
 </ul>
-<p><strong>Exemple :</strong> Corps 3 (1→2 = 6, 2→3 = 9 → total 15 XP), Esprit 2 (1→2 = 6 XP) → 21 XP dépensés. Âme et Prestance restent à 1.</p>
-<h2 id="step3">Étape 3 — Compétences</h2>
+</section>
+<section class="level6" id="example">
+<h5>Exemple :</h5>
+<p>Corps 3 (1→2 = 6, 2→3 = 9 → total 15 XP), Esprit 2 (1→2 = 6 XP) → 21 XP dépensés. Âme et Prestance restent à 1.</p>
+<p>Pour des descriptions détaillées, voir <a href="../players-guide/Players-_-Guide-_-07-_-Advancement.html#sec:core-attributes">Progression et capacités du personnage</a>.</p>
+</section>
+</section>
+<section class="level3" id="step-3-skills">
+<h2 id="reader-section-7">Étape 3 – Compétences</h2>
 <p>Choisissez des <strong>Compétences</strong> (0–5) qui correspondent à votre concept. Les <strong>compétences clés</strong> (utilisées souvent) devraient être à 2–3 ; les autres à 0–1.</p>
-<p><strong>Coût :</strong> Chaque cran coûte <strong>le nouveau niveau × 2 XP</strong>. C'est incrémental :</p>
+<section class="level6" id="cost-1">
+<h5>Coût :</h5>
+<p>Chaque palier coûte <strong>nouveau niveau × 2 XP</strong>. C'est progressif :</p>
 <ul>
-<li>0 → 1 coûte 2 XP (1 × 2)</li>
-<li>1 → 2 coûte 4 XP (2 × 2)</li>
-<li>2 → 3 coûte 6 XP (3 × 2)</li>
-<li>3 → 4 coûte 8 XP (4 × 2)</li>
-<li>4 → 5 coûte 10 XP (5 × 2)</li>
+<li><p>0 → 1 coûte 2 XP (1 × 2)</p></li>
+<li><p>1 → 2 coûte 4 XP (2 × 2)</p></li>
+<li><p>2 → 3 coûte 6 XP (3 × 2)</p></li>
+<li><p>3 → 4 coûte 8 XP (4 × 2)</p></li>
+<li><p>4 → 5 coûte 10 XP (5 × 2)</p></li>
 </ul>
 <p>Ainsi, faire passer une Compétence de 0 à 2 coûte 2 + 4 = <strong>6 XP au total</strong>.</p>
-<p><strong>Total de départ recommandé :</strong> Dépensez <strong>8 à 12 XP</strong> en compétences.</p>
-<p><strong>Exemple :</strong> Mêlée 2 (0→1 = 2, 1→2 = 4 → total 6 XP), Athlétisme 1 (0→1 = 2 XP), Endurance 1 (0→1 = 2 XP) → total 10 XP.</p>
-<h2 id="step4">Étape 4 — Talents</h2>
-<div class="panel panel-blue">
-<span class="panel-title">Vous n'avez pas besoin de Talents pour être efficace</span>
-    Un personnage avec <strong>seulement des Attributs et des Compétences</strong> est un personnage complet et viable — <em>surtout au Palier I</em>.
-    <p class="mt-1">Les Talents sont des <strong>extras optionnels</strong>. Ils vous donnent un avantage signature, mais ils ne sont pas requis pour contribuer significativement au groupe. Un guerrier Corps 3 + Mêlée 2 sans Talent lance quand même 5 dés au combat. Un érudit Âme 3 + Savoir 2 sans Talent lance quand même 5 dés pour se souvenir de secrets anciens.</p>
-<p class="mt-1"><strong>Commencez simple.</strong> Prenez 0 à 2 Talents. Ajoutez-en davantage à mesure que vous progressez. Le système est conçu pour que les Attributs et les Compétences fassent le gros du travail.</p>
-</div>
-<p>Les Talents sont des capacités spéciales. Commencez avec <strong>0 à 3 talents</strong>. Beaucoup de concepts fonctionnent bien avec deux talents mineurs (2–3 XP chacun) ou un talent majeur (4–6 XP). Certains concepts fonctionnent parfaitement avec <strong>zéro</strong> Talent — vos Attributs et Compétences suffisent.</p>
-<p><strong>Talents d'accès à la magie (si vous voulez la magie) :</strong></p>
+</section>
+<section class="level6" id="recommended-starting-total">
+<h5>Total de départ recommandé :</h5>
+<p>Dépensez <strong>8–12 XP</strong> en compétences.</p>
+</section>
+<section class="level6" id="example-1">
+<h5>Exemple :</h5>
+<p>Mêlée 2 (0→1 = 2, 1→2 = 4 → total 6 XP), Athlétisme 1 (0→1 = 2 XP), Endurance 1 (0→1 = 2 XP) → total 10 XP.</p>
+<p>Voir <a href="../players-guide/Players-_-Guide-_-07-_-Advancement.html#sec:skills">Progression et capacités du personnage</a> pour la liste complète des compétences.</p>
+</section>
+</section>
+<section class="level3" id="step-4-talents">
+<h2 id="reader-section-8">Étape 4 – Talents</h2>
+<blockquote>
+<p><strong>Vous n'avez pas besoin de Talents pour être efficace</strong></p>
+<p>Un personnage doté <strong>seulement d'Attributs et de Compétences</strong> est un personnage complet et viable — <em>surtout au Palier I</em>.</p>
+<p>Les Talents sont des <strong>extras optionnels</strong>. Ils vous donnent un avantage signature, mais ils ne sont pas requis pour contribuer significativement au groupe. Un guerrier Corps 3 + Mêlée 2 sans Talent lance quand même 5 dés au combat. Un érudit Âme 3 + Savoir 2 sans Talent lance quand même 5 dés pour se souvenir de secrets anciens.</p>
+<p><strong>Commencez simple.</strong> Prenez 0 à 2 Talents. Ajoutez-en davantage à mesure que vous progressez. Le système est conçu pour que les Attributs et les Compétences fassent le gros du travail.</p>
+</blockquote>
+<p>Les Talents sont des capacités spéciales. Commencez avec <strong>0–3 talents</strong>. Beaucoup de concepts fonctionnent bien avec deux talents mineurs (2–3 XP chacun) ou un talent majeur (4–6 XP). Certains fonctionnent parfaitement avec <strong>zéro</strong> Talent : vos Attributs et Compétences suffisent.</p>
+<section class="level6" id="magic-access-talents-if-you-want-magic">
+<h5>Talents d'accès à la magie (si vous voulez de la magie) :</h5>
 <ul>
-<li><strong>Art des sorts (6 XP)</strong> — lancer libre</li>
-<li><strong>Familier (2 XP) + Codex (4 XP)</strong> — Gardien des runes (rites)</li>
-<li><strong>Symbole du Patron (4 XP)</strong> — Invocateur (rituels)</li>
-<li><strong>Voie du Chantre (8 XP)</strong> — Chantre (chants)</li>
-<li><strong>Chuchoteur de Pacte (2 XP) + Pactiseur mineur (2 XP)</strong> — Invocateur de créatures</li>
+<li><p><strong>Art des sorts (6 XP)</strong> – incantation libre</p></li>
+<li><p><strong>Familier (2 XP) + Codex (4 XP)</strong> – Gardien des runes (rites)</p></li>
+<li><p><strong>Symbole du Patron (4 XP)</strong> – Invocateur (rituels)</p></li>
+<li><p><strong>Voie du Chantre (8 XP)</strong> – Chantre (chants)</p></li>
+<li><p><strong>Murmure-pacte (2 XP) + Faiseur de pactes mineur (2 XP)</strong> – Convocateur</p></li>
 </ul>
-<p><strong>Talents non magiques (exemples) :</strong></p>
-<div class="table-wrap">
+</section>
+<section class="level6" id="non-magic-talents-examples">
+<h5>Talents non magiques (exemples) :</h5>
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Talent</th><th>Coût</th><th>Effet</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Talent</strong></th>
+<th style="text-align: left;"><strong>Coût</strong></th>
+<th style="text-align: left;"><strong>Effet</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td><em>Aucun</em></td><td><em>0 XP</em></td><td><em>Un personnage valide et complet. Attributs + Compétences font le travail.</em></td></tr>
-<tr><td>Sens Aiguisés</td><td>2 XP</td><td>+1 dé aux jets de perception.</td></tr>
-<tr><td>Survie défensive</td><td>3 XP</td><td>+1 dé en défense de mêlée, convertit le Dommage en Fatigue.</td></tr>
-<tr><td>Maître d'armes</td><td>5 XP</td><td>+2 dés avec une arme choisie.</td></tr>
+<tr>
+<td style="text-align: left;"><em>Aucun</em></td>
+<td style="text-align: left;"><em>0 XP</em></td>
+<td style="text-align: left;"><em>Un personnage valide et complet. Attributs + Compétences font le travail.</em></td>
+</tr>
+<tr>
+<td style="text-align: left;">Sens Aiguisés</td>
+<td style="text-align: left;">2 XP</td>
+<td style="text-align: left;">+1 dé aux tests de Perspicacité pour repérer un danger ou des détails cachés.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Survie défensive</td>
+<td style="text-align: left;">3 XP</td>
+<td style="text-align: left;">+1 dé en défense de mêlée, convertit le Dommage en Fatigue.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Maître d'armes</td>
+<td style="text-align: left;">5 XP</td>
+<td style="text-align: left;">+2 dés avec une arme choisie.</td>
+</tr>
 </tbody>
 </table></div>
 </div>
-<p class="text-sm text-muted">Voir le chapitre Talents pour la liste complète.</p>
-<h2 id="step5">Étape 5 — Patron (Optionnel)</h2>
-<p>Si votre personnage utilise la magie par le biais d'un <strong>Patron</strong>, choisissez-en un (voir le chapitre Puissances du Monde et Obligation). Les six recommandés pour les premiers personnages sont :</p>
-<div class="table-wrap">
+<p>Voir <a href="../players-guide/Players-_-Guide-_-06-_-Talents.html">Talents et capacités spéciales</a> pour la liste complète.</p>
+</section>
+</section>
+<section class="level3" id="step-5-patron-optional">
+<h2 id="reader-section-9">Étape 5 – Patron (facultatif)</h2>
+<p>Si votre personnage utilise la magie par l'intermédiaire d'un <strong>Patron</strong>, choisissez-en un (voir <a href="../players-guide/Players-_-Guide-_-13-_-World-_-Powers-_-and-_-Patrons.html">Puissances du monde et influence</a>). Les six recommandés pour un premier personnage sont :</p>
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Patron</th><th>Thème</th></tr></thead>
 <tbody>
-<tr><td>Serment de Flamme et de Lumière</td><td>vœux, rayonnement, châtiment</td></tr>
-<tr><td>Le Voyageur</td><td>routes, passage sûr</td></tr>
-<tr><td>Inaea (Ange de l'Araignée)</td><td>miséricorde, communauté</td></tr>
-<tr><td>Le Témoin</td><td>vérité, mémoire</td></tr>
-<tr><td>Roi de la Charogne</td><td>décomposition, renouveau</td></tr>
-<tr><td>Ikasha (Celle qui Dort)</td><td>ombres, secrets</td></tr>
+<tr>
+<td style="text-align: left;"><strong>Patron</strong></td>
+<td style="text-align: left;"><strong>Thème</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Serment de Flamme et de Lumière</td>
+<td style="text-align: left;">vœux, rayonnement, châtiment</td>
+</tr>
+<tr>
+<td style="text-align: left;">Le Voyageur</td>
+<td style="text-align: left;">routes, passage sûr</td>
+</tr>
+<tr>
+<td style="text-align: left;">Inaea (Ange de l'Araignée)</td>
+<td style="text-align: left;">miséricorde, communauté</td>
+</tr>
+<tr>
+<td style="text-align: left;">Le Témoin</td>
+<td style="text-align: left;">vérité, mémoire</td>
+</tr>
+<tr>
+<td style="text-align: left;">Roi de la Charogne</td>
+<td style="text-align: left;">décomposition, renouveau</td>
+</tr>
+<tr>
+<td style="text-align: left;">Ikasha (Celle qui Dort)</td>
+<td style="text-align: left;">ombres, secrets</td>
+</tr>
 </tbody>
 </table></div>
 </div>
 <p>Vous n'avez <strong>pas</strong> besoin d'un Patron si vous êtes un lanceur libre (Art des sorts) ou un psionique (optionnel).</p>
-<h2 id="step6">Étape 6 — Affinité culturelle</h2>
-<p>Votre héritage définit qui est votre peuple. Votre <strong>affinité culturelle</strong> définit où vous avez été élevé — et ce n'est souvent pas le même lieu. Choisissez une région du Chapitre 12 (Monde, Régions, et Cultures). Elle accorde un bénéfice une fois par séance, tiré de la façon dont ce lieu fait réellement les choses.</p>
-<p><strong>Cumul.</strong> Votre Affinité d'héritage et votre affinité culturelle sont des choses séparées et peuvent toutes deux se manifester dans une scène — mais si les deux amélioreraient la Position sur le même jet, vous obtenez <strong>un cran, pas deux</strong>. La Position a trois échelons ; il n'y a nulle part où aller au-dessus de Dominant.</p>
-<h2 id="step7">Étape 7 — Atouts et Suivants (Optionnel)</h2>
-<p>Vous pouvez dépenser de l'XP en :</p>
+<section class="level4" id="step-6-cultural-affinity">
+<h3>Étape 6 – Affinité culturelle</h3>
+<p>Choisissez une affinité culturelle issue de la région où votre personnage a grandi (voir le chapitre sur les régions et cultures). Elle accorde un avantage une fois par séance.</p>
+<section class="level6" id="note-on-stacking.">
+<h5>Note sur le cumul.</h5>
+<p>Si votre don ancestral (celui de votre peuple) et votre affinité culturelle offrent le même avantage (par ex. tous deux améliorent la Position), ils ne se cumulent pas. Vous pouvez en utiliser un par scène. Choisissez lequel s'applique quand vous en avez besoin.</p>
+</section>
+</section>
+</section>
+<section class="level3" id="step-7-assets-followers-optional">
+<h2 id="reader-section-10">Étape 7 – Atouts et Suivants (facultatif)</h2>
+<p>Vous pouvez dépenser des XP pour :</p>
 <ul>
-<li><strong>Atout mineur (4 XP)</strong> — par ex. une planque, un atelier</li>
-<li><strong>Suivant (Cap² XP)</strong> — par ex. éclaireur Cap 2 (4 XP), lieutenant Cap 3 (9 XP)</li>
+<li><p><strong>Atout mineur (4 XP)</strong> – par ex. une planque, un atelier</p></li>
+<li><p><strong>Suivant (Cap² XP)</strong> – par ex. un éclaireur Cap 2 (4 XP), un lieutenant Cap 3 (9 XP)</p></li>
 </ul>
-<p>La plupart des personnages de départ ignorent cela ou prennent un atout mineur. Voir le chapitre Atouts et Suivants.</p>
-<h2 id="step8">Étape 8 — Liens et Complications</h2>
-<p><strong>Liens :</strong> Établissez <strong>jusqu'à deux Liens</strong> avec d'autres personnages joueurs. Chaque Lien accorde une Faveur une fois par séance quand vous agissez dessus avec une description détaillée. Au Palier III (90+ XP), les Liens permettent aussi des transferts de Faveurs.</p>
-<p><strong>Complications :</strong> Vous pouvez prendre jusqu'à <strong>deux complications</strong> (par ex. une querelle, un objet maudit, une dette). Chacune donne <strong>+2 XP</strong> mais chaque personnage avec une complication ajoute <strong>+1 Point d'Histoire en réserve</strong> aux scènes précoces. Travaillez avec votre MJ.</p>
-<p class="text-sm text-muted">Voir le chapitre Contextes pour des exemples.</p>
-<h2 id="step9">Étape 9 — Équipement et touches finales</h2>
-<p><strong>Équipement de départ (présumé) :</strong></p>
+<p>La plupart des personnages débutants s'en passent ou prennent un atout mineur. Voir <a href="../players-guide/Players-_-Guide-_-10-_-Assets-_-and-_-Followers.html">Atouts et suivants</a>.</p>
+</section>
+<section class="level3" id="sec:bonds-complications">
+<h2 id="step-8-bonds-complications">Étape 8 – Liens et Complications</h2>
+<p><strong>Accroches de départ :</strong> choisissez jusqu'à <strong>deux Liens significatifs et/ou Complications importantes au total</strong>, dans n'importe quelle combinaison. Chacun rapporte +2 XP de départ, jusqu'à un maximum de 36 XP. Chaque Complication de départ non résolue donne aussi au MJ +1 PH en réserve au début de chaque scène jusqu'à sa résolution. Dépensez tout l'XP de départ pendant la création ; ne le gardez pas.</p>
+<p><strong>Liens :</strong> établissez des liens avec d'autres personnages joueurs. Chaque lien accorde une Faveur une fois par séance quand vous agissez en fonction de lui avec une description détaillée. Au Palier III (90+ XP), les liens permettent aussi de transférer des Faveurs.</p>
+<p><strong>Complications :</strong> une complication importante (par ex. une querelle, un objet maudit, une dette) peut être l'une de vos deux accroches de départ. Chaque Complication de départ non résolue donne au MJ +1 Point d'Histoire en réserve au début de chaque scène jusqu'à sa résolution. Travaillez avec votre MJ pour la relier au jeu.</p>
+<p>Voir <a href="../players-guide/Players-_-Guide-_-16-_-Character-_-Backgrounds.html">Historiques de personnage</a> pour des exemples.</p>
+</section>
+<section class="level3" id="sec:starting-gear">
+<h2 id="step-9-gear-final-touches">Étape 9 – Équipement et touches finales</h2>
+<section class="level6" id="starting-gear-assumed">
+<h5>Équipement de départ (supposé) :</h5>
 <ul>
-<li>Un ensemble de vêtements adapté à votre culture</li>
-<li>Une arme de mêlée Légère ou une arme à distance avec munitions</li>
-<li>Armure légère (si votre concept l'exige)</li>
-<li>Un sac à dos, une outre, 1d6 jours de rations, un couteau utilitaire, un briquet à silex, une petite lanterne ou une bougie</li>
-<li>Tout outil requis par vos compétences (par ex. des crochets, une trousse de soins, du matériel d'écriture)</li>
+<li><p>Une tenue adaptée à votre culture</p></li>
+<li><p>Une arme de mêlée Légère ou une arme à distance avec munitions</p></li>
+<li><p>Une armure légère (si votre concept l'exige)</p></li>
+<li><p>Un sac à dos, une outre, 1d6 jours de rations, un couteau à tout faire, un briquet à silex et une petite lanterne ou une bougie</p></li>
+<li><p>Les outils nécessaires à vos compétences (par ex. crochets, trousse de soins, matériel d'écriture)</p></li>
 </ul>
-<p>Pour de l'équipement spécial (armure lourde, armes lourdes, objets magiques), dépensez de l'XP ou acquérez-les en jouant.</p>
-<p><strong>Décompte final de l'XP :</strong></p>
+<p>Un ensemble de vêtements adapté à votre culture</p>
+</section>
+<section class="level6" id="final-xp-tally">
+<h5>Décompte final des XP :</h5>
 <ul>
-<li>Commencez avec <strong>32 XP</strong>.</li>
-<li>Ajoutez <strong>+2 XP</strong> par Lien ou Complication pris, pour un maximum combiné de <strong>+4</strong>.</li>
-<li>XP de départ maximum : <strong>36</strong>.</li>
+<li><p>Commencez avec <strong>32 XP</strong>.</p></li>
+<li><p>Prenez jusqu'à <strong>deux Liens et/ou Complications au total</strong>, dans n'importe quelle combinaison ; chacun ajoute <strong>+2 XP</strong> (maximum +4).</p></li>
+<li><p>XP de départ maximum : <strong>36</strong>.</p></li>
 </ul>
-<p><strong>Dépensez-le tout.</strong> L'XP de départ ne peut pas être mis en réserve — tout ce que vous laissez non dépensé disparaît simplement.</p>
-<div class="panel panel-gold">
-<span class="panel-title">Atterrir exactement sur 32</span>
-    Les Attributs coûtent des multiples de 3 et les Compétences des multiples de 2, donc les builds ont tendance à s'arrêter un point trop tôt. Deux moyens bon marché de combler l'écart : un <strong>Suivant Cap 1</strong> (1 XP — un apprenti, un chien, un coursier qui connaît les ruelles) ou un Talent à prix impair, comme <em>Survie défensive</em> (3 XP) ou <em>Maître d'armes</em> (5 XP). Les deux apparaissent dans les builds ci-dessous.
-</div>
-<h2 id="build-examples">Exemples de builds</h2>
+<p>Dépensez tout l'XP ; l'XP de départ ne peut pas être conservé.</p>
+</section>
+</section>
+<section class="level3" id="build-examples">
+<h2 id="reader-section-13">Exemples de création</h2>
 <p>Six personnages complets, dépensant chacun <strong>exactement 32 XP</strong>. Chacun d'eux lance un pool de cinq dés dans sa spécialité. Aucun d'eux n'a besoin de plus d'un Talent ; deux n'en ont besoin d'aucun. Chaque entrée se termine par ce qu'il faut faire des <strong>+4 XP</strong> si votre table utilise les Liens et Complications.</p>
+<section class="level4" id="build-1-the-duelist">
 <h3>Build 1 : Le Duelliste</h3>
 <ul>
-<li><strong>Attributs :</strong> Corps 3 (15), Esprit 2 (6) → <strong>21</strong></li>
-<li><strong>Compétences :</strong> Mêlée 2 (6) → <strong>6</strong></li>
-<li><strong>Talents :</strong> Maître d'armes (5) → <strong>5</strong></li>
-<li><strong>Total : 32 XP</strong></li>
+<li><p><strong>Attributs :</strong> Corps 3 (15), Esprit 2 (6) → <strong>21</strong></p></li>
+<li><p><strong>Compétences :</strong> Mêlée 2 (6) → <strong>6</strong></p></li>
+<li><p><strong>Talents :</strong> Maître d'armes (5) → <strong>5</strong></p></li>
+<li><p><strong>Total : 32 XP</strong></p></li>
 </ul>
 <p><strong>Pool :</strong> Corps 3 + Mêlée 2 = 5 dés — 7 avec sa lame de choix. Étroit et mortel : elle a une seule réponse, et c'est une très bonne réponse.</p>
 <p><strong>Avec +4 :</strong> Athlétisme 1 (2) et Endurance 1 (2), pour pouvoir poursuivre et tenir.</p>
-<h3>Build 2 : L'Érudit <span class="text-sm text-muted">(aucun Talent)</span></h3>
+</section>
+<section class="level4" id="build-2-the-scholar-no-talents">
+<h3>Création 2 : l'érudit (sans Talent)</h3>
 <ul>
-<li><strong>Attributs :</strong> Esprit 2 (6), Âme 2 (6), Prestance 2 (6) → <strong>18</strong></li>
-<li><strong>Compétences :</strong> Savoir 3 (12), Perspicacité 1 (2) → <strong>14</strong></li>
-<li><strong>Total : 32 XP</strong></li>
+<li><p><strong>Attributs :</strong> Esprit 2 (6), Âme 2 (6), Prestance 2 (6) → <strong>18</strong></p></li>
+<li><p><strong>Compétences :</strong> Savoir 3 (12), Perspicacité 1 (2) → <strong>14</strong></p></li>
+<li><p><strong>Total : 32 XP</strong></p></li>
 </ul>
 <p><strong>Pool :</strong> Esprit 2 + Savoir 3 = 5 dés. Notez l'échange : il a acheté de la profondeur dans la <em>Compétence</em> plutôt que dans l'Attribut, ce qui est moins cher, et a dépensé la différence pour être compétent partout ailleurs. Les mêmes cinq dés dans sa spécialité ; un personnage bien plus complet en dehors.</p>
 <p><strong>Avec +4 :</strong> Perspicacité 1 (2) et Persuasion 1 (2) — les deux compétences qui transforment ce qu'il sait en ce que font les gens.</p>
+</section>
+<section class="level4" id="build-3-the-scout">
 <h3>Build 3 : L'Éclaireuse</h3>
 <ul>
-<li><strong>Attributs :</strong> Esprit 3 (15), Corps 2 (6) → <strong>21</strong></li>
-<li><strong>Compétences :</strong> Discrétion 2 (6), Athlétisme 1 (2) → <strong>8</strong></li>
-<li><strong>Talents :</strong> Sens Aiguisés (2) → <strong>2</strong></li>
-<li><strong>Suivant :</strong> chien pisteur, Cap 1 (1) → <strong>1</strong></li>
-<li><strong>Total : 32 XP</strong></li>
+<li><p><strong>Attributs :</strong> Esprit 3 (15), Corps 2 (6) → <strong>21</strong></p></li>
+<li><p><strong>Compétences :</strong> Discrétion 2 (6), Athlétisme 1 (2) → <strong>8</strong></p></li>
+<li><p><strong>Talents :</strong> Sens aiguisés (2) → <strong>2</strong></p></li>
+<li><p><strong>Suivant :</strong> chien pisteur, Cap 1 (1) → <strong>1</strong></p></li>
+<li><p><strong>Total : 32 XP</strong></p></li>
 </ul>
 <p><strong>Pool :</strong> Esprit 3 + Discrétion 2 = 5 dés ; 6 quand elle cherche quelque chose. Le chien est le point impair, et il sera la raison pour laquelle elle survivra une nuit.</p>
 <p><strong>Avec +4 :</strong> Endurance 1 (2) et Perspicacité 1 (2) — les jambes pour continuer et le sens pour savoir quand ne pas le faire.</p>
+</section>
+<section class="level4" id="build-4-the-healer">
 <h3>Build 4 : Le Guérisseur</h3>
 <ul>
-<li><strong>Attributs :</strong> Âme 3 (15), Esprit 2 (6) → <strong>21</strong></li>
-<li><strong>Compétences :</strong> Artisanat 2 (6), Perspicacité 1 (2) → <strong>8</strong></li>
-<li><strong>Talents :</strong> Survie défensive (3) → <strong>3</strong></li>
-<li><strong>Total : 32 XP</strong></li>
+<li><p><strong>Attributs :</strong> Âme 3 (15), Esprit 2 (6) → <strong>21</strong></p></li>
+<li><p><strong>Compétences :</strong> Artisanat 2 (6), Perspicacité 1 (2) → <strong>8</strong></p></li>
+<li><p><strong>Talents :</strong> Survie défensive (3) → <strong>3</strong></p></li>
+<li><p><strong>Total : 32 XP</strong></p></li>
 </ul>
 <p><strong>Pool :</strong> Âme 3 + Artisanat 2 = 5 dés. Survie défensive lui permet de convertir le Dommage en Fatigue, ce qui est tout le travail : il est celui qui doit encore tenir debout après.</p>
 <p><strong>Avec +4 :</strong> Savoir 1 (2) et Athlétisme 1 (2) — ou Familier (2) plus un point de compétence, s'il se dirige vers la voie du Gardien des runes.</p>
+</section>
+<section class="level4" id="build-5-the-commander">
 <h3>Build 5 : Le Commandant</h3>
 <ul>
-<li><strong>Attributs :</strong> Prestance 3 (15), Esprit 2 (6) → <strong>21</strong></li>
-<li><strong>Compétences :</strong> Persuasion 2 (6), Perspicacité 1 (2), Savoir 1 (2) → <strong>10</strong></li>
-<li><strong>Suivant :</strong> héraut, Cap 1 (1) → <strong>1</strong></li>
-<li><strong>Total : 32 XP</strong></li>
+<li><p><strong>Attributs :</strong> Prestance 3 (15), Esprit 2 (6) → <strong>21</strong></p></li>
+<li><p><strong>Compétences :</strong> Influence 2 (6), Perspicacité 1 (2), Savoir 1 (2) → <strong>10</strong></p></li>
+<li><p><strong>Suivant :</strong> héraut, Cap 1 (1) → <strong>1</strong></p></li>
+<li><p><strong>Total : 32 XP</strong></p></li>
 </ul>
 <p><strong>Pool :</strong> Prestance 3 + Persuasion 2 = 5 dés. Aucun Talent du tout. Le héraut n'est pas un garde du corps — c'est une voix qui arrive avant lui, ce qui est souvent l'arme la plus utile.</p>
-<p><strong>Avec +4 :</strong> Prestance de Commandement (4), si la campagne de votre MJ comporte un champ de bataille. Sinon Tromperie 1 et Mêlée 1.</p>
+<p><strong>Avec +4 :</strong> Présence de commandement (4), si la campagne de votre MJ comporte un champ de bataille. Sinon, Tromperie 1 et Mêlée 1.</p>
+</section>
+<section class="level4" id="build-6-the-rogue">
 <h3>Build 6 : Le Vaurien</h3>
 <ul>
-<li><strong>Attributs :</strong> Esprit 3 (15), Corps 2 (6) → <strong>21</strong></li>
-<li><strong>Compétences :</strong> Discrétion 2 (6), Tromperie 1 (2), Perspicacité 1 (2) → <strong>10</strong></li>
-<li><strong>Suivant :</strong> informateur de rue, Cap 1 (1) → <strong>1</strong></li>
-<li><strong>Total : 32 XP</strong></li>
+<li><p><strong>Attributs :</strong> Esprit 3 (15), Corps 2 (6) → <strong>21</strong></p></li>
+<li><p><strong>Compétences :</strong> Discrétion 2 (6), Tromperie 1 (2), Perspicacité 1 (2) → <strong>10</strong></p></li>
+<li><p><strong>Suivant :</strong> informateur des rues, Cap 1 (1) → <strong>1</strong></p></li>
+<li><p><strong>Total : 32 XP</strong></p></li>
 </ul>
 <p><strong>Pool :</strong> Esprit 3 + Discrétion 2 = 5 dés. Perspicacité est là parce que savoir quand on vous ment est la même compétence que bien mentir, vue de l'autre côté.</p>
 <p><strong>Avec +4 :</strong> Tromperie à 2 (4). Un dé de plus là où cela compte le plus.</p>
-<div class="panel panel-blue">
-<span class="panel-title">Ce que ces six ont en commun</span>
-    Cinq dés dans ce pour quoi ils sont faits. C'est le chiffre à viser, et il y a plusieurs chemins pour y arriver : Attribut 3 + Compétence 2, ou Attribut 2 + Compétence 3 (moins cher, et cela laisse de la monnaie pour l'étendue). Tout le reste sur ces feuilles — le Talent, le chien, le héraut — est du personnage, pas de la compétence.
-</div>
-<h2 id="starting-gear">Options d'équipement de départ</h2>
-<h3>Armes et armures</h3>
-<div class="table-wrap">
+<blockquote>
+<p><strong>Ce que ces six ont en commun</strong></p>
+<p>Cinq dés dans ce pour quoi ils sont faits. C'est le chiffre à viser, et plusieurs chemins y mènent : Attribut 3 + Compétence 2, ou Attribut 2 + Compétence 3 (moins cher, et il reste de quoi élargir). Tout le reste sur ces fiches — le Talent, le chien, le héraut — relève du personnage, pas de la compétence.</p>
+</blockquote>
+</section>
+</section>
+<section class="level3" id="starting-gear-options">
+<h2 id="reader-section-14">Options d'équipement de départ</h2>
+<section class="level4 unnumbered" id="weapons-and-armor">
+<h3 class="unnumbered">Armes et armures</h3>
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Objet</th><th>Coût en XP</th><th>Notes</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Objet</strong></th>
+<th style="text-align: left;"><strong>Coût en XP</strong></th>
+<th style="text-align: left;"><strong>Notes</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Arme légère (dague, épée courte)</td><td>Gratuit (ou 4 XP pour une spéciale)</td><td>Dommage 1, +2d Proche, +1d Alentours</td></tr>
-<tr><td>Arme moyenne (épée longue, lance)</td><td>Gratuit (ou 8 XP pour une spéciale)</td><td>Dommage 2, +1d Proche, +2d Alentours</td></tr>
-<tr><td>Arme lourde (épée à deux mains, hallebarde)</td><td>12 XP</td><td>Dommage 3, -1d Proche, +3d Alentours</td></tr>
-<tr><td>Armure légère</td><td>4 XP</td><td>Dommage 1 → Fatigue 1</td></tr>
-<tr><td>Armure moyenne</td><td>8 XP</td><td>Dommage 2 → Fatigue 1</td></tr>
-<tr><td>Armure lourde</td><td>12 XP</td><td>Dommage 3 → Fatigue 2</td></tr>
+<tr>
+<td style="text-align: left;">Arme légère (dague, épée courte)</td>
+<td style="text-align: left;">Gratuit (ou 4 XP pour une spéciale)</td>
+<td style="text-align: left;">Dommage 1, +2d Proche, +1d Alentours</td>
+</tr>
+<tr>
+<td style="text-align: left;">Arme moyenne (épée longue, lance)</td>
+<td style="text-align: left;">Gratuit (ou 8 XP pour une spéciale)</td>
+<td style="text-align: left;">Dommage 2, +1d Proche, +2d Alentours</td>
+</tr>
+<tr>
+<td style="text-align: left;">Arme lourde (épée à deux mains, hallebarde)</td>
+<td style="text-align: left;">12 XP</td>
+<td style="text-align: left;">Dommage 3, -1d Proche, +3d Alentours</td>
+</tr>
+<tr>
+<td style="text-align: left;">Armure légère</td>
+<td style="text-align: left;">4 XP</td>
+<td style="text-align: left;">Dommage 1 → Fatigue 1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Armure moyenne</td>
+<td style="text-align: left;">8 XP</td>
+<td style="text-align: left;">Dommage 2 → Fatigue 1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Armure lourde</td>
+<td style="text-align: left;">12 XP</td>
+<td style="text-align: left;">Dommage 3 → Fatigue 2</td>
+</tr>
 </tbody>
 </table></div>
 </div>
 <p>La plupart des personnages de départ prennent une arme Légère et une armure Légère gratuites. Les armes et armures lourdes sont des investissements significatifs.</p>
-<div class="panel panel-green">
-<span class="panel-title">Le conseil du Vagabond Gris</span>
-    « Prenez l'arme gratuite. Douze points d'expérience achètent une épée à deux mains, et une épée à deux mains vous achète un point de Dommage supplémentaire et un mauvais moment dans chaque porte, ruelle, et escalier du monde. Dépensez-les en armure si vous devez dépenser. Dépensez-les en un ami si vous avez le bon sens. »
-</div>
-<h2 id="next-steps">Prochaines étapes</h2>
+<blockquote>
+<p><strong>Le conseil du Vagabond gris</strong></p>
+<p>« Un guerrier avec Corps 3 et Mêlée 2 lance 5 dés. Aucun Talent requis. Un érudit avec Esprit 3 et Savoir 2 lance 5 dés. Aucun Talent requis. Les dés font le travail. Les Talents sont une saveur : ils ajoutent un coup signature, mais ne définissent pas votre compétence. Si vous voulez un personnage simple, laissez tomber les Talents. Vous serez toujours efficace. Vous serez toujours un héros. »</p>
+</blockquote>
+</section>
+</section>
+<section class="level3" id="next-steps">
+<h2 id="reader-section-15">Étapes suivantes</h2>
 <ul>
-<li>Lisez le chapitre Mécaniques de base pour apprendre à lancer les dés, utiliser la Position, et dépenser des Faveurs.</li>
-<li>Lisez le chapitre Magie si votre personnage utilise la magie.</li>
-<li>Lisez le chapitre Interaction avec le Monde pour les règles de voyage, de temps, et sociales.</li>
-<li>Travaillez avec votre MJ pour décider de la situation de départ et des minuteurs de campagne.</li>
+<li><p>Lisez <a href="Joueurs-03-Mecaniques-completes.html">Mécaniques de base</a> pour apprendre à lancer les dés, utiliser la Position et dépenser des Faveurs.</p></li>
+<li><p>Lisez <a href="../players-guide/Players-_-Guide-_-04-_-Magic.html">Magie et capacités spéciales</a> si votre personnage utilise la magie.</p></li>
+<li><p>Lisez <a href="../players-guide/Players-_-Guide-_-14-_-World-_-Interaction.html">Interaction avec le monde</a> pour les règles de voyage, de temps et de relations sociales.</p></li>
+<li><p>Décidez avec votre MJ de la situation de départ et des minuteurs de campagne.</p></li>
 </ul>
-<div class="panel panel-green">
-<span class="panel-title">Le conseil du Vagabond Gris</span>
-    « N'essayez pas de créer un personnage parfait. Créez-en un qui doit quelque chose, porte une cicatrice, et a un nom que quelqu'un d'autre dira à voix haute. Les chiffres suivent l'histoire. Ils ne l'ont jamais menée. »
-</div>
-<h2 id="party-composition">Guide de composition du groupe</h2>
-<div class="panel panel-blue">
-<span class="panel-title">Bâtir un groupe équilibré</span>
-    Fate's Edge n'exige pas un groupe « équilibré » au sens traditionnel. Un groupe de quatre duellistes est viable — ils résoudront simplement les problèmes avec l'acier plutôt qu'avec les mots. Cependant, les groupes qui couvrent plusieurs rôles ont plus d'outils et sont plus résilients quand les choses tournent mal.
-    <p class="mt-1">Ce guide vous aide à réfléchir aux rôles que votre groupe pourrait couvrir, comment différents builds de personnage peuvent remplir ces rôles, et — surtout — comment les <strong>Suivants</strong> peuvent combler les lacunes quand aucun personnage joueur ne couvre un rôle nécessaire. Utilisez-le comme point de départ de conversation pendant la séance zéro.</p>
-</div>
+<blockquote>
+<p><strong>Le conseil du Vagabond gris</strong></p>
+<p>« N'essayez pas de créer un personnage "parfait". Créez-en un qui a une dette, qui porte une cicatrice et qui porte un nom dont quelqu'un se souviendra. Les chiffres suivront l'histoire — pas l'inverse.</p>
+<p>Et souvenez-vous : un personnage <strong>sans Talent</strong> reste un personnage complet. Les Attributs et les Compétences suffisent. Les Talents sont une saveur, pas une condition de viabilité. Si vous voulez rester simple, passez-les. Vous lancerez quand même bien assez de dés. »</p>
+</blockquote>
+</section>
+<section class="level3" id="party-composition-guide">
+<h2 id="reader-section-16">Guide de composition du groupe</h2>
+<blockquote>
+<p><strong>Constituer un groupe équilibré</strong></p>
+<p>Fate’s Edge n'exige pas un groupe « équilibré » au sens traditionnel. Un groupe de quatre duellistes est viable : il réglera simplement les problèmes par l'acier plutôt que par les mots. Mais les groupes qui couvrent plusieurs rôles disposent de plus d'outils et résistent mieux quand les choses tournent mal.</p>
+<p>Ce guide vous aide à réfléchir aux rôles que votre groupe pourrait couvrir, à la manière dont différentes créations de personnage peuvent les remplir et — surtout — à la façon dont les <strong>Suivants</strong> peuvent combler les manques quand aucun personnage joueur ne tient un rôle nécessaire. Utilisez-le pour lancer la discussion lors de la séance zéro.</p>
+</blockquote>
+<section class="level4" id="the-five-roles">
 <h3>Les cinq rôles</h3>
-<div class="panel panel-blue">
-<span class="panel-title">Lisez ces rôles comme Attribut + Compétence</span>
-    Chaque rôle ci-dessous est un <strong>Attribut</strong> et une ou deux <strong>Compétences clés</strong>. Cette paire est le rôle ; les Talents listés sont l'assaisonnement. Un Tank est Corps et Mêlée. Un Soutien est Âme et Artisanat. Si vous avez la paire, vous avez le travail.
-</div>
-<p>Les personnages de Fate's Edge sont définis par leur <em>approche</em>, pas par une classe. Les mêmes mécaniques peuvent soutenir différents styles de jeu. Pensez à ces rôles comme <strong>ce que vous faites à la table</strong>, pas comme <strong>ce qu'est votre personnage</strong>.</p>
-<div class="table-wrap">
+<blockquote>
+<p><strong>Les Attributs et les Compétences suffisent</strong></p>
+<p>Chaque rôle ci-dessous se définit par son <strong>Attribut principal</strong> et ses <strong>Compétences clés</strong>. C'est la base. Les Talents ajoutent de la spécialisation, mais le cœur de tout rôle est Attribut + Compétence. Un tank a besoin de Corps et de Mêlée ; un soutien, d'Âme et d'Artisanat. Les Talents sont des extras, pas des exigences.</p>
+</blockquote>
+<p>Les personnages de Fate’s Edge se définissent par leur <em>approche</em>, pas par une classe. La même mécanique peut soutenir différents styles de jeu. Voyez ces rôles comme <strong>ce que vous faites à la table</strong>, pas comme <strong>ce qu'est votre personnage</strong>.</p>
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Rôle</th><th>Attribut principal</th><th>Ce que vous faites</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Rôle</strong></th>
+<th style="text-align: left;"><strong>Attribut principal</strong></th>
+<th style="text-align: left;"><strong>Ce que vous faites</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td><strong>Tank</strong></td><td>Corps</td><td>Se tenir devant, absorber les dégâts, protéger les alliés</td></tr>
-<tr><td><strong>Frappeur</strong></td><td>Corps ou Esprit</td><td>Infliger des dégâts, éliminer les menaces, briser les lignes</td></tr>
-<tr><td><strong>Contrôleur</strong></td><td>Âme ou Prestance</td><td>Façonner le champ de bataille, imposer des conditions, gérer la peur</td></tr>
-<tr><td><strong>Soutien</strong></td><td>Âme</td><td>Soigner, retirer des conditions, transférer des fardeaux</td></tr>
-<tr><td><strong>Utilitaire</strong></td><td>Esprit ou Âme</td><td>Recueillir des informations, résoudre des énigmes, négocier avec les esprits</td></tr>
+<tr>
+<td style="text-align: left;"><strong>Tank</strong></td>
+<td style="text-align: left;">Corps</td>
+<td style="text-align: left;">Se tenir devant, absorber les dégâts, protéger les alliés</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Frappeur</strong></td>
+<td style="text-align: left;">Corps ou Esprit</td>
+<td style="text-align: left;">Infliger des dégâts, éliminer les menaces, briser les lignes</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Contrôleur</strong></td>
+<td style="text-align: left;">Âme ou Prestance</td>
+<td style="text-align: left;">Façonner le champ de bataille, imposer des conditions, gérer la peur</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Soutien</strong></td>
+<td style="text-align: left;">Âme</td>
+<td style="text-align: left;">Soigner, retirer des conditions, transférer des fardeaux</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Utilitaire</strong></td>
+<td style="text-align: left;">Esprit ou Âme</td>
+<td style="text-align: left;">Recueillir des informations, résoudre des énigmes, négocier avec les esprits</td>
+</tr>
 </tbody>
 </table></div>
 </div>
+<section class="level5" id="tank-the-wall">
 <h4>Tank — Le Mur</h4>
-<p>Vous vous tenez entre le danger et les gens que vous protégez. Vous n'avez pas besoin d'infliger le plus de dégâts — vous devez être le plus difficile à tuer.</p>
+<p>Vous vous dressez entre le danger et ceux que vous protégez. Vous n'avez pas besoin d'infliger le plus de dégâts : vous devez être le plus difficile à abattre.</p>
 <p><strong>Mécaniques clés :</strong></p>
 <ul>
-<li>Corps élevé (4+ pour la jauge de Fatigue et la défense)</li>
-<li>Armure lourde (convertit le Dommage en Fatigue)</li>
-<li>Talents défensifs (Survie défensive, Porteur de bouclier) — optionnel</li>
+<li><p>Corps élevé (4+ pour la jauge de Fatigue et la défense)</p></li>
+<li><p>Armure lourde (convertit les Dommages en Fatigue)</p></li>
+<li><p>Talents défensifs (Survie défensive, Porte-bouclier) — facultatifs</p></li>
 </ul>
-<p><strong>Exemple de build (32 XP) :</strong> Corps 3 (15), Âme 2 (6), Mêlée 2 (6), Endurance 1 (2), Survie défensive (3) = <strong>32 XP</strong>. Avec +4 : Athlétisme 1 (2), et l'armure moyenne reste hors de portée ; réservez plutôt l'XP des Liens à Athlétisme et Perspicacité — ou économisez pour l'armure Lourde (12) en jeu.</p>
-<p><strong>Pool de dés :</strong> Corps 3 + Mêlée 2 = 5 dés. Survie défensive convertit le Dommage en Fatigue, ce qui est ce qui fait réellement d'un mur un mur.</p>
+<p><strong>Exemple de création (36 XP avec Lien) :</strong></p>
+<ul>
+<li><p>Corps 3 (15 XP), Âme 2 (6 XP) → 21 XP</p></li>
+<li><p>Mêlée 2 (6 XP), Athlétisme 1 (2 XP), Endurance 1 (2 XP) → 10 XP</p></li>
+<li><p>Survie défensive (3 XP) → 3 XP</p></li>
+<li><p>1 Lien (+2 XP) → 36 XP</p></li>
+</ul>
+<p><strong>Réserve de dés :</strong> Corps 3 + Mêlée 2 = 5 dés.</p>
+</section>
+<section class="level5" id="striker-the-blade">
 <h4>Frappeur — La Lame</h4>
 <p>Vous éliminez les menaces. Que ce soit par la précision ou la force écrasante, votre travail est de terminer les combats.</p>
 <p><strong>Mécaniques clés :</strong></p>
 <ul>
-<li>Corps élevé (mêlée) ou Esprit (à distance)</li>
-<li>Maître d'armes (optionnel — ajoute +2 dés)</li>
+<li><p>Corps élevé (mêlée) ou Esprit élevé (distance)</p></li>
+<li><p>Maître d'armes (facultatif — ajoute +2 dés)</p></li>
 </ul>
-<p><strong>Exemple de build (32 XP) :</strong> Corps 3 (15), Esprit 2 (6), Mêlée 2 (6), Maître d'armes (5) = <strong>32 XP</strong> — c'est le Build 1 (Le Duelliste) ci-dessus. Avec +4 : Athlétisme 1 (2) et Discrétion 1 (2), pour qu'elle puisse atteindre le combat et le quitter.</p>
-<p><strong>Pool de dés :</strong> Corps 3 + Mêlée 2 + Maître d'armes 2 = 7 dés avec l'arme choisie.</p>
+<p><strong>Exemple de création (36 XP avec Lien) :</strong></p>
+<ul>
+<li><p>Corps 3 (15 XP), Esprit 2 (6 XP) → 21 XP</p></li>
+<li><p>Mêlée 2 (6 XP), Athlétisme 1 (2 XP), Discrétion 1 (2 XP) → 10 XP</p></li>
+<li><p>Maître d'armes (5 XP) → 5 XP</p></li>
+<li><p>1 Lien (+2 XP) → 36 XP (21 + 8 + 5 + 2 = 36)</p></li>
+</ul>
+<p><strong>Réserve de dés :</strong> Corps 3 + Mêlée 2 + Maître d'armes 2 = 7 dés avec l'arme choisie.</p>
+</section>
+<section class="level5" id="controller-the-weaver">
 <h4>Contrôleur — La Tisseuse</h4>
 <p>Vous façonnez le champ de bataille. La peur, les conditions, et le positionnement sont vos armes.</p>
 <p><strong>Mécaniques clés :</strong></p>
 <ul>
-<li>Âme élevée (volonté) ou Prestance (intimidation)</li>
-<li>Les compétences sociales (Persuasion, Tromperie) sont la base</li>
+<li><p>Âme élevée (volonté) ou Prestance élevée (intimidation)</p></li>
+<li><p>Les compétences sociales (Influence, Tromperie) sont la base</p></li>
 </ul>
-<p><strong>Exemple de build (32 XP) :</strong> Prestance 3 (15), Âme 2 (6), Persuasion 2 (6), Tromperie 1 (2), Perspicacité 1 (2), plus un Suivant Cap 1 (1) = <strong>32 XP</strong>. Avec +4 : Prestance de Commandement (4).</p>
+<p><strong>Exemple de création (32 XP) :</strong></p>
+<ul>
+<li><p>Prestance 3 (15 XP), Âme 2 (6 XP) → 21 XP</p></li>
+<li><p>Influence 2 (6 XP), Tromperie 1 (2 XP), Perspicacité 1 (2 XP) → 10 XP</p></li>
+<li><p>Héraut de Cap 1 (1 XP)</p></li>
+<li><p><strong>Total :</strong> 21 + 10 + 1 = <strong>32 XP</strong></p></li>
+</ul>
 <p><strong>Pool de dés :</strong> Prestance 3 + Persuasion 2 = 5 dés.</p>
+</section>
+<section class="level5" id="support-the-mender">
 <h4>Soutien — Le Rebouteux</h4>
 <p>Vous gardez le groupe debout. La guérison, le retrait de conditions, et le transfert de fardeaux sont votre domaine.</p>
 <p><strong>Mécaniques clés :</strong></p>
 <ul>
-<li>Âme élevée (volonté) ou Esprit (médecine)</li>
-<li>La compétence Artisanat est la base</li>
+<li><p>Âme élevée (volonté) ou Esprit élevé (médecine)</p></li>
+<li><p>L'Artisanat est la base</p></li>
 </ul>
-<p><strong>Exemple de build (32 XP) :</strong> Âme 3 (15), Esprit 2 (6), Artisanat 2 (6), Perspicacité 1 (2), Survie défensive (3) = <strong>32 XP</strong> — c'est le Build 4 (Le Guérisseur) ci-dessus. Avec +4 : Savoir 1 (2) et Athlétisme 1 (2).</p>
+<p><strong>Exemple de création (32 XP) :</strong></p>
+<ul>
+<li><p>Âme 3 (15 XP), Esprit 2 (6 XP) → 21 XP</p></li>
+<li><p>Artisanat 2 (6 XP), Perspicacité 1 (2 XP), Savoir 1 (2 XP) → 10 XP</p></li>
+<li><p>Assistant de dispensaire de Cap 1 (1 XP)</p></li>
+<li><p><strong>Total :</strong> 21 + 10 + 1 = <strong>32 XP</strong></p></li>
+</ul>
 <p><strong>Pool de dés :</strong> Âme 3 + Artisanat 2 = 5 dés.</p>
+</section>
+<section class="level5" id="utility-the-eyes-and-ears">
 <h4>Utilitaire — Les Yeux et les Oreilles</h4>
 <p>Vous résolvez des problèmes qui ne peuvent pas se résoudre avec de l'acier. L'information, la négociation, et la consultation des esprits sont vos outils.</p>
 <p><strong>Mécaniques clés :</strong></p>
 <ul>
-<li>Esprit élevé (perception) ou Âme (intuition)</li>
-<li>Les compétences de connaissance (Savoir, Perspicacité) sont la base</li>
+<li><p>Esprit élevé (perception) ou Âme élevée (intuition)</p></li>
+<li><p>Les compétences de connaissance (Savoir, Perspicacité) sont la base</p></li>
 </ul>
-<p><strong>Exemple de build (32 XP) :</strong> Esprit 3 (15), Âme 2 (6), Savoir 2 (6), Perspicacité 1 (2), Perspicacité 1 (2), plus un Suivant Cap 1 — un informateur, un apprenti archiviste (1) = <strong>32 XP</strong>. Avec +4 : Persuasion 1 (2) et Discrétion 1 (2).</p>
-<p><strong>Pool de dés :</strong> Esprit 3 + Savoir 2 = 5 dés. Le Build 2 (L'Érudit) atteint le même pool pour moins cher, en achetant Savoir 3 plutôt qu'Esprit 2 — comparez-les.</p>
+<p><strong>Exemple de création (32 XP) :</strong></p>
+<ul>
+<li><p>Esprit 3 (15 XP), Âme 2 (6 XP) → 21 XP</p></li>
+<li><p>Savoir 2 (6 XP), Perspicacité 1 (2 XP), Influence 1 (2 XP) → 10 XP</p></li>
+<li><p>Aide-bibliothécaire de Cap 1 (1 XP)</p></li>
+<li><p><strong>Total :</strong> 21 + 10 + 1 = <strong>32 XP</strong></p></li>
+</ul>
+<p><strong>Réserve de dés :</strong> Esprit 3 + Savoir 2 = 5 dés.</p>
+</section>
+</section>
+<section class="level4" id="filling-gaps-with-followers">
 <h3>Combler les lacunes avec des Suivants</h3>
-<p>Tous les groupes n'ont pas un joueur qui veut jouer chaque rôle. C'est là que les <strong>Suivants</strong> (voir le Chapitre 10, Atouts et Suivants) entrent en jeu. Un Suivant bien choisi peut couvrir un rôle manquant, fournir une assistance spécialisée, ou gérer des tâches qu'aucun personnage joueur ne veut faire.</p>
+<p>Tous les groupes n'ont pas un joueur qui veut tenir chaque rôle. C'est là qu'interviennent les <strong>Suivants</strong> (voir le chapitre sur les atouts et suivants). Un Suivant bien choisi peut couvrir un rôle manquant, fournir une aide spécialisée ou se charger de tâches dont aucun personnage joueur ne veut.</p>
+<section class="level5" id="when-to-use-a-follower">
 <h4>Quand utiliser un Suivant</h4>
 <ul>
-<li><strong>Personne ne veut jouer le Soutien :</strong> Un Suivant avec de l'Artisanat (médecine) ou des Rites de guérison peut garder le groupe en vie.</li>
-<li><strong>Personne ne veut jouer le Tank :</strong> Un Suivant avec une Armure lourde et un bouclier peut tenir la ligne.</li>
-<li><strong>Personne n'a une Perspicacité élevée :</strong> Un Suivant éclaireur ou informateur peut recueillir des informations hors scène.</li>
-<li><strong>Personne ne parle une langue particulière ou ne connaît les coutumes d'une région :</strong> Un Suivant guide local peut naviguer les pièges culturels.</li>
-<li><strong>Le groupe a besoin d'un spécialiste pour une mission unique :</strong> Un Suivant peut être engagé pour la durée d'une tâche.</li>
+<li><p><strong>Personne ne veut jouer le soutien :</strong> un Suivant doté d'Artisanat (médecine) ou de Rites de soin peut garder le groupe en vie.</p></li>
+<li><p><strong>Personne ne veut jouer le tank :</strong> un Suivant en armure lourde avec un bouclier peut tenir la ligne.</p></li>
+<li><p><strong>Personne n'a une Perspicacité élevée :</strong> un Suivant éclaireur ou informateur peut recueillir des informations hors scène.</p></li>
+<li><p><strong>Personne ne parle une langue donnée ou ne connaît les coutumes d'une région :</strong> un Suivant guide local peut éviter les pièges culturels.</p></li>
+<li><p><strong>Le groupe a besoin d'un spécialiste pour une seule mission :</strong> un Suivant peut être engagé pour la durée d'une tâche.</p></li>
 </ul>
+</section>
+<section class="level5" id="follower-roles-by-capability">
 <h4>Rôles de Suivant (par Capacité)</h4>
-<div class="table-wrap">
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Type de Suivant</th><th>Plage de Cap</th><th>Ce qu'il peut faire</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Type de Suivant</strong></th>
+<th style="text-align: left;"><strong>Plage de Cap</strong></th>
+<th style="text-align: left;"><strong>Ce qu'il peut faire</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td><strong>Garde du corps (Tank)</strong></td><td>2–3</td><td>Tenir une ligne, absorber des dégâts, protéger un PJ</td></tr>
-<tr><td><strong>Éclaireur (Utilitaire)</strong></td><td>2–3</td><td>Recueillir des informations, naviguer, repérer les dangers</td></tr>
-<tr><td><strong>Guérisseur (Soutien)</strong></td><td>2–3</td><td>Stabiliser les blessures, effacer la Fatigue, retirer les Conditions</td></tr>
-<tr><td><strong>Érudit (Utilitaire)</strong></td><td>2–3</td><td>Rechercher, traduire, identifier des reliques</td></tr>
-<tr><td><strong>Mercenaire (Frappeur)</strong></td><td>2–3</td><td>Infliger des dégâts au combat, suivre des ordres</td></tr>
-<tr><td><strong>Guide (Utilitaire)</strong></td><td>2–3</td><td>Naviguer le terrain, interpréter les coutumes locales, traduire</td></tr>
-<tr><td><strong>Receleur (Contrôleur/Utilitaire)</strong></td><td>2</td><td>Accéder aux marchés noirs, répandre des rumeurs, créer un levier</td></tr>
-<tr><td><strong>Apprenti (Tout)</strong></td><td>1–2</td><td>Assister un PJ dans sa spécialité (ajoute des dés d'assistance)</td></tr>
+<tr>
+<td style="text-align: left;"><strong>Garde du corps (Tank)</strong></td>
+<td style="text-align: left;">2–3</td>
+<td style="text-align: left;">Tenir une ligne, absorber des dégâts, protéger un PJ</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Éclaireur (Utilitaire)</strong></td>
+<td style="text-align: left;">2–3</td>
+<td style="text-align: left;">Recueillir des informations, naviguer, repérer les dangers</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Guérisseur (Soutien)</strong></td>
+<td style="text-align: left;">2–3</td>
+<td style="text-align: left;">Stabiliser les blessures, effacer la Fatigue, retirer les Conditions</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Érudit (Utilitaire)</strong></td>
+<td style="text-align: left;">2–3</td>
+<td style="text-align: left;">Rechercher, traduire, identifier des reliques</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Mercenaire (Frappeur)</strong></td>
+<td style="text-align: left;">2–3</td>
+<td style="text-align: left;">Infliger des dégâts au combat, suivre des ordres</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Guide (Utilitaire)</strong></td>
+<td style="text-align: left;">2–3</td>
+<td style="text-align: left;">Naviguer le terrain, interpréter les coutumes locales, traduire</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Receleur (Contrôleur/Utilitaire)</strong></td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Accéder aux marchés noirs, répandre des rumeurs, créer un levier</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Apprenti (Tout)</strong></td>
+<td style="text-align: left;">1–2</td>
+<td style="text-align: left;">Assister un PJ dans sa spécialité (ajoute des dés d'assistance)</td>
+</tr>
 </tbody>
 </table></div>
 </div>
+</section>
+<section class="level5" id="follower-costs-and-upkeep">
 <h4>Coûts et entretien des Suivants</h4>
 <p>Les Suivants sont acquis en dépensant de l'XP : Cap² XP (Cap 1 = 1 XP, Cap 2 = 4 XP, Cap 3 = 9 XP). Ils nécessitent un entretien :</p>
 <ul>
-<li><strong>Efficace :</strong> Payez max(1, XP d'acquisition ÷ 3, arrondi au supérieur) par temps mort — 1 XP au Cap 1, 2 au Cap 2, 3 au Cap 3. Aucune scène requise.</li>
-<li><strong>Intensif :</strong> Payez 1 XP et consacrez une scène à entretenir la relation (entraînement, repas partagé, résolution d'un problème personnel).</li>
+<li><p><strong>Efficace :</strong> payez des XP égaux au Cap du Suivant (minimum 1 XP) à chaque intermède. Aucune scène requise.</p></li>
+<li><p><strong>Intensif :</strong> payez 1 XP et consacrez une scène à entretenir la relation (entraînement, repas partagé, résolution d'un problème personnel).</p></li>
 </ul>
 <p><strong>Conséquences de la négligence :</strong></p>
 <ul>
-<li>La Loyauté s'aggrave : Fidèle → Tendue → Rompue.</li>
-<li>Un Suivant Tendu assiste avec -1 dé ; un Suivant Rompu part ou devient hostile.</li>
-<li>Si un Suivant est négligé pendant deux temps morts consécutifs, il part définitivement (ou pire — il rejoint un rival).</li>
+<li><p>La loyauté se dégrade : Fidèle → Tendu → Rompu.</p></li>
+<li><p>Un Suivant Tendu aide à -1 dé ; un Suivant Rompu part ou devient hostile.</p></li>
+<li><p>Si un Suivant est négligé pendant deux intermèdes consécutifs, il part définitivement (ou pire : il rejoint un rival).</p></li>
 </ul>
-<div class="panel panel-gold">
-<span class="panel-title">Astuce joueur : Le Suivant comme Successeur</span>
-    Un Suivant Cap 3+ peut devenir votre successeur quand votre personnage se retire ou tombe. Il hérite de votre position dans les factions, d'un fardeau non résolu, et d'un Lien d'Héritage. Si vous jouez une longue campagne, envisagez d'investir dans un Suivant en qui vous auriez confiance pour porter votre bannière. Voir le Chapitre 17 (Le Moteur de l'Héritage) pour les règles complètes.
-</div>
+<blockquote>
+<p><strong>Conseil aux joueurs : le Suivant comme successeur</strong></p>
+<p>Un Suivant de Cap 3+ peut devenir votre successeur quand votre personnage se retire ou tombe. Il hérite de votre position auprès des factions, d'un fardeau non résolu et d'un Lien d'héritage. Si vous jouez une longue campagne, envisagez d'investir dans un Suivant à qui vous confieriez votre bannière. Les règles complètes se trouvent dans le chapitre sur les atouts et suivants.</p>
+</blockquote>
+</section>
+</section>
+<section class="level4" id="party-composition-at-a-glance">
 <h3>Composition du groupe en un coup d'œil</h3>
 <p>Utilisez cette table pour voir si votre groupe a des lacunes. Un personnage peut couvrir plusieurs rôles. Les Suivants peuvent combler les lacunes marquées (S).</p>
-<div class="table-wrap">
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Taille du groupe</th><th>Couverture recommandée</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Taille du groupe</strong></th>
+<th style="text-align: left;"><strong>Couverture recommandée</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td><strong>2 joueurs</strong></td><td>1 Tank/Frappeur + 1 Soutien/Contrôleur (S pour les rôles manquants)</td></tr>
-<tr><td><strong>3 joueurs</strong></td><td>Tank + Frappeur + Soutien (ou Contrôleur) ; S pour le rôle manquant</td></tr>
-<tr><td><strong>4 joueurs</strong></td><td>Tank + Frappeur + Contrôleur + Soutien (l'Utilitaire se fond souvent dans le Soutien ou le Contrôleur)</td></tr>
-<tr><td><strong>5+ joueurs</strong></td><td>Tous les rôles couverts ; envisagez des rôles secondaires</td></tr>
+<tr>
+<td style="text-align: left;"><strong>2 joueurs</strong></td>
+<td style="text-align: left;">1 Tank/Frappeur + 1 Soutien/Contrôleur (S pour les rôles manquants)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3 joueurs</strong></td>
+<td style="text-align: left;">Tank + Frappeur + Soutien (ou Contrôleur) ; S pour le rôle manquant</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4 joueurs</strong></td>
+<td style="text-align: left;">Tank + Frappeur + Contrôleur + Soutien (l'Utilitaire se fond souvent dans le Soutien ou le Contrôleur)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>5+ joueurs</strong></td>
+<td style="text-align: left;">Tous les rôles couverts ; envisagez des rôles secondaires</td>
+</tr>
 </tbody>
 </table></div>
 </div>
+</section>
+<section class="level4" id="sample-party-compositions">
 <h3>Exemples de compositions de groupe</h3>
+<section class="level5" id="the-balanced-party-4-players-32-xp-each">
 <h4>Le groupe équilibré (4 joueurs, 32 XP chacun)</h4>
 <ul>
-<li><strong>Tank :</strong> Corps 3, Mêlée 2 (5 dés). Armure lourde.</li>
-<li><strong>Frappeur :</strong> Corps 3, Mêlée 2 (5 dés). Arme moyenne.</li>
-<li><strong>Soutien :</strong> Âme 3, Artisanat 2 (5 dés). Sortilège SOIN.</li>
-<li><strong>Utilitaire :</strong> Esprit 3, Savoir 2 (5 dés). Trousse de recherche.</li>
+<li><p><strong>Tank :</strong> Corps 3, Mêlée 2 (5 dés). Armure lourde.</p></li>
+<li><p><strong>Attaquant :</strong> Corps 3, Mêlée 2 (5 dés). Arme moyenne.</p></li>
+<li><p><strong>Soutien :</strong> Âme 3, Artisanat 2 (5 dés). Tour mineur SOIN.</p></li>
+<li><p><strong>Utilitaire :</strong> Esprit 3, Savoir 2 (5 dés). Matériel de recherche.</p></li>
 </ul>
-<p><strong>Note :</strong> Aucun de ces quatre n'a de Talent, et tous les quatre sont pleinement efficaces. Chacun dépense environ <strong>27 à 29 XP</strong> sur la paire ci-dessus, ce qui laisse trois à cinq points pour une seconde compétence, un Suivant Cap 1, ou un petit Talent — selon ce que le personnage veut, plutôt que ce dont le groupe a besoin.</p>
+<p><strong>Note :</strong> ce groupe compte <strong>zéro Talent</strong> et reste pleinement efficace. Chaque création dépense exactement 32 XP, Suivant de Cap 1 compris.</p>
+</section>
+<section class="level5" id="the-aggressive-party-3-players-follower">
 <h4>Le groupe agressif (3 joueurs + Suivant)</h4>
 <ul>
-<li><strong>Frappeur/Tank :</strong> Corps 3, Mêlée 2 (5 dés). Armure moyenne.</li>
-<li><strong>Frappeur :</strong> Esprit 3, Discrétion 2 (5 dés). Armes légères.</li>
-<li><strong>Utilitaire/Soutien :</strong> Âme 3, Arcanes 2 (5 dés). Art des sorts.</li>
-<li><strong>Suivant : Guérisseur (Cap 2, 4 XP)</strong> — garde le groupe en vie.</li>
+<li><p><strong>Attaquant/tank :</strong> Corps 3, Mêlée 2 (5 dés). Armure moyenne.</p></li>
+<li><p><strong>Attaquant :</strong> Esprit 3, Discrétion 2 (5 dés). Armes légères.</p></li>
+<li><p><strong>Utilitaire/soutien :</strong> Âme 3, Arcanes 2 (5 dés). Art des sorts.</p></li>
+<li><p><strong>Suivant : guérisseur (Cap 2, 4 XP)</strong> — garde le groupe en vie.</p></li>
 </ul>
+</section>
+<section class="level5" id="the-social-party-3-players-follower">
 <h4>Le groupe social (3 joueurs + Suivant)</h4>
 <ul>
-<li><strong>Contrôleur :</strong> Prestance 3, Persuasion 2 (5 dés).</li>
-<li><strong>Utilitaire :</strong> Esprit 3, Tromperie 2 (5 dés).</li>
-<li><strong>Soutien/Utilitaire :</strong> Âme 3, Savoir 2 (5 dés).</li>
-<li><strong>Suivant : Garde du corps (Cap 2, 4 XP)</strong> — protège les diplomates.</li>
+<li><p><strong>Contrôleur :</strong> Prestance 3, Influence 2 (5 dés).</p></li>
+<li><p><strong>Utilitaire :</strong> Esprit 3, Tromperie 2 (5 dés).</p></li>
+<li><p><strong>Soutien/utilitaire :</strong> Âme 3, Savoir 2 (5 dés).</p></li>
+<li><p><strong>Suivant : garde du corps (Cap 2, 4 XP)</strong> — protège les diplomates.</p></li>
 </ul>
+</section>
+</section>
+<section class="level4" id="final-advice-from-the-gray-wanderer">
 <h3>Dernier conseil du Vagabond Gris</h3>
 <blockquote>
-« Ne vous obsédez pas sur la composition du groupe. Le jeu est flexible. Un groupe de quatre duellistes est viable — ils résoudront simplement les problèmes avec l'acier plutôt qu'avec les mots. Un groupe de quatre érudits est viable — ils négocieront, mèneront des recherches, et trouveront le chemin qui évite complètement le combat. La question n'est pas de savoir si votre groupe est « équilibré ». La question est de savoir si votre groupe est préparé pour le genre de problèmes que votre MJ présentera. Parlez à votre MJ. Demandez quel genre de campagne il dirige. Puis construisez en conséquence. Et s'il vous manque un rôle, engagez un Suivant. Il n'est pas aussi fort qu'un PJ, mais il vaut mieux que rien — et il peut devenir davantage.
-<p class="mt-1">« Un Suivant n'est pas un serviteur. Un Suivant est une relation. Traitez-le bien, et il vous sauvera la vie. Traitez-le mal, et il s'en souviendra. La route est longue. Marchez-la avec des gens en qui vous avez confiance — ou au moins que vous payez à temps. »</p>
+<p><em>« Ne faites pas une fixation sur la composition du groupe. Le jeu est souple. Un groupe de quatre duellistes est viable : il réglera les problèmes par l'acier plutôt que par les mots. Un groupe de quatre érudits est viable : il négociera, cherchera et trouvera le chemin qui évite tout combat. La question n'est pas de savoir si votre groupe est « équilibré », mais s'il est prêt pour le genre de problèmes que votre MJ va poser. Parlez à votre MJ. Demandez-lui quel genre de campagne il mène. Puis créez en conséquence. Et s'il vous manque un rôle, engagez un Suivant. Il n'est pas aussi fort qu'un PJ, mais c'est mieux que rien — et il peut devenir davantage.</em></p>
+<p><em>« Un Suivant n'est pas un serviteur. Un Suivant est une relation. Traitez-le bien, et il vous sauvera la vie. Traitez-le mal, et il s'en souviendra. La route est longue. Parcourez-la avec des gens de confiance — ou au moins payez à l'heure. »</em></p>
 </blockquote>
+</section>
+<section class="level4" id="covering-gaps-with-followers-quick-reference">
 <h3>Combler les lacunes avec des Suivants (référence rapide)</h3>
-<div class="table-wrap">
+<div class="center">
 <div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Rôle manquant</th><th>Suivant recommandé</th><th>Ce qu'il fait</th></tr></thead>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Rôle manquant</strong></th>
+<th style="text-align: left;"><strong>Suivant recommandé</strong></th>
+<th style="text-align: left;"><strong>Ce qu'il fait</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Pas de Tank</td><td>Garde du corps (Cap 2–3)</td><td>Tenir la ligne, absorber des dégâts, protéger un PJ</td></tr>
-<tr><td>Pas de Frappeur</td><td>Mercenaire (Cap 2–3)</td><td>Infliger des dégâts au combat, suivre des ordres</td></tr>
-<tr><td>Pas de Contrôleur</td><td>Interrogateur ou Sorcière (Cap 2–3)</td><td>Imposer la peur, gérer les conditions, manipuler</td></tr>
-<tr><td>Pas de Soutien</td><td>Guérisseur (Cap 2–3)</td><td>Stabiliser, effacer la Fatigue, retirer les Conditions</td></tr>
-<tr><td>Pas d'Utilitaire</td><td>Érudit ou Guide (Cap 2–3)</td><td>Rechercher, traduire, naviguer, identifier</td></tr>
+<tr>
+<td style="text-align: left;">Pas de Tank</td>
+<td style="text-align: left;">Garde du corps (Cap 2–3)</td>
+<td style="text-align: left;">Tenir la ligne, absorber des dégâts, protéger un PJ</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pas de Frappeur</td>
+<td style="text-align: left;">Mercenaire (Cap 2–3)</td>
+<td style="text-align: left;">Infliger des dégâts au combat, suivre des ordres</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pas de Contrôleur</td>
+<td style="text-align: left;">Interrogateur ou Sorcière (Cap 2–3)</td>
+<td style="text-align: left;">Imposer la peur, gérer les conditions, manipuler</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pas de Soutien</td>
+<td style="text-align: left;">Guérisseur (Cap 2–3)</td>
+<td style="text-align: left;">Stabiliser, effacer la Fatigue, retirer les Conditions</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pas d'Utilitaire</td>
+<td style="text-align: left;">Érudit ou Guide (Cap 2–3)</td>
+<td style="text-align: left;">Rechercher, traduire, naviguer, identifier</td>
+</tr>
 </tbody>
 </table></div>
 </div>
-<section id="character-adaptation"><h2>Adapter un concept de personnage</h2><p>Ce guide utilise les règles de personnage existantes. Il n'ajoute aucun système de classe ni de nouvelles capacités.</p><h2 id="start-with-the-character">Commencez par le personnage que vous voulez jouer</h2>
-<p>Écrivez trois courtes déclarations avant de chercher des correspondances mécaniques :</p>
-<ol><li><strong>Rôle :</strong> qu'apporte ce personnage ? Les exemples incluent tenir un passage, trouver une route cachée, soigner les blessés, ou négocier avec des puissances dangereuses.</li><li><strong>Méthode :</strong> comment le fait-il ? Un bouclier, une observation patiente, un rite pratiqué, et une promesse contraignante créent des personnages différents même s'ils servent le même rôle.</li><li><strong>Signature :</strong> quel(s) moment(s) rendrai(en)t le personnage reconnaissable ? « Je me tiens entre le danger et mes alliés » est plus utile ici qu'une liste de vingt capacités de classe.</li></ol>
-<p>Une sous-classe affine généralement la méthode ou la signature : deux guerriers peuvent partager un entraînement martial tandis que l'un protège une compagnie et l'autre combat au travers d'embuscades soigneusement préparées. Vous n'avez pas besoin de préserver la frontière de classe du jeu source pour préserver cette distinction.</p>
-<h2 id="conversion-process">Convertir le concept en six étapes</h2>
-<ol><li><strong>Convenez du point de départ.</strong> Choisissez le Palier Fate's Edge de la campagne, la procédure de création, et le matériel disponible. Un personnage de haut niveau dans un autre jeu n'établit pas un budget de départ Fate's Edge.</li><li><strong>Séparez la capacité ordinaire des exceptions.</strong> Le maniement des armes, la discrétion, l'endurance, la persuasion, et la recherche commencent généralement avec des attributs et des compétences existantes. Une capacité source qui rend un personnage entraîné ou compétent peut ne nécessiter aucun talent.</li><li><strong>Choisissez la signature essentielle.</strong> Trouvez un talent ou une voie publiés qui produit réellement l'effet désiré. Lisez son déclencheur, ses prérequis, son action ou son timing, son coût, ses limites, et ses conséquences. Des noms similaires seuls ne constituent pas une correspondance.</li><li><strong>Construisez avec les règles cibles.</strong> Payez les coûts Fate's Edge énoncés et satisfaites les prérequis. Notez la source exacte de chaque option spéciale. L'équipement, les suivants, et les atouts utilisent leurs propres règles d'acquisition et d'usage.</li><li><strong>Placez les capacités ultérieures sur une liste d'avancement.</strong> Gardez un concept de départ reconnaissable au lieu de forcer une liste complète de capacités de haut niveau dans un build novice. La liste est un plan, pas un droit à des capacités gratuites.</li><li><strong>Testez le build dans des scènes représentatives.</strong> Testez sa contribution ordinaire, son action signature, et sa réponse à un revers. Ajustez la sélection dans les règles de personnage convenues de la campagne si l'expérience ne correspond pas au concept.</li></ol>
-<h2 id="feature-map">Traduire les capacités par ce qu'elles font</h2>
-<table><thead><tr><th>Capacité source</th><th>Chercher dans Fate's Edge</th><th>Garder explicite</th></tr></thead><tbody>
-<tr><td>Entraînement aux armes, expertise en exploration, ou compétence sociale</td><td>Attributs et compétences existantes pertinentes ; équipement le cas échéant.</td><td>L'entraînement n'accorde pas automatiquement une action spéciale, un dé bonus, ou une immunité.</td></tr>
-<tr><td>Une posture défensive, un tir acrobatique, ou une manœuvre de combat signature</td><td>Une action ordinaire sous la procédure de base, ou un talent publié si une exception est essentielle.</td><td>Utilisez le timing, l'effet, et la fréquence de l'option sélectionnée. Ne copiez pas l'économie d'action d'un jeu source.</td></tr>
-<tr><td>Une liste de sorts ou une discipline surnaturelle</td><td>Une voie magique Fate's Edge et ses œuvres ou rites autorisés.</td><td>L'accès, la portée, les coûts, le contrecoup, et les conséquences viennent de cette voie, pas du sort source.</td></tr>
-<tr><td>Un familier, un allié invoqué, une créature liée, ou une suite</td><td>Les règles appropriées de familier, d'invocation, de suivant, ou d'atout.</td><td>Ce sont des relations différentes. Faites correspondre le rôle de la créature et utilisez les coûts et limites de la relation choisie.</td></tr>
-<tr><td>Un vœu, un patron, un ordre, ou une obligation héritée</td><td>Les relations du cadre et la voie ou les options de personnage publiées pertinentes.</td><td>Une relation narrative n'est pas automatiquement un bénéfice mécanique ou un atout acheté.</td></tr>
-<tr><td>Tours supplémentaires, réussite automatique, immunité, ou annulation de conséquence</td><td>Une exception publiée spécifiquement formulée, si elle existe et que le personnage y est admissible.</td><td>Ne déduisez pas l'exception de la classe source. Préservez son verrou Fate's Edge, son déclencheur, son coût, et sa limite.</td></tr>
-</tbody></table>
-<h2 id="numbers-and-resources">Laissez les chiffres du jeu source derrière vous</h2>
-<p>Ne convertissez pas directement les niveaux en XP, les points de vie en Dommage, les valeurs d'armure en DV, ou les emplacements de sorts en Fatigue. Ces valeurs appartiennent à des procédures différentes. Choisissez la capacité visée, puis appliquez la procédure Fate's Edge qui l'exprime.</p>
-<p>La même chose s'applique aux calendriers de ressources. Une capacité source qui se recharge après un repos n'acquiert pas ce calendrier de recharge dans Fate's Edge. Si le talent choisi est une fois par scène ou une fois par séance, c'est la règle que vous utilisez. Une ressource source portant un nom différent ne justifie pas l'ajout d'une autre jauge.</p>
-<p>Utilisez les compétences existantes. La méditation d'un moine peut utiliser Âme + Endurance selon sa procédure énoncée ; elle n'a pas besoin d'une compétence de Méditation. La Psionique est une compétence additionnelle explicite dans sa propre extension, pas un modèle pour inventer une compétence pour chaque classe.</p>
-<p>Les changements de Position, d'Effet, de dés, de DV, de Fatigue, de Dommage, et de Points d'Histoire ne sont pas des bonus interchangeables. Utilisez le bénéfice et le coût spécifiques de l'option que vous avez sélectionnée. Les Talents qui annulent les Points d'Histoire appartiennent aux paliers supérieurs ; une capacité source ne peut pas contourner ce verrou ou créer une annulation par analogie.</p>
-<h2 id="worked-outlines">Quatre esquisses de build travaillées</h2>
-<p>Ces exemples montrent comment faire des choix. Ce ne sont pas des feuilles de personnage complètes ni des packages gratuits : finalisez les valeurs, coûts, talents, et équipement en utilisant les règles de création choisies pour la campagne.</p>
-<h3>Le protecteur juré</h3>
-<p><strong>Concept :</strong> un gardien discipliné qui tient un passage et protège un compagnon. Commencez avec Corps et des compétences martiales pertinentes comme Mêlée et Endurance. Lisez <a href="../expansions/Fates_-_Edge_-_-Way-_-of-_-Warrior.html#martial-archetypes">les archétypes martiaux de Voie du Guerrier</a> pour des options défensives candidates. Sélectionnez une option pour son effet protecteur réel, puis vérifiez son coût et ses prérequis.</p>
-<p><strong>Distinction de sous-classe :</strong> faites du vœu et des personnes qu'il lie une partie des relations du personnage. Si une protection surnaturelle est essentielle, choisissez également une voie magique publiée appropriée ; une description sacrée seule n'accorde aucun sort ni immunité. Placez sur la liste d'avancement les capacités que le personnage de départ ne peut pas encore se permettre.</p>
-<h3>L'infiltrateur insaisissable</h3>
-<p><strong>Concept :</strong> quelqu'un qui entre inaperçu, apprend un secret, et ressort. Esprit et Discrétion sont un point de départ pour la méthode ; choisissez d'autres compétences pour refléter comment le personnage gère les gens et les obstacles. Établissez ce que le personnage veut avant de traiter chaque infiltration comme une attaque.</p>
-<p><strong>Distinction de sous-classe :</strong> un embusqueur et un infiltrateur social peuvent partager un entraînement à la discrétion mais investir différemment dans leurs choix suivants. Utilisez la procédure de combat ou un talent publié exact pour une attaque depuis la dissimulation. N'importez pas un multiplicateur de dégâts du jeu source simplement parce que la classe source en reçoit un.</p>
-<h3>Le lanceur lié par un pacte</h3>
-<p><strong>Concept :</strong> un pouvoir médié par une relation qui peut exiger quelque chose en retour. Choisissez la voie Fate's Edge dont l'accès, les effets, et les obligations correspondent à cette relation. L'étiquette « pacte » d'un jeu source ne détermine pas à elle seule quelle voie Fate's Edge utiliser.</p>
-<p><strong>Distinction de sous-classe :</strong> exprimez l'influence du patron à travers la voie sélectionnée, ses œuvres autorisées, et les relations de cadre du personnage. Si le concept inclut un compagnon, lisez séparément les règles pertinentes de familier ou de suivant. Ne regroupez pas un compagnon gratuit dans une capacité magique.</p>
-<h3>L'ascète discipliné</h3>
-<p><strong>Concept :</strong> contrôle du souffle, de l'équilibre, et du mouvement. Utilisez les attributs et compétences de base, puis lisez <a href="../expansions/Fates_-_Edge_-_-The-_-Complete-_-Guide-_-to-_-Monks.html#talents">les Talents de Moine</a> pour l'effet signature que vous voulez. La méditation utilise sa procédure publiée et la compétence Endurance existante.</p>
-<p><strong>Distinction de sous-classe :</strong> choisissez une <a href="../expansions/Fates_-_Edge_-_-The-_-Complete-_-Guide-_-to-_-Monks.html#traditions">Tradition monastique</a> pour ses options et engagements énoncés. Si des effets psychiques définissent le concept, utilisez l'<a href="../expansions/Fates_-_Edge_-_-Psionics.html">extension Psionique</a> avec son accès et ses règles de Tension mentale. N'introduisez pas une réserve séparée simplement pour imiter le nom de ressource d'une classe source.</p>
-<h2 id="edgewalker-build">Marcheur de Lisière — le Visage sans charisme</h2>
-<p><strong>Concept :</strong> un vaurien Aeler, banni de la vie respectable de la halle mais contribuant toujours en rapportant des opportunités : contrats de grain, accès, renseignement, droits de récupération, ou une alliance utile. La halle peut accepter le résultat tout en refusant au vaurien une place à sa table. C'est aussi une destination Fate's Edge pour un cerveau, un fixeur, ou un vaurien centré sur l'intrigue venu d'un autre jeu.</p>
-<p><strong>Signature :</strong> le fonctionnaire ne vous aime pas, comprend exactement ce que coûtera un refus, et signe. Votre influence repose sur la préparation et un levier crédible. Vous pouvez être abrasif et socialement mal accueilli tout en commandant l'attention ; sans charisme ne signifie pas incapable d'agir dans une scène sociale.</p>
-<h3 id="edgewalker-starting-package">Package de départ</h3>
-<p>Cet exemple utilise <a href="../srd/characters.html#step-2-attributes">le tableau d'attributs de départ du DRB</a> et ses six points de compétence. Utilisez la procédure de création choisie par votre campagne si elle diffère ; ce package ne fournit aucun XP, équipement, ou contact supplémentaire.</p>
-<ul>
-<li><strong>Attributs :</strong> Corps 1, Esprit 3, Âme 2, Prestance 2. L'Esprit soutient la préparation et le jugement rapide ; la Prestance représente la capacité de faire pression sans nécessiter chaleur ou charme. Corps 1 laisse une vraie vulnérabilité quand une négociation devient physique.</li>
-<li><strong>Compétences :</strong> Persuasion 2, Perspicacité 2, Tromperie 1, Savoir 1. Six points, aucun au-dessus de 2. Persuasion gère la négociation ouverte et l'intimidation ; Perspicacité lit les gens et les preuves ; Tromperie couvre les approches secrètes et le bluff ; Savoir fournit le contexte appris sur les coutumes et institutions. Ce vaurien commence comme négociateur, pas comme cambrioleur accompli.</li>
-<li><strong>Premier talent optionnel :</strong> <a href="../srd/talents.html#scout-talents">Paumes de Soie (2 XP)</a>, acheté sur le budget de talents disponible de la campagne. Un pot-de-vin ou cadeau à un fonctionnaire mineur accorde le Fil temporaire <em>Silence Acheté</em> ; l'activer réduit le DV de 1 sur une action de Pétition ou de Courtage impliquant ce fonctionnaire et le consomme. Cela ne couvre pas toutes les négociations ni ne confère d'autorité sur des fonctionnaires supérieurs.</li>
-<li><strong>Trousse pratique :</strong> matériel d'écriture, copies d'accords pertinents, vêtements de voyage, et un moyen ordinaire d'autodéfense, acquis par la procédure d'équipement normale. Un accord copié n'est une preuve utile que s'il est authentique et pertinent ; porter du papier ne crée pas de revendication en soi.</li>
-<li><strong>Liens de départ à établir avec le MJ :</strong> un contact de la halle qui accepte vos opportunités, un intermédiaire de surface qui connaît votre travail, et quelqu'un qui se souvient du coût de votre dernier succès. Ce sont des amorces de relation. Payez tout suivant mécanique, atout, ou autre bénéfice selon ses propres règles.</li>
-</ul>
-<h3 id="edgewalker-at-the-table">Comment le build fonctionne à la table</h3>
+<blockquote>
+<p><strong>Le conseil du Vagabond gris</strong></p>
+<p>« Un groupe sans tank peut encore gagner — il doit juste être plus malin. Un groupe sans attaquant peut encore gagner — il doit juste être patient. Un groupe sans soutien peut encore gagner — il doit juste être prudent. Un groupe sans utilitaire peut encore gagner — il doit juste poser les bonnes questions. Le seul groupe qui ne peut pas gagner est celui dont les membres ne se parlent pas. La coordination est le seul rôle qui compte. Et s'il vous manque un rôle, engagez un Suivant. La route est longue. Parcourez-la avec des gens de confiance — ou au moins payez à l'heure. »</p>
+</blockquote>
+</section>
+<section class="level4" id="adapting-a-character-concept">
+<h3>Adapter un concept de personnage</h3>
+<p><strong>The Gray Wanderer’s Advice</strong></p>
+</section>
+<section class="level4" id="start-with-the-character">
+<h3>Partez du personnage que vous voulez jouer</h3>
+<p>Écrivez trois courtes affirmations avant de chercher des équivalences mécaniques :</p>
 <ol>
-<li><strong>Enquêtez sur la dépendance.</strong> Apprenez qui peut accorder la décision, ce qui le contraint, et quelle preuve soutient votre conclusion. Utilisez Perspicacité ou Savoir quand l'approche les appelle ; un secret deviné n'est pas un levier établi.</li>
-<li><strong>Acquérez une alternative crédible.</strong> Négociez avec le créancier, organisez un autre itinéraire, ou rassemblez les gens qui partagent votre intérêt. Résolvez ces actions normalement et acceptez leurs coûts. Vous ne pouvez pas annoncer que vous possédez déjà les dettes du fonctionnaire simplement parce que vous êtes un Marcheur de Lisière.</li>
-<li><strong>Formulez une demande précise.</strong> « Libérez notre cargaison inspectée au tarif affiché, et je contresigne l'extension. » Utilisez Persuasion pour la négociation ouverte. Sélectionnez l'attribut qui correspond à l'approche réelle selon les règles de base ; l'Esprit ne remplace pas systématiquement la Prestance simplement parce que c'est votre valeur la plus élevée.</li>
-<li><strong>Résolvez et honorez le résultat.</strong> Établissez la Position et le DV, lancez les dés en cas d'incertitude, comptez les réussites et les Points d'Histoire, puis résolvez le résultat et les conséquences. N'appliquez que les bénéfices que la fiction établie ou une option achetée fournit. En cas de réussite, prenez la vraie concession. Accomplissez ce que vous avez promis en échange.</li>
+<li><p><strong>Rôle :</strong> qu'apporte ce personnage ? Par exemple tenir un passage, trouver une route cachée, soigner les blessés ou négocier avec des puissances dangereuses.</p></li>
+<li><p><strong>Méthode :</strong> comment le fait-il ? Un bouclier, une observation patiente, un rite maîtrisé et une promesse contraignante donnent des personnages différents même s'ils tiennent le même rôle.</p></li>
+<li><p><strong>Signature :</strong> quels un ou deux moments rendraient le personnage reconnaissable ? « Je me dresse entre le danger et mes alliés » est plus utile ici qu'une liste de vingt capacités de classe.</p></li>
 </ol>
-<p><strong>Une scène à tester :</strong> un maître de port retient le pilote de votre compagnie. Découvrez quels capitaines ont besoin de ce pilote, obtenez leur accord d'attendre, et présentez les coûts de retard qui en résultent au maître de port. Chaque maillon doit être réel. Si les capitaines refusent, construisez une autre approche ; s'ils acceptent et que votre négociation réussit, le pilote sort même si le maître de port vous méprise toujours. Voir <a href="../complete-worldbook/Worldbook-_-12-_-World-_-Travel-_-&amp;-_-Gateways.html#sec:edgewalker-leverage">les notes du Livre du Monde sur le Marcheur de Lisière</a> pour l'exemple complet et les priorités des autres voyageurs.</p>
-<p><strong>Avancement :</strong> améliorez Persuasion pour la négociation directe, Perspicacité pour trouver le point de pression, et Savoir ou Tromperie selon votre méthode. Ajoutez Discrétion pour une entrée secrète, Endurance pour un voyage difficile, ou une compétence martiale pour une fuite qui tourne mal. Achetez chaque augmentation à son coût publié. Les contacts et atouts peuvent élargir votre portée quand ils sont acquis selon leurs règles ; le patron respecté qui ouvre des portes peut être quelqu'un d'autre dans le groupe.</p>
-<p><strong>Tension du personnage :</strong> décidez quelle opportunité mériterait votre retour, si vous voulez encore ce retour, et quel coût vous refuserez d'exporter vers les basses terres. Votre cynisme peut être cohérent sans être universel : les gens tiennent parfois un serment à un coût ruineux. Apprenez ce qu'ils valorisent plutôt que de supposer que chaque refus cache un prix plus élevé.</p>
-<p><strong>Limite des règles :</strong> ce build n'ajoute aucune classe, compétence, Fil automatique, minuteur d'Opportunité, ou succès social garanti. Toute procédure d'extension Aeler publiée séparément nécessite que cette extension soit utilisée et suit ses termes énoncés. Le build fonctionne à travers la boucle de base sans elle.</p>
-<h2 id="conversion-worksheet">Fiche de conversion</h2>
-<table><thead><tr><th>Élément</th><th>Votre réponse</th></tr></thead><tbody>
-<tr><td>Classe ou sous-classe source ; palier de départ et procédure de création de la campagne</td><td>________________________________</td></tr>
-<tr><td>Rôle, méthode, et un ou deux moments signature</td><td>________________________________</td></tr>
-<tr><td>Attributs et compétences de base qui soutiennent les actions ordinaires</td><td>________________________________</td></tr>
-<tr><td>Talent ou voie sélectionné ; source Fate's Edge exacte</td><td>________________________________</td></tr>
-<tr><td>Prérequis, coût, déclencheur, timing, fréquence, et conséquences</td><td>________________________________</td></tr>
-<tr><td>Équipement, relations, suivants, ou atouts et leurs règles d'acquisition</td><td>________________________________</td></tr>
-<tr><td>Choix d'avancement ultérieurs et capacités non résolues</td><td>________________________________</td></tr>
-<tr><td>Ajouts ou changements explicites que le groupe a convenu d'utiliser</td><td>________________________________</td></tr>
-</tbody></table>
-</section><footer class="doc-footer">
-    Fate's Edge Copyright — (c) 2024 - 2026 Nicholas A. Gasper. Utilisé avec permission, Tous droits réservés.
-</footer>
-</body>
+<p>Ce guide utilise les règles de personnage existantes. Il n'ajoute aucun système de classe ni de nouvelles capacités.</p>
+</section>
+<section class="level4" id="conversion-process">
+<h3>Convertissez le concept en six étapes</h3>
+<ol>
+<li><p><strong>Convenez du point de départ.</strong> Choisissez le palier Fate’s Edge de la campagne, la procédure de création et le matériel disponible. Un personnage de haut niveau dans un autre jeu ne fixe pas un budget de départ dans Fate’s Edge.</p></li>
+<li><p><strong>Séparez la capacité ordinaire des exceptions.</strong> Le maniement de l'épée, la discrétion, l'endurance, la persuasion et la recherche commencent en général par les attributs et les compétences existantes. Une capacité d'origine qui rend un personnage entraîné ou compétent peut ne demander aucun talent.</p></li>
+<li><p><strong>Choisissez la signature essentielle.</strong> Trouvez un talent ou une voie publiés qui produisent réellement l'effet souhaité. Lisez son déclencheur, ses prérequis, son action ou son moment, son coût, ses limites et ses conséquences. Des noms semblables ne suffisent pas.</p></li>
+<li><p><strong>Créez avec les règles cibles.</strong> Payez les coûts Fate’s Edge indiqués et remplissez les prérequis. Notez la source exacte de chaque option spéciale. L'équipement, les suivants et les atouts suivent leurs propres règles d'acquisition et d'usage.</p></li>
+<li><p><strong>Placez les capacités ultérieures sur une liste de progression.</strong> Gardez un concept de départ reconnaissable au lieu de forcer une liste complète de capacités de haut niveau dans une création de novice. La liste est un plan, pas un droit à des capacités gratuites.</p></li>
+<li><p><strong>Testez la création dans des scènes représentatives.</strong> Vérifiez sa contribution ordinaire, son action signature et sa réaction face à un revers. Ajustez la sélection dans le cadre des règles de personnage convenues pour la campagne si l'expérience ne correspond pas au concept.</p></li>
+</ol>
+</section>
+<section class="level4" id="feature-map">
+<h3>Traduisez les capacités selon ce qu'elles font</h3>
+<p>Capacité d'origine : maniement des armes, expertise d'exploration ou compétence sociale</p>
+<p>À chercher dans Fate’s Edge : les Attributs et les compétences existantes pertinentes ; l'équipement le cas échéant.</p>
+<p>À expliciter : l'entraînement n'accorde pas automatiquement d'action spéciale, de dé bonus ni d'immunité.</p>
+<p>Capacité d'origine : une posture défensive, un tir acrobatique ou une manœuvre de combat signature</p>
+<p>À chercher dans Fate’s Edge : une action ordinaire selon la procédure de base, ou un talent publié si une exception est indispensable.</p>
+<p>À expliciter : utilisez le moment, l'effet et la fréquence de l'option choisie. Ne recopiez pas l'économie d'actions du jeu d'origine.</p>
+<p>Capacité d'origine : une liste de sorts ou une discipline surnaturelle</p>
+<p>À chercher dans Fate’s Edge : une voie magique de Fate’s Edge et ses œuvres ou rites autorisés.</p>
+<p>À expliciter : l'accès, la portée, les coûts, le contrecoup et les conséquences viennent de cette voie, pas du sort d'origine.</p>
+<p>Capacité d'origine : un animal de compagnie, un allié invoqué, une créature liée ou une suite</p>
+<p>À chercher dans Fate’s Edge : les règles appropriées de familiers, de convocation, de suivants ou d'atouts.</p>
+<p>À expliciter : ce sont des relations différentes. Faites correspondre le rôle de la créature et utilisez les coûts et limites de la relation choisie.</p>
+<p>Capacité d'origine : un vœu, un patron, un ordre ou une obligation héritée</p>
+<p>À chercher dans Fate’s Edge : les relations avec l'univers et la voie publiée ou les options de personnage pertinentes.</p>
+<p>À expliciter : une relation narrative n'est pas automatiquement un avantage mécanique ni un atout acheté.</p>
+<p>Capacité d'origine : tours supplémentaires, réussite automatique, immunité ou annulation des conséquences</p>
+<p>À chercher dans Fate’s Edge : une exception publiée formulée précisément, si elle existe et si le personnage y a droit.</p>
+<p>À expliciter : ne déduisez pas l'exception de la classe d'origine. Conservez sa condition d'accès, son déclencheur, son coût et sa limite dans Fate’s Edge.</p>
+</section>
+<section class="level4" id="numbers-and-resources">
+<h3>Laissez derrière vous les chiffres du jeu d'origine</h3>
+<p>Écrivez trois courtes déclarations avant de chercher des correspondances mécaniques :</p>
+<p><strong>Rôle :</strong> qu'apporte ce personnage ? Les exemples incluent tenir un passage, trouver une route cachée, soigner les blessés, ou négocier avec des puissances dangereuses.</p>
+<p><strong>Méthode :</strong> comment le fait-il ? Un bouclier, une observation patiente, un rite pratiqué, et une promesse contraignante créent des personnages différents même s'ils servent le même rôle.</p>
+<p>Les modifications de Position, d'Effet, de dés, de DV, de Fatigue, de Dommages et de Points d'Histoire ne sont pas des bonus interchangeables. Utilisez l'avantage et le coût précis de l'option choisie. Les talents qui annulent des Points d'Histoire relèvent des paliers supérieurs ; une capacité d'origine ne peut pas contourner ce seuil ni créer l'annulation par analogie.</p>
+</section>
+<section class="level4" id="worked-outlines">
+<h3>Quatre esquisses de création commentées</h3>
+<p>Ces exemples montrent comment faire des choix. Ce ne sont ni des fiches complètes ni des packs gratuits : finalisez valeurs, coûts, talents et équipement avec les règles de création choisies pour la campagne.</p>
+<section class="level5" id="the-sworn-protector">
+<h4>Le protecteur assermenté</h4>
+<p><strong>Concept :</strong> un gardien discipliné qui tient un passage et protège un compagnon. Partez du Corps et de compétences martiales pertinentes comme la Mêlée et l'Endurance. Lisez les archétypes martiaux de Way of Warrior pour trouver des options défensives candidates. Choisissez une option pour son effet protecteur réel, puis vérifiez son coût et ses prérequis.</p>
+<p>Une sous-classe affine généralement la méthode ou la signature : deux guerriers peuvent partager un entraînement martial tandis que l'un protège une compagnie et l'autre combat au travers d'embuscades soigneusement préparées. Vous n'avez pas besoin de préserver la frontière de classe du jeu source pour préserver cette distinction.</p>
+</section>
+<section class="level5" id="the-elusive-infiltrator">
+<h4>Convertir le concept en six étapes</h4>
+<p><strong>Convenez du point de départ.</strong> Choisissez le Palier Fate's Edge de la campagne, la procédure de création, et le matériel disponible. Un personnage de haut niveau dans un autre jeu n'établit pas un budget de départ Fate's Edge.</p>
+<p><strong>Séparez la capacité ordinaire des exceptions.</strong> Le maniement des armes, la discrétion, l'endurance, la persuasion, et la recherche commencent généralement avec des attributs et des compétences existantes. Une capacité source qui rend un personnage entraîné ou compétent peut ne nécessiter aucun talent.</p>
+</section>
+<section class="level5" id="the-pact-bound-caster">
+<h4>Le lanceur lié par un pacte</h4>
+<p><strong>Placez les capacités ultérieures sur une liste d'avancement.</strong> Gardez un concept de départ reconnaissable au lieu de forcer une liste complète de capacités de haut niveau dans un build novice. La liste est un plan, pas un droit à des capacités gratuites.</p>
+<p><strong>Testez le build dans des scènes représentatives.</strong> Testez sa contribution ordinaire, son action signature, et sa réponse à un revers. Ajustez la sélection dans les règles de personnage convenues de la campagne si l'expérience ne correspond pas au concept.</p>
+</section>
+<section class="level5" id="the-disciplined-ascetic">
+<h4>Traduire les capacités par ce qu'elles font</h4>
+<p><strong>Concept :</strong> maîtrise du souffle, de l'équilibre et du mouvement. Utilisez les attributs et compétences de base, puis lisez les Talents de moine pour l'effet signature souhaité. La méditation suit sa procédure publiée et la compétence existante d'Endurance.</p>
+<p><strong>Distinction de sous-classe :</strong> choisissez une Tradition monastique pour ses options et engagements indiqués. Si des effets psychiques définissent le concept, utilisez l'extension Psionique avec ses règles d'accès et de Tension mentale. N'introduisez pas de réserve séparée simplement pour imiter le nom d'une ressource de la classe d'origine.</p>
+</section>
+</section>
+<section class="level4" id="edgewalker-build">
+<h3>Arpenteur du fil : le négociateur sans charisme</h3>
+<p><strong>Concept :</strong> un roublard aeler, chassé de la vie respectable de sa forteresse mais qui y contribue encore en rapportant des occasions : contrats de grain, accès, renseignements, droits de récupération ou alliance utile. La forteresse peut accepter le résultat tout en lui refusant une place à sa table. C'est aussi une destination Fate’s Edge pour un cerveau, un arrangeur ou un roublard d'intrigue venu d'un autre jeu.</p>
+<p><strong>Signature :</strong> le fonctionnaire vous déteste, comprend exactement ce que lui coûtera un refus, et signe. Votre influence repose sur la préparation et un levier crédible. Vous pouvez être abrasif et mal vu tout en captant l'attention ; manquer de charisme ne veut pas dire être incapable d'agir dans une scène sociale.</p>
+<section class="level5" id="edgewalker-starting-package">
+<h4>Ensemble de départ</h4>
+<p>Cet exemple utilise la répartition d'attributs de départ du SRD et ses six points de compétence. Si votre campagne a choisi une autre procédure de création, utilisez-la ; cet ensemble n'apporte ni XP, ni équipement, ni contacts supplémentaires.</p>
+<ul>
+<li><p><strong>Attributs :</strong> Corps 1, Esprit 3, Âme 2, Prestance 2. L'Esprit soutient la préparation et le jugement rapide ; la Prestance représente la capacité d'imposer une exigence sans chaleur ni charme. Corps 1 laisse une vraie vulnérabilité quand une négociation devient physique.</p></li>
+<li><p><strong>Compétences :</strong> Influence 2, Perspicacité 2, Tromperie 1, Savoir 1. Six points, aucun au-dessus de 2. L'Influence couvre la négociation ouverte et l'intimidation ; la Perspicacité lit les gens et les indices ; la Tromperie couvre les approches discrètes et le bluff ; le Savoir apporte un contexte appris sur les coutumes et les institutions. Ce roublard commence comme négociateur, pas comme cambrioleur accompli.</p></li>
+<li><p><strong>Premier talent facultatif :</strong> Paumes de soie (2 XP), acheté sur le budget de talents disponible dans la campagne. Un pot-de-vin ou un cadeau à un fonctionnaire subalterne accorde le Fil temporaire <em>Silence acheté</em> ; l'activer réduit le DV de 1 sur une action de Requête ou de Courtage impliquant ce fonctionnaire, et le consomme. Il ne couvre pas toutes les négociations et ne confère aucune autorité sur les hauts fonctionnaires.</p></li>
+<li><p><strong>Matériel pratique :</strong> de quoi écrire, des copies d'accords pertinents, des vêtements de voyage et un moyen ordinaire de se défendre, acquis par la procédure normale d'équipement. Un accord copié n'est une preuve utile que s'il est authentique et pertinent ; transporter des papiers ne crée aucun droit en soi.</p></li>
+<li><p><strong>Liens de départ à établir avec le MJ :</strong> un contact dans la forteresse qui accepte vos occasions, un intermédiaire en surface qui connaît votre travail, et quelqu'un qui se souvient du prix de votre dernier succès. Ce sont des pistes de relations. Payez tout suivant, atout ou autre avantage mécanique selon ses propres règles.</p></li>
+</ul>
+</section>
+<section class="level5" id="edgewalker-at-the-table">
+<h4>Comment la création fonctionne à la table</h4>
+<ol>
+<li><p><strong>Enquêtez sur la dépendance.</strong> Découvrez qui peut accorder la décision, ce qui le contraint et quels éléments étayent votre conclusion. Utilisez la Perspicacité ou le Savoir quand l'approche l'exige ; un secret deviné n'est pas un levier établi.</p></li>
+<li><p><strong>Obtenez une alternative crédible.</strong> Négociez avec le créancier, organisez un autre itinéraire ou rassemblez ceux qui partagent votre intérêt. Résolvez ces actions normalement et acceptez-en les coûts. Vous ne pouvez pas annoncer que vous détenez déjà les dettes du fonctionnaire simplement parce que vous êtes un arpenteur du fil.</p></li>
+<li><p><strong>Formulez une exigence précise.</strong> « Libérez notre cargaison inspectée au tarif affiché, et je contresigne la prolongation. » Utilisez l'Influence pour la négociation ouverte. Choisissez l'attribut qui correspond à l'approche réelle selon les règles de base ; l'Esprit ne remplace pas d'office la Prestance parce que c'est votre valeur la plus haute.</p></li>
+<li><p><strong>Résolvez et respectez l'issue.</strong> Établissez la Position et le DV, lancez les dés en cas d'incertitude, comptez réussites et Points d'Histoire, puis résolvez le résultat et ses conséquences. N'appliquez que les avantages qu'apportent la fiction établie ou une option achetée. En cas de réussite, obtenez la concession réelle. Tenez ce que vous avez promis en échange.</p></li>
+</ol>
+<p><strong>Une scène pour tester :</strong> un capitaine de port retient le pilote de votre compagnie. Découvrez quels capitaines ont besoin de ce pilote, obtenez qu'ils acceptent d'attendre, et mettez le coût du retard qui en résulte sous les yeux du capitaine de port. Chaque maillon doit être réel. Si les capitaines refusent, cherchez une autre approche ; s'ils acceptent et que votre négociation réussit, le pilote sort libre, même si le capitaine de port vous méprise toujours. Voir les notes de l'arpenteur du fil dans le livre du monde pour l'exemple complet et les priorités des autres voyageurs.</p>
+<p>Source feature: A defensive stance, trick shot, or signature combat maneuver</p>
+<p><strong>Tension du personnage :</strong> décidez quelle occasion vous vaudrait le retour, si vous voulez encore ce retour, et quel coût vous refuserez d'exporter vers les basses terres. Votre cynisme peut être cohérent sans être universel : il arrive qu'on tienne un serment à un prix ruineux. Apprenez ce que les gens valorisent au lieu de supposer que chaque refus cache un prix plus élevé.</p>
+<p><strong>Limite des règles :</strong> cette création n'ajoute ni classe, ni compétence, ni Fil automatique, ni minuteur d'Opportunité, ni réussite sociale garantie. Toute procédure d'une extension aeler publiée séparément exige que cette extension soit utilisée et suit ses propres termes. La création fonctionne avec la boucle de base sans elle.</p>
+</section>
+</section>
+<section class="level4" id="conversion-worksheet">
+<h3>Fiche de conversion</h3>
+<p>Notez : classe ou sous-classe d'origine ; palier de départ de la campagne et procédure de création</p>
+<p>Votre réponse :</p>
+<p>Notez : rôle, méthode et un ou deux moments signatures</p>
+<p>Votre réponse :</p>
+<p>Notez : attributs et compétences de base qui soutiennent les actions ordinaires</p>
+<p>Votre réponse :</p>
+<p>Notez : talent ou voie choisis ; source exacte dans Fate’s Edge</p>
+<p>Votre réponse :</p>
+<p>Notez : prérequis, coût, déclencheur, moment, fréquence et conséquences</p>
+<p>Votre réponse :</p>
+<p>Notez : équipement, relations, suivants ou atouts et leurs règles d'acquisition</p>
+<p>Votre réponse :</p>
+<p>Notez : choix de progression ultérieurs et capacités en suspens</p>
+<p>Votre réponse :</p>
+<p>Notez : ajouts ou modifications explicites que le groupe a convenu d'utiliser</p>
+<p>Votre réponse :</p>
+</section>
+</section>
+</section><footer class="doc-footer">Fate's Edge Copyright — (c) 2024 - 2026 Nicholas A. Gasper. Utilisé avec permission, Tous droits réservés.</footer></article></article></body>
 </html>

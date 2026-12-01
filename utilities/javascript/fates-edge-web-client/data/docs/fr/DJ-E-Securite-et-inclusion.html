@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <!-- ============ GM-_-Guide-_-App-_-E-_-Safety-_-and-_-Inclusivity.html ============ -->
 <!DOCTYPE html>
 
@@ -20,60 +21,112 @@
     h1 { font-size: 1.8rem; border-bottom: 2px solid var(--gold); padding-bottom: 0.3rem; }
     h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.2rem; margin-top: 1.2rem; }
     h3 { font-size: 1.1rem; margin-top: 0.8rem; }
+    h4 { font-size: 0.95rem; color: var(--text); }
     p { margin: 0.3rem 0; }
     a { color: var(--gold); text-decoration: none; }
+    a:hover { color: var(--gold-hover); text-decoration: underline; }
     .subtitle { color: var(--text3); margin: 0 0 1rem; font-size: 0.95rem; }
     .panel { background: var(--bg2); border-radius: var(--radius); padding: 0.6rem 0.8rem; border: 1px solid var(--border); margin: 0.5rem 0; }
+    .panel-gold { border-left: 4px solid var(--gold); }
+    .panel-red { border-left: 4px solid var(--red); }
+    .panel-blue { border-left: 4px solid var(--blue); }
     .panel-green { border-left: 4px solid var(--green); }
+    .panel-purple { border-left: 4px solid var(--purple); }
+    .panel-orange { border-left: 4px solid var(--orange); }
     .panel h3 { margin-top: 0; }
+    .badge { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 12px; font-size: 0.65rem; font-weight: 600; background: var(--bg4); color: var(--text3); border: 1px solid var(--border); }
+    .badge-gold { background: var(--gold); color: #1a1400; border-color: var(--gold); }
+    .badge-red { background: var(--red); color: #fff; border-color: var(--red); }
+    .badge-green { background: var(--green); color: #fff; border-color: var(--green); }
+    .badge-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .badge-purple { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .badge-orange { background: var(--orange); color: #fff; border-color: var(--orange); }
+    .text-muted { color: var(--text3); }
+    .text-gold { color: var(--gold); }
+    .text-sm { font-size: 0.85rem; }
+    .text-xs { font-size: 0.7rem; }
+    .mt-1 { margin-top: 0.5rem; }
+    .mb-1 { margin-bottom: 0.5rem; }
+    .flex { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; }
+    caption { caption-side: top; text-align: left; color: var(--gold); font-weight: 600; padding-bottom: 0.3rem; }
+    th, td { padding: 0.4rem 0.6rem; border: 1px solid var(--border); text-align: left; }
+    th { background: var(--bg4); color: var(--gold); font-weight: 600; }
+    tr:nth-child(even) { background: var(--bg2); }
     ul, ol { padding-left: 1.4rem; margin: 0.3rem 0; }
-    li { margin: 0.3rem 0; }
+    li { margin: 0.15rem 0; }
+    dl { margin: 0.3rem 0; }
+    dt { color: var(--gold); font-weight: 600; margin-top: 0.3rem; }
+    dd { margin: 0 0 0.2rem 1.2rem; color: var(--text2); }
+    blockquote { font-style: italic; border-left: 4px solid var(--gold); padding: 0.5rem 1rem; margin: 0.5rem 0; background: var(--bg2); border-radius: var(--radius); color: var(--text2); }
+    code { background: var(--bg4); padding: 0.1rem 0.3rem; border-radius: 4px; font-size: 0.85rem; color: var(--gold); }
     hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
     footer { margin-top: 2rem; padding-top: 0.8rem; border-top: 1px solid var(--border); color: var(--text3); font-size: 0.75rem; text-align: center; }
 </style>
-</head>
-<body><aside class="translation-notice" lang="fr">Version française. Traduction assistée ; révision éditoriale complète en attente. <a href="../gm-guide/GM-_-Guide-_-App-_-E-_-Safety-_-and-_-Inclusivity.html" hreflang="en">Consulter l'original en anglais</a></aside>
-<h1>Annexe E : Sécurité et inclusion</h1>
-<p class="subtitle">Fate's Edge Guide du MJ — Annexe E</p>
-<div class="panel panel-green">
-<h3>Système de la carte X</h3>
+<style data-fe-reader-added="styles">
+.fe-reading-document { line-height: 1.75; min-width: 0; overflow-wrap: break-word; }
+.fe-reading-document h1 { margin-top: 3.5rem; margin-bottom: 1.2rem; line-height: 1.25; }
+.fe-reading-document h2 { margin-top: 3rem; margin-bottom: 1rem; padding-top: .6rem; line-height: 1.3; }
+.fe-reading-document h3 { margin-top: 2.2rem; margin-bottom: .8rem; line-height: 1.35; }
+.fe-reading-document h4, .fe-reading-document h5, .fe-reading-document h6 { margin-top: 1.7rem; margin-bottom: .6rem; }
+.fe-reading-document p { margin-block: .8rem; }
+.fe-reading-document li { margin-block: .35rem; }
+.fe-reading-document :target { scroll-margin-top: 2rem; }
+.fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { padding: 1rem 1.2rem; margin-block: 1.2rem 2rem; border: 1px solid var(--border, #888); border-radius: .5rem; font-family: system-ui, sans-serif; text-align: start; font-size: .95rem; line-height: 1.6; }
+.fe-reading-document .fe-reader-note p { margin: .5rem 0; }
+.fe-reading-document .fe-reader-note nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.fe-reading-document .fe-reader-contents summary { cursor: pointer; font-weight: 600; }
+.fe-reading-document .fe-reader-contents ul { padding-inline-start: 1.3rem; }
+.fe-reading-document .fe-table-scroll { max-width: 100%; overflow-x: auto; margin-block: 1.2rem; }
+.fe-reading-document .fe-table-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.fe-reading-document img { max-width: 100%; height: auto; }
+.fe-reading-document pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 600px) { .fe-reading-document h1 { font-size: 1.8rem; } .fe-reading-document h2 { font-size: 1.5rem; } .fe-reading-document .fe-reader-note { padding: .8rem; } }
+@media print { .fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { display: none; } .fe-reading-document h1, .fe-reading-document h2, .fe-reading-document h3 { break-after: avoid; } .fe-reading-document .fe-table-scroll { overflow: visible; } }
+</style></head>
+<body><aside class="translation-notice" lang="fr">Version française. Traduction assistée ; révision éditoriale complète en attente. <a href="../gm-guide/GM-_-Guide-_-App-_-E-_-Safety-_-and-_-Inclusivity.html" hreflang="en">Consulter l'original en anglais</a></aside><article class="fe-reading-document" data-fe-reader-wrapper="content"><aside aria-label="Reading context" class="fe-reader-note" data-fe-reader-added="orientation"><p><strong>Guide du MJ</strong></p><p>Lisez ceci comme un guide de préparation et d'arbitrage. Commencez par les procédures de base, puis utilisez la section adaptée à la situation à votre table. Gardez la boucle de résolution en vue lorsque vous appliquez une procédure spécialisée.</p><p><strong>Guide du MJ</strong> · Annexe E · Sécurité et inclusion</p><nav aria-label="Book navigation"><a href="../gm-guide/index.html">Sommaire du livre</a><a href="../gm-guide/GM-_-Guide-_-App-_-D-_-Campaign-_-Management.html">Chapitre précédent</a><a href="../gm-guide/GM-_-Guide-_-App-_-F-_-Rival-_-Party-_-Generator.html">Chapitre suivant</a></nav><nav aria-label="Library reading links"><a href="../resources/Reading-Guide.html">Par où commencer : guide de lecture de la bibliothèque</a><a href="../srd/index.html">Mécanique de base</a><a href="../complete-worldbook/index.html">Univers : voyages / livre du monde</a></nav></aside><article class="fe-reading-document"><span class="legacy-anchor" id="reader-section-2-section-section-section-section-section"></span><span class="legacy-anchor" id="reader-section-2-section-section-section"></span><span class="legacy-anchor" id="reader-section-2-section"></span><span class="legacy-anchor" id="reader-section-2-section-section"></span><span class="legacy-anchor" id="reader-section-2-section-section-section-section"></span><h1 id="reader-section-1">Sécurité et inclusion</h1><p class="subtitle">Annexe E · Sécurité et inclusion</p><section class="level3 unnumbered" id="appendix-e-safety-and-inclusivity">
+<h2 class="unnumbered" id="reader-section-2">Annexe E : Sécurité et inclusion</h2>
+<blockquote>
+<p><strong>Système de la carte X</strong></p>
 <ul>
-<li><strong>Carte X :</strong> « Je ne suis pas à l'aise — changez de direction immédiatement. » Aucune explication requise.</li>
-<li><strong>Carte O :</strong> « Je suis emballé·e — appuyez-vous sur cet élément. »</li>
-<li><strong>Carte N :</strong> « J'ai besoin d'une pause — arrêtez la scène. »</li>
+<li><p><strong>Carte X :</strong> « Je ne suis pas à l'aise – changez de direction immédiatement. » Aucune explication requise.</p></li>
+<li><p><strong>Carte O :</strong> « Ça m'enthousiasme – appuyez sur cet élément. »</p></li>
+<li><p><strong>Carte N :</strong> « J'ai besoin d'une pause – suspendez la scène. »</p></li>
 </ul>
-<p>Gardez les cartes visibles. Montrez l'exemple en tant que MJ.</p>
-</div>
-<div class="panel panel-green">
-<h3>Changement de script</h3>
-<p>Posez la question aux moments appropriés :</p>
+<p><strong>X-Card System</strong></p>
+</blockquote>
+<blockquote>
+<p><strong>Changement de script</strong></p>
+<p><strong>X-Card:</strong> “I’m not comfortable – change direction immediately.” No explanation required.</p>
 <ul>
-<li><strong>Pause :</strong> « Ce contenu te convient-il ? »</li>
-<li><strong>Retour en arrière :</strong> « Voudrais-tu revenir en arrière et changer quelque chose ? »</li>
-<li><strong>Avance rapide :</strong> « Voudrais-tu passer directement à la suite ? »</li>
+<li><p><strong>Pause :</strong> « Ce contenu vous convient-il ? »</p></li>
+<li><p><strong>Retour arrière :</strong> « Voulez-vous revenir en arrière et changer quelque chose ? »</p></li>
+<li><p><strong>Avance rapide :</strong> « Voulez-vous passer à la suite ? »</p></li>
 </ul>
-</div>
-<div class="panel panel-green">
-<h3>Création d'univers inclusive</h3>
+</blockquote>
+<blockquote>
+<p><strong>Création de monde inclusive</strong></p>
 <ul>
-<li>Recherchez sérieusement les cultures réelles lorsque vous vous en inspirez.</li>
-<li>Évitez les stéréotypes ; construisez des personnages avec profondeur et volonté propre.</li>
-<li>Proposez des options de personnage qui ne reposent pas sur des marqueurs culturels du monde réel.</li>
-<li>Utilisez des supports lisibles et à fort contraste pour l'accessibilité.</li>
+<li><p>Documentez-vous sérieusement sur les cultures réelles dont vous vous inspirez.</p></li>
+<li><p>Évitez les stéréotypes ; construisez des personnages profonds et dotés d'agentivité.</p></li>
+<li><p>Proposez des options de personnage qui ne reposent pas sur des marqueurs culturels du monde réel.</p></li>
+<li><p>Utilisez des supports lisibles et à fort contraste pour l'accessibilité.</p></li>
 </ul>
-</div>
-<div class="panel panel-green">
-<h3>Résolution des conflits</h3>
-<p>Quand un conflit survient à table :</p>
+</blockquote>
+<blockquote>
+<p><strong>Résolution des conflits</strong></p>
+<p>Quand des conflits surgissent à la table :</p>
 <ol>
-<li>Mettez le jeu en pause.</li>
-<li>Discutez en privé si nécessaire.</li>
-<li>Concentrez-vous sur la compréhension, pas sur la recherche d'un coupable.</li>
-<li>Trouvez des solutions collaboratives.</li>
-<li>Consignez tout accord conclu.</li>
+<li><p>Mettez le jeu en pause.</p></li>
+<li><p>Discutez en privé si nécessaire.</p></li>
+<li><p>Cherchez à comprendre, pas à désigner un coupable.</p></li>
+<li><p>Trouvez des solutions ensemble.</p></li>
+<li><p>Consignez tout accord.</p></li>
 </ol>
-<p>Solutions courantes : la décision du MJ s'applique pour la séance ; on vérifie la règle plus tard ; on ajuste le jeu à venir.</p>
-</div>
-<footer>Fate's Edge Copyright — (c) 2024 - 2026 Nicholas A. Gasper. Utilisé avec permission, Tous droits réservés.</footer>
-</body>
+<p>Solutions courantes : la décision du MJ vaut pour la séance ; on vérifie la règle plus tard ; on ajuste les parties suivantes.</p>
+</blockquote>
+</section></article></article></body>
 </html>

@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <!-- ============ Fates_-_Edge_-_-Essentials.html ============ -->
 <!DOCTYPE html>
 
@@ -124,1212 +125,1041 @@
     .search-box:focus { outline: none; border-color: var(--gold); }
     .highlight { background: var(--bg4); border-left: 3px solid var(--gold); padding-left: 0.5rem; }
 </style>
-</head>
-<body><aside class="translation-notice" lang="es">Versión en español. Traducción asistida; revisión editorial integral pendiente. <a href="../resources/Fates_-_Edge_-_-Essentials.html" hreflang="en">Consultar el original en inglés</a></aside>
+<style data-fe-reader-added="styles">
+.fe-reading-document { line-height: 1.75; min-width: 0; overflow-wrap: break-word; }
+.fe-reading-document h1 { margin-top: 3.5rem; margin-bottom: 1.2rem; line-height: 1.25; }
+.fe-reading-document h2 { margin-top: 3rem; margin-bottom: 1rem; padding-top: .6rem; line-height: 1.3; }
+.fe-reading-document h3 { margin-top: 2.2rem; margin-bottom: .8rem; line-height: 1.35; }
+.fe-reading-document h4, .fe-reading-document h5, .fe-reading-document h6 { margin-top: 1.7rem; margin-bottom: .6rem; }
+.fe-reading-document p { margin-block: .8rem; }
+.fe-reading-document li { margin-block: .35rem; }
+.fe-reading-document :target { scroll-margin-top: 2rem; }
+.fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { padding: 1rem 1.2rem; margin-block: 1.2rem 2rem; border: 1px solid var(--border, #888); border-radius: .5rem; font-family: system-ui, sans-serif; text-align: start; font-size: .95rem; line-height: 1.6; }
+.fe-reading-document .fe-reader-note p { margin: .5rem 0; }
+.fe-reading-document .fe-reader-note nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.fe-reading-document .fe-reader-contents summary { cursor: pointer; font-weight: 600; }
+.fe-reading-document .fe-reader-contents ul { padding-inline-start: 1.3rem; }
+.fe-reading-document .fe-table-scroll { max-width: 100%; overflow-x: auto; margin-block: 1.2rem; }
+.fe-reading-document .fe-table-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.fe-reading-document img { max-width: 100%; height: auto; }
+.fe-reading-document pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 600px) { .fe-reading-document h1 { font-size: 1.8rem; } .fe-reading-document h2 { font-size: 1.5rem; } .fe-reading-document .fe-reader-note { padding: .8rem; } }
+@media print { .fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { display: none; } .fe-reading-document h1, .fe-reading-document h2, .fe-reading-document h3 { break-after: avoid; } .fe-reading-document .fe-table-scroll { overflow: visible; } }
+</style></head>
+<body><aside class="translation-notice" lang="es">Versión en español. Traducción asistida; revisión editorial integral pendiente. <a href="../resources/Fates_-_Edge_-_-Essentials.html" hreflang="en">Consultar el original en inglés</a></aside><article class="fe-reading-document" data-fe-reader-wrapper="content"><aside aria-label="Reading context" class="fe-reader-note" data-fe-reader-added="orientation"><p><strong>Recursos · ayuda de mesa</strong></p><p>Usa este documento para la tarea que indica su título. Una tabla de referencia o un ejemplo resuelto se aprovechan mejor después de leer el procedimiento correspondiente; vuelve al SRD o a las guías cuando el momento o el contexto no estén claros.</p><nav aria-label="Library reading links"><a href="../resources/Reading-Guide.html">Por dónde empezar: guía de lectura de la biblioteca</a><a href="../srd/index.html">Mecánica básica</a><a href="../complete-worldbook/index.html">Ambientación: viajes / libro del mundo</a></nav></aside><details class="fe-reader-contents" data-fe-reader-added="contents"><summary>En esta página</summary><ul><li><a href="#reader-section-1">Fate's Edge</a></li><li><a href="#reader-section-2">Guía esencial</a></li><li><a href="#reader-section-3">Fate's Edge: Guía esencial</a></li><li><a href="#reader-section-4">Referencia del Documento de referencia del sistema (SRD)</a></li><li><a href="#reader-section-5">Bienvenido a Fate’s Edge</a></li><li><a href="#reader-section-6">¿Qué es este juego?</a></li><li><a href="#reader-section-7">Herramientas de seguridad: líneas, velos y Tarjeta X</a></li><li><a href="#reader-section-8">La sesión cero: la base del juego</a></li><li><a href="#reader-section-9">Mecánicas básicas</a></li><li><a href="#reader-section-10">El bucle de resolución</a></li><li><a href="#reader-section-11">Favores (recurso del jugador)</a></li><li><a href="#reader-section-12">Golpes de la Historia (recurso del DJ)</a></li><li><a href="#reader-section-13">Fatiga y Daño</a></li><li><a href="#reader-section-14">Creación de personajes</a></li><li><a href="#reader-section-15">Visión general</a></li><li><a href="#reader-section-16">Paso 1: Concepto</a></li><li><a href="#reader-section-17">Paso 2: Atributos</a></li><li><a href="#reader-section-18">Paso 3: Habilidades</a></li><li><a href="#reader-section-19">Paso 4: Talentos</a></li><li><a href="#reader-section-20">Paso 5: Vínculos y Complicaciones</a></li><li><a href="#reader-section-21">Paso 6: Equipo</a></li><li><a href="#reader-section-22">Ejemplos de construcción</a></li><li><a href="#reader-section-23">Personajes pregenerados</a></li><li><a href="#reader-section-24">1. Levi: soldado</a></li><li><a href="#reader-section-25">2. Lyra: erudita</a></li><li><a href="#reader-section-26">3. Sera: sombra</a></li><li><a href="#reader-section-27">4. Mira: sanadora</a></li><li><a href="#reader-section-28">5. Kael: rúnico</a></li><li><a href="#reader-section-29">Aventura inicial: El farol del ocaso</a></li><li><a href="#reader-section-30">Planteamiento</a></li><li><a href="#reader-section-31">Lo que sabe el grupo</a></li><li><a href="#reader-section-32">Temporizadores</a></li><li><a href="#reader-section-33">Escena 1: la entrada</a></li><li><a href="#reader-section-34">Escena 2: el corredor de los espíritus</a></li><li><a href="#reader-section-35">Escena 3: la cámara del farol</a></li><li><a href="#reader-section-36">Escena 4: la huida</a></li><li><a href="#reader-section-37">Desenlace</a></li><li><a href="#reader-section-38">Progresión</a></li><li><a href="#reader-section-39">Magia simplificada</a></li><li><a href="#reader-section-40-section">¿Qué tirada de magia?</a></li><li><a href="#reader-section-40">Lanzamiento libre (arte de los conjuros)</a></li><li><a href="#reader-section-41">Dones del Seto (brujería simplificada)</a></li><li><a href="#reader-section-42">Consejos para el DJ: tu primera partida</a></li><li><a href="#reader-section-43">Antes de empezar</a></li><li><a href="#reader-section-44">Durante la sesión</a></li><li><a href="#reader-section-45">Errores habituales y soluciones</a></li><li><a href="#reader-section-46">La creatividad de los jugadores</a></li><li><a href="#reader-section-47">Después de la sesión</a></li><li><a href="#reader-section-48">Qué viene después</a></li><li><a href="#reader-section-49">¿Quieres más?</a></li><li><a href="#reader-section-50">Adónde ir ahora</a></li><li><a href="#reader-section-51">Una última idea</a></li><li><a href="#reader-section-52">Referencia rápida</a></li><li><a href="#reader-section-53">Resolución básica</a></li><li><a href="#reader-section-54">Valor de Dificultad (DV)</a></li><li><a href="#reader-section-55">Posición</a></li><li><a href="#reader-section-56">Matriz de Resultados</a></li><li><a href="#reader-section-57">Favores</a></li><li><a href="#reader-section-58">Fatiga y Daño</a></li><li><a href="#reader-section-59">Conversión de la Armadura</a></li><li><a href="#reader-section-60">Recuperación</a></li><li><a href="#reader-section-61">Referencia rápida de combate</a></li><li><a href="#reader-section-62">Referencia rápida de temporizadores</a></li><li><a href="#reader-section-63">Referencia rápida de los Dones del Seto</a></li></ul></details>
 <a class="back-to-top" href="#">⬆</a>
 <div id="main-content">
 <!-- ==================== TITLE PAGE ==================== -->
 <div class="titlepage">
-<h1>Fate's Edge</h1>
-<h2>Guía esencial</h2>
-<p>Una versión completa de la Juego</p>
-<p class="author" style="color:var(--text2);">Nicholas A. Gasper converge</p>
+<h1 id="reader-section-1">Fate's Edge</h1>
+<h2 id="reader-section-2">Guía esencial</h2>
+<p>Una versión gratuita y completa del juego</p>
+<p class="author" style="color:var(--text2);">Nicholas A. Gasper</p>
 <p class="date text-muted">2026-07-10</p>
 </div>
 <!-- ==================== COPYRIGHT PAGE ==================== -->
 <div class="copyright-page">
-<h1>Fate's Edge: Guía esencial</h1>
+<h1 id="reader-section-3">Fate's Edge: Guía esencial</h1>
 <p>Copyright © Nicholas A. Gasper</p>
-<p><em>Primera edición, junio 2026</em></p>
+<p><em>Primera edición, junio de 2026</em></p>
 <hr style="width: 60%; margin: 1em auto; border-color: var(--gold);"/>
 <p><strong>Aviso de licencia importante</strong></p>
 <div class="license-text" style="max-width:700px;margin:0 auto;font-size:0.9rem;line-height:1.5;">
-<p>El <em>Fate's Edge Documento de referencia del sistema (SRD)</em> porciones de este trabajo<br/>
-        (claramente marcada con <code>[SRD]</code> las etiquetas a lo largo de todo) están bajo la licencia<br/>
-<a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Atribución-NoComercial-Compartir Igual 4.0 Licencia Internacional</a>.<br/>
-        Para ver una copia de esta licencia, visite <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">http://creativecommons.org/licenses/by-nc-sa/4.0/</a>.</p>
-<p>Todo otro contenido— incluyendo pero no limitado a fijar lore, personajes originales,<br/>
-        aventuras, arte, mapas, y mecánica patentada—es <strong>© Nicholas A. Gasper. Todos los derechos reservados</strong>.<br/>
-        Este contenido patentado no puede ser reproducido, distribuido o transmitido<br/>
-        sin previo permiso por escrito, excepto por breves citas en comentarios<br/>
-        y ciertos otros usos no comerciales permitidos por ley de derechos de autor.</p>
-<p><strong>El SRD también está disponible como una descarga gratuita independiente</strong><br/>
-        a <a href="https://chronophage.github.io/kon-reh/build/html/srd.html">https://chronophage.github.io/kon-reh/build/html/srd.html</a>.<br/>
-        Para solicitudes de permiso en relación con el contenido patentado, contacte con el autor<br/>
-        a través del sitio web del editor o en la dirección proporcionada en la edición comercial.</p>
+<p>Las partes de esta obra que forman el <em>Documento de referencia del sistema (SRD) de Fate's Edge</em><br/>(señaladas claramente con etiquetas <code>[SRD]</code>) se publican bajo la<br/><a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">licencia Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional</a>.<br/>Para ver una copia de esta licencia, visita <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">http://creativecommons.org/licenses/by-nc-sa/4.0/</a>.</p>
+<p>Todo el resto del contenido —incluidos, entre otros, la ambientación, los personajes originales,<br/>las aventuras, el arte, los mapas y las mecánicas propias— es <strong>© Nicholas A. Gasper, todos los derechos reservados</strong>.<br/>Este contenido propio no puede reproducirse, distribuirse ni transmitirse<br/>sin permiso previo por escrito, salvo citas breves en reseñas<br/>y otros usos no comerciales permitidos por la ley de propiedad intelectual.</p>
+<p><strong>El SRD también está disponible como descarga gratuita independiente</strong><br/>en <a href="https://chronophage.github.io/kon-reh/build/html/srd.html">https://chronophage.github.io/kon-reh/build/html/srd.html</a>.<br/>Para solicitar permisos sobre el contenido propio, contacta con el autor<br/>a través del sitio web de la editorial o en la dirección indicada en la edición comercial.</p>
 </div>
 <hr style="width: 50%; margin: 1em auto; border-color: var(--gold);"/>
-<p><em>"La moneda que nunca pasa es la que no recuerdas tomar."</em><br/>
-    — Serafine of the Velvet Touch</p>
+<p><em>«La moneda que nunca se gasta es la que no recuerdas haber cogido».</em><br/>— Serafine, del Toque de Terciopelo</p>
 </div>
 <!-- ==================== SRD REFERENCE ==================== -->
 <div class="srd-reference">
-<h2 style="text-align:center;border-bottom:none;">Documento de referencia del sistema (SRD)</h2>
+<h2 id="reader-section-4" style="text-align:center;border-bottom:none;">Referencia del Documento de referencia del sistema (SRD)</h2>
 <ul>
-<li><strong>¿Qué es el SRD?</strong> La porción abierta de esta obra (CC BY-NC-SA 4.0), destinada a los creadores de terceros. <em>Todo el contenido de SRD está marcado con <code>[SRD]</code> etiquetas en este libro.</em></li>
-<li><strong>Contenido SRD Verificado Incluye:</strong>
+<li><strong>¿Qué es el SRD?</strong> La parte de esta obra con licencia abierta (CC BY-NC-SA 4.0), pensada para creadores externos. <em>Todo el contenido SRD está marcado con etiquetas <code>[SRD]</code> en este libro.</em></li>
+<li><strong>Verified SRD Content Includes:</strong>
 <ul>
-<li>Mecánica de resolución básica (grupos de índices, Posición, DV, Matriz de resultado)</li>
-<li>Bono y Punto narrativo economías</li>
-<li>Fatiga, Daño, y sistemas de conversión de armadura</li>
-<li>Atributos y descripciones de habilidad</li>
-<li>Reglas básicas de combate y economía de acción</li>
-<li>Mecánica mágica universal (TAGS, DV cálculo, Repercusión)</li>
-<li>PNJ plantillas y encontrar directrices</li>
-<li>Equipo y mesas de engranaje</li>
+<li>Mecánicas básicas de resolución (reservas de dados, Posición, DV, Matriz de Resultados)</li>
+<li>Economías de Favores y Golpes de la Historia</li>
+<li>Sistemas de Fatiga, Daño y conversión de la Armadura</li>
+<li>Descripciones de Atributos y Habilidades</li>
+<li>Reglas básicas de combate y de economía de acciones</li>
+<li>Mecánicas mágicas universales (ETIQUETAS, cálculo de la DV, Contragolpe)</li>
+<li>Plantillas de PNJ y pautas para encuentros</li>
+<li>Tablas de equipo y material</li>
 <li>Marco de creación de personajes</li>
 </ul>
 </li>
-<li><strong>Contenido extendido (No SRD - Proprietary):</strong>
+<li><strong>Extended Content (Not SRD - Proprietary):</strong>
 <ul>
-<li>Posición de loro (Facciones de Acasia, La maldición, detalles regionales)</li>
-<li>personajes originales, PNJ, y figuras nombrados</li>
+<li>Ambientación (facciones de Acasia, la Maldición, detalles regionales)</li>
+<li>Personajes originales, PNJ y figuras con nombre</li>
 <li>Módulos de aventura y ganchos de escenario</li>
-<li>Descripción del patrón, Ritos, y exclusivo contenido mecánico</li>
-<li>Sistemas mágicos apropiados (guardián de runas, Invoker, Cantor, Summoner-specific)</li>
-<li>Obras de arte, mapas y elementos gráficos</li>
-<li>Descripciones de facción y contenido específico de campaña</li>
-<li>Prose original, dispositivos de encuadre, y texto narrativo</li>
-<li><em>Nota: Los sistemas opcionales como Mazo de Consecuencias, Tirada de la Corona y Travel Framework son contenidos patentados.</em></li>
+<li>Descripciones de Patrones, Ritos y contenido mecánico exclusivo</li>
+<li>Sistemas mágicos propios (específicos de Rúnico, Invocador, Cantor e Invocador de espíritus)</li>
+<li>Ilustraciones, mapas y elementos gráficos</li>
+<li>Descripciones de facciones y contenido específico de campaña</li>
+<li>Prosa original, recursos de enmarque y texto narrativo</li>
+<li><em>Nota: los sistemas opcionales como la Baraja de Consecuencias, la Tirada de la Corona y el Marco de Viaje son contenido propio.</em></li>
 </ul>
 </li>
-<li><strong>Resumen de la licencia:</strong> Contenido SRD licenciado bajo observación <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Todo el contenido extendido es conveniente <strong>© Nicholas A. Gasper. Todos los derechos reservados</strong>. Ver página de derechos de autor para texto de licencia completa.</li>
+<li><strong>Resumen de la licencia:</strong> el contenido SRD se publica bajo <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Todo el contenido ampliado es <strong>© Nicholas A. Gasper, todos los derechos reservados</strong>. Consulta la página de copyright para el texto completo de la licencia.</li>
 </ul>
 <hr style="width: 50%; margin: 1em auto; border-color: var(--gold);"/>
-<p><em>"La moneda que nunca pasa es la que no recuerdas tomar."</em><br/>
-    — Serafine of the Velvet Touch</p>
+<p><em>«La moneda que nunca se gasta es la que no recuerdas haber cogido».</em><br/>— Serafine, del Toque de Terciopelo</p>
 </div>
 <!-- ==================== TABLE OF CONTENTS ==================== -->
 <details class="toc">
-<summary>📑 Tabla de contenidos</summary>
-<a href="#ch:welcome">Bienvenido a Fate's Edge</a>
-<a href="#ch:core-mechanics">Mecánicas básicas</a>
-<a href="#ch:character-creation">Creación de personajes</a>
-<a href="#ch:pregens">Personajes pre-Generados</a>
-<a href="#ch:lantern-at-dusk">Aventura de inicio: La Linterna en Dusk</a>
-<a href="#ch:simplified-magic">Magia simplificada</a>
-<a href="#ch:gm-tips">DJ Consejos: Correr su primer juego</a>
-<a href="#ch:next-steps">Lo que viene después</a>
-<a href="#ch:quick-reference">Referencia rápida</a>
+<summary>📑 Índice</summary>
+<a href="#ch:welcome">Welcome to Fate’s Edge</a>
+<a href="#ch:core-mechanics">Core Mechanics</a>
+<a href="#ch:character-creation">Character Creation</a>
+<a href="#ch:pregens">Pre-Generated Characters</a>
+<a href="#ch:lantern-at-dusk">Starter Adventure: The Lantern at Dusk</a>
+<a href="#ch:simplified-magic">Simplified Magic</a>
+<a href="#ch:gm-tips">GM Tips: Running Your First Game</a>
+<a href="#ch:next-steps">What Comes Next</a>
+<a href="#ch:quick-reference">Quick Reference</a>
 </details>
 <!-- ==================== MAIN CONTENT ==================== -->
 <blockquote>
-<p>"La moneda que nunca pasa es la que no recuerdas tomar."<br/>
-    — Serafine of the Velvet Touch</p>
+<p>«La moneda que nunca se gasta es la que no recuerdas haber cogido».<br/>— Serafine, del Toque de Terciopelo</p>
 </blockquote>
 <section class="level1" id="ch:welcome">
-<h1>Bienvenido a Fate's Edge</h1>
+<h1 id="reader-section-5">Bienvenido a Fate’s Edge</h1>
 <section class="level2" id="what-is-this-game">
-<h2>¿Qué es este juego?</h2>
-<p><strong>Fate's Edge</strong> es un juego de rol en la mesa donde
-<em>cada elección lleva peso</em>. Usted no está jugando un juego de mesa o un simulador táctico. Usted está contando una historia juntos — una historia de riesgo, consecuencia, y legado.</p>
-<p>En este juego juegas exiliados, pícaros, sobrevivientes y héroes en un mundo de magia antigua, imperios caídos y culturas vibrantes.El mundo recuerda lo que haces. Cada juramento, cada traición, cada juego desesperado se hace eco.</p>
+<h2 id="reader-section-6">¿Qué es este juego?</h2>
+<p><strong>Fate’s Edge</strong> es un juego de rol de mesa en el que <em>cada elección tiene peso</em>. No juegas a un juego de tablero ni a un simulador táctico: contáis una historia juntos, una historia de riesgo, consecuencias y legado.</p>
+<p>En este juego interpretas a exiliados, pícaros, supervivientes y héroes en un mundo de magia antigua, imperios caídos y culturas vibrantes. El mundo recuerda lo que haces. Cada juramento, cada traición, cada apuesta desesperada resuena hacia delante.</p>
 <section class="level3 unnumbered" id="core-philosophy-narrative-first">
-<h3 class="unnumbered">Filosofía Central: Narrative First genes</h3>
-<p>La historia es la razón por la que existen las reglas, no la otra manera. Cuando te sientas a jugar, no estás tirando los dados dados para ver lo que sucede — estás contando una historia, con dados como tus co-autores.</p>
-<p><strong>Los mecánicos sirven a la historia.</strong> Un tirada de dados nunca es simplemente paso/fail. Cambia el paisaje ficticio.</p>
+<h3 class="unnumbered">Filosofía básica: la narración primero</h3>
+<p>La historia es la razón de ser de las reglas, y no al revés. Cuando te sientas a jugar, no tiras dados para ver qué pasa: cuentas una historia con los dados como coautores.</p>
+<p><strong>Las mecánicas sirven a la historia.</strong> Una tirada nunca es solo acierto o fallo: cambia el paisaje de la ficción.</p>
 <ul>
-<li><p><strong>Éxito limpio</strong> — El plan funciona como se pretendía.</p></li>
-<li><p><strong>Éxito y SB</strong> — Tienes lo que quieres, pero el mundo vuelve a empujar.</p></li>
-<li><p><strong>Resultado parcial</strong> — Haces progresos, pero la situación sigue sin resolverse.</p></li>
-<li><p><strong>Fallo</strong> — Usted falla, y la situación escala.</p></li>
+<li><p><strong>Éxito Limpio</strong>: el plan funciona como estaba previsto.</p></li>
+<li><p><strong>Éxito con SB</strong>: consigues lo que quieres, pero el mundo responde.</p></li>
+<li><p><strong>Éxito Parcial</strong>: avanzas, pero la situación sigue sin resolverse.</p></li>
+<li><p><strong>Fallo</strong>: fracasas y la situación se intensifica.</p></li>
 </ul>
-<p>Cada tirada importa. La historia nunca se detiene; evoluciona.</p>
+<p>Cada tirada importa. La historia nunca se estanca: evoluciona.</p>
 </section>
 <section class="level3 unnumbered" id="risk-as-the-engine-of-drama">
-<h3 class="unnumbered">Riesgo como el motor de Drama incumbe</h3>
-<p>Fate's Edge se construye sobre un riesgo significativo. La seguridad es aburrida. Cuando tu personaje tiene algo que perder — reputación, aliados, ideales, vida — sus acciones se vuelven heroicas o dramáticamente memorables.</p>
-<p>Su principal herramienta para gestionar el riesgo es la medida <strong>Punto narrativo (SB</strong> economía. Cuando los dados muestran un 1, el mundo reacciona. El DJ gana SB para introducir complicaciones, escalar amenazas, o revelar peligros ocultos.</p>
+<h3 class="unnumbered">El riesgo como motor del drama</h3>
+<p>Fate’s Edge se basa en el riesgo significativo. La seguridad es aburrida. Cuando tu personaje tiene algo que perder —reputación, aliados, ideales, la vida—, sus actos se vuelven heroicos o trágicamente memorables.</p>
+<p>Tu principal herramienta para gestionar el riesgo es la economía de <strong>Golpes de la Historia (SB)</strong>. Cuando los dados muestran un 1, el mundo reacciona. El DJ gana SB para introducir complicaciones, aumentar las amenazas o revelar peligros ocultos.</p>
 <div class="warningbox">
-<p><strong>Importante:</strong> SB se generan en <em>cualquier</em> tirada que produce un 1, ya sea que el tirada general tenga éxito o falla. No son castigo; son combustible para una narrativa impredecible y receptiva.</p>
+<p><strong>Importante:</strong> los SB se generan en <em>cualquier</em> tirada que saque un 1, tanto si la tirada en conjunto tiene éxito como si falla. No son un castigo: son combustible para una narración impredecible y receptiva.</p>
 </div>
 </section>
 <section class="level3 unnumbered" id="characters-who-change-the-world">
 <h3 class="unnumbered">Personajes que cambian el mundo</h3>
-<p>El crecimiento del personaje en Fate's Edge no se trata de acumular poder abstracto. Es crecimiento significativo arraigado en la historia.
-<strong>Puntos de experiencia (XP)</strong> Usted gasta XP para mejorar las capacidades, adquirir activos o desbloquear los talentos culturales.</p>
-<p>Avances ligados directamente a la narrativa. Un personaje se convierte en un legendario comandante por los ejércitos líderes, no por moler monstruos.</p>
+<p>En Fate’s Edge, el crecimiento de un personaje no consiste en acumular poder abstracto: es un crecimiento significativo arraigado en la historia. Ganas <strong>Puntos de Experiencia (XP)</strong> al enfrentarte a desafíos y complejidades, y los gastas para mejorar capacidades, adquirir recursos o desbloquear talentos culturales.</p>
+<p>La progresión está ligada directamente a la narración. Un personaje se convierte en un comandante legendario dirigiendo ejércitos, no exterminando monstruos. Un mago domina el saber prohibido sobreviviendo al contragolpe.</p>
 </section>
 <section class="level3 unnumbered" id="key-concepts-at-a-glance">
-<h3 class="unnumbered">Conceptos clave en un glaciar</h3>
+<h3 class="unnumbered">Conceptos clave de un vistazo</h3>
 <div class="panel panel-gold">
 <ul>
-<li><p><span class="badge badge-gold">reserva de dados</span> Attribute + Habilidad d10. 6+ = Éxito. 1 = Punto narrativo (en inglés)SB) para el baile DJ.</p></li>
-<li><p><span class="badge badge-blue">Posición &amp; Efecto inminente</span> Posición (Dominant/Controlled/Desperate) define las apuestas del fracaso. Efecto (Limited/Standard/Great) describe lo que un éxito limpio logra.</p></li>
-<li><p><span class="badge badge-purple">Temporizadores</span> Rastreadores visuales para los desafíos en curso (por ejemplo, un bloqueo 4-segment, un 8-segment faction rise).</p></li>
-<li><p><span class="badge badge-green">Bonos</span> Narrative tokens you earn by embracing risk. Spend them to re-roll dados, improve Position, or activate recursos.</p></li>
+<li><p><span class="badge badge-gold">Reserva de dados</span> Atributo + Habilidad en d10. 6+ = éxito. 1 = un Golpe de la Historia (SB) para el DJ.</p></li>
+<li><p><span class="badge badge-blue">Posición y Efecto</span> La Posición (Dominante/Controlado/Desesperado) define lo que está en juego si fallas. El Efecto (Limitado/Estándar/Grandioso) describe lo que logra un éxito limpio.</p></li>
+<li><p><span class="badge badge-purple">Temporizadores</span> Marcadores visuales para desafíos en curso (p. ej., una cerradura de 4 segmentos, el ascenso de una facción de 8 segmentos).</p></li>
+<li><p><span class="badge badge-green">Favores</span> Fichas narrativas que ganas al aceptar el riesgo. Gástalas para repetir dados, mejorar la Posición o activar Recursos.</p></li>
 </ul>
 </div>
 </section>
 </section>
 <section class="level2" id="safety-tools-lines-veils-x-card">
-<h2>Herramientas de seguridad: Líneas, Veils &amp; Tarjeta X</h2>
-<p>Fate's Edge explora temas maduros — conflicto, pérdida, horror, traición y opciones difíciles. La tabla debe sentirse siempre segura. Utilice estas tres herramientas simples.</p>
+<h2 id="reader-section-7">Herramientas de seguridad: líneas, velos y Tarjeta X</h2>
+<p>Fate’s Edge explora temas adultos: el conflicto, la pérdida, el horror, la traición y las decisiones difíciles. La mesa siempre debe sentirse segura. Usa estas tres herramientas sencillas.</p>
 <section class="level3 unnumbered" id="x-card">
 <h3 class="unnumbered">Tarjeta X</h3>
-<p>Cualquier jugador (incluyendo el DJ) puede [SRD] dibujar una X en una tarjeta o simplemente decir “X” cuando un momento los hace incómodos. [/SRD]El contenido descrito se elimina de la ficción — no hay preguntas, ninguna explicación. La escena es retconectada o redireccionada inmediatamente.</p>
+<p>Cualquier jugador (incluido el DJ) puede[SRD] dibujar una X en una tarjeta o decir sin más «X» cuando un momento le incomoda. [/SRD]El contenido descrito se elimina de la ficción: sin preguntas, sin explicaciones. La escena se reescribe o se redirige de inmediato.</p>
 </section>
 <section class="level3 unnumbered" id="lines">
 <h3 class="unnumbered">Líneas</h3>
-<p>Una línea es un límite difícil: contenido que no aparecerá en el juego en absoluto. Ejemplos: “No violencia sexual,” “Ningún daño a los niños,” “ No horror corporal.” Los jugadores llaman sus líneas antes de la campaña; el grupo los honra.</p>
+<p>Una Línea es un límite firme: contenido que no aparecerá en el juego en absoluto. Ejemplos: «Nada de violencia sexual», «Nada de daño a niños», «Nada de horror corporal». Los jugadores nombran sus Líneas antes de la campaña y el grupo las respeta.</p>
 </section>
 <section class="level3 unnumbered" id="veils">
 <h3 class="unnumbered">Velos</h3>
-<p>Un Veil es un límite suave: contenido que puede suceder “off screen” o desvanecerse a negro. El evento se reconoce pero no se describe. Ejemplo: “Una escena romántica puede suceder, pero se desvanece a negro antes de que se haga explícito.”</p>
+<p>Un Velo es un límite flexible: contenido que puede ocurrir «fuera de escena» o con un fundido a negro. El suceso se reconoce, pero no se describe. Ejemplo: «Puede haber una escena romántica, pero con fundido a negro antes de que sea explícita».</p>
 </section>
 <section class="level3 unnumbered" id="how-to-use-these-tools">
-<h3 class="unnumbered">Cómo utilizar estas herramientas específicas</h3>
+<h3 class="unnumbered">Cómo usar estas herramientas</h3>
 <div class="panel panel-purple">
 <ul>
-<li><p>Establezca líneas y velos en la sesión Zero. Escríbalos donde todos puedan verlas.</p></li>
-<li><p>Mantenga un Tarjeta X visible en la mesa.</p></li>
-<li><p>Recordar jugadores que pueden utilizar el Tarjeta X en cualquier momento.</p></li>
-<li><p>Cuando el Tarjeta X se utiliza, pausa, rebobinar si es necesario, y seguir adelante. No interrogue.</p></li>
-<li><p>El DJ es también un jugador; pueden utilizar el Tarjeta X para su propia comodidad.</p></li>
+<li><p>Fija las Líneas y los Velos en la sesión cero. Anótalos donde todo el mundo los vea.</p></li>
+<li><p>Ten una Tarjeta X visible en la mesa.</p></li>
+<li><p>Recuerda a los jugadores que pueden usar la Tarjeta X en cualquier momento.</p></li>
+<li><p>Cuando se use la Tarjeta X, haz una pausa, rebobina si hace falta y sigue adelante. No interrogues a nadie.</p></li>
+<li><p>El DJ también es un jugador; puede usar la Tarjeta X por su propia comodidad.</p></li>
 </ul>
 </div>
-<p class="text-sm text-muted">Estas herramientas no se refieren a la censura — se trata de consentimiento. Permiten que la mesa cuente historias más oscuras y más intensas porque todos saben que pueden sacar provecho.</p>
+<p class="text-sm text-muted">Estas herramientas no tratan de censura, sino de consentimiento. Permiten a la mesa contar historias más oscuras e intensas porque todo el mundo sabe que puede retirarse.</p>
 </section>
 </section>
 <section class="level2" id="session-zero-the-foundation-of-play">
-<h2>Sesión Cero: La Fundación de Play ganancias</h2>
-<p>Antes de su primer lanzamiento de dados, reúnanse para una sesión cero. Aquí es donde construyen el entendimiento compartido que hace Fate's Edge cantar.</p>
+<h2 id="reader-section-8">La sesión cero: la base del juego</h2>
+<p>Antes de la primera tirada, reuníos para una sesión cero. Es donde se construye el entendimiento común que hace brillar Fate’s Edge.</p>
 <section class="level3 unnumbered" id="session-zero-checklist">
-<h3 class="unnumbered">Sesión Zero Checklist</h3>
+<h3 class="unnumbered">Lista de comprobación de la sesión cero</h3>
 <div class="panel panel-blue">
 <ol>
-<li><p><strong>Líneas &amp; Veils:</strong> ¿Qué contenido está fuera de límites (Lines) o sólo implícito (Veils)?</p></li>
-<li><p><strong>Tono:</strong> ¿Acción cinematográfica? ¿Sobrevivencia a la luz? ¿Intriga política?</p></li>
-<li><p><strong>Longitud de la campaña:</strong> ¿Sesiones de arco corto y corto (3–6), o larga campaña?</p></li>
-<li><p><strong>Ganchos de personaje:</strong> Cada jugador comparte un objetivo y un miedo por su personaje.</p></li>
-<li><p><strong>Situación inicial:</strong> ¿Dónde comienza la historia?</p></li>
-<li><p><strong>Programación:</strong> ¿Con qué frecuencia te encuentras? ¿Qué pasa si un jugador pierde?</p></li>
+<li><p><strong>Líneas y Velos:</strong> ¿qué contenido queda vetado (Líneas) o solo se insinúa (Velos)?</p></li>
+<li><p><strong>Tono:</strong> ¿acción cinematográfica? ¿Supervivencia descarnada? ¿Intriga política? ¿Horror oscuro?</p></li>
+<li><p><strong>Duración de la campaña:</strong> ¿partida única, arco corto (3–6 sesiones) o campaña larga?</p></li>
+<li><p><strong>Ganchos de personaje:</strong> cada jugador comparte un objetivo y un miedo de su personaje.</p></li>
+<li><p><strong>Situación inicial:</strong> ¿dónde empieza la historia?</p></li>
+<li><p><strong>Calendario:</strong> ¿cada cuánto os reunís? ¿Qué pasa si falta un jugador?</p></li>
 </ol>
-<p class="text-sm text-muted mt-1">Tomar treinta minutos para la sesión Zero ahorrará horas de fricción media-campaña.</p>
+<p class="text-sm text-muted mt-1">Dedicar treinta minutos a la sesión cero ahorra horas de roces a mitad de campaña.</p>
 </div>
 </section>
 </section>
 </section>
 <section class="level1" id="ch:core-mechanics">
-<h1>Mecánicas básicas</h1>
+<h1 id="reader-section-9">Mecánicas básicas</h1>
 <div class="panel panel-gold">
-<p><strong>El bucle de núcleo en 90 Seconds</strong></p>
+<p><strong>El bucle básico en 90 segundos</strong></p>
 <ol>
-<li><p>El jugador declara la intención y el enfoque (Attribute + Habilidad).</p></li>
-<li><p>DJ establece Posición (Dominant/Controlled/Desperate) y Dificultad (DV 2-5+).</p></li>
-<li><p>tiradas de jugador reserva de dados (Attribute + Habilidad d10).</p></li>
-<li><p>Conteo de éxitos (6 + = éxito, 10 = 2 éxitos) y Puntos narrativos (1s).</p></li>
-<li><p>Compare los éxitos a DV utilizando la matriz de resultados.</p></li>
-<li><p>DJ gasta Puntos narrativos (SB) para complicaciones.</p></li>
-<li><p>Los jugadores marcan recursos (Bonos, Fatiga, Daño).</p></li>
+<li><p>El jugador declara su intención y su enfoque (Atributo + Habilidad).</p></li>
+<li><p>El DJ fija la Posición (Dominante/Controlado/Desesperado) y la Dificultad (DV 2-5+).</p></li>
+<li><p>El jugador tira su reserva de dados (Atributo + Habilidad en d10).</p></li>
+<li><p>Cuenta los éxitos (6+ = éxito, 10 = 2 éxitos) y los Golpes de la Historia (los 1).</p></li>
+<li><p>Compara los éxitos con la DV usando la Matriz de Resultados.</p></li>
+<li><p>El DJ gasta Golpes de la Historia (SB) en complicaciones.</p></li>
+<li><p>El jugador marca sus recursos (Favores, Fatiga, Daño).</p></li>
 </ol>
 </div>
 <section class="level2" id="the-resolution-loop">
-<h2>La Resolución Loop</h2>
-<p>Cada acción significativa sigue este simple ciclo:</p>
+<h2 id="reader-section-10">El bucle de resolución</h2>
+<p>Toda acción significativa sigue este ciclo sencillo:</p>
 <section class="level3 unnumbered" id="declare-intent-and-approach">
-<h3 class="unnumbered">1. Declarar Intent y Enfoque</h3>
-<p>El jugador afirma lo que quieren lograr y cómo (Attribute + Habilidad). Ejemplo: <em>“ Quiero pasar por la guardia (Ingenio + Stealth).”</em></p>
+<h3 class="unnumbered">1. Declara tu intención y tu enfoque</h3>
+<p>El jugador dice qué quiere lograr y cómo (Atributo + Habilidad). Ejemplo: <em>«Quiero pasar sin que me vea el guardia (Ingenio + Sigilo)».</em></p>
 </section>
 <section class="level3 unnumbered" id="set-difficulty-value-dv">
-<h3 class="unnumbered">2. Valor de Dificultad (DV)</h3>
-<p>El DJ establece el número de éxitos necesarios.</p>
+<h3 class="unnumbered">2. Fija el Valor de Dificultad (DV)</h3>
+<p>El DJ fija el número de éxitos necesarios.</p>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
 <tr><th style="text-align: left;"><strong>DV</strong></th><th style="text-align: left;"><strong>Situación</strong></th></tr>
 </thead>
 <tbody>
 <tr><td style="text-align: left;">2</td><td style="text-align: left;">Rutina, sin presión, casi garantizado.</td></tr>
-<tr><td style="text-align: left;">3</td><td style="text-align: left;">Default — leve oposición, algún riesgo.</td></tr>
-<tr><td style="text-align: left;">4</td><td style="text-align: left;">Duro — oposición seria o mal ángulo.</td></tr>
-<tr><td style="text-align: left;">5+</td><td style="text-align: left;">Extremo — jefe principal o jugada dramática.</td></tr>
+<tr><td style="text-align: left;">3</td><td style="text-align: left;">Por defecto: oposición leve, algo de riesgo.</td></tr>
+<tr><td style="text-align: left;">4</td><td style="text-align: left;">Difícil: oposición seria o mal ángulo.</td></tr>
+<tr><td style="text-align: left;">5+</td><td style="text-align: left;">Extremo: un gran enemigo final o una apuesta dramática.</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <section class="level3 unnumbered" id="set-position">
-<h3 class="unnumbered">3. Establecer posición</h3>
-<p>La posición te dice lo arriesgado que es la acción y cambia cómo se comportan los dados.</p>
+<h3 class="unnumbered">3. Fija la Posición</h3>
+<p>La Posición indica cuán arriesgada es la acción y cambia el comportamiento de los dados.</p>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
 <tr><th style="text-align: left;"><strong>Posición</strong></th><th style="text-align: left;"><strong>Marco narrativo</strong></th><th style="text-align: left;"><strong>Efecto mecánico</strong></th></tr>
 </thead>
 <tbody>
-<tr><td style="text-align: left;">Dominante</td><td style="text-align: left;">Usted presiona ventaja</td><td style="text-align: left;">Re-rollar un fallo.</td></tr>
-<tr><td style="text-align: left;">Controlada</td><td style="text-align: left;">Equilibrado, normal</td><td style="text-align: left;">Sin repeticiones de dados.</td></tr>
-<tr><td style="text-align: left;">Desesperada</td><td style="text-align: left;">Actúas bajo duressiera</td><td style="text-align: left;">Re-rollar un éxito.</td></tr>
+<tr><td style="text-align: left;">Dominante</td><td style="text-align: left;">Aprovechas tu ventaja</td><td style="text-align: left;">Repite un fallo.</td></tr>
+<tr><td style="text-align: left;">Controlado</td><td style="text-align: left;">Equilibrado, normal</td><td style="text-align: left;">Sin repeticiones.</td></tr>
+<tr><td style="text-align: left;">Desesperado</td><td style="text-align: left;">Actúas bajo presión</td><td style="text-align: left;">Repite un éxito.</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<p>Usted puede pasar 1 Bono para mejorar la Posición por un paso antes de tirar los dados.</p>
+<p>Puedes gastar 1 Favor para mejorar la Posición un paso antes de tirar.</p>
 </section>
 <section class="level3 unnumbered" id="roll-the-dice">
-<h3 class="unnumbered">4. Rodear los dados</h3>
-<p>Roll Attribute + Habilidad d10.</p>
+<h3 class="unnumbered">4. Tira los dados</h3>
+<p>Tira Atributo + Habilidad en d10.</p>
 <ul>
-<li><p>Cada muerte mostrando 6-9 = 1 éxito.</p></li>
-<li><p>Cada muerte mostrando 10 = 2 éxitos (critical).</p></li>
-<li><p>Cada muerte mostrando 1 = 1 Punto narrativo (SB) para el DJ.</p></li>
+<li><p>Cada dado que muestra 6-9 = 1 éxito.</p></li>
+<li><p>Cada dado que muestra 10 = 2 éxitos (crítico).</p></li>
+<li><p>Cada dado que muestra 1 = 1 Golpe de la Historia (SB) para el DJ.</p></li>
 </ul>
 </section>
 <section class="level3 unnumbered" id="apply-the-outcome">
-<h3 class="unnumbered">5. Aplicar el Resultado</h3>
-<p>Compare los éxitos a DV:</p>
+<h3 class="unnumbered">5. Aplica el resultado</h3>
+<p>Compara los éxitos con la DV:</p>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
 <tr><th style="text-align: left;"><strong>Resultado de la tirada</strong></th><th style="text-align: left;"><strong>Resultado</strong></th><th style="text-align: left;"><strong>Qué ocurre</strong></th></tr>
 </thead>
 <tbody>
-<tr><td style="text-align: left;">Siendo <span class="math inline">≥</span> DV, SB = 0</td><td style="text-align: left;">Éxito limpio</td><td style="text-align: left;">Logras tu intención sin complicaciones.</td></tr>
-<tr><td style="text-align: left;">Siendo <span class="math inline">≥</span> DV, SB &gt; 0</td><td style="text-align: left;">Éxito con SB</td><td style="text-align: left;">Intent achieved; DJ gasta SB para complicación.</td></tr>
-<tr><td style="text-align: left;">0 &lt; S &lt; DV</td><td style="text-align: left;">Resultado parcial</td><td style="text-align: left;">Avances realizados; gana el jugador 1 Bono.</td></tr>
-<tr><td style="text-align: left;">S = 0</td><td style="text-align: left;">Fallo</td><td style="text-align: left;">No hay progreso; el jugador gana 2 Bonos; DJ escala.</td></tr>
+<tr><td style="text-align: left;">É <span class="math inline">≥</span> DV, SB = 0</td><td style="text-align: left;">Éxito Limpio</td><td style="text-align: left;">Logras tu intención; sin complicaciones.</td></tr>
+<tr><td style="text-align: left;">É <span class="math inline">≥</span> DV, SB &gt; 0</td><td style="text-align: left;">Éxito con SB</td><td style="text-align: left;">Logras tu intención; el DJ gasta SB en una complicación.</td></tr>
+<tr><td style="text-align: left;">0 &lt; É &lt; DV</td><td style="text-align: left;">Éxito Parcial</td><td style="text-align: left;">Avanzas; el jugador gana 1 Favor.</td></tr>
+<tr><td style="text-align: left;">S = 0</td><td style="text-align: left;">Fallo</td><td style="text-align: left;">Sin avance; el jugador gana 2 Favores; el DJ intensifica.</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 </section>
 <section class="level2" id="boons-player-resource">
-<h2>Bonos (recurso del jugador)</h2>
-<p>Bonos representa el impulso y el apalancamiento narrativo. Usted puede mantener hasta 5 Bonos.</p>
+<h2 id="reader-section-11">Favores (recurso del jugador)</h2>
+<p>Los Favores representan impulso y ventaja narrativa. Puedes tener hasta 5 Favores.</p>
 <section class="level3 unnumbered" id="earning-boons">
-<h3 class="unnumbered">Ganancia Bonos</h3>
+<h3 class="unnumbered">Cómo se ganan Favores</h3>
 <div class="panel panel-green">
 <ul>
-<li><p><span class="badge badge-green">+1</span> <strong>resultado parcial:</strong> Ganar 1 Bono.</p></li>
-<li><p><span class="badge badge-green">+2</span> <strong>fallo:</strong> Ganar 2 Bonos.</p></li>
-<li><p><span class="badge badge-green">+1</span> <strong>vínculo acción impulsada:</strong> Una vez por bono por sesión, ganar 1 Bono.</p></li>
-<li><p><strong>DJ premio:</strong> Para la creatividad, el sacrificio o el juego narrativo fuerte.</p></li>
+<li><p><span class="badge badge-green">+1</span> <strong>Éxito Parcial:</strong> ganas 1 Favor.</p></li>
+<li><p><span class="badge badge-green">+2</span> <strong>Fallo:</strong> ganas 2 Favores.</p></li>
+<li><p><span class="badge badge-green">+1</span> <strong>Acción guiada por un vínculo:</strong> una vez por vínculo y sesión, ganas 1 Favor.</p></li>
+<li><p><strong>Concesión del DJ:</strong> por creatividad, sacrificio o un juego narrativo destacado.</p></li>
 </ul>
 </div>
 </section>
 <section class="level3 unnumbered" id="spending-boons">
-<h3 class="unnumbered">Gasto Bonos</h3>
+<h3 class="unnumbered">Cómo se gastan Favores</h3>
 <ul>
-<li><p>Re-rollar una sola muerte (después de ver el resultado).</p></li>
-<li><p>Activar una pantalla recurso (1 Bono).</p></li>
-<li><p>Mejorar la posición por un paso antes de un tirada.</p></li>
-<li><p>Potencia ciertos Ritos o habilidades.</p></li>
-<li><p>Convertir 2 Bonos <span class="math inline">→</span> 1 XP (una vez por sesión, max 2 XP a través de la conversión).</p></li>
+<li><p>Repetir un solo dado (después de ver el resultado).</p></li>
+<li><p>Activar un Recurso en escena (1 Favor).</p></li>
+<li><p>Mejorar la Posición un paso antes de una tirada.</p></li>
+<li><p>Alimentar ciertos Ritos o capacidades.</p></li>
+<li><p>Convertir 2 Favores <span class="math inline">→</span> 1 XP (una vez por sesión, máx. 2 XP mediante conversión).</p></li>
 </ul>
 </section>
 <section class="level3 unnumbered" id="limits">
 <h3 class="unnumbered">Límites</h3>
 <div class="panel panel-red">
 <ul>
-<li><p>Maximum 5 Bonos held.</p></li>
-<li><p>Al final de cada escena, reduzca Bonos al máximo 2 (exceso perdido).</p></li>
-<li><p>En la mayoría 2 Bonos de fallas por personaje por escena.</p></li>
+<li><p>Máximo 5 Favores en reserva.</p></li>
+<li><p>Al final de cada escena, reduce tus Favores a un máximo de 2 (el exceso se pierde).</p></li>
+<li><p>Como máximo 2 Favores por fallos por personaje y escena.</p></li>
 </ul>
 </div>
 </section>
 </section>
 <section class="level2" id="story-beats-gm-resource">
-<h2>Puntos narrativos (recurso del DJ)</h2>
-<p>Cada vez que un jugador roda un 1, el DJ gana un Punto narrativo (SB). Pasar SB para introducir complicaciones o escalar la presión.</p>
+<h2 id="reader-section-12">Golpes de la Historia (recurso del DJ)</h2>
+<p>Cada vez que un jugador saca un 1, el DJ gana un Golpe de la Historia (SB). Gasta SB para introducir complicaciones o aumentar la presión.</p>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
-<tr><th style="text-align: left;"><strong>SB Costeado</strong></th><th style="text-align: left;"><strong>Efecto</strong></th></tr>
+<tr><th style="text-align: left;"><strong>Coste en SB</strong></th><th style="text-align: left;"><strong>Efecto</strong></th></tr>
 </thead>
 <tbody>
-<tr><td style="text-align: left;">1 SB</td><td style="text-align: left;">Menor: ruido, traza, marca un temporizador +1.</td></tr>
-<tr><td style="text-align: left;">2 SB</td><td style="text-align: left;">Moderado: alarma levantada, perder Posición, menor enemigo aparece.</td></tr>
-<tr><td style="text-align: left;">3 + SB</td><td style="text-align: left;">Mayor: refuerzos, turnos de escena, romper un activo.</td></tr>
+<tr><td style="text-align: left;">1 SB</td><td style="text-align: left;">Menor: un ruido, un rastro, +1 a un temporizador.</td></tr>
+<tr><td style="text-align: left;">2 SB</td><td style="text-align: left;">Moderado: salta la alarma, pierdes Posición, aparece un enemigo menor.</td></tr>
+<tr><td style="text-align: left;">3+ SB</td><td style="text-align: left;">Mayor: refuerzos, la escena cambia, se rompe un recurso.</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 <div class="tipbox">
-<p><strong>Ser agresivo con Puntos narrativos.</strong> La presión no usada se desperdicia el impulso. Un fuerte golpe es mejor que muchas pequeñas penalizaciones, pero tienes que construir hacia ellos.</p>
+<p><strong>Sé agresivo con los Golpes de la Historia.</strong> La presión sin usar es impulso desperdiciado. Un golpe fuerte vale más que muchas penalizaciones pequeñas, pero tienes que ir preparándolo.</p>
 </div>
 </section>
 <section class="level2" id="fatigue-and-harm">
-<h2>Fatiga y Daño</h2>
+<h2 id="reader-section-13">Fatiga y Daño</h2>
 <section class="level3 unnumbered" id="fatigue">
 <h3 class="unnumbered">Fatiga</h3>
-<p>Cada personaje tiene una pista Fatiga igual a su atributo corporal.</p>
+<p>Cada personaje tiene un contador de Fatiga igual a su atributo Cuerpo.</p>
 <ul>
-<li><p>Cada punto de Fatiga empeora su posición por un paso (Dominant ganancias
-<span class="math inline">→</span> Controlada <span class="math inline">→</span> Desesperada).</p></li>
-<li><p>Si ya Desesperado, cada uno adicional Fatiga impone –1 muere.</p></li>
-<li><p>Cuando la pista Fatiga llena, aumentar Daño por 1 y limpiar todo Fatiga.</p></li>
+<li><p>Cada punto de Fatiga empeora tu Posición un paso (Dominante <span class="math inline">→</span> Controlado <span class="math inline">→</span> Desesperado).</p></li>
+<li><p>Si ya estás en Desesperado, cada Fatiga adicional impone –1 dado.</p></li>
+<li><p>Cuando el contador de Fatiga se llena, aumenta el Daño en 1 y elimina toda la Fatiga.</p></li>
 </ul>
 </section>
 <section class="level3 unnumbered" id="harm">
 <h3 class="unnumbered">Daño</h3>
-<p>Daño representa una lesión grave.</p>
+<p>El Daño representa heridas graves.</p>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
-<tr><th style="text-align: left;"><strong>Daño Nivel nominal</strong></th><th style="text-align: left;"><strong>Efecto</strong></th></tr>
+<tr><th style="text-align: left;"><strong>Nivel de Daño</strong></th><th style="text-align: left;"><strong>Efecto</strong></th></tr>
 </thead>
 <tbody>
-<tr><td style="text-align: left;">Daño 1</td><td style="text-align: left;">–1 mueren en acciones relacionadas.</td></tr>
-<tr><td style="text-align: left;">Daño 2</td><td style="text-align: left;">–1 muere en la mayoría de las acciones.</td></tr>
-<tr><td style="text-align: left;">Daño 3</td><td style="text-align: left;">Incapacitados o moribundos.</td></tr>
+<tr><td style="text-align: left;">Daño 1</td><td style="text-align: left;">–1 dado en acciones relacionadas.</td></tr>
+<tr><td style="text-align: left;">Daño 2</td><td style="text-align: left;">–1 dado en la mayoría de las acciones.</td></tr>
+<tr><td style="text-align: left;">Daño 3</td><td style="text-align: left;">Incapacitado o moribundo.</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <section class="level3 unnumbered" id="armor-conversion">
-<h3 class="unnumbered">Armor Conversión</h3>
-<p>Armor no reduce Daño directamente. En lugar de eso, convierte Daño a Fatiga.</p>
+<h3 class="unnumbered">Conversión de la Armadura</h3>
+<p>La Armadura no reduce el Daño directamente: lo convierte en Fatiga.</p>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
-<tr><th style="text-align: left;"><strong>Armor Tipo</strong></th><th style="text-align: left;"><strong>Daño 1</strong></th><th style="text-align: left;"><strong>Daño 2</strong></th><th style="text-align: left;"><strong>Daño 3</strong></th></tr>
+<tr><th style="text-align: left;"><strong>Tipo de Armadura</strong></th><th style="text-align: left;"><strong>Daño 1</strong></th><th style="text-align: left;"><strong>Daño 2</strong></th><th style="text-align: left;"><strong>Daño 3</strong></th></tr>
 </thead>
 <tbody>
 <tr><td style="text-align: left;">Ligera</td><td style="text-align: left;">Fatiga 1</td><td style="text-align: left;">Daño 1 + Fatiga 1</td><td style="text-align: left;">Daño 2 + Fatiga 1</td></tr>
 <tr><td style="text-align: left;">Media</td><td style="text-align: left;">Fatiga 1</td><td style="text-align: left;">Fatiga 1</td><td style="text-align: left;">Daño 2 + Fatiga 1</td></tr>
 <tr><td style="text-align: left;">Pesada</td><td style="text-align: left;">Fatiga 1</td><td style="text-align: left;">Fatiga 1</td><td style="text-align: left;">Fatiga 2</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<p><em>Mínimo 1 Fatiga por golpe, incluso si la conversión daría 0.</em></p>
+<p><em>Mínimo 1 de Fatiga por impacto, aunque la conversión diera 0.</em></p>
 </section>
 <section class="level3 unnumbered" id="recovery">
 <h3 class="unnumbered">Recuperación</h3>
 <div class="panel panel-green">
 <ul>
-<li><p><span class="badge badge-green">Fatiga</span> Descanso corto (1 hora) elimina 2 Fatiga. Noche completa’ descanso elimina todo.</p></li>
-<li><p><span class="badge badge-red">Daño</span> Requiere atención médica (tirada de la craft) o curación mágica. La recuperación natural lleva una semana por nivel.</p></li>
+<li><p><span class="badge badge-green">Fatiga</span> Un descanso corto (1 hora) elimina 2 de Fatiga. Una noche completa de descanso la elimina toda.</p></li>
+<li><p><span class="badge badge-red">Daño</span> Requiere atención médica (tirada de Oficio) o curación mágica. La recuperación natural tarda una semana por nivel.</p></li>
 </ul>
 </div>
 </section>
 <section class="level3 unnumbered" id="timers">
 <h3 class="unnumbered">Temporizadores</h3>
-<p>Las máquinas son rastreadores visuales para los desafíos en curso y acumular presión.</p>
+<p>Los temporizadores son marcadores visuales para desafíos en curso y presión que se acumula.</p>
 <section class="level4 unnumbered" id="timer-sizes">
-<h4 class="unnumbered">Tamaños del temporizador</h4>
+<h4 class="unnumbered">Tamaños de temporizador</h4>
 <ul>
-<li><p><span class="badge badge-green">4 segmentos atractivos</span> Presión a corto plazo (una patrulla de guardia llega, una puerta rompe).</p></li>
-<li><p><span class="badge badge-gold">6 segmentos atractivos</span> Temporizador de escena estándar (un ritual completa, un rival escapa).</p></li>
-<li><p><span class="badge badge-red">8 + segmentos</span> Multi-escena o temporizador de campaña (una facción consolida poder).</p></li>
+<li><p><span class="badge badge-green">4 segmentos</span> Presión a corto plazo (llega una patrulla, cede una puerta).</p></li>
+<li><p><span class="badge badge-gold">6 segmentos</span> Temporizador de escena estándar (se completa un ritual, escapa un rival).</p></li>
+<li><p><span class="badge badge-red">8+ segmentos</span> Temporizador de varias escenas o de campaña (una facción consolida su poder).</p></li>
 </ul>
 </section>
 <section class="level4 unnumbered" id="when-to-tick-a-timer">
-<h4 class="unnumbered">Cuándo atajar un temporizador</h4>
+<h4 class="unnumbered">Cuándo marcar un temporizador</h4>
 <ul>
-<li><p>En un resultado parcial o fallo.</p></li>
-<li><p>Cuando gastas Puntos narrativos (1 SB = 1 garrapata típicamente).</p></li>
-<li><p>Cuando la ficción lo exige: <em>“Mientras usted argumenta, el fuego se propaga.”</em></p></li>
+<li><p>Con un Éxito Parcial o un Fallo.</p></li>
+<li><p>Cuando gastas Golpes de la Historia (normalmente 1 SB = 1 marca).</p></li>
+<li><p>Cuando la ficción lo exige: <em>«Mientras discutís, el fuego se extiende».</em></p></li>
 </ul>
 </section>
 <section class="level4 unnumbered" id="when-a-timer-fills">
-<h4 class="unnumbered">Cuando un temporizador se ajusta</h4>
-<p>El evento definido sucede. El evento debe ser visible y cambiar la situación.</p>
+<h4 class="unnumbered">Cuando un temporizador se llena</h4>
+<p>Ocurre el suceso definido. Debe ser visible y cambiar la situación.</p>
 <p><strong>Ejemplos:</strong></p>
 <ul>
-<li><p>A <strong>Patrol de guardia [4</strong> timer fills: los guardias llegan.</p></li>
-<li><p>A <strong>Compleción ritual [6</strong> timer fills: el ritual termina.</p></li>
-<li><p>An <strong>Alianza formando [8</strong> timer fills: una facción se compromete a la acción.</p></li>
+<li><p>Se llena un temporizador de <strong>Patrulla de guardias [4]</strong>: llegan los guardias.</p></li>
+<li><p>Se llena un temporizador de <strong>Ritual completado [6]</strong>: el ritual termina.</p></li>
+<li><p>Se llena un temporizador de <strong>Alianza en formación [8]</strong>: una facción se compromete a actuar.</p></li>
 </ul>
 <div class="tipbox">
-<p><strong>Las máquinas son visibles.</strong> Enséñalos a los jugadores. Escribe
-<em>Culto Influencia [6</em> en una tarjeta de índice y colocarla en la tabla. <em>“El canto del culto’ crece más alto — los avances rituales.”</em></p>
+<p><strong>Los temporizadores son visibles.</strong> Enséñaselos a los jugadores. Escribe <em>Influencia de la secta [6]</em> en una ficha y ponla en la mesa. Márcalo en voz alta: <em>«El cántico de la secta crece; el ritual avanza».</em></p>
 </div>
 </section>
 </section>
 </section>
 </section>
 <section class="level1" id="ch:character-creation">
-<h1>Creación de personajes</h1>
+<h1 id="reader-section-14">Creación de personajes</h1>
 <section class="level2" id="overview">
-<h2>Información general</h2>
+<h2 id="reader-section-15">Visión general</h2>
 <div class="panel panel-gold">
-<p><span class="badge badge-gold">Tier I conveniencia</span> <span class="badge badge-gold">32 XP</span> Los personajes comienzan en Tier I (Novicio) con <strong>32 puntos de experiencia (XP)</strong>. Usted puede ganar hasta + 4 XP tomando significado vínculos (con otros personajes de jugador) y Complicaciones.</p>
+<p><span class="badge badge-gold">Nivel I</span> <span class="badge badge-gold">32 XP</span> Los personajes empiezan en el Nivel I (Novato) con <strong>32 Puntos de Experiencia (XP)</strong>. Puedes ganar hasta +4 XP adicionales tomando Vínculos significativos (con otros personajes jugadores) y Complicaciones.</p>
 </div>
 </section>
 <section class="level2" id="step-1-concept">
-<h2>Paso 1: Concepto propuesto</h2>
-<p>Escribe una frase que describe tu personaje ’s origen, profesión y un rasgo que define.</p>
+<h2 id="reader-section-16">Paso 1: Concepto</h2>
+<p>Escribe una frase que describa el origen, la profesión y un rasgo definitorio de tu personaje.</p>
 <p>Ejemplos:</p>
 <ul>
-<li><p><em>“Un túnel de Aeler que perdió su cuenta de aliento y ahora escucha la piedra cantar.”</em></p></li>
-<li><p><em>“Un duelista Vhasian con una cara asustada y un voto para no perder nunca más.”</em></p></li>
+<li><p><em>«Una excavadora de túneles aeler que perdió su cuenta de alientos y ahora oye cantar la piedra».</em></p></li>
+<li><p><em>«Un duelista vhasio con la cara marcada y el voto de no volver a perder jamás».</em></p></li>
 </ul>
 </section>
 <section class="level2" id="step-2-attributes">
-<h2>Paso 2: Atributos</h2>
-<p>Usted tiene cuatro atributos (1-5). Pase XP para elevarlos de una base de 1 cada uno.</p>
+<h2 id="reader-section-17">Paso 2: Atributos</h2>
+<p>Tienes cuatro Atributos (1-5). Gasta XP para subirlos desde una base de 1 cada uno.</p>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
-<tr><th style="text-align: left;"><strong>Atributo</strong></th><th style="text-align: left;"><strong>Descripción</strong></th><th style="text-align: left;"><strong>Costo</strong></th></tr>
+<tr><th style="text-align: left;"><strong>Atributo</strong></th><th style="text-align: left;"><strong>Descripción</strong></th><th style="text-align: left;"><strong>Coste</strong></th></tr>
 </thead>
 <tbody>
-<tr><td style="text-align: left;">Cuerpo</td><td style="text-align: left;">Fuerza, resistencia, resistencia física.</td><td style="text-align: left;">nueva calificación <span class="math inline">×</span> 3 XP</td></tr>
-<tr><td style="text-align: left;">Ingenio</td><td style="text-align: left;">Percepción, velocidad, pensamiento rápido.</td><td style="text-align: left;">nueva calificación <span class="math inline">×</span> 3 XP</td></tr>
-<tr><td style="text-align: left;">Espíritu</td><td style="text-align: left;">Poder de voluntad, enfoque, conexión a lo intangible.</td><td style="text-align: left;">nueva calificación <span class="math inline">×</span> 3 XP</td></tr>
-<tr><td style="text-align: left;">Presencia</td><td style="text-align: left;">Charisma, comando, fuerza de la personalidad.</td><td style="text-align: left;">nueva calificación <span class="math inline">×</span> 3 XP</td></tr>
+<tr><td style="text-align: left;">Cuerpo</td><td style="text-align: left;">Fuerza, aguante, resistencia física.</td><td style="text-align: left;">nuevo valor <span class="math inline">×</span> 3 XP</td></tr>
+<tr><td style="text-align: left;">Ingenio</td><td style="text-align: left;">Percepción, rapidez, agilidad mental.</td><td style="text-align: left;">nuevo valor <span class="math inline">×</span> 3 XP</td></tr>
+<tr><td style="text-align: left;">Espíritu</td><td style="text-align: left;">Voluntad, concentración, conexión con lo intangible.</td><td style="text-align: left;">nuevo valor <span class="math inline">×</span> 3 XP</td></tr>
+<tr><td style="text-align: left;">Presencia</td><td style="text-align: left;">Carisma, mando, fuerza de personalidad.</td><td style="text-align: left;">nuevo valor <span class="math inline">×</span> 3 XP</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<p><strong>Costo es incremental:</strong></p>
+<p><strong>El coste es incremental:</strong></p>
 <ul>
 <li><p>1 <span class="math inline">→</span> 2 cuesta 6 XP (2 <span class="math inline">×</span> 3)</p></li>
 <li><p>2 <span class="math inline">→</span> 3 cuesta 9 XP (3 <span class="math inline">×</span> 3)</p></li>
 <li><p>3 <span class="math inline">→</span> 4 cuesta 12 XP (4 <span class="math inline">×</span> 3)</p></li>
 </ul>
-<p><strong>Rangos de inicio recomendados:</strong></p>
+<p><strong>Rangos iniciales recomendados:</strong></p>
 <ul>
-<li><p>Atributo primario (utilizado la mayoría): <strong>3</strong> (costos 15 XP total: 1<span class="math inline">→</span>2 = 6, 2<span class="math inline">→</span>3 = 9)</p></li>
-<li><p>Atributos secundarios: <strong>2</strong> cada uno (costos 6 XP cada uno)</p></li>
+<li><p>Atributo principal (el que más usas): <strong>3</strong> (cuesta 15 XP en total: 1<span class="math inline">→</span>2 = 6, 2<span class="math inline">→</span>3 = 9)</p></li>
+<li><p>Atributos secundarios: <strong>2</strong> cada uno (cuesta 6 XP cada uno)</p></li>
 </ul>
 </section>
 <section class="level2" id="step-3-skills">
-<h2>Paso 3: Habilidades específicas</h2>
-<p>Elija Habilidades (0-5) que coincidan con su concepto. Las habilidades clave deben ser 2-3; otros 0-1.</p>
+<h2 id="reader-section-18">Paso 3: Habilidades</h2>
+<p>Elige Habilidades (0-5) que encajen con tu concepto. Las clave deberían estar en 2-3; las demás, en 0-1.</p>
 <ul>
-<li><p>Costo: <strong>nuevo nivel <span class="math inline">×</span> 2 XP</strong> (incremental)</p></li>
-<li><p>Total de inicio recomendado: Pasar 8-12 XP sobre habilidades.</p></li>
+<li><p>Coste: <strong>nuevo nivel <span class="math inline">×</span> 2 XP</strong> (incremental)</p></li>
+<li><p>Total inicial recomendado: gasta 8-12 XP en habilidades.</p></li>
 </ul>
-<p><strong>Costo es incremental:</strong></p>
+<p><strong>El coste es incremental:</strong></p>
 <ul>
 <li><p>0 <span class="math inline">→</span> 1 cuesta 2 XP (1 <span class="math inline">×</span> 2)</p></li>
 <li><p>1 <span class="math inline">→</span> 2 cuesta 4 XP (2 <span class="math inline">×</span> 2)</p></li>
 <li><p>2 <span class="math inline">→</span> 3 cuesta 6 XP (3 <span class="math inline">×</span> 2)</p></li>
 </ul>
-<section class="level3 unnumbered" id="core-skill-list">
-<h3 class="unnumbered">Lista de habilidad básica</h3>
-<p>Las dieciséis habilidades básicas se agrupan por tema:</p>
-<div class="grid-2">
-<div>
-<p><span class="badge badge-red">Combatir</span></p>
-<ul>
-<li><p>Cuerpo a cuerpo</p></li>
-<li><p>A distancia</p></li>
-<li><p>Unrmed</p></li>
-</ul>
-<p><span class="badge badge-orange">Física</span></p>
-<ul>
-<li><p>Atletismo</p></li>
-<li><p>Sigilo</p></li>
-<li><p>Aguante</p></li>
-<li><p>Artesanía</p></li>
-</ul>
-</div>
-<div>
-<p><span class="badge badge-blue">Social</span></p>
-<ul>
-<li><p>Persuasión</p></li>
-<li><p>Decepción</p></li>
-<li><p>Subterfugio</p></li>
-<li><p>Interpretación</p></li>
-<li><p>Perspicacia</p></li>
-</ul>
-<p><span class="badge badge-gold">Conocimiento</span></p>
-<ul>
-<li><p>Saber</p></li>
-<li><p>Investigación</p></li>
-<li><p>Medicina</p></li>
-</ul>
-<p><span class="badge badge-purple">Magia</span></p>
-<ul>
-<li><p>Arcana</p></li>
-</ul>
-</div>
-</div>
-</section>
+<section class="level3 unnumbered" id="core-skill-list"><h3 class="unnumbered">Las doce habilidades básicas</h3><p>Usa estas doce habilidades para los personajes iniciales. Las habilidades van de 0 a 5; una habilidad que no aparece en un personaje pregenerado vale 0.</p><div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table><thead><tr><th>Habilidad</th><th>Usos habituales</th></tr></thead><tbody><tr><td><strong>Cuerpo a Cuerpo</strong></td><td>Combate cercano armado y sin armas, presas, armas improvisadas</td></tr><tr><td><strong>Distancia</strong></td><td>Arcos, ballestas, hondas, armas arrojadizas</td></tr><tr><td><strong>Atletismo</strong></td><td>Correr, trepar, saltar, nadar, esfuerzo físico</td></tr><tr><td><strong>Sigilo</strong></td><td>Esconderse, moverse sin ser visto, camuflaje</td></tr><tr><td><strong>Aguante</strong></td><td>Sostener un esfuerzo; resistir la fatiga, el veneno, el frío, el hambre y el miedo</td></tr><tr><td><strong>Oficio</strong></td><td>Fabricar, reparar, mecanismos, cocina y cuidado práctico del cuerpo</td></tr><tr><td><strong>Influencia</strong></td><td>Persuasión, negociación, encanto, liderazgo, intimidación</td></tr><tr><td><strong>Engaño</strong></td><td>Mentir, farolear, disfrazarse, falsificar, maniobras sociales encubiertas</td></tr><tr><td><strong>Interpretación</strong></td><td>Cantar, actuar, oratoria, actuación en público</td></tr><tr><td><strong>Perspicacia</strong></td><td>Leer a las personas, las pruebas, el terreno, los rastros y el tiempo</td></tr><tr><td><strong>Saber</strong></td><td>Historia, costumbres, religión, leyes, leyendas y conocimiento ritual</td></tr><tr><td><strong>Arcana</strong></td><td>Teoría mágica, conjuros y protecciones, contrahechizos, lanzamiento libre</td></tr></tbody></table></div><p>Las referencias antiguas pueden usar nombres de habilidad retirados: la lucha sin armas es <strong>Cuerpo a Cuerpo</strong>; la medicina es <strong>Oficio</strong>; la investigación y el rastreo son <strong>Perspicacia</strong>; y el subterfugio es <strong>Engaño</strong>. Son usos de las habilidades básicas, no habilidades adicionales.</p></section>
 </section>
 <section class="level2" id="step-4-talents">
-<h2>Paso 4: Talentos cobran</h2>
+<h2 id="reader-section-19">Paso 4: Talentos</h2>
 <div class="tipbox">
-<p><strong>Usted don’ no necesita Talentos para ser eficaz.</strong> Un personaje con sólo Atributos y Habilidades es un personaje completo y viable—especialmente en Tier I.</p>
+<p><strong>No necesitas Talentos para ser eficaz.</strong> Un personaje solo con Atributos y Habilidades es un personaje completo y viable, sobre todo en el Nivel I.</p>
 </div>
-<p>Los talentos son habilidades especiales. <strong>0–3 talentos</strong>.</p>
+<p>Los Talentos son capacidades especiales. Empieza con <strong>0–3 talentos</strong>.</p>
 <section class="level3 unnumbered" id="sample-talents">
-<h3 class="unnumbered">Talentos de muestra</h3>
+<h3 class="unnumbered">Talentos de ejemplo</h3>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
-<tr><th style="text-align: left;"><strong>Talento</strong></th><th style="text-align: left;"><strong>Costo</strong></th><th style="text-align: left;"><strong>Efecto</strong></th></tr>
+<tr><th style="text-align: left;"><strong>Talento</strong></th><th style="text-align: left;"><strong>Coste</strong></th><th style="text-align: left;"><strong>Efecto</strong></th></tr>
 </thead>
 <tbody>
 <tr><td style="text-align: left;"><em>Ninguno</em></td><td style="text-align: left;"><em>0 XP</em></td><td style="text-align: left;"><em>Un personaje válido y completo.</em></td></tr>
-<tr><td style="text-align: left;">Keen Senses prevalece</td><td style="text-align: left;">2 XP</td><td style="text-align: left;">+1 mueren a las comprobaciones de percepción.</td></tr>
-<tr><td style="text-align: left;">Weapon Master guiar</td><td style="text-align: left;">5 XP</td><td style="text-align: left;">+2 dados con un arma elegida.</td></tr>
-<tr><td style="text-align: left;">Segundo viento</td><td style="text-align: left;">2 XP</td><td style="text-align: left;">Despejado 1 Fatiga una vez por escena.</td></tr>
-<tr><td style="text-align: left;">Tongue de plata</td><td style="text-align: left;">2 XP</td><td style="text-align: left;">+1 mueren a los intentos de persuasión.</td></tr>
-<tr><td style="text-align: left;">Presencia del Comando</td><td style="text-align: left;">4 XP</td><td style="text-align: left;">+1 mueren a la dirección e intimidación.</td></tr>
-<tr><td style="text-align: left;">Defensivo Survival</td><td style="text-align: left;">3 XP</td><td style="text-align: left;">+1 a la defensa DV en melee.</td></tr>
+<tr><td style="text-align: left;">Sentidos Agudos</td><td style="text-align: left;">2 XP</td><td style="text-align: left;">+1 dado a las pruebas para percibir.</td></tr>
+<tr><td style="text-align: left;">Maestro de Armas</td><td style="text-align: left;">5 XP</td><td style="text-align: left;">+2 dados con un arma elegida.</td></tr>
+<tr><td style="text-align: left;">Segundo Aliento</td><td style="text-align: left;">2 XP</td><td style="text-align: left;">Elimina 1 de Fatiga una vez por escena.</td></tr>
+<tr><td style="text-align: left;">Pico de Oro</td><td style="text-align: left;">2 XP</td><td style="text-align: left;">+1 dado a los intentos de persuasión.</td></tr>
+<tr><td style="text-align: left;">Presencia de Mando</td><td style="text-align: left;">4 XP</td><td style="text-align: left;">+1 dado a liderar e intimidar.</td></tr>
+<tr><td style="text-align: left;">Supervivencia Defensiva</td><td style="text-align: left;">3 XP</td><td style="text-align: left;">+1 dado a las tiradas de Defensa cuerpo a cuerpo.</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 </section>
 <section class="level2" id="step-5-bonds-and-complications">
-<h2>Paso 5: vínculos y complicaciones</h2>
+<h2 id="reader-section-20">Paso 5: Vínculos y Complicaciones</h2>
 <section class="level3 unnumbered" id="bonds">
 <h3 class="unnumbered">Vínculos</h3>
 <div class="panel panel-blue">
-<p><span class="badge badge-blue">1-2 vínculos</span> Establezca los enlaces 1-2 con otros personajes de jugador. Cada bono otorga una vez por sesión Bono cuando actúa en él con descripción intrincada.</p>
-<p><strong>vínculo Ejemplo:</strong> <em>“Ella me ayudó a escapar del juicio que arruinó a mi familia.”</em></p>
+<p><span class="badge badge-blue">1-2 Vínculos</span> Establece 1-2 vínculos con otros personajes jugadores. Cada vínculo concede un Favor una vez por sesión cuando actúas según él con una descripción detallada.</p>
+<p><strong>Ejemplo de vínculo:</strong> <em>«Me ayudó a escapar del juicio que arruinó a mi familia».</em></p>
 </div>
 </section>
 <section class="level3 unnumbered" id="complications">
 <h3 class="unnumbered">Complicaciones</h3>
 <div class="panel panel-red">
-<p><span class="badge badge-red">+ 2 XP cada uno</span> Usted puede tomar hasta dos complicaciones (por ejemplo, una pelea, un objeto maldecido, una deuda). +2 XP pero cada personaje con una complicación añade +1 banked Punto narrativo a escenas tempranas.</p>
-<p><strong>Ejemplo de complicación:</strong> <em>“El magistrado que condenó a mi familia todavía me persigue.”</em></p>
+<p><span class="badge badge-red">+2 XP cada una</span> Puedes tomar hasta dos complicaciones (p. ej., una enemistad, un objeto maldito, una deuda). Cada una da +2 XP, pero cada personaje con una complicación añade +1 Golpe de la Historia guardado a las primeras escenas.</p>
+<p><strong>Ejemplo de complicación:</strong> <em>«El magistrado que condenó a mi familia todavía me persigue».</em></p>
 </div>
 </section>
 </section>
 <section class="level2" id="step-6-gear">
-<h2>Paso 6: Gear inminente</h2>
-<p>Usted comienza con:</p>
+<h2 id="reader-section-21">Paso 6: Equipo</h2>
+<p>Empiezas con:</p>
 <ul>
-<li><p>Un conjunto de ropa apropiada para su cultura.</p></li>
-<li><p>Un arma de meleo (Luz o Media) o un arma con municiones.</p></li>
+<li><p>Una muda de ropa propia de tu cultura.</p></li>
+<li><p>Un arma cuerpo a cuerpo (Ligera o Media) o un arma a distancia con munición.</p></li>
 <li><p>Armadura ligera.</p></li>
-<li><p>Una mochila, sandkin, 1d6 días de raciones, un cuchillo, un peinado y acero, una pequeña linterna o vela.</p></li>
-<li><p>Cualquier herramienta necesaria para sus habilidades (por ejemplo, cerraduras, sanador ’s kit).</p></li>
+<li><p>Una mochila, un odre, raciones para 1d6 días, un cuchillo, pedernal y eslabón, y un farol pequeño o una vela.</p></li>
+<li><p>Las herramientas que necesiten tus habilidades (p. ej., ganzúas, botiquín de sanador).</p></li>
 </ul>
 </section>
-<section class="level2" id="build-examples">
-<h2>Construir Ejemplos</h2>
-<section class="level3 unnumbered" id="the-duelist-32-xp">
-<h3 class="unnumbered">El Duelista (32 XP</h3>
-<div class="panel panel-red">
-<p><span class="badge badge-red">Total: 31 XP</span></p>
-<ul>
-<li><p>Cuerpo 3 (15 XP), Ingenio 2 (6 XP) <span class="math inline">→</span>
-21 XP</p></li>
-<li><p>Melee 2 (6 XP), Athletics 1 (2 XP), Endurance 1 (2 XP] <span class="math inline">→</span> 10 XP</p></li>
-<li><p><strong>Total:</strong> 31 XP (banco 1 XP</p></li>
-</ul>
-<p class="text-sm text-muted"><em>Añada un vínculo para + 2 XP para llegar 33 XP.</em></p>
-</div>
-</section>
-<section class="level3 unnumbered" id="the-scholar-32-xp">
-<h3 class="unnumbered">El becario (32 XP</h3>
-<div class="panel panel-blue">
-<p><span class="badge badge-blue">Total: 31 XP</span></p>
-<ul>
-<li><p>Ingenio 3 (15 XP), Espíritu 2 (6 XP) <span class="math inline">→</span> 21 XP</p></li>
-<li><p>Lore 2 (6 XP), Insight 1 (2 XP), Insight 1 (2 XP <span class="math inline">→</span> 10 XP</p></li>
-<li><p><strong>Total:</strong> 31 XP (banco 1 XP</p></li>
-</ul>
-<p class="text-sm text-muted"><em>Añada un vínculo para + 2 XP para llegar 33 XP.</em></p>
-</div>
-</section>
-<section class="level3 unnumbered" id="the-scout-32-xp">
-<h3 class="unnumbered">El Scout (32 XP</h3>
-<div class="panel panel-green">
-<p><span class="badge badge-green">Total: 29 XP</span></p>
-<ul>
-<li><p>Ingenio 3 (15 XP), Cuerpo 2 (6 XP) <span class="math inline">→</span>
-21 XP</p></li>
-<li><p>Stealth 2 (6 XP), Insight 1 (2 XP <span class="math inline">→</span> 8 XP</p></li>
-<li><p><strong>Total:</strong> 29 XP (banco 3 XP</p></li>
-</ul>
-<p class="text-sm text-muted"><em>Añada Keen Senses (2 XP) y un vínculo (+ 2 XP) para 33 XP.</em></p>
-</div>
-</section>
-</section>
-</section>
-<section class="level1" id="ch:pregens">
-<h1>Personajes pre-Generados</h1>
-<div class="panel panel-gold">
-<p><span class="badge badge-gold">3 Bonos</span> <span class="badge badge-blue">0 Fatiga/Daño</span> Elija uno. Todos están equilibrados para la aventura inicial. Cada PJ comienza con ingredientes <strong>3 Bonos</strong> y <strong>0 Fatiga/Daño</strong>.</p>
-</div>
-<div class="grid-2">
-<div class="panel panel-red">
-<section class="level2 unnumbered" id="levi-soldier">
-<h2 class="unnumbered">1. Levi — Soldado</h2>
-<p><span class="badge badge-red">Cuerpo a cuerpo</span> <em>Una vez un legionario, ahora una palabra de venta.</em></p>
-<div class="table-wrap">
-<table>
-<tbody>
-<tr><td style="text-align: left;"><strong>Cuerpo</strong></td><td style="text-align: left;">3</td></tr>
-<tr><td style="text-align: left;"><strong>Ingenio</strong></td><td style="text-align: left;">2</td></tr>
-<tr><td style="text-align: left;"><strong>Espíritu</strong></td><td style="text-align: left;">1</td></tr>
-<tr><td style="text-align: left;"><strong>Presencia</strong></td><td style="text-align: left;">1</td></tr>
-</tbody>
-</table>
-</div>
-<p><strong>Habilidades:</strong> Melee 2, Atletismo 1, Resistencia 1, Insight 1 (para leer oponentes)</p>
-<p><strong>Talento — Instintos de batalla:</strong> Una vez por escena, rerolle un fallido tirada de defensa.</p>
-<p><strong>recurso — Fideicomiso Blade:</strong> Tu espada nunca se rompe en un fallo.</p>
-<p><strong>vínculos:</strong> (coose uno con otro PJ <em>“Salvé tu vida fuera de Millhaven.”</em></p>
-<p><strong>XP:</strong> Body 3 (en inglés)15), Ingenio 2 (en inglés)6) = 21 XP. Melee encargada 2 (en inglés)6), Atlética 1 (en inglés)2), Endurance 1 (en inglés)2), Insight 1 (en inglés)2) = 12 XP. Instintos de la batalla2 XP). <strong>Total: 35 XP</strong> (con una vínculo).</p>
-</section>
-</div>
-<div class="panel panel-blue">
-<section class="level2 unnumbered" id="lyra-scholar">
-<h2 class="unnumbered">2. Lyra —</h2>
-<p><span class="badge badge-blue">Conocimiento</span> <em>Expeled from the Academy for prohibited research.</em></p>
-<div class="table-wrap">
-<table>
-<tbody>
-<tr><td style="text-align: left;"><strong>Ingenio</strong></td><td style="text-align: left;">3</td></tr>
-<tr><td style="text-align: left;"><strong>Espíritu</strong></td><td style="text-align: left;">2</td></tr>
-<tr><td style="text-align: left;"><strong>Cuerpo</strong></td><td style="text-align: left;">1</td></tr>
-<tr><td style="text-align: left;"><strong>Presencia</strong></td><td style="text-align: left;">1</td></tr>
-</tbody>
-</table>
-</div>
-<p><strong>Habilidades:</strong> Saber 2, Arcana 1, Perspicacia 1, Perspicacia 1</p>
-<p><strong>Talento — Lorekeeper:</strong> Una vez por sesión, recuerde historia oscura sin tirar los dados.</p>
-<p><strong>recurso — Scholar’s Satchel:</strong> Contiene libros, reactivos, un pequeño telescopio.</p>
-<p><strong>vínculos:</strong> <em>“ Ambos perdimos nuestro lugar en Silkstrand.”</em></p>
-<p><strong>XP:</strong> Ingenio 3 (en inglés)15), Espíritu Santo 2 (en inglés)6) = 21 XP. Lore 2 (en inglés)6), Arcana tuya 1 (en inglés)2), Insight 1 (en inglés)2), Insight 1 (en inglés)2) = 12 XP. Lorekeeper2 XP). <strong>Total: 35 XP</strong> (con una vínculo).</p>
-</section>
-</div>
-</div>
-<div class="grid-2">
-<div class="panel panel-purple">
-<section class="level2 unnumbered" id="sera-shadow">
-<h2 class="unnumbered">3. Sera —</h2>
-<p><span class="badge badge-purple">Sigilo</span> <em>Ex ladrón de gremios, ahora un vagabundo.</em></p>
-<div class="table-wrap">
-<table>
-<tbody>
-<tr><td style="text-align: left;"><strong>Ingenio</strong></td><td style="text-align: left;">3</td></tr>
-<tr><td style="text-align: left;"><strong>Cuerpo</strong></td><td style="text-align: left;">2</td></tr>
-<tr><td style="text-align: left;"><strong>Espíritu</strong></td><td style="text-align: left;">1</td></tr>
-<tr><td style="text-align: left;"><strong>Presencia</strong></td><td style="text-align: left;">1</td></tr>
-</tbody>
-</table>
-</div>
-<p><strong>Habilidades:</strong> Stealth 2, Deception 2, Insight 1 (para leer marcas)</p>
-<p><strong>Talento — Lengua de Plata:</strong> +1 mueren para persuadir o engañar a través del discurso.</p>
-<p><strong>recurso — Shadow’s Cloak:</strong> +1 mueren para los tiradas de sigilo en luz dim.</p>
-<p><strong>vínculos:</strong> <em>“Guardaste mi secreto cuando vinieron los guardias.”</em></p>
-<p><strong>XP:</strong> Ingenio 3 (en inglés)15), Body 2 (en inglés)6) = 21 XP. Stealth conveniencia 2 (en inglés)6), Decepción 2 (en inglés)6), Insight 1 (en inglés)2) = 14 XP. Lengua de Plata (propiedad)2 XP).
-<strong>Total: 37 XP</strong> (con un vínculo — ajustarse bajando Insight a 0 para 35 XP).</p>
-</section>
-</div>
-<div class="panel panel-green">
-<section class="level2 unnumbered" id="mira-healer">
-<h2 class="unnumbered">4. Mira —</h2>
-<p><span class="badge badge-green">Medicina</span> <em>Acusado de brujería para curar lo incurable.</em></p>
-<div class="table-wrap">
-<table>
-<tbody>
-<tr><td style="text-align: left;"><strong>Espíritu</strong></td><td style="text-align: left;">3</td></tr>
-<tr><td style="text-align: left;"><strong>Ingenio</strong></td><td style="text-align: left;">2</td></tr>
-<tr><td style="text-align: left;"><strong>Cuerpo</strong></td><td style="text-align: left;">1</td></tr>
-<tr><td style="text-align: left;"><strong>Presencia</strong></td><td style="text-align: left;">1</td></tr>
-</tbody>
-</table>
-</div>
-<p><strong>Habilidades:</strong> Artesanía 2, Insight 1 (para el diagnóstico), Insight 2</p>
-<p><strong>Talento — Iron Stomach:</strong> Inmune a venenos mundanos y comida malcriada.</p>
-<p><strong>recurso — Healer’s Kit:</strong> Bandages, hierbas, suministros médicos básicos.</p>
-<p><strong>vínculos:</strong> <em>“ Confiabas en mí cuando nadie más lo haría.”</em></p>
-<p><strong>XP:</strong> Spirit 3 (en inglés)15), Ingenio 2 (en inglés)6) = 21 XP. Artesanía 2 (en inglés)6), Insight 1 (en inglés)2), Insight 2 (en inglés)6) = 14 XP. Iron Stomach3 XP).
-<strong>Total: 38 XP</strong> (con un vínculo — ajuste: gota Insight a 1 para 35 XP).</p>
-</section>
-</div>
-</div>
-<div class="panel panel-gold">
-<section class="level2 unnumbered" id="kael-runekeeper-optional-magic-user">
-<h2 class="unnumbered">5. Kael — guardián de runas (Optional Magic User)</h2>
-<p><span class="badge badge-gold">Magia</span> <span class="badge badge-orange">Ajuste del nivel II necesitado</span> <em>Un vagabundo juró al Viajero.</em></p>
-<div class="table-wrap">
-<table>
-<tbody>
-<tr><td style="text-align: left;"><strong>Espíritu</strong></td><td style="text-align: left;">3</td></tr>
-<tr><td style="text-align: left;"><strong>Ingenio</strong></td><td style="text-align: left;">2</td></tr>
-<tr><td style="text-align: left;"><strong>Cuerpo</strong></td><td style="text-align: left;">1</td></tr>
-<tr><td style="text-align: left;"><strong>Presencia</strong></td><td style="text-align: left;">1</td></tr>
-</tbody>
-</table>
-</div>
-<p><strong>Habilidades:</strong> Saber 2, Arcana 1, Perspicacia 1, Perspicacia 1</p>
-<p><strong>Talentos:</strong> Familiar (2 XP), Codex (4 XP</p>
-<p><strong>Ritos:</strong> Road-Sense (4 XP), Traveler’s Bono (5 XP) – son habilidades especiales, no habilidades.</p>
-<p><strong>vínculos:</strong> <em>“ El camino nos unió.”</em></p>
-<p><strong>XP:</strong> Spirit 3 (en inglés)15), Ingenio 2 (en inglés)6) = 21 XP. Lore 2 (en inglés)6), Arcana tuya 1 (en inglés)2), Insight 1 (en inglés)2), Insight 1 (en inglés)2) = 12 XP. Familiar ( conveniencia)2), Codex (4) = 6 XP. Road-Sense4), Traveler’s Bono (en inglés)5) = 9 XP.
-<strong>Total: 48 XP</strong> (requiere ajuste DJ o comenzar en Tier II).</p>
-</section>
-</div>
+<section class="level2" id="build-examples"><h2 id="reader-section-22">Ejemplos de construcción</h2>
+<p>Los siguientes ejemplos de 32 XP usan solo las doce habilidades básicas. Los XP no gastados pueden guardarse.</p>
+<section class="level3 unnumbered" id="the-duelist-32-xp"><h3 class="unnumbered">El Duelista (32 XP)</h3><p>Cuerpo 3, Ingenio 2, Espíritu 1, Presencia 1; Cuerpo a Cuerpo 2, Atletismo 1, Aguante 1. Gasta 31 XP; guarda 1 XP.</p></section>
+<section class="level3 unnumbered" id="the-scholar-32-xp"><h3 class="unnumbered">El Erudito (32 XP)</h3><p>Ingenio 3, Espíritu 2, Cuerpo 1, Presencia 1; Saber 2, Arcana 1, Perspicacia 1. Gasta 31 XP; guarda 1 XP.</p></section>
+<section class="level3 unnumbered" id="the-scout-32-xp"><h3 class="unnumbered">El Explorador (32 XP)</h3><p>Ingenio 3, Cuerpo 2, Espíritu 1, Presencia 1; Sigilo 2, Engaño 1, Perspicacia 1. Gasta 31 XP; guarda 1 XP.</p></section></section>
+<section class="level1" id="ch:pregens"><h1 id="reader-section-23">Personajes pregenerados</h1>
+<p>Elige uno. Cada uno es un personaje de Nivel I listo para jugar, con la base de 32 XP y un Vínculo mutuo (+1 XP). Todos empiezan con <strong>0 Favores, 0 de Fatiga y 0 de Daño</strong>. Los atributos aparecen completos; cualquier habilidad básica que no figure vale 0. El equipo es material inicial corriente, no un Recurso pagado.</p>
+<section class="level2 unnumbered" id="levi-soldier"><h2 class="unnumbered" id="reader-section-24">1. Levi: soldado</h2><p><em>Antes legionario, ahora espada de alquiler.</em></p><p><strong>Atributos:</strong> Cuerpo 3, Ingenio 2, Espíritu 1, Presencia 1.</p><p><strong>Habilidades:</strong> Cuerpo a Cuerpo 2, Atletismo 1, Aguante 1.</p><p><strong>Talento:</strong> Reflejos de Combate (2 XP).</p>
+<p><strong>Equipo:</strong> espada media, armadura ligera, equipo de viaje.</p><p><strong>Vínculo:</strong> «Te salvé la vida a las afueras de Millhaven». Acuerda con otro PJ qué os debéis el uno al otro.</p><p><strong>XP:</strong> atributos 21 XP; habilidades 10 XP; talento 2 XP = 33 XP (32 XP iniciales + 1 XP por el Vínculo).</p></section>
+<section class="level2 unnumbered" id="lyra-scholar"><h2 class="unnumbered" id="reader-section-25">2. Lyra: erudita</h2><p><em>Expulsada de la Academia por investigaciones prohibidas.</em></p><p><strong>Atributos:</strong> Cuerpo 2, Ingenio 3, Espíritu 1, Presencia 1.</p><p><strong>Habilidades:</strong> Saber 2, Arcana 1, Perspicacia 1.</p><p><strong>Talento:</strong> Sentidos Agudos (2 XP).</p>
+<p><strong>Equipo:</strong> bastón, armadura ligera, útiles y apuntes de erudita.</p><p><strong>Vínculo:</strong> «Los dos perdimos nuestro sitio en Silkstrand». Acuerda con otro PJ qué ocurrió y qué compartís.</p><p><strong>XP:</strong> atributos 21 XP; habilidades 10 XP; talento 2 XP = 33 XP (32 XP iniciales + 1 XP por el Vínculo).</p></section>
+<section class="level2 unnumbered" id="sera-shadow"><h2 class="unnumbered" id="reader-section-26">3. Sera: sombra</h2><p><em>Antigua ladrona de gremio, ahora errante.</em></p><p><strong>Atributos:</strong> Cuerpo 2, Ingenio 3, Espíritu 1, Presencia 1.</p><p><strong>Habilidades:</strong> Sigilo 2, Engaño 1, Perspicacia 1.</p><p><strong>Talento:</strong> Paso sin Rastro (2 XP).</p>
+<p><strong>Equipo:</strong> dos hojas ligeras, armadura ligera, herramientas para cerraduras.</p><p><strong>Vínculo:</strong> «Guardaste mi secreto cuando llegaron los guardias». Acuerda con otro PJ cuál es el secreto y por qué te protegió.</p><p><strong>XP:</strong> atributos 21 XP; habilidades 10 XP; talento 2 XP = 33 XP (32 XP iniciales + 1 XP por el Vínculo).</p></section>
+<section class="level2 unnumbered" id="mira-healer"><h2 class="unnumbered" id="reader-section-27">4. Mira: sanadora</h2><p><em>Acusada de brujería por curar lo incurable.</em></p><p><strong>Atributos:</strong> Cuerpo 1, Ingenio 2, Espíritu 3, Presencia 1.</p><p><strong>Habilidades:</strong> Oficio 2, Perspicacia 1, Aguante 1.</p><p><strong>Talento:</strong> Vendaje de Campaña (2 XP).</p>
+<p><strong>Equipo:</strong> arma ligera, armadura ligera, útiles de sanadora.</p><p><strong>Vínculo:</strong> «Confiaste en mí cuando nadie más lo hacía». Acuerda con otro PJ qué arriesgaste por él.</p><p><strong>XP:</strong> atributos 21 XP; habilidades 10 XP; talento 2 XP = 33 XP (32 XP iniciales + 1 XP por el Vínculo).</p></section>
+<section class="level2 unnumbered" id="kael-runekeeper-optional-magic-user"><h2 class="unnumbered" id="reader-section-28">5. Kael: rúnico</h2><p><em>Un errante jurado al Viajero.</em></p><p><strong>Atributos:</strong> Cuerpo 1, Ingenio 2, Espíritu 3, Presencia 1.</p><p><strong>Habilidades:</strong> Saber 1, Arcana 1, Perspicacia 1.</p><p><strong>Talentos:</strong> Familiar (2 XP), Códice (4 XP).</p>
+<p><strong>Ritos del Códice:</strong> Sentido del Camino (Obligación 4) y Favor del Viajero (Obligación 5) figuran en el Códice; paga su Obligación al invocarlos, no en XP.</p>
+<p><strong>Equipo:</strong> bordón, armadura ligera, equipo de viaje, Códice del Viajero.</p><p><strong>Vínculo:</strong> «El camino nos unió». Acuerda con otro PJ el viaje o la deuda que os une.</p><p><strong>XP:</strong> atributos 21 XP; habilidades 6 XP; Familiar 2 XP; Códice 4 XP = 33 XP (32 XP iniciales + 1 XP por el Vínculo).</p></section>
 </section>
 <section class="level1" id="ch:lantern-at-dusk">
-<h1>Aventura de inicio: La Linterna en Dusk</h1>
-<p class="flex"><span class="badge badge-gold">Tier I conveniencia</span> <span class="badge badge-blue">Partida autoconclusiva</span> <span class="badge badge-purple">2-3 Hora Session</span></p>
+<h1 id="reader-section-29">Aventura inicial: El farol del ocaso</h1>
+<p class="flex"><span class="badge badge-gold">Nivel I</span> <span class="badge badge-blue">Partida única</span> <span class="badge badge-purple">Sesión de 2-3 horas</span></p>
 <section class="level2" id="setup">
-<h2>Configuración</h2>
-<p>La fiesta es contratada por <strong>Elder Sarai prevalece</strong> de la remota aldea de <strong>Duskwood</strong>. Una terrible plaga se extiende desde la vieja ceja en las colinas — la misma ceja donde una linterna malvada fue sepultada hace siglos. La linterna debe ser llevada a un círculo de piedra en el valle para romper la maldición. Pero la ceja no está vacía.</p>
+<h2 id="reader-section-30">Planteamiento</h2>
+<p>La <strong>anciana Sarai</strong>, de la remota aldea de <strong>Duskwood</strong>, contrata al grupo. Una terrible plaga se extiende desde el viejo túmulo de las colinas, el mismo donde hace siglos se enterró un farol maldito. Hay que llevar el farol a un círculo de piedras del valle para romper la maldición. Pero el túmulo no está vacío.</p>
 </section>
 <section class="level2" id="what-the-party-knows">
-<h2>Lo que el Partido conoce</h2>
+<h2 id="reader-section-31">Lo que sabe el grupo</h2>
 <div class="panel panel-blue">
 <ul>
-<li><p>La linterna está en la cámara central del barrow.</p></li>
-<li><p>La barriga está custodiada por espíritus inquietos (la
-<strong>Duskwights tienden</strong>).</p></li>
-<li><p>Un cazador de tesoros rival, <strong>Lena rápida</strong>, también ha entrado en el barrow.</p></li>
-<li><p>La maldición matará a los cultivos de la aldea’ en tres días.</p></li>
+<li><p>El farol está en la cámara central del túmulo.</p></li>
+<li><p>Custodian el túmulo espíritus inquietos (los <strong>Duskwights</strong>).</p></li>
+<li><p>Una cazatesoros rival, <strong>Lena la Rápida</strong>, también ha entrado en el túmulo.</p></li>
+<li><p>La maldición matará las cosechas de la aldea en tres días.</p></li>
 </ul>
 </div>
 </section>
 <section class="level2" id="timers-1">
-<h2>Temporizadores</h2>
+<h2 id="reader-section-32">Temporizadores</h2>
 <div class="panel panel-red">
 <ul>
-<li><p><span class="badge badge-red">Barrow Collapse [6</span> marca cuando la fiesta falla un tirada dentro (DJ avanza 1 segmento por fallo). En 6, la entrada sella — escape se convierte en una acción de grupo desesperado.</p></li>
-<li><p><span class="badge badge-orange">La agenda de Lena [4</span> Al final de cada escena dentro de la barriga. Cuando se llena, Lena ya ha tomado la linterna; la fiesta debe perseguirla.</p></li>
+<li><p><span class="badge badge-red">Derrumbe del túmulo [6]</span> se marca cuando el grupo falla una tirada dentro (el DJ avanza 1 segmento por Fallo). Al llegar a 6, la entrada se sella y escapar se convierte en una acción de grupo Desesperada.</p></li>
+<li><p><span class="badge badge-orange">El plan de Lena [4]</span> se marca al final de cada escena dentro del túmulo. Cuando se llena, Lena ya se ha llevado el farol y el grupo tiene que perseguirla.</p></li>
 </ul>
 </div>
 </section>
 <section class="level2" id="scene-1-the-entry">
-<h2>Escena 1 — La Entry</h2>
+<h2 id="reader-section-33">Escena 1: la entrada</h2>
 <div class="panel panel-gold">
-<p><span class="badge badge-gold">DV 3</span> <span class="badge badge-blue">Controlada</span></p>
-<p>La entrada de la ceja es un paso estrecho de piedra. Un brillo verde débil pulsa desde el interior más profundo.</p>
-<p><strong>Obstáculo:</strong> Una caverna bloquea el camino.</p>
+<p><span class="badge badge-gold">DV 3</span> <span class="badge badge-blue">Controlado</span></p>
+<p>La entrada del túmulo es un estrecho pasadizo de piedra. Un débil resplandor verde late más adentro.</p>
+<p><strong>Obstáculo:</strong> un derrumbe bloquea el paso.</p>
 <ul>
 <li><p><strong>Tirada:</strong> Cuerpo + Atletismo (DV 3, Controlado).</p></li>
-<li><p><span class="badge badge-green">Éxito limpio</span> Limpia los escombros y entra.</p></li>
-<li><p><span class="badge badge-gold">Resultado parcial</span> Usted consigue a través pero perturbar los escombros — garrapata Barrow Collapse +1.</p></li>
-<li><p><span class="badge badge-red">Fallo</span> Usted está clavado por una marca rock — Daño 1 y garrapata Collapse +1.</p></li>
+<li><p><span class="badge badge-green">Éxito Limpio</span> Despejas los escombros y entras.</p></li>
+<li><p><span class="badge badge-gold">Éxito Parcial</span> Pasas, pero remueves los escombros: +1 a Derrumbe del túmulo.</p></li>
+<li><p><span class="badge badge-red">Fallo</span> Una roca te atrapa: marca Daño 1 y +1 a Derrumbe.</p></li>
 </ul>
 </div>
 </section>
 <section class="level2" id="scene-2-the-spirit-corridor">
-<h2>Escena 2 — El Espíritu Corridor</h2>
+<h2 id="reader-section-34">Escena 2: el corredor de los espíritus</h2>
 <div class="panel panel-gold">
-<p><span class="badge badge-gold">DV 3</span> <span class="badge badge-blue">Controlada</span></p>
-<p>El pasaje se ensancha en un pasillo donde tres corrientes
-<strong>Duskwights tienden</strong> no atacan a menos que sean provocados, pero no dejarán que nadie pase sin una ofrenda.</p>
-<p><strong>Ofrecer un recuerdo o un secreto.</strong></p>
+<p><span class="badge badge-gold">DV 3</span> <span class="badge badge-blue">Controlado</span></p>
+<p>El pasadizo se ensancha en una sala por la que flotan tres <strong>Duskwights</strong>. No atacan si no se les provoca, pero no dejarán pasar a nadie sin una ofrenda.</p>
+<p><strong>Ofrece un recuerdo o un secreto.</strong></p>
 <ul>
-<li><p><strong>Tirada:</strong> Presencia + Sway (DV 3, Controlled).</p></li>
-<li><p><span class="badge badge-green">Éxito limpio</span> Se inclinan y te dejan pasar.</p></li>
-<li><p><span class="badge badge-gold">Resultado parcial</span> Toman su oferta, pero también roban un equipo aleatorio (DJ elige).</p></li>
-<li><p><span class="badge badge-red">Fallo</span> Atacan como una sola turba (Cap 2, Daño 1 cada una, 2 Fatiga cada una en golpe).</p></li>
+<li><p><strong>Tirada:</strong> Presencia + Influencia (DV 3, Controlado).</p></li>
+<li><p><span class="badge badge-green">Éxito Limpio</span> Se inclinan y te dejan pasar.</p></li>
+<li><p><span class="badge badge-gold">Éxito Parcial</span> Aceptan tu ofrenda, pero además roban una pieza de equipo al azar (la elige el DJ).</p></li>
+<li><p><span class="badge badge-red">Fallo</span> Atacan como una sola turba (TL 2, Daño 1 cada uno, 2 de Fatiga cada uno al impactar). El combate sigue las reglas normales.</p></li>
 </ul>
 </div>
 </section>
 <section class="level2" id="scene-3-the-lantern-chamber">
-<h2>Escena 3 —</h2>
+<h2 id="reader-section-35">Escena 3: la cámara del farol</h2>
 <div class="panel panel-gold">
-<p><span class="badge badge-gold">DV 3</span> <span class="badge badge-blue">Controlada</span></p>
-<p>La linterna se sienta sobre un altar de piedra. <strong>Lena rápida</strong> está ahí, tratando de hacerlo suelto.</p>
-<p><strong>Enfrentarse a Lena:</strong> No es una luchadora.</p>
+<p><span class="badge badge-gold">DV 3</span> <span class="badge badge-blue">Controlado</span></p>
+<p>El farol descansa sobre un altar de piedra. <strong>Lena la Rápida</strong> está allí, intentando arrancarlo.</p>
+<p><strong>Enfrentarse a Lena:</strong> no es una luchadora.</p>
 <ul>
-<li><p><strong>Tirada:</strong> Presencia + Sway (DV 3, Controlada) para ofrecer un trato o intimidarla.</p></li>
-<li><p><span class="badge badge-green">Éxito limpio</span> Ella sale pacíficamente, pero advierte que “ otros vendrán por ella.”</p></li>
-<li><p><span class="badge badge-gold">Resultado parcial</span> Ella está de acuerdo en dividir cualquier recompensa pero exige un favor más tarde (comenzar un Timer Debt [4]).</p></li>
-<li><p><span class="badge badge-red">Fallo</span> Ella activa una trampa — una puerta de piedra comienza a cerrar (tick Collapse +2).</p></li>
+<li><p><strong>Tirada:</strong> Presencia + Influencia (DV 3, Controlado) para ofrecerle un trato o intimidarla.</p></li>
+<li><p><span class="badge badge-green">Éxito Limpio</span> Se marcha en paz, pero advierte de que «vendrán otros a por él».</p></li>
+<li><p><span class="badge badge-gold">Éxito Parcial</span> Acepta repartir la recompensa, pero exige un favor más adelante (empieza un temporizador de Deuda [4]).</p></li>
+<li><p><span class="badge badge-red">Fallo</span> Activa una trampa: una puerta de piedra empieza a cerrarse (+2 a Derrumbe).</p></li>
 </ul>
 </div>
 </section>
 <section class="level2" id="scene-4-escape">
-<h2>Escena 4 — Escape</h2>
+<h2 id="reader-section-36">Escena 4: la huida</h2>
 <div class="panel panel-red">
-<p><span class="badge badge-gold">DV 3</span> <span class="badge badge-red">Desesperada</span> <span class="badge badge-orange">3 Los éxitos antes 2</span></p>
-<p>Después de tomar la linterna, la ceja comienza a colapsar en serio.</p>
-<p><strong>Desafío de habilidad de grupo:</strong> El partido necesita 3 éxitos antes de 2 fracasos de escape. Cada PJ describe cómo ayudan (por ejemplo, Atletismo para abrir una puerta, Investigación para leer antiguas pistas de escape).</p>
+<p><span class="badge badge-gold">DV 3</span> <span class="badge badge-red">Desesperado</span> <span class="badge badge-orange">3 éxitos antes de 2 fallos</span></p>
+<p>En cuanto cogéis el farol, el túmulo empieza a derrumbarse de verdad.</p>
+<p><strong>Desafío de habilidad en grupo:</strong> el grupo necesita 3 éxitos antes de 2 fallos para escapar. Cada PJ describe cómo ayuda (p. ej., Atletismo para apuntalar una puerta, Perspicacia para leer antiguas runas de salida).</p>
 <ul>
-<li><p><strong>Tirada:</strong> Atributo apropiado + Habilidad (DV 3, Posición Desesperada).</p></li>
-<li><p>Cada falla marca colapsar +1.</p></li>
-<li><p>Si Collapse llega 6 antes de escapar, los sellos de entrada — debe encontrar otra manera (comenzar un segundo temporizador [4]] para excavar, cada éxito elimina 1 segmento; en el fracaso, marca Fatiga).</p></li>
+<li><p><strong>Tirada:</strong> el Atributo + Habilidad apropiado (DV 3, Posición Desesperada).</p></li>
+<li><p>Cada fallo añade +1 a Derrumbe.</p></li>
+<li><p>Si Derrumbe llega a 6 antes de que escapéis, la entrada se sella y tenéis que buscar otra salida (empieza un segundo temporizador [4] para excavar; cada éxito elimina 1 segmento; con un fallo, marca Fatiga).</p></li>
 </ul>
-<p><span class="badge badge-green">Éxito</span> Vas a la luz de la luna, linterna en la mano.</p>
-<p><span class="badge badge-red">Fracaso</span> Usted escapa, pero alguien se deja atrás — capturado o perdido. El partido restante debe rescatarlos más tarde.</p>
+<p><span class="badge badge-green">Éxito</span> Salís de golpe a la luz de la luna, con el farol en la mano.</p>
+<p><span class="badge badge-red">Fallo</span> Escapáis, pero alguien se queda atrás, capturado o perdido. El resto del grupo tendrá que rescatarlo más adelante.</p>
 </div>
 </section>
 <section class="level2" id="resolution">
-<h2>Resolución</h2>
+<h2 id="reader-section-37">Desenlace</h2>
 <div class="panel panel-purple">
 <p><span class="badge badge-purple">DV 2</span></p>
-<p>Regresar la linterna al círculo de piedra. Romper la maldición requiere un simple ritual.</p>
+<p>Lleva el farol al círculo de piedras. Romper la maldición exige un ritual sencillo.</p>
 <ul>
-<li><p><strong>Tirada:</strong> Espíritu + Lore (DV 2) o Espíritu + Arcana si utiliza conocimiento mágico.</p></li>
-<li><p><span class="badge badge-green">Éxito limpio</span> El anciano Sarai recompensa cada PJ con un criterio <strong>Hilo</strong> — “ El pueblo le debe.”</p></li>
-<li><p><span class="badge badge-gold">Resultado parcial</span> La maldición levanta, pero la linterna no puede ser destruida — atraerá pronto otro peligro.</p></li>
-<li><p><span class="badge badge-red">Fallo</span> La maldición sólo es empujada hacia atrás un año. Un espíritu oscuro escapa y se convertirá en un enemigo recurrente.</p></li>
+<li><p><strong>Tirada:</strong> Espíritu + Saber (DV 2), o Espíritu + Arcana si se usa conocimiento mágico.</p></li>
+<li><p><span class="badge badge-green">Éxito Limpio</span> La plaga se disipa. La anciana Sarai recompensa a cada PJ con un <strong>Hilo</strong>: «La aldea está en deuda contigo».</p></li>
+<li><p><span class="badge badge-gold">Éxito Parcial</span> La maldición se levanta, pero el farol no puede destruirse: pronto atraerá otro peligro.</p></li>
+<li><p><span class="badge badge-red">Fallo</span> La maldición solo se aplaza un año. Un espíritu oscuro escapa y se convertirá en un enemigo recurrente.</p></li>
 </ul>
 </div>
 </section>
 <section class="level2" id="advancement">
-<h2>Progresión</h2>
-<p><span class="badge badge-gold">6–10 XP</span> Cada PJ gana ganancias <strong>6–10 XP</strong> al final. XP se puede gastar:</p>
+<h2 id="reader-section-38">Progresión</h2>
+<p><span class="badge badge-gold">6–10 XP</span> Cada PJ gana <strong>6–10 XP</strong> al final. Los XP pueden gastarse en:</p>
 <ul>
-<li><p>Aumentar un atributo: nueva calificación <span class="math inline">×</span>
-3 XP (tiempo inicial = nuevos días de calificación).</p></li>
-<li><p>Aumentar una habilidad: nuevo nivel <span class="math inline">×</span> 2 XP (tiempo interior = nuevos días de nivel).</p></li>
-<li><p>Aprende un talento menor (2–4 XP) — ejemplos: <em>Keen Senses prevalece</em>,
-<em>Segundo viento</em>, <em>Reflexes de combate</em>.</p></li>
-<li><p>Adquire a Minoristas recurso (en inglés)4 XP) — caja fuerte, contacto o herramienta especial.</p></li>
+<li><p>Subir un Atributo: nuevo valor <span class="math inline">×</span> 3 XP (tiempo entre aventuras = tantos días como el nuevo valor).</p></li>
+<li><p>Subir una Habilidad: nuevo nivel <span class="math inline">×</span> 2 XP (tiempo entre aventuras = tantos días como el nuevo nivel).</p></li>
+<li><p>Aprender un Talento menor (2–4 XP); por ejemplo: <em>Sentidos Agudos</em>, <em>Segundo Aliento</em>, <em>Reflejos de Combate</em>.</p></li>
+<li><p>Adquirir un Recurso menor (4 XP): un piso franco, un contacto o una herramienta especial.</p></li>
 </ul>
 <div class="tipbox">
-<p><strong>Regla de rubor:</strong> Pasar el tiempo de inactividad aceptando un criterio <em>Haste timer [4</em>. Si se llena antes de terminar, la nueva habilidad tiene un defecto (DJ’ elección).</p>
+<p><strong>Regla de las prisas:</strong> sáltate el tiempo entre aventuras aceptando un <em>temporizador de Prisa [4]</em>. Si se llena antes de terminar, la nueva capacidad tiene un defecto (a elección del DJ).</p>
 </div>
 </section>
 </section>
 <section class="level1" id="ch:simplified-magic">
-<h1>Magia simplificada</h1>
-<p>Este capítulo cubre dos enfoques de la magia: <strong>Libre fundición</strong> para los jugadores que quieren improvisar hechizos, y
-<strong>Regalos de cobertura</strong> para los jugadores que quieren trucos mágicos confiables y de bajo costo sin comprometerse a un camino mágico completo.</p>
+<h1 id="reader-section-39">Magia simplificada</h1>
+<p>Este capítulo trata dos enfoques de la magia: el <strong>lanzamiento libre</strong>, para quien quiera improvisar conjuros, y los <strong>Dones del Seto</strong>, para quien quiera trucos mágicos fiables y baratos sin comprometerse con una senda mágica completa.</p>
+<section class="level2" id="which-magic-roll">
+<h2 id="reader-section-40-section">¿Qué tirada de magia?</h2>
+<p>Usa la tirada que indique la capacidad o el Rito concreto. Estas son las reservas habituales; un efecto concreto puede exigir otra.</p>
+<div class="center"><div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead><tr><th>Enfoque mágico</th><th>Tirada o procedimiento</th></tr></thead>
+<tbody>
+<tr><td>Lanzamiento libre</td><td>Ingenio o Espíritu + Arcana, según el enfoque</td></tr>
+<tr><td>Rito de rúnico</td><td>Atributo + Saber, solo cuando el Rito pide una tirada</td></tr>
+<tr><td>Rito de invocador</td><td>Sigue el Rito; la invocación suele usar su procedimiento y su coste de Obligación indicados</td></tr>
+<tr><td>Canto de cantor</td><td>Saber + Interpretación</td></tr>
+<tr><td>Don del Seto (brujería)</td><td>Sin tirada</td></tr>
+<tr><td>Obra rápida (brujería)</td><td>Ingenio + Saber, Espíritu + Perspicacia o Presencia + Influencia (elige el DJ)</td></tr>
+<tr><td>Ritual universal</td><td>Espíritu + Saber, u otra habilidad apropiada</td></tr>
+<tr><td>Invocación de espíritus</td><td>Llamar y Atar básicos usan su procedimiento indicado; solo se tira cuando un efecto exige una prueba</td></tr>
+</tbody></table></div></div>
+<p>Para las reglas simplificadas de lanzamiento libre de abajo, usa <strong>Espíritu + Arcana</strong> como opción rápida por defecto. Usa <strong>Ingenio + Arcana</strong> cuando el método del personaje sea sobre todo analítico. El DJ fija la reserva antes de la tirada según el enfoque descrito.</p>
+</section>
 <section class="level2" id="free-casting-spellcraft">
-<h2>Casting libre (Spellcraft)</h2>
-<p>Si un jugador quiere un personaje mágico improvisado, utilice estas reglas simplificadas (basadas en el criterio <em>Caster libre</em> para los sistemas de magia completa (Runekeepers, Invokers, Cantors), ver el completo
-<em>Fate's Edge Jugador’</em>.</p>
+<h2 id="reader-section-40">Lanzamiento libre (arte de los conjuros)</h2>
+<p>Si un jugador quiere un personaje mágico de improvisación, usa estas reglas simplificadas (basadas en la senda del <em>lanzador libre</em>). Para los sistemas mágicos completos (rúnicos, invocadores, cantores), consulta la <em>Guía del jugador de Fate’s Edge</em> completa.</p>
 <section class="level3 unnumbered" id="spellcasting">
-<h3 class="unnumbered">Lanzamiento de conjuros</h3>
-<p>Elija una magia <strong>Elemento</strong> (Fire, Agua, Tierra, Aire, Fate, Vida, Suerte, Muerte). Describe tu hechizo utilizando
-<strong>ETIQUETAS</strong>Cada etiqueta aumenta DV por 1. Etiquetas peligrosas (Teleport, Transform, Dominate) aumentan DV por +2 en lugar.</p>
-<p><span class="math display">DV = 1 + number of tags</span></p>
-<p>(maximum 6). <strong>Espíritu + Arcana</strong>.</p>
+<h3 class="unnumbered">Lanzar conjuros</h3>
+<p>Elige un <strong>Elemento</strong> mágico (Fuego, Agua, Tierra, Aire, Destino, Vida, Suerte, Muerte). Describe tu conjuro con <strong>ETIQUETAS</strong>. Cada etiqueta aumenta la DV en 1. Las etiquetas peligrosas (Teletransporte, Transformación, Dominación) la aumentan en +2.</p>
+<p><span class="math display">DV = 1 + número de etiquetas</span></p>
+<p>(máximo 6). Tira <strong>Espíritu + Arcana</strong> por defecto, o <strong>Ingenio + Arcana</strong> cuando el enfoque descrito sea analítico (decide el DJ antes de tirar).</p>
 </section>
 <section class="level3 unnumbered" id="example">
 <h3 class="unnumbered">Ejemplo</h3>
-<p><em>“ Yo tiro un [Burning] [Area] blast”</em> = DV 3</p>
+<p><em>«Lanzo una ráfaga [Burning] [Area]»</em> = DV 3.</p>
 </section>
 <section class="level3 unnumbered" id="backlash">
-<h3 class="unnumbered">Repercusión</h3>
+<h3 class="unnumbered">Contragolpe</h3>
 <div class="warningbox">
-<p>Si rodas un fallo o el DJ pasa SB, fuegos artificiales mágicos: prendas</p>
+<p>Si sacas un Fallo o el DJ gasta SB, la magia se vuelve contra ti:</p>
 <ul>
-<li><p><span class="badge badge-orange">1–2 SB</span> pequeña bengala, Fatiga 1, sonido eerie.</p></li>
-<li><p><span class="badge badge-red">3 + SB</span> Daño 1, el hechizo afecta a un aliado, o aparece un omen de Patron.</p></li>
+<li><p><span class="badge badge-orange">1–2 SB</span> un destello menor, Fatiga 1, un sonido inquietante.</p></li>
+<li><p><span class="badge badge-red">3+ SB</span> Daño 1, el conjuro afecta a un aliado o aparece un presagio de un Patrón.</p></li>
 </ul>
 </div>
 </section>
 <section class="level3 unnumbered" id="sample-spells-dv-24">
-<h3 class="unnumbered">Muestras (DV 2–4)</h3>
+<h3 class="unnumbered">Conjuros de ejemplo (DV 2–4)</h3>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
 <tr><th style="text-align: left;"><strong>Conjuro</strong></th><th style="text-align: left;"><strong>ETIQUETAS</strong></th><th style="text-align: left;"><strong>DV</strong></th></tr>
 </thead>
 <tbody>
-<tr><td style="text-align: left;">Ligera</td><td style="text-align: left;">[Iluminar]</td><td style="text-align: left;">2</td></tr>
-<tr><td style="text-align: left;">HEAL</td><td style="text-align: left;">[HEAL]</td><td style="text-align: left;">2</td></tr>
-<tr><td style="text-align: left;">Escudo de Aire Libre</td><td style="text-align: left;">[Protección] [Defensa]</td><td style="text-align: left;">3</td></tr>
-<tr><td style="text-align: left;">Manto de llamas</td><td style="text-align: left;">[Quemar] [Área]</td><td style="text-align: left;">3</td></tr>
-<tr><td style="text-align: left;">Teletransportar</td><td style="text-align: left;">[Salto] [Sí mismo]</td><td style="text-align: left;">4</td></tr>
+<tr><td style="text-align: left;">Ligera</td><td style="text-align: left;">[Illuminate]</td><td style="text-align: left;">2</td></tr>
+<tr><td style="text-align: left;">CURAR</td><td style="text-align: left;">[HEAL]</td><td style="text-align: left;">2</td></tr>
+<tr><td style="text-align: left;">Escudo de aire</td><td style="text-align: left;">[Ward] [Defend]</td><td style="text-align: left;">3</td></tr>
+<tr><td style="text-align: left;">Manto de llamas</td><td style="text-align: left;">[Burning] [Area]</td><td style="text-align: left;">3</td></tr>
+<tr><td style="text-align: left;">Teletransporte</td><td style="text-align: left;">[Leap] [Self]</td><td style="text-align: left;">4</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <section class="level3 unnumbered" id="light-illuminate-dv-2">
-<h3 class="unnumbered">Luz [Illuminate] — DV 2</h3>
-<p>Crear una luz pequeña y sostenida.</p>
+<h3 class="unnumbered">Luz [Illuminate]: DV 2</h3>
+<p>Crea una luz pequeña y sostenida.</p>
 </section>
 <section class="level3 unnumbered" id="heal-heal-dv-2">
-<h3 class="unnumbered">HEAL [HEAL] — DV 2</h3>
-<p>Curar 1 Fatiga de ti mismo o un aliado tocado.</p>
+<h3 class="unnumbered">CURAR [HEAL]: DV 2</h3>
+<p>Cura 1 de Fatiga a ti mismo o a un aliado que toques.</p>
 </section>
 <section class="level3 unnumbered" id="shield-of-air-ward-defend-dv-3">
-<h3 class="unnumbered">Escudo de aire [Protección] [Defensa] — DV 3</h3>
-<p>Posición de ganancia +1 en la siguiente defensa.</p>
+<h3 class="unnumbered">Escudo de aire [Ward] [Defend]: DV 3</h3>
+<p>Ganas Posición +1 en tu siguiente defensa.</p>
 </section>
 <section class="level3 unnumbered" id="flame-cloak-burning-area-dv-3">
-<h3 class="unnumbered">Flame Cloak [Burning] — DV 3</h3>
-<p>Los enemigos sufren –1 mueren para acercarse.</p>
+<h3 class="unnumbered">Manto de llamas [Burning] [Area]: DV 3</h3>
+<p>Los enemigos sufren –1 dado para acercarse.</p>
 </section>
 </section>
 <section class="level2" id="hedge-gifts-simplified-witchcraft">
-<h2>Regalos de cobertura (Simplified Witchcraft)</h2>
-<p>Los regalos de cobertura son habilidades mágicas simples y no-roll. Un personaje con la ventaja <strong>Artesanía del Hedge vencer</strong> El talento aprende dos regalos de Hedge de su elección. Estos son efectos pequeños y fiables que nunca requieren tiradas de dados y nunca incurren en Obligación.</p>
+<h2 id="reader-section-41">Dones del Seto (brujería simplificada)</h2>
+<p>Los Dones del Seto son capacidades mágicas sencillas que no requieren tirada. Un personaje con el talento <strong>Oficio del Seto</strong> aprende dos Dones del Seto a su elección. Son efectos pequeños y fiables que nunca requieren tirar dados ni generan Obligación.</p>
 <section class="level3 unnumbered" id="requirements">
 <h3 class="unnumbered">Requisitos</h3>
 <div class="panel panel-purple">
 <ul>
-<li><p><span class="badge badge-purple">4 XP</span> <strong>Artesanía del Hedge:</strong> Requiere Lore 1+ o Insight 1+.</p></li>
-<li><p>Usted aprende <strong>dos regalos de cobertura</strong> de su elección.</p></li>
+<li><p><span class="badge badge-purple">4 XP</span> <strong>Oficio del Seto:</strong> requiere Saber 1+ o Perspicacia 1+.</p></li>
+<li><p>Aprendes <strong>dos Dones del Seto</strong> a tu elección.</p></li>
 </ul>
 </div>
 </section>
 <section class="level3 unnumbered" id="hedge-gifts">
-<h3 class="unnumbered">Regalos de cobertura</h3>
+<h3 class="unnumbered">Dones del Seto</h3>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
-<tr><th style="text-align: left;"><strong>Regalo</strong></th><th style="text-align: left;"><strong>Efecto</strong></th></tr>
+<tr><th style="text-align: left;"><strong>Don</strong></th><th style="text-align: left;"><strong>Efecto</strong></th></tr>
 </thead>
 <tbody>
-<tr><td style="text-align: left;"><strong>Mano firme</strong></td><td style="text-align: left;">Una vez por escena, toque a una persona herida (incluido usted mismo) y retire 1 Fatiga. No hay tirada. No se puede utilizar en la misma persona dos veces en una escena.</td></tr>
-<tr><td style="text-align: left;"><strong>Knot of Favor prevalece</strong></td><td style="text-align: left;">Una vez por escena, atar un nudo en un cordón, un hilo o un paño. Los aliados dentro de la ganancia cercana +1 mueren a un único tipo de tirada (agustar cuando se ata: sigilo, persuasión, defensa o navegación). El nudo debe permanecer ligado.</td></tr>
-<tr><td style="text-align: left;"><strong>Mano cálida</strong></td><td style="text-align: left;">Una vez por escena, toca a alguien. Su siguiente acción física gana + 1 muere (comfort) o sufre – 1 muere (aprendizaje).</td></tr>
-<tr><td style="text-align: left;"><strong>Sentido del hogar</strong></td><td style="text-align: left;">Una vez por escena, pregunte al DJ un sí/no pregunta sobre un umbral, límite, o promesa en la escena actual. El DJ debe responder sinceramente.</td></tr>
-<tr><td style="text-align: left;"><strong>Línea de sal</strong></td><td style="text-align: left;">Una vez por escena, verter un puñado de sal en una línea continua (acción del amor). Cualquier espíritu, fantasma o criatura maldicida que intenta cruzar debe probar Espíritu + Insight (DV 3) o ser detenido para ese intercambio.</td></tr>
-<tr><td style="text-align: left;"><strong>El Candelabro Inalterado</strong></td><td style="text-align: left;">Una vez por sesión, declarar que una fuente de luz que se puede ver (lanterna, vela, antorcha) falters o extingues. Esto crea una zona de luz o oscuridad en rango cercano para un intercambio.</td></tr>
+<tr><td style="text-align: left;"><strong>Mano Firme</strong></td><td style="text-align: left;">Una vez por escena, toca a una persona herida (también a ti) y elimina 1 de Fatiga. Sin tirada. No puede usarse dos veces en la misma persona en una escena.</td></tr>
+<tr><td style="text-align: left;"><strong>Nudo del Favor</strong></td><td style="text-align: left;">Una vez por escena, ata un nudo en un cordel, un hilo o una tela. Los aliados que estén Cerca ganan +1 dado a un solo tipo de tirada (elige al atarlo: sigilo, persuasión, defensa u orientación). El nudo debe permanecer atado.</td></tr>
+<tr><td style="text-align: left;"><strong>Mano Cálida</strong></td><td style="text-align: left;">Una vez por escena, toca a alguien. Su siguiente acción física gana +1 dado (consuelo) o sufre –1 dado (advertencia). Sin tirada.</td></tr>
+<tr><td style="text-align: left;"><strong>Sentido del Hogar</strong></td><td style="text-align: left;">Una vez por escena, haz al DJ una pregunta de sí o no sobre un umbral, un límite o una promesa de la escena actual. El DJ debe responder con la verdad.</td></tr>
+<tr><td style="text-align: left;"><strong>Línea de Sal</strong></td><td style="text-align: left;">Una vez por escena, vierte un puñado de sal en una línea continua (acción de movimiento). Cualquier espíritu, fantasma o criatura maldita que intente cruzarla debe superar una prueba de Espíritu + Perspicacia (DV 3) o quedará detenido durante ese intercambio.</td></tr>
+<tr><td style="text-align: left;"><strong>La Vela Apagada</strong></td><td style="text-align: left;">Una vez por sesión, declara que una fuente de luz que puedas ver (farol, vela, antorcha) titubea o se apaga. Esto crea una zona de penumbra u oscuridad al alcance Cerca durante un intercambio.</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <section class="level3 unnumbered" id="example-build-the-hedge-witch-32-xp">
-<h3 class="unnumbered">Ejemplo de construcción: El Hedge-Witch (32 XP</h3>
+<h3 class="unnumbered">Construcción de ejemplo: la bruja del seto (32 XP)</h3>
 <div class="panel panel-gold">
 <p><span class="badge badge-gold">Total: 33 XP</span></p>
 <ul>
-<li><p><strong>Atributos:</strong> Espíritu 3 (15 XP), Ingenio 2 (6 XP)
-<span class="math inline">→</span> 21 XP</p></li>
+<li><p><strong>Atributos:</strong> Espíritu 3 (15 XP), Ingenio 2 (6 XP) <span class="math inline">→</span> 21 XP</p></li>
 <li><p><strong>Habilidades:</strong> Saber 2 (6 XP), Perspicacia 1 (2 XP) <span class="math inline">→</span> 8 XP</p></li>
-<li><p><strong>Talento:</strong> Artesanía del Hedge (4 XP) <span class="math inline">→</span> 4 XP</p></li>
-<li><p><strong>Regalos de cobertura:</strong> Mano firme, nudo de favor</p></li>
+<li><p><strong>Talento:</strong> Oficio del Seto (4 XP) <span class="math inline">→</span> 4 XP</p></li>
+<li><p><strong>Dones del Seto:</strong> Mano Firme, Nudo del Favor</p></li>
 <li><p><strong>Total:</strong> 21 + 8 + 4 = <strong>33 XP</strong></p></li>
 </ul>
 </div>
 </section>
 <section class="level3 unnumbered" id="promise-timers">
-<h3 class="unnumbered">Promesa Timers</h3>
+<h3 class="unnumbered">Temporizadores de Promesa</h3>
 <div class="tipbox">
-<p><span class="badge badge-gold">Prometidor [4</span> Algunos efectos de regalo de cobertura o rituales crean obligaciones. Representar estos con un patrón <strong>Prometidor del tiempo</strong> (típicamente 4 segmentos):</p>
+<p><span class="badge badge-gold">Temporizador de Promesa [4]</span> Algunos efectos de los Dones del Seto o algunos rituales crean obligaciones. Represéntalas con un <strong>temporizador de Promesa</strong> (normalmente de 4 segmentos):</p>
 <ul>
-<li><p>Marca el temporizador cuando la promesa es ignorada, diferida o desrespetada.</p></li>
-<li><p>Cuando se llena, el precio viene debido — social, espiritualmente, o narrativamente.</p></li>
+<li><p>Marca el temporizador cuando la promesa se ignora, se aplaza o se falta al respeto.</p></li>
+<li><p>Cuando se llena, llega la hora de pagar: en lo social, en lo espiritual o en lo narrativo.</p></li>
 </ul>
 </div>
 </section>
 </section>
 </section>
 <section class="level1" id="ch:gm-tips">
-<h1>DJ Consejos: Correr su primer juego</h1>
+<h1 id="reader-section-42">Consejos para el DJ: tu primera partida</h1>
 <section class="level2" id="before-you-start">
-<h2>Antes de comenzar</h2>
+<h2 id="reader-section-43">Antes de empezar</h2>
 <section class="level3 unnumbered" id="read-the-adventure-first">
-<h3 class="unnumbered">Lea la aventura primero</h3>
-<p>Leer a través de <em>El Linterna en Dusk</em> (Capítulo 5) al menos dos veces. Usted don’ no necesita memorizarlo, pero usted debe conocer las escenas principales y los temporizadores.</p>
+<h3 class="unnumbered">Lee antes la aventura</h3>
+<p>Lee <em>El farol del ocaso</em> (capítulo 5) al menos dos veces. No hace falta memorizarla, pero conviene que conozcas las escenas principales y los temporizadores.</p>
 </section>
 <section class="level3 unnumbered" id="know-the-core-rules">
-<h3 class="unnumbered">Conocer las reglas básicas</h3>
-<p>Los mecánicos centrales (capítulo 2) son su motor. Si olvida una regla, predeterminado a:</p>
-<p class="flex"><span class="badge badge-gold">DV = 3</span> <span class="badge badge-blue">Posición = Controlada</span> <span class="badge badge-green">Efecto = Estándar</span></p>
-<p class="text-sm text-muted">Puedes revisar la regla después de la sesión.</p>
+<h3 class="unnumbered">Conoce las reglas básicas</h3>
+<p>Las mecánicas básicas (capítulo 2) son tu motor. Si olvidas una regla, usa por defecto:</p>
+<p class="flex"><span class="badge badge-gold">DV = 3</span> <span class="badge badge-blue">Posición = Controlado</span> <span class="badge badge-green">Efecto = Estándar</span></p>
+<p class="text-sm text-muted">Puedes consultar la regla después de la sesión.</p>
 </section>
 <section class="level3 unnumbered" id="print-the-reference-sheet">
-<h3 class="unnumbered">Imprima la hoja de referencia</h3>
-<p>Mantenga la referencia rápida (capítulo 9) a mano en la tabla.</p>
+<h3 class="unnumbered">Imprime la hoja de referencia</h3>
+<p>Ten a mano en la mesa la referencia rápida (capítulo 9).</p>
 </section>
 </section>
 <section class="level2" id="during-the-session">
-<h2>Durante la sesión</h2>
+<h2 id="reader-section-44">Durante la sesión</h2>
 <section class="level3 unnumbered" id="start-strong">
-<h3 class="unnumbered">Inicio Strong</h3>
-<p>Usar un frío abierto: <em>“La ceja’s manchas de luz verde. Hueles a podredumbre. ¿Qué haces?”</em></p>
+<h3 class="unnumbered">Empieza fuerte</h3>
+<p>Usa un arranque en frío: <em>«La luz verde del túmulo parpadea. Huele a podredumbre. ¿Qué hacéis?»</em></p>
 </section>
 <section class="level3 unnumbered" id="set-dv-to-3-by-default">
-<h3 class="unnumbered">Set DV a 3 por Default genes</h3>
-<p>Sólo elevar a 4 o 5 si la tarea es verdaderamente legendaria. Su trabajo no es desafiar a los jugadores con números altos — es desafiarlos con opciones interesantes.</p>
+<h3 class="unnumbered">Usa DV 3 por defecto</h3>
+<p>Súbela a 4 o 5 solo si la tarea es de verdad legendaria. Tu trabajo no es poner a prueba a los jugadores con números altos, sino con decisiones interesantes.</p>
 </section>
 <section class="level3 unnumbered" id="spend-story-beats-early-and-often">
-<h3 class="unnumbered">Spend Puntos narrativos Temprano y a menudo</h3>
-<p>Un solo SB puede convertir una escena tranquila en una tensa. Don’t acapararlos.</p>
+<h3 class="unnumbered">Gasta los Golpes de la Historia pronto y a menudo</h3>
+<p>Un solo SB puede convertir una escena tranquila en una tensa. No los acumules.</p>
 </section>
 <section class="level3 unnumbered" id="fail-forward">
-<h3 class="unnumbered">Avanzar con el fallo</h3>
+<h3 class="unnumbered">Falla hacia delante</h3>
 <div class="tipbox">
-<p>En un fallo, nunca decir “ nada sucede.” Siempre introducir una nueva complicación o avanzar un temporizador.</p>
+<p>Con un Fallo, nunca digas «no pasa nada». Introduce siempre una complicación nueva o haz avanzar un temporizador.</p>
 </div>
 </section>
 <section class="level3 unnumbered" id="use-the-pre-gens">
-<h3 class="unnumbered">Usar el pre-Genes ambientales</h3>
-<p>Los personajes pregenerados (Chapter 4) están diseñados para mostrar diferentes estilos de juego. Dejar que los jugadores elijan uno.</p>
+<h3 class="unnumbered">Usa los pregenerados</h3>
+<p>Los personajes pregenerados (capítulo 4) están pensados para mostrar estilos de juego distintos. Deja que los jugadores elijan uno.</p>
 </section>
 <section class="level3 unnumbered" id="keep-the-spotlight-moving">
-<h3 class="unnumbered">Mantenga el foco Moving</h3>
-<p>Pregunte a los jugadores silenciosos directamente: <em>“Sera, ¿qué estás haciendo mientras esto sucede?”</em></p>
+<h3 class="unnumbered">Haz circular el protagonismo</h3>
+<p>Pregunta directamente a los jugadores callados: <em>«Sera, ¿qué haces mientras pasa esto?»</em></p>
 </section>
 <section class="level3 unnumbered" id="end-on-a-cliffhanger">
-<h3 class="unnumbered">Fin en un Cliffhanger</h3>
-<p>Cuando se levanta la linterna, describa el grieta de techo — y diga “ que se continúe.”</p>
+<h3 class="unnumbered">Termina con un final en suspenso</h3>
+<p>Cuando levantéis el farol, describe cómo se agrieta el techo y di: «continuará».</p>
 </section>
 <section class="level3 unnumbered" id="using-timers-at-the-table">
-<h3 class="unnumbered">Usando Timers en la tabla</h3>
-<p>Las máquinas son su principal herramienta para crear presión.</p>
+<h3 class="unnumbered">Los temporizadores en la mesa</h3>
+<p>Los temporizadores son tu principal herramienta para crear presión. Úsalos de forma visible y constante.</p>
 <ul>
-<li><p><strong>Nombrarlos descriptivamente:</strong> <em>“Conclusión ritual”</em> no <em>“Timer 3 ”</em>.</p></li>
-<li><p><strong>Tick them aloud: inevitable</strong> <em>“ El canto del culto’ crece más alto — La compleción ritual avanza a 4 de 6.”</em></p></li>
-<li><p><strong>Link timer avanza a la ficción: ganancias</strong> Nunca digas nada.
-<em>«avanza el temporizador».</em> Describe lo que cambia.</p></li>
-<li><p><strong>Localizar los rastreadores centralmente:</strong> Utilice tarjetas de índice, fichas de póquer, o tablas de lana seca donde todos los jugadores pueden verlos.</p></li>
+<li><p><strong>Dales nombres descriptivos:</strong> <em>«Ritual completado»</em>, no <em>«Temporizador 3»</em>.</p></li>
+<li><p><strong>Márcalos en voz alta:</strong> <em>«El cántico de la secta crece: Ritual completado avanza a 4 de 6».</em></p></li>
+<li><p><strong>Liga cada avance a la ficción:</strong> nunca digas solo <em>«marco el temporizador»</em>. Describe qué cambia.</p></li>
+<li><p><strong>Pon los marcadores en el centro:</strong> usa fichas, fichas de póker o pizarras blancas donde todos los jugadores puedan verlos.</p></li>
 </ul>
 </section>
 <section class="level3 unnumbered" id="the-three-timer-rule">
-<h3 class="unnumbered">La regla de tres tiempos</h3>
+<h3 class="unnumbered">Recomendación de carga de temporizadores</h3>
 <div class="panel panel-purple">
-<p><span class="badge badge-purple">Max 3 Activos Timers</span> En cualquier momento dado, mantener en la mayoría de tres temporizadores activos en una escena. Más crea sobrecarga cognitiva.</p>
+<p><span class="badge badge-purple">Se recomiendan tres temporizadores activos</span> No mantengas más de tres temporizadores activos a la vez en el espacio de juego compartido. No es un límite de reglas. Cambia de temporizadores entre escenas o encuentros; guarda los que queden sin resolver en tus notas y recupéralos cuando vuelvan a importar. Las opciones avanzadas pueden usar más cuando varios temporizadores simultáneos crean decisiones significativas.</p>
 <ul>
-<li><p><strong>Temporizador de situación:</strong> Rastrea el progreso hacia el objetivo inmediato de la escena’.</p></li>
-<li><p><strong>Reloj opuesto:</strong> Rastrea la presión de la oposición.</p></li>
-<li><p><strong>Hora de campaña:</strong> Rastrea la presión delantera a largo plazo.</p></li>
+<li><p><strong>Temporizador de situación:</strong> sigue el avance hacia el objetivo inmediato de la escena.</p></li>
+<li><p><strong>Contrarreloj:</strong> sigue la presión de la oposición.</p></li>
+<li><p><strong>Temporizador de campaña:</strong> sigue la presión a largo plazo de un frente.</p></li>
 </ul>
 </div>
 </section>
 </section>
 <section class="level2" id="common-pitfalls-and-fixes">
-<h2>Pitfalls comunes y fijares</h2>
+<h2 id="reader-section-45">Errores habituales y soluciones</h2>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
-<tr><th style="text-align: left;"><strong>Error frecuente</strong></th><th style="text-align: left;"><strong>Fix</strong></th></tr>
+<tr><th style="text-align: left;"><strong>Error</strong></th><th style="text-align: left;"><strong>Solución</strong></th></tr>
 </thead>
 <tbody>
-<tr><td style="text-align: left;">Mantenerse en SB por un “ momento grande”</td><td style="text-align: left;">Spend SB temprano. Presión crea drama.</td></tr>
-<tr><td style="text-align: left;">Ajuste DV demasiado alto (4-5 para rutina)</td><td style="text-align: left;">Usa DV 3 como valor predeterminado. Ajusta la Posición para crear tensión.</td></tr>
-<tr><td style="text-align: left;">No conocer una regla basada</td><td style="text-align: left;">Hacer un fallo que mantiene la historia en movimiento.</td></tr>
-<tr><td style="text-align: left;">Los jugadores se han pegado</td><td style="text-align: left;">Pregunta: <em>“¿Qué?’¿Tu objetivo?”</em> Entonces nombre el obstáculo más simple.</td></tr>
+<tr><td style="text-align: left;">Guardar los SB para un «gran momento»</td><td style="text-align: left;">Gasta los SB pronto. La presión crea drama.</td></tr>
+<tr><td style="text-align: left;">Poner la DV demasiado alta (4-5 para tareas rutinarias)</td><td style="text-align: left;">Usa DV 3 por defecto. Usa la Posición para la tensión.</td></tr>
+<tr><td style="text-align: left;">No conocer una regla</td><td style="text-align: left;">Toma una decisión que mantenga la historia en marcha.</td></tr>
+<tr><td style="text-align: left;">Los jugadores se atascan</td><td style="text-align: left;">Pregunta: <em>«¿Cuál es vuestro objetivo?»</em> Después nombra el obstáculo más sencillo.</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <section class="level2" id="handling-player-creativity">
-<h2>Manejo de la creatividad del jugador</h2>
+<h2 id="reader-section-46">La creatividad de los jugadores</h2>
 <div class="panel panel-green">
 <ul>
-<li><p><strong>Diga “Sí, pero ” no “No.”</strong> Ofrezca un costo, un temporizador o una complicación.</p></li>
-<li><p><strong>Use Configuración y Asistencia de acciones.</strong> Dejar que los no especialistas contribuyan significativamente.</p></li>
-<li><p><strong>Abrace soluciones inesperadas.</strong> Si un jugador aprueba un encuentro planificado, déjalo funcionar — luego escalar en otro lugar.</p></li>
-<li><p><strong>Fail hacia adelante.</strong> Un tirada perdido nunca debe detener la historia; debe cambiar de dirección.</p></li>
+<li><p><strong>Di «Sí, pero», no «No».</strong> Ofrece un coste, un temporizador o una complicación.</p></li>
+<li><p><strong>Usa las acciones de Preparación y Ayuda.</strong> Deja que quienes no son especialistas contribuyan de verdad.</p></li>
+<li><p><strong>Acepta las soluciones inesperadas.</strong> Si un jugador se salta un encuentro planeado, deja que funcione y luego intensifica en otra parte.</p></li>
+<li><p><strong>Falla hacia delante.</strong> Una tirada fallida nunca debería detener la historia: debería cambiar su rumbo.</p></li>
 </ul>
 </div>
 </section>
 <section class="level2" id="after-the-session">
-<h2>Después de la sesión</h2>
+<h2 id="reader-section-47">Después de la sesión</h2>
 <div class="panel panel-gold">
 <ul>
-<li><p><span class="badge badge-gold">6–10 XP</span> Premio XP por jugador.</p></li>
-<li><p>Avances o temporizadores activos claros.</p></li>
-<li><p>Preguntar jugadores: <em>“Una cosa que amabas, una cosa que quieres más de.”</em></p></li>
-<li><p>Observe cualquier fallo que haya tomado para reconciliarse con el texto de las reglas más adelante.</p></li>
+<li><p><span class="badge badge-gold">6–10 XP</span> Concede XP a cada jugador.</p></li>
+<li><p>Haz avanzar o elimina los temporizadores activos.</p></li>
+<li><p>Pregunta a los jugadores: <em>«Una cosa que os haya encantado y una de la que queráis más».</em></p></li>
+<li><p>Anota las decisiones que tomaste para cotejarlas después con el texto de las reglas.</p></li>
 </ul>
 </div>
 </section>
 </section>
 <section class="level1" id="ch:next-steps">
-<h1>Lo que viene después</h1>
+<h1 id="reader-section-48">Qué viene después</h1>
 <section class="level2" id="ready-for-more">
-<h2>¿Listo para Más?</h2>
-<p>Esta Guía Esencial le da una primera sesión completa. Para la experiencia completa:</p>
+<h2 id="reader-section-49">¿Quieres más?</h2>
+<p>Esta guía esencial te da una primera sesión completa. Para la experiencia completa:</p>
 <div class="panel panel-gold">
 <ul>
-<li><p><span class="badge badge-gold">Guía del jugador</span> Atributos, Habilidades, Talentos, sistemas mágicos, avance de personaje, y el mundo.</p></li>
-<li><p><span class="badge badge-blue">DJ Guía basada</span> Timers, fronts, avanzado Punto narrativo gestión, reglas de facción y juego de alto nivel.</p></li>
-<li><p><span class="badge badge-purple">Aventuras</span> <em>Sangre y seda</em> (defensiva de aldea), <em>Más allá de Millhaven</em> (mediación) <em>La Puerta de Brass</em>
-(heist)</p></li>
+<li><p><span class="badge badge-gold">Guía del jugador</span> Atributos, Habilidades, Talentos, sistemas mágicos, progresión de personajes y el mundo.</p></li>
+<li><p><span class="badge badge-blue">Guía del DJ</span> Temporizadores, frentes, gestión avanzada de los Golpes de la Historia, reglas de facciones y juego de alto nivel.</p></li>
+<li><p><span class="badge badge-purple">Aventuras</span> <em>Blood and Silk</em> (defensa de una aldea), <em>Beyond Millhaven</em> (mediación), <em>The Brass Gate</em> (golpe).</p></li>
 </ul>
 </div>
-<p class="text-sm text-muted">Todo disponible bajo CC-BY del autor.</p>
+<p class="text-sm text-muted">Todo disponible del autor bajo licencia CC-BY.</p>
 </section>
 <section class="level2" id="where-to-go-next">
-<h2>Dónde ir Siguiente</h2>
+<h2 id="reader-section-50">Adónde ir ahora</h2>
 <section class="level3 unnumbered" id="build-your-own-character">
-<h3 class="unnumbered">Construya su propio personaje</h3>
-<p>Utilice las reglas de creación de personajes en Capítulo 3 para construir un personaje personalizado. Experimente con diferentes atributos, habilidades y talentos.</p>
+<h3 class="unnumbered">Crea tu propio personaje</h3>
+<p>Usa las reglas de creación de personajes del capítulo 3 para crear un personaje a medida. Experimenta con distintos Atributos, Habilidades y Talentos.</p>
 </section>
 <section class="level3 unnumbered" id="run-your-own-adventure">
-<h3 class="unnumbered">Ejecuta tu propia aventura</h3>
-<p>Utilice el marco del Capítulo 5 para diseñar sus propias aventuras:</p>
+<h3 class="unnumbered">Dirige tu propia aventura</h3>
+<p>Usa el marco del capítulo 5 para diseñar tus propias aventuras:</p>
 <div class="panel panel-blue">
 <ul>
-<li><p>Definir un problema (la plaga, la linterna maldecida).</p></li>
-<li><p>Define una ubicación (el barrow).</p></li>
-<li><p>Define a un rival (Quick Lena).</p></li>
-<li><p>Establece temporizadores (Barrow Collapse, Lena’s Agenda).</p></li>
+<li><p>Define un problema (la plaga, el farol maldito).</p></li>
+<li><p>Define un lugar (el túmulo).</p></li>
+<li><p>Define un rival (Lena la Rápida).</p></li>
+<li><p>Fija temporizadores (Derrumbe del túmulo, El plan de Lena).</p></li>
 <li><p>Deja que los jugadores elijan su camino.</p></li>
 </ul>
 </div>
 </section>
 <section class="level3 unnumbered" id="expand-the-world">
-<h3 class="unnumbered">Ampliar el mundo</h3>
-<p>Fate's Edge se encuentra en un mundo rico de magia antigua, imperios caídos y culturas vibrantes. Explore las regiones del Amaranthine: Ecktoria’s salas de mármol, los Mistlands envueltos en niebla, el reino fracturado de Vhasia, y mucho más.</p>
+<h3 class="unnumbered">Amplía el mundo</h3>
+<p>Fate’s Edge transcurre en un mundo rico en magia antigua, imperios caídos y culturas vibrantes. Explora las regiones del Amaranthine: los salones de mármol de Ecktoria, las Tierras de la Niebla envueltas en bruma, el reino fracturado de Vhasia y mucho más.</p>
 </section>
 </section>
 <section class="level2" id="final-thought">
-<h2>Pensamiento final</h2>
-<p>Tienes todo lo que necesitas para jugar Fate's Edge. Ahora recoge tus dados, respira y entra en el Edge. El mundo está esperando.</p>
+<h2 id="reader-section-51">Una última idea</h2>
+<p>Tienes todo lo que necesitas para jugar a Fate’s Edge. Ahora reúne tus dados, respira hondo y adéntrate en el Filo. El mundo te espera.</p>
 </section>
 </section>
 <section class="level1" id="ch:quick-reference">
-<h1>Referencia rápida</h1>
+<h1 id="reader-section-52">Referencia rápida</h1>
 <section class="level2" id="core-resolution">
-<h2>Resolución básica</h2>
+<h2 id="reader-section-53">Resolución básica</h2>
 <div class="panel panel-gold">
 <ol>
-<li><p>Declare la intención y el enfoque (Attribute + Habilidad).</p></li>
-<li><p>DJ establece Posición y DV.</p></li>
-<li><p>Roll reserva de dados.</p></li>
-<li><p>Contables éxitos (6+; 10 = 2 éxitos) y Puntos narrativos (1s).</p></li>
-<li><p>Aplicar Matrix Resultado.</p></li>
-<li><p>DJ gasta SB.</p></li>
-<li><p>Los jugadores marcan recursos.</p></li>
+<li><p>Declara tu intención y tu enfoque (Atributo + Habilidad).</p></li>
+<li><p>El DJ fija la Posición y la DV.</p></li>
+<li><p>Tira la reserva de dados.</p></li>
+<li><p>Cuenta los éxitos (6+; 10 = 2 éxitos) y los Golpes de la Historia (los 1).</p></li>
+<li><p>Aplica la Matriz de Resultados.</p></li>
+<li><p>El DJ gasta SB.</p></li>
+<li><p>El jugador marca sus recursos.</p></li>
 </ol>
 </div>
 </section>
 <section class="level2" id="difficulty-value-dv">
-<h2>Valor de dificultad (DV)</h2>
+<h2 id="reader-section-54">Valor de Dificultad (DV)</h2>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
 <tr><th style="text-align: left;"><strong>DV</strong></th><th style="text-align: left;"><strong>Situación</strong></th></tr>
 </thead>
 <tbody>
 <tr><td style="text-align: left;">2</td><td style="text-align: left;">Rutina, sin presión.</td></tr>
-<tr><td style="text-align: left;">3</td><td style="text-align: left;">Default — leve oposición.</td></tr>
-<tr><td style="text-align: left;">4</td><td style="text-align: left;">Resistencia seria dura —.</td></tr>
-<tr><td style="text-align: left;">5+</td><td style="text-align: left;">Extrema — juego dramático.</td></tr>
+<tr><td style="text-align: left;">3</td><td style="text-align: left;">Por defecto: oposición leve.</td></tr>
+<tr><td style="text-align: left;">4</td><td style="text-align: left;">Difícil: resistencia seria.</td></tr>
+<tr><td style="text-align: left;">5+</td><td style="text-align: left;">Extremo: apuesta dramática.</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <section class="level2" id="position">
-<h2>Posición</h2>
+<h2 id="reader-section-55">Posición</h2>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
 <tr><th style="text-align: left;"><strong>Posición</strong></th><th style="text-align: left;"><strong>Narrativa</strong></th><th style="text-align: left;"><strong>Efecto</strong></th></tr>
 </thead>
 <tbody>
-<tr><td style="text-align: left;">Dominante</td><td style="text-align: left;">Ventaja</td><td style="text-align: left;">Re-rollar un fallo.</td></tr>
-<tr><td style="text-align: left;">Controlada</td><td style="text-align: left;">Normal</td><td style="text-align: left;">Sin repeticiones de dados.</td></tr>
-<tr><td style="text-align: left;">Desesperada</td><td style="text-align: left;">Bajo las duresas</td><td style="text-align: left;">Re-rollar un éxito.</td></tr>
+<tr><td style="text-align: left;">Dominante</td><td style="text-align: left;">Ventaja</td><td style="text-align: left;">Repite un fallo.</td></tr>
+<tr><td style="text-align: left;">Controlado</td><td style="text-align: left;">Normal</td><td style="text-align: left;">Sin repeticiones.</td></tr>
+<tr><td style="text-align: left;">Desesperado</td><td style="text-align: left;">Bajo presión</td><td style="text-align: left;">Repite un éxito.</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <section class="level2" id="outcome-matrix">
-<h2>Matriz de resultados</h2>
+<h2 id="reader-section-56">Matriz de Resultados</h2>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
 <tr><th style="text-align: left;"><strong>Resultado de la tirada</strong></th><th style="text-align: left;"><strong>Resultado</strong></th><th style="text-align: left;"><strong>Qué ocurre</strong></th></tr>
 </thead>
 <tbody>
-<tr><td style="text-align: left;">Siendo <span class="math inline">≥</span> DV, SB = 0</td><td style="text-align: left;">Éxito limpio</td><td style="text-align: left;">Intención alcanzada.</td></tr>
-<tr><td style="text-align: left;">Siendo <span class="math inline">≥</span> DV, SB &gt; 0</td><td style="text-align: left;">Éxito con SB</td><td style="text-align: left;">Intent achieved; DJ gasta SB.</td></tr>
-<tr><td style="text-align: left;">0 &lt; S &lt; DV</td><td style="text-align: left;">Resultado parcial</td><td style="text-align: left;">Progresos; ganancia 1 Bono.</td></tr>
-<tr><td style="text-align: left;">S = 0</td><td style="text-align: left;">Fallo</td><td style="text-align: left;">No progreso; ganancia 2 Bonos; DJ escala.</td></tr>
+<tr><td style="text-align: left;">É <span class="math inline">≥</span> DV, SB = 0</td><td style="text-align: left;">Éxito Limpio</td><td style="text-align: left;">Logras tu intención.</td></tr>
+<tr><td style="text-align: left;">É <span class="math inline">≥</span> DV, SB &gt; 0</td><td style="text-align: left;">Éxito con SB</td><td style="text-align: left;">Logras tu intención; el DJ gasta SB.</td></tr>
+<tr><td style="text-align: left;">0 &lt; É &lt; DV</td><td style="text-align: left;">Éxito Parcial</td><td style="text-align: left;">Avanzas; ganas 1 Favor.</td></tr>
+<tr><td style="text-align: left;">S = 0</td><td style="text-align: left;">Fallo</td><td style="text-align: left;">Sin avance; ganas 2 Favores; el DJ intensifica.</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <section class="level2" id="boons">
-<h2>Bonos</h2>
+<h2 id="reader-section-57">Favores</h2>
 <div class="panel panel-green">
 <ul>
-<li><p><span class="badge badge-green">Max sostuvo: 5</span></p></li>
-<li><p><strong>Obtener:</strong> resultado parcial (1 Bono), fallo (2 Bonos), vínculo-driven action (1 Bono).</p></li>
-<li><p><strong>Gastar:</strong> Re-rollar una muerte, mejorar la posición, activar recurso.</p></li>
-<li><p><strong>Convertir:</strong> 2 Bonos <span class="math inline">→</span> 1 XP (una vez por sesión, max 2 XP a través de la conversión).</p></li>
+<li><p><span class="badge badge-green">Máximo en reserva: 5</span></p></li>
+<li><p><strong>Ganar:</strong> Éxito Parcial (1 Favor), Fallo (2 Favores), acción guiada por un vínculo (1 Favor).</p></li>
+<li><p><strong>Gastar:</strong> repetir un dado, mejorar la Posición, activar un Recurso.</p></li>
+<li><p><strong>Convertir:</strong> 2 Favores <span class="math inline">→</span> 1 XP (una vez por sesión, máx. 2 XP mediante conversión).</p></li>
 </ul>
 </div>
 </section>
 <section class="level2" id="fatigue-and-harm-1">
-<h2>Fatiga y Daño</h2>
+<h2 id="reader-section-58">Fatiga y Daño</h2>
 <div class="panel panel-red">
 <ul>
-<li><p>Fatiga track = Body.</p></li>
-<li><p>Cada Fatiga empeora Posición (o –1 muere si ya está desesperado).</p></li>
-<li><p>Fatiga sobreflujo <span class="math inline">→</span> Daño + 1, claro Fatiga.</p></li>
-<li><p>Daño: 1 (– 1 die), 2 (– 1 die), 3 (incapacitado).</p></li>
+<li><p>Contador de Fatiga = Cuerpo.</p></li>
+<li><p>Cada Fatiga empeora la Posición (o –1 dado si ya estás en Desesperado).</p></li>
+<li><p>Desbordamiento de Fatiga <span class="math inline">→</span> Daño +1, elimina la Fatiga.</p></li>
+<li><p>Daño: 1 (–1 dado), 2 (–1 dado), 3 (incapacitado).</p></li>
 </ul>
 </div>
 </section>
 <section class="level2" id="armor-conversion-1">
-<h2>Armor Conversión</h2>
+<h2 id="reader-section-59">Conversión de la Armadura</h2>
 <div class="table-wrap">
-<table>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead>
 <tr><th style="text-align: left;"><strong>Armadura</strong></th><th style="text-align: left;"><strong>Daño 1</strong></th><th style="text-align: left;"><strong>Daño 2</strong></th><th style="text-align: left;"><strong>Daño 3</strong></th></tr>
 </thead>
@@ -1338,59 +1168,58 @@
 <tr><td style="text-align: left;">Media</td><td style="text-align: left;">Fatiga 1</td><td style="text-align: left;">Fatiga 1</td><td style="text-align: left;">Daño 2 + Fatiga 1</td></tr>
 <tr><td style="text-align: left;">Pesada</td><td style="text-align: left;">Fatiga 1</td><td style="text-align: left;">Fatiga 1</td><td style="text-align: left;">Fatiga 2</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
 </section>
 <section class="level2" id="recovery-1">
-<h2>Recuperación</h2>
+<h2 id="reader-section-60">Recuperación</h2>
 <ul>
-<li><p><strong>Fatiga:</strong> Descanso corto (1 hora) elimina 2. Noche completa elimina todos.</p></li>
-<li><p><strong>Daño:</strong> Cuidado médico o curación mágica. Recuperación natural: 1 semana por nivel.</p></li>
+<li><p><strong>Fatiga:</strong> un descanso corto (1 hora) elimina 2. Una noche completa la elimina toda.</p></li>
+<li><p><strong>Daño:</strong> atención médica o curación mágica. Recuperación natural: 1 semana por nivel.</p></li>
 </ul>
 </section>
 <section class="level2" id="combat-quick-reference">
-<h2>Combatir la referencia rápida</h2>
+<h2 id="reader-section-61">Referencia rápida de combate</h2>
 <div class="panel panel-red">
 <ul>
-<li><p><strong>Turno:</strong> 1 Acción + 1 Move.</p></li>
-<li><p><strong>Mover:</strong> Shift una banda de gama (Close <span class="math inline">↔︎</span> Cerca de <span class="math inline">↔︎</span>
-Alcance <span class="math inline">↔︎</span> Far).</p></li>
-<li><p><strong>Dash (Acción):</strong> Mueva dos bandas; siguiente defensa Desesperada.</p></li>
-<li><p><strong>Separación (Acción):</strong> Mover no provoca ataques de oportunidad.</p></li>
-<li><p><strong>Ataque de oportunidad:</strong> Salir de cerca sin separación provoca un ataque libre de melee.</p></li>
+<li><p><strong>Turno:</strong> 1 acción + 1 movimiento.</p></li>
+<li><p><strong>Movimiento:</strong> cambia una banda de alcance (Contacto <span class="math inline">↔︎</span> Cerca <span class="math inline">↔︎</span> Alcance <span class="math inline">↔︎</span> Lejos).</p></li>
+<li><p><strong>Carrera (acción):</strong> te mueves dos bandas; tu siguiente defensa es Desesperada.</p></li>
+<li><p><strong>Retirarse (acción):</strong> el movimiento no provoca ataques de oportunidad.</p></li>
+<li><p><strong>Ataque de oportunidad:</strong> salir de Contacto sin Retirarse provoca un ataque cuerpo a cuerpo gratuito.</p></li>
 </ul>
 </div>
 </section>
 <section class="level2" id="timers-quick-reference">
-<h2>Timers Quick Referencia</h2>
+<h2 id="reader-section-62">Referencia rápida de temporizadores</h2>
 <div class="panel panel-purple">
 <ul>
-<li><p><span class="badge badge-green">4 segmentos atractivos</span> Corto plazo (patrulla de guardia, puerta de rotura)</p></li>
-<li><p><span class="badge badge-gold">6 segmentos atractivos</span> Escena estándar (ritual, escape)</p></li>
-<li><p><span class="badge badge-red">8 + segmentos</span> A largo plazo (facción, campaña)</p></li>
-<li><p><strong>Tick en:</strong> resultado parcial/fallo, SB gastar, la demanda de ficción</p></li>
-<li><p><strong>Cuando esté lleno:</strong> Definido evento se produce</p></li>
-<li><p><strong>Límite:</strong> 3 temporizadores activos por escena máxima</p></li>
+<li><p><span class="badge badge-green">4 segmentos</span> Corto plazo (patrulla, puerta que cede)</p></li>
+<li><p><span class="badge badge-gold">6 segmentos</span> Escena estándar (ritual, huida)</p></li>
+<li><p><span class="badge badge-red">8+ segmentos</span> Largo plazo (facción, campaña)</p></li>
+<li><p><strong>Se marca con:</strong> Éxito Parcial/Fallo, gasto de SB, exigencia de la ficción</p></li>
+<li><p><strong>Cuando se llena:</strong> ocurre el suceso definido</p></li>
+<li><p><strong>Recomendación:</strong> no mantengas más de 3 temporizadores activos a la vez; cámbialos entre escenas o encuentros</p></li>
 </ul>
 </div>
 </section>
 <section class="level2" id="hedge-gifts-quick-reference">
-<h2>Regalos de cobertura rápida Referencia</h2>
+<h2 id="reader-section-63">Referencia rápida de los Dones del Seto</h2>
 <div class="panel panel-gold">
 <ul>
-<li><p><span class="badge badge-gold">4 XP</span> <strong>Artesanía del Hedge:</strong> Aprende dos regalos de cobertura.</p></li>
-<li><p><strong>Sin tirada, sin costo.</strong> Los regalos trabajan dentro de sus límites declarados.</p></li>
-<li><p><strong>Mano de la Mancha:</strong> Remove 1 Fatiga (once/scene).</p></li>
-<li><p><strong>Nudo de favor:</strong> +1 muere a un tipo de tirada (once/scene).</p></li>
-<li><p><strong>Mano de calentamiento:</strong> La siguiente acción física +1 muere o –1 muere.</p></li>
-<li><p><strong>Sentido del hogar:</strong> Hacer un sí/no pregunta acerca de un umbral.</p></li>
-<li><p><strong>Línea de sal:</strong> Dejar los espíritus de cruzar.</p></li>
-<li><p><strong>El Candelabro Inalterado:</strong> Extinguir una fuente de luz (una vez/sesión).</p></li>
+<li><p><span class="badge badge-gold">4 XP</span> <strong>Oficio del Seto:</strong> aprendes dos Dones del Seto.</p></li>
+<li><p><strong>Sin tirada, sin coste.</strong> Los Dones funcionan dentro de los límites indicados.</p></li>
+<li><p><strong>Mano Firme:</strong> elimina 1 de Fatiga (una vez por escena).</p></li>
+<li><p><strong>Nudo del Favor:</strong> +1 dado a un tipo de tirada (una vez por escena).</p></li>
+<li><p><strong>Mano Cálida:</strong> siguiente acción física +1 dado o –1 dado.</p></li>
+<li><p><strong>Sentido del Hogar:</strong> una pregunta de sí o no sobre un umbral.</p></li>
+<li><p><strong>Línea de Sal:</strong> impide cruzar a los espíritus.</p></li>
+<li><p><strong>La Vela Apagada:</strong> apaga una fuente de luz (una vez por sesión).</p></li>
 </ul>
 </div>
 </section>
 </section>
-</div>
+</section></div>
 <script>
     function searchContent() {
         const query = document.getElementById('searchInput')?.value.toLowerCase();
@@ -1407,6 +1236,5 @@ Alcance <span class="math inline">↔︎</span> Far).</p></li>
         }
     }
 </script>
-</body>
+</article></body>
 </html>
-

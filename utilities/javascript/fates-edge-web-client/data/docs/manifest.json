@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-11-30T15:26:20.393Z",
+  "generated": "2026-12-01T14:37:32.621Z",
   "documents": [
     {
       "id": "srd",
@@ -651,8 +651,8 @@
       "active": true
     },
     {
-      "id": "fate_s_edge_gu_a_del_dj_cap_tulo_2_procedimientos_b_sicos_espa_ol",
-      "title": "Fate's Edge — Guía del DJ — Capítulo 2: Procedimientos básicos (Español)",
+      "id": "fate_s_edge_gu_a_del_dj_cap_tulo_3_dirigir_la_partida_procedimientos_b_sicos_espa_ol",
+      "title": "Fate’s Edge — Guía del DJ — Capítulo 3: Dirigir la partida: procedimientos básicos (Español)",
       "file": "DJ-02-Procedimientos-basicos.html",
       "path": "/data/docs/es/",
       "category": "es",
@@ -895,8 +895,8 @@
       "active": true
     },
     {
-      "id": "fr_fate_s_edge_guide_du_mj_chapitre_2_proc_dures_de_base_fran_ais",
-      "title": "Fate's Edge Guide du MJ — Chapitre 2 : Procédures de base (Français)",
+      "id": "fr_fate_s_edge_guide_du_mj_chapitre_3_mener_la_partie_proc_dures_de_base_fran_ais",
+      "title": "Fate’s Edge Guide du MJ — Chapitre 3 : Mener la partie : procédures de base (Français)",
       "file": "DJ-02-Procedures-de-base.html",
       "path": "/data/docs/fr/",
       "category": "fr",
@@ -905,8 +905,8 @@
       "active": true
     },
     {
-      "id": "de_fate_s_edge_sl_handbuch_kapitel_2_grundlegende_abl_ufe_deutsch",
-      "title": "Fate's Edge SL-Handbuch — Kapitel 2: Grundlegende Abläufe (Deutsch)",
+      "id": "de_fate_s_edge_sl_handbuch_kapitel_3_das_spiel_leiten_kernabl_ufe_deutsch",
+      "title": "Fate’s Edge SL-Handbuch — Kapitel 3: Das Spiel leiten: Kernabläufe (Deutsch)",
       "file": "SL-02-Grundlegende-Ablaeufe.html",
       "path": "/data/docs/de/",
       "category": "de",

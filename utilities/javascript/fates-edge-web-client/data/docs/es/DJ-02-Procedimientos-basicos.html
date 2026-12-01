@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <!-- ============ GM-_-Guide-_-02-_-Core-_-Procedures.html ============ -->
 <!DOCTYPE html>
 
@@ -5,7 +6,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Fate's Edge — Guía del DJ — Capítulo 2: Procedimientos básicos (Español)</title>
+<title>Fate’s Edge — Guía del DJ — Capítulo 3: Dirigir la partida: procedimientos básicos (Español)</title>
 <style>
     :root {
         --bg1: #0d0d1a;
@@ -105,513 +106,737 @@
     .flow-list li { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.4rem 0.7rem; margin: 0.3rem 0; }
     .flow-list .flow-arrow { text-align: center; color: var(--text3); margin: 0.1rem 0; }
 </style>
-</head>
-<body><aside class="translation-notice" lang="es">Versión en español. Traducción asistida; revisión editorial integral pendiente. <a href="../gm-guide/GM-_-Guide-_-02-_-Core-_-Procedures.html" hreflang="en">Consultar el original en inglés</a></aside>
-<h1>Capítulo 2: Ejecutando el Juego —</h1>
-<p class="subtitle">Fate's Edge DJ Guía — Capítulo 2</p>
-<div class="panel panel-blue">
-<div class="panel-title">Ejecutando Fate's Edge — Procedimientos básicos en Breve Prueba</div>
-<p><strong>Su trabajo:</strong> Presión del marco, consecuencias de la pista, dejar que la ficción avance.</p>
-<p><strong>Ajustes predeterminados</strong> — DV = 3 · Posición = Controlada · Un corto temporizador automático</p>
-<p><strong>El Loop Core (toda acción significativa)</strong></p>
+<style data-fe-reader-added="styles">
+.fe-reading-document { line-height: 1.75; min-width: 0; overflow-wrap: break-word; }
+.fe-reading-document h1 { margin-top: 3.5rem; margin-bottom: 1.2rem; line-height: 1.25; }
+.fe-reading-document h2 { margin-top: 3rem; margin-bottom: 1rem; padding-top: .6rem; line-height: 1.3; }
+.fe-reading-document h3 { margin-top: 2.2rem; margin-bottom: .8rem; line-height: 1.35; }
+.fe-reading-document h4, .fe-reading-document h5, .fe-reading-document h6 { margin-top: 1.7rem; margin-bottom: .6rem; }
+.fe-reading-document p { margin-block: .8rem; }
+.fe-reading-document li { margin-block: .35rem; }
+.fe-reading-document :target { scroll-margin-top: 2rem; }
+.fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { padding: 1rem 1.2rem; margin-block: 1.2rem 2rem; border: 1px solid var(--border, #888); border-radius: .5rem; font-family: system-ui, sans-serif; text-align: start; font-size: .95rem; line-height: 1.6; }
+.fe-reading-document .fe-reader-note p { margin: .5rem 0; }
+.fe-reading-document .fe-reader-note nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.fe-reading-document .fe-reader-contents summary { cursor: pointer; font-weight: 600; }
+.fe-reading-document .fe-reader-contents ul { padding-inline-start: 1.3rem; }
+.fe-reading-document .fe-table-scroll { max-width: 100%; overflow-x: auto; margin-block: 1.2rem; }
+.fe-reading-document .fe-table-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.fe-reading-document img { max-width: 100%; height: auto; }
+.fe-reading-document pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 600px) { .fe-reading-document h1 { font-size: 1.8rem; } .fe-reading-document h2 { font-size: 1.5rem; } .fe-reading-document .fe-reader-note { padding: .8rem; } }
+@media print { .fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { display: none; } .fe-reading-document h1, .fe-reading-document h2, .fe-reading-document h3 { break-after: avoid; } .fe-reading-document .fe-table-scroll { overflow: visible; } }
+</style></head>
+<body><aside class="translation-notice" lang="es">Versión en español. Traducción asistida; revisión editorial integral pendiente. <a href="../gm-guide/GM-_-Guide-_-02-_-Core-_-Procedures.html" hreflang="en">Consultar el original en inglés</a></aside><article class="fe-reading-document" data-fe-reader-wrapper="content"><aside aria-label="Reading context" class="fe-reader-note" data-fe-reader-added="orientation"><p><strong>Guía del DJ</strong></p><p>Léelo como orientación para preparar y arbitrar. Empieza por los procedimientos básicos y después usa la sección que corresponda a la situación de tu mesa. Ten presente el ciclo de resolución al aplicar un procedimiento especializado.</p><p><strong>Guía del DJ</strong> · Capítulo 3 · Dirigir la partida: procedimientos básicos</p><nav aria-label="Book navigation"><a href="../gm-guide/index.html">Índice del libro</a><a href="../gm-guide/GM-_-Guide-_-02a-_-The-_-GMs-_-Job.html">Capítulo anterior</a><a href="../gm-guide/GM-_-Guide-_-03-_-Managing-_-Resources.html">Capítulo siguiente</a></nav><nav aria-label="Library reading links"><a href="../resources/Reading-Guide.html">Por dónde empezar: guía de lectura de la biblioteca</a><a href="../srd/index.html">Mecánica básica</a><a href="../complete-worldbook/index.html">Ambientación: viajes / libro del mundo</a></nav></aside><details class="fe-reader-contents" data-fe-reader-added="contents"><summary>En esta página</summary><ul><li><a href="#reader-section-1">Dirigir la partida: procedimientos básicos</a></li><li><a href="#how-to-think-in-fate-s-edge">Cómo pensar en Fate’s Edge</a></li><li><a href="#narrative-time-rounds-turns-scenes-and-arcs">Tiempo narrativo: asaltos, turnos, escenas y arcos</a></li><li><a href="#the-core-resolution-cycle">El ciclo básico de resolución</a></li><li><a href="#position-difficulty-value">Posición y Valor de Dificultad</a></li><li><a href="#learning-through-examples">Aprender con ejemplos</a></li><li><a href="#risk-as-the-engine-of-drama">El riesgo como motor del drama</a></li><li><a href="#your-toolkit">Tu caja de herramientas</a></li></ul></details><article class="fe-reading-document"><span class="legacy-anchor" id="risk"></span><span class="legacy-anchor" id="learning-examples"></span><span class="legacy-anchor" id="position-dv"></span><span class="legacy-anchor" id="resolution-cycle"></span><span class="legacy-anchor" id="narrative-time"></span><span class="legacy-anchor" id="core-loop"></span><span class="legacy-anchor" id="mindset"></span><h1 id="reader-section-1">Dirigir la partida: procedimientos básicos</h1><p class="subtitle">Capítulo 3 · Dirigir la partida: procedimientos básicos</p><section class="level2" id="ch:gm-core">
+<blockquote>
+<p><strong><strong>Dirigir Fate’s Edge: los procedimientos básicos en breve</strong></strong></p>
+<p><strong>Tu trabajo:</strong> plantear presión, llevar la cuenta de las consecuencias y dejar que la ficción avance.</p>
+<p><strong>Valores por defecto</strong> DV = 3 Posición = Controlado Un temporizador corto</p>
+<p><strong>El ciclo básico (cada acción significativa)</strong></p>
 <ol>
-<li>El jugador declara la intención &amp; acercamiento (Attribute + Habilidad)</li>
-<li>Usted declara la Posición &amp; establecer relevantes Timers</li>
-<li>tiradas de jugadores d10; cuentan valores <strong>Éxitos</strong> 6–9 = 1, a 10 = 2) &amp; <strong>Puntos narrativos (1s)</strong></li>
-<li>Comparar con DV → utilizar el <strong>Matriz de resultados</strong></li>
-<li>Aplicar las consecuencias &amp; actualizar la ficción</li>
+<li><p>El jugador declara su intención y su enfoque (Atributo + Habilidad)</p></li>
+<li><p>Tú declaras la Posición y fijas los temporizadores pertinentes</p></li>
+<li><p>El jugador tira d10; cuenta los <strong>éxitos (6+)</strong> y los <strong>Golpes de la Historia (1)</strong></p></li>
+<li><p>Compara con la DV → usa la <strong>Matriz de Resultados</strong></p></li>
+<li><p>Aplica las consecuencias y actualiza la ficción</p></li>
 </ol>
-<p><strong>Matriz del resultado (lo que haces)</strong></p>
+<p><strong>Matriz de Resultados (lo que haces tú)</strong></p>
 <ul>
-<li><strong>Éxito limpio</strong> (S ≥ DV, SB= 0) → intent achieved, no complication ganancias</li>
-<li><strong>Éxito con SB</strong> (S ≥ DV, SB &gt; 0) → intent achieved, spend SB for a twist</li>
-<li><strong>Resultado parcial</strong> (0 &lt; S &lt; DV) → progreso realizado, gana el jugador 1 Bono</li>
-<li><strong>Fallo</strong> (S = 0) → ningún progreso, el jugador gana 2 Bonos, gastar SB para escalar el compromiso</li>
+<li><p><strong>Éxito Limpio</strong> (S ≥ DV, SB=0) → se logra la intención, sin complicaciones</p></li>
+<li><p><strong>Éxito con SB</strong> (S ≥ DV, SB&gt;0) → se logra la intención; gasta SB para dar un giro</p></li>
+<li><p><strong>Éxito Parcial</strong> (0 &lt; S &lt; DV) → hay progreso; el jugador gana 1 Favor</p></li>
+<li><p><strong>Fallo</strong> (S = 0) → sin progreso; una tirada significativa otorga 2 Favores; gasta SB para escalar</p></li>
 </ul>
-<p><strong>Puntos narrativos (SB) — gastarlos para crear drama</strong></p>
+<p><strong>Golpes de la Historia (SB): gástalos para crear drama</strong></p>
 <ul>
-<li><strong>1 SB:</strong> Menor — ruido, marcar un temporizador, pequeño setback</li>
-<li><strong>2 SB:</strong> Moderado — alarma levantada, perder ventaja, empeorando la posición</li>
-<li><strong>3 + SB:</strong> Mayor — refuerzos, cambio de escena, romper un activo</li>
+<li><p><strong>1 SB:</strong> Menor: ruido, avanza un temporizador, pequeño contratiempo</p></li>
+<li><p><strong>2 SB:</strong> Moderado: salta la alarma, se pierde la ventaja, empeora la Posición</p></li>
+<li><p><strong>3+ SB:</strong> Mayor: refuerzos, cambio de escena, se rompe un recurso</p></li>
 </ul>
-<p><strong>Regla de Oro</strong><br/>
-<em>Cuando en duda, haga un fallo que mantenga la historia en movimiento.</em><br/>
-    Set DV=3, Posición=Controlada, pide el tirada y resuelve con la matriz de resultados.</p>
-</div>
-<div class="panel">
-<p><strong>Posición</strong> (Dominant/Controlled/Desperate) = ¿Qué tan arriesgado es esta acción? — determina la gravedad de la falla y re-tiradas.<br/>
-<strong>Efecto</strong> (Limited/Standard/Great) = ¿Cuánto se obtiene en un éxito? — determina el alcance, la escala o la calidad.</p>
-<p class="text-sm"><em>Ejemplo:</em> Desarmar una trampa — Efecto limitado permite a una persona cruzar, Standard permite dos, Grande permite a los cuatro.</p>
-</div>
-<div class="panel panel-green">
-<div class="panel-title">¿Primer tiempo DJ?</div>
-<p>Usted no necesita memorizar este capítulo antes de su primera sesión. Aquí es lo que realmente necesita:</p>
+<p><strong>Regla de oro</strong></p>
+<p><em>En caso de duda, toma una decisión que mantenga la historia en marcha.</em><br/>Fija DV=3, Posición=Controlado, pide la tirada y resuelve con la Matriz de Resultados.</p>
+</blockquote>
+<blockquote>
+<p><strong>Posición y Efecto: riesgo frente a recompensa</strong></p>
+<p><strong>Posición</strong> (Dominante/Controlado/Desesperado) = ¿Cuán arriesgada es esta acción? Determina la gravedad del fallo y las repeticiones.<br/><strong>Efecto</strong> (Limitado/Estándar/Grandioso) = ¿Cuánto logras con un éxito? Determina el alcance, la escala o la calidad.</p>
+<p><em>Ejemplo:</em> desactivar una trampa: con Efecto Limitado cruza una persona, con Estándar dos y con Grandioso las cuatro.</p>
+</blockquote>
+<blockquote>
+<p><strong>¿Primera vez como DJ? Empieza aquí</strong></p>
+<p>No necesitas memorizar este capítulo antes de tu primera sesión. Esto es lo que de verdad necesitas:</p>
 <ol>
-<li><strong>El núcleo de loop</strong> (arriba) — conoce los cinco pasos.</li>
-<li><strong>DV 3, Posición Controlada</strong> — su configuración predeterminada.</li>
-<li><strong>La Matrix del resultado</strong> — Limpia/SB/resultado parcial/fallo.</li>
-<li><strong>Spend SB early inminente</strong> — una complicación fuerte es mejor que tres débiles.</li>
+<li><p><strong>El ciclo básico</strong> (arriba): conoce los cinco pasos.</p></li>
+<li><p><strong>DV 3, Posición Controlado</strong>: tus valores por defecto.</p></li>
+<li><p><strong>La Matriz de Resultados</strong>: Limpio/SB/Parcial/Fallo.</p></li>
+<li><p><strong>Gasta los SB pronto</strong>: una complicación fuerte vale más que tres débiles.</p></li>
 </ol>
-<p>Todo lo demás en este capítulo es material de referencia. <strong>Usted puede ejecutar una sesión completa con sólo estas cuatro cosas.</strong> Los ejemplos al final del capítulo te mostrarán cómo.</p>
-<p><em>Cuando te olvides de una regla — y tú — caerás de nuevo en la Regla de Oro. La historia viene primero.</em></p>
-</div>
-<div class="panel panel-red">
-<div class="panel-title">Vender la acción — Cuando los jugadores te dan oro</div>
-<blockquote>"No me digas que columpias tu espada. Muéstrame el polvo en tus ojos, el temblor en tu brazo, la oración desesperada que susurras al Viajero."<br/>
-    "Y no sólo pintar una bonita imagen — me muestran lo que su personaje arriesga, teme o ama en este momento."</blockquote>
-<p>Cuando un jugador cambia <strong>vende la acción</strong> — no por amontonar en adjetivos, sino por revelar lo que su personaje se preocupa, lo que ellos soportan perder, o por qué este momento importa — usted tiene permiso para darles un borde mecánico. <strong>juego de roles inversión</strong>, no vocabulario.</p>
-<p><strong>Cómo gobernarlo</strong></p>
+<p>Todo lo demás de este capítulo es material de consulta. <strong>Puedes dirigir una sesión completa solo con estas cuatro cosas.</strong> Los ejemplos del final del capítulo te mostrarán cómo.</p>
+<p><em>Cuando olvides una regla (y la olvidarás), recurre a la Regla de Oro. La historia es lo primero.</em></p>
+</blockquote>
+<blockquote>
+<p><strong>Vender la acción</strong></p>
+<p><em>«No me digas solo que blandes la espada. Muéstrame el polvo en tus ojos, el temblor de tu brazo, la plegaria desesperada que le susurras al Viajero».</em><br/><em>«Y no te limites a pintar un cuadro bonito: muéstrame lo que tu personaje arriesga, teme o ama en este momento».</em></p>
+<p>Cuando un jugador <strong>vende la acción</strong> (no amontonando adjetivos, sino revelando qué le importa a su personaje, qué puede perder o por qué este momento importa), tienes permiso para darle una ventaja mecánica. Es una recompensa por la <strong>implicación interpretativa</strong>, no por el vocabulario.</p>
+<p><strong>Cómo arbitrarlo</strong></p>
 <ul>
-<li><strong>Descripción básica:</strong> "Ataco el duende." — Sin bonificación.</li>
-<li><strong>Descripción táctica:</strong> El jugador utiliza el medio ambiente, posicionamiento o una táctica inteligente. <em>Ejemplo:</em> "Confio en lo alto, luego me llevo el hombro al escudo del duende, empujándolo a un lado para abrir su flanco." → <strong>Mejorar la posición por un paso</strong> (por ejemplo, Controlado → Dominant) para este tirada.</li>
-<li><strong>Descripción basada en el personaje:</strong> El jugador declara una apuesta, invoca un vínculo, revela un miedo, o hace una elección difícil visible. <em>Una frase de corazón cuenta más que un párrafo de adjetivos.</em> <em>Ejemplo:</em> "Pienso en mi madre, que murió porque no era lo suficientemente valiente. No dejaré que eso suceda de nuevo. Planto mis pies y me atrevo al duende a pasar por mí." → <strong>Mejorar la posición por un paso <em>y</em> banco 1 Punto narrativo</strong> (o actualizar Efecto por un paso, su elección).</li>
+<li><p><strong>Descripción básica:</strong> «Ataco al goblin». Sin bonificación.</p></li>
+<li><p><strong>Descripción táctica:</strong> el jugador usa el entorno, la posición o una táctica ingeniosa. <em>Ejemplo:</em> «Amago arriba y luego le meto el hombro contra el escudo al goblin, apartándolo para abrirle el flanco». Puedes recompensarlo con una ventaja mecánica: mejorar la Posición un paso, añadir un dado a la reserva o guardar un Golpe de la Historia para gastarlo más tarde.</p></li>
+<li><p><strong>Descripción centrada en el personaje:</strong> el jugador declara qué está en juego, invoca un vínculo, revela un miedo o hace visible una decisión difícil. <em>Una frase sentida cuenta más que un párrafo de adjetivos.</em> <em>Ejemplo:</em> «Pienso en mi madre, que murió porque no fui lo bastante valiente. No dejaré que vuelva a pasar. Planto los pies y reto al goblin a que pase por encima de mí». Puedes recompensarlo con una ventaja mecánica: mejorar la Posición un paso, añadir un dado a la reserva o guardar un Golpe de la Historia para gastarlo más tarde.</p></li>
 </ul>
-<p><strong>Lo que cuenta (y lo que no lo hace)</strong></p>
-<p><strong>Cuentas:</strong></p>
+<p><strong>Qué cuenta (y qué no)</strong></p>
+<p><strong>Cuenta:</strong></p>
 <ul>
-<li>Estar una estaca clara ("Si fallo, mi hermana no come.")</li>
-<li>Invocando un vínculo entre acción ("debo a Michael mi vida. No lo voy a dejar enfrentar esto solo.")</li>
-<li>Revelando un miedo o esperanza atado al tirada ("estoy aterrorizado de fuego, pero yo agarro la viga — los niños están detrás de mí.")</li>
-<li>Hacer una elección difícil visible ("podría correr, pero no lo hago. Correr es lo que me exiliado.")</li>
+<li><p>Declarar con claridad qué está en juego («Si fallo, mi hermana no come»).</p></li>
+<li><p>Invocar un vínculo en plena acción («Le debo la vida a Michael. No voy a dejar que se enfrente a esto solo»).</p></li>
+<li><p>Revelar un miedo o una esperanza ligados a la tirada («Me aterra el fuego, pero agarro la viga: los niños están detrás de mí»).</p></li>
+<li><p>Hacer visible una decisión difícil («Podría huir, pero no lo hago. Huir es lo que me llevó al exilio»).</p></li>
 </ul>
 <p><strong>No cuenta:</strong></p>
 <ul>
-<li>Piling on adjeives ("gleaming", "mighty", "ancient") sin apuestas.</li>
-<li>Listas de lavandería sensoriales pasivas ("el viento frío, las piedras húmedas, la luz de dim").</li>
-<li>Repita la misma descripción de florida para cada tirada.</li>
+<li><p>Amontonar adjetivos («reluciente», «poderoso», «antiguo») sin nada en juego.</p></li>
+<li><p>Listas pasivas de sensaciones («el viento frío, las piedras mojadas, la luz tenue»).</p></li>
+<li><p>Repetir la misma descripción florida en cada tirada.</p></li>
 </ul>
-<p><strong>Directrices para el juego justo</strong></p>
+<p><strong>Pautas para jugar limpio</strong></p>
 <ul>
-<li><strong>No hay penalización para el habla simple.</strong> Nunca castigue a un jugador cansado, tímido o simplemente prefiere una resolución rápida. El bono es un regalo, no un impuesto.</li>
-<li><strong>Ser consistente.</strong> Recompensa la inversión genuina, no el vocabulario. Un jugador tranquilo que entrega una frase honesta merece el bono tanto como un narrador elocuente.</li>
-<li><strong>Deja que el guía de ficción el bono.</strong> Una acción desesperada e imprudente descrita con apuestas reales podría mejorar Efecto pero empeora Posición — los mecánicos deben reflejar la ficción.</li>
-<li><strong>Invitar a jugadores tranquilos.</strong> Haga preguntas principales: "¿Qué está en juego para su personaje ahora mismo?" o "¿Qué temes que suceda si falla?" Los avisos suaves ayudan a los jugadores tímidos a encontrar su momento.</li>
-<li><strong>Grupo "ventar".</strong> Si toda la tabla contribuye a describir una acción de grupo (una emboscada coordinada, un ritual conjunto), otorgar el bono al tirador primario o dar a cada participante un pequeño beneficio (por ejemplo, un solo tiempo +1 morir).</li>
+<li><p><strong>Sin penalización por hablar llano.</strong> Nunca castigues a un jugador que esté cansado, sea tímido o simplemente prefiera una resolución rápida. La ventaja es un regalo, no un impuesto.</p></li>
+<li><p><strong>Sé coherente.</strong> Recompensa la implicación genuina, no el vocabulario. Un jugador callado que dice una frase honesta merece la ventaja tanto como un narrador elocuente.</p></li>
+<li><p><strong>Deja que la ficción guíe la ventaja.</strong> Elige la opción que mejor refleje el enfoque del personaje y las circunstancias de la acción.</p></li>
+<li><p><strong>Invita a los jugadores callados.</strong> Haz preguntas que los guíen: «¿Qué se juega tu personaje ahora mismo?» o «¿Qué temes que pase si fallas?». Un empujón amable ayuda a los tímidos a encontrar su momento.</p></li>
+<li><p><strong>Descripciones de grupo.</strong> Si toda la mesa contribuye a describir una acción de grupo (una emboscada coordinada, un ritual conjunto), elige una de las ventajas indicadas para quien haga la tirada principal.</p></li>
 </ul>
 <p><strong>Ejemplo</strong></p>
 <blockquote>
-<strong>Básica:</strong> "Me escabullo por el centinela." (No hay bonificación, tirada como normal.)<br/><br/>
-<strong>Táctico:</strong> "Espero que el viento rebote las persianas, luego remole los adoquines húmedos — tacón-toe, tacón-toe — manteniendo la pila de barriles entre mí y la mirada del centinela." Los nudos DJ: "Grand. Porque estás usando el viento y los barriles, tirar los dados en cuanto se mueven en <strong>Posición dominante</strong>."<br/><br/>
-<strong>Personaje impulsado:</strong> "Mi hermanito está en ese campamento. He oculto de todas las peleas desde que nos fuimos de casa — pero no esta vez. Me dirijo hacia adelante, ya no estoy callado, porque necesita saber que alguien vino por él." DJ: "Ese es el corazón de ella. <strong>Posición dominante</strong>, y voy a hacer un Punto narrativo para hacer que su reacción importa."
-    </blockquote>
-<p class="text-sm"><em>Los dados todavía deciden el éxito o el fracaso. Pero una acción bien conocida hace la historia más rica — y gana el jugador un borde cuando los dados caen.</em></p>
-</div>
-<h2 id="mindset">Cómo pensar en Fate's Edge</h2>
-<p>Correr <strong>Fate's Edge</strong> es menos sobre la dificultad de adjudicar y más sobre la gestión del impulso. Su trabajo primario no es bloquear el éxito, proteger los resultados, o simular el realismo—it es para vender <strong>presión del marco</strong>, <strong>consecuencias de la trayectoria</strong>, y <strong>dejar que la ficción avance hacia adelante</strong>.</p>
-<p>Si te atrapas preguntando "¿Cuán difícil debe ser esto?" ya estás un paso atrás. En lugar de preguntar:</p>
+<p><strong>Básica:</strong> «Me escabullo junto al centinela». (Sin bonificación; tira con normalidad).</p>
+<p><strong>Táctica:</strong> «Espero a que el viento sacuda las contraventanas y cruzo los adoquines mojados sin hacer ruido, talón-punta, talón-punta, manteniendo la pila de barriles entre la mirada del centinela y yo». El DJ asiente: «Genial. Como usas el viento y los barriles, tira en <strong>Posición Dominante</strong>».</p>
+<p><strong>Centrada en el personaje:</strong> «Mi hermano pequeño está en ese campamento. Me he escondido de todas las peleas desde que salimos de casa, pero esta vez no. Avanzo agazapado, ya sin sigilo, porque él tiene que saber que alguien ha venido a por él». El DJ: «Ese es el corazón del asunto. Guardaré un Golpe de la Historia para que su reacción importe».</p>
+</blockquote>
+<p><em>Los dados siguen decidiendo el éxito o el fracaso. Una acción bien descrita puede enriquecer la historia y puede valerle al jugador una ventaja mecánica.</em></p>
+</blockquote>
+<section class="level3" id="sec:gm-mindset">
+<h2 id="how-to-think-in-fate-s-edge">Cómo pensar en Fate’s Edge</h2>
+<p> </p>
+<p>Dirigir <strong>Fate’s Edge</strong> consiste menos en arbitrar dificultades y más en gestionar el impulso. Tu trabajo principal no es bloquear el éxito, proteger resultados ni simular realismo: es <strong>plantear presión</strong>, <strong>llevar la cuenta de las consecuencias</strong> y <strong>dejar que la ficción avance</strong>.</p>
+<p>Si te sorprendes preguntándote «¿Qué dificultad debería tener esto?», ya vas un paso por detrás. Pregúntate en cambio:</p>
 <ul>
-<li>¿Qué está en juego ahora mismo?</li>
-<li>¿Qué pasa si esto sale mal?</li>
-<li>¿Qué presión ya está en juego?</li>
+<li><p>¿Qué está en juego ahora mismo?</p></li>
+<li><p>¿Qué pasa si esto sale mal?</p></li>
+<li><p>¿Qué presión está ya en marcha?</p></li>
 </ul>
-<p>Las reglas existen para responder a esas preguntas — no para reemplazarlas.</p>
-<div class="panel panel-blue">
-<div class="panel-title">DJ Mindset: El motor de presión</div>
-<p>Piense en cada escena como un símbolo <strong>motor de presión</strong>:</p>
-<div class="table-wrap">
-<table>
+<p>Las reglas existen para responder a esas preguntas, no para sustituirlas.</p>
+<blockquote>
+<p><strong>Mentalidad del DJ: el motor de presión</strong></p>
+<p>Piensa en cada escena como un <strong>motor de presión</strong>:</p>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <tbody>
-<tr><td><strong>Dados</strong></td><td>crear resultados</td></tr>
-<tr><td><strong>Temporizadores</strong></td><td>registrar las consecuencias</td></tr>
-<tr><td><strong>Puntos narrativos</strong></td><td>escalada de combustible</td></tr>
-<tr><td><strong>Bonos</strong></td><td>riesgo de recompensa</td></tr>
+<tr>
+<td style="text-align: center;"><strong>Los dados</strong></td>
+<td style="text-align: center;">crean resultados</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Los temporizadores</strong></td>
+<td style="text-align: center;">registran las secuelas</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Los Golpes de la Historia</strong></td>
+<td style="text-align: center;">alimentan la escalada</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Los Favores</strong></td>
+<td style="text-align: center;">recompensan el riesgo</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<p>Su trabajo es mantener ese motor girando— para no decidir dónde termina. Deje que los procedimientos hagan el trabajo. Su atención pertenece a la ficción.</p>
-</div>
-<h2 id="core-loop">El núcleo de loop</h2>
-<p>El procedimiento completo es competencia <a href="#resolution-cycle">El Ciclo de Resolución Central</a>, abajo, y el panel en la parte superior de este capítulo es la versión que se mantiene en la pantalla. Lo que vale la pena decir aquí es lo que el bucle es <em>for the</em>:</p>
-<p><strong>No vayas a buscar el tirada correcto.</strong> Si la acción importa, el procedimiento aplica — los mismos ocho pasos, ya sea una lucha de espadas, una carta forjada o una disculpa. Si la acción no importa, no tirar los dados en absoluto; decir sí y seguir adelante.</p>
-<h3>Tus defectos afectan</h3>
-<p>Cuando en duda, confíe en la ficción. El sistema seguirá. Retrocede en estos defectos:</p>
+<p>Tu trabajo es mantener ese motor en marcha, no decidir dónde termina. Deja que los procedimientos hagan el trabajo. Tu atención pertenece a la ficción.</p>
+</blockquote>
+<section class="level4" id="subsec:gm-core-loop">
+<h3>El ciclo básico (en la práctica)</h3>
+<p>Toda acción significativa sigue el mismo ciclo sencillo:</p>
+<ol>
+<li><p><strong>El jugador declara su intención y su enfoque.</strong></p></li>
+<li><p><strong>Tú declaras la Posición y fijas los temporizadores pertinentes.</strong></p></li>
+<li><p><strong>La tirada resuelve el momento.</strong></p></li>
+<li><p><strong>Aplicas las consecuencias y actualizas la ficción.</strong></p></li>
+</ol>
+<p>No busques «la tirada correcta». Si la acción importa, se aplica el procedimiento.</p>
+</section>
+<section class="level4" id="subsec:gm-defaults">
+<h3>Tus valores por defecto</h3>
+<p>En caso de duda, confía en la ficción. El sistema la seguirá. Recurre a estos valores por defecto:</p>
 <ul>
-<li><strong>DV</strong>: 3</li>
-<li><strong>Posición</strong>: Controlable</li>
-<li><strong>Consequence ventaja</strong>: Fatiga, presión del tiempo, o exposición</li>
-<li><strong>Temporizadores</strong>: Un cronometraje corto atado a la escena</li>
+<li><p><strong>DV</strong>: 3</p></li>
+<li><p><strong>Posición</strong>: Controlado</p></li>
+<li><p><strong>Consecuencia</strong>: Fatiga, presión de tiempo o exposición</p></li>
+<li><p><strong>Temporizadores</strong>: un temporizador corto ligado a la escena</p></li>
 </ul>
-<p>Escalar sólo cuando la ficción lo exige.</p>
-<h3>Lo que eres <em>No.</em> Acción en curso</h3>
-<p>Tú eres un genio. <em>no</em>:</p>
+<p>Escala solo cuando la ficción lo exija.</p>
+</section>
+<section class="level4" id="what-you-are-not-doing">
+<h3>Lo que <em>no</em> estás haciendo</h3>
+<p><em>No</em> estás:</p>
 <ul>
-<li>pidiendo tiradas para el progreso de la puerta</li>
-<li>dificultad infladora para "desafirse" los jugadores</li>
-<li>proteger PNJ planes de perturbación</li>
-<li>ocultando información detrás de checks innecesarios</li>
+<li><p>pidiendo tiradas para bloquear el progreso</p></li>
+<li><p>inflando la dificultad para «poner a prueba» a los jugadores</p></li>
+<li><p>protegiendo los planes de los PNJ para que nada los altere</p></li>
+<li><p>escondiendo información tras pruebas innecesarias</p></li>
 </ul>
 <p>Si los jugadores actúan con decisión, el mundo debe responder con decisión.</p>
-<h3>Lo que tú dices <em>Are</em> Acción en curso</h3>
-<p>Tú eres el único que eres. <em>son</em>:</p>
+</section>
+<section class="level4" id="what-you-are-doing">
+<h3>Lo que <em>sí</em> estás haciendo</h3>
+<p><em>Sí</em> estás:</p>
 <ul>
-<li>indicando la posición claramente y con confianza</li>
-<li>dejar que los parciales muevan la historia hacia adelante</li>
-<li>pasar Puntos narrativos para hacer el fracaso interesante</li>
-<li>permitir el éxito para crear nuevos problemas</li>
+<li><p>declarando la Posición con claridad y confianza</p></li>
+<li><p>dejando que los éxitos parciales hagan avanzar la historia</p></li>
+<li><p>gastando Golpes de la Historia para que el fracaso resulte interesante</p></li>
+<li><p>permitiendo que el éxito cree nuevos problemas</p></li>
 </ul>
-<p>El juego funciona mejor cuando nada se detiene.</p>
-<h2 id="narrative-time">Tiempo narrativo: Rondas, Giras, Escenas y Arcos</h2>
-<p>Fate's Edge mide tiempo por peso narrativo, no segundos reales. Utilice estas definiciones compartidas para mantener la tabla alineada.</p>
+<p>El juego funciona mejor cuando nada se atasca.</p>
+</section>
+</section>
+<section class="level3" id="sec:narrative-time">
+<h2 id="narrative-time-rounds-turns-scenes-and-arcs">Tiempo narrativo: asaltos, turnos, escenas y arcos</h2>
+<p>Fate’s Edge mide el tiempo por su peso narrativo, no en segundos reales. Usa estas definiciones compartidas para que toda la mesa esté alineada.</p>
 <dl>
-<dt>Ronda</dt>
-<dd>El foco gira para todos los participantes en un conflicto (incluyendo Acciones, Mociones y Reacciones). Una ronda termina cuando todos los presentes han tenido la oportunidad de actuar.</dd>
+<dt>Asalto</dt>
+<dd>
+<p>Turnos de protagonismo para todos los participantes de un conflicto (incluidas Acciones, Movimientos y Reacciones). Un asalto termina cuando todos los presentes han tenido ocasión de actuar.</p>
+</dd>
 <dt>Turno</dt>
-<dd>Spotlight para un jugador individual: una Acción y una Move (ver el Ciclo de Resolución Core en el SRD). Turns son la unidad básica de agencia de jugadores.</dd>
-<dt>Tiempo significativo</dt>
-<dd>Tres o más rondas de conflictos estructurados, o cualquier período fuera de combate donde se requiere un esfuerzo prolongado (por ejemplo, un ritual, una persecución o varias horas de viaje). Use Tiempo significativo para desencadenar temporizadores a largo plazo y acciones de tiempo inactividad.</dd>
+<dd>
+<p>Protagonismo de un jugador concreto: una Acción y un Movimiento (consulta <a href="DJ-02-Procedimientos-basicos.html#sec:core-resolution-cycle">Dirigir la partida: procedimientos básicos</a> en el SRD). Los turnos son la unidad básica de la iniciativa del jugador.</p>
+</dd>
+<dt>Tiempo considerable</dt>
+<dd>
+<p>Tres o más asaltos de conflicto estructurado, o cualquier periodo fuera del combate que exija un esfuerzo prolongado (p. ej., un ritual, una persecución o varias horas de viaje). Usa el Tiempo Significativo para activar temporizadores a largo plazo y acciones de entreacto.</p>
+</dd>
 <dt>Escena</dt>
-<dd>Una unidad de juego narrativo que cubre un conflicto específico, ubicación o situación. Equivalente a un D&amp;D "encuentro" (pero evitar esa comparación; una escena puede ser social, exploratoria, o un montaje). Una escena termina cuando su pregunta central se resuelve.</dd>
+<dd>
+<p>Una unidad de juego narrativo que abarca un conflicto, lugar o situación concretos. Equivale a un «encuentro» de D&amp;D (pero evita esa comparación: una escena puede ser social, exploratoria o un montaje). Una escena termina cuando se resuelve su pregunta central.</p>
+</dd>
 <dt>Sesión</dt>
-<dd>Una sesión de juego (típicamente 3–6 horas). Una sesión puede contener una escena importante o varias escenas más pequeñas, y termina con premios Experience Point y actualizaciones de temporizador.</dd>
-<dt>Arc</dt>
-<dd>Una historia completa (sesiones 3–6) que avanza los objetivos de personaje, resuelve un frente importante y mueve un temporizador de campaña. Al final de un arco, el DJ puede llamar a Tirada de la Corona o desencadenar un final.</dd>
+<dd>
+<p>Una sesión de juego (normalmente de 3–6 horas). Una sesión puede contener una escena importante o varias escenas menores, y termina con el reparto de Puntos de Experiencia y la actualización de temporizadores.</p>
+</dd>
+<dt>Arco</dt>
+<dd>
+<p>Un arco argumental completo (3–6 sesiones) que hace avanzar los objetivos de los personajes, resuelve un frente importante y mueve un temporizador de campaña. Al final de un arco, el DJ puede convocar una Tirada de la Corona o desencadenar un final.</p>
+</dd>
 </dl>
-<h4>Tiempo significativo en Play adjudica</h4>
-<p>Cuando la ficción llama al tiempo significativo (por ejemplo, realizando un ritual, escalando un acantilado o descansando durante una hora), el DJ puede:</p>
+<section class="level6" id="significant-time-in-play">
+<h5>Tiempo Significativo en juego</h5>
+<p>Cuando la ficción pida Tiempo Significativo (p. ej., realizar un ritual, escalar un acantilado o descansar una hora), el DJ puede:</p>
 <ul>
-<li>Avance un temporizador relevante por 1 segmento.</li>
-<li>Permitir que la parte despeje 1–2 Fatiga (si las condiciones permiten).</li>
-<li>Llamar a un único tirada para representar todo el esfuerzo extendido (DV establecido por el alcance de la tarea).</li>
+<li><p>Hacer avanzar 1 segmento un temporizador pertinente.</p></li>
+<li><p>Permitir que el grupo elimine 1–2 de Fatiga (si las condiciones lo permiten).</p></li>
+<li><p>Pedir una sola tirada que represente todo el esfuerzo prolongado (DV fijada según el alcance de la tarea).</p></li>
 </ul>
-<h2 id="resolution-cycle">El Ciclo de Resolución Central</h2>
-<p>Cuando un jugador rueda, se involucran en el mundo a través del riesgo, consecuencia y descubrimiento.</p>
+</section>
+</section>
+<section class="level3" id="sec:core-resolution-cycle">
+<h2 id="the-core-resolution-cycle">El ciclo básico de resolución</h2>
+<p>Cuando un jugador tira, se enfrenta al mundo a través del riesgo, la consecuencia y el descubrimiento.</p>
 <ol>
-<li><strong>Declarar acción &amp; Enfoque:</strong> Jugador declara intención, Attribute + Habilidad.</li>
-<li><strong>Valor de dificultad de conjunto (DV):</strong> Basado en estacas narrativas.</li>
-<li><strong>Establecer la posición:</strong> Dominant, Controlled, o Desperate.</li>
-<li><strong>Roll Pool of d10.</strong></li>
-<li><strong>Conteo de éxitos (6–9 = 1, a 10 = 2) y Puntos narrativos (1s).</strong></li>
-<li><strong>Comparar con la DV</strong> usando la matriz de resultados.</li>
-<li><strong>Aplicar Resultado:</strong> El éxito limpio, el éxito con SB, resultado parcial, o fallo.</li>
-<li><strong>Gasto SB</strong> para complicaciones y torceduras.</li>
+<li><p><strong>Declarar acción y enfoque:</strong> el jugador expone su intención y su Atributo + Habilidad.</p></li>
+<li><p><strong>Fijar el Valor de Dificultad (DV):</strong> según lo que esté en juego en la narración.</p></li>
+<li><p><strong>Establecer la Posición:</strong> Dominante, Controlado o Desesperado.</p></li>
+<li><p><strong>Tirar la reserva de d10.</strong></p></li>
+<li><p><strong>Cuenta los éxitos (6+) y los Golpes de la Historia (los 1).</strong></p></li>
+<li><p><strong>Comparar con la DV</strong> usando la Matriz de Resultados.</p></li>
+<li><p><strong>Aplicar el resultado:</strong> Éxito Limpio, Éxito con SB, Éxito Parcial o Fallo.</p></li>
+<li><p><strong>Gastar SB</strong> en complicaciones y giros.</p></li>
 </ol>
-<p><strong>Éxito limpio.</strong> La acción tiene éxito según lo previsto. No Puntos narrativos generado a menos que se especifique.</p>
-<p><strong>Éxito con SB.</strong> La acción tiene éxito pero genera ganancias <strong>Puntos narrativos</strong>. Posibilidades de éxito; el costo es DJ gastar aquellos SB, aplicado idealmente a la acción incitante o sus consecuencias inmediatas.</p>
-<p><strong>fallo.</strong> La acción falla y genera ganancias <strong>Puntos narrativos</strong>. DJ usa aquellos SB para introducir complicaciones, avanzar en la oposición o cambiar la situación contra el personaje.</p>
-<p><strong>resultado parcial Éxito (DJ Adjudicación).</strong> A resultado parcial indica progreso pero no resolución completa. Cómo se determina que los manifiestos están determinados por el DJ, basado en el contexto, la escala y las apuestas narrativas.</p>
-<p>resultado parcial resultados pueden:</p>
+<section class="level6" id="clean-success.">
+<h5>Éxito Limpio.</h5>
+<p>La acción tiene éxito tal como se pretendía. No se generan Golpes de la Historia salvo que se indique. La ficción avanza sin complicaciones.</p>
+</section>
+<section class="level6" id="success-with-sb.">
+<h5>Éxito con SB.</h5>
+<p>La acción tiene éxito, pero genera <strong>Golpes de la Historia</strong>. El éxito se mantiene; el coste es que el DJ gasta esos SB, idealmente sobre la acción desencadenante o sus consecuencias inmediatas.</p>
+</section>
+<section class="level6" id="miss.">
+<h5>Fallo.</h5>
+<p>La acción fracasa y genera <strong>Golpes de la Historia</strong>. El DJ usa esos SB para introducir complicaciones, hacer avanzar a la oposición o volver la situación contra el personaje.</p>
+</section>
+<section class="level6" id="partial-success-gm-adjudication.">
+<h5>Éxito Parcial (arbitraje del DJ).</h5>
+<p>Un Éxito Parcial indica progreso, pero no una resolución completa. Cómo se manifiesta lo determina el DJ según el contexto, la escala y lo que esté en juego en la narración.</p>
+<p>Los resultados parciales pueden:</p>
 <ul>
-<li>Mejorar el personaje <strong>Posición</strong> sobre un intento de seguimiento</li>
-<li>Reducir el efectivo <strong>DV</strong> de la próxima ronda</li>
-<li>Alcanzar el objetivo a escala reducida o duración limitada</li>
-<li>Succedido completamente pero generar un espíritu <strong>Punto narrativo</strong> como costo o complicación</li>
-<li>Reveal información o crear una nueva oportunidad en lugar de resolución inmediata</li>
+<li><p>Mejorar la <strong>Posición</strong> del personaje en un intento posterior</p></li>
+<li><p>Reducir la <strong>DV</strong> efectiva de la siguiente tirada</p></li>
+<li><p>Lograr el objetivo a escala reducida o con duración limitada</p></li>
+<li><p>Tener éxito completo, pero generar un <strong>Golpe de la Historia</strong> como coste o complicación</p></li>
+<li><p>Revelar información o crear una nueva oportunidad en lugar de una resolución inmediata</p></li>
 </ul>
-<p><strong>Principio de guía.</strong> Los parciales representan moda <em>progreso significativo</em>. Convertir progreso en ventaja, resolución o complicación, dependiendo de lo que mejor sirva a la ficción.</p>
-<div class="panel">
-<div class="panel-title">Efectos de posición</div>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Posición</th><th>Efecto mecánico</th></tr></thead>
+</section>
+<section class="level6" id="guiding-principle.">
+<h5>Principio rector.</h5>
+<p>Los resultados parciales representan un <em>progreso significativo</em>. Convierte ese progreso en ventaja, resolución o complicación, según lo que mejor sirva a la ficción.</p>
+<blockquote>
+<p><strong>Efectos de la Posición</strong></p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Posición</strong></th>
+<th style="text-align: left;"><strong>Efecto mecánico</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Dominante</td><td>Puede re-rollar un fallo (die &lt; 6).</td></tr>
-<tr><td>Controlada</td><td>Estado predeterminado; no re-rolls.</td></tr>
-<tr><td>Desesperada</td><td>Debe re-rollar un éxito (una muerte de 6–9), manteniendo el segundo resultado. A 10 nunca es re-rollado.</td></tr>
+<tr>
+<td style="text-align: left;">Dominante</td>
+<td style="text-align: left;">Puede repetir la tirada de un fallo (dado &lt; 6).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Controlado</td>
+<td style="text-align: left;">Estado por defecto; sin repeticiones.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Desesperado</td>
+<td style="text-align: left;">Debe repetir la tirada de un éxito (dado 6+) y quedarse con el segundo resultado.</td>
+</tr>
 </tbody>
-</table>
-</div>
-</div>
-<div class="panel">
-<div class="panel-title">Dificultad Escalera — Principiante Enfoque</div>
-<div class="table-wrap">
-<table>
-<thead><tr><th>DV</th><th>Cuándo utilizar</th></tr></thead>
+</table></div>
+</blockquote>
+<blockquote>
+<p><strong>Escala de dificultad: enfoque para principiantes</strong></p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>DV</strong></th>
+<th style="text-align: left;"><strong>Cuándo usarla</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>2</td><td>Rutina: camino claro, sin presión, casi garantizado.</td></tr>
-<tr><td>3</td><td>Default: desafío leve, algunos riesgos — utilizan con más frecuencia.</td></tr>
-<tr><td>4</td><td>Duro: oposición seria, ángulo malo o fuerte resistencia.</td></tr>
-<tr><td>5+</td><td>Extrema: encuentros de jefe o juegos dramáticos.</td></tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Rutinaria: camino despejado, sin presión, casi garantizada.</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">Por defecto: reto leve, algo de riesgo; úsala la mayoría de las veces.</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">Difícil: oposición seria, mal ángulo o fuerte resistencia.</td>
+</tr>
+<tr>
+<td style="text-align: left;">5+</td>
+<td style="text-align: left;">Extrema: grandes enfrentamientos contra jefes o apuestas dramáticas.</td>
+</tr>
 </tbody>
-</table>
-</div>
-</div>
-<h2 id="position-dv">Posición &amp;</h2>
-<p>Posición y DV son sus principales diales para fijar apuestas y dificultad. Trabajan juntos pero responden a diferentes preguntas:</p>
+</table></div>
+</blockquote>
+</section>
+</section>
+<section class="level3" id="sec:position-dv">
+<h2 id="position-difficulty-value">Posición y Valor de Dificultad</h2>
+<p>La Posición y la DV son tus principales mandos para fijar lo que está en juego y la dificultad. Funcionan juntas, pero responden a preguntas distintas:</p>
 <ul>
-<li><strong>DV (valor de dificultad)</strong> — Cómo avanzar <em>duro</em> ¿Es la tarea? (2 = rutina, 3 = presionado, 4 = duro, 5+ = extrema)</li>
-<li><strong>Posición</strong> — Cómo avanzar <em>arriesgado</em> ¿Es el intento? (Dominant = seguro, Controlado = equilibrado, Desesperado = peligroso)</li>
+<li><p><strong>DV (Valor de Dificultad)</strong>: ¿cuán <em>difícil</em> es la tarea? (2 = rutinaria, 3 = bajo presión, 4 = difícil, 5+ = extrema)</p></li>
+<li><p><strong>Posición</strong>: ¿cuán <em>arriesgado</em> es el intento? (Dominante = seguro, Controlado = equilibrado, Desesperado = peligroso)</p></li>
 </ul>
-<h3>DV 3</h3>
-<p>A menos que la ficción indique claramente lo contrario, comience en <strong>DV 3</strong>Esto da una tasa de éxito aproximada 50–60% para una piscina promedio (4–6 dados) y deja espacio para parciales y faltas. <strong>No inflar DV a los jugadores de "challenge"</strong> — utilizar Posición, Timers, y SB pasa en su lugar.</p>
-<h3>Cuándo a Worsen Posición</h3>
-<p>Posición de Peor cuando la ficción pone el personaje en una desventaja:</p>
+<section class="level4" id="dv-3-as-default">
+<h3>DV 3 por defecto</h3>
+<p>Salvo que la ficción indique claramente otra cosa, empieza con <strong>DV 3</strong>. Esto da una probabilidad de éxito de aproximadamente el 50–60% para una reserva media (4–6 dados) y deja margen para éxitos parciales y fallos. <strong>No infles la DV para «poner a prueba» a los jugadores</strong>: usa la Posición, los temporizadores y el gasto de SB.</p>
+</section>
+<section class="level4" id="when-to-worsen-position">
+<h3>Cuándo empeorar la Posición</h3>
+<p>Empeora la Posición cuando la ficción pone al personaje en desventaja:</p>
 <ul>
-<li>Expuestos o rodeados → Desperate</li>
-<li>Rushed o distraído → Controlado o Desesperado</li>
-<li>Sorprendido o emboscado → Desperate</li>
+<li><p>Expuesto o rodeado → Desesperado</p></li>
+<li><p>Con prisas o distraído → Controlado o Desesperado</p></li>
+<li><p>Sorprendido o emboscado → Desesperado</p></li>
 </ul>
-<p><em>Nunca.</em> empeorar Posición sólo para hacer un tirada "más duro." Posición es sobre principios <strong>peligro narrativo</strong>, no aritmética.</p>
-<h3>La regla de oro</h3>
-<div class="panel panel-gold">
-<div class="panel-title">Regla de Oro</div>
-<p><strong>Cuando en duda, haga un fallo que mantenga la historia en movimiento.</strong></p>
-<p>Si no puedes recordar una regla, establece DV = 3, Posición = Controlada, y pide al jugador que ruede. Resolver el resultado con la matriz Resultado. Puedes buscar la regla después de la sesión.</p>
-</div>
-<h3>Ejemplo: Usar SB para escalar una escena</h3>
-<div class="panel">
-<div class="panel-title">Gasto SB para Drama (El Puente)</div>
-<p>El partido está negociando un estrecho puente de montaña. Un capitán mercenario rival exige un soborno.</p>
+<p><em>Nunca</em> empeores la Posición solo para hacer una tirada «más difícil». La Posición trata del <strong>peligro narrativo</strong>, no de aritmética.</p>
+</section>
+<section class="level4" id="the-golden-rule">
+<h3>La Regla de Oro</h3>
+<blockquote>
+<p><strong>Regla de oro</strong></p>
+<p><strong>En caso de duda, toma una decisión que mantenga la historia en marcha.</strong></p>
+<p>Si no recuerdas una regla, fija DV = 3, Posición = Controlado y pide al jugador que tire. Resuelve el resultado con la Matriz de Resultados. Puedes consultar la regla después de la sesión.</p>
+</blockquote>
+</section>
+<section class="level4" id="subsec:bridge-sb-example">
+<h3>Ejemplo: usar SB para escalar una escena</h3>
+<blockquote>
+<p><strong>Gastar SB para crear drama (el puente)</strong></p>
+<p>El grupo negocia el paso por un estrecho puente de montaña. Un capitán mercenario rival exige un soborno.</p>
 <ul>
-<li><strong>Jugador roda un resultado parcial.</strong> Las ganancias DJ 2 SB.</li>
-<li><strong>DJ gasta 1 SB:</strong> "El capitán se apoya en su espada — notan su mano que se arrastra hacia la empuñadura. <em>Tensiones suben</em>." (Tick un nuevo temporizador: <strong>Tempers Flare [4</strong>.)</li>
-<li><strong>DJ pasa el segundo SB:</strong> "Una piedra suelta cae desde el puente y brota hacia el río muy abajo. Los arqueros del capitán nock flechas. <strong>La posición empeora a Desperate rasgos</strong>."</li>
+<li><p><strong>El jugador saca un Éxito Parcial.</strong> El DJ gana 2 SB.</p></li>
+<li><p><strong>El DJ gasta 1 SB:</strong> «El capitán se apoya en la espada; ves que su mano se acerca poco a poco a la empuñadura. <em>La tensión aumenta</em>». (Marca un nuevo temporizador: <strong>Los ánimos se caldean [4]</strong>).</p></li>
+<li><p><strong>El DJ gasta el segundo SB:</strong> «Una piedra suelta cae del puente y salpica en el río, muy abajo. Los arqueros del capitán encajan las flechas. <strong>La Posición empeora a Desesperado</strong>».</p></li>
 </ul>
-<p>El jugador todavía logró negociar un peaje más bajo, pero el DJ utilizó SB para introducir presión creciente y un temporizador visible. La escena ahora se rompe con el peligro.</p>
-</div>
-<h3>Matriz de resultados</h3>
-<div class="panel">
-<div class="panel-title">Matriz de resultados</div>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Resultado de la tirada</th><th>Qué ocurre</th></tr></thead>
+<p>El jugador sigue habiendo logrado negociar un peaje más bajo, pero el DJ usó los SB para introducir una presión creciente y un temporizador visible. Ahora la escena chisporrotea de peligro.</p>
+</blockquote>
+</section>
+<section class="level4" id="subsec:outcome-matrix">
+<h3>Matriz de Resultados</h3>
+<blockquote>
+<p><strong>Matriz de Resultados</strong></p>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Resultado de la tirada</strong></th>
+<th style="text-align: left;"><strong>Qué ocurre</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>≥ DV, SB = 0</td><td><strong>Éxito limpio</strong> — intención alcanzada, sin complicación.</td></tr>
-<tr><td>≥ DV, SB &gt; 0</td><td><strong>Éxito con SB</strong> — intención alcanzada; DJ gasta SB para complicación.</td></tr>
-<tr><td>0 &lt; Éxitos &lt; DV</td><td><strong>Resultado parcial</strong> — progreso con complicación; gana el jugador 1 Bono.</td></tr>
-<tr><td>Sucesos = 0</td><td><strong>Fallo</strong> — no progreso; DJ escala con SB; gana el jugador 2 Bonos.</td></tr>
+<tr>
+<td style="text-align: left;">Éxitos ≥ DV, SB = 0</td>
+<td style="text-align: left;"><strong>Éxito Limpio</strong>: se logra la intención, sin complicaciones.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Éxitos ≥ DV, SB &gt; 0</td>
+<td style="text-align: left;"><strong>Éxito con SB</strong>: se logra la intención; el DJ gasta SB en una complicación.</td>
+</tr>
+<tr>
+<td style="text-align: left;">0 &lt; Éxitos &lt; DV</td>
+<td style="text-align: left;"><strong>Éxito Parcial</strong>: progreso con complicación; el jugador gana 1 Favor.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Éxitos = 0</td>
+<td style="text-align: left;"><strong>Fallo</strong>: sin progreso; el DJ escala con SB; una tirada significativa otorga 2 Favores.</td>
+</tr>
 </tbody>
-</table>
-</div>
-</div>
-<div class="panel panel-gold">
-<p>Recordar a los jugadores que pueden pasar 1 <strong>Bono</strong> antes de un tirada para aumentar el Efecto por un paso.</p>
-</div>
-<h3>Reacciones, luego Conversión de armadura y limpieza de Fatiga</h3>
-<p><strong>Cada PJ tiene 1 Reacción por turno.</strong> Cuando la presión de un adversario amenaza a un PJ, anuncia el Daño entrante y deja que el jugador decida si gasta su Reacción:</p>
+</table></div>
+</blockquote>
+<blockquote>
+<p><strong>Consejo</strong></p>
+<p>Recuerda a los jugadores que pueden gastar 1 <strong>Favor</strong> antes de una tirada para aumentar el Efecto un paso.</p>
+</blockquote>
+</section>
+<section class="level4" id="subsec:armor-conversion">
+<h3>Reacciones, después conversión por armadura y eliminación de Fatiga</h3>
+<p><strong>Cada PJ tiene 1 Reacción por turno.</strong> Cuando la presión de un adversario amenace a un PJ, anuncia el Daño entrante y deja que el jugador decida si gasta su Reacción:</p>
 <ul>
-<li><strong>Reacción gastada:</strong> El jugador tira una prueba de defensa. El DV es igual al Daño entrante. Un Éxito evita el Daño por completo; un Éxito Parcial lo reduce a la protección menor acordada antes de la tirada (la mitad del Daño, redondeando hacia arriba, salvo que la ficción diga lo contrario); un Fallo recibe el Daño completo. Una Reacción gastada desaparece hasta el siguiente turno del PJ, con una excepción: el jugador puede gastar <strong>1 Favor</strong> para obtener una Reacción adicional ese mismo turno.</li>
-<li><strong>Sin gastar Reacción:</strong> Lo predeterminado es pasivo — pasa directamente a aplicar el Daño indicado. No hay nada que tirar.</li>
+<li><p><strong>Reacción gastada:</strong> el jugador hace una prueba de defensa. La DV es igual al Daño entrante. Un éxito evita el Daño por completo; un Éxito Parcial lo reduce a la protección menor acordada antes de la tirada (la mitad del Daño, redondeando hacia arriba, salvo que la ficción diga otra cosa); un Fallo recibe el Daño completo. Una Reacción gastada desaparece hasta el siguiente turno del PJ, con una excepción: el jugador puede gastar <strong>1 Favor</strong> para obtener una Reacción adicional ese mismo turno.</p></li>
+<li><p><strong>Sin gastar Reacción:</strong> lo predeterminado es pasivo: pasa directamente a aplicar el Daño anunciado. No hay nada que tirar.</p></li>
 </ul>
-<p><strong>Los Talentos defensivos</strong> que se activan por presión entrante (Contrahechizo, Interceptar, y similares) son <em>pasivos</em> — se disparan por su propio detonante impreso y no consumen de esta misma reserva de Reacciones. Mantener ambas cosas separadas evita el caso límite del doble gasto, donde usar un Talento defensivo costaría la única Reacción de la mesa y dejaría al PJ sin poder tirar también la defensa base ese turno.</p>
-<p><strong>Tu trabajo como DJ, en cualquier caso, es simple:</strong> una vez fijado el Daño que realmente pasa, indica ese valor. <strong>El jugador aplica su propia conversión de armadura</strong> usando la Tabla de Conversión de Armadura en su hoja. Esto mantiene tus manos libres para la narración y el ritmo.</p>
+<p>Los <strong>Talentos defensivos</strong> que se activan ante la presión entrante (Contrahechizo, Interceptar y similares) son <em>pasivos</em>: se disparan con su propio desencadenante impreso y no consumen esta misma reserva de Reacciones. Mantenerlos separados evita el caso límite del doble gasto, en el que usar un Talento defensivo costaría la única Reacción y dejaría al PJ sin poder hacer además la defensa base ese turno.</p>
+<p><strong>En cualquier caso, tu trabajo como DJ es sencillo:</strong> una vez fijado el Daño que realmente pasa, anuncia ese valor. <strong>El jugador aplica su propia conversión por armadura</strong> usando la Tabla de Conversión de Armadura de su hoja. Así tienes las manos libres para narrar y marcar el ritmo.</p>
 <ol>
-<li><strong>Dices:</strong> "Te alcanzan — Cuchillo, Daño 1. ¿Gastas tu Reacción?"</li>
-<li><strong>El jugador:</strong> Decide, tira si la gasta, y te dice qué Daño pasa.</li>
-<li><strong>El jugador:</strong> Consulta su tipo de armadura en la tabla, aplica la conversión, y describe el resultado.</li>
-<li><strong>Usted:</strong> Narrar la ficción basada en lo que marcan.</li>
+<li><p><strong>Tú dices:</strong> «Ataque entrante: cuchillo, Daño 1. ¿Gastas tu Reacción?».</p></li>
+<li><p><strong>El jugador:</strong> decide, tira si la gasta y te dice el Daño que pasa.</p></li>
+<li><p><strong>El jugador:</strong> consulta su tipo de armadura en la tabla, aplica la conversión y describe el resultado.</p></li>
+<li><p><strong>Tú:</strong> narras la ficción según lo que marque.</p></li>
 </ol>
-<p>La tabla en sí mismo es la cara de jugador (ver Apéndice A.5). Su única responsabilidad es anunciar el valor Daño y confiar en el jugador para manejar las matemáticas.</p>
-<div class="panel panel-gold">
-<div class="panel-title">DJ Consejo: El Roller-Coaster Effect</div>
-<p><strong>Esto crea cambios dramáticos narrativos:</strong> Cuando Daño se aplica y la conversión de armadura lo reduce, el shock de la lesión puede aclarar existente Fatiga. Esto representa un "segundo viento" — un personaje cercano al colapso que toma una herida y de repente encuentra claridad a través de adrenalina.</p>
-<p><em>Deje que el jugador describa cómo se ve esto.</em> Un luchador que estaba gaseando para respirar (Fatiga 3) toma un golpe de glancing (Daño 1, convertido a Fatiga 1, desencadenando el desbordamiento) y de repente se mantiene alto, sangrando pero centrado. Los mecánicos y la ficción se refuerzan mutuamente.</p>
-<p><strong>Su trabajo:</strong> Pregúntele al jugador: "¿Cómo es eso?" Déjelos dueños del momento.</p>
+<p>La tabla en sí es para los jugadores (consulta el Apéndice A.5). Tu única responsabilidad es anunciar el valor del Daño y confiar en que el jugador haga las cuentas.</p>
+<blockquote>
+<p><strong>Consejo para el DJ: el efecto montaña rusa</strong></p>
+<p><strong>Esto crea vaivenes narrativos dramáticos:</strong> cuando se aplica Daño y la conversión por armadura lo reduce, el impacto de la herida puede eliminar la Fatiga existente. Representa un «segundo aliento»: un personaje al borde del colapso recibe una herida y, de pronto, la adrenalina le aclara la mente.</p>
+<p><em>Deja que el jugador describa cómo se ve.</em> Un luchador que jadeaba sin aliento (Fatiga 3) recibe un golpe de refilón (Daño 1, convertido en Fatiga 1, que provoca desbordamiento) y de pronto se yergue, sangrando pero concentrado. La mecánica y la ficción se refuerzan mutuamente.</p>
+<p><strong>Tu trabajo:</strong> pregunta al jugador: «¿Cómo se ve eso?». Deja que se adueñe del momento.</p>
+</blockquote>
+</section>
+</section>
+<section class="level3" id="sec:learning-examples">
+<h2 id="learning-through-examples">Aprender con ejemplos</h2>
+<p>Esta sección recorre la misma situación varias veces, añadiendo una regla cada vez. Úsala como plantilla mental cuando improvises.</p>
+<section class="level4 unnumbered" id="subsec:ex-core-only">
+<h3 class="unnumbered">Ejemplo 1: solo el ciclo básico</h3>
+<blockquote>
+<p><strong>Ejemplo 1: sin SB ni Favores</strong></p>
+<p>Lyra intenta escabullirse junto a un guardián en un pasillo estrecho (Ingenio + Sigilo = 5d10).<br/>DJ: riesgo normal, DV 3, Posición Controlado.<br/>Tirada: 3, 5, 6, 7, 9 → 3 éxitos (6,7,9).<br/>DV 3 con 3 éxitos = <strong>éxito</strong>.<br/>DJ: «Te deslizas junto al guardián sin hacer ruido. Estás en posición a su espalda si quieres actuar».</p>
+</blockquote>
+</section>
+<section class="level4 unnumbered" id="subsec:ex-sb-only">
+<h3 class="unnumbered">Ejemplo 2: añadir solo Golpes de la Historia</h3>
+<blockquote>
+<p><strong>Ejemplo 2: añadir Golpes de la Historia</strong></p>
+<p>Misma situación. Lyra tira 5d10: 1, 4, 6, 6, 8.<br/>Éxitos: 3 (6,6,8). Un 1 → 1 SB para el DJ.<br/>DV 3 con 3 éxitos = <strong>éxito</strong> con 1 SB.<br/>Gasto del DJ (1 SB = menor): «Pasas junto al guardián, pero tu capa se engancha y se rasga. El sonido resuena: en la siguiente sala tienes una penalización de -1 a la Posición en las pruebas de sigilo».</p>
+</blockquote>
+</section>
+<section class="level4 unnumbered" id="subsec:ex-boons-only">
+<h3 class="unnumbered">Ejemplo 3: añadir solo Favores</h3>
+<blockquote>
+<p><strong>Ejemplo 3: añadir Favores</strong></p>
+<p>Más tarde, Lyra escala un muro de piedras sueltas (Cuerpo + Atletismo = 4d10). DV 3.<br/>Tirada: 2,3,4,5 → 0 éxitos = <strong>Fallo</strong>.<br/>El DJ concede <strong>2 Favores</strong>. «Resbalas y caes con fuerza, y sufres 1 de Daño. Marca 2 Favores: podrás usarlos más tarde para cambiar las tornas».<br/>En el siguiente intento, Lyra gasta 1 Favor para repetir la tirada de un dado y convierte el fracaso en éxito.</p>
+</blockquote>
+</section>
+<section class="level4 unnumbered" id="subsec:ex-full">
+<h3 class="unnumbered">Ejemplo 4: todo junto</h3>
+<blockquote>
+<p><strong>Ejemplo 4: SB + Favores + Posición</strong></p>
+<p>El grupo huye mientras la torre se derrumba. Una escalera que se desmorona bloquea la salida.<br/>DJ: «Desesperado. DV 4 para que todos crucéis a salvo».<br/>Lyra va delante y tira 6d10 (Cuerpo + Atletismo + ayuda): 1,2,6,7,7,9.<br/>4 éxitos contra DV 4 = éxito. 1 dado sacó un 1 = 1 SB para el DJ. Posición Desesperado.<br/>DJ: «Conseguís cruzar todos, pero el último escalón se hunde tras vosotros. Gasto 1 SB: vuestra vía de salida ha desaparecido. Necesitaréis otra forma de salir».<br/><strong>Lección:</strong> incluso con un éxito, los SB te permiten torcer la ficción hacia el drama sin borrar la victoria del jugador.</p>
+</blockquote>
+<div class="center">
 </div>
-<h2 id="learning-examples">Aprender a través de Ejemplos</h2>
-<p>Esta sección camina la misma situación a través de múltiples pases, añadiendo una regla a la vez. Úsalo como una plantilla mental cuando improvisas.</p>
-<h4>Ejemplo 1 — No SB, No Bonos</h4>
-<div class="panel">
-<p>Lyra trata de pasar por un guardián en un pasillo estrecho. (Body + Stealth = 5d10).<br/>
-    DJ: riesgo normal, DV 3, Posición controlada.<br/>
-    Tirada: 3, 5, 6, 7, 9 → 3 éxitos (6,7,9).<br/>
-    DV 3 con 3 éxitos = <strong>Éxito</strong>.<br/>
-    DJ: "Te deslizas por el guardián en silencio. Estás en posición detrás de él si quieres actuar."</p>
-</div>
-<h4>Ejemplo 2 — Añadiendo Puntos narrativos</h4>
-<div class="panel">
-<p>La misma situación. Los tiradas de Lyra 5d10: 1, 4, 6, 6, 8.<br/>
-    Éxitos: 3 (6,6,8). Uno 1 → 1 SB para DJ.<br/>
-    DV 3 con 3 éxitos = <strong>Éxito</strong> 1 SB.<br/>
-    DJ gastar (1 SB = Menor): "Te pasas del guardián, pero tus calambres y lágrimas de capa. El sonido se hace eco — la siguiente habitación tiene una -1 Pena de posición para checks de sigilo."</p>
-</div>
-<h4>Ejemplo 3 — Añadiendo Bonos</h4>
-<div class="panel">
-<p>Más tarde, Lyra escala una pared de piedra suelta (Athletics + Cuerpo = 4d10). DV 3.<br/>
-    Roll: 2,3,4,5 → 0 éxitos = <strong>Fallo</strong>.<br/>
-    DJ premiaciones <strong>2 Bonos</strong>"Te deslizas y aterrizas duro, tomando 1 Daño. Marcos 2 Bonos — puedes utilizarlos más tarde para girar la marea."<br/>
-    Siguiente intento, Lyra gasta 1 Bono para re-rollar una muerte, convirtiendo la falla en éxito.</p>
-</div>
-<h4>Ejemplo 4 — SB + Bonos + Posicionamiento</h4>
-<div class="panel">
-<p>El partido huye mientras la torre se colapsa. Una escalera desmoronada bloquea la salida.<br/>
-    DJ: "Desesperado. DV 4 para conseguir que todo el mundo se cruce con seguridad."<br/>
-    Lyra lidera, tirando los dados 6d10 (Body + Atletismo + ayuda: 1,2,6,7,7,9.<br/>
-    4 éxitos vs DV 4 = éxito. 1 rodado 1 = 1 SB a DJ. Posición desesperada.<br/>
-    DJ: "Todos ustedes se cruzan, pero el último paso se colapsa detrás de ustedes. Paso 1 SB: su camino de salida se ha ido. Necesitarás una nueva salida."<br/>
-<strong>Lección:</strong> Incluso en un éxito, SB te permite doblar la ficción hacia el drama sin borrar la victoria del jugador.</p>
-</div>
-<h3>Diagrama del ciclo básico</h3>
-<p class="text-sm text-muted">A continuación se resume el diagrama de flujo de núcleo del capítulo como procedimiento lineal.</p>
-<ul class="flow-list">
-<li><strong>Enmarcar la escena avanzar</strong> (¿Qué está en juego?)</li>
-<li class="flow-arrow">↓</li>
-<li><strong>Jugador declara intención basada</strong> (Atributo + Skill)</li>
-<li class="flow-arrow">↓</li>
-<li><strong>DJ establece Posición</strong> (Dominante/Controlada/Desesperada)</li>
-<li class="flow-arrow">↓</li>
-<li><strong>DJ sets DV</strong> (default 3</li>
-<li class="flow-arrow">↓</li>
-<li><strong>tiradas de jugador reserva de dados</strong> — cuenta los éxitos (6–9 = 1, a 10 = 2) y 1s (SB)</li>
-<li class="flow-arrow">↓</li>
-<li><strong>Compare los éxitos a DV:</strong>
+<blockquote>
+<p><strong>Resumen del capítulo: los procedimientos básicos en una página</strong></p>
 <ul>
-<li>S ≥ DV, SB = 0 → <strong>Éxito limpio</strong> (no SB</li>
-<li>S ≥ DV, SB &gt; 0 → <strong>Éxito con SB</strong></li>
-<li>0 &lt; S &lt; DV → <strong>Resultado parcial</strong> (gain 1 Bono</li>
-<li>S = 0 → <strong>Fallo</strong> (gain 2 Bonos</li>
+<li><p><strong>Tu trabajo:</strong> plantear presión, llevar la cuenta de las consecuencias y mantener la ficción en movimiento.</p></li>
+<li><p><strong>Valores por defecto:</strong> DV 3, Posición Controlado, un temporizador corto.</p></li>
+<li><p><strong>Ciclo básico:</strong> declarar → fijar Posición/DV → tirar → resultado → consecuencias.</p></li>
+<li><p><strong>Resultados:</strong> Éxito Limpio, Éxito con SB, Éxito Parcial (gana 1 Favor), Fallo significativo (gana 2 Favores).</p></li>
+<li><p><strong>Golpes de la Historia:</strong> gasta 1 (menor), 2 (moderado), 3+ (mayor).</p></li>
+<li><p><strong>Regla de Oro:</strong> en caso de duda, decide a favor de la historia. Consúltalo después.</p></li>
 </ul>
-</li>
-<li class="flow-arrow">↓</li>
-<li>El éxito con SB, resultado parcial y la ruta fallo a través de: <strong>DJ gasta SB</strong> (complicaciones, timers)</li>
-<li class="flow-arrow">↓</li>
-<li><strong>Pasa el foco de atención al próximo jugador</strong></li>
-</ul>
-<div class="panel panel-blue">
-<div class="panel-title">Resumen del capítulo: Procedimientos básicos en una página determinada</div>
+</blockquote>
+</section>
+</section>
+<section class="level3" id="sec:gm-risk-drama">
+<h2 id="risk-as-the-engine-of-drama">El riesgo como motor del drama</h2>
+<p><strong>Fate’s Edge</strong> se construye sobre el <strong>riesgo significativo</strong>. La seguridad es aburrida. Cuando los personajes tienen algo que perder (reputación, aliados, ideales, la vida), sus acciones se vuelven heroicas o trágicamente memorables.</p>
+<p>Tu herramienta principal para gestionar el riesgo es la economía de <strong>Golpes de la Historia (SB)</strong>. Cuando los dados muestran un <strong>1</strong>, el mundo reacciona. El DJ gana SB para introducir complicaciones, escalar amenazas o revelar peligros ocultos. <strong>Importante:</strong> los SB se generan en <em>cualquier</em> tirada que produzca un 1, tanto si la tirada en conjunto tiene éxito como si fracasa. No son un castigo; son combustible para una narración impredecible y reactiva.</p>
+<p>Ejemplo: un tajo de espada certero derrota a un oponente. Un Golpe de la Historia gastado podría significar que la hoja se mella, o que la derrota atrae a un enemigo más poderoso. El drama continúa.</p>
+<section class="level4" id="sub:what-are-story-beats">
+<h3>¿Qué son realmente los Golpes de la Historia?</h3>
+<p>Los DJ novatos suelen preguntar: <em>«¿Qué son realmente los Golpes de la Historia? ¿Solo complicaciones? ¿Un recurso que debería acumular para el gran momento?»</em></p>
+<p>La respuesta es más sencilla y más profunda de lo que esperarías. <strong>Los Golpes de la Historia son el permiso que da el juego para hacer las cosas interesantes.</strong></p>
+<p>Cada vez que un jugador saca un 1, invita al mundo a devolver el golpe. Los dados han hablado: algo ha salido un poco mal, un poco torcido o un poco <em>inesperado</em>. El SB es tu licencia para honrar esa invitación. No es un castigo. No es una penalización. Es el universo diciendo: <em>«Sí, y además…»</em></p>
+<blockquote>
+<p><strong>El arma secreta del DJ</strong></p>
+<p><strong>Los Golpes de la Historia son tu principal herramienta para marcar el ritmo.</strong></p>
+<p>Una escena sin SB es una escena en la que los jugadores tienen el control. Una escena con SB es una escena en la que el mundo devuelve el golpe. Ambas deberían alternarse. Si gastas SB pronto y a menudo, creas presión. Si los acumulas, la escena resulta plana.</p>
+<p><em>«No guardes tus Golpes de la Historia para el clímax. El clímax está hecho de los Golpes de la Historia que gastaste por el camino».</em> — El Errante Gris</p>
+</blockquote>
+<section class="level5" id="what-sb-are-not">
+<h4>Lo que no son los SB</h4>
+<p>Los SB no son:</p>
 <ul>
-<li><strong>Su trabajo:</strong> Presión del marco, seguimiento de las consecuencias, mantener la ficción en movimiento.</li>
-<li><strong>Ajustes predeterminados:</strong> DV 3, Posición Controlada, un tiempo corto.</li>
-<li><strong>Loop de núcleo:</strong> Declare → Establecer la posición/DV → Roll → Resultado → Consequences.</li>
-<li><strong>Resultado:</strong> El éxito limpio, el éxito con SB, resultado parcial (gain 1 Bono), fallo (gain 2 Bonos).</li>
-<li><strong>Puntos narrativos:</strong> Spend 1 (minor), 2 (moderado), 3 + (major).</li>
-<li><strong>Regla de Oro:</strong> Cuando en duda, gobierne a favor de la historia.</li>
+<li><p><strong>Castigos.</strong> No son la manera del DJ de decir «has fallado». Son la manera del mundo de decir «ha pasado algo interesante».</p></li>
+<li><p><strong>Un recurso finito.</strong> Los SB no te limitan. Si la ficción exige una complicación, introdúcela, incluso con 0 SB. Los SB simplemente te dicen: <em>aquí los jugadores sacaron algún 1; quieren que el mundo devuelva el golpe.</em></p></li>
+<li><p><strong>Efectos de un solo uso.</strong> Un único SB puede crear una complicación que repercuta en toda la sesión. Un guardia alertado ahora será un problema más adelante.</p></li>
 </ul>
-</div>
-<h2 id="risk">Riesgo</h2>
-<p>¿Por qué el riesgo es el motor de este juego — y por qué la seguridad es aburrida — es Capítulo 1. Lo que sigue es la parte que utilizas en la mesa: lo que un Punto narrativo en realidad es, y cuándo gastar uno.</p>
-<h3>¿Qué son Puntos narrativos, en serio?</h3>
-<p>Nuevos GMs a menudo piden: <em>"¿Qué son Puntos narrativos realmente? ¿Son sólo complicaciones? ¿Son un recurso que debo escuchar por el gran momento?"</em></p>
-<p>La respuesta es más simple y profunda de lo que podría esperar. <strong>Puntos narrativos son el permiso del juego para hacer las cosas interesantes.</strong></p>
-<p>Cada vez que un jugador hace tirar los dados un 1, están invitando al mundo a empujar hacia atrás. Los dados han hablado: algo ha ido un poco mal, o un poco incómodo, o ligeramente diferente <em>inesperado</em>. La SB es su licencia para honrar esa invitación. No es un castigo. No es una pena. Es el universo diciendo, <em>"Sí, y …."</em></p>
-<div class="panel panel-gold">
-<div class="panel-title">El DJ's Secret Weapon</div>
-<p><strong>Puntos narrativos son su principal herramienta de estimulación.</strong></p>
-<p>Una escena sin SB es una escena donde los jugadores están en control. Una escena con SB es una escena donde el mundo empuja hacia atrás. Los dos deben alternar. Si usted pasa SB temprano y a menudo, usted crea presión. Si usted los escucha, la escena se siente plana.</p>
-<blockquote><em>"No guardes tu Puntos narrativos para el clímax. El clímax está hecho de la Puntos narrativos que pasaste por el camino."</em>
-<span class="attribution">— El Gray Wanderer sugiere</span></blockquote>
-</div>
-<h4>Lo que SB no son</h4>
-<p>SB no son:</p>
+</section>
+<section class="level5" id="what-sb-are">
+<h4>Lo que sí son los SB</h4>
+<p>Los SB son:</p>
 <ul>
-<li><strong>Castigos.</strong> Ellos no son los protagonistas DJEs la manera de decir "no has fallado". Ellos son la manera del mundo de decir "algo interesante sucedió."</li>
-<li><strong>Un recurso finito.</strong> No estás limitado por SB. Si la ficción exige una complicación, introducelo— incluso con 0 SB. SB simplemente te dice: <em>Los jugadores rodaron 1s aquí; quieren que el mundo retroceda.</em></li>
-<li><strong>Efectos únicos.</strong> Un solo SB puede crear una complicación que se rompe a través de toda la sesión. Un guardia que está alerta ahora será un problema más adelante.</li>
+<li><p><strong>Combustible narrativo.</strong> Te dan permiso para escalar, para dar giros, para sorprender.</p></li>
+<li><p><strong>Presión generada por los jugadores.</strong> Los jugadores sacaron algún 1. Te están diciendo: <em>«Haz que esto sea interesante»</em>.</p></li>
+<li><p><strong>Creadores de tensión.</strong> Cada SB gastado es un momento en que los planes de los jugadores salen un poco mal o se complican.</p></li>
+<li><p><strong>Semillas de historia.</strong> Una complicación menor ahora puede convertirse más tarde en una trama importante.</p></li>
 </ul>
-<h4>¿Qué SB son</h4>
-<p>SB son:</p>
-<ul>
-<li><strong>Combustible narrativo.</strong> Te dan permiso para escalar, para retorcer, para sorprender.</li>
-<li><strong>Presión generada por el jugador.</strong> Los jugadores rodaron 1s. <em>"Haz esto interesante."</em></li>
-<li><strong>Creadores de tensión.</strong> Cada SB gastado es un momento en el que los planes de los jugadores van un poco mal— o se vuelven más complicados.</li>
-<li><strong>Semillas de historia.</strong> Una complicación menor ahora puede crecer en un hilo de trama importante más adelante.</li>
-</ul>
+</section>
+<section class="level5" id="a-practical-example">
 <h4>Un ejemplo práctico</h4>
-<p>Imagínate que la fiesta pasa por encima de un guardia. 3 éxitos contra DV 3—un éxito limpio, pero uno de los dados muestra un 1. El objetivo DJ ganancia 1 SB.</p>
+<p>Imagina que el grupo se escabulle junto a un guardia. El pícaro tira Sigilo y obtiene 3 éxitos contra DV 3: un Éxito Limpio. Pero uno de los dados muestra un 1. El DJ gana 1 SB.</p>
 <p><em>¿Qué significa el SB?</em></p>
-<p>No quiere decir que el pícaro falle. Significa que el mundo nota. El guardia no ve el pícaro, sino unas esquiadoras de piedra sueltas a través del suelo. El guardia mira hacia arriba, mira hacia la oscuridad, y mutters, <em>"Probablemente sólo una rata …</em> antes de regresar a su puesto, el guardia ahora es <em>ligeramente sospechoso</em>. Más tarde, cuando la fiesta es más profunda en el complejo, ese guardia estará más alerta. Un fallo posterior podría desencadenar una alarma completa.</p>
-<p><strong>Eso es un Punto narrativo.</strong> Una pequeña consecuencia que crece con el tiempo. Una semilla plantada para el futuro drama.</p>
-<h3>El SB Spend Menu vender</h3>
-<p>Utilice este menú para guiar su gasto. Los costos listados son pautas, no reglas. Una complicación 1 SB en una escena puede ser una complicación 2 SB en otra.</p>
-<div class="table-wrap">
-<table>
-<thead><tr><th>SB Costeado</th><th>Efecto</th></tr></thead>
+<p>No significa que el pícaro fracase. Significa que el mundo se da cuenta. El guardia no ve al pícaro, pero una piedra suelta rueda por el suelo. El guardia levanta la vista, escruta la oscuridad y masculla: <em>«Seguro que es una rata…»</em> antes de volver a su puesto. Ahora el guardia está <em>algo receloso</em>. Más tarde, cuando el grupo esté más adentro del recinto, ese guardia estará más alerta. Un fallo posterior podría hacer saltar la alarma general.</p>
+<p><strong>Eso es un Golpe de la Historia.</strong> Una pequeña consecuencia que crece con el tiempo. Una semilla plantada para el drama futuro.</p>
+</section>
+</section>
+<section class="level4" id="sub:sb-spend-menu">
+<h3>El menú de gasto de SB</h3>
+<p>Usa este menú para orientar tus gastos. Los costes indicados son pautas, no reglas. Una complicación de 1 SB en una escena podría ser de 2 SB en otra.</p>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Coste en SB</strong></th>
+<th style="text-align: left;"><strong>Efecto</strong></th>
+</tr>
+</thead>
 <tbody>
-<tr><td>1 SB</td><td><strong>Presión menor:</strong> Noise, distracción, garrapata un espíritu 4–6 tiempo del segmento +1, empeora Posición por un paso.</td></tr>
-<tr><td>2 SB</td><td><strong>Retrocedimiento moderado:</strong> Alarma levantada, perder portada/avanzado, menor enemigo aparece, dividir brevemente el partido.</td></tr>
-<tr><td>3 + SB</td><td><strong>Problemas graves:</strong> Los refuerzos llegan, las rupturas de los engranajes clave, el giro principal cambia la escena, la autoridad llega, el ambiente cambia dramáticamente.</td></tr>
+<tr>
+<td style="text-align: left;">1 SB</td>
+<td style="text-align: left;"><strong>Presión menor:</strong> ruido, distracción, avanza +1 un temporizador de 4–6 segmentos, empeora la Posición un paso.</td>
+</tr>
+<tr>
+<td style="text-align: left;">2 SB</td>
+<td style="text-align: left;"><strong>Contratiempo moderado:</strong> salta la alarma, se pierde la cobertura o la ventaja, aparece un enemigo menor, el grupo se separa brevemente.</td>
+</tr>
+<tr>
+<td style="text-align: left;">3+ SB</td>
+<td style="text-align: left;"><strong>Problemas serios:</strong> llegan refuerzos, se rompe equipo clave, un giro importante transforma la escena, aparece la autoridad, el entorno cambia drásticamente.</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 </div>
-<p><strong>Punta de pro:</strong> Un fuerte golpe (por ejemplo, 3 SB para refuerzos) crea más drama que tres ritmos débiles (1+1+1 SB para el ruido). Ser generoso—no utilizados SB Un fuerte golpe crea una memoria. Tres golpes débiles crean un borrón. Los jugadores recordarán los refuerzos. No recordarán las tres veces que un guardia miró hacia arriba.</p>
-<p><em>Pase su SB. Pasarlos temprano. Pasarlos a menudo. El gran momento está hecho de los pequeños momentos que ya pasó. Sin embargo, recuerde tener grandes momentos.</em></p>
-<h3>El SB Ciclo</h3>
-<p>La economía SB crea un ciclo virtuoso:</p>
+<p><strong>Consejo de experto:</strong> un golpe fuerte (p. ej., 3 SB en refuerzos) crea más drama que tres débiles (1+1+1 SB en ruido). Sé generoso: un SB sin usar es impulso desperdiciado. Un golpe fuerte crea un recuerdo. Tres golpes débiles crean un borrón. Los jugadores recordarán los refuerzos. No recordarán las tres veces que un guardia levantó la vista.</p>
+<p><em>Gasta tus SB. Gástalos pronto. Gástalos a menudo. El gran momento está hecho de los pequeños momentos que ya gastaste, pero recuerda <strong>tener</strong> grandes momentos.</em></p>
+</section>
+<section class="level4" id="sub:complication-craft">
+<h3>El arte de la complicación</h3>
+<p> </p>
+<p>Saber cuánto cuesta un SB es la mitad fácil. La mitad difícil es saber qué <em>comprar</em> con él, y eso es un oficio, no una tabla. La regla que hay debajo es breve:</p>
+<blockquote>
+<p><strong>La prueba de una buena complicación</strong></p>
+<p><strong>Una buena complicación le da al jugador una elección. Una mala se la quita.</strong></p>
+<p>Antes de gastar, hazte tres preguntas:</p>
+<ul>
+<li><p><strong>¿Esto le da a la mesa una decisión?</strong> Si la única respuesta posible es «oh, no», has escrito un desenlace, no una complicación.</p></li>
+<li><p><strong>¿Esto lleva la historia a alguna parte?</strong> Una complicación que devuelve la escena al punto de partida te ha costado un SB a cambio de nada.</p></li>
+<li><p><strong>¿Es esto más interesante que lo que estaba a punto de pasar?</strong> Si no lo es, guarda el SB y gástalo cuando lo sea.</p></li>
+</ul>
+</blockquote>
+<section class="level5" id="the-same-beat-written-twice">
+<h4>El mismo golpe, escrito dos veces</h4>
+<p>La diferencia rara vez es la gravedad. Casi siempre es si al jugador le queda algo que hacer.</p>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Quita la elección</strong></th>
+<th style="text-align: left;"><strong>Devuelve una elección</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">«El guardia te ve. Te han pillado».</td>
+<td style="text-align: left;">«El guardia se vuelve hacia el ruido. Tienes un suspiro antes de que te vea. ¿Qué haces?».</td>
+</tr>
+<tr>
+<td style="text-align: left;">«Sufres Daño 2».</td>
+<td style="text-align: left;">«La hoja entra baja y no puedes a la vez mantener el equilibrio y no soltar el libro de cuentas. ¿Qué sueltas?».</td>
+</tr>
+<tr>
+<td style="text-align: left;">«Fallas. La cerradura no se abre».</td>
+<td style="text-align: left;">«La ganzúa se parte dentro de la cerradura. Ahora está atascada para siempre: ¿fuerzas la puerta y despiertas a toda la casa, o buscas otra forma de entrar?».</td>
+</tr>
+<tr>
+<td style="text-align: left;">«El puente se derrumba. Caes».</td>
+<td style="text-align: left;">«El puente cede. Puedes llegar al otro lado tú solo, o sujetar la cuerda y caer con quien venga detrás de ti».</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Cada entrada de la derecha cuesta el mismo SB que la de su izquierda. Cada una es al menos igual de mala para los personajes. La diferencia es que los jugadores siguen jugando.</p>
+</section>
+<section class="level5" id="three-shapes-that-always-work">
+<h4>Tres formas que siempre funcionan</h4>
+<ul>
+<li><p><strong>La bifurcación.</strong> Dos costes; elige uno. «Puedes salvar los caballos o la carga». Los jugadores te dicen qué valoran, y ya sabes qué amenazar en la próxima sesión.</p></li>
+<li><p><strong>El reloj en marcha.</strong> Todavía no sale nada mal: algo <em>empieza</em> a salir mal. «La campana de alarma empieza a sonar a cuatro calles de aquí». Avanza un temporizador de amenaza y deja que la mesa sienta la cuenta atrás.</p></li>
+<li><p><strong>El precio añadido.</strong> Obtienen exactamente lo que querían, y el mundo les pasa la factura. Este es el Trato con el Diablo: ofrécelo en voz alta y deja que lo rechacen.</p></li>
+</ul>
+<p>Una cuarta forma que merece nombrarse porque es muy fácil recurrir a ella y rara vez es la mejor: <strong>el golpe seco</strong>. «Ataca; sufres Daño 2». Es un gasto legítimo y a veces justo el adecuado, pero es la única opción que no le pide nada al jugador. Si te descubres recurriendo a ella tres veces en una escena, estás tirando daño en un juego que no tiene tiradas de daño. Consulta <em>Movimientos de adversario</em> en Dirigir escenarios para saber en qué gastar en su lugar.</p>
+</section>
+<section class="level5" id="do-not-spend-to-punish">
+<h4>No gastes para castigar</h4>
+<p>La forma más clara de equivocarse es tratar un SB como la factura de una mala tirada. Un 1 no es un error que haya cometido el jugador; es un dado que iba a tirar de todos modos, y el SB que produce es el juego dándote permiso a ti, no imponiéndole una penalización a él. Si una complicación solo resulta satisfactoria porque el jugador tiró mal, es un castigo disfrazado de complicación. Devuélvelo a su sitio.</p>
+</section>
+</section>
+<section class="level4" id="sub:sb-cycle">
+<h3>El ciclo de los SB</h3>
+<p>La economía de SB crea un círculo virtuoso:</p>
 <ol>
-<li><strong>Los jugadores rodan.</strong> Ellos tienen éxito o fallan, pero los dados muestran 1s.</li>
-<li><strong>DJ ganancias SB.</strong> El mundo tiene permiso para empujar hacia atrás.</li>
-<li><strong>DJ gasta SB.</strong> Se introduce una complicación.</li>
-<li><strong>Los jugadores reaccionan.</strong> Se adaptan, superan o fallan de nuevo.</li>
-<li><strong>El ciclo repite.</strong> Cada tirada genera nuevas SB, nuevas complicaciones, nuevo drama.</li>
+<li><p><strong>Los jugadores tiran.</strong> Tienen éxito o fracasan, pero los dados muestran algún 1.</p></li>
+<li><p><strong>El DJ gana SB.</strong> El mundo recibe permiso para devolver el golpe.</p></li>
+<li><p><strong>El DJ gasta SB.</strong> Se introduce una complicación.</p></li>
+<li><p><strong>Los jugadores reaccionan.</strong> Se adaptan, superan el obstáculo o vuelven a fracasar.</p></li>
+<li><p><strong>El ciclo se repite.</strong> Cada tirada genera nuevos SB, nuevas complicaciones, nuevo drama.</p></li>
 </ol>
-<p>El ciclo nunca se detiene porque los dados nunca dejan de tirar los dados. A fallo genera 2 Bonos y el DJ gasta SB. A resultado parcial genera 1 Bono. Incluso un éxito limpio con un 1 genera SB. La historia siempre avanza hacia adelante.</p>
-<blockquote><em>"La economía SB es el motor del drama. Se convierte cada tirada en una pregunta: ¿Qué sucede ahora?"</em>
-<span class="attribution">— El Gray Wanderer sugiere</span></blockquote>
-<h3>Sobre los valores de dificultad y desafío inminente</h3>
-<p>Un jugador con 8 dados puede manejar DV 3 fácilmente. Eso no es un problema. Ese es el sistema que funciona como se pretendía.</p>
-<h4>No Inflar DVs Arbitrarily</h4>
-<p>La tentación es comprensible: un jugador está tirando los dados muchos dados, por lo que quieres hacer las cosas "más duras". DV 4 Donde DV 3 lo haría. DV 5 Donde DV 4 lo haría.</p>
-<p><strong>No hagas esto.</strong></p>
-<p>Aquí es por qué:</p>
+<p>El ciclo nunca se detiene porque los dados nunca dejan de rodar. Un Fallo significativo genera 2 Favores y el DJ gasta los SB que haya. Un Éxito Parcial genera 1 Favor. Incluso un Éxito Limpio con un 1 genera SB. La historia siempre avanza.</p>
+<p><em>«La economía de SB es el motor del drama. Convierte cada tirada en una pregunta: ¿qué pasa ahora?».</em> — El Errante Gris</p>
+</section>
+</section>
+<section class="level3" id="sec:gm-toolkit">
+<h2 id="your-toolkit">Tu caja de herramientas</h2>
+<p>Para ayudarte a guiar la historia, <strong>Fate’s Edge</strong> ofrece herramientas interconectadas:</p>
 <ul>
-<li><strong>Los DV bajos no son un fracaso del desafío.</strong> Un jugador que invirtió en un alto reserva de dados <em>ganado</em> el derecho a tener éxito rutinariamente en las tareas de base. DV 3 es el defecto. Eso es intencional.</li>
-<li><strong>El éxito sin Puntos narrativos sigue siendo el éxito.</strong> Un éxito limpio (S ≥ DV, SB = 0) es un resultado válido. El jugador tuvo éxito limpiamente. Su competencia fue recompensada.</li>
-<li><strong>Los éxitos limpios mueren de hambre la economía Bono.</strong> Si un jugador roda 8 dados contra DV 3 y tiene éxitos limpios, no ganaron Bonos. Eso no es un error— es el cambio por ser altamente competente. Ellos cambiaron reversales dramáticos para la confiabilidad.</li>
-<li><strong>Arbitrary DV inflación rompe la matemática.</strong> Si estableces DV 4 por cada candado de rutina, estás castigando efectivamente al jugador por invertir en sus habilidades. Las probabilidades del juego suponen DV 3 es la base de referencia.</li>
+<li><p><strong>Reserva de dados:</strong> Atributo + Habilidad en d10. 6+ = éxito. 1 = un Golpe de la Historia (SB) para ti. Compara los éxitos con el Valor de Dificultad (DV) fijado según lo que está en juego.</p></li>
+<li><p><strong>Posición y Efecto:</strong> la Posición (Dominante/Controlado/Desesperado) define lo que está en juego si se falla. El Efecto (Limitado/Estándar/Grandioso) describe lo que consigue un éxito limpio.</p></li>
+<li><p><strong>Temporizadores:</strong> marcadores visuales para retos en curso (p. ej., una cerradura de 4 segmentos, el ascenso de una facción de 8 segmentos).</p></li>
+<li><p><strong>Baraja de Consecuencias (opcional):</strong> una baraja estándar para generar complicaciones temáticas cuando se gastan SB. Los palos sugieren la naturaleza del problema.</p></li>
 </ul>
-<h4>Cuándo aumentar DV</h4>
-<p>Aumentar el Valor de Dificultad cuando la ficción lo demanda:</p>
+<p>Estas herramientas están pensadas para aprenderse rápido y usarse de forma intuitiva, apartándose del camino para que tú y tus jugadores os centréis en la historia.</p>
+<section class="level4" id="sub:dv-and-challenge">
+<h3>Sobre los Valores de Dificultad y el reto</h3>
+<p>Un jugador con 8 dados puede con una DV 3 sin problemas. Eso no es un problema. Es el sistema funcionando como se pretende.</p>
+<section class="level5" id="do-not-inflate-dvs-arbitrarily">
+<h4>No infles las DV arbitrariamente</h4>
+<p>La tentación es comprensible: un jugador tira muchos dados, así que quieres ponérselo «más difícil». Entonces pones DV 4 donde bastaría DV 3. Luego DV 5 donde bastaría DV 4.</p>
+<p><strong>No lo hagas.</strong></p>
+<p>Por qué:</p>
 <ul>
-<li>Un bloqueo mundano es DV 3.</li>
-<li>Una cerradura de obra maestra, elaborada por un artesano de gremio, es DV 4.</li>
-<li>Una caja de seguridad mágica, sellada por un guardián de runas, es DV 5.</li>
-<li>Las cinco salas de la puerta de la bóveda no son un único DV check— que son una prenda <strong>Temporizador</strong>.</li>
+<li><p><strong>Las DV bajas no son una falta de reto.</strong> Un jugador que invirtió en una reserva de dados alta se ha <em>ganado</em> el derecho a tener éxito de forma rutinaria en tareas básicas. DV 3 es el valor por defecto. Es intencionado.</p></li>
+<li><p><strong>Un éxito sin Golpes de la Historia sigue siendo un éxito.</strong> Un Éxito Limpio (S ≥ DV, SB = 0) es un resultado válido. El jugador tuvo éxito limpiamente. Su competencia fue recompensada.</p></li>
+<li><p><strong>Los Éxitos Limpios dejan sin alimento la economía de Favores.</strong> Si un jugador tira 8 dados contra DV 3 y logra un éxito limpio, no gana Favores. No es un fallo de diseño: es el precio de ser muy competente. Ha cambiado los vuelcos dramáticos por la fiabilidad.</p></li>
+<li><p><strong>Inflar la DV arbitrariamente rompe las cuentas.</strong> Si pones DV 4 a cada cerradura rutinaria, en la práctica castigas al jugador por invertir en sus habilidades. Las probabilidades del juego dan por hecho que DV 3 es la base.</p></li>
 </ul>
-<p>El DV dice al jugador interino <em>lo duro que es este bloqueo específico</em>. La ficción les dice <em>por qué</em>.</p>
-<h4>El temporizador: Una mejor herramienta que inflado DV</h4>
-<p>Considere la puerta de la bóveda con cinco salas. Un único tirada para romper los cinco es un alto DV (5+), pero también es un tirada aburrido.</p>
+</section>
+<section class="level5" id="when-to-raise-dv">
+<h4>Cuándo subir la DV</h4>
+<p>Sube el Valor de Dificultad cuando la ficción lo exija:</p>
+<ul>
+<li><p>Una cerradura corriente es DV 3.</p></li>
+<li><p>Una cerradura de obra maestra, hecha por un artesano de gremio, es DV 4.</p></li>
+<li><p>Una caja fuerte protegida mágicamente, sellada por un rúnico, es DV 5.</p></li>
+<li><p>Las cinco protecciones de la puerta de la cámara no son una sola prueba de DV: son un <strong>temporizador</strong>.</p></li>
+</ul>
+<p>La DV le dice al jugador <em>cuán difícil es esta cerradura en concreto</em>. La ficción le dice <em>por qué</em>.</p>
+</section>
+<section class="level5" id="the-timer-a-better-tool-than-inflated-dv">
+<h4>El temporizador: una herramienta mejor que inflar la DV</h4>
+<p>Piensa en la puerta de la cámara con cinco protecciones. Una sola tirada para romperlas todas sería una DV alta (5+), pero también una tirada aburrida. En su lugar:</p>
 <ol>
-<li>Establecer el objetivo: <em>"La bóveda tiene cinco salas, cada una debe romperse en secuencia."</em></li>
-<li>Establece un temporizador visible: <strong>Vault Wards [6</strong>.</li>
-<li>Cada exitoso tirada Mecánico o Arcana (DV 3–4) despeja un segmento del temporizador.</li>
-<li>Cada fracaso marca un temporizador de amenazas: <strong>Patrol de guardia [4</strong> o <strong>Avances de alarma [4</strong>.</li>
+<li><p>Establece el objetivo: <em>«La cámara tiene cinco protecciones. Cada una debe romperse en orden».</em></p></li>
+<li><p>Fija un temporizador visible: <strong>Protecciones de la cámara [6]</strong>.</p></li>
+<li><p>Cada tirada con éxito de Artesanía o Arcana (DV 3–4) despeja un segmento del temporizador.</p></li>
+<li><p>Cada fallo hace avanzar un temporizador de amenaza: <strong>Patrulla de guardias [4]</strong> o <strong>Progreso de la alarma [4]</strong>.</p></li>
 </ol>
-<p>Ahora los dados del jugador 8 todavía están tirando los dados contra un razonable DV (3–4), pero el desafío está en el comando <em>acumulación</em> de éxitos, no la altura arbitraria de un solo objetivo. El jugador se siente competente. La tensión es real. La historia avanza.</p>
-<h4>Los jugadores deben buscar desafíos más difíciles</h4>
-<p>A medida que crecen los personajes, los jugadores deben <em>Quiero decir</em> para buscar mayores desafíos— no porque el DJ haya inflado los VD, sino porque el mundo los presenta:</p>
+<p>Ahora los 8 dados del jugador siguen tirándose contra una DV razonable (3–4), pero el reto está en la <em>acumulación</em> de éxitos, no en la altura arbitraria de un solo objetivo. El jugador se siente competente. La tensión es real. La historia avanza.</p>
+</section>
+<section class="level5" id="players-should-seek-harder-challenges">
+<h4>Los jugadores deberían buscar retos mayores</h4>
+<p>A medida que los personajes crecen, los jugadores deberían <em>querer</em> buscar retos mayores, no porque el DJ haya inflado las DV, sino porque el mundo se los presenta:</p>
 <ul>
-<li>Un Tier I rogue recoge cerraduras para una vida. DV 3 es su pan y mantequilla.</li>
-<li>Una bóveda de grietas de Tier III para una vida. Ella no elige las mismas cerraduras — ella elige moda <em>mejor dicho</em> Las cerraduras son DV 4 porque ellos mismos <em>son</em> mejor cerraduras, no porque el DJ decidió hacer las cosas más difíciles.</li>
-<li>Un rugo Tier V no recoge cerraduras en absoluto. negocia con el espíritu de la puerta, o camina a través de la pared usando un Rite, o ya ha sobornado al cerrajero. El desafío se ha transformado.</li>
+<li><p>Una pícara de Grado I se gana la vida forzando cerraduras. La DV 3 es su pan de cada día.</p></li>
+<li><p>Una pícara de Grado III se gana la vida reventando cámaras acorazadas. No fuerza las mismas cerraduras: fuerza cerraduras <em>mejores</em>. Esas cerraduras son DV 4 porque <em>son</em> mejores, no porque el DJ haya decidido ponérselo más difícil.</p></li>
+<li><p>Una pícara de Grado V ya no fuerza cerraduras. Negocia con el espíritu de la puerta, atraviesa el muro con un Rito o ya ha sobornado al cerrajero. El reto se ha transformado.</p></li>
 </ul>
-<p>El papel de DJ no es hacer los viejos desafíos más difíciles. <em>nuevo</em> desafíos que coinciden con el crecimiento de los personajes.</p>
-<h4>La Regla de Oro de DV</h4>
-<div class="panel">
-<div class="panel-title">La Regla de Oro de DV</div>
-<p><strong>Set DV basado en la ficción, no en el jugador reserva de dados.</strong></p>
-<p>Una cerradura es DV 3 porque es una cerradura. Una sala es DV 4 porque es una sala. Una bóveda es un temporizador porque es una bóveda.</p>
-<p>Si el jugador invirtió en un gran reserva de dados, déjalo disfrutar. Se lo ganaron. Su recompensa es confiabilidad— la capacidad de tener éxito en tareas de base sin drama.</p>
+<p>El papel del DJ no es hacer más difíciles los viejos retos. Es presentar retos <em>nuevos</em> que estén a la altura del crecimiento de los personajes.</p>
+</section>
+<section class="level5" id="the-golden-rule-of-dv">
+<h4>La Regla de Oro de la DV</h4>
+<blockquote>
+<p><strong>La Regla de Oro de la DV</strong></p>
+<p><strong>Fija la DV según la ficción, no según la reserva de dados del jugador.</strong></p>
+<p>Una cerradura es DV 3 porque es una cerradura. Una protección es DV 4 porque es una protección. Una cámara acorazada es un temporizador porque es una cámara acorazada.</p>
+<p>Si el jugador invirtió en una reserva de dados grande, deja que la disfrute. Se la ha ganado. Su recompensa es la fiabilidad: poder tener éxito en tareas básicas sin drama.</p>
 <p>Si quieres drama, usa:</p>
 <ul>
-<li><strong>Posición:</strong> Que sea desesperado.</li>
-<li><strong>Temporizadores:</strong> Añadir un reloj.</li>
-<li><strong>Puntos narrativos:</strong> Pasar SB para complicar el éxito.</li>
-<li><strong>Ficción:</strong> Dales cerraduras más duras para elegir, no más tiradas para hacer.</li>
+<li><p><strong>Posición:</strong> hazla Desesperado.</p></li>
+<li><p><strong>Temporizadores:</strong> añade un reloj.</p></li>
+<li><p><strong>Golpes de la Historia:</strong> gasta SB para complicar el éxito.</p></li>
+<li><p><strong>Ficción:</strong> dales cerraduras más difíciles que forzar, no tiradas más difíciles que hacer.</p></li>
 </ul>
-</div>
+</blockquote>
+</section>
+<section class="level5" id="a-practical-example-1">
 <h4>Un ejemplo práctico</h4>
-<p>El pícaro del partido ha llegado <strong>Ingenio 4</strong> y <strong>Mecánica 3</strong>Ella está tirando los dados dados 7 para elegir un bloqueo.</p>
-<p><strong>Incorrecto:</strong> DJ: "La cerradura es complicada. DV 4."</p>
-<p><strong>Derecho:</strong> DJ: "La cerradura es una cerradura de gremio estándar. DV 3. La eliges fácilmente—El éxito de Clean. No Bonos. Ese es el beneficio de ser un maestro."</p>
-<p>Más tarde: <em>"La puerta de la bóveda tiene cinco salas. Cada una es un check DV 3, pero tienes que limpiar los cinco antes de que la patrulla de guardia complete su circuito. Estoy empezando una patrulla de guardia [6] temporizador."</em></p>
-<p>El jugador roda 7 dados contra DV 3, tiene éxito repetidamente, y aclara el temporizador. Se siente competente. El desafío fue en la presión del tiempo, no la dificultad arbitraria de un solo tirada.</p>
-<h4>Pensamiento final</h4>
-<p>Los DV bajos no son un modo fácil. Ellos son la base de referencia. El alto del jugador reserva de dados no es un problema para ser resuelto— es una característica a ser celebrado.</p>
-<p>Deje que el jugador disfrute de su competencia. <em>nuevo</em> problemas que demandan un tipo diferente de habilidad.</p>
-<blockquote><em>"Un ladrón maestro no recoge cerraduras más duras. Ella elige diferentes cerraduras —locks que protegen secretos, cerraduras que hablan, cerraduras que nunca fueron destinadas a abrir. El juego no es acerca de hacer el tirada más difícil. Se trata de hacer la elección importa."</em>
-<span class="attribution">— El Gray Wanderer sugiere</span></blockquote>
-<h3>¿Puedo Roll Fewer Dices?</h3>
-<p>Una pregunta que surge a menudo, especialmente de los jugadores que tienen experiencia con sistemas donde la rodadura pobre es castigada, es:</p>
-<p><em>"Estoy tirando los dados 8 dados. Eso es una gran cantidad de posibilidades de tirar los dados 1s. ¿Puedo elegir tirar los dados menos dados para evitar generar Puntos narrativos?"</em></p>
-<p><strong>No, por supuesto que no.</strong></p>
-<p>En algunos juegos, tirar los dados un 1 en un die es un signo <strong>estado de fracaso</strong>— significa que algo malo sucede. Los jugadores aprenden a temer esas caras. Intentan minimizar sus piscinas de dados para evitar malos resultados. <strong>Fate's Edge no es ese juego.</strong></p>
-<p>En Fate's Edge, un 1 es <strong>no</strong> un fracaso. <strong>Punto narrativo (SB</strong>— un recurso que alimenta la narrativa. Cuando usted roda un 1, usted no está siendo castigado. Usted está dando la DJ una chispa para encender un fuego que hace que la historia quema más brillante.</p>
-<div class="panel">
-<div class="panel-title">La regla de oro de las piscinas de dados</div>
-<p><strong>Nunca reducir el jugador reserva de dados.</strong></p>
-<p>El reserva de dados es la expresión principal del jugador de la competencia de su personaje. Un personaje con Body 4 y Melee 4 ha invertido significativamente XP— ellos han ganado esos 8 dados.</p>
-<p>Si quieres hacer un desafío más difícil, utiliza:</p>
+<p>La pícara del grupo tiene <strong>Ingenio 4</strong> y <strong>Artesanía 3</strong>. Tira 7 dados para forzar una cerradura.</p>
+<p><strong>Mal:</strong> DJ: «La cerradura es complicada. DV 4».</p>
+<p><strong>Bien:</strong> DJ: «La cerradura es una cerradura de gremio estándar. DV 3. La fuerzas con facilidad: Éxito Limpio. Sin Favores. Esa es la ventaja de ser una maestra».</p>
+<p>Más tarde: <em>«La puerta de la cámara tiene cinco protecciones. Cada una es una prueba de DV 3, pero tienes que despejar las cinco antes de que la patrulla de guardias complete su ronda. Pongo en marcha un temporizador Patrulla de guardias [6]».</em></p>
+<p>La jugadora tira 7 dados contra DV 3, tiene éxito una y otra vez y despeja el temporizador. Se siente competente. El reto estaba en la presión del tiempo, no en la dificultad arbitraria de una sola tirada.</p>
+</section>
+<section class="level5" id="final-thought">
+<h4>Una última idea</h4>
+<p>Las DV bajas no son el modo fácil. Son la base. La reserva de dados alta del jugador no es un problema que resolver: es una característica que celebrar.</p>
+<p>Deja que el jugador disfrute de su competencia. Después dale problemas <em>nuevos</em> que exijan otro tipo de habilidad.</p>
+<p><em>«Una ladrona maestra no fuerza cerraduras más difíciles. Fuerza cerraduras distintas: cerraduras que guardan secretos, cerraduras que hablan, cerraduras que nunca debieron abrirse. El juego no consiste en hacer la tirada más difícil. Consiste en hacer que la elección importe».</em> — El Errante Gris</p>
+</section>
+</section>
+<section class="level4" id="sub:why-no-fewer-dice">
+<h3>¿Puedo tirar menos dados? ¡No!</h3>
+<p>Una pregunta que surge a menudo, sobre todo entre jugadores con experiencia en sistemas donde tirar mal se castiga, es:</p>
+<p><em>«Tiro 8 dados. Son muchas posibilidades de sacar algún 1. ¿Puedo elegir tirar menos dados para no generar Golpes de la Historia?»</em></p>
+<p><strong>No. En absoluto. Y esto es por qué.</strong></p>
+<p>En algunos juegos, sacar un 1 en un dado es un <strong>estado de fracaso</strong>: significa que pasa algo malo. Los jugadores aprenden a temer esas caras. Intentan reducir sus reservas de dados para evitar malos resultados. <strong>Fate’s Edge no es ese juego.</strong></p>
+<p>En Fate’s Edge, un 1 <strong>no</strong> es un fracaso. Es un <strong>Golpe de la Historia (SB)</strong>: un recurso que alimenta la narración. Cuando sacas un 1, no se te castiga. Le estás dando al DJ una chispa para encender un fuego que haga arder la historia con más fuerza.</p>
+<blockquote>
+<p><strong>La Regla de Oro de las reservas de dados</strong></p>
+<p><strong>Nunca reduzcas la reserva de dados de un jugador.</strong></p>
+<p>La reserva de dados es la principal expresión de la competencia del personaje. Un personaje con Cuerpo 4 y Cuerpo a Cuerpo 4 ha invertido mucha XP: se ha ganado esos 8 dados.</p>
+<p>Si quieres que un reto sea más difícil, usa:</p>
 <ul>
-<li><strong>Posición:</strong> Que sea desesperado. El jugador re-rolla éxitos.</li>
-<li><strong>DV:</strong> Aumentar el valor de la dificultad cuando la ficción lo exige.</li>
-<li><strong>Temporizadores:</strong> Añadir un reloj. El jugador debe tener éxito antes de llenar.</li>
-<li><strong>Puntos narrativos:</strong> Pase SB para introducir complicaciones.</li>
+<li><p><strong>Posición:</strong> hazla Desesperado. El jugador repite la tirada de los éxitos.</p></li>
+<li><p><strong>DV:</strong> sube el Valor de Dificultad cuando la ficción lo exija.</p></li>
+<li><p><strong>Temporizadores:</strong> añade un reloj. El jugador debe tener éxito antes de que se llene.</p></li>
+<li><p><strong>Golpes de la Historia:</strong> gasta SB para introducir complicaciones.</p></li>
 </ul>
-<p><strong>No te quites los dados, los ganaban.</strong></p>
-</div>
-<p>Un jugador que pide hacer tirar los dados menos dados está pidiendo un <em>seguro</em> Resultado. Quieren evitar complicaciones. Pero Fate's Edge no es un juego sobre seguridad— es un juego sobre el riesgo, el drama, y la alegría de tirar los dados un puñado de dados y ver lo que sucede.</p>
-<blockquote><em>"Los dados no son un recurso a ser racionado. Son una declaración de competencia. Deje que los jugadores enrollen su piscina completa. Luego utilice la Posición, DV, y SB para dar forma al resultado. Ése es el juego."</em>
-<span class="attribution">— El Gray Wanderer sugiere</span></blockquote>
-<footer>Fate's Edge Copyright — (c) 2024 - 2026 Nicholas A. Gasper. Utilizado con permiso, Todos los derechos reservados.</footer>
-</body>
+<p><strong>No les quites los dados. Se los han ganado.</strong></p>
+</blockquote>
+<p>Un jugador que pide tirar menos dados está pidiendo un resultado <em>seguro</em>. Quiere evitar complicaciones. Pero Fate’s Edge no es un juego sobre la seguridad: es un juego sobre el riesgo, el drama y la alegría de tirar un puñado de dados y ver qué pasa.</p>
+<p><em>«Los dados no son un recurso que racionar. Son una declaración de competencia. Deja que los jugadores tiren su reserva completa. Después usa la Posición, la DV y los SB para dar forma al resultado. Ese es el juego».</em> — El Errante Gris</p>
+</section>
+</section>
+</section></article></article></body>
 </html>
-
