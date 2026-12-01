@@ -71,6 +71,16 @@ const DOC_METADATA = {
     description: 'Browse the complete long-form fiction collection.',
     author: 'Nicholas A. Gasper',
   },
+  // Display titles for possessives the filename cannot carry. Only `title`
+  // changes; the id is still derived from the filename, so saved links hold.
+  'expansions/Fates_-_Edge_-_-The-_-Artificers-_-Codex.html': { title: "The Artificer's Codex" },
+  'expansions/Fates_-_Edge_-_-Gray-_-Wanderers-_-Grimoire.html': { title: "The Gray Wanderer's Grimoire" },
+  'expansions/Fates_-_Edge_-_-Dragons-_-Lair.html': { title: "Dragon's Lair" },
+  'expansions/Fates_-_Edge_-_-Linns-_-Mists-_-and-_-Iron.html': { title: 'Linn: Mists and Iron' },
+  'expansions/Fates_-_Edge_-_-The-_-Cartomancers-_-Compass.html': { title: "The Cartomancer's Compass" },
+  'adventures/Fates_-_Edge_-_-Within-the-Demons-Eye-Saga.html': { title: "Within the Demon's Eye" },
+  // Root-level files are keyed by bare filename.
+  'Fates_-_Edge_-_-The-_-Invokers-_-Guide.html': { title: "The Invoker's Guide" },
   'expansions/Fates_-_Edge_-_-The-_-Five-_-Daughters-_-of-_-Inaea.html': {
     title: 'The Five Daughters of Inaea',
     description: 'Romance, devotion, and dangerous promises: the Iron Rose, five practices, rival faiths, and a sanctuary adventure.',
@@ -106,6 +116,8 @@ function getDocTitle(file) {
     // replaces above turn into runs of spaces ("The   Hearth   Cord").
     .replace(/\s{2,}/g, ' ')
     .replace(/\b\w/g, l => l.toUpperCase())
+    // \b also fires after an apostrophe: "Censor's" must not become "Censor'S".
+    .replace(/(['’])([A-Z])\b/g, (_, mark, letter) => mark + letter.toLowerCase())
     .trim();
 }
 
@@ -332,6 +344,7 @@ function generateDocsManifest(docsPath) {
       categoryLabel: label,
       core: core,
       active: true,
+      ...DOC_METADATA[file],
       ...(file.toLowerCase().endsWith('.pdf') ? { isPDF: true } : {})
     });
   }

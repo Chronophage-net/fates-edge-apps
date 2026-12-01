@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-01T21:57:43.311Z",
+  "generated": "2026-12-01T22:29:53.420Z",
   "documents": [
     {
       "id": "srd",
@@ -597,7 +597,7 @@
     },
     {
       "id": "dragons_lair",
-      "title": "Dragons Lair",
+      "title": "Dragon's Lair",
       "file": "Fates_-_Edge_-_-Dragons-_-Lair.html",
       "path": "/data/docs/expansions/",
       "category": "expansions",
@@ -991,16 +991,6 @@
       "active": true
     },
     {
-      "id": "gray_wanderers_grimoire",
-      "title": "Gray Wanderers Grimoire",
-      "file": "Fates_-_Edge_-_-Gray-_-Wanderers-_-Grimoire.html",
-      "path": "/data/docs/expansions/",
-      "category": "expansions",
-      "categoryLabel": "Expansions",
-      "core": false,
-      "active": true
-    },
-    {
       "id": "hollowed_hunger",
       "title": "Hollowed Hunger",
       "file": "Fates_-_Edge_-_-Hollowed-_-Hunger.html",
@@ -1062,7 +1052,7 @@
     },
     {
       "id": "linns_mists_and_iron",
-      "title": "Linns Mists And Iron",
+      "title": "Linn: Mists and Iron",
       "file": "Fates_-_Edge_-_-Linns-_-Mists-_-and-_-Iron.html",
       "path": "/data/docs/expansions/",
       "category": "expansions",
@@ -1211,7 +1201,7 @@
     },
     {
       "id": "playing_and_running_fate_s_edge",
-      "title": "Playing And Running Fate'S Edge",
+      "title": "Playing And Running Fate's Edge",
       "file": "Fates_-_Edge_-_-Playing-_-and-_-Running-_-Fate's-_-Edge.html",
       "path": "/data/docs/resources/",
       "category": "resources",
@@ -1487,7 +1477,7 @@
     },
     {
       "id": "the_artificers_codex",
-      "title": "The Artificers Codex",
+      "title": "The Artificer's Codex",
       "file": "Fates_-_Edge_-_-The-_-Artificers-_-Codex.html",
       "path": "/data/docs/expansions/",
       "category": "expansions",
@@ -1619,7 +1609,7 @@
     },
     {
       "id": "the_cartomancers_compass",
-      "title": "The Cartomancers Compass",
+      "title": "The Cartomancer's Compass",
       "file": "Fates_-_Edge_-_-The-_-Cartomancers-_-Compass.html",
       "path": "/data/docs/expansions/",
       "category": "expansions",
@@ -1629,7 +1619,7 @@
     },
     {
       "id": "the_censor_s_daughter",
-      "title": "The Censor'S Daughter",
+      "title": "The Censor's Daughter",
       "file": "Fates_-_Edge_-_-The-_-Censor's-_-Daughter.html",
       "path": "/data/docs/adventures/",
       "category": "adventures",
@@ -1879,6 +1869,16 @@
       "order": 1
     },
     {
+      "id": "gray_wanderers_grimoire",
+      "title": "The Gray Wanderer's Grimoire",
+      "file": "Fates_-_Edge_-_-Gray-_-Wanderers-_-Grimoire.html",
+      "path": "/data/docs/expansions/",
+      "category": "expansions",
+      "categoryLabel": "Expansions",
+      "core": false,
+      "active": true
+    },
+    {
       "id": "the_grumbling_vault",
       "title": "The Grumbling Vault",
       "file": "Fates_-_Edge_-_-The-_-Grumbling-_-Vault.html",
@@ -2028,7 +2028,7 @@
     },
     {
       "id": "the_invokers_guide",
-      "title": "The Invokers Guide",
+      "title": "The Invoker's Guide",
       "file": "Fates_-_Edge_-_-The-_-Invokers-_-Guide.html",
       "path": "/data/docs/",
       "category": "resources",
@@ -2252,7 +2252,7 @@
     },
     {
       "id": "the_serpent_s_coil",
-      "title": "The Serpent'S Coil",
+      "title": "The Serpent's Coil",
       "file": "Fates_-_Edge_-_-The-_-Serpent's-_-Coil.html",
       "path": "/data/docs/adventures/",
       "category": "adventures",
@@ -2328,7 +2328,7 @@
     },
     {
       "id": "the_usurper_s_gambit",
-      "title": "The Usurper'S Gambit",
+      "title": "The Usurper's Gambit",
       "file": "Fates_-_Edge_-_-The-_-Usurper's-_-Gambit.html",
       "path": "/data/docs/adventures/",
       "category": "adventures",
@@ -2580,7 +2580,7 @@
     },
     {
       "id": "within_the_demons_eye_saga",
-      "title": "Within The Demons Eye Saga",
+      "title": "Within the Demon's Eye",
       "file": "Fates_-_Edge_-_-Within-the-Demons-Eye-Saga.html",
       "path": "/data/docs/adventures/",
       "category": "adventures",
