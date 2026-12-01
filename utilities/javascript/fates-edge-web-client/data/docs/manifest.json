@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-01T21:28:24.921Z",
+  "generated": "2026-12-01T21:57:43.311Z",
   "documents": [
     {
       "id": "srd",
@@ -1486,6 +1486,16 @@
       ]
     },
     {
+      "id": "the_artificers_codex",
+      "title": "The Artificers Codex",
+      "file": "Fates_-_Edge_-_-The-_-Artificers-_-Codex.html",
+      "path": "/data/docs/expansions/",
+      "category": "expansions",
+      "categoryLabel": "Expansions",
+      "core": false,
+      "active": true
+    },
+    {
       "id": "the_bell_that_counts_to_nine",
       "title": "The Bell That Counts to Nine",
       "file": "Fates_-_Edge_-_-The-_-Bell-_-That-_-Counts-_-to-_-Nine.html",
@@ -2579,7 +2589,7 @@
       "active": true
     }
   ],
-  "total_count": 176,
-  "active_count": 176,
+  "total_count": 177,
+  "active_count": 177,
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }
