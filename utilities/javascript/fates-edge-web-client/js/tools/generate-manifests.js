@@ -79,6 +79,12 @@ const DOC_METADATA = {
   'expansions/Fates_-_Edge_-_-Linns-_-Mists-_-and-_-Iron.html': { title: 'Linn: Mists and Iron' },
   'expansions/Fates_-_Edge_-_-The-_-Cartomancers-_-Compass.html': { title: "The Cartomancer's Compass" },
   'adventures/Fates_-_Edge_-_-Within-the-Demons-Eye-Saga.html': { title: "Within the Demon's Eye" },
+  // Subtitles whose colon or comma the filename dropped, and Kon'reh's spelling.
+  'expansions/Fates_-_Edge_-_-Malachai-_-the-_-Chained-_-Angel.html': { title: 'Malachai, the Chained Angel' },
+  'resources/Fates_-_Edge_-_-Sample_-_Playthrough_-_-The_-_Broken_-_Caravan.html': { title: 'Sample Playthrough: The Broken Caravan' },
+  'tollveil/Toll-_-Veil-_-The-_-Definitive-_-Guide.html': { title: 'Toll & Veil: The Definitive Guide' },
+  "konreh/Kon'reh-_-The-_-Definitive-_-Guide.html": { title: "Kon'reh: The Definitive Guide" },
+  "quickstart/Kon'reh-_-Quickstart.html": { title: "Kon'reh Quickstart" },
   // Root-level files are keyed by bare filename.
   'Fates_-_Edge_-_-The-_-Invokers-_-Guide.html': { title: "The Invoker's Guide" },
   'expansions/Fates_-_Edge_-_-The-_-Five-_-Daughters-_-of-_-Inaea.html': {
@@ -118,7 +124,10 @@ function getDocTitle(file) {
     .replace(/\b\w/g, l => l.toUpperCase())
     // \b also fires after an apostrophe: "Censor's" must not become "Censor'S".
     .replace(/(['’])([A-Z])\b/g, (_, mark, letter) => mark + letter.toLowerCase())
-    .trim();
+    .trim()
+    // Title case: short articles, conjunctions and prepositions stay lowercase
+    // except as the first word. Ids are lowercased, so this never changes one.
+    .replace(/(?!^)\b(A|An|And|As|At|But|By|For|From|In|Into|Nor|Of|On|Or|The|To|Vs|Via|With)\b/g, w => w.toLowerCase());
 }
 
 function generateId(title) {
