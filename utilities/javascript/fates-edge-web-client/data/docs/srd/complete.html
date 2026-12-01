@@ -495,7 +495,7 @@ number instead of describing the swing.</p>
 </thead>
 <tbody>
 <tr><td>Light</td><td>Fatigue 1</td><td>Harm 1 + Fatigue 1</td><td>Harm 2 + Fatigue 1</td></tr>
-<tr><td>Medium</td><td>Fatigue 1</td><td>Fatigue 1</td><td>Harm 2 + Fatigue 1</td></tr>
+<tr><td>Medium</td><td>Fatigue 1</td><td>Fatigue 1</td><td>Harm 1 + Fatigue 1</td></tr>
 <tr><td>Heavy</td><td>Fatigue 1</td><td>Fatigue 1</td><td>Fatigue 2</td></tr>
 </tbody>
 </table></div>
@@ -1105,9 +1105,10 @@ number instead of describing the swing.</p>
 <section class="level3" id="armor-notes">
 <h4 id="equipment-heading-6">Notes</h4>
 <ul>
-<li>Light (Step 1) armor: –1d to physical actions (optional).</li>
-<li>Medium (Step 2) armor: –1d to physical actions, –1d to Stealth, and subterfuge.</li>
-<li>Heavy (Step 3) armor and above: –2d to physical actions, –2d to Stealth, and subterfuge; cannot sprint.</li>
+<li>Light (Step 1) armor: no penalty.</li>
+<li>Medium (Step 2) armor: –1d to Athletics and Stealth.</li>
+<li>Heavy (Step 3) armor and above: –2d to Athletics and Stealth; cannot sprint.</li>
+<li>Armor never penalizes Melee, Ranged or Endurance. It is built for fighting; it is not built for climbing walls or crossing a room unheard.</li>
 </ul>
 </section>
 <section class="level3" id="armor-conversion-examples">
@@ -1159,7 +1160,7 @@ number instead of describing the swing.</p>
 <h3 id="equipment-heading-10">Supply Timer</h3>
 <div class="panel panel-gold">
 <p><strong>Supply Timer [4]</strong>: A shared party resource tracking access to food, water, ammunition, and basic gear. When the timer fills, the party runs out of a critical resource (GM chooses: food, water, ammunition, or a specific tool). Resupply at settlements, through successful foraging, or by spending a Cache token (see Asset rules).</p>
-<p>Each Supply segment represents approximately one day's worth of resources for the party.</p>
+<p>A segment is a real drain on what the party carries, not a fixed number of days: a careful march can last a week on one segment, and a bad river crossing can cost two in an afternoon.</p>
 </div>
 <p><strong>Ticking the Supply Timer:</strong></p>
 <ul>
@@ -1174,14 +1175,20 @@ number instead of describing the swing.</p>
 <li>A successful foraging roll (Wits + Lore, DV 3) clears 1 segment.</li>
 <li>Spending a Cache token (see Asset rules) clears 1 segment.</li>
 </ul>
-<p>When the Supply Timer is at 2 segments (Dangerous), each character gains 1 Fatigue per day until resupplied. At 3 segments (Empty), characters begin taking Harm 1 per day (starvation, dehydration, exposure).</p>
+<p><strong>Supply states:</strong></p>
+<ul>
+<li><strong>Full (0 segments):</strong> well provisioned; no penalty.</li>
+<li><strong>Low (2 segments):</strong> rolls that depend on supplies (foraging excepted) are at –1 die.</li>
+<li><strong>Dangerously Low (3 segments):</strong> each character gains 1 Fatigue per day until resupplied.</li>
+<li><strong>Empty (4 segments, the timer is full):</strong> the party has run out of a critical resource (GM chooses), and each character takes Harm 1 per day from starvation, thirst or exposure until it is resolved.</li>
+</ul>
 </section>
 <section class="level2" id="equipment-condition">
 <h3 id="equipment-heading-11">Equipment Condition</h3>
 <p>All gear can become Neglected or Compromised.</p>
 <ul>
-<li><strong>Neglected:</strong> Weapons suffer –1 die on attack rolls; armor conversion worsens by one step (e.g., Light behaves as Unarmored). Neglected gear is usable but unreliable.</li>
-<li><strong>Compromised:</strong> Weapons suffer –1 die on the first attack each round; armor provides no conversion (all Harm applies directly). Compromised gear is barely functional.</li>
+<li><strong>Neglected:</strong> Weapons suffer –1 die on attack rolls; armor conversion worsens by one step (e.g., Light behaves as None). Neglected gear is usable but unreliable.</li>
+<li><strong>Compromised:</strong> Weapons suffer –2 dice on attack rolls; armor provides no conversion (all Harm applies directly). Compromised gear is barely functional.</li>
 </ul>
 <section class="level3" id="repair">
 <h4 id="equipment-heading-12">Repair</h4>
@@ -1195,7 +1202,7 @@ number instead of describing the swing.</p>
 </section>
 <section class="level2" id="magical-items-enchantments">
 <h3 id="equipment-heading-13">Magical Items (Enchantments)</h3>
-<p>Enchantments are permanent magical modifications treated as Minor or Standard Assets (§14.2). Each enchantment costs XP and counts toward the item's enchantment limit.</p>
+<p>An enchantment is a <strong>Wonder</strong> laid into an item you already own: it is priced, made and maintained exactly like any other Wonder (see 6.9.5 and 6.9.6) — XP and Obligation when it is made, a place among your three attunements, and upkeep each downtime. Because the item already exists, the Project Timer is [4] or [6] rather than [6]–[10]. Each enchantment counts toward the item's enchantment limit.</p>
 <section class="level3" id="enchantment-limits">
 <h4 id="equipment-heading-14">Enchantment Limits</h4>
 <ul>
@@ -1209,23 +1216,24 @@ number instead of describing the swing.</p>
 <ul>
 <li><strong>Keen Edge (2 XP):</strong> +1 die when attacking armored targets.</li>
 <li><strong>Flaming Blade (4 XP):</strong> +1 Harm against creatures vulnerable to fire; +1 Effect against cold-based foes.</li>
-<li><strong>Soulfire Weapon (6 XP):</strong> Ignores 1 point of armor or resistance.</li>
+<li><strong>Soulfire Weapon (6 XP):</strong> Treat the target's armor Step as 1 lower, and ignore one point of any resistance it has.</li>
 <li><strong>Shadowweave Armor (2 XP):</strong> +1 die to Stealth rolls while moving.</li>
-<li><strong>Runed Plate (4 XP):</strong> Reduce magical backlash severity by one step (e.g., Moderate → Minor).</li>
-<li><strong>Boots of Sure Step (3 XP):</strong> Ignore difficult terrain penalties.</li>
+<li><strong>Runed Plate (4 XP):</strong> Once per scene, when your own magic brings Backlash, ignore one of its consequences.</li>
+<li><strong>Boots of Sure Step (2 XP):</strong> Ignore difficult terrain penalties.</li>
 </ul>
 </section>
 <section class="level3" id="removing-an-enchantment">
 <h4 id="equipment-heading-16">Removing an Enchantment</h4>
-<p>An enchantment can be removed with a ritual (Wits + Arcana, DV 4) costing 1 XP per enchantment level. The item is not damaged.</p>
+<p>An enchantment can be removed with a ritual (Wits + Arcana, DV 4) costing 1 XP. The item is not damaged. The XP spent on the enchantment is not returned, and the Obligation marked when it was made stays marked.</p>
 </section>
 </section>
 <section class="level2" id="weapon-and-armor-acquisition">
 <h3 id="equipment-heading-17">Weapon and Armor Acquisition</h3>
 <ul>
-<li>Mundane weapons and armor are acquired through play (found, looted, purchased with Supply, or granted as part of character background). No XP cost.</li>
-<li>Masterwork or enchanted items require XP expenditure (as Assets) or narrative quests.</li>
-<li>A character begins play with one Light or Medium weapon and one set of Light or Medium armor appropriate to their background.</li>
+<li>A character begins play with one Light or Medium weapon and one set of Light or Medium armor appropriate to their background, at no XP cost.</li>
+<li>At character creation only, a character may instead start with heavier kit by paying XP: a <strong>Heavy weapon (4 XP)</strong>, <strong>Heavy armor (4 XP)</strong>, or a <strong>shield (2 XP)</strong>. Superior and Mythic armor are never available at creation.</li>
+<li>In play, mundane weapons, armor and shields of any weight are acquired through the fiction (found, looted, bought, or made) at no XP cost.</li>
+<li>Masterwork gear is a <strong>Work</strong> (6.9): made at the bench or earned in play, never bought with XP. Enchanted gear is a <strong>Wonder</strong> and costs XP and Obligation (6.9.5).</li>
 </ul>
 </section>
 </section><section class="level1" id="action-economy">
@@ -3862,7 +3870,7 @@ number instead of describing the swing.</p>
 <tbody>
 <tr><td><strong>Provision</strong></td><td>A consumable: a poultice, a charge of powder, a chalked ward, a doctored bottle. Used once.</td><td>Nothing but the scene and the materials.</td><td>None — one roll.</td></tr>
 <tr><td><strong>Work</strong></td><td>A lasting mundane thing of real quality: a good blade, a lockpick roll, a boat that does not leak, a forged seal.</td><td>Nothing in XP. It is skill and time.</td><td>[4] or [6]</td></tr>
-<tr><td><strong>Wonder</strong></td><td>An enchanted thing. Priced as a Talent: Minor 2 XP, Major 4 XP, Prestige 6 XP, Epic 8 XP (§6.8).</td><td>XP <em>and</em> Obligation — see 6.9.5.</td><td>[6], [8] or [10]</td></tr>
+<tr><td><strong>Wonder</strong></td><td>An enchanted thing. Priced as a Talent: Minor 2 XP, Major 4 XP, Prestige 6 XP, Epic 8 XP.</td><td>XP <em>and</em> Obligation — see 6.9.5.</td><td>[6], [8] or [10]</td></tr>
 </tbody>
 </table></div>
 </div>
@@ -3918,7 +3926,7 @@ number instead of describing the swing.</p>
 <h3 id="crafting-reference-heading-5">Wonders, and What They Cost</h3>
 <p>You cannot make magic. You can only <em>borrow</em> it and put it somewhere it will stay. So a Wonder costs three things:</p>
 <ul>
-<li><strong>XP</strong>, at its Talent-equivalent tier: Minor 2, Major 4, Prestige 6, Epic 8 (§6.8).</li>
+<li><strong>XP</strong>, at its Talent-equivalent tier: Minor 2, Major 4, Prestige 6, Epic 8.</li>
 <li><strong>Obligation</strong>, marked at the moment of making, equal to the tier's step: 1 for Minor, 2 for Major, 3 for Prestige, 4 for Epic. You did not buy this. Someone lent it.</li>
 <li><strong>Attunement</strong>, thereafter — see below.</li>
 </ul>

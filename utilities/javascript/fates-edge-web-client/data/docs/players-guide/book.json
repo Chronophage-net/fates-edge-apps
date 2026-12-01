@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-01T20:32:50.821555+00:00",
+  "generated": "2026-12-01T21:12:35.393464+00:00",
   "id": "players_guide",
   "title": "Player's Guide",
   "subtitle": "Your Path to Adventure in the Amaranthine Sea and Beyond",
@@ -95,6 +95,11 @@
       "file": "Players-_-Guide-_-18-_-Enhanced-_-Player-_-Play.html",
       "label": "Chapter 18",
       "title": "Enhanced Player Play"
+    },
+    {
+      "file": "Players-_-Guide-_-18a-_-Gear-_-Magic-_-Items-_-and-_-Crafting.html",
+      "label": "Chapter 19",
+      "title": "Gear, Magic Items, and Crafting"
     },
     {
       "file": "Players-_-Guide-_-19-_-Appendix-_-Quick-_-Reference.html",

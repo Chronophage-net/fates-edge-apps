@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fate's Edge — Chapter 19: Gear, Magic Items, and Crafting</title>
+<style>
+        :root {
+            --bg1: #0d0d1a;
+            --bg2: #1a1a2e;
+            --bg3: #252540;
+            --bg4: #2f2f4a;
+            --text: #e8e8f0;
+            --text2: #b8b8c8;
+            --text3: #8888a0;
+            --gold: #c9a84c;
+            --gold-hover: #d4b85c;
+            --border: #333355;
+            --red: #c0392b;
+            --green: #27ae60;
+            --blue: #2980b9;
+            --purple: #8e44ad;
+            --orange: #e67e22;
+            --radius: 8px;
+            --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg1);
+            color: var(--text);
+            font-family: var(--font);
+            padding: 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        h1, h2, h3, h4, h5 { color: var(--gold); margin: 0.5rem 0 0.3rem; }
+        h1 { font-size: 1.8rem; border-bottom: 2px solid var(--gold); padding-bottom: 0.3rem; }
+        h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.2rem; margin-top: 1.2rem; }
+        h3 { font-size: 1.1rem; margin-top: 0.8rem; }
+        h4 { font-size: 0.95rem; color: var(--text); margin-top: 0.6rem; }
+        h5 { font-size: 0.88rem; color: var(--text2); margin-top: 0.5rem; }
+        p.subtitle { color: var(--text2); margin-bottom: 1rem; font-size: 1rem; }
+        a { color: var(--gold); text-decoration: none; }
+        a:hover { color: var(--gold-hover); text-decoration: underline; }
+        p { margin: 0.5rem 0; }
+        ul, ol { margin: 0.4rem 0 0.6rem 1.5rem; }
+        li { margin: 0.2rem 0; }
+        .panel {
+            background: var(--bg2);
+            border-radius: var(--radius);
+            padding: 0.6rem 0.8rem;
+            border: 1px solid var(--border);
+            margin: 0.7rem 0;
+        }
+        .panel-gold { border-left: 4px solid var(--gold); }
+        .panel-red { border-left: 4px solid var(--red); }
+        .panel-blue { border-left: 4px solid var(--blue); }
+        .panel-green { border-left: 4px solid var(--green); }
+        .panel-purple { border-left: 4px solid var(--purple); }
+        .panel-orange { border-left: 4px solid var(--orange); }
+        .panel h3, .panel h4 { margin-top: 0; }
+        .badge {
+            display: inline-block;
+            padding: 0.05rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            background: var(--bg4);
+            color: var(--text3);
+            border: 1px solid var(--border);
+        }
+        .badge-gold { background: var(--gold); color: #1a1400; border-color: var(--gold); }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 0.6rem 0; }
+        th, td { padding: 0.4rem 0.6rem; border: 1px solid var(--border); text-align: left; }
+        th { background: var(--bg4); color: var(--gold); font-weight: 600; }
+        tr:nth-child(even) { background: var(--bg2); }
+        blockquote {
+            font-style: italic;
+            border-left: 4px solid var(--gold);
+            padding: 0.5rem 1rem;
+            margin: 0.7rem 0;
+            background: var(--bg2);
+            border-radius: var(--radius);
+            color: var(--text2);
+        }
+        blockquote .attribution { display: block; font-style: normal; color: var(--text3); font-size: 0.85rem; margin-top: 0.3rem; }
+        code { background: var(--bg4); padding: 0.1rem 0.3rem; border-radius: 4px; font-size: 0.85rem; color: var(--gold); }
+        hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+        .entry { margin: 0.8rem 0; }
+        .entry-title { font-weight: 700; color: var(--text); }
+        .example { background: var(--bg3); border-left: 3px solid var(--orange); border-radius: var(--radius); padding: 0.5rem 0.8rem; margin: 0.6rem 0; font-size: 0.92rem; }
+        .example .example-label { color: var(--orange); font-weight: 700; margin-bottom: 0.2rem; }
+        footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 2px solid var(--gold); text-align: center; color: var(--text3); font-size: 0.8rem; }
+    </style>
+<style data-fe-reader-added="styles">
+.fe-reading-document { line-height: 1.75; min-width: 0; overflow-wrap: break-word; }
+.fe-reading-document h1 { margin-top: 3.5rem; margin-bottom: 1.2rem; line-height: 1.25; }
+.fe-reading-document h2 { margin-top: 3rem; margin-bottom: 1rem; padding-top: .6rem; line-height: 1.3; }
+.fe-reading-document h3 { margin-top: 2.2rem; margin-bottom: .8rem; line-height: 1.35; }
+.fe-reading-document h4, .fe-reading-document h5, .fe-reading-document h6 { margin-top: 1.7rem; margin-bottom: .6rem; }
+.fe-reading-document p { margin-block: .8rem; }
+.fe-reading-document li { margin-block: .35rem; }
+.fe-reading-document :target { scroll-margin-top: 2rem; }
+.fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { padding: 1rem 1.2rem; margin-block: 1.2rem 2rem; border: 1px solid var(--border, #888); border-radius: .5rem; font-family: system-ui, sans-serif; text-align: start; font-size: .95rem; line-height: 1.6; }
+.fe-reading-document .fe-reader-note p { margin: .5rem 0; }
+.fe-reading-document .fe-reader-note nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.fe-reading-document .fe-reader-contents summary { cursor: pointer; font-weight: 600; }
+.fe-reading-document .fe-reader-contents ul { padding-inline-start: 1.3rem; }
+.fe-reading-document .fe-table-scroll { max-width: 100%; overflow-x: auto; margin-block: 1.2rem; }
+.fe-reading-document .fe-table-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.fe-reading-document img { max-width: 100%; height: auto; }
+.fe-reading-document pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 600px) { .fe-reading-document h1 { font-size: 1.8rem; } .fe-reading-document h2 { font-size: 1.5rem; } .fe-reading-document .fe-reader-note { padding: .8rem; } }
+@media print { .fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { display: none; } .fe-reading-document h1, .fe-reading-document h2, .fe-reading-document h3 { break-after: avoid; } .fe-reading-document .fe-table-scroll { overflow: visible; } }
+</style></head>
+<body><article class="fe-reading-document" data-fe-reader-wrapper="content"><aside aria-label="Reading context" class="fe-reader-note" data-fe-reader-added="orientation"><p><strong>Player’s Guide</strong></p><p>Read the creation and core-procedure chapters first. Use this chapter when its topic enters your character’s choices or actions; consult the printed prerequisites, costs, and limits in context.</p><p><strong>Player's Guide</strong> · Chapter 19 · Gear, Magic Items, and Crafting</p><nav aria-label="Book navigation"><a href="index.html">Book contents</a><a href="Players-_-Guide-_-18-_-Enhanced-_-Player-_-Play.html">Previous chapter</a><a href="Players-_-Guide-_-19-_-Appendix-_-Quick-_-Reference.html">Next chapter</a></nav><nav aria-label="Library reading links"><a href="../resources/Reading-Guide.html">Where to start: library reading guide</a><a href="../srd/index.html">Core mechanic</a><a href="../complete-worldbook/index.html">Setting: Travel / Worldbook</a></nav></aside><details class="fe-reader-contents" data-fe-reader-added="contents"><summary>On this page</summary><ul><li><a href="#reader-section-1">Gear, Magic Items, and Crafting</a></li><li><a href="#reader-section-2">The Philosophy of Gear</a></li><li><a href="#mundane-equipment">Mundane Equipment</a></li><li><a href="#reader-section-4">Magic Items</a></li><li><a href="#crafting-magic-items">Crafting Magic Items</a></li><li><a href="#reader-section-6">Summary for Players</a></li><li><a href="#reader-section-7">Artifacts: Items That Owe You (And You Owe Them)</a></li></ul></details><article class="fe-reading-document"><h1 id="reader-section-1">Gear, Magic Items, and Crafting</h1><p class="subtitle">Chapter 19 · Gear, Magic Items, and Crafting</p><section class="level2" id="ch:gear">
+<section class="level3" id="the-philosophy-of-gear">
+<h2 id="reader-section-2">The Philosophy of Gear</h2>
+<p>In Fate’s Edge, your character’s possessions are described in the fiction, not tracked on a ledger. You have enough coin, barter, or credit to afford:</p>
+<ul>
+<li><p>Ordinary meals, lodging, and travel rations</p></li>
+<li><p>Basic tools (rope, lantern, writing kit, lockpicks)</p></li>
+<li><p>Small bribes (a drink, a gift)</p></li>
+<li><p>Routine transportation (ferry, caravan passage)</p></li>
+</ul>
+<p>If the GM ever asks “Do you have enough?” the answer is usually <strong>yes</strong> – unless scarcity is the point of the scene.</p>
+</section>
+<section class="level3" id="sec:mundane-gear">
+<h2 id="mundane-equipment">Mundane Equipment</h2>
+<section class="level4" id="weapons-and-armor-1">
+<h3>Weapons and Armor</h3>
+<p>Weapons and armor are covered in §<a href="Players-_-Guide-_-03-_-Core-_-Mechanics.html#sec:weapons-armor">Core Mechanics</a> (Core Mechanics). Briefly:</p>
+<ul>
+<li><p><strong>Weapons:</strong> Light (Harm 1, fast), Medium (Harm 2, balanced), Heavy (Harm 3, slow, threatens Reach).</p></li>
+<li><p><strong>Armor:</strong> Light (Step 1, no penalty), Medium (Step 2, –1d Athletics and Stealth), Heavy (Step 3, –2d Athletics and Stealth, no sprinting). Armor converts Harm into Fatigue by comparing the Harm to its Step.</p></li>
+<li><p><strong>Cost:</strong> you start with a Light or Medium weapon and armor for free. Only at character creation does heavier kit cost XP: Heavy weapon 4 XP, Heavy armor 4 XP, shield 2 XP. In play, mundane gear of any weight is found, bought or made, never paid for in XP.</p></li>
+</ul>
+</section>
+<section class="level4" id="adventuring-gear">
+<h3>Adventuring Gear</h3>
+<p>You are assumed to have the following unless you are in a survival situation:</p>
+<ul>
+<li><p>Backpack, waterskin, 1d6 days of rations, a knife, flint and steel, a small lantern or candle</p></li>
+<li><p>Tools for any skill you have at level 1+ (e.g., lockpicks for Craft, healer’s kit for Craft (medicine))</p></li>
+<li><p>A set of clothing appropriate to your culture</p></li>
+</ul>
+<p>If you need something unusual (a climber’s kit, a disguise, a rare herb), you may:</p>
+<ul>
+<li><p>Spend 1 Boon to declare you already have it (narrative permission).</p></li>
+<li><p>Make it at the bench: a single-use thing is a Provision (one roll), a lasting one a Work (a short project). Neither costs XP (see <a href="Players-_-Guide-_-11-_-Downtime.html#subsec:downtime-crafting">Downtime</a>).</p></li>
+<li><p>Find, buy or borrow it in play.</p></li>
+</ul>
+</section>
+</section>
+<section class="level3" id="magic-items">
+<h2 id="reader-section-4">Magic Items</h2>
+<p>Magic items are not bought with gold. They are acquired by spending XP, completing quests, or crafting. A magic item — the SRD calls one a <strong>Wonder</strong> — is a permanent possession that grants a mechanical benefit. It requires <strong>attunement</strong> and <strong>upkeep</strong> (see below). An item you make yourself also costs Obligation (see <a href="Players-_-Guide-_-18a-_-Gear-_-Magic-_-Items-_-and-_-Crafting.html#sec:crafting">Gear, Magic Items, and Crafting</a>); one you find, inherit or are given arrives with its maker’s debt already paid.</p>
+<section class="level4" id="cost-basis-talent-equivalents">
+<h3>Cost Basis: Talent Equivalents</h3>
+<p>A magic item’s effect is roughly equivalent to a <strong>Talent</strong> (see <a href="Players-_-Guide-_-06-_-Talents.html">Talents and Special Abilities</a>). Use the Talent XP cost as the base price, then apply a <strong>discount</strong> because items can be lost, stolen, or broken.</p>
+<div class="center">
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Effect Power</strong></th>
+<th style="text-align: center;"><strong>Talent Cost</strong></th>
+<th style="text-align: center;"><strong>Magic Item Cost (XP)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Minor (e.g., +1 die to a narrow skill once/scene)</td>
+<td style="text-align: center;">2–3 XP</td>
+<td style="text-align: center;">2 XP</td>
+</tr>
+<tr>
+<td style="text-align: left;">Major (e.g., +1 die to a broad skill always)</td>
+<td style="text-align: center;">4–6 XP</td>
+<td style="text-align: center;">4 XP</td>
+</tr>
+<tr>
+<td style="text-align: left;">Prestige (e.g., once/session reroll a failed roll)</td>
+<td style="text-align: center;">7–10 XP</td>
+<td style="text-align: center;">6 XP</td>
+</tr>
+<tr>
+<td style="text-align: left;">Epic (e.g., teleport once/day)</td>
+<td style="text-align: center;">11+ XP</td>
+<td style="text-align: center;">8 XP</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><em>Discount reason:</em> A Talent is permanently attached to your character; an item can be taken away. The discount also covers the need for upkeep.</p>
+</section>
+<section class="level4" id="sample-magic-items">
+<h3>Sample Magic Items</h3>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Name</strong></th>
+<th style="text-align: left;"><strong>Cost (XP)</strong></th>
+<th style="text-align: left;"><strong>Effect</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Emberfang Dagger</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">When drawn, glows faintly if undead are within Near. Once per scene, gain +1 die to detect hidden spirits.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Storm Lantern</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">Once per session, as an action, create a gust of wind that extinguishes all mundane flames in Near and gives +1 Position to disengage.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cloak of the Unseen</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">+1 die to Stealth in dim light. Once per scene, reroll a failed Stealth check.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pendant of the Witness</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">Once per session, when you detect a lie, the liar suffers 1 Fatigue (no roll to resist).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Raven’s Key</td>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">Once per day, as an action, unlock any mundane lock or open any door that is not magically sealed.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Salt-Line Charm</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">A fired clay bead on twine. Once per scene, pour a pinch of salt from it to raise a [WARD] line in Near; spirits and the Hollowed suffer +1 DV to cross it.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Widow’s Match</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">A matchstick that never burns down. Once per scene, strike it in darkness for +1 die to Insight when reading marks, ash, or messages left by fire or its absence.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Coat of Second Debts</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">Once per scene, as a reaction, redirect Harm meant for an ally in Close to yourself instead. Each time you do, mark 1 Obligation to a creditor you have never met and cannot name.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Nine-Knot Cord</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">A braided cord tied with nine knots. Untie one knot to add +1 die to a roll after seeing the result. The cord has nine knots for the life of the item – once untied, a knot cannot be retied.</td>
+</tr>
+<tr>
+<td style="text-align: left;">The Ninth Bell</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">A hand bell with no clapper that rings anyway. Once per session, ring it: every active Downtime Project Timer and Promise Timer touching the scene (yours and the GM’s) advances 1 segment.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cairn-Marker Gauntlet</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">An iron ring worn like a glove. Once per session, mark a location (often a fallen ally). Spend a Boon at any later time to know the exact direction and distance back to it, however far you’ve traveled since.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Wanderer’s Toll-Coin</td>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">A coin that is always warm to the touch. Once per day, pay it to any gatekeeper, guard, or tollkeeper – mortal or spirit – and you and your companions pass unmolested and unremembered. Useless against anyone already fighting you.</td>
+</tr>
+<tr>
+<td style="text-align: left;">The Unspoken Ledger (Quill)</td>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">Writes in a hand that is not yours. Once per day, as an action, inscribe a single sentence of a promise on any blank surface; the person it names suffers +2 DV to act against its spirit (not merely its letter) for one scene.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="level4" id="attunement-and-upkeep">
+<h3>Attunement and Upkeep</h3>
+<p>A character may be <strong>attuned</strong> to up to 3 magic items at a time; attuning or releasing one takes a scene of quiet. During each downtime, you must pay <strong>upkeep</strong> for each magic item you keep attuned:</p>
+<ul>
+<li><p><strong>Efficient:</strong> Pay XP equal to the item’s cost divided by 3 (rounded up, minimum 1). You spend minimal effort.</p></li>
+<li><p><strong>Intensive:</strong> Pay 1 XP and describe a downtime scene where you maintain the item (cleaning, recharging, appeasing its spirit).</p></li>
+</ul>
+<p>Each downtime you skip the upkeep, the item decays one step: <strong>Maintained → Neglected → Compromised</strong>, as for any gear (see <a href="Players-_-Guide-_-03-_-Core-_-Mechanics.html#sec:equipment-condition">Core Mechanics</a>). A Neglected item still works, but as worn gear does — a Neglected weapon is –1 die, Neglected armor converts one step worse. A Compromised item’s magic is inert until it is repaired and its upkeep paid again.</p>
+</section>
+<section class="level4" id="losing-magic-items">
+<h3>Losing Magic Items</h3>
+<p>If you lose a magic item (theft, destruction, sacrifice), you lose the XP you spent on it. The GM may allow you to recover it as a story hook. You may also choose to “retire” an item (sell it, trade it, give it away) and regain half its XP cost (rounded down) to spend on something else.</p>
+</section>
+</section>
+<section class="level3" id="sec:crafting">
+<h2 id="crafting-magic-items">Crafting Magic Items</h2>
+<p>Making a magic item uses the same bench procedure as all crafting (see <a href="Players-_-Guide-_-11-_-Downtime.html#subsec:downtime-crafting">Downtime</a>); a magic item is a <strong>Wonder</strong>. You cannot make magic, only borrow it and put it somewhere it will stay, so a Wonder costs XP <em>and</em> Obligation.</p>
+<section class="level4" id="subsec:crafting-procedure">
+<h3>Crafting Procedure</h3>
+<ol>
+<li><p><strong>Design:</strong> Describe what the item does. The GM sets its tier (Minor, Major, Prestige or Epic) from the table above, and with it the XP cost.</p></li>
+<li><p><strong>Materials:</strong> Gather, buy, steal or quest for what the work needs. Good materials, tools and a proper workspace give <strong>Dominant</strong> Position at the bench; adequate ones Controlled; improvised ones Desperate. A Prestige or Epic Wonder also needs a <strong>notable component</strong> (below), which the GM frames as a short arc.</p></li>
+<li><p><strong>Bench:</strong> Set a Project Timer of [6], [8] or [10] by tier. Each downtime action or scene at the bench, roll <strong>Attribute + Arcana</strong> against a DV set by ambition (3 for a competent piece, 4 at the edge of your craft, 5+ for something nobody has made):</p>
+<ul>
+<li><p><strong>Clean Success:</strong> Fill 2 segments.</p></li>
+<li><p><strong>Success with SB:</strong> Fill 2 segments; the GM banks the SB, usually to spend on what the work attracts.</p></li>
+<li><p><strong>Partial:</strong> Fill 1 segment, or fill 2 and give the item a <strong>Flaw</strong>. Gain 1 Boon either way.</p></li>
+<li><p><strong>Miss:</strong> Fill nothing and gain 2 Boons; the materials spoil, or the wrong person heard the work.</p></li>
+</ul></li>
+<li><p><strong>Completion:</strong> When the timer fills, pay the XP and mark Obligation by tier — <strong>1 Minor, 2 Major, 3 Prestige, 4 Epic</strong> — to your Patron, or to whatever answered if you have none. The item is yours; attune it to use it.</p></li>
+</ol>
+</section>
+<section class="level4" id="subsec:notable-components">
+<h3>Notable Components (Quest Seeds)</h3>
+<p>The notable component called for in the Materials step doesn’t have to be a generic MacGuffin. Use (or reskin) one of these to give the fetch-quest teeth and tie it to the item being made:</p>
+<ul>
+<li><p><strong>A tear shed by a stone saint.</strong> Wards and calming charms; found only where grief has pooled for generations.</p></li>
+<li><p><strong>A splinter from a gallows that never hanged an innocent.</strong> Oath-binding and truth-compelling items; the splinter must be cut, never broken off.</p></li>
+<li><p><strong>Salt drawn from a sea that has never known a storm.</strong> Warding and threshold work; the harvesting itself usually invites the storm the sea was missing.</p></li>
+<li><p><strong>A debt-knot untied by its rightful creditor – willingly.</strong> Anything that manipulates Obligation, promises, or price; the willingness is the hard part.</p></li>
+<li><p><strong>The last breath of a duelist who forgave their killer.</strong> Healing and mercy-themed items; collected at the moment of death, not after.</p></li>
+<li><p><strong>A single scale from something that lived before the first oath was sworn.</strong> Epic and artifact-tier work; nobody currently living knows where to look.</p></li>
+</ul>
+<p>None of these are ingredients in the alchemical sense – they’re story beats the GM can drop into a session whenever a player commits to the Materials step, then reward with Dominant Position at the bench once the beat resolves.</p>
+</section>
+<section class="level4" id="crafting-consumables">
+<h3>Crafting Consumables</h3>
+<p>One-use items (potions, scrolls, runestones) are <strong>Provisions</strong>:</p>
+<ul>
+<li><p>One roll in a downtime action or a scene at the bench (no timer): <strong>Attribute + Craft</strong>, or <strong>Attribute + Arcana</strong> if the effect is magical.</p></li>
+<li><p>No XP and no upkeep; the cost is the time and the materials.</p></li>
+<li><p>DV by ambition, usually 2 or 3. On a success it is finished. On a Partial, finish it with a Flaw or leave it for another action; on a Miss it stays unfinished.</p></li>
+</ul>
+<p>Examples: <em>Healing potion</em> (restores 1 Fatigue), <em>Sight scroll</em> (grants +1 die to Insight for one scene), <em>Thunderstone</em> (ranged attack, Harm 1 to a small area).</p>
+</section>
+<section class="level4" id="subsec:sample-consumables">
+<h3>Sample Consumables</h3>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Name</strong></th>
+<th style="text-align: left;"><strong>DV</strong></th>
+<th style="text-align: left;"><strong>Effect</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Widow’s Draught</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">A bitter tea. Drink to remove 1 Fatigue and gain [CLEANSE] against one ongoing minor Condition rooted in grief or fear.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cairn Dust</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">A pinch tossed over a corpse. For the rest of the scene, that body cannot be reanimated, possessed, or read for a necromantic sending.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Nine-Knot Twine</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Tie it around a wrist as an action. The wearer gains +1 die to resist a single [BIND] or compulsion effect this scene. Consumed on use, whether or not it helps.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bottled Squall</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">Uncork for a burst of wind ([AREA], Near). Extinguishes mundane flames and grants allies +1 Position to disengage.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Chime-Glass Vial</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">Shatter it for a single ringing tone. Reveals [WARD] boundaries and thin spots in the Weave within Near for one exchange.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Debtor’s Chalk</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Draw a line with it. Anyone who crosses it while owing you an unpaid promise suffers –1 die on their next roll, unless they acknowledge the debt aloud first.</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="level4" id="upgrading-mundane-gear">
+<h3>Upgrading Mundane Gear</h3>
+<p>Laying a magical property into a weapon, armor or tool you already own is an <strong>enchantment</strong>: a Wonder made on an existing item. It costs the same XP and Obligation as any Wonder of its tier, but needs no notable component and its Project Timer is only [4] or [6]. A Light item holds 1 enchantment, a Medium item 2, a Heavy item 3.</p>
+</section>
+<section class="level4" id="assistance-in-crafting">
+<h3>Assistance in Crafting</h3>
+<p>Other characters may assist in crafting. Each assistant needs a relevant skill (Craft, Arcana, Lore) at 1+ and spends their downtime action assisting. Each adds +1 die to the crafter’s roll, within the usual limit of +3 assist dice. Assist dice are rolled in the crafter’s pool, so any 1 they show gives the GM an SB as normal.</p>
+</section>
+</section>
+<section class="level3" id="summary-for-players">
+<h2 id="reader-section-6">Summary for Players</h2>
+<ul>
+<li><p>Ordinary gear is free – describe what you carry.</p></li>
+<li><p>Weapons and armor are free; only starting play with Heavy gear or a shield costs XP (4, 4 and 2).</p></li>
+<li><p>Magic items cost XP based on Talent equivalents (2–8 XP); one you make also costs Obligation.</p></li>
+<li><p>You can be attuned to three magic items; each needs upkeep (XP or a downtime scene) every downtime, or it decays.</p></li>
+<li><p>Crafting a magic item is a bench project with a [6]–[10] timer, the right materials, XP and Obligation.</p></li>
+<li><p>Consumables are Provisions: one roll, no XP.</p></li>
+</ul>
+<blockquote>
+<p><strong>The Gray Wanderer’s Tip</strong></p>
+<p>“A magic sword is not a toy. It is a creditor. It demands maintenance, attention, and sometimes a blood-price. If you cannot afford the upkeep, do not pick it up. The edge is not worth the interest.”</p>
+</blockquote>
+</section>
+<section class="level3" id="artifacts-items-that-owe-you-and-you-owe-them">
+<h2 id="reader-section-7">Artifacts: Items That Owe You (And You Owe Them)</h2>
+<p><em>The coin that never spends is the one you don’t remember taking. The blade that never dulls is the one you never truly own.</em></p>
+<p>Most magic items are tools – you pay XP, you keep them, you maintain them. <strong>Artifacts</strong> are different. They are not crafted; they are inherited, discovered, or earned through story. An artifact has a will of its own, however faint. It remembers every hand that held it, every oath spoken over it, every debt left unpaid.</p>
+<section class="level4" id="what-makes-an-artifact">
+<h3>What Makes an Artifact?</h3>
+<p>An artifact is a magic item with three special properties:</p>
+<ul>
+<li><p><strong>Obligation.</strong> When you first claim an artifact (or when you use its deeper powers), you mark Obligation to the artifact itself. This Obligation is tracked like Patron Obligation (Capacity = Spirit + Presence). The artifact may demand tasks, sacrifices, or simply that you carry it to places it wishes to go.</p></li>
+<li><p><strong>Rites.</strong> An artifact grants one or two specific Rites (see <a href="Players-_-Guide-_-13-_-World-_-Powers-_-and-_-Patrons.html">World Powers and Influence</a>) that you can invoke without a Patron, a Codex, or a Symbol. Using a Rite from an artifact costs the normal Obligation (in addition to any Obligation from attuning to the artifact). The Rites are tied to the artifact’s nature – a sword that remembers a betrayed king might grant <em>Rite of the Oath Unbroken</em>; a lantern that once lit a heretic’s pyre might grant <em>Rite of the Revealing Flame</em>.</p></li>
+<li><p><strong>Indestructible (mostly).</strong> If an artifact is lost, stolen, or destroyed, it reappears intact at the next dawn – somewhere nearby, often in the hand of the one who owes it the most Obligation. The only way to be rid of an artifact permanently is to fulfill all Obligation to it, then pass it to a willing heir (or bury it in a place of true rest, with GM approval).</p></li>
+</ul>
+</section>
+<section class="level4" id="no-upkeep-but-no-escape">
+<h3>No Upkeep, but No Escape</h3>
+<p>Unlike ordinary magic items, artifacts require <strong>no upkeep</strong> (no XP or downtime scenes). They maintain themselves – or rather, they maintain their hold on you. However, you cannot simply stop attuning to an artifact; it will return at dawn until your Obligation to it is cleared.</p>
+<ul>
+<li><p><strong>Attunement:</strong> An artifact counts toward your attunement limit (3 items). You cannot break attunement while you owe it any Obligation. Once your Obligation to it is clear, breaking attunement is a ritual (downtime scene) with a <strong>Spirit + Lore</strong> roll (DV 4). On a failure, you mark 1 Fatigue, the artifact reappears the next dawn, and you may try again next downtime.</p></li>
+<li><p><strong>Obligation Overflow:</strong> If your Obligation to an artifact exceeds your Capacity, you suffer Fatigue as normal (see <a href="Players-_-Guide-_-04-_-Magic.html#sec:obligation-capacity">Magic and Special Abilities</a> in the Magic chapter). Additionally, the artifact may manifest – a cold weight in your pack, a whisper in your ear, a reflection that doesn’t match the room.</p></li>
+</ul>
+</section>
+<section class="level4" id="subtle-power-not-apocalyptic">
+<h3>Subtle Power, Not Apocalyptic</h3>
+<p>Most artifacts are <strong>subtle</strong>. They do not reshape battlefields or raise armies. A true artifact might:</p>
+<ul>
+<li><p>Allow you to hear the last words of anyone who died holding it (once per session).</p></li>
+<li><p>Show you the nearest hidden door or secret passage when you spend 1 Boon.</p></li>
+<li><p>Grant +1 die to all Sway rolls when bargaining with a specific faction (e.g., the Salt Prince’s court).</p></li>
+</ul>
+<p>Apocalyptic artifacts – those that could end kingdoms or unmake reality – are almost unheard of. One or two are whispered about in the oldest songs, but no living witness has confirmed their existence. The Gray Wanderer himself is said to carry a shard of the First Oath, but if he does, he has never used it.</p>
+</section>
+<section class="level4" id="acquiring-an-artifact">
+<h3>Acquiring an Artifact</h3>
+<p>You cannot buy an artifact with XP. You find them:</p>
+<ul>
+<li><p>In the hoard of a forgotten dragon.</p></li>
+<li><p>At the bottom of a sunken temple, still clutched by a skeleton.</p></li>
+<li><p>As an inheritance from a dying mentor (“Take my mother’s mirror. It will show you what I could not face.”).</p></li>
+<li><p>As a reward from a Patron who wishes to bind you more tightly.</p></li>
+</ul>
+<p>The GM determines the artifact’s Rites and the starting Obligation (usually 1–3 segments). You do not pay XP for the artifact itself, but you may need to complete a quest to unlock its full power.</p>
+</section>
+<section class="level4" id="sample-artifacts">
+<h3>Sample Artifacts</h3>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;"><strong>Name</strong></th>
+<th style="text-align: left;"><strong>Obligation</strong></th>
+<th style="text-align: left;"><strong>Effect</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><em>The Copper Bell of Unspoken Truths</em></td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Once per session, ring the bell. The next lie told within Near range is heard as a discordant chime; you gain +1 die to expose it.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Ledger of the Debtor Saint</em></td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">You may record a single promise in the ledger. While the promise is unfulfilled, you gain +1 die to all rolls that directly advance it. When the promise is fulfilled, clear 1 Obligation.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>The Mourner’s Cloak</em></td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">When you pull the hood up, you become invisible to anyone who is actively grieving (GM’s judgment). The invisibility lasts until you speak or attack.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Blade of the Riven Path</em></td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">+1 die melee. Once/scene, on a kill, make an extra attack in Close. Cannot sheathe until it draws blood. Mark 1 Corruption for +1 Harm.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Hearthstone of the Lost Hearth</em></td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Once per day, as an action, you may set the stone on a threshold. For the next hour, that threshold cannot be crossed by anyone with hostile intent (Spirit + Endurance, DV 4, to resist).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Mask of the Last Fear</em></td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Once per scene, as an action, you may cast a [FEAR] effect (Spirit + Endurance, DV 4, to resist) to anyone in <strong>Near</strong>. Targets who fail are Frightened (–1 die) for the scene. Mark 1 Corruption.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Amulet of the Unseen Gate</em></td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">As an action, activate a personal [WARD] field (DV 5) for 1 hour. Blocks teleportation, shadow-walking, and planar travel into the wearer’s space. Degrades by 1 each time it blocks an intrusion (minimum DV 2). Once per day.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>The Wanderer’s Last Match</em></td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">A single match that relights itself every dawn, no matter how it was spent. While lit, you automatically find the nearest safe way out of anywhere you’re lost – never the way to anything else.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Spindle of the Unraveling Hour</em></td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">Once per session, spend a full turn to unwind the scene by one exchange, undoing the immediate consequences of a single failed roll (yours or an ally’s). The GM gains 2 SB to spend against your very next roll.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>The Salt Prince’s Toll-Box</em></td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">A lacquered box that always holds exactly the coin for the next toll, bribe, or fare. Once per scene, open it to produce that price – but you must surrender something of comparable worth into the box: an heirloom, a memory spoken aloud, a secret.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Ledger-Ash Locket</em></td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Holds a pinch of ash from a burned contract. Once per day, burn a pinch to automatically Resist a single Rite, Working, or spell cast against you – but you must name aloud, to whoever is present, the last promise you broke.</td>
+</tr>
+</tbody>
+</table></div>
+<section class="level5" id="the-kalrantha-amulet-tier-v-artifact">
+<h4>The Kalrantha Amulet (Tier V Artifact)</h4>
+<p>A tear-shaped shard of green glass in a brass frame. Warm to the touch when someone nearby is about to decide.</p>
+<ul>
+<li><p><strong>Fate’s Gravity:</strong> Once per session, reroll a single die after seeing the result.</p></li>
+<li><p><strong>Anti-Magic Aura (Near):</strong> Any spell that alters probability, fate, or causality suffers +2 DV within Near range.</p></li>
+<li><p><strong>Story Beats Become Gravity:</strong> When the wearer rolls 1s, those SB are transferred to the next player character who acts. The GM must spend them on inevitable complications for that character’s action.</p></li>
+</ul>
+<p>For full corruption mechanics and adventure hooks, see <em>Dhahara: Kingdom of Brass</em> and <em>The Way of Silk</em>.</p>
+</section>
+</section>
+<section class="level4" id="player-advice-1">
+<h3>Player Advice</h3>
+<p>Artifacts are <strong>story hooks</strong>, not power-ups. If you find one, ask yourself:</p>
+<ul>
+<li><p>Why does this thing want me to carry it?</p></li>
+<li><p>What will it demand when my Obligation fills?</p></li>
+<li><p>Who else wants it – and what will they pay?</p></li>
+</ul>
+<p>Embrace the artifact as a co-star in your character’s drama. The Rites it grants are useful; the strings attached are the real treasure.</p>
+<blockquote>
+<p><strong>The Gray Wanderer on the Copper Bell</strong></p>
+<p>“I have carried the Copper Bell for thirty years. It has shown me a hundred lies and saved me from a thousand embarrassments. It has also woken me at midnight, demanded I ring it at a stranger’s door, and once caused a magistrate’s wig to catch fire. I would not trade it for a kingdom – but I would trade it for a single night of silence.”</p>
+</blockquote>
+</section>
+</section>
+</section></article></article></body>
+</html>
