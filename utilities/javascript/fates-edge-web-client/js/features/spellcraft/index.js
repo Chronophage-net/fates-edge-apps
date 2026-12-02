@@ -1356,10 +1356,10 @@ function getTrackSummary(char) {
     }
 
     if (path === 'witch') {
-        const shadow = char.witch?.prices?.shadow || 0;
-        const shame = char.witch?.prices?.shame || 0;
-        const idStrain = char.witch?.prices?.identityStrain || 0;
-        parts.push(`Shadow ${shadow} · Shame ${shame} · Identity ${idStrain}`);
+        const shadow = char.shadow || char.witch?.prices?.shadow || 0;
+        const shame = char.shame || char.witch?.prices?.shame || 0;
+        const idStrain = char.identityStrain || char.witch?.prices?.identityStrain || 0;
+        parts.push(`Shadow ${shadow} · Shame ${shame} · Identity ${idStrain}/4`);
     }
 
     if (path === 'monk' || char.monasticTradition) {

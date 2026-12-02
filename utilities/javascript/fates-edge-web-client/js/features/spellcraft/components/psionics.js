@@ -25,6 +25,7 @@
  * ────────────────────────────────────────────────────────────────────────
  */
 
+import { psionicsSkill, strainMax, payStrain, unpaidCost, psionicDv, fatiguePenalty, outcomeOf } from '../psionics-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacterData, saveCharacter } from '@features/spellcraft/index.js';
 import { escHtml } from '@core/utils.js';
@@ -416,7 +417,7 @@ function getArtDisplay(artId) {
 }
 
 function getPsionicsSkill(char) {
-    return char.psionics || 0;
+    return psionicsSkill(char);
 }
 
 function getMentalStrain(char) {
@@ -424,7 +425,7 @@ function getMentalStrain(char) {
 }
 
 function getMentalStrainMax(char) {
-    return Math.max(2, char.spirit || 1);
+    return strainMax(char);
 }
 
 function getLearnedArts(char) {
@@ -564,6 +565,7 @@ export async function renderPsion(el) {
                                         <select class="psion-effect-select" style="font-size:0.7rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.1rem 0.3rem;">
                                             ${effectOptionsHtml}
                                         </select>
+                                        <label style="font-size:0.65rem;color:var(--text3);" title="Use the Art's alternate attribute (${escHtml(art.alternateAttribute || '')}) at +1 DV"><input type="checkbox" class="psion-alt-input"> ${escHtml(art.alternateAttribute || 'alternate')} (+1 DV)</label>
                                         <input type="text" class="psion-target-input" placeholder="Target" style="font-size:0.7rem;width:100px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.1rem 0.3rem;" data-i18n-attr="placeholder:feature.spellcraft.components.psionics.target">
                                         <button class="btn btn-xs btn-primary" onclick="window.psionPerformArtFromInline('${artId}', this)">⚡ Use</button>
                                     </div>
@@ -674,16 +676,17 @@ window.psionPerformArtFromInline = function(artId, buttonElement) {
     const dv = parseInt(option.dataset.dv) || 2;
     const strainCost = parseInt(option.dataset.strain) || 1;
     const target = targetInput ? targetInput.value.trim() || 'a target' : 'a target';
+    const alternate = !!artItem.querySelector('.psion-alt-input')?.checked;
 
     // Perform the psionic action
-    performPsionicAction(char, artId, dv, strainCost, target);
+    performPsionicAction(char, artId, dv, strainCost, target, alternate);
 };
 
 // ============================================================
 // PERFORM PSIONIC ACTION (core logic, extracted from modal)
 // ============================================================
 
-function performPsionicAction(char, artId, dv, strainCost, target) {
+function performPsionicAction(char, artId, baseDv, strainCost, target, alternate = false) {
     const art = getArtDisplay(artId);
     if (!art) {
         showToast(i18nText("feature.spellcraft.components.psionics.artNotFound", null, "Art not found."), 'error');
@@ -691,68 +694,40 @@ function performPsionicAction(char, artId, dv, strainCost, target) {
     }
 
     const psionicsSkill = getPsionicsSkill(char);
-    const keyAttr = char[art.keyAttribute] || 1;
+    const attribute = alternate ? (art.alternateAttribute || art.keyAttribute) : art.keyAttribute;
+    const dv = psionicDv(baseDv, alternate);
+    const penalty = fatiguePenalty(char.fatigue);
+    const keyAttr = Math.max(0, (char[attribute] || 1) - penalty);
     const pool = keyAttr + psionicsSkill;
 
-    // Check Mental Strain capacity
-    const mentalStrain = getMentalStrain(char);
+    // Mental Strain: pay what fits; each unpaid point is +2 Fatigue or +1 Harm (Stress).
     const mentalStrainMax = getMentalStrainMax(char);
-    if (mentalStrain + strainCost > mentalStrainMax) {
-        // Overflow: cannot pay strain, must convert to Fatigue or Harm
-        const overflow = (mentalStrain + strainCost) - mentalStrainMax;
-        const fatigueCost = overflow * 2;
-        const harmCost = overflow;
-        const confirmMsg = `Mental Strain would overflow by ${overflow} points. You can either:\n- Pay ${fatigueCost} Fatigue (standard conversion)\n- Pay ${harmCost} Harm (Stress)\n\nChoose "OK" to pay Fatigue, "Cancel" to pay Harm.`;
-        let overflowHandled = false;
-        let overflowCost = 0;
-        let overflowType = '';
-        if (!confirm(confirmMsg)) {
-            // Pay Harm
-            const newHarm = (char.harm || 0) + harmCost;
-            char.harm = newHarm;
-            char.mentalStrain = mentalStrainMax;
-            overflowHandled = true;
-            overflowCost = harmCost;
-            overflowType = 'Harm';
-        } else {
-            // Pay Fatigue
-            const newFatigue = (char.fatigue || 0) + fatigueCost;
-            char.fatigue = newFatigue;
-            char.mentalStrain = mentalStrainMax;
-            overflowHandled = true;
-            overflowCost = fatigueCost;
-            overflowType = 'Fatigue';
-        }
-        if (overflowHandled) {
-            saveCharacter({ mentalStrain: char.mentalStrain, harm: char.harm, fatigue: char.fatigue });
-            // Send VTT card for overflow
-            const cardHtml = buildPsionCardHtml(
-                `${art.label} — Overflow`,
-                'Psion',
-                target,
-                `Overflow: ${overflow} points converted to ${overflowType} ${overflowCost}.`,
-                `Mental Strain set to ${mentalStrainMax}/${mentalStrainMax}.`,
-                `Strain cost would have been ${strainCost}.`,
-                '⚠️ Mental Strain capacity exceeded.'
-            );
-            sendVTTMessage(cardHtml);
-            window.psionRefresh();
-            return;
-        }
+    const paid = payStrain(getMentalStrain(char), strainCost, mentalStrainMax);
+    const notes = [];
+    if (paid.unpaid > 0) {
+        const choice = confirm(`Mental Strain is full: ${paid.unpaid} point${paid.unpaid > 1 ? 's' : ''} cannot be paid.\n\nOK: take +${paid.unpaid * 2} Fatigue.\nCancel: take +${paid.unpaid} Harm (Stress).`) ? 'fatigue' : 'harm';
+        const cost = unpaidCost(paid.unpaid, choice);
+        char.fatigue = (char.fatigue || 0) + cost.fatigue;
+        char.harm = (char.harm || 0) + cost.harm;
+        notes.push(cost.fatigue ? `Unpaid Strain: +${cost.fatigue} Fatigue` : `Unpaid Strain: +${cost.harm} Harm (Stress)`);
+    }
+    char.mentalStrain = paid.strain;
+    if (dv >= 4) {
+        char.fatigue = (char.fatigue || 0) + 1;
+        notes.push('DV 4+ effect: +1 Fatigue (Psionic Strain)');
     }
 
     // Roll
     const rollResult = performRoll(pool, 0, dv);
-    const success = rollResult.successes >= dv;
+    const resolved = outcomeOf(rollResult, dv);
+    const success = resolved.outcome === 'clean' || resolved.outcome === 'sb';
     const sb = rollResult.storyBeats || 0;
-
-    // Apply Mental Strain
-    char.mentalStrain = mentalStrain + strainCost;
+    if (resolved.boons) char.boons = (char.boons || 0) + resolved.boons;
 
     // Build roll summary for VTT card
-    const outcomeText = success ? '✅ Success' : '❌ Failure';
-    const rollSummary = `${pool}d vs DV ${dv} → ${rollResult.successes} successes (rolled: ${rollResult.dice.join(', ')})`;
-    const costDetails = `Mental Strain +${strainCost} (now ${char.mentalStrain}/${mentalStrainMax})${sb > 0 ? ` · 🎲 ${sb} SB generated` : ''}`;
+    const outcomeText = resolved.label;
+    const rollSummary = `${attribute} + Psionics ${pool}d${penalty ? ' (−1 die, Fatigue)' : ''} vs DV ${dv}${alternate ? ' (alternate, +1)' : ''} → ${rollResult.successes} successes (rolled: ${rollResult.dice.join(', ')})`;
+    const costDetails = [`Mental Strain +${strainCost - paid.unpaid} (now ${char.mentalStrain}/${mentalStrainMax})`, ...notes, sb > 0 ? `🎲 ${sb} SB` : ''].filter(Boolean).join(' · ');
 
     // Build effect description based on chosen effect from dropdown
     // We don't have the effect text here, but we can try to get it from the selected option
@@ -773,10 +748,13 @@ function performPsionicAction(char, artId, dv, strainCost, target) {
     sendVTTMessage(cardHtml);
 
     // Determine outcome message
-    let outcome = success ? '✅ Success' : '❌ Failure';
-    let outcomeColor = success ? 'var(--gold)' : 'var(--red)';
-    let detail = success ? `The ${art.label} resolves with ${rollResult.successes} successes.` : `The ${art.label} falters with ${rollResult.successes}/${dv} successes.`;
+    let outcome = resolved.label;
+    let outcomeColor = success ? 'var(--gold)' : resolved.outcome === 'partial' ? 'var(--orange)' : 'var(--red)';
+    let detail = success ? `The ${art.label} resolves with ${rollResult.successes} successes.`
+        : resolved.outcome === 'partial' ? `Partial: the ${art.label} works in part or at a cost (${rollResult.successes}/${dv}). +1 Boon.`
+        : `Miss: the ${art.label} fails (${rollResult.successes}/${dv}). +2 Boons.`;
     if (sb > 0) detail += ` ${sb} Story Beats generated.`;
+    if (notes.length) detail += ` ${notes.join('. ')}.`;
 
     showToastWithHTML(`
         <div style="display:flex;flex-direction:column;gap:0.3rem;">
@@ -787,7 +765,7 @@ function performPsionicAction(char, artId, dv, strainCost, target) {
             <div style="font-size:0.9rem;font-weight:500;">"${escHtml(art.label)}" on ${escHtml(target)}</div>
             <div style="font-size:0.75rem;color:var(--text2);">${detail}</div>
             <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.75rem;">
-                <span style="color:var(--blue);">🧠 Mental Strain +${strainCost}</span>
+                <span style="color:var(--blue);">🧠 Mental Strain +${strainCost - paid.unpaid}</span>
                 <span style="color:var(--text3);margin-inline-start:0.5rem;">(${char.mentalStrain}/${getMentalStrainMax(char)})</span>
                 ${sb > 0 ? `<span style="color:var(--gold);margin-inline-start:0.5rem;">🎲 ${sb} SB</span>` : ''}
             </div>
@@ -797,7 +775,7 @@ function performPsionicAction(char, artId, dv, strainCost, target) {
     `, success ? 'success' : 'warning');
 
     // Save character
-    saveCharacter({ mentalStrain: char.mentalStrain });
+    saveCharacter({ mentalStrain: char.mentalStrain, fatigue: char.fatigue || 0, harm: char.harm || 0, boons: char.boons || 0 });
     window.psionRefresh();
 }
 

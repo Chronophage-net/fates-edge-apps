@@ -2,6 +2,18 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Spellcraft follows the books
+
+- Free casting (calculator and spellbook): Backlash follows the SRD — one consequence from the Backlash menu on a Partial, two on a Miss, elemental fallout on a success with two or more 1s — colored by the spell's element tags. Corruption is no longer a Backlash result, and the spellbook's old "Harm 2, permanent Scar" Miss is gone. The calculator shows exact Success / Partial / Miss odds for the selected caster and warns when a DV above 5 needs Tier IV.
+- Witchcraft follows the merged book. Quick Workings set DV by scope (2 / 3 / 4), roll Wits + Lore, Spirit + Insight or Presence + Sway, and take a chosen witness (+1 Position) and hostile scrutiny (+1 DV). A plain working pays the book's cost column (a Miss starts a Promise Timer [4]). A witch can name one of the Three Prices and Push It; prices are paid on a success or Partial, never on a Miss. Full Rituals take an approach and pay their stated price only on a success or Partial (no automatic Identity Strain); DV 6 needs Tier IV.
+- The Three Prices now live on the character's own Shadow / Shame / Identity Strain fields, which the sheet, trackers and PDF already read; older saves are folded in. Shadow is unspent GM SB, Shame is a list of named Conditions, Identity Strain is a 4-segment track with the end-of-scene Spirit + Endurance check. The hedge gift list is the book's six.
+- Summoning: Leash = your Spirit + the spirit's TL, set when you bind; binding costs 1 Boon or 1 Fatigue (the off-book Memory option is gone); Boon Finesse clears 1 tick, replacing an offering that halved the Leash; a full Leash means the spirit acts once on its nature and departs. The quick reference matches the SRD.
+- Rites: each Rite shows its DV, max(Obligation cost − Spirit, Rite Tier). Obligation capacity is Spirit + Presence against the total across all Patrons; each segment over marks 1 Fatigue, and no new Rite can be invoked until it is reduced.
+- Cantor: Sing (resolves next turn) and Push (resolves now, 1 Fatigue + 1 Corruption) both roll Lore + Performance at DV 2 or 3; a Push no longer auto-succeeds or gives the GM an extra SB. A full Corruption Timer blooms at once with the last sung Patron's boon and burden and resets to max(0, Tier − 1). Song odds are exact.
+- Psionics: an Art whose Mental Strain cost can't be paid now still happens, with each unpaid point taken as +2 Fatigue or +1 Harm (it used to cancel the Art). Arts can use the alternate attribute at +1 DV, DV 4+ effects mark 1 Fatigue, 2+ Fatigue is –1 die, results use the full outcome matrix with Boons, the Psionics skill is read from the skill list, and Psychic Reservoir / Mind Over Body resize the track.
+- Monk breath: Entering gives +1 die to Insight (not Perception, which isn't a skill).
+- Validation: all 526 tests pass.
+
 ## 2026-12-01 — Readable bestiary in dark mode; better creature browsing
 
 - Dark mode: the creature detail dialog (and every native dialog in the app) showed black body text on the dark panel, because a `<dialog>` takes the browser's text colour rather than the page's. Dialogs now take the theme's text and panel colours and a themed backdrop, and the app declares `color-scheme` (dark by default, light in light mode) so native controls and scrollbars follow the theme too.

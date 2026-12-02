@@ -18,6 +18,7 @@
  * - Gamble: simulate the roll and see the outcome
  */
 
+import { castingOutcome, backlashText, elementalFlavor, castingOdds, dvCeiling, BACKLASH_MENU } from '../casting.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacterData, saveCharacter } from '@features/spellcraft/index.js';
 import { showToast } from '@components/Toast.js';
@@ -427,29 +428,13 @@ function calculatorTestCast() {
     // Roll using core dice module
     const result = performRoll(pool, 0, dv);
 
-    // Determine outcome
-    let outcomeLabel, backlashSeverity, backlashDesc, outcomeColor;
-    if (result.successes >= dv && result.storyBeats === 0) {
-        outcomeLabel = '✨ Clean Success';
-        backlashSeverity = 'None';
-        backlashDesc = 'The Weave bends perfectly. No cost.';
-        outcomeColor = 'var(--gold)';
-    } else if (result.successes >= dv && result.storyBeats > 0) {
-        outcomeLabel = '⚠️ Success with Consequences';
-        backlashSeverity = 'Minor';
-        backlashDesc = 'Fatigue +1 or -1 die on next roll (GM choice).';
-        outcomeColor = 'var(--orange)';
-    } else if (result.successes > 0 && result.successes < dv) {
-        outcomeLabel = '⚠️ Partial Success';
-        backlashSeverity = 'Moderate';
-        backlashDesc = 'Harm 1 (stress) or a minor Condition.';
-        outcomeColor = 'var(--orange)';
-    } else {
-        outcomeLabel = '💀 Miss';
-        backlashSeverity = 'Major';
-        backlashDesc = 'Harm 2, permanent Scar, or reality fracture (GM choice).';
-        outcomeColor = 'var(--red)';
-    }
+    // Resolve per the SRD: Backlash on a Partial (one consequence), a Miss
+    // (two), or a success showing two or more 1s (elemental fallout).
+    const cast = castingOutcome(result, dv);
+    const outcomeLabel = { clean: '✨ Clean Success', sb: '⚠️ Success with SB', partial: '⚠️ Partial', miss: '💀 Miss' }[cast.outcome];
+    const outcomeColor = cast.outcome === 'clean' ? 'var(--gold)' : cast.outcome === 'miss' ? 'var(--red)' : 'var(--orange)';
+    const hasBacklash = cast.consequences > 0 || cast.fallout;
+    const flavor = elementalFlavor(activeTags);
 
     const spellName = activeTags.join(' ');
 
@@ -481,9 +466,12 @@ function calculatorTestCast() {
             <div style="font-size:0.75rem;color:var(--text3);">Roll: ${result.dice.join(', ')} → <strong>${result.successes}</strong> successes</div>
             ${result.storyBeats > 0 ? `<div style="font-size:0.75rem;color:var(--text3);">📖 ${result.storyBeats} Story Beats generated</div>` : ''}
             ${result.criticalEffect ? `<div style="font-size:0.75rem;color:var(--gold);">✨ ${result.criticalEffect}</div>` : ''}
-            <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.8rem;color:${backlashSeverity === 'None' ? 'var(--green)' : 'var(--red)'};">
-                <strong>⚡ Backlash:</strong> ${backlashSeverity} — ${backlashDesc}
+            <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.8rem;color:${hasBacklash ? 'var(--red)' : 'var(--green)'};">
+                <strong>⚡ Backlash:</strong> ${backlashText(cast)}
             </div>
+            ${cast.consequences ? `<ul style="margin:0.1rem 0 0 1rem;padding:0;font-size:0.72rem;color:var(--text2);">${BACKLASH_MENU.map(item => `<li>${escHtml(item)}</li>`).join('')}</ul>` : ''}
+            ${hasBacklash && flavor.length ? `<div style="font-size:0.72rem;color:var(--text2);">Color it by: ${flavor.map(escHtml).join(' · ')}</div>` : ''}
+            ${cast.boons ? `<div style="font-size:0.72rem;color:var(--gold);">+${cast.boons} Boon${cast.boons > 1 ? 's' : ''}${cast.outcome === 'miss' ? ' if the roll mattered' : ''}</div>` : ''}
             <div style="font-size:0.65rem;color:var(--text3);font-style:italic;margin-top:0.1rem;">
                 ${result.successes >= dv ? 'Specific. Repeatable. Try not to look so surprised. — Lysandra' : 'Write down exactly what you did. Especially the foolish part. — Lysandra'}
             </div>
@@ -515,21 +503,10 @@ function calculatorGamble() {
         return;
     }
 
-    // Simulate 3 rolls
-    const outcomes = [];
-    for (let i = 0; i < 3; i++) {
-        const result = performRoll(pool, 0, dv);
-        let outcome = '';
-        if (result.successes >= dv && result.storyBeats === 0) outcome = '✨ Clean';
-        else if (result.successes >= dv && result.storyBeats > 0) outcome = '⚠️ Success';
-        else if (result.successes > 0 && result.successes < dv) outcome = '⚠️ Partial';
-        else outcome = '💀 Miss';
-        outcomes.push(outcome);
-    }
-
-    const mostLikely = outcomes.filter(o => o === '✨ Clean').length > 1 ? 'Clean Success' :
-                       outcomes.filter(o => o === '💀 Miss').length > 1 ? 'Miss' :
-                       'Mixed Results';
+    // Exact odds at Controlled Position, rather than three sample throws.
+    const odds = castingOdds(pool, dv);
+    const pct = value => `${Math.round(value * 100)}%`;
+    const ceiling = dvCeiling(char.totalXp);
 
     const spellName = activeTags.join(' ');
 
@@ -538,14 +515,15 @@ function calculatorGamble() {
             <div style="font-weight:600;font-size:1rem;color:var(--gold);">🎰 The Weave's Odds</div>
             <div style="font-size:0.85rem;">${escHtml(spellName)} (DV ${dv})</div>
             <div style="font-size:0.75rem;color:var(--text3);">Pool: ${pool}d (Wits ${wits} + Arcana ${arcana})</div>
-            <div style="display:flex;gap:0.5rem;font-size:0.8rem;margin:0.2rem 0;">
-                <span>🎲 ${outcomes[0]}</span>
-                <span>🎲 ${outcomes[1]}</span>
-                <span>🎲 ${outcomes[2]}</span>
+            <div style="display:flex;gap:0.8rem;flex-wrap:wrap;font-size:0.85rem;margin:0.2rem 0;">
+                <span>✨ Success ${pct(odds.success)}</span>
+                <span>⚠️ Partial ${pct(odds.partial)}</span>
+                <span>💀 Miss ${pct(odds.miss)}</span>
             </div>
-            <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.8rem;color:var(--text2);">
-                <strong>Most likely outcome:</strong> ${mostLikely}
+            <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.75rem;color:var(--text2);">
+                Backlash on a Partial (one consequence) or a Miss (two), and as elemental fallout on a success showing two 1s. Dominant Position improves these odds; Desperate worsens them.
             </div>
+            ${dv > ceiling ? `<div style="font-size:0.75rem;color:var(--red);font-weight:600;">DV ${dv} is past the standard ladder: only a Tier IV+ caster may attempt DV 6–8.</div>` : ''}
             <div style="font-size:0.65rem;color:var(--text3);font-style:italic;">
                 ${dv <= 3 ? 'Lysandra’s note: You may survive this one.' : dv <= 5 ? 'Lysandra’s note: Possible is not the same as wise.' : 'Lysandra’s note: Write a will first.'}
             </div>
@@ -1003,25 +981,15 @@ function updateResult() {
 
     const { dv, totalMod, breakdown, unknownTags } = calculateDV(activeTags);
 
-    // Backlash risk
-    let riskLevel, riskColor, riskDesc;
-    if (dv <= 3) {
-        riskLevel = 'Low';
-        riskColor = 'var(--green)';
-        riskDesc = 'Minor Backlash: Fatigue or -1 die.';
-    } else if (dv <= 5) {
-        riskLevel = 'Moderate';
-        riskColor = 'var(--orange)';
-        riskDesc = 'Moderate Backlash: Harm 1 or a Condition.';
-    } else if (dv <= 7) {
-        riskLevel = 'High';
-        riskColor = 'var(--red)';
-        riskDesc = 'Major Backlash: Harm 2 or a Scar.';
-    } else {
-        riskLevel = 'Catastrophic';
-        riskColor = '#8b0000';
-        riskDesc = 'Catastrophic Backlash: Harm 3, permanent damage, or reality fracture.';
-    }
+    // Chance of success for the selected caster (Controlled Position), and
+    // whether the DV is past the ladder for their Tier.
+    const caster = getCharacterData({ silent: true });
+    const pool = caster ? (caster.wits || 1) + (caster.skills?.arcana || 0) : 0;
+    const odds = pool ? castingOdds(pool, dv) : null;
+    const overCeiling = dv > dvCeiling(caster?.totalXp);
+    const riskColor = overCeiling ? 'var(--red)' : !odds ? 'var(--text2)' : odds.success >= 0.6 ? 'var(--green)' : odds.success >= 0.35 ? 'var(--orange)' : 'var(--red)';
+    const riskLevel = odds ? `${Math.round(odds.success * 100)}% to succeed (${pool} dice)` : 'Choose a caster to see the odds';
+    const riskDesc = 'Backlash on a Partial or Miss, or a success showing two 1s.';
 
     // Spell preview
     const spellName = activeTags.join(' ');
@@ -1043,10 +1011,10 @@ function updateResult() {
             <div style="display:flex;gap:0.4rem;flex-wrap:wrap;font-size:0.7rem;border-top:1px solid var(--border);padding-top:0.1rem;margin-top:0.1rem;">
                 <span>📊 Tags: ${activeTags.length}</span>
                 <span>📐 Modifiers: +${totalMod}</span>
-                <span style="color:${riskColor};">💥 Risk: ${riskLevel}</span>
+                <span style="color:${riskColor};">🎲 ${riskLevel}</span>
                 <span style="font-size:0.6rem;color:var(--text3);">${riskDesc}</span>
             </div>
-            ${riskLevel === 'Catastrophic' ? `<div style="font-size:0.7rem;color:#8b0000;font-weight:600;">⚠️ THIS SPELL COULD UNMAKE YOU. Proceed with caution.</div>` : ''}
+            ${overCeiling ? `<div style="font-size:0.7rem;color:var(--red);font-weight:600;">⚠️ DV ${dv} is past the standard ladder. DV 6–8 is open only to a Tier IV+ caster at the ceiling of the craft.</div>` : ''}
         </div>
     `;
 }

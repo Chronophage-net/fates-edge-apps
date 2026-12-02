@@ -79,6 +79,7 @@
  * ────────────────────────────────────────────────────────────────────────
  */
 
+import { SCOPES, APPROACHES, RITUAL_APPROACHES, PRICES, PUSHES, IDENTITY_MAX, positionWith, workingDv, resolveWorking, readPrices, payPrice, resolveIdentityCheck } from '../witchcraft-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacterData, saveCharacter } from '@features/spellcraft/index.js';
 import { escHtml, generateId, safeParseInt, maxBoonsForXp } from '@core/utils.js';
@@ -94,25 +95,14 @@ const { loadPatronData: ensurePatronDataLoaded } = patrons;
 // ============================================================
 
 const UNIVERSAL_HEDGE_GIFTS = [
-    { id: 'steady-hand', name: 'Steady Hand', effect: 'Remove 1 Fatigue from yourself or a touched ally.', limit: 'Once per scene' },
-    { id: 'salt-line', name: 'Salt Line', effect: 'Pour a line of salt; spirits must test Spirit + Endurance (DV 3) to cross.', limit: 'Once per scene' },
-    { id: 'hearth-sense', name: 'Hearth-Sense', effect: 'Ask the GM one yes/no question about a threshold, boundary, or debt.', limit: 'Once per scene' },
-    { id: 'unlit-candle', name: 'The Unlit Candle', effect: 'Extinguish a light source; create dim light or darkness in Near range.', limit: 'Once per session' },
-    { id: 'knot-of-favor', name: 'Knot of Favor', effect: 'Tie a knot; you and allies gain +1 die to one type of roll for the scene.', limit: 'Once per scene' },
-    { id: 'warm-hand', name: 'Warm Hand', effect: 'Touch someone; their next physical action gains +1 die or suffers -1 die.', limit: 'Once per scene' },
-    { id: 'counting-eighth', name: 'Counting the Eighth', effect: 'Whisper a number (1-8); if GM\'s SB count matches, gain +2 dice.', limit: 'Once per scene' },
-    { id: 'threshold-whisper', name: 'Threshold Whisper', effect: 'Learn the nature of a threshold (door, bridge, boundary) with a touch.', limit: 'Once per scene' },
-    { id: 'red-thread', name: 'Red Thread', effect: 'Tie a thread on a door; next person crossing forgets why they entered (Resist DV 2).', limit: 'Once per session' },
-    { id: 'cup-mark', name: 'Cup-Mark', effect: 'Leave a cup-mark on a stone; return before dawn to ignore one minor social complication.', limit: 'Once per session' }
+    // The six Hedge Gifts of the Witchcraft book. Gifts take no roll and carry no price.
+    { id: 'steady-hand', name: 'Steady Hand', effect: 'Touch a wounded person (including yourself) and remove 1 Fatigue; not the same person twice in a scene.', limit: 'Once per scene' },
+    { id: 'knot-of-favor', name: 'Knot of Favor', effect: 'Tie a knot; allies within Near gain +1 die to one kind of roll chosen when tying (Stealth, persuasion, defense, or route-finding) while it stays tied.', limit: 'Once per scene' },
+    { id: 'warm-hand', name: 'Warm Hand', effect: 'Touch someone; their next physical action gains +1 die (comfort) or suffers –1 die (warning).', limit: 'Once per scene' },
+    { id: 'hearth-sense', name: 'Hearth-Sense', effect: 'Ask the GM one yes/no question about a threshold, boundary or promise in the scene; the answer is true.', limit: 'Once per scene' },
+    { id: 'salt-line', name: 'Salt Line', effect: 'Pour a line of salt (a move action); a spirit, ghost or cursed creature crossing tests Spirit + Endurance (DV 3) or is stopped for that exchange.', limit: 'Once per scene' },
+    { id: 'unlit-candle', name: 'The Unlit Candle', effect: 'A light source you can see falters; dim light or darkness in Near for one exchange.', limit: 'Once per session' }
 ];
-
-// ─── Price Track Thresholds ───────────────────────────────────
-
-const PRICE_THRESHOLDS = {
-    shadow: { label: 'Shadow', icon: '🌑', max: 5, warningAt: 3, color: 'var(--purple)' },
-    shame: { label: 'Shame', icon: '😞', max: 5, warningAt: 3, color: 'var(--red)' },
-    identityStrain: { label: 'Identity Strain', icon: '🌀', max: 5, warningAt: 3, color: 'var(--gold)' }
-};
 
 // ============================================================
 // CRAFTING UI STATE (transient — not persisted to the character)
@@ -128,7 +118,6 @@ let craftShowQuickWorkForm = false;
 let craftShowRitualForm = false;
 let craftShowTimerForm = false;
 let craftShowWeaverPicker = false;
-let craftConfirmClearPrices = false;
 
 function resetCraftUIStateIfCharChanged(char) {
     if (lastCraftCharId !== char.id) {
@@ -136,7 +125,6 @@ function resetCraftUIStateIfCharChanged(char) {
         craftShowRitualForm = false;
         craftShowTimerForm = false;
         craftShowWeaverPicker = false;
-        craftConfirmClearPrices = false;
         lastCraftCharId = char.id;
     }
 }
@@ -311,10 +299,14 @@ function getWitchState(char) {
     return char.witch;
 }
 
+// The price tracks are the character's top-level shadow / shame /
+// identityStrain fields, shared with the trackers, sheet and PDF.
 function getPriceTracks(char) {
-    const w = getWitchState(char);
-    if (!w.prices) w.prices = { shadow: 0, shame: 0, identityStrain: 0 };
-    return w.prices;
+    getWitchState(char);
+    return readPrices(char);
+}
+function savePrices(char) {
+    saveCharacter({ shadow: char.shadow, shame: char.shame, identityStrain: char.identityStrain, witch: char.witch });
 }
 
 function getPromiseTimers(char) {
@@ -384,7 +376,7 @@ export async function renderWitchcraft(el) {
         return true;
     });
 
-    const identityThreshold = prices.identityStrain >= 3;
+    const identityThreshold = prices.identityStrain >= IDENTITY_MAX;
 
     el.innerHTML = `
         <div class="witchcraft-container" style="display:flex;flex-direction:column;gap:0.6rem;">
@@ -412,10 +404,10 @@ export async function renderWitchcraft(el) {
                 </div>
             ` : ''}
 
-            ${craftShowQuickWorkForm ? renderQuickWorkForm() : ''}
+            ${craftShowQuickWorkForm ? renderQuickWorkForm(char, isWitch) : ''}
 
             <!-- ─── Price Tracks (Witches only) ────────────────── -->
-            ${isWitch ? renderPriceTracksSection(prices, identityThreshold) : ''}
+            ${isWitch ? renderPriceTracksSection(char, prices, identityThreshold) : ''}
 
             <!-- ─── Weaver Display (hedge-access only) ─────────── -->
             ${hasHedgeAccess ? (witchcraftData ? renderWeaver(witchcraftData, char) : renderNoWeaver(allPatrons)) : ''}
@@ -436,6 +428,8 @@ export async function renderWitchcraft(el) {
                     <div>⚡ <strong>Quick:</strong> Single action, roll required</div>
                     ${isWitch ? `<div>🕯️ <strong>Ritual:</strong> Extended, lasting effects</div>` : ''}
                     <div>⏳ <strong>Timer:</strong> When full, price comes due</div>
+                    <div>👁️ <strong>Witness:</strong> +1 Position · <strong>Scrutiny:</strong> +1 DV</div>
+                    ${isWitch ? `<div>💠 <strong>Prices:</strong> paid on a success or partial, never on a Miss</div>` : ''}
                 </div>
             ` : ''}
 
@@ -602,64 +596,77 @@ function renderPromiseTimersSection(timers) {
     `;
 }
 
-function renderPriceTracksSection(prices, identityThreshold) {
+function renderPriceTracksSection(char, prices, identityThreshold) {
+    const shame = char.witch?.shameConditions || [];
+    const segments = Array.from({ length: IDENTITY_MAX }, (_, i) => `<span style="flex:1;height:8px;border-radius:2px;background:${i < prices.identityStrain ? (identityThreshold ? 'var(--red)' : 'var(--gold)') : 'var(--bg4)'};"></span>`).join('');
     return `
-        <div class="witchcraft-prices" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:0.3rem;background:var(--bg2);border-radius:var(--radius);padding:0.3rem 0.5rem;${identityThreshold ? 'border:2px solid var(--red);' : 'border:1px solid var(--border);'}">
-            ${Object.entries(PRICE_THRESHOLDS).map(([key, meta]) => {
-                const value = prices[key] || 0;
-                const pct = Math.min(100, (value / meta.max) * 100);
-                const isWarning = value >= meta.warningAt;
-                return `
-                    <div style="text-align:center;">
-                        <div style="display:flex;justify-content:space-between;font-size:0.75rem;">
-                            <span style="color:${meta.color};">${meta.icon} ${meta.label}</span>
-                            <span style="font-weight:600;color:${isWarning ? 'var(--red)' : 'var(--text)'};">${value}/${meta.max}</span>
-                        </div>
-                        <div style="width:100%;height:6px;background:var(--bg4);border-radius:3px;overflow:hidden;">
-                            <div style="width:${pct}%;height:100%;background:${isWarning ? 'var(--red)' : meta.color};border-radius:3px;transition:width 0.3s;"></div>
-                        </div>
-                        ${isWarning ? `<div style="font-size:0.5rem;color:var(--red);">⚠️ Near threshold</div>` : ''}
-                    </div>
-                `;
-            }).join('')}
-            <div style="display:flex;gap:0.2rem;align-items:center;justify-content:center;">
-                ${craftConfirmClearPrices ? `
-                    <span style="font-size:0.6rem;color:var(--red);">Clear all?</span>
-                    <button class="btn btn-xs btn-danger" onclick="window.witchClearPrices()" data-i18n="feature.spellcraft.components.witchcraft.yes">Yes</button>
-                    <button class="btn btn-xs btn-ghost" onclick="window.witchCancelClearPrices()" data-i18n="feature.spellcraft.components.witchcraft.no">No</button>
-                ` : `
-                    <button class="btn btn-xs btn-ghost" onclick="window.witchClearPrices()" data-i18n="feature.spellcraft.components.witchcraft.clear">✕ Clear</button>
-                `}
+        <div class="witchcraft-prices" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0.5rem;background:var(--bg2);border-radius:var(--radius);padding:0.5rem 0.6rem;border:${identityThreshold ? '2px solid var(--red)' : '1px solid var(--border)'};">
+            <div>
+                <div style="font-size:0.8rem;color:var(--purple);font-weight:600;">🌑 Shadow</div>
+                <div style="font-size:0.75rem;color:var(--text2);">${prices.shadow} SB owed to the GM for shadow-tells</div>
+                <button class="btn btn-xs btn-ghost" onclick="window.witchSpendShadow()" ${prices.shadow ? '' : 'disabled'}>GM spent one</button>
+            </div>
+            <div>
+                <div style="font-size:0.8rem;color:var(--red);font-weight:600;">😞 Shame · ${shame.length} Condition${shame.length === 1 ? '' : 's'}</div>
+                ${shame.length ? shame.map((name, i) => `<div style="display:flex;justify-content:space-between;gap:0.3rem;font-size:0.72rem;color:var(--text2);"><span>${escHtml(name)}</span><button class="btn btn-xs btn-ghost" title="Acted against it at cost, or confessed" onclick="window.witchClearShame(${i})">Clear</button></div>`).join('') : '<div style="font-size:0.72rem;color:var(--text3);">None held.</div>'}
+            </div>
+            <div>
+                <div style="font-size:0.8rem;color:var(--gold);font-weight:600;">🌀 Identity Strain · ${prices.identityStrain}/${IDENTITY_MAX}</div>
+                <div style="display:flex;gap:3px;margin:0.25rem 0;">${segments}</div>
+                ${identityThreshold ? `<button class="btn btn-xs btn-danger" onclick="window.witchIdentityCheck()">End of scene: Spirit + Endurance vs DV 4</button>` : '<div style="font-size:0.65rem;color:var(--text3);">At 4: a check at the end of each scene.</div>'}
+                <button class="btn btn-xs btn-ghost" onclick="window.witchRestoreIdentity()" ${prices.identityStrain ? '' : 'disabled'} title="A downtime scene of confession, remembrance or reclaiming a name clears 1; a restoration ritual clears 2">Clear 1 · downtime</button>
             </div>
         </div>
     `;
 }
 
-function renderQuickWorkForm() {
+function renderQuickWorkForm(char, isWitch) {
+    const input = 'width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.35rem;font-size:0.75rem;margin-top:0.1rem;';
+    const label = 'font-size:0.7rem;color:var(--text2);flex:1;min-width:140px;';
     return `
-        <div class="craft-inline-form" style="background:var(--bg2);border:1px solid var(--gold);border-radius:var(--radius);padding:0.4rem 0.5rem;display:flex;flex-direction:column;gap:0.3rem;">
+        <div class="craft-inline-form" style="background:var(--bg2);border:1px solid var(--gold);border-radius:var(--radius);padding:0.5rem 0.6rem;display:flex;flex-direction:column;gap:0.35rem;">
             <div style="font-weight:600;font-size:0.8rem;color:var(--gold);">⚡ Quick Working</div>
             <label style="font-size:0.7rem;color:var(--text2);">Threshold
-                <input id="qw-threshold" type="text" value="door" placeholder="door, tide line, wound, vow, breath..." style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.35rem;font-size:0.75rem;margin-top:0.1rem;" / data-i18n-attr="placeholder:feature.spellcraft.components.witchcraft.doorTideLineWoundVowBreath">
+                <input id="qw-threshold" type="text" value="door" placeholder="door, tide line, wound, vow, breath..." style="${input}">
             </label>
             <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
-                <label style="font-size:0.7rem;color:var(--text2);flex:1;min-width:140px;">Layer
-                    <select id="qw-layer" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.35rem;font-size:0.75rem;margin-top:0.1rem;">
-                        <option value="Echo" data-i18n="feature.spellcraft.components.witchcraft.echoPastMemory">Echo — past memory</option>
-                        <option value="Veil" selected data-i18n="feature.spellcraft.components.witchcraft.veilPresentBoundary">Veil — present boundary</option>
-                        <option value="Flow" data-i18n="feature.spellcraft.components.witchcraft.flowFutureDirection">Flow — future direction</option>
-                    </select>
+                <label style="${label}">Layer
+                    <select id="qw-layer" style="${input}"><option value="Echo">Echo — past memory</option><option value="Veil" selected>Veil — present boundary</option><option value="Flow">Flow — future direction</option></select>
                 </label>
-                <label style="font-size:0.7rem;color:var(--text2);flex:1;min-width:120px;">Tag
-                    <input id="qw-tag" type="text" value="BIND" placeholder="BIND, LIGHT, SILENCE..." style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.35rem;font-size:0.75rem;margin-top:0.1rem;" / data-i18n-attr="placeholder:feature.spellcraft.components.witchcraft.bindLIGHTSILENCE">
+                <label style="${label}">Tag
+                    <input id="qw-tag" type="text" value="BIND" placeholder="BIND, VEIL, UNSEAL..." style="${input}">
                 </label>
             </div>
-            <label style="font-size:0.7rem;color:var(--text2);display:flex;align-items:center;gap:0.35rem;">
-                <input type="checkbox" id="qw-desperate" /> Desperate position (threatened — DV 4 instead of 3)
-            </label>
+            <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
+                <label style="${label}">Scope · DV
+                    <select id="qw-scope" style="${input}">${Object.entries(SCOPES).map(([id, s]) => `<option value="${id}" ${id === 'situational' ? 'selected' : ''}>${s.label} · DV ${s.dv}</option>`).join('')}</select>
+                </label>
+                <label style="${label}">Approach
+                    <select id="qw-approach" style="${input}">${Object.entries(APPROACHES).map(([id, a]) => `<option value="${id}">${a.label} (${(char[a.attribute] || 1) + (char.skills?.[a.skill] || 0)}d)</option>`).join('')}</select>
+                </label>
+                <label style="${label}">Position
+                    <select id="qw-position" style="${input}"><option value="controlled">Controlled — you have time</option><option value="desperate">Desperate — threatened</option></select>
+                </label>
+            </div>
+            <div style="display:flex;gap:0.8rem;flex-wrap:wrap;font-size:0.7rem;color:var(--text2);">
+                <label><input type="checkbox" id="qw-witness"> A chosen witness is present (+1 Position)</label>
+                <label><input type="checkbox" id="qw-scrutiny"> Under hostile scrutiny (+1 DV)</label>
+            </div>
+            ${isWitch ? `
+            <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
+                <label style="${label}">Price (expanded working)
+                    <select id="qw-price" style="${input}"><option value="">None — plain working, book cost column</option>${Object.entries(PRICES).map(([id, p]) => `<option value="${id}">${p.label}</option>`).join('')}</select>
+                </label>
+                <label style="${label}">Push It (before the roll)
+                    <select id="qw-push" style="${input}"><option value="">No push</option>${Object.entries(PUSHES).map(([id, p]) => `<option value="${id}">${p.label}</option>`).join('')}</select>
+                </label>
+            </div>
+            <label style="font-size:0.7rem;color:var(--text2);">If Shame is paid, name the Condition
+                <input id="qw-shame" type="text" maxlength="120" placeholder="a vow-compulsion, a visible hesitation, an aversion..." style="${input}">
+            </label>` : ''}
             <div style="display:flex;gap:0.3rem;">
-                <button class="btn btn-sm btn-gold" onclick="window.witchSubmitQuickWork()" data-i18n="feature.spellcraft.components.witchcraft.workIt">⚡ Work It</button>
-                <button class="btn btn-sm btn-ghost" onclick="window.witchQuickWork()" data-i18n="feature.spellcraft.components.witchcraft.cancel">Cancel</button>
+                <button class="btn btn-sm btn-gold" onclick="window.witchSubmitQuickWork()">⚡ Work It</button>
+                <button class="btn btn-sm btn-ghost" onclick="window.witchQuickWork()">Cancel</button>
             </div>
         </div>
     `;
@@ -672,14 +679,26 @@ function renderRitualForm() {
             <input id="ritual-witness" type="text" placeholder="Witness (person, spirit, Hollowed...)" value="The Pale Shepherd" style="background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.35rem;font-size:0.75rem;" / data-i18n-attr="placeholder:feature.spellcraft.components.witchcraft.witnessPersonSpiritHollowed">
             <input id="ritual-will" type="text" placeholder="Will — what do you intend to change?" value="Heal the land" style="background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.35rem;font-size:0.75rem;" / data-i18n-attr="placeholder:feature.spellcraft.components.witchcraft.willWhatDoYouIntendToChange">
             <input id="ritual-price" type="text" placeholder="Price (memory, name, lock of hair, promise, blood...)" value="Memory of a childhood home" style="background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.35rem;font-size:0.75rem;" / data-i18n-attr="placeholder:feature.spellcraft.components.witchcraft.priceMemoryNameLockOfHairPromise">
-            <label style="font-size:0.7rem;color:var(--text2);">Difficulty
-                <select id="ritual-dv" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.35rem;font-size:0.75rem;margin-top:0.1rem;">
-                    <option value="3" data-i18n="feature.spellcraft.components.witchcraft.dv3">DV 3</option>
-                    <option value="4" selected data-i18n="feature.spellcraft.components.witchcraft.dv4">DV 4</option>
-                    <option value="5" data-i18n="feature.spellcraft.components.witchcraft.dv5">DV 5</option>
-                    <option value="6" data-i18n="feature.spellcraft.components.witchcraft.dv6">DV 6</option>
-                </select>
-            </label>
+            <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
+                <label style="font-size:0.7rem;color:var(--text2);flex:1;min-width:130px;">Difficulty
+                    <select id="ritual-dv" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.35rem;font-size:0.75rem;margin-top:0.1rem;">
+                        <option value="3">DV 3</option>
+                        <option value="4" selected>DV 4</option>
+                        <option value="5">DV 5</option>
+                        ${Number(getCharacterData({ silent: true })?.totalXp) >= 151 ? '<option value="6">DV 6 · Tier IV</option>' : ''}
+                    </select>
+                </label>
+                <label style="font-size:0.7rem;color:var(--text2);flex:1;min-width:130px;">Approach
+                    <select id="ritual-approach" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.35rem;font-size:0.75rem;margin-top:0.1rem;">
+                        ${Object.entries(RITUAL_APPROACHES).map(([id, a]) => `<option value="${id}">${a.label}</option>`).join('')}
+                    </select>
+                </label>
+            </div>
+            <div style="display:flex;gap:0.8rem;flex-wrap:wrap;font-size:0.7rem;color:var(--text2);">
+                <label><input type="checkbox" id="ritual-witness-present" checked> The witness is present and consenting (+1 Position)</label>
+                <label><input type="checkbox" id="ritual-scrutiny"> Under hostile scrutiny (+1 DV)</label>
+            </div>
+            <div style="font-size:0.65rem;color:var(--text3);">State the price before the roll. It is paid on a success or a partial; on a Miss the working fails or twists and you pay nothing.</div>
             <div style="display:flex;gap:0.3rem;">
                 <button class="btn btn-sm btn-gold" onclick="window.witchSubmitRitual()" data-i18n="feature.spellcraft.components.witchcraft.performRitual">🕯️ Perform Ritual</button>
                 <button class="btn btn-sm btn-ghost" onclick="window.witchFullRitual()" data-i18n="feature.spellcraft.components.witchcraft.cancel">Cancel</button>
@@ -790,79 +809,49 @@ window.witchSubmitQuickWork = function() {
     const threshold = (document.getElementById('qw-threshold')?.value || '').trim() || 'door';
     const layer = document.getElementById('qw-layer')?.value || 'Veil';
     const tag = (document.getElementById('qw-tag')?.value || '').trim() || 'BIND';
-    const isDesperate = !!document.getElementById('qw-desperate')?.checked;
-
-    const wits = char.wits || 1;
-    const lore = char.skills?.lore || 0;
-    const pool = wits + lore;
-    const dv = isDesperate ? 4 : 3;
-    const result = performRoll(pool, 0, dv);
-
-    let outcome, priceType, sbCount = 0, boons = 0;
-    if (result.successes >= dv && result.storyBeats === 0) {
-        outcome = '✨ Clean Success';
-        priceType = 'none';
-    } else if (result.successes >= dv && result.storyBeats > 0) {
-        outcome = '⚠️ Success with SB';
-        priceType = 'shadow';
-        sbCount = result.storyBeats;
-    } else if (result.successes > 0 && result.successes < dv) {
-        outcome = '⚠️ Partial Success';
-        priceType = 'shame';
-        sbCount = result.storyBeats;
-        boons = 1;
-    } else {
-        outcome = '💀 Miss';
-        priceType = 'identity';
-        sbCount = result.storyBeats || 1;
-        boons = 2;
-    }
-
+    const scope = SCOPES[document.getElementById('qw-scope')?.value] || SCOPES.situational;
+    const approach = APPROACHES[document.getElementById('qw-approach')?.value] || APPROACHES['wits-lore'];
+    const witness = !!document.getElementById('qw-witness')?.checked;
+    const scrutiny = !!document.getElementById('qw-scrutiny')?.checked;
     const isWitch = char.magicPath === 'witch';
-    let priceApplied = false;
-    if (isWitch && priceType !== 'none') {
-        const prices = getPriceTracks(char);
-        if (priceType === 'shadow') { prices.shadow += 1; priceApplied = true; }
-        else if (priceType === 'shame') { prices.shame += 1; priceApplied = true; }
-        else if (priceType === 'identity') { prices.identityStrain += 1; priceApplied = true; }
-        if (priceApplied) {
-            saveCharacter({ witch: char.witch });
-            if (prices.identityStrain >= 3) {
-                showToast(i18nText("feature.spellcraft.components.witchcraft.identityStrainThresholdReachedRiskLosingSomething", null, "🌀 Identity Strain threshold reached! Risk losing something of yourself."), 'error');
-            }
-        }
-    }
+    const price = isWitch ? (document.getElementById('qw-price')?.value || '') : '';
+    const push = isWitch && price ? (document.getElementById('qw-push')?.value || '') : '';
+    const shameName = (document.getElementById('qw-shame')?.value || '').trim();
+    const position = positionWith(document.getElementById('qw-position')?.value || 'controlled', witness);
+    const dv = workingDv(scope.dv, { scrutiny, push });
 
-    if (boons > 0) {
-        char.boons = (char.boons || 0) + boons;
-        { const cap = maxBoonsForXp(char.totalXp); if (char.boons > cap) char.boons = cap; } // SRD: 5 Boons, 6 at Tier IV, 7 at Tier V
-        saveCharacter({ boons: char.boons });
+    // Push It is paid before the roll, whatever the outcome.
+    const notes = [];
+    if (push) notes.push(`Push (${PUSHES[push].label}): ${payPrice(char, push, shameName)}`);
+    const attribute = char[approach.attribute] || 1;
+    const skill = char.skills?.[approach.skill] || 0;
+    const result = performRoll(attribute + (PUSHES[push]?.dice || 0), skill, dv, position);
+    const resolved = resolveWorking(result, dv, { price });
+    if (resolved.paysPrice) notes.push(payPrice(char, price, shameName));
+    if (resolved.promiseTimer) {
+        getPromiseTimers(char).push({ id: generateId('timer_'), name: `The ${threshold} remembers`, segments: 4, current: 0, description: `A failed ${layer} working (${tag}).`, createdAt: Date.now() });
+        notes.push('Promise Timer [4] started.');
     }
-
+    if (price || push) savePrices(char);
+    if (resolved.boons) {
+        char.boons = Math.min(maxBoonsForXp(char.totalXp), (char.boons || 0) + resolved.boons);
+    }
+    saveCharacter({ boons: char.boons || 0, witch: char.witch });
     craftShowQuickWorkForm = false;
 
-    const outcomeColor = outcome === '✨ Clean Success' ? 'var(--green)' :
-                         outcome === '⚠️ Success with SB' ? 'var(--gold)' :
-                         outcome === '⚠️ Partial Success' ? 'var(--orange)' : 'var(--red)';
-
-    const msg = `
+    const color = { clean: 'var(--green)', sb: 'var(--gold)', partial: 'var(--orange)', miss: 'var(--red)' }[resolved.outcome];
+    showToastWithHTML(`
         <div style="display:flex;flex-direction:column;gap:0.3rem;max-width:400px;">
             <div style="font-weight:600;font-size:1rem;color:var(--gold);">⚡ Quick Working</div>
-            <div style="font-size:0.85rem;color:var(--text2);">
-                <div><strong>Threshold:</strong> ${escHtml(threshold)}</div>
-                <div><strong>Layer:</strong> ${escHtml(layer)} · <strong>Tag:</strong> ${escHtml(tag)}</div>
-            </div>
-            <div style="font-size:0.75rem;color:var(--text3);">Pool: ${pool}d · DV: ${dv} · Position: ${isDesperate ? 'Desperate' : 'Controlled'}</div>
-            <div style="font-size:0.7rem;color:var(--text3);">Roll: ${result.dice.join(', ')}</div>
-            <div style="font-size:0.8rem;">Rolled: <strong>${result.successes}</strong> successes</div>
-            <div style="font-size:1rem;font-weight:600;color:${outcomeColor};">${outcome}</div>
-            ${priceApplied ? `<div style="color:var(--red);font-size:0.8rem;">Price: ${priceType} (+1)</div>` : '<div style="color:var(--green);">No price.</div>'}
-            ${sbCount > 0 ? `<div style="color:var(--text3);font-size:0.75rem;">📖 GM gains ${sbCount} SB</div>` : ''}
-            ${boons > 0 ? `<div style="color:var(--gold);font-size:0.75rem;">⭐ +${boons} Boon${boons > 1 ? 's' : ''}</div>` : ''}
-        </div>
-    `;
-
-    showToastWithHTML(msg, outcome === '✨ Clean Success' ? 'success' : 'info');
+            <div style="font-size:0.85rem;color:var(--text2);"><strong>Threshold:</strong> ${escHtml(threshold)} · <strong>Layer:</strong> ${escHtml(layer)} · <strong>Tag:</strong> ${escHtml(tag)}</div>
+            <div style="font-size:0.75rem;color:var(--text3);">${escHtml(approach.label)} · ${attribute + skill + (PUSHES[push]?.dice || 0)}d · DV ${dv} (${escHtml(scope.label.toLowerCase())}${scrutiny ? ', scrutiny' : ''}${push === 'identity' ? ', pushed' : ''}) · ${position[0].toUpperCase() + position.slice(1)}</div>
+            <div style="font-size:0.7rem;color:var(--text3);">Roll: ${result.dice.join(', ')} → <strong>${result.successes}</strong> successes</div>
+            <div style="font-size:1rem;font-weight:600;color:${color};">${resolved.label}</div>
+            <div style="font-size:0.8rem;">${escHtml(resolved.cost)}</div>
+            ${notes.map(n => `<div style="font-size:0.75rem;color:var(--red);">${escHtml(n)}</div>`).join('')}
+            ${result.storyBeats ? `<div style="font-size:0.75rem;color:var(--text3);">📖 GM gains ${result.storyBeats} SB from the roll</div>` : ''}
+            ${resolved.boons ? `<div style="font-size:0.75rem;color:var(--gold);">⭐ +${resolved.boons} Boon${resolved.boons > 1 ? 's' : ''}</div>` : ''}
+        </div>`, resolved.outcome === 'clean' ? 'success' : 'info');
     refreshWitchcraftPanel();
 };
 
@@ -891,38 +880,23 @@ window.witchSubmitRitual = function() {
     const price = (document.getElementById('ritual-price')?.value || '').trim() || 'Something unnamed';
     const dv = safeParseInt(document.getElementById('ritual-dv')?.value, 4);
 
-    const spirit = char.spirit || 1;
-    const lore = char.skills?.lore || 0;
-    const pool = spirit + lore;
-    const result = performRoll(pool, 0, dv);
-
-    let outcome, success = false, boons = 0, sbCount = 0;
-    if (result.successes >= dv && result.storyBeats === 0) {
-        outcome = '✅ Success';
-        success = true;
-    } else if (result.successes >= dv && result.storyBeats > 0) {
-        outcome = '⚠️ Success with Echo';
-        success = true;
-        sbCount = result.storyBeats;
-    } else if (result.successes > 0 && result.successes < dv) {
-        outcome = '⚠️ Partial Success';
-        boons = 1;
-    } else {
-        outcome = '❌ Failure';
-        sbCount = result.storyBeats || 1;
-        boons = 2;
-    }
-
-    const prices = getPriceTracks(char);
-    prices.identityStrain += 1;
-    saveCharacter({ witch: char.witch });
-    if (prices.identityStrain >= 3) {
-        showToast(i18nText("feature.spellcraft.components.witchcraft.identityStrainThresholdReachedRiskLosingSomething", null, "🌀 Identity Strain threshold reached! Risk losing something of yourself."), 'error');
-    }
+    const approach = RITUAL_APPROACHES[document.getElementById('ritual-approach')?.value] || RITUAL_APPROACHES['spirit-lore'];
+    const witnessPresent = !!document.getElementById('ritual-witness-present')?.checked;
+    const scrutiny = !!document.getElementById('ritual-scrutiny')?.checked;
+    const finalDv = workingDv(dv, { scrutiny });
+    const position = positionWith('controlled', witnessPresent);
+    const attribute = char[approach.attribute] || 1;
+    const skill = char.skills?.[approach.skill] || 0;
+    const pool = attribute + skill;
+    const result = performRoll(attribute, skill, finalDv, position);
+    const resolved = resolveWorking(result, finalDv, { ritual: true });
+    const success = resolved.outcome === 'clean' || resolved.outcome === 'sb';
+    const outcome = resolved.label;
+    const boons = resolved.boons;
+    const sbCount = result.storyBeats;
 
     if (boons > 0) {
-        char.boons = (char.boons || 0) + boons;
-        { const cap = maxBoonsForXp(char.totalXp); if (char.boons > cap) char.boons = cap; } // SRD: 5 Boons, 6 at Tier IV, 7 at Tier V
+        char.boons = Math.min(maxBoonsForXp(char.totalXp), (char.boons || 0) + boons);
         saveCharacter({ boons: char.boons });
     }
 
@@ -934,14 +908,14 @@ window.witchSubmitRitual = function() {
         threshold,
         witness,
         price,
-        dv,
-        result: success ? 'Success' : outcome,
+        dv: finalDv,
+        result: `${outcome}${resolved.paysPrice ? ' · price paid' : ' · price not paid'}`,
         date: new Date().toLocaleDateString()
     });
     saveCharacter({ witch: char.witch });
     craftShowRitualForm = false;
 
-    const outcomeColor = success ? 'var(--green)' : outcome === '⚠️ Partial Success' ? 'var(--orange)' : 'var(--red)';
+    const outcomeColor = success ? 'var(--green)' : resolved.outcome === 'partial' ? 'var(--orange)' : 'var(--red)';
 
     const msg = `
         <div style="display:flex;flex-direction:column;gap:0.3rem;max-width:400px;">
@@ -952,11 +926,11 @@ window.witchSubmitRitual = function() {
                 <div><strong>Will:</strong> ${escHtml(will)}</div>
                 <div><strong>Price:</strong> ${escHtml(price)}</div>
             </div>
-            <div style="font-size:0.75rem;color:var(--text3);">Pool: ${pool}d · DV: ${dv}</div>
+            <div style="font-size:0.75rem;color:var(--text3);">${escHtml(approach.label)} · ${pool}d · DV ${finalDv}${scrutiny ? ' (scrutiny)' : ''} · ${position[0].toUpperCase() + position.slice(1)}</div>
             <div style="font-size:0.7rem;color:var(--text3);">Roll: ${result.dice.join(', ')}</div>
             <div style="font-size:0.8rem;">Rolled: <strong>${result.successes}</strong> successes</div>
             <div style="font-size:1rem;font-weight:600;color:${outcomeColor};">${outcome}</div>
-            <div style="color:var(--red);font-size:0.8rem;">🌀 Identity Strain +1</div>
+            <div style="font-size:0.8rem;color:${resolved.paysPrice ? 'var(--red)' : 'var(--text2)'};">${escHtml(resolved.cost)}</div>
             ${sbCount > 0 ? `<div style="color:var(--text3);font-size:0.75rem;">📖 GM gains ${sbCount} SB</div>` : ''}
             ${boons > 0 ? `<div style="color:var(--gold);font-size:0.75rem;">⭐ +${boons} Boon${boons > 1 ? 's' : ''}</div>` : ''}
         </div>
@@ -1028,27 +1002,50 @@ window.witchRemoveTimer = function(timerId) {
 
 // ─── Price Management ─────────────────────────────────────────
 
-window.witchClearPrices = function() {
-    if (!craftConfirmClearPrices) {
-        craftConfirmClearPrices = true;
-        refreshWitchcraftPanel();
-        return;
-    }
+window.witchSpendShadow = function() {
     const char = getCharacterData();
     if (!char) return;
-    const prices = getPriceTracks(char);
-    prices.shadow = 0;
-    prices.shame = 0;
-    prices.identityStrain = 0;
-    saveCharacter({ witch: char.witch });
-    craftConfirmClearPrices = false;
-    showToast(i18nText("feature.spellcraft.components.witchcraft.pricesCleared", null, "Prices cleared."), 'info');
+    getPriceTracks(char);
+    if (char.shadow > 0) char.shadow -= 1;
+    savePrices(char);
     refreshWitchcraftPanel();
 };
 
-window.witchCancelClearPrices = function() {
-    craftConfirmClearPrices = false;
+window.witchClearShame = function(index) {
+    const char = getCharacterData();
+    if (!char) return;
+    getPriceTracks(char);
+    char.witch.shameConditions.splice(Number(index), 1);
+    char.shame = char.witch.shameConditions.length;
+    savePrices(char);
+    showToast('Shame cleared: you acted against it at cost, or confessed.', 'info');
     refreshWitchcraftPanel();
+};
+
+window.witchRestoreIdentity = function() {
+    const char = getCharacterData();
+    if (!char) return;
+    getPriceTracks(char);
+    if (char.identityStrain > 0) char.identityStrain -= 1;
+    savePrices(char);
+    showToast('Identity Strain cleared by 1 (a downtime scene of confession, remembrance, or reclaiming a name).', 'info');
+    refreshWitchcraftPanel();
+};
+
+window.witchIdentityCheck = function() {
+    const char = getCharacterData();
+    if (!char) return;
+    try {
+        const result = performRoll(char.spirit || 1, char.skills?.endurance || 0, 4);
+        const cleared = resolveIdentityCheck(char, result);
+        savePrices(char);
+        showToastWithHTML(`<div style="display:flex;flex-direction:column;gap:0.3rem;max-width:400px;">
+            <div style="font-weight:600;color:var(--gold);">🌀 End of scene · Spirit + Endurance vs DV 4</div>
+            <div style="font-size:0.75rem;color:var(--text3);">Roll: ${result.dice.join(', ')} → <strong>${result.successes}</strong> successes</div>
+            <div style="font-size:0.85rem;">${cleared ? 'You hold on. Identity Strain clears by 1.' : 'Something slips: the GM chooses or offers a hard bargain — a memory blurs, a bond becomes conditional, a Name is buried, or an echo-self wakes. The track stays at 4.'}</div>
+        </div>`, cleared ? 'success' : 'warning');
+        refreshWitchcraftPanel();
+    } catch (error) { showToast(error.message, 'error'); }
 };
 
 // ─── Weaver Selection ─────────────────────────────────────────

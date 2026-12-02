@@ -618,6 +618,11 @@ export function clearPatronObligation(characterId, patronId, amount = 1) {
     const current = getPatronObligation(characterId, patronId);
     setPatronObligation(characterId, patronId, current - amount);
 }
+
+/** Obligation summed across every Patron (capacity is checked against this). */
+export function getTotalObligation(characterId) {
+    return Object.values(state.obligation[characterId] || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
+}
  
 // ============================================================
 // RENDER
@@ -1896,6 +1901,7 @@ export default {
     loadDefaultPatrons,
     savePatronData,
     getPatronObligation,
+    getTotalObligation,
     setPatronObligation,
     addPatronObligation,
     clearPatronObligation,

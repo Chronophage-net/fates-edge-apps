@@ -50,6 +50,8 @@ import { escHtml, safeParseInt } from '@core/utils.js';
 import { getState, saveState } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
 import { performRoll } from '@core/dice.js';
+import { songDv, songPool, corruptionSize, markCorruption } from '../cantor-rules.js';
+import { castingOdds } from '../casting.js';
 import patrons from '@features/patrons/index.js';
 const { loadPatronData, getPatronObligation, savePatronData } = patrons;
 
@@ -546,7 +548,7 @@ export async function renderCantor(el) {
                     <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
                         <span style="font-size:0.85rem;font-weight:600;color:${isBound ? 'var(--purple)' : 'var(--text3)'};">🎵 Corruption</span>
                         <span style="font-size:0.8rem;font-weight:600;">${currentCorruption}/${corruptionMax}</span>
-                        ${isCorruptionFull ? `<span style="font-size:0.7rem;color:var(--red);font-weight:600;">⚠️ FULL – ${isBound ? 'BLOOM NEAR' : 'CORRUPTION PEAKED'}</span>` : ''}
+                        ${isCorruptionFull ? `<span style="font-size:0.7rem;color:var(--red);font-weight:600;">⚠️ FULL – BLOOM DUE</span>` : ''}
                     </div>
                     <div style="display:flex;gap:0.2rem;align-items:center;">
                         ${isBound ? `<span style="font-size:0.65rem;color:var(--text3);">Tier ${unlockedTier}/${corruptionTable.length}</span>` : `<span style="font-size:0.65rem;color:var(--text3);">Unfocused</span>`}
@@ -600,7 +602,7 @@ export async function renderCantor(el) {
                     </div>
                     ${isCorruptionFull ? `
                         <div style="margin-top:0.2rem;padding:0.3rem;background:rgba(212,175,55,0.15);border-radius:var(--radius);border:1px solid var(--gold);font-size:0.75rem;color:var(--gold);">
-                            🌸 <strong>The Bloom Beckons!</strong> Your Corruption is full. Perform a <strong>Resonant Rite</strong> to embrace the bloom and advance to the next tier.
+                            🌸 <strong>The bloom is due.</strong> A full timer blooms at once: press <strong>+</strong> to take the boon and burden of the last Patron you sang for, and reset the timer to Tier − 1.
                             ${bloomCount >= 7 ? '<br>✨ You have achieved the Fugal Self. The bloom is now your ally.' : ''}
                         </div>
                     ` : ''}
@@ -685,7 +687,7 @@ export async function renderCantor(el) {
                         <span style="display:block;text-align: end;font-size:0.6rem;color:var(--text2);">— ${isBound ? (boundPatronData.name || boundPatronId) : 'The Weave'}</span>
                     </div>
                     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;font-size:0.6rem;color:var(--text3);border-top:1px solid var(--border);padding-top:0.15rem;">
-                        <span>💡 <strong>Push It:</strong> Resolves instantly, no roll — mark Fatigue + Corruption, GM gains 1 SB</span>
+                        <span>💡 <strong>Push It:</strong> Resolves now instead of next turn — still rolls; mark 1 Fatigue + 1 Corruption</span>
                         ${isBound ? `<span>🌸 <strong>Bloom:</strong> When Corruption is full, perform a Resonant Rite to transform</span>` : `<span>🌿 <strong>Unbound:</strong> No bloom – corruption is unfocused</span>`}
                         <span>🎵 <strong>Voice:</strong> Your larynx is older than any tree</span>
                         ${isHighCantor ? `<span>✨ <strong>High Cantor:</strong> Can sing Standard Rites</span>` : ''}
@@ -813,11 +815,12 @@ function renderRiteItem(rite, char) {
                 <div style="display:flex;gap:0.2rem;flex-wrap:wrap;">
                     ${cost ? `<span style="font-size:0.6rem;color:var(--text3);">${escHtml(cost)}</span>` : ''}
                     ${isKnown ? `
-                        ${hasPush ? `
-                            <button class="btn btn-xs btn-primary push-btn" data-rite-name="${escHtml(name)}" onclick="window.cantorPushRite('${escHtml(name)}', this)" title="Push It: resolves instantly with no roll. Mark Fatigue + Corruption; the GM gains 1 SB.">
-                                ⚡ Push
-                            </button>
-                        ` : ''}
+                        <button class="btn btn-xs btn-gold" onclick="window.cantorSingRite('${escHtml(name)}')" title="Sing (1 action): Lore + Performance vs DV ${songDv(tier)}; the Song resolves at the start of your next turn">
+                            🎵 Sing
+                        </button>
+                        <button class="btn btn-xs btn-primary push-btn" data-rite-name="${escHtml(name)}" onclick="window.cantorPushRite('${escHtml(name)}', this)" title="Push It: roll and resolve now. Mark 1 Fatigue and 1 Corruption.">
+                            ⚡ Push
+                        </button>
                         <button class="btn btn-xs ${isResonant ? 'btn-secondary' : 'btn-ghost'}" 
                                 onclick="window.cantorToggleResonantRite('${escHtml(name)}')" 
                                 style="${isResonant ? '' : 'color:var(--text3);'}"
@@ -843,14 +846,10 @@ function renderRiteItem(rite, char) {
 
 // ─── Push Rite ────────────────────────────────────────────────
 //
-// RULES FIX (Player's Guide §4.2.4): "Push It — Resolve immediately. Mark
-// Fatigue 1, mark toward Corruption accumulation, and the GM gains 1 SB
-// (social/Patron fallout)." Pushing a Song is a way to SKIP the roll and
-// guarantee the effect, at the cost of Fatigue/Corruption/a GM story beat.
-// This used to still call performRoll() and could report a Failure, which
-// defeated the entire purpose of paying to Push — a Pushed song can no
-// longer fail here. There is no roll, so bound/unbound position modifiers
-// (which only ever applied to a roll) no longer apply to a Push.
+// RULES (Player's Guide, Cantor): Sing takes 1 action and resolves at the
+// start of your next turn; Push It resolves now for 1 Fatigue and 1
+// Corruption. Both roll Lore + Performance (DV 2 Low, 3 Standard); rolled
+// 1s still give SB, and a Push gives the GM no extra SB.
 
 // ─── Learn Song (add to Repertoire) ────────────────────────────
 //
@@ -887,134 +886,113 @@ window.cantorLearnSong = function(riteName, xpCost) {
     window.cantorRefresh();
 };
 
-window.cantorPushRite = function(riteName, buttonElement) {
+// Announce a bloom: the boon and burden of the last Patron whose Rite was sung.
+function announceBloom(char, riteName, resetTo) {
+    const state = getState();
+    const patronId = char.lastSongPatron || char.boundPatron || char.patron;
+    const patronData = patronId ? findPatronData(state, patronId) : null;
+    const table = patronData?.corruption || [];
+    const entry = table.length ? table[Math.min(table.length, char.bloomCount) - 1] : null;
+    const patronName = patronData?.name || patronData?.title || patronId || 'the Weave';
+    const size = corruptionSize(char);
+    sendVTTMessage(buildBloomCardHtml(patronName, patronData?.icon || '🌸', char.bloomCount, Math.min(table.length || 1, char.bloomCount), size,
+        entry?.benefit || 'A boon and a burden from the Patron.'));
+    showToastWithHTML(`
+        <div style="display:flex;flex-direction:column;gap:0.3rem;">
+            <div style="font-size:1.2rem;text-align:center;">🌸🌿🌸</div>
+            <div style="font-weight:600;font-size:1.1rem;color:var(--gold);text-align:center;">THE BLOOM</div>
+            <div style="font-size:0.9rem;color:var(--text2);text-align:center;">"${escHtml(riteName)}" fills the Corruption Timer. A boon and a burden from <strong>${escHtml(patronName)}</strong>.</div>
+            ${entry ? `<div style="font-size:0.8rem;"><strong>Boon:</strong> ${escHtml(entry.benefit || '')}${entry.drawback || entry.burden ? `<br><strong>Burden:</strong> ${escHtml(entry.drawback || entry.burden)}` : ''}</div>` : '<div style="font-size:0.8rem;color:var(--text3);">Work out the boon and burden with the GM.</div>'}
+            <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.8rem;color:var(--text3);">
+                Bloom #${char.bloomCount} · the timer resets to ${resetTo}/${size} (Tier − 1). Earlier boons and burdens remain.
+                ${char.bloomCount >= 7 ? '<br>✨ <strong>Fugal Self:</strong> +1 die to Performance — but each morning, test Spirit + Endurance (DV 3) or Corruption controls your body for the first scene.' : ''}
+            </div>
+        </div>
+    `, 'success');
+}
+
+function singSong(riteName, pushed) {
     const char = getCharacterData();
     if (!char) return;
-
     const rite = window._cantorRiteCache?.get(riteName);
     if (!rite) {
         showToast(i18nText("feature.spellcraft.components.cantor.riteNotFoundPleaseRefresh", null, "Rite not found. Please refresh."), 'error');
         return;
     }
-
-    // RULES FIX: only Songs in the Repertoire can be sung at all.
     if (!(char.repertoire || []).includes(riteName)) {
         showToast(i18nText("feature.spellcraft.components.cantor.youHavenTLearnedValueYetAdd", { value0: riteName }, "You haven't learned \"{{value0}}\" yet — add it to your Repertoire first."), 'error');
         return;
     }
-
-    const fatigue = char.fatigue || 0;
-    const fatigueMax = (char.body || 1);
-
-    if (fatigue >= fatigueMax) {
+    const fatigueMax = char.fatigueMax || char.body || 1;
+    if (pushed && (char.fatigue || 0) >= fatigueMax) {
         showToast(i18nText("feature.spellcraft.components.cantor.cannotPushFatigueTrackIsFull", null, "Cannot Push — Fatigue track is full!"), 'error');
         return;
     }
 
-    const fatigueCost = 1;
-    const corruptionCost = 1;
+    const dv = songDv(rite.tier);
+    const pool = songPool(char);
+    const result = performRoll(pool.lore, pool.performance, dv);
+    const outcome = result.successes >= dv ? (result.storyBeats ? 'Success with SB' : 'Clean Success') : result.successes > 0 ? 'Partial' : 'Miss';
+    const boons = outcome === 'Partial' ? 1 : outcome === 'Miss' ? 2 : 0;
+    if (boons) char.boons = (char.boons || 0) + boons;
 
-    char.fatigue = fatigue + fatigueCost;
-    char.corruption = Math.min((char.corruption || 0) + corruptionCost, char.corruptionMax || char.spirit || 1);
+    let bloom = null;
+    if (pushed) {
+        char.fatigue = (char.fatigue || 0) + 1;
+        bloom = markCorruption(char, 1, rite.patronId);
+    } else if (rite.patronId) {
+        char.lastSongPatron = rite.patronId;
+    }
+    saveCharacter({ fatigue: char.fatigue || 0, corruption: char.corruption || 0, bloomCount: char.bloomCount || 0, lastSongPatron: char.lastSongPatron, boons: char.boons || 0 });
 
-    saveCharacter({ fatigue: char.fatigue, corruption: char.corruption });
-
-    const pushEffect = rite.push_it || rite.effect || 'The song resolves instantly, exactly as sung.';
-
-    // ─── Send VTT card ──────────────────────────────────────────
-    const patronName = rite.patronName || char.boundPatron || 'Cantor';
-    const patronIcon = rite.patronIcon || '🎵';
-    const costDetails = `Fatigue +1 · Corruption +1 · GM gains 1 SB (now ${char.fatigue}/${fatigueMax} Fatigue, ${char.corruption}/${char.corruptionMax || char.spirit || 1} Corruption)`;
-    const extraNote = '⚡ Pushed — no roll required, instant success.';
-    const cardHtml = buildSongCardHtml(riteName, patronName, patronIcon, pushEffect, costDetails, extraNote);
-    sendVTTMessage(cardHtml);
-
+    const effect = pushed ? (rite.push_it || rite.effect || '') : (rite.effect || '');
+    const timing = pushed ? 'Pushed — resolves now.' : 'Resolves at the start of your next turn.';
+    const costs = pushed ? `Fatigue +1 · Corruption +1 (${char.corruption}/${corruptionSize(char)})` : 'No Obligation.';
+    sendVTTMessage(buildSongCardHtml(riteName, rite.patronName || 'Cantor', rite.patronIcon || '🎵', effect,
+        `Lore + Performance ${pool.lore + pool.performance}d vs DV ${dv} → ${result.successes} · ${outcome} · ${costs}`, timing));
     showToastWithHTML(`
         <div style="display:flex;flex-direction:column;gap:0.3rem;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-weight:600;font-size:1rem;color:var(--gold);">⚡ Pushed — Resolves Instantly</span>
-            </div>
-            <div style="font-size:0.9rem;font-weight:500;">"${escHtml(riteName)}"</div>
-            <div style="font-size:0.75rem;color:var(--text2);">No roll — the song simply succeeds.</div>
-            <div style="font-size:0.7rem;color:var(--text3);">${formatText(pushEffect)}</div>
-            <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.75rem;">
-                <span style="color:var(--orange);">💪 Fatigue +1</span>
-                <span style="color:var(--purple);margin-inline-start:0.5rem;">🎵 Corruption +1</span>
-                <span style="color:var(--red);margin-inline-start:0.5rem;">🎭 GM gains 1 SB</span>
-                <span style="color:var(--text3);margin-inline-start:0.5rem;">(${char.fatigue}/${fatigueMax} Fatigue · ${char.corruption}/${char.corruptionMax || char.spirit || 1} Corruption)</span>
-            </div>
-            ${char.corruption >= (char.corruptionMax || char.spirit || 1) ? `<div style="color:var(--red);font-weight:600;font-size:0.8rem;">${char.boundPatron ? '🌸 The bloom is near! Perform a Resonant Rite to transform.' : '🌿 Corruption peaked – but without a bound patron, there is no bloom.'}</div>` : ''}
-            <button class="btn btn-xs btn-secondary" onclick="this.closest('div').parentElement.remove()" data-i18n="feature.spellcraft.components.cantor.close">Close</button>
+            <div style="font-weight:600;font-size:1rem;color:var(--gold);">${pushed ? '⚡ Pushed Song' : '🎵 Song'} · "${escHtml(riteName)}"</div>
+            <div style="font-size:0.75rem;color:var(--text3);">Lore + Performance · ${pool.lore + pool.performance}d · DV ${dv} · ${timing}</div>
+            <div style="font-size:0.7rem;color:var(--text3);">Roll: ${result.dice.join(', ')} → <strong>${result.successes}</strong> successes</div>
+            <div style="font-size:1rem;font-weight:600;color:${outcome === 'Miss' ? 'var(--red)' : outcome === 'Partial' ? 'var(--orange)' : 'var(--green)'};">${outcome}</div>
+            ${effect && outcome !== 'Miss' ? `<div style="font-size:0.75rem;color:var(--text2);">${formatText(effect)}</div>` : ''}
+            <div style="font-size:0.75rem;">${escHtml(costs)}</div>
+            ${result.storyBeats ? `<div style="font-size:0.75rem;color:var(--text3);">📖 GM gains ${result.storyBeats} SB from the roll</div>` : ''}
+            ${boons ? `<div style="font-size:0.75rem;color:var(--gold);">⭐ +${boons} Boon${boons > 1 ? 's' : ''}</div>` : ''}
         </div>
-    `, 'success');
-
+    `, outcome === 'Miss' ? 'warning' : 'success');
+    if (bloom?.bloomed) announceBloom(char, riteName, bloom.resetTo);
     window.cantorRefresh();
-};
+}
+
+window.cantorSingRite = function(riteName) { singSong(riteName, false); };
+window.cantorPushRite = function(riteName) { singSong(riteName, true); };
 
 // ─── Simulate Roll ────────────────────────────────────────────
-// NOTE: this previews a NORMAL (un-Pushed) Performance test, since Pushing
-// no longer involves a roll at all (see cantorPushRite above) — there's
-// nothing left to simulate about a Push itself, just the roll you'd be
-// skipping if you chose to Push instead.
+// Exact odds for a Song's Lore + Performance test at DV 2 (Low) and 3 (Standard).
+// A Push makes the same roll; it changes timing and cost, not the odds.
 
 window.cantorSimulatePush = function() {
     const char = getCharacterData();
     if (!char) return;
 
-    const isBound = !!(char.boundPatron || char.patron);
-
-    let basePool = (char.spirit || 1) + (char.performance || 0);
-    const pools = [];
-    if (isBound) {
-        pools.push({
-            label: 'Bound Patron Rite',
-            pool: basePool + (char.boundPatronBonus || 1),
-            bonus: true
-        });
-        pools.push({
-            label: 'Other Patron Rite',
-            pool: basePool - 1,
-            bonus: false
-        });
-    } else {
-        pools.push({
-            label: 'Any Rite',
-            pool: basePool,
-            bonus: null
-        });
-    }
-
-    const resultsHtml = pools.map(p => {
-        const results = [];
-        for (let i = 0; i < 5; i++) {
-            const roll = performRoll(p.pool, 0, 4);
-            results.push({
-                successes: roll.successes,
-                sb: roll.storyBeats || 0,
-                success: roll.successes >= 4
-            });
-        }
-        const successCount = results.filter(r => r.success).length;
-        const avgSuccesses = results.reduce((acc, r) => acc + r.successes, 0) / results.length;
-        return `
-            <div style="background:var(--bg3);border-radius:var(--radius);padding:0.2rem 0.5rem;margin-top:0.2rem;">
-                <div style="font-weight:600;font-size:0.8rem;${p.bonus === true ? 'color:var(--gold);' : p.bonus === false ? 'color:var(--red);' : ''}">${p.label}</div>
-                <div style="font-size:0.75rem;">Pool: ${p.pool}d</div>
-                <div style="font-size:0.75rem;">${results.map(r => r.success ? '✅' : '❌').join(' ')}</div>
-                <div style="font-size:0.7rem;color:var(--text3);">${successCount}/5 succeed · Avg: ${avgSuccesses.toFixed(1)} successes</div>
-            </div>
-        `;
+    const pool = songPool(char);
+    const dice = pool.lore + pool.performance;
+    const rows = [2, 3].map(dv => {
+        const odds = castingOdds(dice, dv);
+        const pct = n => `${Math.round(n * 100)}%`;
+        return `<div style="background:var(--bg3);border-radius:var(--radius);padding:0.2rem 0.5rem;margin-top:0.2rem;font-size:0.75rem;">
+            <strong>DV ${dv}</strong> (${dv === 2 ? 'Low Rite' : 'Standard Rite'}): success ${pct(odds.success)} · partial ${pct(odds.partial)} · miss ${pct(odds.miss)}</div>`;
     }).join('');
-
     const html = `
         <div style="display:flex;flex-direction:column;gap:0.3rem;">
-            <div style="font-weight:600;font-size:1rem;color:var(--gold);">⚡ Normal Roll Simulation</div>
-            <div style="font-size:0.8rem;color:var(--text2);">Base pool: ${basePool}d (Spirit ${char.spirit || 1} + Performance ${char.performance || 0})</div>
-            ${resultsHtml}
+            <div style="font-weight:600;font-size:1rem;color:var(--gold);">🎵 Song Odds</div>
+            <div style="font-size:0.8rem;color:var(--text2);">Lore ${pool.lore} + Performance ${pool.performance} = ${dice}d${(char.bloomCount || 0) >= 7 ? ' (includes Fugal Self)' : ''}</div>
+            ${rows}
             <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.75rem;color:var(--text3);">
-                <strong>Reminder:</strong> Pushing a Song skips this roll entirely and guarantees success, for Fatigue +1, Corruption +1, and the GM gaining 1 SB.
+                A Push makes the same roll but resolves now, for 1 Fatigue and 1 Corruption. It gives the GM no extra SB.
             </div>
-            <button class="btn btn-xs btn-secondary" onclick="this.closest('div').parentElement.remove()" data-i18n="feature.spellcraft.components.cantor.close">Close</button>
         </div>
     `;
 
@@ -1035,74 +1013,12 @@ window.cantorToggleResonantRite = function(riteName) {
         saveCharacter({ resonantRites: char.resonantRites });
         showToast(i18nText("feature.spellcraft.components.cantor.valueUnmarkedAsResonant", { value0: riteName }, "\"{{value0}}\" unmarked as Resonant."), 'info');
     } else {
-        const isBound = !!(char.boundPatron || char.patron);
-        const corruption = char.corruption || 0;
-        const corruptionMax = char.corruptionMax || char.spirit || 1;
-        const isFull = corruption >= corruptionMax;
-
+        const rite = window._cantorRiteCache?.get(riteName);
         char.resonantRites.push(riteName);
-        char.corruption = Math.min(corruption + 1, corruptionMax);
-        saveCharacter({ resonantRites: char.resonantRites, corruption: char.corruption });
-
-        if (isFull || char.corruption >= corruptionMax) {
-            if (isBound) {
-                const bloomCount = (char.bloomCount || 0) + 1;
-                char.bloomCount = bloomCount;
-                saveCharacter({ bloomCount: char.bloomCount });
-
-                const state = getState();
-                const boundPatronId = char.boundPatron || char.patron;
-                const patronData = boundPatronId ? findPatronData(state, boundPatronId) : null;
-                let corruptionTableLength = 0;
-                if (patronData?.corruption?.length) {
-                    corruptionTableLength = patronData.corruption.length;
-                }
-                const unlockedTier = Math.min(
-                    (char.corruption || 0) > 0 ? Math.floor(char.corruption / 2) + 1 : 1,
-                    corruptionTableLength || 1
-                );
-
-                // ─── Send VTT bloom card ──────────────────────────
-                const patronName = patronData?.name || boundPatronId || 'Unknown';
-                const patronIcon = patronData?.icon || '🌸';
-                const effect = patronData?.corruption?.[unlockedTier - 1]?.benefit || 'The bloom transforms you.';
-                const bloomCard = buildBloomCardHtml(patronName, patronIcon, bloomCount, unlockedTier, corruptionMax, effect);
-                sendVTTMessage(bloomCard);
-
-                showToastWithHTML(`
-                    <div style="display:flex;flex-direction:column;gap:0.3rem;">
-                        <div style="font-size:1.2rem;text-align:center;">🌸🌿🌸</div>
-                        <div style="font-weight:600;font-size:1.1rem;color:var(--gold);text-align:center;">THE BLOOM</div>
-                        <div style="font-size:0.9rem;color:var(--text2);text-align:center;">
-                            "${escHtml(riteName)}" resonates through you.<br>
-                            You have bloomed <strong>${bloomCount}</strong> time${bloomCount > 1 ? 's' : ''}.
-                        </div>
-                        <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.8rem;color:var(--text3);">
-                            Corruption: ${char.corruption}/${corruptionMax} · Tier ${unlockedTier}/${corruptionTableLength || '?'}
-                            ${bloomCount >= 7 ? '<br>✨ <strong>Fugal Self achieved!</strong> +1 die to all Performance rolls — but each morning, test Spirit + Endurance (DV 3) or Corruption controls your body for the first scene.' : ''}
-                        </div>
-                        <div style="font-size:0.65rem;color:var(--text3);font-style:italic;text-align:center;">
-                            "The bloom is not an ending. It is a beginning."
-                        </div>
-                        <button class="btn btn-xs btn-secondary" onclick="this.closest('div').parentElement.remove()" data-i18n="feature.spellcraft.components.cantor.close">Close</button>
-                    </div>
-                `, 'success');
-            } else {
-                showToastWithHTML(`
-                    <div style="display:flex;flex-direction:column;gap:0.3rem;">
-                        <div style="font-size:1.2rem;text-align:center;">🌿</div>
-                        <div style="font-weight:600;font-size:1rem;color:var(--text3);text-align:center;">Corruption Peaked</div>
-                        <div style="font-size:0.9rem;color:var(--text2);text-align:center;">
-                            Your corruption is full, but without a bound patron, there is no bloom.
-                            You remain unbound.
-                        </div>
-                        <button class="btn btn-xs btn-secondary" onclick="this.closest('div').parentElement.remove()" data-i18n="feature.spellcraft.components.cantor.close">Close</button>
-                    </div>
-                `, 'warning');
-            }
-        } else {
-            showToast(i18nText("feature.spellcraft.components.cantor.valueMarkedAsResonantCorruption1", { value0: riteName }, "🔮 \"{{value0}}\" marked as Resonant! Corruption +1."), 'info');
-        }
+        const bloom = markCorruption(char, 1, rite?.patronId);
+        saveCharacter({ resonantRites: char.resonantRites, corruption: char.corruption, bloomCount: char.bloomCount || 0, lastSongPatron: char.lastSongPatron });
+        if (bloom.bloomed) announceBloom(char, riteName, bloom.resetTo);
+        else showToast(i18nText("feature.spellcraft.components.cantor.valueMarkedAsResonantCorruption1", { value0: riteName }, "🔮 \"{{value0}}\" marked as Resonant! Corruption +1."), 'info');
     }
 
     window.cantorRefresh();
@@ -1120,22 +1036,11 @@ window.cantorAdvanceCorruption = function(amount = 1) {
     const char = getCharacterData();
     if (!char) return;
 
-    const corruption = char.corruption || 0;
-    const corruptionMax = char.corruptionMax || char.spirit || 1;
-    char.corruption = Math.max(0, Math.min(corruption + amount, corruptionMax));
-
-    saveCharacter({ corruption: char.corruption });
+    const bloom = markCorruption(char, amount);
+    saveCharacter({ corruption: char.corruption, bloomCount: char.bloomCount || 0 });
     window.cantorRefresh();
-
-    if (char.corruption >= corruptionMax) {
-        if (char.boundPatron || char.patron) {
-            showToast(i18nText("feature.spellcraft.components.cantor.corruptionIsFullPerformAResonantRite", null, "🌸 Corruption is full! Perform a Resonant Rite to bloom."), 'warning');
-        } else {
-            showToast(i18nText("feature.spellcraft.components.cantor.corruptionIsFullButYouAreUnbound", null, "🌿 Corruption is full – but you are unbound. No bloom."), 'warning');
-        }
-    } else {
-        showToast(i18nText("feature.spellcraft.components.cantor.corruptionValueValue", { value0: char.corruption, value1: corruptionMax }, "Corruption: {{value0}}/{{value1}}"), 'info');
-    }
+    if (bloom.bloomed) announceBloom(char, 'The GM’s Story Beat', bloom.resetTo);
+    else showToast(i18nText("feature.spellcraft.components.cantor.corruptionValueValue", { value0: char.corruption, value1: corruptionSize(char) }, "Corruption: {{value0}}/{{value1}}"), 'info');
 };
 
 // ─── Reset Corruption ─────────────────────────────────────────

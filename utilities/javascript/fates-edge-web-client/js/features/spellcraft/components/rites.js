@@ -47,13 +47,41 @@ import { getState, saveState, getCharacter, updateCharacter } from '@core/state.
 import { showToast } from '@components/Toast.js';
 import { escHtml, safeParseInt, getTierFromXp } from '@core/utils.js';
 import patrons from '@features/patrons/index.js';
+import { riteDv, obligationCapacity, overflowFatigue } from '../rite-rules.js';
 
 const { 
     loadPatronData, 
     getPatronObligation, 
+    getTotalObligation,
     setPatronObligation,
     savePatronData 
 } = patrons;
+
+// Mark Obligation to one Patron and apply the SRD overflow rule: capacity is
+// Spirit + Presence against the total across all Patrons, and each segment
+// over marks 1 Fatigue. Returns a short note for the card and toast.
+function markObligation(char, characterId, patronId, amount) {
+    const capacity = obligationCapacity(char);
+    const before = getTotalObligation(characterId);
+    setPatronObligation(characterId, patronId, getPatronObligation(characterId, patronId) + amount);
+    const after = getTotalObligation(characterId);
+    const fatigue = overflowFatigue(before, after, capacity);
+    if (fatigue > 0 && char) {
+        char.fatigue = Math.min(char.fatigueMax || char.body || 1, (char.fatigue || 0) + fatigue);
+        updateCharacter(char.id, { fatigue: char.fatigue });
+    }
+    return { capacity, after, fatigue,
+        note: `Total ${after}/${capacity}${fatigue ? ` · over capacity: +${fatigue} Fatigue; no new Rites until it is reduced` : ''}` };
+}
+
+/** Over capacity: no new Rites until the total is reduced. */
+function blockedByOverflow(char, characterId) {
+    const capacity = obligationCapacity(char);
+    const total = getTotalObligation(characterId);
+    if (total <= capacity) return false;
+    showToast(`Obligation ${total} is over your capacity of ${capacity} (Spirit + Presence). Clear it by an Act of Service before invoking a new Rite.`, 'error');
+    return true;
+}
 
 // ============================================================
 // CONFIGURATION
@@ -650,6 +678,7 @@ function renderSinglePatronRites(patronData, characterId, charName, allPatronIds
             <div class="rites-obligation" style="display:flex;gap:0.2rem;align-items:center;font-size:0.75rem;margin-bottom:0.2rem;flex-wrap:wrap;">
                 <span style="color:var(--text3);">⛓️ Obligation:</span>
                 <span style="font-weight:600;font-size:0.85rem;">${obligation}</span>
+                <span style="color:${getTotalObligation(characterId) > obligationCapacity(char) ? 'var(--red)' : 'var(--text3)'};" title="Capacity = Spirit + Presence, against the total across all Patrons; each segment over marks 1 Fatigue">(total ${getTotalObligation(characterId)}/${obligationCapacity(char)})</span>
                 <button class="btn btn-xs btn-primary" onclick="window.addRiteObligation('${patronId}', 1, '${characterId}')">+1</button>
                 <button class="btn btn-xs btn-secondary" onclick="window.addRiteObligation('${patronId}', -1, '${characterId}')">−1</button>
                 <button class="btn btn-xs btn-ghost" onclick="window.clearRiteObligation('${patronId}', '${characterId}')" style="color:var(--red);">✕ Clear</button>
@@ -785,7 +814,7 @@ function renderRiteItem(rite, patronId, idx, isInvoker, characterId, char, isFir
                         </button>
                     ` : `
                         <button class="btn btn-xs btn-gold" onclick="window.invokeRite('${patronId}', ${idx}, '${characterId}')" title="Invoke this rite normally, paying its listed Obligation cost, and send a card to the VTT">
-                            🔮 Invoke (+${baseObligationCost} Obligation)
+                            🔮 Invoke (+${baseObligationCost} Obligation · DV ${riteDv(baseObligationCost, char?.spirit, tier)})
                         </button>
                         ${canCrackSeal ? `
                             <button class="btn btn-xs btn-danger" onclick="window.crackTheSeal('${patronId}', ${idx}, '${characterId}')" title="Invoke instantly at double the rite's Obligation cost (min +2, or +3 for High Rites)">
@@ -1130,17 +1159,19 @@ window.invokeRite = function(patronId, riteIndex, characterId = 'default-charact
         return;
     }
 
+    if (blockedByOverflow(char, characterId)) return;
     const baseCost = parseRiteBaseObligationCost(rite);
     const currentObligation = getPatronObligation(characterId, patronId);
     const newObligation = currentObligation + baseCost;
     const actionText = safeString(rite.action || '');
+    const dv = riteDv(baseCost, char.spirit, rite.tier);
 
     if (!confirm(i18nText("feature.spellcraft.components.rites.invokeValueValueCostValueObligationTotal", { value0: riteName, value1: actionText ? ` (${actionText})` : '', value2: baseCost, value3: currentObligation, value4: newObligation }, "Invoke \"{{value0}}\"{{value1}}?\n\nCost: +{{value2}} Obligation (total: {{value3}} → {{value4}})."))) return;
 
-    setPatronObligation(characterId, patronId, newObligation);
+    const marked = markObligation(char, characterId, patronId, baseCost);
     savePatronData();
 
-    const costDetails = `Obligation +${baseCost} (now ${newObligation})`;
+    const costDetails = `Obligation +${baseCost} (now ${newObligation}) · ${marked.note} · If it calls for a roll: Attribute + Lore vs DV ${dv}`;
     const effect = safeString(rite.effect || rite.description || 'The rite resolves.');
     const extraNote = [actionText, safeString(rite.range || '')].filter(Boolean).join(' · ');
 
@@ -1228,6 +1259,7 @@ window.crackTheSeal = function(patronId, riteIndex, characterId = 'default-chara
         showToast(i18nText("feature.spellcraft.components.rites.youHavenTLearnedValueYetLearn", { value0: riteName }, "You haven't learned \"{{value0}}\" yet — learn it first."), 'error');
         return;
     }
+    if (blockedByOverflow(char, characterId)) return;
     const tier = safeString(rite.tier || '');
     const isHighTier = tier.toLowerCase() === 'high';
     const baseCost = parseRiteBaseObligationCost(rite);
@@ -1242,7 +1274,7 @@ window.crackTheSeal = function(patronId, riteIndex, characterId = 'default-chara
         : '';
     if (!confirm(i18nText("feature.spellcraft.components.rites.crackTheSealInvokeValueInstantlyThis", { value0: riteName, value1: baseCost, value2: minimum, value3: highRiteMinimum, value4: crackCost, value5: currentObligation, value6: newObligation }, "💥 Crack the Seal: invoke \"{{value0}}\" instantly?\n\nThis rite's base cost is {{value1}} Obligation. Crack the Seal doubles it (minimum +{{value2}}{{value3}}), costing +{{value4}} Obligation this time (total: {{value5}} → {{value6}}). The Symbol becomes Compromised."))) return;
 
-    setPatronObligation(characterId, patronId, newObligation);
+    const marked = markObligation(char, characterId, patronId, crackCost);
     savePatronData();
 
     // Mark the Symbol as Compromised (narrative flag) and persist
@@ -1258,7 +1290,7 @@ window.crackTheSeal = function(patronId, riteIndex, characterId = 'default-chara
         }
     }
 
-    const costDetails = `Obligation +${crackCost} (now ${newObligation}) · Symbol Compromised`;
+    const costDetails = `Obligation +${crackCost} (now ${newObligation}) · ${marked.note} · Symbol Compromised`;
     const effect = safeString(rite.effect || rite.description || 'The rite resolves instantly.');
     const extraNote = `Crack the Seal — ${isHighTier ? 'High' : 'Standard'} Rite, instant action.`;
 
