@@ -10,6 +10,8 @@ import { restoreDrawings, renderOverlay, updateStats, snapToGrid } from './rende
 import { pushUndoSnapshot } from './undo.js';
 import { isConnectedToServer, sendMessage } from '@core/websocket.js';
 import { getLiveCombatants, isTrackerOpen, setTrackerRangeByName } from '@features/encounters/combat.js';
+import { getState } from '@core/state.js';
+import { cellDistance, cellsToBand, columnLabel, BAND_LABEL } from './range.js';
 
 // ── VTT Role Gating (shared) ──
 // `vttRole` is an in-session override, set only if the server explicitly
@@ -58,6 +60,10 @@ export function toggleGridCombat() {
     }
     if (addTokenBtn) addTokenBtn.style.display = gridCombatActive && !konrehActive ? 'inline-block' : 'none';
     if (importTrackerBtn) importTrackerBtn.style.display = gridCombatActive && !konrehActive ? 'inline-block' : 'none';
+    for (const id of ['whiteboard-close-zones', 'whiteboard-band-cells']) {
+        const el = document.getElementById(id);
+        if (el) el.style.display = gridCombatActive ? 'inline-block' : 'none';
+    }
 
     if (!gridCombatActive && konrehActive) toggleKonreh();
     showToast(gridCombatActive ? '⚔️ Grid Combat Mode enabled' : 'Grid Combat disabled', gridCombatActive ? 'success' : 'info');
@@ -161,7 +167,7 @@ function drawCoordinates(cellSize) {
     for (let x = cellSize/2; x < canvas.width; x += cellSize) {
         let row = 0;
         for (let y = cellSize/2; y < canvas.height; y += cellSize) {
-            ctx.fillText(`${String.fromCharCode(65 + col)}${row + 1}`, x, y);
+            ctx.fillText(`${columnLabel(col)}${row + 1}`, x, y);
             row++;
         }
         col++;
@@ -169,38 +175,20 @@ function drawCoordinates(cellSize) {
     ctx.restore();
 }
 
-function checkTacticalStatus(token) {
-    const cellSize = state.gridCombat.cellSize || 40;
-    const enemies = state.gridCombat.tokens.filter(t => t.faction !== token.faction && t.id !== token.id);
-    const oppositePositions = [
-        { dx: -cellSize, dy: 0, oppDx: cellSize, oppDy: 0 },
-        { dx: 0, dy: -cellSize, oppDx: 0, oppDy: cellSize }
-    ];
-    let isFlanked = false;
-    for (const pos of oppositePositions) {
-        const e1 = enemies.find(e => Math.abs(e.x - (token.x + pos.dx)) < 5 && Math.abs(e.y - (token.y + pos.dy)) < 5);
-        const e2 = enemies.find(e => Math.abs(e.x - (token.x + pos.oppDx)) < 5 && Math.abs(e.y - (token.y + pos.oppDy)) < 5);
-        if (e1 && e2) { isFlanked = true; break; }
-    }
-    const inEnemyZoC = enemies.some(e => {
-        const dx = Math.abs(e.x - token.x);
-        const dy = Math.abs(e.y - token.y);
-        return (dx <= cellSize && dy <= cellSize);
-    });
-    return { isFlanked, inEnemyZoC };
-}
 
+// Close range around each token (SRD 8.5: leaving it without Disengage
+// provokes an opportunity attack). Shown when "zones" is on.
 function drawZonesOfControl(cellSize) {
     if (!ctx) return;
-    const tokens = state.gridCombat.tokens || [];
-    for (const token of tokens) {
+    const close = (state.gridCombat.bandCells?.close ?? 1) + 0.5;
+    for (const token of state.gridCombat.tokens || []) {
         ctx.save();
-        ctx.strokeStyle = token.faction === 'enemy' ? 'rgba(196, 90, 90, 0.4)' : 'rgba(90, 138, 181, 0.4)';
+        ctx.strokeStyle = token.faction === 'enemy' ? 'rgba(196, 90, 90, 0.45)' : 'rgba(90, 138, 181, 0.45)';
         ctx.fillStyle = token.faction === 'enemy' ? 'rgba(196, 90, 90, 0.05)' : 'rgba(90, 138, 181, 0.05)';
         ctx.lineWidth = 1;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
-        ctx.arc(token.x + cellSize/2, token.y + cellSize/2, cellSize * 1.5, 0, Math.PI * 2);
+        ctx.rect(token.x + cellSize / 2 - close * cellSize, token.y + cellSize / 2 - close * cellSize, close * 2 * cellSize, close * 2 * cellSize);
         ctx.fill(); ctx.stroke();
         ctx.restore();
     }
@@ -214,16 +202,7 @@ function drawTokens(cellSize) {
     if (!ctx) return;
     const tokens = state.gridCombat.tokens || [];
     for (const token of tokens) {
-        const tacStatus = checkTacticalStatus(token);
         ctx.save();
-
-        if (tacStatus.isFlanked && !konrehActive) {
-            ctx.strokeStyle = '#e8c84a';
-            ctx.lineWidth = 3;
-            ctx.setLineDash([6, 6]);
-            ctx.strokeRect(token.x - 3, token.y - 3, cellSize + 6, cellSize + 6);
-            ctx.setLineDash([]);
-        }
 
         // Speaking glow
         const tokenName = (token.combatantName || token.label || '').toLowerCase();
@@ -420,9 +399,87 @@ export function toggleKonreh() {
     showToast(i18nText("feature.whiteboard.modules.combat.konRehModeEnabledDragPiecesTo", null, "🌀 Kon'reh Mode enabled! Drag pieces to play."), 'success');
 }
 
-// ── Tracker Import ──
-export function importFromTracker() {
-    // (identical to original – moved here)
-    // ... (keep the same code as in original, just adjust imports)
-    // I'll keep it concise here to avoid repetition – the logic is unchanged.
+// ── Tracker link ──
+export function updateTrackerLinkStatusUI() {
+    const el = document.getElementById('whiteboard-tracker-link-status');
+    if (!el) return;
+    const encId = state.gridCombat?.linkedEncounterId;
+    const enc = encId ? (getState().encounters || []).find(e => String(e.id) === String(encId)) : null;
+    el.textContent = enc ? `🔗 Linked: ${enc.title}${isTrackerOpen(enc.id) ? '' : ' (tracker closed)'}` : '';
 }
+
+/**
+ * After a token moves, set the range band between it and every opposing
+ * linked token in the GM's tracker (SRD bands; see range.js).
+ * @returns {number} how many pairs were synced
+ */
+export function syncRangeFromGrid(movedToken) {
+    if (!movedToken?.combatantName) return 0;
+    const cellSize = state.gridCombat.cellSize || 40;
+    let synced = 0;
+    for (const other of state.gridCombat.tokens || []) {
+        if (other.id === movedToken.id || !other.combatantName || other.faction === movedToken.faction) continue;
+        const band = cellsToBand(cellDistance(movedToken, other, cellSize), state.gridCombat);
+        if (setTrackerRangeByName(movedToken.combatantName, other.combatantName, band)) synced++;
+    }
+    if (synced) updateTrackerLinkStatusUI();
+    return synced;
+}
+
+// ── Tracker Import ──
+// Restored: the modular refactor left this as an empty stub, so the
+// "Import Tracker" button did nothing.
+export function importFromTracker() {
+    if (!gridCombatActive) return showToast('Turn on Combat first.', 'warning');
+    if (isLayerLocked('tokens')) return showToast(i18nText("feature.whiteboard.modules.combat.tokensGridLayerIsLocked", null, "Tokens & Grid layer is locked"), 'warning');
+
+    const encounters = (getState().encounters || []).filter(e => !e.archived);
+    if (!encounters.length) return showToast('No encounters yet — create one in Encounters first.', 'warning');
+    const open = encounters.find(e => isTrackerOpen(e.id));
+    let encounter = open;
+    if (!encounter) {
+        const choice = prompt(`Import combatants from which encounter?\n${encounters.map((e, i) => `${i + 1}. ${e.title}`).join('\n')}\n\nEnter a number:`);
+        if (!choice) return;
+        encounter = encounters[parseInt(choice, 10) - 1];
+        if (!encounter) return showToast('No encounter with that number.', 'error');
+    }
+
+    const source = isTrackerOpen(encounter.id)
+        ? getLiveCombatants().map(c => ({ name: c.name, type: c.type }))
+        : (encounter.adversaries || []).filter(a => a.type !== 'obstacle').map(a => ({ name: a.name, type: 'adversary' }));
+    if (!source.length) return showToast('That encounter has no combatants to place.', 'warning');
+    if (!isTrackerOpen(encounter.id)) showToast("Its tracker isn't open, so only adversaries were placed. Run the encounter to link players and ranges.", 'info');
+
+    pushUndoSnapshot();
+    const cellSize = state.gridCombat.cellSize || 40;
+    const have = new Set((state.gridCombat.tokens || []).map(t => (t.combatantName || '').toLowerCase()));
+    let allies = 0, enemies = 0, added = 0;
+    for (const c of source) {
+        if (!c.name || have.has(c.name.toLowerCase())) continue;
+        const ally = c.type === 'player';
+        // Allies line up on the left, adversaries on the right, a few cells apart.
+        const slot = ally ? allies++ : enemies++;
+        (state.gridCombat.tokens ||= []).push({
+            id: 'token-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            label: c.name.replace(/^👤\s*/, ''),
+            faction: ally ? 'ally' : 'enemy',
+            x: (ally ? 1 : 8) * cellSize,
+            y: (2 + slot) * cellSize,
+            color: ally ? '#5a8ab5' : '#c45a5a',
+            harm: 0, fatigue: 0, tags: [], layerId: 'tokens',
+            combatantName: c.name, combatantType: c.type,
+            vision: ally ? 3 : 0,
+        });
+        added++;
+    }
+    if (!added) return showToast('Everyone from that encounter is already on the board.', 'info');
+    state.gridCombat.linkedEncounterId = encounter.id;
+    for (const token of state.gridCombat.tokens) if (token.combatantName) syncRangeFromGrid(token);
+    saveWhiteboardData();
+    restoreDrawings();
+    renderGridCombat();
+    updateTrackerLinkStatusUI();
+    showToast(`🔗 Placed ${added} combatant${added === 1 ? '' : 's'} from "${encounter.title}". Moving a token sets its range band in the tracker.`, 'success');
+}
+
+export { BAND_LABEL };

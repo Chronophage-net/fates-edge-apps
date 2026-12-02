@@ -4,6 +4,7 @@
  * Holds the DOM references, event bindings, and high‑level UI state.
  * Delegates all core logic to the other modules.
  */
+import { cellDistance, cellsToBand, leftCloseOf, BAND_LABEL } from './range.js';
 import { arrangeWorkspace, updateToolHelp, openNoteEditor } from './workspace.js';
 import { t as i18nText } from '@core/i18n.js';
 import { state, setContainer, setCanvas, setCtx, playerViewActive, setPlayerViewActive, getActiveSheet, setCurrentTool as setSharedTool, setTableModeActive as setSharedTableMode } from './state.js';
@@ -14,7 +15,7 @@ import { undo, redo, pushUndoSnapshot } from './undo.js';
 import { drawArrow, drawPolygonShape, drawStroke, initCanvas, renderOverlay, renderPingMarker, restoreDrawings, snapToGrid, updateStats } from './renderer.js';
 import { drawFogOfWar, paintFogCell } from './fog.js';
 import {
-    toggleGridCombat, renderGridCombat, addGridToken, clearGridTokens, toggleKonreh, importFromTracker,
+    toggleGridCombat, renderGridCombat, addGridToken, clearGridTokens, toggleKonreh, importFromTracker, syncRangeFromGrid, updateTrackerLinkStatusUI,
     isGridCombatActive, isKonrehActive, canControlFog, setSpeakingNames
 } from './combat.js';
 import { populateRoster, toggleRosterPanel, handleRosterDrop } from './roster.js';
@@ -415,7 +416,9 @@ export function render(el) {
                                 <option value="isometric" ${state.gridCombat.gridType === 'isometric' ? 'selected' : ''}>◇ Isometric</option>
                             </select>
                             <button class="btn btn-sm btn-secondary" id="whiteboard-add-token" style="${isGridCombatActive() && !isKonrehActive() ? '' : 'display:none;'}">🎯 Add Token</button>
-                            <button class="btn btn-sm btn-secondary" id="whiteboard-import-tracker" style="${isGridCombatActive() && !isKonrehActive() ? '' : 'display:none;'}">🔗 Import Tracker</button>
+                            <button class="btn btn-sm btn-secondary" id="whiteboard-import-tracker" style="${isGridCombatActive() && !isKonrehActive() ? '' : 'display:none;'}" title="Place the running encounter's combatants; moving a token then sets its range band in the tracker">🔗 Import Tracker</button>
+                            <button class="btn btn-sm ${state.gridCombat.showZones ? 'btn-gold' : 'btn-secondary'}" id="whiteboard-close-zones" aria-pressed="${!!state.gridCombat.showZones}" style="${isGridCombatActive() ? '' : 'display:none;'}" title="Show each token's Close range — leaving it without Disengage provokes an opportunity attack">◌ Close range</button>
+                            <button class="btn btn-sm btn-ghost" id="whiteboard-band-cells" style="${isGridCombatActive() ? '' : 'display:none;'}" title="How many cells each range band covers on this map">📏 Bands</button>
                             <button class="btn btn-sm ${isKonrehActive() ? 'btn-gold' : 'btn-secondary'}" id="whiteboard-konreh">🌀 Kon'reh</button>
                             <button class="btn btn-sm btn-secondary" id="whiteboard-konreh-challenge" title="Challenge another connected player to a real-time Kon'reh match" style="${isConnectedToServer() ? '' : 'display:none;'}">🌐 Challenge Player</button>
                             <button class="btn btn-sm btn-secondary" id="whiteboard-tollveil" data-i18n="feature.whiteboard.modules.ui.tollVeil">🃏 Toll & Veil</button>
@@ -491,8 +494,8 @@ export function render(el) {
             </div>
 
             <div id="grid-combat-legend" style="position:absolute;bottom:10px;inset-inline-end:10px;background:rgba(10,10,15,0.8);padding:0.3rem 0.6rem;border-radius:var(--radius-sm);font-size:0.65rem;color:var(--text3);display:${isGridCombatActive() ? 'block' : 'none'};border:1px solid var(--border);pointer-events:none;z-index:20;">
-                <div><span style="color:var(--red);">⬤</span> Enemy ZoC | <span style="color:var(--blue);">⬤</span> Ally ZoC</div>
-                <div><span style="color:var(--gold);">▭</span> Flanked (Dominant)</div>
+                <div>Bands: Close ≤${(state.gridCombat.bandCells?.close) ?? 1} · Near ≤${(state.gridCombat.bandCells?.near) ?? 2} · Reach ≤${(state.gridCombat.bandCells?.reach) ?? 3} · Far ≤${(state.gridCombat.bandCells?.far) ?? 12} cells</div>
+                <div><span style="color:var(--red);">◌</span> Close range (leaving it provokes)</div>
                 <div id="fog-legend" style="display:${state.gridCombat.fogOfWar?.enabled ? 'block' : 'none'};"><span style="color:rgba(255,220,100,0.8);">💡</span> Light | <span style="color:rgba(196,90,90,0.8);">🧱</span> LoS Wall</div>
             </div>
         </div>
@@ -630,6 +633,29 @@ export function attachEvents() {
         showToast(i18nText("feature.whiteboard.modules.ui.gridTypeSetToValue", { value0: e.target.value }, "Grid type set to {{value0}}"), 'info');
     });
     document.getElementById('whiteboard-import-tracker')?.addEventListener('click', importFromTracker);
+    document.getElementById('whiteboard-close-zones')?.addEventListener('click', (e) => {
+        state.gridCombat.showZones = !state.gridCombat.showZones;
+        e.currentTarget.className = `btn btn-sm ${state.gridCombat.showZones ? 'btn-gold' : 'btn-secondary'}`;
+        e.currentTarget.setAttribute('aria-pressed', String(state.gridCombat.showZones));
+        saveWhiteboardData(); restoreDrawings(); renderGridCombat();
+    });
+    document.getElementById('whiteboard-band-cells')?.addEventListener('click', () => {
+        const current = { close: 1, near: 2, reach: 3, far: 12, ...(state.gridCombat.bandCells || {}) };
+        const answer = prompt('Cells each band reaches on this map — Close, Near, Reach, Far (anything beyond Far is Absent):', `${current.close}, ${current.near}, ${current.reach}, ${current.far}`);
+        if (!answer) return;
+        const [close, near, reach, far] = answer.split(/[,\s]+/).map(n => parseInt(n, 10));
+        if (![close, near, reach, far].every(Number.isInteger) || !(close >= 0 && close < near && near < reach && reach < far)) {
+            showToast('Enter four whole numbers that increase, e.g. 1, 2, 3, 12.', 'error');
+            return;
+        }
+        state.gridCombat.bandCells = { close, near, reach, far };
+        saveWhiteboardData(); restoreDrawings(); renderGridCombat();
+        for (const token of state.gridCombat.tokens || []) if (token.combatantName) syncRangeFromGrid(token);
+        const legend = document.getElementById('grid-combat-legend');
+        if (legend?.firstElementChild) legend.firstElementChild.textContent = `Bands: Close ≤${close} · Near ≤${near} · Reach ≤${reach} · Far ≤${far} cells`;
+        showToast(`Bands set: Close ≤${close}, Near ≤${near}, Reach ≤${reach}, Far ≤${far} cells.`, 'success');
+    });
+    updateTrackerLinkStatusUI();
     document.getElementById('whiteboard-konreh')?.addEventListener('click', () => {
         toggleKonreh();
         openKonrehModal();
@@ -1208,7 +1234,7 @@ function draw(e) {
         renderGridCombat();
         const cellSize = state.gridCombat.cellSize || 40;
         const cells = gridCellDistance(rulerStart, rulerEnd, cellSize);
-        const feet = cells * 5;
+        const bandLabel = BAND_LABEL[cellsToBand(cells, state.gridCombat)];
         const ctx = document.getElementById('whiteboard-canvas').getContext('2d');
         ctx.save();
         ctx.strokeStyle = '#6baa7a';
@@ -1220,11 +1246,11 @@ function draw(e) {
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.fillStyle = 'rgba(10,10,15,0.9)';
-        ctx.fillRect(rulerEnd.x + 10, rulerEnd.y - 20, 80, 22);
+        ctx.fillRect(rulerEnd.x + 10, rulerEnd.y - 20, 118, 22);
         ctx.fillStyle = '#fff';
         ctx.font = '12px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(`${cells} cells (${feet}ft)`, rulerEnd.x + 15, rulerEnd.y - 5);
+        ctx.fillText(`${cells} cell${cells === 1 ? '' : 's'} · ${bandLabel}`, rulerEnd.x + 15, rulerEnd.y - 5);
         ctx.restore();
         return;
     }
@@ -1346,14 +1372,14 @@ function endDrawing(e) {
 
             const cellsMoved = gridCellDistance(draggedToken, tokenStartPos, cellSize);
             if (cellsMoved > 0) {
-                logRecordingEvent('token_move', `${draggedToken.label} moved ${cellsMoved} cells (${cellsMoved * 5} ft).`);
-                const tacStatus = checkTacticalStatus(draggedToken);
-                if (tacStatus.isFlanked) {
-                    logRecordingEvent('tactical_event', `${draggedToken.label} is now FLANKED!`);
-                    showToast(i18nText("feature.whiteboard.modules.ui.valueIsFlanked", { value0: draggedToken.label }, "{{value0}} is Flanked!"), 'warning');
-                } else if (tacStatus.inEnemyZoC) {
-                    logRecordingEvent('tactical_event', `${draggedToken.label} entered enemy ZoC.`);
-                    showToast(i18nText("feature.whiteboard.modules.ui.valueEnteredZoC", { value0: draggedToken.label }, "{{value0}} entered ZoC!"), 'warning');
+                logRecordingEvent('token_move', `${draggedToken.label} moved ${cellsMoved} cell${cellsMoved === 1 ? '' : 's'}.`);
+                // SRD 8.5: leaving an enemy's Close range without Disengage
+                // provokes one free melee attack from that enemy.
+                const left = leftCloseOf(draggedToken, tokenStartPos, state.gridCombat.tokens, state.gridCombat, cellSize);
+                if (left.length) {
+                    const names = left.map(t => t.label).join(', ');
+                    logRecordingEvent('tactical_event', `${draggedToken.label} left Close range of ${names}.`);
+                    showToast(`${draggedToken.label} left Close range of ${names}: that provokes an opportunity attack unless they took Disengage.`, 'warning');
                 }
                 saveWhiteboardData();
             }
@@ -1370,8 +1396,8 @@ function endDrawing(e) {
     if (currentTool === 'ruler' && rulerStart && rulerEnd) {
         const cellSize = state.gridCombat.cellSize || 40;
         const cells = gridCellDistance(rulerStart, rulerEnd, cellSize);
-        const feet = cells * 5;
-        logRecordingEvent('measurement', `GM measured ${cells} cells (${feet} ft).`);
+        const bandLabel = BAND_LABEL[cellsToBand(cells, state.gridCombat)];
+        logRecordingEvent('measurement', `Measured ${cells} cells: ${bandLabel}.`);
         if (e?.shiftKey) {
             const activeLayer = state.layers.find(l => l.id === activeLayerId);
             if (activeLayer?.locked) {
@@ -1385,7 +1411,7 @@ function endDrawing(e) {
                     size: 2,
                     opacity: 1,
                     tool: 'measure',
-                    label: `${cells} cells (${feet}ft)`,
+                    label: `${cells} cells · ${bandLabel}`,
                     layerId: activeLayerId,
                     timestamp: Date.now()
                 });
@@ -1470,32 +1496,10 @@ function endDrawing(e) {
 
 // ── Helper: gridCellDistance (needed for ruler and range) ──
 function gridCellDistance(a, b, cellSize) {
-    const dx = a.x - b.x, dy = a.y - b.y;
-    return Math.round(Math.sqrt(dx * dx + dy * dy) / cellSize);
+    return cellDistance(a, b, cellSize);
 }
 
-function checkTacticalStatus(token) {
-    const cellSize = state.gridCombat.cellSize || 40;
-    const enemies = state.gridCombat.tokens.filter(t => t.faction !== token.faction && t.id !== token.id);
-    const oppositePositions = [
-        { dx: -cellSize, dy: 0, oppDx: cellSize, oppDy: 0 },
-        { dx: 0, dy: -cellSize, oppDx: 0, oppDy: cellSize }
-    ];
-    let isFlanked = false;
-    for (const pos of oppositePositions) {
-        const e1 = enemies.find(e => Math.abs(e.x - (token.x + pos.dx)) < 5 && Math.abs(e.y - (token.y + pos.dy)) < 5);
-        const e2 = enemies.find(e => Math.abs(e.x - (token.x + pos.oppDx)) < 5 && Math.abs(e.y - (token.y + pos.oppDy)) < 5);
-        if (e1 && e2) { isFlanked = true; break; }
-    }
-    const inEnemyZoC = enemies.some(e => {
-        const dx = Math.abs(e.x - token.x);
-        const dy = Math.abs(e.y - token.y);
-        return (dx <= cellSize && dy <= cellSize);
-    });
-    return { isFlanked, inEnemyZoC };
-}
 
-function syncRangeFromGrid(movedToken) { /* same as original */ }
 
 // ── Ping handler ──
 function handlePing(pos) {
