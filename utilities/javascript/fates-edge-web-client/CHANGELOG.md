@@ -2,6 +2,12 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-01 — Deck reading journal renders like the live reading
+
+- Journal entries showed literal `<em>` tags and `**bold**` markers and ran a Crown Spread's positions into one paragraph. Readings are now saved with their paragraph breaks, and the journal renders them with the live reading's sanitizing renderer (emphasis, bold and labelled chips; everything else escaped). Entries saved before this change get their paragraph breaks back.
+- A chip whose text contains a bracketed timer ("start a **Smuggler's Hunt [4]** timer") no longer ends at the inner bracket and splits the bold text.
+- Validation: all 497 tests pass.
+
 ## 2026-12-01 — Document library opens on the core rules
 
 - The library no longer opens on every category at once. A first visit shows Core (the SRD); after that it opens on the category the reader last chose. "All categories" stays in the dropdown, and Clear returns to Core.

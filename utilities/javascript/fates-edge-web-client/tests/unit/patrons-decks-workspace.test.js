@@ -1,6 +1,6 @@
 import { describe, it, assert, assertEqual } from '../runner.js';
 import { filterPatrons, patronCards, mergePatronLibrary } from '../../js/features/patrons/library.js';
-import { renderDeckWorkspace, renderJournal } from '../../js/features/decks/workspace.js';
+import { renderDeckWorkspace, renderJournal, journalParagraphs } from '../../js/features/decks/workspace.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const patrons=[{id:'road',name:'The Traveler',lore:{description:'Shelter on the road'},rites:[{name:'Wayfinding'}]}, {id:'forge',title:'Forge',witchcraft:{name:'Ember'},monastic_tradition:{name:'Iron'}}];
@@ -60,6 +60,17 @@ describe('Patrons and Decks workspaces', () => {
         assert(!renderJournal(entries,'acasia king').includes('Ykrul'));
         assert(renderJournal(entries,'missing').includes('No matching'));
         assertEqual(entries[0].time,'old');
+    });
+    it('restores the paragraph breaks old journal entries flattened, and renders with the given renderer', () => {
+        const flattened='The Crown Spread reveals a story.  🌱 Root: <em>Her censer</em>  ⏱️ No Club was drawn.';
+        assertEqual(journalParagraphs(flattened).split('\n\n').length,3);
+        assertEqual(journalParagraphs('Kept\n\nas saved  here'),'Kept\n\nas saved  here');
+        const html=renderJournal([{region:'Acasia',synthesis:flattened}]);
+        assertEqual((html.match(/<p>/g)||[]).length,3);
+        assert(html.includes('&lt;em&gt;'),'the default renderer escapes markup');
+        const seen=[];
+        renderJournal([{synthesis:flattened}],'',text=>{seen.push(text);return '<p>ok</p>';});
+        assert(seen[0].includes('\n\n🌱 Root:'),'the renderer receives restored paragraphs');
     });
     it('does not silently reshuffle or erase history when navigating', () => {
         assert(deckSource.includes('if (!deckBuilt) buildDeck();'));
