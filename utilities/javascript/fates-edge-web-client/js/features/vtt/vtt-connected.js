@@ -89,6 +89,7 @@ import {
 } from './tts-narration.js';
 import { renderCombatActions, resetCombatScene } from './combat-actions.js';
 import { applyCue } from '@core/soundboard.js';
+import { logRecordingEvent } from '@core/media.js';
 import { renderMixer, destroyMixer, currentCues } from './mixer.js';
 
 // ============================================================
@@ -1226,6 +1227,7 @@ function setupWebSocketSync() {
     const soundboardAmbienceHandler = (data) => {
         if (isDestroyed) return;
         const name = applyCue(data);
+        if (name) logRecordingEvent('music', name === 'stop' ? 'Music stopped' : `Now playing: ${name}`);
         if (!name || name === 'stop') return;
         if (data?.mood) showToast(i18nText("feature.vtt.vtt-connected.ambienceShiftingToValue", { value0: data.mood }, "🎵 Ambience shifting to \"{{value0}}\""), 'info');
         else if (!data?.action || data.action === 'play') showToast(`🎵 Now playing: ${name}`, 'info');

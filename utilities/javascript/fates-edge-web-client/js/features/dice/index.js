@@ -24,6 +24,7 @@ import { isConnectedToServer, onEvent, offEvent, sendMessage as sendWSMessage } 
 // core/a11y-announce.js's file header for why this is a separate,
 // screen-reader-only channel from Toast.js.
 import { announce } from '@core/a11y-announce.js';
+import { logRecordingEvent } from '@core/media.js';
 
 let container = null;
 let wsListeners = new Map();
@@ -514,6 +515,7 @@ function handleRoll() {
         };
         
         addRoll(rollData);
+        logRecordingEvent('roll', `${rollData.sender && rollData.sender !== 'You' ? `${rollData.sender}: ` : ''}${result.resultText} — ${result.successes} success${result.successes === 1 ? '' : 'es'} vs DV ${dv}${result.storyBeats ? `, ${result.storyBeats} SB` : ''} [${(result.dice || []).join(', ')}]`);
         lastResult = result;
         displayResult(result);
         // NEW: a11y -- announce the local roll's outcome to screen readers

@@ -45,6 +45,8 @@ import { showToast } from '@components/Toast.js';
 // information to the sr-only live region so that gap doesn't require a
 // second visual UI just to be accessible.
 import { announce } from './a11y-announce.js';
+import { buildSrt, chatEventFor } from './srt.js';
+import { vttStore } from './vtt-store.js';
 
 // ============================================================
 // STATE
@@ -54,6 +56,7 @@ let mediaRecorder = null;
 let recordedChunks = [];
 let isRecording = false;
 let recordingStartTime = null;
+let recordingStopTime = null;
 let recordingEvents = []; // For manifest/transcript generation
 let recordingUserId = null;
 let overlayElement = null;
@@ -266,8 +269,12 @@ function handleMediaBroadcast(message) {
  * @param {string} eventType - e.g., 'scene_change', 'chat_message', 'highlight'
  * @param {string} text - The text to display in the manifest/subtitle
  */
+let lastDeckLogAt = 0;
+let chatUnsubscribe = null;
+
 export function logRecordingEvent(eventType = 'event', text = '') {
     if (!isRecording || !recordingStartTime) return;
+    if (String(eventType).startsWith('deck') || eventType === 'crown_spread') lastDeckLogAt = Date.now();
     
     const offsetMs = Date.now() - recordingStartTime;
     recordingEvents.push({
@@ -358,33 +365,31 @@ function stopLiveTranscription() {
  * the zip-bundle path and the standalone-file fallback can share it.
  * Returns '' if there's nothing to log yet.
  */
-function generateSrtContent() {
-    if (recordingEvents.length === 0) return '';
-
-    // Convert milliseconds to SRT time format: HH:MM:SS,mmm
-    const msToSrtTime = (ms) => {
-        const date = new Date(ms);
-        const hh = String(date.getUTCHours()).padStart(2, '0');
-        const mm = String(date.getUTCMinutes()).padStart(2, '0');
-        const ss = String(date.getUTCSeconds()).padStart(2, '0');
-        const mmm = String(date.getUTCMilliseconds()).padStart(3, '0');
-        return `${hh}:${mm}:${ss},${mmm}`;
-    };
-
-    let srtContent = '';
-    recordingEvents.forEach((event, index) => {
-        const startTime = msToSrtTime(event.timeMs);
-        // Make the subtitle last for 2 seconds, or until the next event if sooner
-        const nextEvent = recordingEvents[index + 1];
-        const endOffset = nextEvent ? Math.min(event.timeMs + 2000, nextEvent.timeMs) : event.timeMs + 2000;
-        const endTime = msToSrtTime(endOffset);
-
-        srtContent += `${index + 1}\n`;
-        srtContent += `${startTime} --> ${endTime}\n`;
-        srtContent += `[${event.type.toUpperCase()}] ${event.text}\n\n`;
+/**
+ * While recording, everything the VTT chat shows (chat, rolls -- including
+ * other players' -- and system notices) goes into the SRT as well. Deck
+ * cards the deck feature already logged a moment ago aren't written twice.
+ */
+function startChatCapture() {
+    stopChatCapture();
+    let seen = (vttStore.state.chatMessages || []).length;
+    chatUnsubscribe = vttStore.subscribe('chatMessages', (messages = []) => {
+        if (messages.length < seen) seen = 0; // chat was cleared
+        for (const msg of messages.slice(seen)) {
+            const event = chatEventFor(msg);
+            if (!event) continue;
+            if (event.type === 'deck' && Date.now() - lastDeckLogAt < 3000) continue;
+            logRecordingEvent(event.type, event.text);
+        }
+        seen = messages.length;
     });
+}
+function stopChatCapture() {
+    if (chatUnsubscribe) { chatUnsubscribe(); chatUnsubscribe = null; }
+}
 
-    return srtContent;
+function generateSrtContent() {
+    return buildSrt(recordingEvents);
 }
 
 function downloadBlob(blob, filename) {
@@ -392,8 +397,13 @@ function downloadBlob(blob, filename) {
     const a = document.createElement('a');
     a.href = url;
     a.download = filename;
+    // Firefox only follows a download link that is in the document, and
+    // revoking the URL in the same tick can cancel the download.
+    a.style.display = 'none';
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
 /**
@@ -413,7 +423,7 @@ async function downloadRecordingBundle(videoBlob, srtContent, timestamp) {
     if (typeof JSZip === 'undefined') {
         console.warn('[Media] JSZip not available -- falling back to separate video/SRT downloads.');
         downloadBlob(videoBlob, videoName);
-        if (srtContent) downloadBlob(new Blob([srtContent], { type: 'text/plain' }), srtName);
+        if (srtContent) downloadBlob(new Blob([srtContent], { type: 'application/x-subrip;charset=utf-8' }), srtName);
         return;
     }
 
@@ -428,13 +438,13 @@ async function downloadRecordingBundle(videoBlob, srtContent, timestamp) {
     } catch (e) {
         console.warn('[Media] Failed to build zip bundle, falling back to separate downloads:', e);
         downloadBlob(videoBlob, videoName);
-        if (srtContent) downloadBlob(new Blob([srtContent], { type: 'text/plain' }), srtName);
+        if (srtContent) downloadBlob(new Blob([srtContent], { type: 'application/x-subrip;charset=utf-8' }), srtName);
     }
 }
 
 /** Small human-readable readme dropped inside the zip bundle so a video editor opening the folder later knows what they're looking at and how the SRT lines up. */
 function buildSessionInfoText(timestamp) {
-    const durationSec = recordingStartTime ? Math.round((Date.now() - recordingStartTime) / 1000) : 0;
+    const durationSec = recordingStartTime ? Math.round(((recordingStopTime || Date.now()) - recordingStartTime) / 1000) : 0;
     const lines = [
         `Fate's Edge session recording`,
         `Captured: ${new Date().toISOString()}`,
@@ -529,6 +539,7 @@ export async function startRecording(userName = 'Player', { liveTranscription = 
         mediaRecorder.start(1000); // Collect data in 1s chunks for stability
         isRecording = true;
         recordingStartTime = Date.now();
+        recordingStopTime = null;
         recordingUserId = currentUserId;
         
         updateUIState(true);
@@ -537,6 +548,7 @@ export async function startRecording(userName = 'Player', { liveTranscription = 
         
         // Log the start event for the manifest
         logRecordingEvent('recording_start', `Recording started by ${userName}`);
+        startChatCapture();
 
         // NEW: optional best-effort live transcription -- see this file's
         // header doc comment ("TRANSCRIPTION") for what this is and isn't.
@@ -560,6 +572,11 @@ export function stopRecording() {
         return;
     }
     
+    // Log the stop event while still recording -- logRecordingEvent() ignores
+    // anything after isRecording goes false, so this line used to be lost.
+    logRecordingEvent('recording_stop', 'Recording stopped');
+    recordingStopTime = Date.now();
+
     if (mediaRecorder.state !== 'inactive') {
         mediaRecorder.stop();
     }
@@ -568,9 +585,7 @@ export function stopRecording() {
     recordingUserId = null;
 
     stopLiveTranscription(); // NEW: no-op if it was never started
-
-    // Log the stop event
-    logRecordingEvent('recording_stop', 'Recording stopped');
+    stopChatCapture();
 
     // Stop all tracks across both conceptual streams
     mediaRecorder.stream.getTracks().forEach(track => track.stop());
@@ -630,6 +645,7 @@ function updateUIState(recording) {
 // ============================================================
 
 export function destroyMediaModule() {
+    stopChatCapture();
     if (isRecording) {
         try {
             if (mediaRecorder && mediaRecorder.state !== 'inactive') {

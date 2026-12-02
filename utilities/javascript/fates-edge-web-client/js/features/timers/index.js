@@ -8,6 +8,7 @@
 
 import { t as i18nText } from '@core/i18n.js';
 import { getState, addTimer, deleteTimer, updateTimer, saveState } from '@core/state.js';
+import { logRecordingEvent } from '@core/media.js';
 import { TIMER_KINDS, SEGMENT_CHOICES, normalizeTimer, tickAmount, applyTick, fillText, contestRival, loadWarning } from './rules.js';
 import { escHtml, safeParseInt, generateId } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
@@ -265,6 +266,7 @@ function tickTimer(id, result = 'one') {
     if (!timer) return;
     const { justFilled } = applyTick(timer, tickAmount(result));
     saveState();
+    logRecordingEvent('timer', `${timer.name}: ${timer.current}/${timer.segments}${justFilled ? ` — full: ${fillText(timer)}` : ''}`);
     renderTimers();
     if (justFilled) {
         const rival = contestRival(timer, state.timers);
