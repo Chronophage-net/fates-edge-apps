@@ -137,10 +137,10 @@ export class VoiceChat {
             const state = pc.iceConnectionState;
             if (state === 'connected') {
                 console.log(`Voice connected to ${clientId}`);
-            } else if (state === 'disconnected' || state === 'failed') {
-                console.log(`Voice disconnected from ${clientId}`);
-                this.cleanupPeerConnection(clientId);
             }
+            // 'disconnected' is often momentary (a network blip) and recovers by
+            // itself; 'failed' is handled by the caller, which re-calls. Tearing
+            // the connection down here used to drop voice on every hiccup.
             if (onConnectionStateChange) {
                 onConnectionStateChange(clientId, state);
             }
@@ -211,13 +211,17 @@ export class VoiceChat {
      * Toggle mute
      */
     toggleMute() {
-        this.isMuted = !this.isMuted;
+        return this.setMuted(!this.isMuted);
+    }
+
+    /** Mute or unmute the microphone (no toast; callers say so if they want). */
+    setMuted(muted) {
+        this.isMuted = !!muted;
         if (this.localStream) {
             this.localStream.getAudioTracks().forEach(track => {
                 track.enabled = !this.isMuted;
             });
         }
-        showToast(this.isMuted ? '🎤 Microphone muted.' : '🎤 Microphone unmuted.', 'info');
         return this.isMuted;
     }
     
