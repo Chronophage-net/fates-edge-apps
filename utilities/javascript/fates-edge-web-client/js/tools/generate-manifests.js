@@ -84,7 +84,13 @@ const DOC_METADATA = {
   'resources/Fates_-_Edge_-_-Sample_-_Playthrough_-_-The_-_Broken_-_Caravan.html': { title: 'Sample Playthrough: The Broken Caravan' },
   'tollveil/Toll-_-Veil-_-The-_-Definitive-_-Guide.html': { title: 'Toll & Veil: The Definitive Guide' },
   "konreh/Kon'reh-_-The-_-Definitive-_-Guide.html": { title: "Kon'reh: The Definitive Guide" },
-  "quickstart/Kon'reh-_-Quickstart.html": { title: "Kon'reh Quickstart" },
+  // Kon'reh is a different game: shelve its quickstart with its definitive guide.
+  "quickstart/Kon'reh-_-Quickstart.html": { title: "Kon'reh Quickstart", category: 'other-games', categoryLabel: 'Other Games' },
+  // The core shelf has two SRD editions; name the long single page plainly.
+  'Fates_-_Edge_-_-Systems_-_Reference_-_Document.html': {
+    title: 'SRD — Single-Page Edition',
+    description: 'The whole Systems Reference Document on one page, for searching and printing. The chaptered reader edition is the easier read.',
+  },
   // Root-level files are keyed by bare filename.
   'Fates_-_Edge_-_-The-_-Invokers-_-Guide.html': { title: "The Invoker's Guide" },
   'expansions/Fates_-_Edge_-_-The-_-Five-_-Daughters-_-of-_-Inaea.html': {

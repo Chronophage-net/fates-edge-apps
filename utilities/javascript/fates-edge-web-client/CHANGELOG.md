@@ -2,6 +2,14 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-01 — Document library opens on the core rules
+
+- The library no longer opens on every category at once. A first visit shows Core (the SRD); after that it opens on the category the reader last chose. "All categories" stays in the dropdown, and Clear returns to Core.
+- Saved and Recently read now span the whole library regardless of the category, so a saved adventure still appears while Core is selected.
+- A search with no results in the current category offers the matches from the rest of the library.
+- Shelve the Kon'reh Quickstart under Other Games with its guide, and title the single-page SRD "SRD — Single-Page Edition" so it reads differently from the chaptered reader edition. Library titles also keep their apostrophes and use title case.
+- Validation: all 496 tests pass.
+
 ## 2026-10-22 — Aryka's Acasian connections
 
 - Sync The Thread and The Names You Take with Aryka's rivalry with Baroness Valerius, her ties to Kolmar's carters and smiths, and their later bargaining over shelter for displaced families.

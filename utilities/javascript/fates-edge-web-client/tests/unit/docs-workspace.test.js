@@ -1,5 +1,5 @@
 import { describe,it,assert,assertEqual } from '../runner.js';
-import { filterDocuments,groupDocuments,listSubcategories,readReadingState,toggleSaved,isSaved } from '../../js/features/docs/workspace.js';
+import { filterDocuments,groupDocuments,listSubcategories,readReadingState,toggleSaved,isSaved,chooseCategory,readCategory,writeCategory,DEFAULT_CATEGORY } from '../../js/features/docs/workspace.js';
 import { readFileSync } from 'node:fs';
 const docs=[{title:'Player Guide',type:'core',fullPath:'/player',description:'Create heroes',pages:[{title:'Crafting equipment'}]},{title:'Dragon Mountain',type:'adventures',fullPath:'/dragon',author:'Test Author'},{title:'Essentials',type:'core',fullPath:'/essentials'}];
 const reading={saved:['/dragon'],recent:[{path:'/player'},{path:'/essentials'}]};
@@ -8,9 +8,26 @@ describe('Docs reading workspace',()=>{
         assertEqual(filterDocuments(docs,{query:'crafting heroes'},reading)[0].fullPath,'/player');
         assertEqual(filterDocuments(docs,{query:'test author'},reading)[0].fullPath,'/dragon');
     });
-    it('combines category and saved filters',()=>{
+    it('lets the saved and recent shelves span every category',()=>{
         assertEqual(filterDocuments(docs,{shelf:'saved'},reading).length,1);
-        assertEqual(filterDocuments(docs,{shelf:'saved',type:'core'},reading).length,0);
+        // The library opens on Core; "Saved" must still show a saved adventure.
+        assertEqual(filterDocuments(docs,{shelf:'saved',type:'core'},reading)[0].fullPath,'/dragon');
+        assertEqual(filterDocuments(docs,{shelf:'recent',type:'adventures'},reading).length,2);
+        assertEqual(filterDocuments(docs,{type:'core'},reading).length,2);
+    });
+    it('opens on the core rules, then remembers the reader\'s category',()=>{
+        assertEqual(DEFAULT_CATEGORY,'core');
+        const available=['core','quickstart','adventures'];
+        assertEqual(chooseCategory(available,'',''),'core');
+        assertEqual(chooseCategory(available,'','adventures'),'adventures');
+        assertEqual(chooseCategory(available,'all','adventures'),'all');
+        assertEqual(chooseCategory(available,'quickstart','adventures'),'quickstart');
+        assertEqual(chooseCategory(available,'gone','also-gone'),'core');
+        assertEqual(chooseCategory(['adventures','novels'],'',''),'adventures');
+        assertEqual(chooseCategory([],'',''),'all');
+        const before=localStorage.getItem('fates-edge-docs-category-v1');
+        try { writeCategory('novels'); assertEqual(readCategory(),'novels'); }
+        finally { if(before===null)localStorage.removeItem('fates-edge-docs-category-v1'); else localStorage.setItem('fates-edge-docs-category-v1',before); }
     });
     it('sorts recently read without changing manifest order',()=>{
         const recent=filterDocuments(docs,{shelf:'recent'},reading);

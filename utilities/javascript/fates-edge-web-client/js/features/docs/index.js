@@ -1,4 +1,4 @@
-import { arrangeDocs, enterReader, finishReading, filterDocuments, groupDocuments, listSubcategories, isSaved, toggleSaved, readReadingState } from './workspace.js';
+import { arrangeDocs, enterReader, finishReading, filterDocuments, groupDocuments, listSubcategories, isSaved, toggleSaved, readReadingState, chooseCategory, readCategory, writeCategory } from './workspace.js';
 let documentRequest = 0;
 let libraryPage = 0;
 /**
@@ -1006,17 +1006,20 @@ function attachDocEvents() {
         });
     }
 
-    if (typeFilter) typeFilter.addEventListener('change', () => {libraryPage=0;populateSubcategoryFilter();applyDocsFilter();});
+    if (typeFilter) typeFilter.addEventListener('change', () => {writeCategory(typeFilter.value);libraryPage=0;populateSubcategoryFilter();applyDocsFilter();});
     document.getElementById('docsSubFilter')?.addEventListener('change', () => {libraryPage=0;applyDocsFilter();});
     if (searchInput) searchInput.addEventListener('input', () => {libraryPage=0;applyDocsFilter();});
 
     if (clearBtn) {
         clearBtn.addEventListener('click', function() {
-            // "Clear" only resets the search term now -- the category
-            // dropdown always has one category selected (there's no "All"
-            // option to clear back to), so leave it as the user set it.
+            // "Clear" returns the library to its starting view: no search,
+            // the full shelf, and the default category (the core rules).
             if (searchInput) searchInput.value = '';
-            if (typeFilter) typeFilter.value = 'all';
+            if (typeFilter) {
+                const available = Array.from(typeFilter.options).map(o => o.value).filter(v => v !== 'all');
+                typeFilter.value = chooseCategory(available, null, null);
+                writeCategory(typeFilter.value);
+            }
             populateSubcategoryFilter();
             const shelf=document.getElementById('docsShelf');if(shelf)shelf.value='all';
             libraryPage=0;
@@ -1358,13 +1361,26 @@ function applyDocsFilter() {
     updateDocStats(filtered.length);
 
     if (filtered.length === 0) {
+        // A search that finds nothing in this category may still match
+        // elsewhere: offer those instead of a dead end.
+        const shelf = document.getElementById('docsShelf')?.value || 'all';
+        const elsewhere = search && type && type !== 'all'
+            ? filterDocuments(allDocs, {type: 'all', query: search, shelf}).length : 0;
         container.innerHTML = `
             <div class="empty-state" style="color:var(--text2);text-align:center;padding:2rem;font-style:italic;">
                 <div style="font-size:1.4rem;">🔍</div>
                 <p>No documents match your filters.</p>
-                <p class="text-muted" style="font-size:0.85rem;" data-i18n="feature.docs.tryAdjustingTheCategoryOrSearchTerm">Try adjusting the category or search term.</p>
+                ${elsewhere
+                    ? `<p><button class="btn btn-sm btn-primary" id="docsSearchEverywhere">Show ${elsewhere} match${elsewhere === 1 ? '' : 'es'} from all categories</button></p>`
+                    : '<p class="text-muted" style="font-size:0.85rem;" data-i18n="feature.docs.tryAdjustingTheCategoryOrSearchTerm">Try adjusting the category or search term.</p>'}
             </div>
         `;
+        document.getElementById('docsSearchEverywhere')?.addEventListener('click', () => {
+            if (typeFilter) typeFilter.value = 'all';
+            libraryPage = 0;
+            populateSubcategoryFilter();
+            applyDocsFilter();
+        });
         return;
     }
 
@@ -1442,15 +1458,11 @@ function populateTypeFilter(docs) {
         }
     });
 
-    // A category is always selected -- there's no "All" option, since the
-    // whole point of the dropdown is to pick the one category whose tiles
-    // populate the pane below. Keep whatever was already chosen if it's
-    // still valid, otherwise default to the first category.
-    if (currentValue && (currentValue==='all'||sortedTypes.includes(currentValue))) {
-        sel.value = currentValue;
-    } else if (sortedTypes.length > 0) {
-        sel.value = 'all';
-    }
+    // Showing every category at once is overwhelming, so the library opens
+    // on one: keep a still-valid current choice, else the reader's last
+    // category, else the core rules (the SRD). "All categories" stays
+    // available in the dropdown for browsing everything.
+    sel.value = chooseCategory(sortedTypes, currentValue, readCategory());
 }
 
 // The second dropdown: the chosen category's subcategories, if it has any.

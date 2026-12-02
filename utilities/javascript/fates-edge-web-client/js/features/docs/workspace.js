@@ -16,9 +16,31 @@ const bySubcategory=(a,b)=>((a.subcategoryOrder??Infinity)-(b.subcategoryOrder??
     ||String(a.subcategoryLabel||'').localeCompare(String(b.subcategoryLabel||''))
     ||((a.order??Infinity)-(b.order??Infinity))
     ||byTitle(a,b);
+// The library opens on one category rather than everything: the core rules
+// (the SRD) for a first visit, then whichever category the reader last chose.
+export const DEFAULT_CATEGORY='core';
+const CATEGORY_KEY='fates-edge-docs-category-v1';
+export function readCategory() {
+    try { return localStorage.getItem(CATEGORY_KEY)||''; } catch { return ''; }
+}
+export function writeCategory(type) {
+    try { if(type)localStorage.setItem(CATEGORY_KEY,type); } catch { /* private mode: keep the session choice only */ }
+}
+// Pick the category to show from those available: keep a still-valid current
+// choice (including 'all'), else the remembered one, else the default, else
+// the first available.
+export function chooseCategory(available,current,remembered) {
+    const valid=value=>value&&(value==='all'||available.includes(value));
+    if(valid(current))return current;
+    if(valid(remembered))return remembered;
+    if(available.includes(DEFAULT_CATEGORY))return DEFAULT_CATEGORY;
+    return available[0]||'all';
+}
 export function filterDocuments(docs,{type='all',query='',shelf='all',subcategory='all'}={},reading=readReadingState()) {
     const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const oneCategory=type&&type!=='all';
+    // A shelf (saved or recently read) is personal and spans the library, so
+    // it ignores the category; otherwise "Saved" under Core would hide the rest.
+    const oneCategory=type&&type!=='all'&&shelf==='all';
     const result=docs.filter(doc=>(!oneCategory||doc.type===type)
         &&(!oneCategory||!subcategory||subcategory==='all'||doc.subcategory===subcategory)
         &&(shelf!=='saved'||reading.saved.includes(doc.fullPath))
