@@ -826,7 +826,8 @@ function renderSoundboardPanel(isViewOnly) {
                         const playing = ambienceTracks.find(t => t.id === currentAmbienceId);
                         if (!playing?.attribution) return '';
                         const a = playing.attribution;
-                        return `<div style="font-size:0.7rem;color:var(--text3);margin-top:0.2rem;">⚠ Attribution: <a href="${a.url}" target="_blank" rel="noopener noreferrer" style="color:var(--text2);">${escHtml(a.author)}</a> &middot; ${escHtml(a.license)}</div>`;
+                        const safeHref = /^https?:\/\//i.test(String(a.url || '')) ? escHtml(a.url) : '';
+        return `<div style="font-size:0.7rem;color:var(--text3);margin-top:0.2rem;">⚠ Attribution: ${safeHref ? `<a href="${safeHref}" target="_blank" rel="noopener noreferrer" style="color:var(--text2);">${escHtml(a.author)}</a>` : escHtml(a.author || '')} &middot; ${escHtml(a.license || '')}</div>`;
                     })()}
                 </div>
                 <div>
@@ -871,16 +872,15 @@ function attachSoundboardEvents() {
     document.getElementById('sb-ambience-play')?.addEventListener('click', () => {
         const id = document.getElementById('sb-ambience-select')?.value;
         if (!id) { showToast(i18nText("feature.gm-tools.chooseAnAmbienceTrackFirst", null, "Choose an ambience track first."), 'warning'); return; }
-        playAmbience(id);
-        refreshView();
+        // Plays for the whole table when connected (see vtt/mixer.js).
+        import('@features/vtt/mixer.js').then(m => m.cuePlayTrack(id, 2000)).catch(() => playAmbience(id)).finally(refreshView);
     });
     document.getElementById('sb-ambience-stop')?.addEventListener('click', () => {
-        stopAmbience();
-        refreshView();
+        import('@features/vtt/mixer.js').then(m => m.cueStop(1500)).catch(() => stopAmbience()).finally(refreshView);
     });
 
     document.querySelectorAll('.btn-sound-sfx').forEach(btn => {
-        btn.addEventListener('click', () => playSfx(btn.dataset.id));
+        btn.addEventListener('click', () => import('@features/vtt/mixer.js').then(m => m.cueSfx(btn.dataset.id)).catch(() => playSfx(btn.dataset.id)));
     });
     document.querySelectorAll('.btn-sound-remove').forEach(btn => {
         btn.addEventListener('click', () => {

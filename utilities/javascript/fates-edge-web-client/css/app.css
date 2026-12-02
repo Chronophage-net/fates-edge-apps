@@ -4150,3 +4150,15 @@ body::before {
 @media (max-width: 900px) { .nav-item.nav-subitem { padding-inline-start: 0.75rem; } .nav-item.nav-subitem::before { display: none; } }
 .enc-timers { list-style:none; margin:.3rem 0 .6rem; padding:0; display:flex; flex-direction:column; gap:.3rem; }
 .enc-timers li { display:flex; justify-content:space-between; gap:.5rem; padding:.35rem .5rem; background:var(--bg3); border-radius:6px; }
+
+/* Table audio mixer (VTT) */
+.vtt-mixer { display:flex; flex-direction:column; gap:.55rem; padding-top:.4rem; }
+.mixer-now { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+.mixer-fade { margin-inline-start:auto; font-size:.78rem; color:var(--text2); display:flex; gap:.3rem; align-items:center; }
+.mixer-faders { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; }
+.mixer-fader { display:flex; align-items:center; gap:.4rem; font-size:.8rem; color:var(--text2); }
+.mixer-fader input { width:110px; }
+.mixer-fader output { min-width:2.6rem; font-variant-numeric:tabular-nums; color:var(--text); }
+.mixer-tracks { display:flex; flex-wrap:wrap; gap:.3rem; align-items:center; }
+.mixer-label { font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text3); min-width:4.2rem; }
+.mixer-hint { margin:0; }

@@ -1875,6 +1875,20 @@ export function sendVoiceICECandidate(data) {
 /**
  * Send voice status
  */
+/**
+ * Send a table-audio cue (music play/stop, a one-shot effect, or the GM's mix)
+ * on the existing GM-gated 'soundboard-ambience' relay. The server only lets
+ * GM-side roles send it; see core/mixer-rules.js for the payload shapes.
+ */
+export function sendSoundboardCue(data) {
+    if (connectionMode === 'socketio') {
+        if (!isConnected || !socket || !socket.connected) return false;
+        socket.emit('soundboard-ambience', data);
+        return true;
+    }
+    return sendWSMessage({ type: 'soundboard-ambience', ...data, socketId, room: roomCode });
+}
+
 export function sendVoiceStatus(data) {
     if (connectionMode === 'socketio') {
         if (!isConnected || !socket || !socket.connected) return false;
@@ -2014,5 +2028,6 @@ export default {
     sendVoiceOffer,
     sendVoiceAnswer,
     sendVoiceICECandidate,
-    sendVoiceStatus
+    sendVoiceStatus,
+    sendSoundboardCue
 };

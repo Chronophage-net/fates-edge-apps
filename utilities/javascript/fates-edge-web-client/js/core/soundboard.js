@@ -31,13 +31,52 @@
 
 import { getState, saveState } from './state.js';
 import { generateId } from './utils.js';
+import { DEFAULT_MIX, DEFAULT_LISTENER, effectiveVolume, normalizeMix, normalizeCue } from './mixer-rules.js';
 
 let ambienceEl = null;       // the currently-targeted ambience element (fading in, or already steady)
 let fadingOutEl = null;      // the previous ambience element, fading out (null once torn down)
 let fadeHandle = null;       // requestAnimationFrame handle for an in-progress crossfade
 let currentAmbienceId = null;
-let ambienceVolume = 0.5;
-let sfxVolume = 0.8;
+// The GM's mix (Master / Music / Effects), shared with the table by cue,
+// and each person's own listener volume + mute (kept on this device only).
+let mix = { ...DEFAULT_MIX };
+const LISTENER_KEY = 'fates-edge-table-audio';
+let listener = (() => { try { return { ...DEFAULT_LISTENER, ...JSON.parse(localStorage.getItem(LISTENER_KEY) || '{}') }; } catch { return { ...DEFAULT_LISTENER }; } })();
+const subscribers = new Set();
+let nowPlaying = null; // { id, name, url, attribution }
+
+function emit() {
+    const snapshot = getMixerState();
+    subscribers.forEach(cb => { try { cb(snapshot); } catch (e) { console.warn('[Soundboard] subscriber error', e); } });
+}
+/** Mixer state for UIs: { mix, listener, nowPlaying }. */
+export function getMixerState() { return { mix: { ...mix }, listener: { ...listener }, nowPlaying: nowPlaying ? { ...nowPlaying } : null }; }
+export function onMixerChange(cb) { subscribers.add(cb); return () => subscribers.delete(cb); }
+
+function musicVolumeFor(trackId) {
+    const track = getSoundTracks().find(t => t.id === trackId);
+    return effectiveVolume(track?.volume ?? 1, 'music', mix, listener);
+}
+function applyMusicVolume() {
+    if (ambienceEl && fadeHandle === null) ambienceEl.volume = musicVolumeFor(currentAmbienceId);
+}
+
+/** GM faders (also applied when a 'mix' cue arrives). */
+export function setMix(partial) {
+    mix = normalizeMix(partial, mix);
+    applyMusicVolume();
+    emit();
+    return { ...mix };
+}
+
+/** Your own table-audio volume / mute — never sent to anyone. */
+export function setListener(partial) {
+    listener = { ...listener, ...partial, volume: Math.max(0, Math.min(1, Number(partial.volume ?? listener.volume))) };
+    try { localStorage.setItem(LISTENER_KEY, JSON.stringify(listener)); } catch { /* private mode */ }
+    applyMusicVolume();
+    emit();
+    return { ...listener };
+}
 
 function ensureSoundboardState() {
     const state = getState();
@@ -121,7 +160,8 @@ export function playAmbience(id, { transitionDuration = 0 } = {}) {
     const track = getSoundTracks().find(t => t.id === id);
     if (!track) return false;
 
-    const targetVolume = ambienceVolume * (track.volume ?? 1);
+    const targetVolume = musicVolumeFor(id);
+    nowPlaying = { id, name: track.name, url: track.url, attribution: track.attribution || null };
     const newEl = new Audio(track.url);
     newEl.loop = true;
 
@@ -139,7 +179,9 @@ export function playAmbience(id, { transitionDuration = 0 } = {}) {
         ambienceEl = newEl;
         newEl.play().catch(err => {
             console.warn('[Soundboard] Ambience playback blocked or failed:', err?.message);
+            blockedPlayback(newEl);
         });
+        emit();
         return true;
     }
 
@@ -173,17 +215,75 @@ export function playAmbience(id, { transitionDuration = 0 } = {}) {
         }
     };
     fadeHandle = requestAnimationFrame(step);
+    emit();
     return true;
 }
 
-export function stopAmbience() {
+// Browsers block audio until the page has been clicked; resume on the first click.
+let blockedNotice = null;
+function blockedPlayback(el) {
+    if (blockedNotice) return;
+    blockedNotice = () => { el.play?.().catch(() => {}); document.removeEventListener('click', blockedNotice); blockedNotice = null; };
+    document.addEventListener('click', blockedNotice);
+    try { document.dispatchEvent(new CustomEvent('soundboard-blocked')); } catch { /* no DOM */ }
+}
+
+/** Stop the music, optionally fading out over `transitionDuration` ms. */
+export function stopAmbience({ transitionDuration = 0 } = {}) {
     cancelFade();
-    if (ambienceEl) {
-        ambienceEl.pause();
-        ambienceEl.src = '';
-        ambienceEl = null;
-    }
+    const el = ambienceEl;
+    ambienceEl = null;
     currentAmbienceId = null;
+    nowPlaying = null;
+    emit();
+    if (!el) return;
+    if (!transitionDuration) { el.pause(); el.src = ''; return; }
+    fadingOutEl = el;
+    const start = el.volume, began = performance.now();
+    const step = (now) => {
+        const t = Math.min(1, (now - began) / transitionDuration);
+        el.volume = start * (1 - t);
+        if (t < 1) fadeHandle = requestAnimationFrame(step);
+        else { el.pause(); el.src = ''; if (fadingOutEl === el) fadingOutEl = null; fadeHandle = null; }
+    };
+    fadeHandle = requestAnimationFrame(step);
+}
+
+/** Find a library track by URL, or add one (no duplicates for repeated cues). */
+export function trackForUrl({ url, name, attribution = null, type = 'ambience' }) {
+    const existing = getSoundTracks().find(t => t.url === url);
+    if (existing) return existing;
+    const track = addSoundTrack({ name: name || 'Sound', url, type, volume: 1 });
+    if (track && attribution) setTrackAttribution(track.id, attribution);
+    return track;
+}
+
+/** Play a one-shot by URL at the Effects fader. */
+export function playSfxUrl(url, volume = 1) {
+    try {
+        const audio = new Audio(url);
+        audio.volume = effectiveVolume(volume, 'sfx', mix, listener);
+        audio.play().catch(() => blockedPlayback(audio));
+        return true;
+    } catch { return false; }
+}
+
+/**
+ * Apply a cue from the GM (or the AI GM bot). Returns a short description of
+ * what changed, or '' if nothing did.
+ */
+export function applyCue(data) {
+    const cue = normalizeCue(data);
+    if (!cue) return '';
+    if (cue.action === 'mix') { setMix(cue); return ''; }
+    if (cue.action === 'stop') { stopAmbience({ transitionDuration: cue.transitionDuration ?? 1500 }); return 'stop'; }
+    if (cue.action === 'sfx') { playSfxUrl(cue.url, cue.volume); return ''; }
+    const fade = cue.transitionDuration ?? 2000;
+    if (cue.trackId && getSoundTracks().some(t => t.id === cue.trackId)) { playAmbience(cue.trackId, { transitionDuration: fade }); return cue.name; }
+    if (!cue.url) return '';
+    const track = trackForUrl(cue);
+    if (track) playAmbience(track.id, { transitionDuration: fade });
+    return track ? track.name : '';
 }
 
 export function getCurrentAmbienceId() {
@@ -191,7 +291,8 @@ export function getCurrentAmbienceId() {
 }
 
 export function setAmbienceVolume(vol) {
-    ambienceVolume = Math.min(1, Math.max(0, vol));
+    mix = normalizeMix({ music: vol }, mix);
+    emit();
     // Only rescales the steady (non-fading) element -- nudging volume
     // mid-crossfade would fight the ramp's own math and produce an
     // audible glitch, and the ramp already converges on the correct
@@ -202,14 +303,12 @@ export function setAmbienceVolume(vol) {
     // so calling this while a track with e.g. volume: 0.5 was playing
     // would audibly jump it louder than playAmbience() had originally
     // set it to. Re-derive from the actual current track instead.
-    if (ambienceEl && fadeHandle === null) {
-        const track = getSoundTracks().find(t => t.id === currentAmbienceId);
-        ambienceEl.volume = ambienceVolume * (track?.volume ?? 1);
-    }
+    applyMusicVolume();
 }
 
 export function setSfxVolume(vol) {
-    sfxVolume = Math.min(1, Math.max(0, vol));
+    mix = normalizeMix({ sfx: vol }, mix);
+    emit();
 }
 
 /**
@@ -221,7 +320,7 @@ export function playSfx(id) {
     if (!track) return false;
     try {
         const audio = new Audio(track.url);
-        audio.volume = sfxVolume * (track.volume ?? 1);
+        audio.volume = effectiveVolume(track.volume ?? 1, 'sfx', mix, listener);
         audio.play().catch(err => {
             console.warn('[Soundboard] SFX playback blocked or failed:', err?.message);
         });
@@ -243,4 +342,11 @@ export default {
     setAmbienceVolume,
     setSfxVolume,
     playSfx,
+    playSfxUrl,
+    trackForUrl,
+    applyCue,
+    setMix,
+    setListener,
+    getMixerState,
+    onMixerChange,
 };

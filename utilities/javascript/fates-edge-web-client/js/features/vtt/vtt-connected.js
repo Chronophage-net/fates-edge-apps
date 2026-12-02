@@ -50,8 +50,7 @@ import {
     onWSEvent,
     offWSEvent,
     getConnectionMode,
-    sendWSMessage
-} from '@core/websocket.js';
+    sendWSMessage, sendSoundboardCue } from '@core/websocket.js';
 import {
     setContainer,
     q,
@@ -89,7 +88,8 @@ import {
     setNarrationEnabled
 } from './tts-narration.js';
 import { renderCombatActions, resetCombatScene } from './combat-actions.js';
-import { playAmbience as playAmbienceTrack, getSoundTracks, addSoundTrack, setTrackAttribution } from '@core/soundboard.js';
+import { applyCue } from '@core/soundboard.js';
+import { renderMixer, destroyMixer, currentCues } from './mixer.js';
 
 // ============================================================
 // STATE
@@ -1225,32 +1225,18 @@ function setupWebSocketSync() {
     // the feature request) when the event doesn't specify one.
     const soundboardAmbienceHandler = (data) => {
         if (isDestroyed) return;
-        const transitionDuration = Number.isFinite(data?.transitionDuration) ? data.transitionDuration : 2000;
-
-        if (data?.trackId) {
-            const exists = getSoundTracks().some(t => t.id === data.trackId);
-            if (!exists) {
-                console.log(`[VTT] Soundscape cue for mood "${data?.mood || '?'}" references unknown track "${data.trackId}" -- no matching track in this room's soundboard, ignoring.`);
-                return;
-            }
-            playAmbienceTrack(data.trackId, { transitionDuration });
-            if (data?.mood) showToast(i18nText("feature.vtt.vtt-connected.ambienceShiftingToValue", { value0: data.mood }, "🎵 Ambience shifting to \"{{value0}}\""), 'info');
-            return;
-        }
-
-        if (data?.url) {
-            const name = (data.name || `Auto: ${data.mood || 'ambience'}`).trim();
-            const track = addSoundTrack({ name, url: data.url, type: 'ambience', volume: 1 });
-            if (!track) return;
-            if (data.attribution) {
-                setTrackAttribution(track.id, data.attribution);
-            }
-            playAmbienceTrack(track.id, { transitionDuration });
-            showToast(data?.mood
-                ? i18nText('feature.vtt.vtt-connected.aiGmSelectedForMood', { name, mood: data.mood }, '🎵 AI GM auto-selected "{{name}}" for "{{mood}}"')
-                : i18nText('feature.vtt.vtt-connected.aiGmSelected', { name }, '🎵 AI GM auto-selected "{{name}}"'), 'info');
-        }
+        const name = applyCue(data);
+        if (!name || name === 'stop') return;
+        if (data?.mood) showToast(i18nText("feature.vtt.vtt-connected.ambienceShiftingToValue", { value0: data.mood }, "🎵 Ambience shifting to \"{{value0}}\""), 'info');
+        else if (!data?.action || data.action === 'play') showToast(`🎵 Now playing: ${name}`, 'info');
     };
+    // Someone joined: the GM's client brings them up to date with the current mix and music.
+    const mixerJoinHandler = () => {
+        if (isDestroyed || !isGmLikeRole(getMyStoredRole())) return;
+        setTimeout(() => currentCues().forEach(cue => sendSoundboardCue(cue)), 800);
+    };
+    onWSEvent('player-joined', mixerJoinHandler);
+    wsListeners.set('player-joined:mixer', mixerJoinHandler);
     onWSEvent('soundboard-ambience', soundboardAmbienceHandler);
     wsListeners.set('soundboard-ambience', soundboardAmbienceHandler);
 
@@ -1598,7 +1584,9 @@ function setupWebSocketSync() {
 }
 
 function cleanupWebSocketListeners() {
-    for (const [event, handler] of wsListeners) {
+    for (const [key, handler] of wsListeners) {
+        // Keys may carry a ':suffix' when one event has several listeners.
+        const event = key.split(':')[0];
         try {
             offWSEvent(event, handler);
         } catch (e) {
@@ -2061,6 +2049,10 @@ export function render(el) {
         </div>
         <div id="presence-list"></div>
         </details>
+        <details class="vtt-status-more vtt-mixer-panel" data-vtt-remember="vtt.mixer.open">
+        <summary><span>🎚️ Table audio</span></summary>
+        <div id="vtt-mixer" class="vtt-mixer"></div>
+        </details>
         </div>
 
         <!-- GM Management -->
@@ -2257,6 +2249,7 @@ export function render(el) {
     renderVTTTimers();
     renderLocalPresence();
     renderVoiceClients();
+    renderMixer(q('#vtt-mixer'), { isGM: isGmLikeRole(getMyStoredRole()) });
     updateMessageCount();
     populateChatRecipients();
     updateCombatStatusUI();
@@ -2344,6 +2337,7 @@ export function destroy() {
         selectedCharUnsubscribe();
         selectedCharUnsubscribe = null;
     }
+    destroyMixer();
     if (presenceUnsubscribe) {
         presenceUnsubscribe();
         presenceUnsubscribe = null;
