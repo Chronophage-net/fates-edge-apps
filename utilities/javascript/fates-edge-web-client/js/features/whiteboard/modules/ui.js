@@ -1209,18 +1209,8 @@ function draw(e) {
 
     // Token drag
     if (isDraggingToken && draggedToken) {
-        const cellSize = state.gridCombat.cellSize || 40;
-        if (isKonrehActive() && window.konrehGame) {
-            const targetX = Math.floor(pos.x / cellSize);
-            const targetY = Math.floor(pos.y / cellSize);
-            if (targetX >= 0 && targetX < 8 && targetY >= 0 && targetY < 8) {
-                draggedToken.x = targetX * cellSize;
-                draggedToken.y = targetY * cellSize;
-            }
-        } else {
-            draggedToken.x = pos.x;
-            draggedToken.y = pos.y;
-        }
+        draggedToken.x = pos.x;
+        draggedToken.y = pos.y;
         restoreDrawings();
         renderGridCombat();
         return;
@@ -1333,41 +1323,6 @@ function endDrawing(e) {
     if (isDraggingToken) {
         if (draggedToken && tokenStartPos) {
             const cellSize = state.gridCombat.cellSize || 40;
-            if (isKonrehActive() && window.konrehGame) {
-                const fromX = Math.floor(tokenStartPos.x / cellSize);
-                const fromY = Math.floor(tokenStartPos.y / cellSize);
-                const toX = Math.floor(draggedToken.x / cellSize);
-                const toY = Math.floor(draggedToken.y / cellSize);
-                const validMoves = window.konrehGame.getValidMoves(draggedToken.id);
-                const validMove = validMoves.find(m => m.x === toX && m.y === toY);
-                if (validMove) {
-                    window.konrehGame.makeMove(draggedToken.id, validMove);
-                    if (validMove.capture) {
-                        state.gridCombat.tokens = state.gridCombat.tokens.filter(t => t.id !== validMove.targetId);
-                    }
-                    if (validMove.slideEnd) {
-                        draggedToken.x = validMove.slideEnd.x * cellSize;
-                        draggedToken.y = validMove.slideEnd.y * cellSize;
-                    } else {
-                        draggedToken.x = toX * cellSize;
-                        draggedToken.y = toY * cellSize;
-                    }
-                    logRecordingEvent('konreh_move', `Moved ${draggedToken.label} to (${toX}, ${toY}).`);
-                    showToast(i18nText("feature.whiteboard.modules.ui.validKonRehMove", null, "Valid Kon'reh Move"), 'success');
-                } else {
-                    draggedToken.x = tokenStartPos.x;
-                    draggedToken.y = tokenStartPos.y;
-                    showToast(i18nText("feature.whiteboard.modules.ui.invalidKonRehMove", null, "Invalid Kon'reh move!"), 'error');
-                }
-                saveWhiteboardData();
-                restoreDrawings();
-                renderGridCombat();
-                isDraggingToken = false;
-                draggedToken = null;
-                tokenStartPos = null;
-                document.getElementById('whiteboard-canvas').style.cursor = 'grab';
-                return;
-            }
 
             const cellsMoved = gridCellDistance(draggedToken, tokenStartPos, cellSize);
             if (cellsMoved > 0) {
