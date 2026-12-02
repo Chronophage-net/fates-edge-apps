@@ -73,22 +73,26 @@ const HERITAGES = [
 
 const ARMOR_TYPES = [
     { id: 'none', label: 'No Armor', xpCost: 0, conversion: 'Harm passes directly' },
-    { id: 'light', label: 'Light Armor (4 XP)', xpCost: 4, conversion: '1→1 Fatigue (min 1/hit)' },
-    { id: 'medium', label: 'Medium Armor (8 XP)', xpCost: 8, conversion: '2→1 Fatigue (min 1/hit)', penalty: '−1d physical skills' },
-    { id: 'heavy', label: 'Heavy Armor (12 XP)', xpCost: 12, conversion: '3→2 Fatigue (min 1/hit)', penalty: '−2d physical, no sprint in rough' }
+    // Player's Guide, Starting Gear Options: Light and Medium are free; Heavy is 4 XP at creation.
+    { id: 'light', label: 'Light Armor (Step 1, free)', xpCost: 0, conversion: 'Step 1: Harm 1 becomes 1 Fatigue', penalty: 'No penalty' },
+    { id: 'medium', label: 'Medium Armor (Step 2, free)', xpCost: 0, conversion: 'Step 2: Harm up to 2 becomes 1 Fatigue', penalty: '−1d Athletics and Stealth' },
+    { id: 'heavy', label: 'Heavy Armor (Step 3, 4 XP)', xpCost: 4, conversion: 'Step 3: Harm up to 3 becomes Fatigue', penalty: '−2d Athletics and Stealth; no sprinting' }
 ];
 
 const SHIELD_TYPES = [
     { id: 'none', label: 'No Shield', xpCost: 0 },
-    { id: 'buckler', label: 'Buckler (4 XP)', xpCost: 4 },
-    { id: 'heater', label: 'Heater (8 XP)', xpCost: 8 },
-    { id: 'pavise', label: 'Pavise (12 XP)', xpCost: 12 }
+    // Any shield is 2 XP at creation; off-hand, Light or Medium weapon only.
+    { id: 'buckler', label: 'Buckler (2 XP)', xpCost: 2 },
+    { id: 'heater', label: 'Heater (2 XP)', xpCost: 2 },
+    { id: 'pavise', label: 'Pavise (2 XP)', xpCost: 2 }
 ];
 
 const WEAPON_CLASSES = [
-    { id: 'light', label: 'Light Weapon (4 XP)', xpCost: 4, close: '+2d', near: '+1d', note: 'Fast, concealable. Free if basic.' },
-    { id: 'medium', label: 'Medium Weapon (8 XP)', xpCost: 8, close: '+1d', near: '+2d', note: 'Balanced, battlefield standard.' },
-    { id: 'heavy', label: 'Heavy Weapon (12 XP)', xpCost: 12, close: '−1d', near: '+3d', note: 'Punishing, slow. Set once/scene.' }
+    // Light and Medium weapons are free; a Heavy weapon is 4 XP at creation.
+    { id: 'light', label: 'Light Weapon (free)', xpCost: 0, close: '+2d', near: '+1d', note: 'Harm 1. Dagger, shortsword: fast, concealable.' },
+    { id: 'medium', label: 'Medium Weapon (free)', xpCost: 0, close: '+1d', near: '+2d', note: 'Harm 2. Longsword, spear: the battlefield standard.' },
+    { id: 'heavy', label: 'Heavy Weapon (4 XP)', xpCost: 4, close: '−1d', near: '+3d', note: 'Harm 3. Greatsword, halberd: threatens Reach.' },
+    { id: 'ranged', label: 'Ranged Weapon (free)', xpCost: 0, close: '−2d', near: '+2d', note: 'Bow, crossbow, thrown: Reach as Near, +1d at Far.' }
 ];
 
 const REGIONS = [
@@ -266,7 +270,7 @@ function calculateTotalXpSpent(d) {
     const shield = SHIELD_TYPES.find(s => s.id === (d.shieldType || 'none'));
     if (shield) spent += shield.xpCost;
     const weapon = WEAPON_CLASSES.find(w => w.id === (d.weaponClass || 'light'));
-    if (weapon && d.weaponClass !== 'light') spent += weapon.xpCost;
+    if (weapon) spent += weapon.xpCost;
     return spent;
 }
 
@@ -1536,9 +1540,11 @@ function renderStep3TalentsAndLoadout(d) {
 
             <h4 style="margin:0.8rem 0 0.2rem;" data-i18n="feature.characters.wizard.combatLoadout">⚔️ Combat Loadout</h4>
             <div class="info-box" style="font-size:0.75rem;">
-                Starting gear (free): One set of clothing, a Light weapon, Light armor (if needed), 
-                backpack, waterskin, 1d6 rations, utility knife, flint & steel, lantern/candle, 
-                and tools for your skills.
+                Starting gear (free): a Light, Medium or Ranged weapon; Light or Medium armor; clothing,
+                backpack, waterskin, 1d6 rations, utility knife, flint & steel, lantern/candle,
+                and tools for your skills. Heavier kit costs XP only now: a Heavy weapon or Heavy armor
+                is 4 XP, a shield 2 XP (off-hand, with a Light or Medium weapon). After creation, gear
+                comes through play at no XP cost.
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;">
                 <div>

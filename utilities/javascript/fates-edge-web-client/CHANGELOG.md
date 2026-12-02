@@ -2,6 +2,12 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Starting gear costs follow the Player's Guide
+
+- The character wizard charged XP for every armor, weapon and shield (Light armor 4, Medium 8, Heavy 12; shields 4 / 8 / 12; Medium and Heavy weapons 8 / 12). It now follows the Player's Guide's Starting Gear Options: Light and Medium weapons and armor are free, a Heavy weapon or Heavy armor is 4 XP, and any shield is 2 XP. The Ranged weapon is now offered at creation (free), and the starting-gear note says what costs XP and that later gear costs none.
+- The character editor (used after creation) no longer labels gear with XP prices, and its armor describes the SRD Step conversion and the actual penalties (−1d / −2d to Athletics and Stealth).
+- Validation: all 548 tests pass.
+
 ## 2026-12-02 — Dice roller: true pool preview, exact odds, roll for a character
 
 - The pool preview was wrong: it added Boons as dice and capped at 12, while the dice engine (correctly) spends each Boon on one step of Position, turns only steps past Dominant into dice, and caps the pool at 10 with extra dice as automatic successes. The preview now uses the engine's own rules: "5 dice · Controlled → Dominant · DV 3", with automatic successes and the Tier cap when they apply.
