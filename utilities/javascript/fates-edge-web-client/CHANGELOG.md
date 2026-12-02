@@ -2,6 +2,17 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — The VTT table plays by the SRD's combat rules
+
+- Weapon range dice counted twice: the Combat Actions panel added the weapon bonus into the Skill box, and the Quick Roller added it again from its Weapon and Range fields. Attacks now set those two fields and leave the bonus to the roller, which applies the one shared table. Passive talents are no longer added as dice to every attack; they're listed to apply when they fit.
+- Range bands include Reach. Attack buttons show each band's dice for your weapon, and when it can't reach at all.
+- The action menu is the SRD's: Charge, Skirmish, Sidestep Strike, Shove and Grapple fill the roller (Sidestep Strike worsens Position); Observe, Setup, Assist, Defend, Protect, Dash, Disengage and Interact are declared to the table in chat with their cost and effect. The homebrew "Aim" is gone, and the Sidestep Strike call into a tracker function that never existed is replaced.
+- Reactions: a new defense row prepares Body + Athletics, Melee or Endurance against DV = the adversary's Harm, filled in from the GM's tracker when the target is in it.
+- Common rolls are the twelve skills at their usual attribute, trained ones first, instead of borrowed names like Acrobatics, Medicine and Survival. Picking one clears a stale weapon choice.
+- The DV picker runs 1–8 (6–8 for Tier IV and for defending against heavy hitters) instead of stopping at "5+".
+- The sidebar combat card is one shared renderer for local and connected tables: round and who has yet to act, Reactions spent, adversary Resilience and Harm (puzzles marked), PC Harm, and range from the selected PC — which now matches the GM's "👤 Name" tracker entries.
+- Validation: all 544 tests pass.
+
 ## 2026-12-02 — Encounters run on the SRD's adversary rules
 
 - Adversaries have Resilience, not hit points: 3 at TL 1–4, 8 at TL 5–6, 8 per phase at TL 7–9 (two phases at TL 7, three at TL 8–9), taken from each bestiary entry where it has one. Puzzle adversaries — the bestiary's 36 creatures with a Resolution and no Resilience, and TL 10 — can't be hit down; the tracker shows their Resolution and a "Mark resolved" control. This replaces the tracker's old "TL + 2 Harm".

@@ -19,7 +19,7 @@
  */
 
 import { t as i18nText, tn as i18nPlural } from '@core/i18n.js';
-import { setupTableUI, showTimerForm } from './table-ui.js';
+import { setupTableUI, showTimerForm, renderMiniTrackerHtml } from './table-ui.js';
 import { vttStore, MAX_CONTROLLED_CHARACTERS } from '@core/vtt-store.js';
 import { getState, clearChatHistory, getCharacter, addVTTEvent, addSessionLogEntry, getCharacters, ensureCharacterDefaults, getStableClientId, onCharacterChange } from '@core/state.js';
 import { performRoll } from '@core/dice.js';
@@ -195,54 +195,15 @@ async function renderMiniTracker() {
     try {
         const combatModule = await import('@features/encounters/combat.js');
         const { resolveObjectiveType, isCombatType } = await import('@core/objective-types.js');
-        const trackerState = combatModule.getTrackerState();
-        if (!trackerState.combatants || trackerState.combatants.length === 0) {
-            el.innerHTML = '<div class="text-muted text-sm">No active encounter. Open Encounters to start one.</div>';
-            return;
-        }
-
-        const selected = vttStore.getSelectedCharacter();
-        const selfCombatant = selected
-            ? trackerState.combatants.find(c => (c.name || '').toLowerCase() === (selected.name || '').toLowerCase())
-            : null;
-
-        el.innerHTML = `
-            <div class="text-muted text-sm" style="margin-bottom:0.3rem;">Round ${trackerState.round || 0}</div>
-            <div style="display:flex;flex-direction:column;gap:0.15rem;">
-                ${trackerState.combatants.map(c => {
-                    const isActive = trackerState.activeCombatantIds ? trackerState.activeCombatantIds.includes(c.id) : c.id === trackerState.activeCombatantId;
-                    const weaponGlyph = { light: '🗡️', medium: '⚔️', heavy: '🔨', ranged: '🏹' }[c.weaponClass] || '';
-                    let rangeHtml = '';
-                    if (selfCombatant && selfCombatant.id !== c.id) {
-                        const band = combatModule.getRangeBandBetween(selfCombatant.id, c.id);
-                        const info = combatModule.getRangeBandInfo(band);
-                        rangeHtml = `<span class="vtt-stat-pill" style="background:${info.color}22;border:1px solid ${info.color};color:${info.color};font-size:0.7rem;" title="Range to ${escHtml(selfCombatant.name)}">${info.short}</span>`;
-                    }
-                    const isCombat = isCombatType(c.objectiveType);
-                    const objType = resolveObjectiveType(c.objectiveType, c);
-                    // Combat keeps the real Harm/Fatigue letters (H/F); other objective
-                    // types show their own progress-label initial + value instead so
-                    // players see the right terminology (e.g. lockpick's "Tumblers").
-                    const progressPill = c.harm > 0
-                        ? (isCombat
-                            ? `<span class="text-muted text-sm" style="color:var(--red);" title="Harm" data-i18n-attr="title:feature.vtt.vtt-connected.harm">H${c.harm}</span>`
-                            : `<span class="text-muted text-sm" style="color:var(--orange);" title="${escHtml(objType.progressLabel)}">${objType.icon}${c.harm}/${c.maxHarm}</span>`)
-                        : '';
-                    return `
-                        <div style="display:flex;align-items:center;gap:0.4rem;padding:0.25rem 0.3rem;border-radius:4px;${isActive ? 'background:var(--bg4);border-inline-start:2px solid var(--gold);' : ''}font-size:0.85rem;">
-                            <span style="flex:0 0 1.1rem;text-align:center;">${isActive ? '▶' : ''}</span>
-                            <span style="flex:0 0 auto;color:${c.type === 'player' ? 'var(--blue)' : 'var(--red)'};">${weaponGlyph}</span>
-                            <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(c.name)}</span>
-                            ${progressPill}
-                            ${(isCombat && c.fatigue > 0) ? `<span class="text-muted text-sm" title="Fatigue" data-i18n-attr="title:feature.vtt.vtt-connected.fatigue">F${c.fatigue}</span>` : ''}
-                            ${rangeHtml}
-                        </div>
-                    `;
-                }).join('')}
-            </div>
-        `;
+        el.innerHTML = renderMiniTrackerHtml(combatModule.getTrackerState(), {
+            selectedName: vttStore.getSelectedCharacter()?.name || '',
+            rangeBetween: combatModule.getRangeBandBetween,
+            rangeInfo: combatModule.getRangeBandInfo,
+            isCombatType,
+            resolveObjectiveType,
+        });
     } catch (err) {
-        console.debug('[VTT Connected] Mini tracker unavailable:', err?.message);
+        console.debug('[VTT] Mini tracker unavailable:', err?.message);
         el.innerHTML = '<div class="text-muted text-sm">Combat tracker unavailable.</div>';
     }
 }
@@ -2168,7 +2129,7 @@ export function render(el) {
                 <div class="vtt-field" style="flex:0 0 80px;">
                     <label data-i18n="feature.vtt.vtt-connected.dv">DV</label>
                     <select id="vtt-dv">
-                    <option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5+</option>
+                    <option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6 · Tier IV / defense</option><option value="7">7 · Tier IV / defense</option><option value="8">8 · Tier IV / defense</option>
                     </select>
                 </div>
                 <div class="vtt-field" style="flex:0 0 90px;">

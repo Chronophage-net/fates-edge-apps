@@ -23,6 +23,7 @@ import { escHtml, getStorage, setStorage, setHtml, createElement, sanitizeHtml }
 import { isConnectedToServer, getRoomCode, getSocketId, getConnectionMode, changeRole } from '@core/websocket.js';
 import { getOutcomeColor, getOutcomeLabel, getOutcomeClass } from '@core/dice.js';
 import { showToast } from '@components/Toast.js';
+import { commonRolls, SKILL_ATTRIBUTES } from './combat-rules.js';
 
 // ============================================================
 // Configuration
@@ -45,21 +46,9 @@ export const SENDER_TYPES = {
     DECK: 'Deck',
 };
 
-// Updated common rolls to match character skill names (lowercase, full names)
-export const COMMON_ROLLS = {
-    Stealth: { attr: 'body', skill: 'stealth' },
-    Investigate: { attr: 'wits', skill: 'insight' },
-    Perception: { attr: 'wits', skill: 'insight' },          // using insight for perception
-    Athletics: { attr: 'body', skill: 'athletics' },
-    Acrobatics: { attr: 'body', skill: 'athletics' },
-    Persuasion: { attr: 'presence', skill: 'sway' },
-    Deception: { attr: 'presence', skill: 'deception' },
-    Insight: { attr: 'wits', skill: 'insight' },
-    Survival: { attr: 'wits', skill: 'insight' },            // SRD: tracking and finding water are Wits + Insight
-    Medicine: { attr: 'wits', skill: 'craft' },            // Craft is lay knowledge; a body is a thing you mend
-    Arcana: { attr: 'wits', skill: 'arcana' },
-    Intimidation: { attr: 'presence', skill: 'sway' },       // using sway for intimidation
-};
+// Common rolls are the twelve skills at their usual attribute (see
+// combat-rules.js SKILL_ATTRIBUTES); kept as a named map for older callers.
+export const COMMON_ROLLS = Object.fromEntries(Object.entries(SKILL_ATTRIBUTES).map(([skill, attr]) => [skill[0].toUpperCase() + skill.slice(1), { attr, skill }]));
 
 function trustedSanitize(html) {
     // Use global DOMPurify if available
@@ -964,17 +953,17 @@ export function renderCommonRolls() {
             return;
         }
 
+        // The twelve skills at their usual attribute, trained ones first.
         let html = `<div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.4rem;">`;
-        for (const [label, config] of Object.entries(COMMON_ROLLS)) {
-            const attrVal = char[config.attr] ?? 3;
-            const skillVal = char.skills?.[config.skill] ?? 0;
+        for (const roll of commonRolls(char)) {
             html += `
-                <button class="btn btn-sm btn-secondary common-roll-btn" 
-                        data-attr="${attrVal}" 
-                        data-skill="${skillVal}"
-                        data-label="${label}"
+                <button class="btn btn-sm ${roll.skillValue ? 'btn-secondary' : 'btn-ghost'} common-roll-btn"
+                        data-attr="${roll.attrValue}"
+                        data-skill="${roll.skillValue}"
+                        data-label="${roll.label}"
+                        title="${roll.attr[0].toUpperCase() + roll.attr.slice(1)} + ${roll.label}${roll.skillValue ? '' : ' (untrained)'}"
                         style="font-size:0.8rem;padding:0.1rem 0.6rem;">
-                    ${label} (${attrVal}+${skillVal})
+                    ${roll.label} (${roll.attrValue}+${roll.skillValue})
                 </button>
             `;
         }
@@ -990,6 +979,8 @@ export function renderCommonRolls() {
                 const skillSelect = q('#vtt-skill');
                 if (attrSelect) attrSelect.value = attr;
                 if (skillSelect) skillSelect.value = skill;
+                const weaponSelect = q('#vtt-attack-type');
+                if (weaponSelect) weaponSelect.value = '';
                 const boonsInput = q('#vtt-boons');
                 if (boonsInput && char) {
                     boonsInput.value = char.boons || 0;

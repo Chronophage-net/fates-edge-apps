@@ -27,13 +27,14 @@
  * 1. Attribute pairings are defaults for this panel, not fixed rules.
  *    The core twelve skills apply under different attributes when the
  *    approach supports it; change SKILL_ATTR_MAP to suit the action.
- * 2. Weapon range modifiers (WEAPON_CLASS_MODS) mirror the Close/Near
- *    dice table on the character sheet (characters/editor.js
- *    WEAPON_CLASSES): Light +2d/+1d, Medium +1d/+2d, Heavy -1d/+3d.
- * 3. "Sidestep Strike" and "Grapple" are named, RAW maneuvers pulled
- *    from the Player's Guide. Anything marked "Homebrew" is a clearly
- *    optional convenience action, not an official rule — confirm with
- *    your table before using it as written.
+ * 2. Weapon range dice are NOT added here. Attacks set the roller's own
+ *    Weapon and Range fields, and the roller applies the one shared table
+ *    (core/talent-effects.js RANGE_BONUS_TABLE) — so the bonus counts once.
+ * 3. The action menu is the SRD's (7.11, 8.6, 8.11) plus the Player's
+ *    Guide Sidestep Strike: rolled actions fill the roller, the rest are
+ *    declared to the table in chat.
+ * 4. Reactions: a PC may spend one per turn to roll defense against an
+ *    adversary's pressure at DV = that adversary's Harm.
  */
 
 import { t as i18nText } from '@core/i18n.js';
@@ -41,76 +42,7 @@ import { vttStore } from '@core/vtt-store.js';
 import { q, qa } from './vtt-core.js';
 import { escHtml } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
-
-// ============================================================
-// CONFIG — tweak here if your table's conventions differ
-// ============================================================
-
-const SKILL_ATTR_MAP = {
-    melee: 'body',
-    athletics: 'body',
-    ranged: 'wits',
-    insight: 'wits',
-    sway: 'presence',
-};
-
-// Melee covers close combat armed or unarmed, so both buttons roll the same
-// skill. The unarmed button is kept because players reach for it by name.
-const ATTACK_SKILLS = [
-    { key: 'melee', label: 'Melee', icon: '⚔️' },
-    { key: 'ranged', label: 'Ranged', icon: '🏹' },
-    { key: 'melee', label: 'Melee (unarmed)', icon: '🥊' },
-];
-
-// Mirrors characters/editor.js WEAPON_CLASSES close/near dice notes.
-const WEAPON_CLASS_MODS = {
-    light: { close: 2, near: 1, label: 'Light Weapon' },
-    medium: { close: 1, near: 2, label: 'Medium Weapon' },
-    heavy: { close: -1, near: 3, label: 'Heavy Weapon' },
-};
-
-// Narrative range bands — same concept/labels as the GM Tracker's
-// RANGE_BANDS in encounters/combat.js, kept as a local copy so this
-// panel works even when the Tracker isn't open.
-const RANGE_BANDS = [
-    { key: 'close', label: 'Close', color: 'var(--red)', weaponKey: 'close' },
-    { key: 'near', label: 'Near', color: 'var(--gold)', weaponKey: 'near' },
-    { key: 'far', label: 'Far', color: 'var(--blue)', weaponKey: null },
-    { key: 'absent', label: 'Absent', color: 'var(--text3)', weaponKey: null },
-];
-
-// Named, RAW maneuvers. `requires(skills)` decides whether the button
-// shows for the selected character.
-const MANEUVERS = [
-    {
-        id: 'sidestep-strike',
-        label: 'Sidestep Strike',
-        icon: '↪️',
-        raw: true,
-        requires: (sk) => (sk.melee || 0) >= 1,
-        effect: 'Move one range band as part of a melee attack; your Position worsens by one step.',
-        skillKey: 'melee',
-        worsensPosition: true, // 👈 NEW: bridges to combat.js's tracked Position
-    },
-    {
-        id: 'grapple',
-        label: 'Grapple',
-        icon: '🤼',
-        raw: true,
-        requires: (sk) => (sk.melee || 0) >= 1 || (sk.athletics || 0) >= 1,
-        effect: 'Opposed Body+Melee vs. Body+Athletics. Target becomes Engaged and suffers -1 die until they break free.',
-        skillKey: 'melee',
-    },
-    {
-        id: 'aim',
-        label: 'Aim (Homebrew)',
-        icon: '🎯',
-        raw: false,
-        requires: (sk) => (sk.ranged || 0) >= 1,
-        effect: 'Spend the action to steady your shot: +1 die on your next Ranged attack this scene, but you can\'t move first. Confirm with your GM — this is a table convenience, not an official rule.',
-        skillKey: 'ranged',
-    },
-];
+import { RANGE_BANDS, SKILL_ATTRIBUTES, actionsFor, weaponAtRange, worsenPosition, defenseDv } from './combat-rules.js';
 
 // ============================================================
 // STATE — per-scene use tracking for active/reactive talents
@@ -140,12 +72,6 @@ export function resetCombatScene() {
 // HELPERS
 // ============================================================
 
-function parseDiceBonus(text) {
-    if (!text) return 0;
-    const m = String(text).match(/\+\s*(\d+)\s*(?:d\b|die|dice)/i);
-    return m ? parseInt(m[1], 10) : 0;
-}
-
 function isCombatTalent(t) {
     if (!t) return false;
     const cat = (t.category || '').toLowerCase();
@@ -154,22 +80,22 @@ function isCombatTalent(t) {
     return /melee|ranged|weapon|attack|defense|harm\b|damage/.test(text);
 }
 
-function getEquippedWeaponMod(char, rangeKey) {
-    const weaponMod = WEAPON_CLASS_MODS[char.weaponClass];
-    if (!weaponMod || !rangeKey) return null;
-    const bonus = weaponMod[rangeKey];
-    if (bonus === undefined) return null;
-    return { bonus, label: weaponMod.label };
+function setField(selector, value) {
+    const el = q(selector);
+    if (!el || value === undefined) return;
+    if (el.tagName === 'SELECT' && ![...(el.options || [])].some(o => o.value === String(value))) return;
+    el.value = String(value);
 }
 
-function setRollerFields({ attrKey, effectiveSkill, boons }) {
-    const attrInput = q('#vtt-attr');
-    const skillInput = q('#vtt-skill');
-    const boonsInput = q('#vtt-boons');
-    const state = vttStore.getSelectedCharacter();
-    if (attrInput) attrInput.value = state ? (state[attrKey] ?? 1) : 1;
-    if (skillInput) skillInput.value = Math.max(0, effectiveSkill);
-    if (boonsInput && boons !== undefined) boonsInput.value = boons;
+/** Fill the Quick Roller. Weapon and range go in their own fields so the roller applies them once. */
+function prepareRoll(char, { attr, skill, dv, position, weaponClass = '', range = '' }) {
+    setField('#vtt-attr', Number(char[attr]) || 1);
+    setField('#vtt-skill', Math.max(0, Number(char.skills?.[skill]) || 0));
+    setField('#vtt-boons', char.boons ?? 0);
+    setField('#vtt-attack-type', weaponClass);
+    setField('#vtt-range', range);
+    if (dv !== undefined) setField('#vtt-dv', dv);
+    if (position) setField('#vtt-pos', position);
 }
 
 function scrollToRoller() {
@@ -180,6 +106,11 @@ function scrollToRoller() {
 function flashRollerNote(text) {
     const output = q('#vtt-roll-output');
     if (output) output.innerHTML = `<span style="color:var(--text2);">⚡ ${escHtml(text)}</span>`;
+}
+
+function declare(char, text) {
+    if (typeof window.sendToVTT === 'function') window.sendToVTT(text, char.name || 'Player');
+    else showToast(text, 'info');
 }
 
 // ============================================================
@@ -202,7 +133,8 @@ async function getLiveTargets(selfName) {
     if (!combat || typeof combat.isTrackerOpen !== 'function') return [];
     try {
         const list = typeof combat.getLiveCombatants === 'function' ? combat.getLiveCombatants() : [];
-        return list.filter(c => (c.name || '').toLowerCase() !== (selfName || '').toLowerCase());
+        const bare = name => String(name || '').replace(/^👤\s*/, '').trim().toLowerCase();
+        return list.filter(c => c.type !== 'player' && bare(c.name) !== bare(selfName));
     } catch (e) {
         return [];
     }
@@ -229,7 +161,7 @@ async function syncRangeToTracker(selfName, targetName, bandKey) {
 }
 
 // ============================================================
-// LOCAL RANGE STATE (per-selected-character, purely UI-side)
+// LOCAL STATE (per-selected-character, purely UI-side)
 // ============================================================
 
 let currentTargetName = '';
@@ -256,6 +188,8 @@ export function renderCombatActions() {
     });
 }
 
+const label = text => `<div style="font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.25rem;">${text}</div>`;
+
 async function renderForCharacter(container, char) {
     const skills = char.skills || {};
     const talents = char.talents || [];
@@ -264,107 +198,78 @@ async function renderForCharacter(container, char) {
     const activeTalents = combatTalents.filter(t => (t.activation || 'passive') !== 'passive');
 
     const targets = await getLiveTargets(char.name);
-    if (!targets.some(t => t.name === currentTargetName)) {
-        currentTargetName = targets[0]?.name || '';
-    }
+    if (!targets.some(t => t.name === currentTargetName)) currentTargetName = targets[0]?.name || '';
+    const target = targets.find(t => t.name === currentTargetName);
 
-    // ---- Range / Target picker ----
     const targetOptions = targets.length
-        ? targets.map(t => `<option value="${escHtml(t.name)}" ${t.name === currentTargetName ? 'selected' : ''}>${escHtml(t.name)}${t.position ? ` (${t.position})` : ''}</option>`).join('')
-        : `<option value="" data-i18n="feature.vtt.combat-actions.noLiveTargetsOpenGMSCombat">No live targets (open GM's Combat Tracker to sync)</option>`;
+        ? targets.map(t => `<option value="${escHtml(t.name)}" ${t.name === currentTargetName ? 'selected' : ''}>${escHtml(t.name)}${t.dealsHarm ? ` · Harm ${t.dealsHarm}` : ''}${t.status === 'defeated' ? ' · down' : ''}</option>`).join('')
+        : `<option value="">No live targets (the GM's tracker isn't open)</option>`;
 
     const rangeChips = RANGE_BANDS.map(b => `
-        <button class="btn btn-xs combat-range-btn" data-range="${b.key}"
+        <button class="btn btn-xs combat-range-btn" data-range="${b.key}" aria-pressed="${b.key === currentRangeKey}"
             style="background:${b.key === currentRangeKey ? b.color : 'var(--bg4)'};color:${b.key === currentRangeKey ? 'white' : 'var(--text2)'};border:none;">
             ${escHtml(b.label)}
-        </button>
-    `).join('');
+        </button>`).join('');
 
-    // ---- Attack buttons ----
-    const attackButtons = ATTACK_SKILLS
-        .filter(a => (skills[a.key] || 0) > 0)
-        .map(a => {
-            const rangeInfo = RANGE_BANDS.find(b => b.key === currentRangeKey);
-            const weaponMod = (a.key === 'melee' || a.key === 'ranged')
-                ? getEquippedWeaponMod(char, rangeInfo?.weaponKey)
-                : null;
-            const modNote = weaponMod ? ` (${weaponMod.bonus >= 0 ? '+' : ''}${weaponMod.bonus}d ${weaponMod.label})` : '';
-            return `
-                <button class="btn btn-sm btn-primary combat-attack-btn" data-skill="${a.key}"
-                    style="font-size:0.85rem;">
-                    ${a.icon} ${escHtml(a.label)} Attack (${skills[a.key]})${modNote}
-                </button>
-            `;
-        }).join('');
-
-    // ---- Maneuver buttons ----
-    const maneuverButtons = MANEUVERS
-        .filter(m => m.requires(skills))
-        .map(m => `
-            <button class="btn btn-sm btn-secondary combat-maneuver-btn" data-maneuver="${m.id}"
-                title="${escHtml(m.effect)}" style="font-size:0.8rem;">
-                ${m.icon} ${escHtml(m.label)}${m.raw ? '' : ' 🛠️'}
-            </button>
-        `).join('');
-
-    // ---- Passive talent chips ----
-    const passiveChips = passiveTalents.map(t => `
-        <span class="badge" title="${escHtml(t.effect || t.description || '')}"
-            style="background:var(--bg4);color:var(--text2);font-size:0.7rem;padding:0.15rem 0.5rem;border-radius:10px;border:1px solid var(--border);">
-            🔄 ${escHtml(t.name)}
-        </span>
-    `).join(' ');
-
-    // ---- Active/reactive talent buttons (with use tracking) ----
-    const activeButtons = activeTalents.map(t => {
-        const uses = getUseCount(char.id, t.name);
-        const limit = t.useLimit || 'custom';
-        const oncePerScene = limit === 'once-scene';
-        const usedUp = oncePerScene && uses >= 1;
-        return `
-            <button class="btn btn-sm ${usedUp ? '' : 'btn-gold'} combat-talent-btn" data-talent="${escHtml(t.name)}"
-                ${usedUp ? 'disabled' : ''} title="${escHtml(t.effect || t.description || '')}"
-                style="font-size:0.8rem;${usedUp ? 'opacity:0.5;' : ''}">
-                ⚡ ${escHtml(t.name)} ${oncePerScene ? (usedUp ? '(used)' : '(1/scene)') : ''}
-            </button>
-        `;
+    // Attacks: melee uses the character's weapon class; ranged uses "ranged".
+    const attacks = [
+        { skill: 'melee', icon: '⚔️', label: 'Melee', weapon: char.weaponClass && char.weaponClass !== 'ranged' ? char.weaponClass : '' },
+        { skill: 'ranged', icon: '🏹', label: 'Ranged', weapon: 'ranged' },
+    ].filter(a => (skills[a.skill] || 0) > 0);
+    const attackButtons = attacks.map(a => {
+        const at = a.weapon ? weaponAtRange(a.weapon, currentRangeKey) : null;
+        const note = at ? (at.blocked ? ' — out of reach' : ` ${at.bonus >= 0 ? '+' : ''}${at.bonus}d`) : '';
+        return `<button class="btn btn-sm ${at?.blocked ? 'btn-ghost' : 'btn-primary'} combat-attack-btn" data-skill="${a.skill}" data-weapon="${a.weapon}" style="font-size:0.85rem;"
+            title="${escHtml(`${SKILL_ATTRIBUTES[a.skill]} + ${a.label} at ${currentRangeKey}${a.weapon ? ` with a ${a.weapon} weapon` : ''}`)}">
+            ${a.icon} ${a.label} attack (${skills[a.skill]})${note}</button>`;
     }).join('');
 
+    const actions = actionsFor(skills);
+    const actionButtons = actions.map(a => `
+        <button class="btn btn-sm ${a.roll ? 'btn-secondary' : 'btn-ghost'} combat-action-btn" data-action="${a.id}" title="${escHtml(`${a.costs}. ${a.effect}`)}" style="font-size:0.8rem;">
+            ${a.icon} ${escHtml(a.label)}${a.roll ? ' 🎲' : ''}
+        </button>`).join('');
+
+    const harm = target?.dealsHarm || 0;
+    const defenseHtml = `
+        <div>
+            ${label('🛡️ Reaction — defend against a hit')}
+            <div style="font-size:0.75rem;color:var(--text2);margin-bottom:0.3rem;">One Reaction per turn (a second costs 1 Boon). Roll against DV = the adversary's Harm${harm ? ` — <strong>DV ${defenseDv(harm)}</strong> for ${escHtml(target.name)}` : ''}. Success avoids the Harm, a Partial halves it, a Miss takes it.</div>
+            <div style="display:flex;gap:0.3rem;flex-wrap:wrap;align-items:center;">
+                <label style="font-size:0.75rem;color:var(--text2);">Harm <input type="number" id="combat-defense-harm" min="1" max="8" value="${harm || 2}" style="width:3.5rem;"></label>
+                <button class="btn btn-sm btn-secondary combat-defend-btn" data-skill="athletics">🏃 Dodge (Body + Athletics)</button>
+                <button class="btn btn-sm btn-secondary combat-defend-btn" data-skill="melee">⚔️ Parry (Body + Melee)</button>
+                <button class="btn btn-sm btn-secondary combat-defend-btn" data-skill="endurance">🪨 Endure (Body + Endurance)</button>
+            </div>
+        </div>`;
+
+    const activeButtons = activeTalents.map(t => {
+        const uses = getUseCount(char.id, t.name);
+        const oncePerScene = (t.useLimit || 'custom') === 'once-scene';
+        const usedUp = oncePerScene && uses >= 1;
+        return `<button class="btn btn-sm ${usedUp ? '' : 'btn-gold'} combat-talent-btn" data-talent="${escHtml(t.name)}"
+            ${usedUp ? 'disabled' : ''} title="${escHtml(t.effect || t.description || '')}" style="font-size:0.8rem;${usedUp ? 'opacity:0.5;' : ''}">
+            ⚡ ${escHtml(t.name)} ${oncePerScene ? (usedUp ? '(used)' : '(1/scene)') : ''}</button>`;
+    }).join('');
+    const passiveChips = passiveTalents.map(t => `
+        <span class="badge" title="${escHtml(t.effect || t.description || '')}"
+            style="background:var(--bg4);color:var(--text2);font-size:0.7rem;padding:0.15rem 0.5rem;border-radius:10px;border:1px solid var(--border);">🔄 ${escHtml(t.name)}</span>`).join(' ');
+
     container.innerHTML = `
-        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+        <div style="display:flex;flex-direction:column;gap:0.7rem;">
+            <div style="font-size:0.75rem;color:var(--text2);">Each turn: 1 Action + 1 Move. No initiative — take the spotlight when the fiction offers it.</div>
             <div>
-                <div style="font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.25rem;">
-                    📏 Range to target
-                </div>
+                ${label('📏 Target and range')}
                 <div style="display:flex;gap:0.3rem;flex-wrap:wrap;align-items:center;">
-                    <select id="combat-target-select" style="font-size:0.8rem;padding:0.15rem 0.4rem;">${targetOptions}</select>
+                    <select id="combat-target-select" style="font-size:0.8rem;padding:0.15rem 0.4rem;" aria-label="Target">${targetOptions}</select>
                     ${rangeChips}
                 </div>
             </div>
-
-            ${attackButtons ? `
-            <div>
-                <div style="font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.25rem;">⚔️ Attacks</div>
-                <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${attackButtons}</div>
-            </div>` : `<div style="color:var(--text3);font-size:0.8rem;">No combat skills purchased yet.</div>`}
-
-            ${maneuverButtons ? `
-            <div>
-                <div style="font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.25rem;">🎯 Maneuvers</div>
-                <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${maneuverButtons}</div>
-            </div>` : ''}
-
-            ${activeButtons ? `
-            <div>
-                <div style="font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.25rem;">✨ Talents (active)</div>
-                <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${activeButtons}</div>
-            </div>` : ''}
-
-            ${passiveChips ? `
-            <div>
-                <div style="font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.25rem;">🔄 Talents (passive — always on)</div>
-                <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${passiveChips}</div>
-            </div>` : ''}
+            ${attackButtons ? `<div>${label('⚔️ Attack')}<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${attackButtons}</div></div>` : `<div style="color:var(--text3);font-size:0.8rem;">No Melee or Ranged rating yet.</div>`}
+            <div>${label('🎯 Actions — 🎲 fills the roller, the rest are declared in chat')}<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${actionButtons}</div></div>
+            ${defenseHtml}
+            ${activeButtons ? `<div>${label('✨ Talents (active)')}<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${activeButtons}</div></div>` : ''}
+            ${passiveChips ? `<div>${label('🔄 Talents (passive — apply them when they fit)')}<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${passiveChips}</div></div>` : ''}
         </div>
     `;
 
@@ -376,27 +281,22 @@ async function renderForCharacter(container, char) {
 // ============================================================
 
 function attachActionEvents(container, char) {
-    const skills = char.skills || {};
     const combatTalents = (char.talents || []).filter(isCombatTalent);
-    const passiveBonusTotal = combatTalents
-        .filter(t => (t.activation || 'passive') === 'passive')
-        .reduce((sum, t) => sum + parseDiceBonus(t.effect || t.description), 0);
 
     container.querySelector('#combat-target-select')?.addEventListener('change', (e) => {
         currentTargetName = e.target.value;
+        renderForCharacter(container, char);
     });
 
     container.querySelectorAll('.combat-range-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
             currentRangeKey = btn.dataset.range;
+            setField('#vtt-range', currentRangeKey);
             if (currentTargetName) {
                 const synced = await syncRangeToTracker(char.name, currentTargetName, currentRangeKey);
-                showToast(
-                    synced
-                        ? `📏 Range to ${currentTargetName} set to ${currentRangeKey} (synced to GM Tracker).`
-                        : `📏 Range to ${currentTargetName} set to ${currentRangeKey} (narrative only — GM Tracker not open/linked).`,
-                    'info'
-                );
+                showToast(synced
+                    ? `📏 Range to ${currentTargetName}: ${currentRangeKey} (synced to the GM's tracker).`
+                    : `📏 Range to ${currentTargetName}: ${currentRangeKey} (narrative — the GM's tracker isn't linked).`, 'info');
             }
             await renderForCharacter(container, char);
         });
@@ -404,39 +304,40 @@ function attachActionEvents(container, char) {
 
     container.querySelectorAll('.combat-attack-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            const skillKey = btn.dataset.skill;
-            const attrKey = SKILL_ATTR_MAP[skillKey] || 'body';
-            const rangeInfo = RANGE_BANDS.find(b => b.key === currentRangeKey);
-            const weaponMod = (skillKey === 'melee' || skillKey === 'ranged')
-                ? getEquippedWeaponMod(char, rangeInfo?.weaponKey)
-                : null;
-            const effectiveSkill = (skills[skillKey] || 0) + (weaponMod?.bonus || 0) + passiveBonusTotal;
-            setRollerFields({ attrKey, effectiveSkill, boons: char.boons ?? 0 });
-            flashRollerNote(`${skillKey} attack prepared (${attrKey} ${char[attrKey] ?? 1} + skill ${effectiveSkill}${currentTargetName ? ` vs ${currentTargetName}` : ''})`);
+            const skill = btn.dataset.skill;
+            const weapon = btn.dataset.weapon || '';
+            const at = weapon ? weaponAtRange(weapon, currentRangeKey) : null;
+            prepareRoll(char, { attr: SKILL_ATTRIBUTES[skill], skill, weaponClass: weapon, range: weapon ? currentRangeKey : '' });
+            flashRollerNote(`${skill} attack prepared${currentTargetName ? ` vs ${currentTargetName}` : ''} at ${currentRangeKey}${at ? (at.blocked ? ' — your weapon cannot reach that band' : ` (${at.bonus >= 0 ? '+' : ''}${at.bonus}d applied by the roller)`) : ''}. The GM sets DV and Position.`);
             scrollToRoller();
         });
     });
 
-    container.querySelectorAll('.combat-maneuver-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-            const maneuver = MANEUVERS.find(m => m.id === btn.dataset.maneuver);
-            if (!maneuver) return;
-            const attrKey = SKILL_ATTR_MAP[maneuver.skillKey] || 'body';
-            const effectiveSkill = (skills[maneuver.skillKey] || 0) + passiveBonusTotal;
-            setRollerFields({ attrKey, effectiveSkill, boons: char.boons ?? 0 });
-            flashRollerNote(`${maneuver.label} prepared — ${maneuver.effect}`);
-            scrollToRoller();
-
-            // 👇 NEW: maneuvers that worsen Position (e.g. Sidestep Strike)
-            // push that change to the GM's Combat Tracker, if it's open.
-            if (maneuver.worsensPosition) {
-                const combat = await getCombatModule();
-                const newPos = combat?.worsenTrackerPositionByName?.(char.name);
-                if (newPos) {
-                    showToast(i18nText("feature.vtt.combat-actions.valueSPositionWorsenedToValueSynced", { value0: char.name, value1: newPos }, "🧭 {{value0}}'s Position worsened to {{value1}} (synced to GM Tracker)."), 'warning');
-                    renderForCharacter(container, char);
-                }
+    container.querySelectorAll('.combat-action-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const action = actionsFor(char.skills || {}).find(a => a.id === btn.dataset.action);
+            if (!action) return;
+            if (!action.roll) {
+                declare(char, `${action.icon} ${char.name || 'A character'} — ${action.label} (${action.costs}): ${action.effect}`);
+                return;
             }
+            const isAttack = ['charge', 'skirmish', 'sidestep'].includes(action.id);
+            const weapon = !isAttack ? '' : action.id === 'skirmish' ? 'ranged' : (char.weaponClass && char.weaponClass !== 'ranged' ? char.weaponClass : '');
+            const position = action.worsens ? worsenPosition(q('#vtt-pos')?.value || 'controlled') : undefined;
+            prepareRoll(char, { ...action.roll, position, weaponClass: weapon, range: weapon ? currentRangeKey : '' });
+            flashRollerNote(`${action.label} (${action.costs}): ${action.effect}`);
+            declare(char, `${action.icon} ${char.name || 'A character'} — ${action.label} (${action.costs})${currentTargetName ? ` → ${currentTargetName}` : ''}.`);
+            scrollToRoller();
+        });
+    });
+
+    container.querySelectorAll('.combat-defend-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const harm = Number(container.querySelector('#combat-defense-harm')?.value) || 1;
+            const skill = btn.dataset.skill;
+            prepareRoll(char, { attr: 'body', skill, dv: defenseDv(harm) });
+            flashRollerNote(`Reaction prepared: Body + ${skill} vs DV ${defenseDv(harm)} (Harm ${harm}). Success avoids it, a Partial halves it (round up), a Miss takes it — then Armor converts.`);
+            scrollToRoller();
         });
     });
 
@@ -445,19 +346,11 @@ function attachActionEvents(container, char) {
             const name = btn.dataset.talent;
             const talent = combatTalents.find(t => t.name === name);
             if (!talent) return;
-            const limit = talent.useLimit || 'custom';
-            if (limit === 'once-scene' && getUseCount(char.id, name) >= 1) {
+            if ((talent.useLimit || 'custom') === 'once-scene' && getUseCount(char.id, name) >= 1) {
                 showToast(i18nText("feature.vtt.combat-actions.valueHasAlreadyBeenUsedThisScene", { value0: name }, "{{value0}} has already been used this scene."), 'warning');
                 return;
             }
             markUsed(char.id, name);
-            const bonus = parseDiceBonus(talent.effect || talent.description);
-            if (bonus > 0) {
-                // Apply on top of whatever's currently in the roller, so it can
-                // stack with an attack just prepared.
-                const skillInput = q('#vtt-skill');
-                if (skillInput) skillInput.value = (parseInt(skillInput.value, 10) || 0) + bonus;
-            }
             showToast(i18nText("feature.vtt.combat-actions.valueValue", { value0: name, value1: talent.effect || talent.description || i18nText('common.activated', null, 'Activated.') }, "⚡ {{value0}}: {{value1}}"), 'success');
             renderForCharacter(container, char);
         });
