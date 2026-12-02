@@ -33,7 +33,7 @@ function draw() {
     if (!container) return;
     const selected = ui.selectedId == null ? null : findEncounter(ui.selectedId);
     container.innerHTML = selected
-        ? renderScene({ ...selected, aftermath: ui.drafts[selected.id] ?? selected.aftermath }, isGM())
+        ? renderScene({ ...selected, aftermath: ui.drafts[selected.id] ?? selected.aftermath }, isGM(), getState().timers || [])
         : renderShell(encounters(), ui, isGM());
     if (!selected) { renderList(); renderBestiary(); }
     attachEvents();
@@ -106,6 +106,14 @@ export function attachEvents() {
         if (action === 'view') { ui.view = id; ui.selectedId = null; draw(); return; }
         if (action === 'back') { ui.selectedId = null; ui.view = 'library'; draw(); return; }
         if (action === 'open') { ui.selectedId = id; draw(); return; }
+        if (action === 'open-timers') { location.hash = 'timers'; return; }
+        if (action === 'add-timer') {
+            if (!isGM()) return showToast('Only the GM can create timers.', 'error');
+            const encounter = findEncounter(id);
+            try { sessionStorage.setItem('fe-pending-timer', JSON.stringify({ encounterId: id, kind: 'threat', name: encounter ? `${encounter.title}: ` : '' })); } catch {}
+            location.hash = 'timers';
+            return;
+        }
         if (action === 'creature') {
             const creature = bestiaryData.find(e => e.name === id);
             if (creature) showCreatureDetail(creature, { readOnly: true });

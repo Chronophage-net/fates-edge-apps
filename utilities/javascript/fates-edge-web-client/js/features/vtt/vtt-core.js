@@ -1008,13 +1008,16 @@ export function renderVTTTimers() {
 
     if (timerUnsubscribe) timerUnsubscribe();
     timerUnsubscribe = vttStore.subscribe('timers', (timers) => {
-        if (!timers || timers.length === 0) {
+        // Shelved timers stay out of the shared space (SRD timer load).
+        const inPlay = (timers || []).filter(tm => tm.active !== false);
+        if (inPlay.length === 0) {
             setHtml(list, `<div class="empty-state" style="text-align:center;padding:0.8rem;color:var(--text3);font-size:0.9rem;" data-i18n="feature.vtt.vtt-core.noActiveTimers">⏱️ No active timers</div>`);
             return;
         }
         let html = '';
-        for (const timer of timers) {
-            const name = timer.name || 'Timer';
+        for (const timer of inPlay) {
+            const kindIcon = { progress: '🏁', threat: '⚠️', contest: '⚖️' }[timer.kind] || '';
+            const name = `${kindIcon ? kindIcon + ' ' : ''}${timer.name || 'Timer'}`;
             const current = timer.current || 0;
             const segments = timer.segments || 1;
             const progress = segments > 0 ? Math.min((current / segments) * 100, 100) : 0;
@@ -1028,6 +1031,7 @@ export function renderVTTTimers() {
                     <div style="width:100%;height:6px;background:var(--bg4);border-radius:3px;margin-top:4px;overflow:hidden;">
                         <div style="width:${progress}%;height:100%;background:${isComplete ? 'var(--red)' : 'var(--gold)'};border-radius:3px;transition:width 0.3s;"></div>
                     </div>
+                    ${timer.consequence ? `<div style="font-size:0.75rem;color:var(--text3);margin-top:2px;">${isComplete ? 'Full: ' : 'When it fills: '}${escHtml(timer.consequence)}</div>` : ''}
                 </div>
             `;
         }

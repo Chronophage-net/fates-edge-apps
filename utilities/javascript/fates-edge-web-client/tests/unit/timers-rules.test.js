@@ -27,3 +27,15 @@ describe('timers: SRD rules', () => {
         assertEqual(loadWarning([...many.slice(0, 3), { segments: 4, current: 0, active: false }]), '');
     });
 });
+
+import { renderScene } from '../../js/features/encounters/workspace.js';
+describe('timers: shown in the encounter they belong to', () => {
+    it('lists the scene’s timers and offers the GM a new one', () => {
+        const e = { id: 'e1', title: 'Ambush', adversaries: [] };
+        const timers = [{ id: 't', name: 'Reinforcements <b>', kind: 'threat', segments: 6, current: 2, encounterId: 'e1' }, { id: 'u', name: 'Elsewhere', encounterId: 'e2' }];
+        const gm = renderScene(e, true, timers);
+        assert(gm.includes('Reinforcements &lt;b&gt;')); assert(gm.includes('2/6')); assertFalse(gm.includes('Elsewhere'));
+        assert(gm.includes('data-enc-action="add-timer"'));
+        assertFalse(renderScene(e, false, timers).includes('data-enc-action="add-timer"'));
+    });
+});

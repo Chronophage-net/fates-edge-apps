@@ -4143,3 +4143,10 @@ body::before {
 .timer-gm-actions { display:flex; flex-wrap:wrap; gap:.25rem; margin-inline-start:auto; }
 .timer-load-warning { background:var(--bg3); border-inline-start:3px solid var(--orange); padding:.5rem .7rem; border-radius:6px; }
 .timer-shelf { margin-top:1rem; } .timer-shelf summary { cursor:pointer; font-weight:600; margin-bottom:.5rem; }
+
+/* A nav entry that belongs under the one above it (Timers under Encounters). */
+.nav-item.nav-subitem { padding-inline-start: 2rem; font-size: 0.85rem; position: relative; }
+.nav-item.nav-subitem::before { content: ''; position: absolute; inset-inline-start: 1.15rem; top: 0; bottom: 50%; width: 0.5rem; border-inline-start: 1px solid var(--border); border-bottom: 1px solid var(--border); border-end-start-radius: 4px; }
+@media (max-width: 900px) { .nav-item.nav-subitem { padding-inline-start: 0.75rem; } .nav-item.nav-subitem::before { display: none; } }
+.enc-timers { list-style:none; margin:.3rem 0 .6rem; padding:0; display:flex; flex-direction:column; gap:.3rem; }
+.enc-timers li { display:flex; justify-content:space-between; gap:.5rem; padding:.35rem .5rem; background:var(--bg3); border-radius:6px; }
