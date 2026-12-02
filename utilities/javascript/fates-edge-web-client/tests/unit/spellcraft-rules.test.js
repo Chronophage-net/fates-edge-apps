@@ -1,0 +1,170 @@
+import { describe, it, assert, assertEqual, assertTrue, assertFalse } from '../runner.js';
+import { castingOutcome, backlashText, castingOdds, dvCeiling, BACKLASH_MENU, elementalFlavor } from '../../js/features/spellcraft/casting.js';
+import { workingDv, positionWith, resolveWorking, readPrices, payPrice, resolveIdentityCheck, IDENTITY_MAX } from '../../js/features/spellcraft/witchcraft-rules.js';
+
+describe('free casting: Backlash', () => {
+    it('gives no Backlash on a clean success or a single 1', () => {
+        assertEqual(castingOutcome({ successes: 3, storyBeats: 0 }, 3).consequences, 0);
+        const one = castingOutcome({ successes: 3, storyBeats: 1 }, 3);
+        assertEqual(one.outcome, 'sb');
+        assertFalse(one.fallout);
+    });
+    it('brings elemental fallout on a success with two or more 1s', () => {
+        assertTrue(castingOutcome({ successes: 4, storyBeats: 2 }, 3).fallout);
+        assert(/fallout/.test(backlashText(castingOutcome({ successes: 4, storyBeats: 2 }, 3))));
+    });
+    it('costs one consequence and 1 Boon on a Partial, two and 2 Boons on a Miss', () => {
+        const partial = castingOutcome({ successes: 1, storyBeats: 0 }, 3);
+        assertEqual(partial.consequences, 1); assertEqual(partial.boons, 1);
+        const miss = castingOutcome({ successes: 0, storyBeats: 3 }, 3);
+        assertEqual(miss.consequences, 2); assertEqual(miss.boons, 2);
+    });
+    it('keeps Corruption off the Backlash menu', () => {
+        assertEqual(BACKLASH_MENU.length, 5);
+        assertFalse(BACKLASH_MENU.some(item => /corruption/i.test(item)));
+    });
+    it('ignores unknown tags when coloring Backlash', () => {
+        assertEqual(elementalFlavor(['NO_SUCH_TAG']).length, 0);
+    });
+});
+
+describe('free casting: odds and DV ceiling', () => {
+    it('sums to 1 and matches a one-die pool exactly', () => {
+        const one = castingOdds(1, 1);
+        assert(Math.abs(one.success - 0.5) < 1e-9);
+        assert(Math.abs(one.miss - 0.5) < 1e-9);
+        const five = castingOdds(5, 3);
+        assert(Math.abs(five.success + five.partial + five.miss - 1) < 1e-9);
+        assert(Math.abs(five.miss - 0.5 ** 5) < 1e-9);
+    });
+    it('opens DV 6-8 only from Tier IV (151 XP)', () => {
+        assertEqual(dvCeiling(150), 5);
+        assertEqual(dvCeiling(151), 8);
+    });
+});
+
+describe('witchcraft: workings', () => {
+    it('sets DV by scope, scrutiny and an Identity push (minimum 2)', () => {
+        assertEqual(workingDv(3, { scrutiny: true }), 4);
+        assertEqual(workingDv(3, { push: 'identity' }), 2);
+        assertEqual(workingDv(2, { push: 'identity' }), 2);
+    });
+    it('raises Position one step for a chosen witness', () => {
+        assertEqual(positionWith('desperate', true), 'controlled');
+        assertEqual(positionWith('dominant', true), 'dominant');
+        assertEqual(positionWith('controlled', false), 'controlled');
+    });
+    it('pays a named price on a success or partial, never on a Miss', () => {
+        assertTrue(resolveWorking({ successes: 1 }, 3, { price: 'shadow' }).paysPrice);
+        const miss = resolveWorking({ successes: 0 }, 3, { price: 'shadow' });
+        assertFalse(miss.paysPrice);
+        assertFalse(miss.promiseTimer);
+        assertEqual(miss.boons, 2);
+    });
+    it('starts a Promise Timer only on a plain Miss', () => {
+        assertTrue(resolveWorking({ successes: 0 }, 3).promiseTimer);
+        assertFalse(resolveWorking({ successes: 0 }, 4, { ritual: true }).promiseTimer);
+    });
+});
+
+describe('witchcraft: the Three Prices', () => {
+    it('folds legacy witch.prices into the top-level fields', () => {
+        const char = { shadow: 1, witch: { prices: { shadow: 2, shame: 1, identityStrain: 7 } } };
+        const prices = readPrices(char);
+        assertEqual(prices.shadow, 2);
+        assertEqual(prices.identityStrain, IDENTITY_MAX);
+        assertEqual(char.witch.shameConditions.length, 1);
+        assertEqual(char.witch.prices, undefined);
+    });
+    it('records Shame as named Conditions and caps Identity Strain at 4', () => {
+        const char = { identityStrain: 3 };
+        payPrice(char, 'shame', 'cannot cross running water');
+        assertEqual(char.shame, 1);
+        assertEqual(char.witch.shameConditions[0], 'cannot cross running water');
+        assert(/end of the scene/.test(payPrice(char, 'identity')));
+        payPrice(char, 'identity');
+        assertEqual(char.identityStrain, 4);
+    });
+    it('clears 1 Strain on a successful end-of-scene check, only at 4', () => {
+        const char = { identityStrain: 4 };
+        assertFalse(resolveIdentityCheck(char, { successes: 3 }));
+        assertTrue(resolveIdentityCheck(char, { successes: 4 }));
+        assertEqual(char.identityStrain, 3);
+        let threw = false;
+        try { resolveIdentityCheck(char, { successes: 5 }); } catch { threw = true; }
+        assertTrue(threw);
+    });
+});
+
+import { leashCapacity, boonFinesse, classForTl } from '../../js/features/spellcraft/summoning-rules.js';
+import { riteDv, riteTierRank, obligationCapacity, overflowFatigue } from '../../js/features/spellcraft/rite-rules.js';
+import { songDv, songPool, markCorruption, tierNumber } from '../../js/features/spellcraft/cantor-rules.js';
+import { strainMax, payStrain, unpaidCost, psionicDv, fatiguePenalty } from '../../js/features/spellcraft/psionics-rules.js';
+
+describe('summoning: the Leash', () => {
+    it('sets capacity to the binder’s Spirit + the spirit’s TL', () => {
+        assertEqual(leashCapacity(3, 1), 4);
+        assertEqual(leashCapacity(2, 3), 5);
+        assertEqual(classForTl(3), 'III');
+    });
+    it('lets Boon Finesse clear 1 tick, but not on a full or empty Leash', () => {
+        assertEqual(boonFinesse(3, 5, 1), 2);
+        let threw = 0;
+        for (const args of [[5, 5, 1], [0, 5, 1], [2, 5, 0]]) { try { boonFinesse(...args); } catch { threw++; } }
+        assertEqual(threw, 3);
+    });
+});
+
+describe('rites: DV and Obligation capacity', () => {
+    it('sets DV to max(cost - Spirit, Rite Tier)', () => {
+        assertEqual(riteTierRank('Standard'), 2);
+        assertEqual(riteDv(6, 2, 'Low'), 4);
+        assertEqual(riteDv(1, 3, 'High'), 3);
+    });
+    it('charges 1 Fatigue per segment newly over Spirit + Presence', () => {
+        assertEqual(obligationCapacity({ spirit: 3, presence: 2 }), 5);
+        assertEqual(overflowFatigue(4, 7, 5), 2);
+        assertEqual(overflowFatigue(6, 7, 5), 1);
+        assertEqual(overflowFatigue(1, 3, 5), 0);
+    });
+});
+
+describe('cantor: Songs and the Corruption bloom', () => {
+    it('rolls Lore + Performance at DV 2 (Low) or 3 (Standard)', () => {
+        assertEqual(songDv('Low'), 2);
+        assertEqual(songDv('Standard'), 3);
+        const pool = songPool({ skills: { lore: 1, performance: 2 }, bloomCount: 7 });
+        assertEqual(pool.lore + pool.performance, 4);
+    });
+    it('blooms when the timer fills and resets to max(0, Tier - 1)', () => {
+        const char = { spirit: 3, corruption: 2, totalXp: 100 };
+        assertEqual(tierNumber(100), 3);
+        const bloom = markCorruption(char, 1, 'ikasha');
+        assertTrue(bloom.bloomed);
+        assertEqual(char.corruption, 2);
+        assertEqual(char.bloomCount, 1);
+        assertEqual(char.lastSongPatron, 'ikasha');
+        const low = { spirit: 2, corruption: 1, totalXp: 0 };
+        markCorruption(low, 1);
+        assertEqual(low.corruption, 0);
+    });
+});
+
+describe('psionics: Mental Strain', () => {
+    it('sizes the track at Spirit (min 2), +2 with Psychic Reservoir', () => {
+        assertEqual(strainMax({ spirit: 1 }), 2);
+        assertEqual(strainMax({ spirit: 3, learnedTalents: ['psychic-reservoir'] }), 5);
+        assertEqual(strainMax({ spirit: 2, wits: 2, learnedTalents: ['mind-over-body'] }), 6);
+    });
+    it('turns unpaid Strain into +2 Fatigue or +1 Harm each, and the Art still happens', () => {
+        assertEqual(payStrain(2, 2, 3).unpaid, 1);
+        assertEqual(payStrain(2, 2, 3).strain, 3);
+        assertEqual(unpaidCost(2, 'fatigue').fatigue, 4);
+        assertEqual(unpaidCost(2, 'harm').harm, 2);
+    });
+    it('adds +1 DV for the alternate attribute and -1 die at 2+ Fatigue', () => {
+        assertEqual(psionicDv(3, true), 4);
+        assertEqual(fatiguePenalty(2), 1);
+        assertEqual(fatiguePenalty(1), 0);
+    });
+});

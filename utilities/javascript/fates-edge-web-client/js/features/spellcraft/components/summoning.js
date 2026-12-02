@@ -7,7 +7,7 @@
  *
  * Features:
  * - Bestiary browser with spirits from /data/bestiary.json (TL 1–3 only)
- * - Ritual Binding with cost negotiation (Boon, Fatigue, or Memory)
+ * - Ritual Binding for 1 Boon or 1 Fatigue; Leash = Spirit + TL; Boon Finesse
  * - Spirit mood tracking (Calm → Restless → Strained → Rebellious)
  * - Command history per spirit
  * - Leash tension with visual feedback and critical warnings
@@ -26,6 +26,7 @@
  * ────────────────────────────────────────────────────────────────────────
  */
 
+import { BIND_COSTS, LEASH_TICKS, leashCapacity, classForTl, boonFinesse } from '../summoning-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacterData, saveCharacter } from '@features/spellcraft/index.js';
 import { escHtml, generateId, safeParseInt } from '@core/utils.js';
@@ -108,11 +109,7 @@ const LEASH_BY_CLASS = Object.fromEntries(
 
 // ─── Cost options for binding ──────────────────────────────
 
-const BIND_COST_OPTIONS = [
-    { value: 'boon', label: '1 Boon' },
-    { value: 'fatigue', label: '1 Fatigue' },
-    { value: 'memory', label: 'Memory' }
-];
+const BIND_COST_OPTIONS = Object.entries(BIND_COSTS).map(([value, label]) => ({ value, label }));
 
 // ============================================================
 // VTT HELPERS (NEW)
@@ -434,19 +431,17 @@ export async function renderSummoning(el) {
                     <div style="display:flex;gap:0.2rem;align-items:center;">
                         <button class="btn btn-xs btn-secondary" onclick="window.summonerTickLeash(1)">+1</button>
                         <button class="btn btn-xs btn-secondary" onclick="window.summonerTickLeash(-1)">−1</button>
-                        <select id="summoner-negotiate-offer-select" style="font-size:0.6rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.05rem 0.2rem;">
-                            ${costOptionsHtml}
-                        </select>
-                        <button class="btn btn-xs btn-gold" onclick="window.summonerNegotiateFromSelect()" style="font-size:0.6rem;" data-i18n="feature.spellcraft.components.summoning.negotiate">🤝 Negotiate</button>
+                        <button class="btn btn-xs btn-gold" onclick="window.summonerNegotiateFromSelect()" style="font-size:0.6rem;" title="Once per round: spend 1 Boon to clear 1 tick" ${leash > 0 && leash < leashMax && (char.boons || 0) > 0 ? '' : 'disabled'}>🪙 Boon Finesse</button>
                         <button class="btn btn-xs btn-ghost" onclick="window.summonerClearLeash()" style="color:var(--red);">✕</button>
                     </div>
                 </div>
                 <div style="width:100%;height:8px;background:var(--bg4);border-radius:4px;overflow:hidden;margin-top:0.1rem;">
                     <div style="width:${Math.min(100, (leash / leashMax) * 100)}%;height:100%;background:${mood.color};border-radius:4px;transition:width 0.3s ease;"></div>
                 </div>
+                <div style="font-size:0.62rem;color:var(--text3);margin-top:0.15rem;">Capacity = your Spirit + the spirit's TL. Ticks: ${LEASH_TICKS.map(tick => `${escHtml(tick.label.split(':')[0].toLowerCase())} (${escHtml(tick.ticks)})`).join(' · ')}.</div>
                 ${leash >= leashMax ? `
                     <div style="color:var(--red);font-size:0.75rem;margin-top:0.1rem;font-weight:600;animation:pulse 1s infinite;">
-                        ⚠️ THE LEASH IS BROKEN! The spirit will act on its nature!
+                        ⚠️ THE LEASH IS FULL. The spirit acts once according to its nature, then departs (or turns hostile). The bond is broken.
                     </div>
                 ` : leash >= leashMax * 0.8 ? `
                     <div style="color:var(--orange);font-size:0.7rem;margin-top:0.1rem;">
@@ -505,11 +500,12 @@ export async function renderSummoning(el) {
 
             <!-- ─── Quick Reference ────────────────────────────── -->
             <div class="summoning-quickref" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0.1rem;font-size:0.6rem;color:var(--text3);background:var(--bg2);border-radius:var(--radius);padding:0.15rem 0.3rem;border:1px solid var(--border);">
-                <div>🔮 <strong>Call:</strong> 1 action (Wits+Presence vs Resist)</div>
+                <div>🔮 <strong>Call:</strong> 1 Action; manifests at Near</div>
                 <div>🔗 <strong>Bind:</strong> 1 Boon or 1 Fatigue</div>
-                <div>⚡ <strong>Command:</strong> Free (within nature); +1 Leash (against)</div>
-                <div>🤝 <strong>Negotiate:</strong> Reduce Leash with offering</div>
-                <div>🧹 <strong>Release:</strong> Wits+Presence vs Resist (peaceful)</div>
+                <div>📏 <strong>Leash:</strong> your Spirit + its TL</div>
+                <div>⚡ <strong>Quick Command:</strong> no Action · <strong>Complex:</strong> your Action</div>
+                <div>↯ <strong>Against nature:</strong> +1 tick</div>
+                <div>🪙 <strong>Boon Finesse:</strong> 1 Boon clears 1 tick, once per round</div>
             </div>
 
         </div>
@@ -578,8 +574,8 @@ window.summonerBindFromBestiaryWithCost = async function(bestiaryId, cost) {
         return;
     }
 
-    if (!['boon', 'fatigue', 'memory'].includes(cost)) {
-        showToast(i18nText("feature.spellcraft.components.summoning.invalidCostChooseBoonFatigueOrMemory", null, "Invalid cost. Choose boon, fatigue, or memory."), 'error');
+    if (!BIND_COSTS[cost]) {
+        showToast('Binding costs 1 Boon or 1 Fatigue.', 'error');
         return;
     }
 
@@ -592,12 +588,10 @@ window.summonerBindFromBestiaryWithCost = async function(bestiaryId, cost) {
         costDesc = '1 Boon';
     } else if (cost === 'fatigue') {
         const fatigue = char.fatigue || 0;
-        const maxFatigue = char.attributes?.body || 1;
+        const maxFatigue = char.fatigueMax || char.body || 1;
         if (fatigue >= maxFatigue) { showToast(i18nText("feature.spellcraft.components.summoning.fatigueTrackFull", null, "Fatigue track full!"), 'error'); return; }
         char.fatigue = fatigue + 1;
         costDesc = '1 Fatigue';
-    } else {
-        costDesc = 'A Memory';
     }
 
     const newSpirit = {
@@ -610,7 +604,8 @@ window.summonerBindFromBestiaryWithCost = async function(bestiaryId, cost) {
         services: spiritData.services || [],
         price: spiritData.price || 'None',
         lore: spiritData.lore || '',
-        leashMax: meta.leash || 4,
+        tl,
+        leashMax: leashCapacity(char.spirit, tl),
         currentLeash: 0,
         boundAt: Date.now(),
         commands: []
@@ -618,14 +613,17 @@ window.summonerBindFromBestiaryWithCost = async function(bestiaryId, cost) {
 
     if (!char.boundSpirits) char.boundSpirits = [];
     char.boundSpirits.push(newSpirit);
-    saveCharacter({ boundSpirits: char.boundSpirits, boons: char.boons, fatigue: char.fatigue });
+    // The Leash track belongs to the newly bound spirit: Spirit + its TL.
+    char.leash = 0;
+    char.leashMax = newSpirit.leashMax;
+    saveCharacter({ boundSpirits: char.boundSpirits, boons: char.boons, fatigue: char.fatigue, leash: 0, leashMax: char.leashMax });
 
     showToast(i18nText("feature.spellcraft.components.summoning.boundValueTheLeashIsSetPaid", { value0: name, value1: cost }, "🔮 Bound \"{{value0}}\"! The leash is set. (Paid with {{value1}})"), 'success');
 
     // ─── Send VTT card ──────────────────────────────────────────
     const icon = newSpirit.icon || '🌀';
     const effect = `Bound to ${name} (${meta.label})`;
-    const costDetails = `Paid: ${costDesc} · Leash: ${newSpirit.leashMax}`;
+    const costDetails = `Paid: ${costDesc} · Leash: ${newSpirit.leashMax} (Spirit ${char.spirit || 1} + TL ${newSpirit.tl})`;
     const extraNote = `${spiritData.nature || 'Unknown'} nature · TL ${tl}`;
     const cardHtml = buildSummoningCardHtml('Bound Spirit', name, icon, effect, costDetails, extraNote);
     sendVTTMessage(cardHtml);
@@ -649,12 +647,13 @@ window.summonerBindRitualFromSelect = function() {
     const servicesInput = prompt(i18nText("feature.spellcraft.components.summoning.servicesCommaSeparated", null, "Services (comma-separated):")) || '';
     const services = servicesInput.split(',').map(s => s.trim()).filter(Boolean);
     const price = prompt(i18nText("feature.spellcraft.components.summoning.priceWhatYouPay", null, "Price (what you pay):")) || 'None';
-    const classInput = prompt(i18nText("feature.spellcraft.components.summoning.classIVOrLeaveBlankFor", null, "Class (I-V, or leave blank for II):")) || 'II';
-    const cls = classInput.toUpperCase();
+    const tlInput = prompt('Threat Level (1 for a Lesser spirit, 3 for a Greater; your Pactwright talents set the limit):') || '1';
+    const tl = Math.max(1, Math.min(3, parseInt(tlInput, 10) || 1));
+    const cls = classForTl(tl);
     const meta = CLASS_META[cls] || CLASS_META['II'];
 
-    if (!['boon', 'fatigue', 'memory'].includes(cost)) {
-        showToast(i18nText("feature.spellcraft.components.summoning.invalidCostChooseBoonFatigueOrMemory", null, "Invalid cost. Choose boon, fatigue, or memory."), 'error');
+    if (!BIND_COSTS[cost]) {
+        showToast('Binding costs 1 Boon or 1 Fatigue.', 'error');
         return;
     }
 
@@ -666,12 +665,10 @@ window.summonerBindRitualFromSelect = function() {
         costDesc = '1 Boon';
     } else if (cost === 'fatigue') {
         const fatigue = char.fatigue || 0;
-        const maxFatigue = char.attributes?.body || 1;
+        const maxFatigue = char.fatigueMax || char.body || 1;
         if (fatigue >= maxFatigue) { showToast(i18nText("feature.spellcraft.components.summoning.fatigueTrackFull", null, "Fatigue track full!"), 'error'); return; }
         char.fatigue = fatigue + 1;
         costDesc = '1 Fatigue';
-    } else {
-        costDesc = 'A Memory';
     }
 
     const newSpirit = {
@@ -682,7 +679,8 @@ window.summonerBindRitualFromSelect = function() {
         nature: nature,
         services: services,
         price: price,
-        leashMax: meta.leash || 4,
+        tl,
+        leashMax: leashCapacity(char.spirit, tl),
         currentLeash: 0,
         boundAt: Date.now(),
         commands: [],
@@ -691,14 +689,17 @@ window.summonerBindRitualFromSelect = function() {
 
     if (!char.boundSpirits) char.boundSpirits = [];
     char.boundSpirits.push(newSpirit);
-    saveCharacter({ boundSpirits: char.boundSpirits, boons: char.boons, fatigue: char.fatigue });
+    // The Leash track belongs to the newly bound spirit: Spirit + its TL.
+    char.leash = 0;
+    char.leashMax = newSpirit.leashMax;
+    saveCharacter({ boundSpirits: char.boundSpirits, boons: char.boons, fatigue: char.fatigue, leash: 0, leashMax: char.leashMax });
 
     showToast(i18nText("feature.spellcraft.components.summoning.boundValueValue", { value0: name, value1: meta.label }, "🔮 Bound \"{{value0}}\" ({{value1}})"), 'success');
 
     // ─── Send VTT card ──────────────────────────────────────────
     const icon = '🌀';
     const effect = `Ritually bound ${name} (${meta.label})`;
-    const costDetails = `Paid: ${costDesc} · Leash: ${newSpirit.leashMax}`;
+    const costDetails = `Paid: ${costDesc} · Leash: ${newSpirit.leashMax} (Spirit ${char.spirit || 1} + TL ${newSpirit.tl})`;
     const extraNote = `${nature} nature · Custom pact`;
     const cardHtml = buildSummoningCardHtml('Ritual Binding', name, icon, effect, costDetails, extraNote);
     sendVTTMessage(cardHtml);
@@ -720,13 +721,13 @@ window.summonerTickLeash = function(amount = 1) {
     const mood = getMood(newLeash, max);
 
     if (newLeash >= max) {
-        showToast(i18nText("feature.spellcraft.components.summoning.leashBROKENTheSpiritActsOnIts", null, "💥 LEASH BROKEN! The spirit acts on its nature!"), 'warning');
+        showToast('💥 The Leash is full: the spirit acts once according to its nature, then departs. The bond is broken.', 'warning');
         // Send VTT card for break
         const cardHtml = buildSummoningCardHtml(
             '💥 Leash Broken',
             'All Spirits',
             '💥',
-            'The leash snaps! Spirits act on their nature.',
+            'The Leash fills. The spirit acts once according to its nature (the GM decides), then departs or turns hostile.',
             `Leash: ${newLeash}/${max}`,
             '⚠️ Consequences are imminent.'
         );
@@ -740,7 +741,7 @@ window.summonerTickLeash = function(amount = 1) {
             '⚠️',
             'The leash is under tension. The spirits grow restless.',
             `Leash: ${newLeash}/${max}`,
-            'Negotiate to reduce tension.'
+            'Boon Finesse: 1 Boon clears 1 tick, once per round.'
         );
         sendVTTMessage(cardHtml);
     } else if (newLeash < oldLeash) {
@@ -759,58 +760,23 @@ window.summonerTickLeash = function(amount = 1) {
     renderSummoning(document.getElementById('summoning-container'));
 };
 
+// Boon Finesse (SRD): once per round, spend 1 Boon to clear 1 tick.
+// Kept under its old name so saved layouts and the legacy redirect still work.
 window.summonerNegotiateFromSelect = function() {
     const char = getCharacterData();
     if (!char) return;
-
-    const select = document.getElementById('summoner-negotiate-offer-select');
-    if (!select) return;
-    const offer = select.value;
-
-    if (!['boon', 'fatigue', 'memory'].includes(offer)) {
-        showToast(i18nText("feature.spellcraft.components.summoning.invalidOfferChooseBoonFatigueOrMemory", null, "Invalid offer. Choose boon, fatigue, or memory."), 'error');
+    const max = char.leashMax || 4;
+    try {
+        char.leash = boonFinesse(char.leash || 0, max, char.boons || 0);
+    } catch (error) {
+        showToast(error.message, 'warning');
         return;
     }
-
-    let accepted = false;
-    let offerDesc = '';
-    if (offer === 'boon') {
-        const boons = char.boons || 0;
-        if (boons < 1) { showToast(i18nText("feature.spellcraft.components.summoning.notEnoughBoons", null, "Not enough Boons!"), 'error'); return; }
-        char.boons = boons - 1;
-        accepted = true;
-        offerDesc = '1 Boon';
-    } else if (offer === 'fatigue') {
-        const fatigue = char.fatigue || 0;
-        const maxFatigue = char.attributes?.body || 1;
-        if (fatigue >= maxFatigue) { showToast(i18nText("feature.spellcraft.components.summoning.fatigueTrackFull", null, "Fatigue track full!"), 'error'); return; }
-        char.fatigue = fatigue + 1;
-        accepted = true;
-        offerDesc = '1 Fatigue';
-    } else {
-        accepted = true;
-        offerDesc = 'A Memory';
-        showToast(i18nText("feature.spellcraft.components.summoning.theSpiritAcceptsYourMemoryItWill", null, "🧠 The spirit accepts your memory. It will carry it into the dark."), 'info');
-    }
-
-    if (!accepted) return;
-
-    const current = char.leash || 0;
-    char.leash = Math.max(0, Math.floor(current / 2));
-    saveCharacter({ leash: char.leash, boons: char.boons, fatigue: char.fatigue });
-    showToast(i18nText("feature.spellcraft.components.summoning.leashReducedToValueValue", { value0: char.leash, value1: char.leashMax || 4 }, "🤝 Leash reduced to {{value0}}/{{value1}}."), 'success');
-
-    // ─── Send VTT card ──────────────────────────────────────────
-    const cardHtml = buildSummoningCardHtml(
-        '🤝 Negotiation',
-        'Spirits',
-        '🤝',
-        'An offering has been accepted. The leash loosens.',
-        `Offered: ${offerDesc} · Leash: ${char.leash}/${char.leashMax || 4}`,
-        'The spirits are more at ease.'
-    );
-    sendVTTMessage(cardHtml);
-
+    char.boons = (char.boons || 0) - 1;
+    saveCharacter({ leash: char.leash, boons: char.boons });
+    showToast(`🪙 Boon Finesse: Leash ${char.leash}/${max}.`, 'success');
+    sendVTTMessage(buildSummoningCardHtml('🪙 Boon Finesse', 'Spirits', '🪙',
+        'A token offered, control reaffirmed. One tick clears.', `Leash: ${char.leash}/${max}`, 'Once per round.'));
     renderSummoning(document.getElementById('summoning-container'));
 };
 
@@ -938,7 +904,8 @@ window.summonerReleaseSpirit = function(spiritId) {
     const wasAngry = mood === MOODS.BREAKING || mood === MOODS.REBELLIOUS;
 
     char.boundSpirits = char.boundSpirits.filter(s => s.id !== spiritId);
-    saveCharacter({ boundSpirits: char.boundSpirits });
+    if (!char.boundSpirits.length) char.leash = 0;
+    saveCharacter({ boundSpirits: char.boundSpirits, leash: char.leash || 0 });
 
     if (wasAngry) {
         showToast(i18nText("feature.spellcraft.components.summoning.valueIsReleasedInAngerTheSpirit", { value0: name }, "💥 \"{{value0}}\" is released in anger! The spirit will remember this."), 'error');
@@ -974,7 +941,8 @@ window.summonerReleaseAll = function() {
     const count = char.boundSpirits.length;
     const names = char.boundSpirits.map(s => s.name).join(', ');
     char.boundSpirits = [];
-    saveCharacter({ boundSpirits: char.boundSpirits });
+    char.leash = 0;
+    saveCharacter({ boundSpirits: char.boundSpirits, leash: 0 });
     showToast(i18nText("feature.spellcraft.components.summoning.allSpiritsReleased", null, "All spirits released."), 'info');
 
     // ─── Send VTT card ──────────────────────────────────────────

@@ -239,7 +239,7 @@ export function renderTrackers(el) {
             </div>
         `;
         // Identity Strain
-        const idPct = Math.min(100, identityStrain * 20);
+        const idPct = Math.min(100, identityStrain * 25);
         html += `
             <div class="tracker-item" style="flex:1;min-width:70px;max-width:120px;">
                 <div style="display:flex;justify-content:space-between;font-size:0.75rem;">

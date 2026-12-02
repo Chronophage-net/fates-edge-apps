@@ -103,6 +103,7 @@ import { escHtml, generateId, safeParseInt, maxBoonsForXp } from '@core/utils.js
 import { showToast } from '@components/Toast.js';
 import { performRoll } from '@core/dice.js';
 import { spellDV } from '../spell-dv.js';
+import { castingOutcome, backlashText, elementalFlavor, BACKLASH_MENU } from '../casting.js';
 import { getTag, tagColor, canonicalTag as rulesTag } from '../tags.js';
 import { getState } from '@core/state.js';
 import patronsModule from '@features/patrons/index.js';
@@ -1499,29 +1500,12 @@ window.spellbookUse = async function(id, attributeChoice) {
 
     const result = performRoll(pool, 0, dv);
 
-    // Determine outcome
-    let outcome, outcomeLabel, backlashSeverity, boonGain;
-    if (result.successes >= dv && result.storyBeats === 0) {
-        outcome = 'clean';
-        outcomeLabel = '✨ Clean Success';
-        backlashSeverity = 'None';
-        boonGain = 0;
-    } else if (result.successes >= dv && result.storyBeats > 0) {
-        outcome = 'success_sb';
-        outcomeLabel = '⚠️ Success with Consequences';
-        backlashSeverity = 'Minor';
-        boonGain = 0;
-    } else if (result.successes > 0 && result.successes < dv) {
-        outcome = 'partial';
-        outcomeLabel = '⚠️ Partial Success';
-        backlashSeverity = 'Moderate';
-        boonGain = 1;
-    } else {
-        outcome = 'miss';
-        outcomeLabel = '💀 Miss';
-        backlashSeverity = 'Major';
-        boonGain = 2;
-    }
+    // Determine outcome (SRD Free Casting: Backlash is one consequence on a
+    // Partial, two on a Miss, and elemental fallout on a success with 2+ 1s).
+    const cast = castingOutcome(result, dv);
+    const outcome = { clean: 'clean', sb: 'success_sb', partial: 'partial', miss: 'miss' }[cast.outcome];
+    const outcomeLabel = { clean: '✨ Clean Success', success_sb: '⚠️ Success with SB', partial: '⚠️ Partial', miss: '💀 Miss' }[outcome];
+    const boonGain = cast.boons;
 
     spell.usage = (spell.usage || 0) + 1;
     if (result.successes >= dv) {
@@ -1538,21 +1522,12 @@ window.spellbookUse = async function(id, attributeChoice) {
     saveCharacter({ spellbook: char.spellbook, boons: char.boons });
 
     // Build backlash description
-    let backlashDesc = '';
-    let backlashColor = 'var(--text3)';
-    if (backlashSeverity === 'Minor') {
-        backlashDesc = 'Fatigue +1 or -1 die on next roll (GM choice).';
-        backlashColor = 'var(--orange)';
-    } else if (backlashSeverity === 'Moderate') {
-        backlashDesc = 'Harm 1 (stress) or a minor Condition.';
-        backlashColor = 'var(--orange)';
-    } else if (backlashSeverity === 'Major') {
-        backlashDesc = 'Harm 2, permanent Scar, or reality fracture (GM choice).';
-        backlashColor = 'var(--red)';
-    } else {
-        backlashDesc = 'No backlash. The Weave bends cleanly.';
-        backlashColor = 'var(--green)';
-    }
+    const backlashDesc = backlashText(cast);
+    const backlashColor = cast.consequences === 2 ? 'var(--red)' : cast.consequences || cast.fallout ? 'var(--orange)' : 'var(--green)';
+    const flavor = elementalFlavor(Array.isArray(spell.tags) ? spell.tags : []);
+    const backlashMenuHtml = cast.consequences || cast.fallout
+        ? `<div style="font-size:0.7rem;color:var(--text2);">${BACKLASH_MENU.map(item => `• ${escHtml(item)}`).join('<br>')}</div>${flavor.length ? `<div style="font-size:0.7rem;color:var(--text3);">Colored by: ${flavor.map(escHtml).join('; ')}</div>` : ''}`
+        : '';
 
     const sigDisplay = signatureBonus > 0 ? `⭐ +${signatureBonus} die (signature)` : '';
 
@@ -1584,8 +1559,9 @@ window.spellbookUse = async function(id, attributeChoice) {
             ${result.storyBeats > 0 ? `<div style="font-size:0.75rem;color:var(--text3);">📖 ${result.storyBeats} Story Beats generated</div>` : ''}
             ${result.criticalEffect ? `<div style="font-size:0.75rem;color:var(--gold);">✨ ${result.criticalEffect}</div>` : ''}
             <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.8rem;color:${backlashColor};">
-                <strong>⚡ Backlash:</strong> ${backlashSeverity} — ${backlashDesc}
+                <strong>⚡ Backlash:</strong> ${escHtml(backlashDesc)}
             </div>
+            ${backlashMenuHtml}
             ${boonGain > 0 ? `<div style="font-size:0.75rem;color:var(--gold);">+${boonGain} Boon${boonGain > 1 ? 's' : ''} gained</div>` : ''}
             ${isConnectedToServer() ? `<div style="font-size:0.6rem;color:var(--text3);">📡 Broadcast to VTT</div>` : ''}
             <div style="font-size:0.65rem;color:var(--text3);font-style:italic;margin-top:0.1rem;">
