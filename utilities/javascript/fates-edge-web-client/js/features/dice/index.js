@@ -1,4 +1,5 @@
-import { arrangeDiceWorkspace } from './workspace.js';
+import { arrangeDiceWorkspace, setPlanCap } from './workspace.js';
+import { OUTCOME_MEANING } from './odds.js';
 /**
  * Dice feature - Roll dice and view history
  * UI for the Fate's Edge resolution system
@@ -10,10 +11,10 @@ import { arrangeDiceWorkspace } from './workspace.js';
 // Import from core modules
 import { t as i18nText, tn as i18nPlural } from '@core/i18n.js';
 import { logToSession, addVTTEvent } from '@features/gm-tools/index.js';
-import { escHtml, safeParseInt } from '@core/utils.js';
-import { addRoll, getState, saveState } from '@core/state.js';
+import { escHtml, safeParseInt, maxBoonsForXp, getTierFromXp } from '@core/utils.js';
+import { addRoll, getState, saveState, updateCharacter } from '@core/state.js';
 // Import the core dice engine
-import { performRoll, rollDie, Xorshift128, getSeed, setSeed, generateSeed as createSeed, getRandom, getRandomInt, getRandomIntInclusive } from '@core/dice.js';
+import { performRoll, TIER_MAX_POOL, rollDie, Xorshift128, getSeed, setSeed, generateSeed as createSeed, getRandom, getRandomInt, getRandomIntInclusive } from '@core/dice.js';
 // Import WebSocket for sync
 import { isConnectedToServer, onEvent, offEvent, sendMessage as sendWSMessage } from '@core/websocket.js';
 // NEW: a11y -- remote rolls already get a showToast() (aria-live via
@@ -28,6 +29,31 @@ let container = null;
 let wsListeners = new Map();
 const rollSetup = {attr:'2',skill:'1',dv:'3',position:'controlled',boons:'0'};
 let lastResult = null;
+let rollFor = { id: '', attr: '', skill: '', apply: true };
+
+const ATTRIBUTES = ['body', 'wits', 'spirit', 'presence'];
+const SKILLS = ['melee', 'ranged', 'athletics', 'stealth', 'endurance', 'craft', 'sway', 'deception', 'performance', 'insight', 'lore', 'arcana'];
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const rosterChar = () => (getState().characters || []).find(c => String(c.id) === String(rollFor.id)) || null;
+const tierCap = char => (char ? (TIER_MAX_POOL[getTierFromXp(char.totalXp || 0).tier] || 10) : 10);
+
+function rollForHtml() {
+    const chars = getState().characters || [];
+    const char = rosterChar();
+    return `
+        <div class="dice-roll-for">
+            <div class="field"><label for="roll-character">Roll for</label>
+                <select id="roll-character"><option value="">Anyone — enter numbers</option>${chars.map(c => `<option value="${escHtml(String(c.id))}" ${String(c.id) === String(rollFor.id) ? 'selected' : ''}>${escHtml(c.name || 'Unnamed')}</option>`).join('')}</select></div>
+            ${char ? `
+            <div class="field"><label for="roll-attr-name">Attribute from sheet</label>
+                <select id="roll-attr-name"><option value="">—</option>${ATTRIBUTES.map(a => `<option value="${a}" ${a === rollFor.attr ? 'selected' : ''}>${cap(a)} ${char[a] ?? 1}</option>`).join('')}</select></div>
+            <div class="field"><label for="roll-skill-name">Skill from sheet</label>
+                <select id="roll-skill-name"><option value="">—</option>${SKILLS.map(s => `<option value="${s}" ${s === rollFor.skill ? 'selected' : ''}>${cap(s)} ${char.skills?.[s] ?? 0}</option>`).join('')}</select></div>
+            <p class="dice-roll-for-note">${escHtml(char.name || 'This character')} holds ${char.boons || 0} Boon${char.boons === 1 ? '' : 's'} · Tier ${getTierFromXp(char.totalXp || 0).tier} pool cap ${tierCap(char)}d.
+                <label class="inline-check"><input type="checkbox" id="roll-apply-boons" ${rollFor.apply ? 'checked' : ''}> Spend and gain Boons on the sheet</label>
+                <br><span class="text-muted">Fatigue, Harm, talents and gear apply when you roll from the character sheet.</span></p>` : ''}
+        </div>`;
+}
 
 // Seed controls and rolls share the same engine. Replay mode is explicit and session-only.
 async function generateSeed() {
@@ -113,6 +139,7 @@ export function render(el) {
         </div>
         
         <div class="panel">
+            ${rollForHtml()}
             <div class="form-row">
                 <div class="field small">
                     <label data-i18n="feature.dice.attribute">Attribute</label>
@@ -122,6 +149,7 @@ export function render(el) {
                         <option value="3">3</option>
                         <option value="4">4</option>
                         <option value="5">5</option>
+                        <option value="6">6</option>
                     </select>
                 </div>
                 <div class="field small">
@@ -133,16 +161,20 @@ export function render(el) {
                         <option value="3">3</option>
                         <option value="4">4</option>
                         <option value="5">5</option>
+                        <option value="6">6</option>
                     </select>
                 </div>
                 <div class="field small">
                     <label data-i18n="feature.dice.dv">DV</label>
                     <select id="roll-dv">
-                        <option value="2">2</option>
-                        <option value="3" selected>3</option>
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                        <option value="6">6</option>
+                        <option value="1">1 · trivial</option>
+                        <option value="2">2 · easy</option>
+                        <option value="3" selected>3 · standard</option>
+                        <option value="4">4 · hard</option>
+                        <option value="5">5 · very hard</option>
+                        <option value="6">6 · Tier IV+</option>
+                        <option value="7">7 · Tier IV+</option>
+                        <option value="8">8 · Tier IV+</option>
                     </select>
                 </div>
                 <div class="field small">
@@ -155,13 +187,15 @@ export function render(el) {
                 </div>
                 <div class="field small">
                     <label data-i18n="feature.dice.boons">Boons</label>
-                    <select id="roll-boons">
+                    <select id="roll-boons" title="Each Boon spent improves Position one step; past Dominant, a Boon is +1 die">
                         <option value="0" selected>0</option>
                         <option value="1">1</option>
                         <option value="2">2</option>
                         <option value="3">3</option>
                         <option value="4">4</option>
                         <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
                     </select>
                 </div>
             </div>
@@ -196,8 +230,10 @@ export function render(el) {
         </div>
     `;
     
+    setPlanCap(tierCap(rosterChar()));
     arrangeDiceWorkspace(container, rollSetup);
     attachEvents();
+    attachRollFor();
     if (lastResult) displayResult(lastResult);
     renderHistory();
     updateStats();
@@ -327,6 +363,29 @@ function attachEvents() {
 
 }
 
+// Picking a character fills Attribute and Skill from the sheet.
+function attachRollFor() {
+    const setField = (id, value) => {
+        const el = document.getElementById(id);
+        if (!el || value === undefined) return;
+        el.value = String(Math.max(Number(el.options?.[0]?.value) || 0, Math.min(Number(el.options?.[el.options.length - 1]?.value) || 8, Number(value) || 0)));
+        el.dispatchEvent(new Event('change'));
+    };
+    document.getElementById('roll-character')?.addEventListener('change', e => {
+        rollFor = { ...rollFor, id: e.target.value };
+        render(container);
+    });
+    document.getElementById('roll-attr-name')?.addEventListener('change', e => {
+        rollFor.attr = e.target.value;
+        if (rollFor.attr) setField('roll-attr', rosterChar()?.[rollFor.attr] ?? 1);
+    });
+    document.getElementById('roll-skill-name')?.addEventListener('change', e => {
+        rollFor.skill = e.target.value;
+        if (rollFor.skill) setField('roll-skill', rosterChar()?.skills?.[rollFor.skill] ?? 0);
+    });
+    document.getElementById('roll-apply-boons')?.addEventListener('change', e => { rollFor.apply = e.target.checked; });
+}
+
 // ============================================================
 // PRESETS
 // ============================================================
@@ -382,9 +441,25 @@ function handleRoll() {
             return;
         }
         
-        console.log('Rolling with:', { attr, skill, dv, position, boons });
-        
-        const result = performRoll(attr, skill, dv, position, boons);
+        const char = rosterChar();
+        if (char && rollFor.apply && boons > (char.boons || 0)) {
+            showError(`${char.name || 'This character'} holds only ${char.boons || 0} Boon${char.boons === 1 ? '' : 's'}.`);
+            return;
+        }
+
+        const result = performRoll(attr, skill, dv, position, boons, { maxPool: tierCap(char) });
+        result.sender = char?.name || '';
+        result.label = char && (rollFor.attr || rollFor.skill) ? [rollFor.attr, rollFor.skill].filter(Boolean).map(cap).join(' + ') : '';
+
+        // Boons on the sheet: spent before the roll, gained on a Partial (1) or Miss (2).
+        if (char && rollFor.apply) {
+            const gained = result.outcomeClass === 'partial' ? 1 : result.outcomeClass === 'miss' ? 2 : 0;
+            const after = Math.min(maxBoonsForXp(char.totalXp || 0), (char.boons || 0) - boons + gained);
+            result.boonLedger = { before: char.boons || 0, spent: boons, gained, after };
+            updateCharacter(char.id, { boons: after });
+            const boonSelect = document.getElementById('roll-boons');
+            if (boonSelect) { boonSelect.value = '0'; boonSelect.dispatchEvent(new Event('change')); }
+        }
         
         // Log to session and VTT
         try {
@@ -430,9 +505,12 @@ function handleRoll() {
             reRolledDice: result.reRolledDice,
             rerollSuccesses: result.rerollSuccesses,
             rerollStoryBeats: result.rerollStoryBeats,
+            requestedPosition: result.requestedPosition,
+            autoSuccesses: result.autoSuccesses,
+            label: result.label,
             deterministic: !!getSeed(),
             seed: getSeed(),
-            sender: 'You'
+            sender: result.sender || 'You'
         };
         
         addRoll(rollData);
@@ -497,52 +575,42 @@ function displayResult(result) {
     
     const color = outcomeColors[result.outcomeClass] || 'var(--text)';
     
-    let boonText = '';
-    if (result.outcomeClass === 'partial') {
-        boonText = ' (+1 Boon)';
-    } else if (result.outcomeClass === 'miss') {
-        boonText = ' (+2 Boons)';
-    }
-    
-    const diceDisplay = result.dice && Array.isArray(result.dice) 
-        ? result.dice.join(', ') 
-        : '';
-    
-    let rerollDisplay = '';
-    if (result.reRolls > 0 && result.reRolledDice && Array.isArray(result.reRolledDice)) {
-        rerollDisplay = `(rerolled: ${result.reRolledDice.map(r => `${r.old}→${r.new}`).join(', ')})`;
-    }
-    
-    let seedInfo = '';
+    const rerolled = (result.reRolledDice || [])[0];
+    let rerollMarked = false;
+    const chips = (result.dice || []).map(d => {
+        const isReroll = rerolled && !rerollMarked && d === rerolled.new && (rerollMarked = true);
+        const cls = d === 10 ? 'is-ten' : d >= 6 ? 'is-hit' : d === 1 ? 'is-one' : '';
+        return `<span class="dice-chip ${cls}${isReroll ? ' is-reroll' : ''}" title="${isReroll ? `re-rolled from ${rerolled.old}` : ''}">${d}</span>`;
+    }).join('');
+    const posLabel = p => ({ dominant: 'Dominant', controlled: 'Controlled', desperate: 'Desperate' }[p] || p);
+    const positionLine = result.requestedPosition && result.requestedPosition !== result.position
+        ? `${posLabel(result.requestedPosition)} → ${posLabel(result.position)} (${result.boons} Boon${result.boons === 1 ? '' : 's'})`
+        : posLabel(result.position || 'controlled');
+    const rerollLine = rerolled ? `${result.position === 'dominant' ? 'Dominant re-rolled a failure' : 'Desperate re-rolled a success'}: ${rerolled.old} → ${rerolled.new}` : '';
+    const ledger = result.boonLedger;
     const seed = getSeed();
-    if (seed) {
-        seedInfo = `<div style="font-size:0.6rem;color:var(--text3);margin-top:0.2rem;">🎲 seeded: ${seed.substring(0, 8)}...</div>`;
-    }
-    
+
     resultEl.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
     resultEl.style.transform = 'scale(0.95)';
     resultEl.style.opacity = '0.7';
-    
     resultEl.style.display = 'block';
     resultEl.innerHTML = `
-        <div style="text-align:center;padding:0.5rem;">
-            <div style="font-size:2rem;font-weight:bold;color:${color};">
-                ${escHtml(result.resultText || 'Unknown')}${boonText}
+        <div class="dice-result">
+            ${result.sender ? `<div class="dice-result-who">${escHtml(result.sender)}${result.label ? ` · ${escHtml(result.label)}` : ''}</div>` : ''}
+            <div class="dice-result-outcome" style="color:${color};">${escHtml(result.resultText || 'Unknown')}</div>
+            <p class="dice-result-meaning">${escHtml(OUTCOME_MEANING[result.outcomeClass] || '')}</p>
+            <div class="dice-chips" aria-label="Dice">${chips}</div>
+            <div class="dice-result-meta">
+                <span><strong>${result.successes || 0}</strong> of DV ${result.dv || 0} successes${result.autoSuccesses ? ` (incl. ${result.autoSuccesses} automatic)` : ''}</span>
+                <span>${result.pool || 0}d · ${escHtml(positionLine)}</span>
+                ${result.storyBeats > 0 ? `<span class="dice-result-sb">✨ ${result.storyBeats} Story Beat${result.storyBeats > 1 ? 's' : ''} for the GM</span>` : ''}
             </div>
-            <div style="font-size:0.9rem;color:var(--text2);margin-top:0.3rem;">
-                Pool: ${result.pool || 0} | Successes: ${result.successes || 0} | DV: ${result.dv || 0} | Story Beats: ${result.storyBeats || 0}
-            </div>
-            <div style="font-size:0.8rem;color:var(--text3);margin-top:0.2rem;">
-                Dice: [${escHtml(diceDisplay)}] ${escHtml(rerollDisplay)}
-            </div>
-            <div style="font-size:0.7rem;color:var(--text3);margin-top:0.2rem;">
-                ${escHtml(result.position || 'controlled')} position${result.boons > 0 ? ` +${result.boons} boons` : ''}
-            </div>
-            ${result.storyBeats > 0 ? `<div style="font-size:0.8rem;color:var(--gold);margin-top:0.2rem;">✨ ${result.storyBeats} Story Beat${result.storyBeats > 1 ? 's' : ''} for the GM</div>` : ''}
-            ${seedInfo}
+            ${rerollLine ? `<div class="dice-result-note">↻ ${escHtml(rerollLine)}</div>` : ''}
+            ${ledger ? `<div class="dice-result-note">Boons: ${ledger.before}${ledger.spent ? ` − ${ledger.spent} spent` : ''}${ledger.gained ? ` + ${ledger.gained} gained` : ''} → <strong>${ledger.after}</strong></div>` : ''}
+            ${seed ? `<div class="dice-result-note">🎲 seeded: ${escHtml(String(seed).substring(0, 8))}…</div>` : ''}
         </div>
     `;
-    
+
     setTimeout(() => {
         resultEl.style.transform = 'scale(1)';
         resultEl.style.opacity = '1';
@@ -595,13 +663,13 @@ function renderHistory() {
                 };
                 const posIcon = posIcons[roll.position] || '';
                 const detIndicator = roll.deterministic ? '🎲' : '🔀';
-                const sender = roll.remote ? `🌐 ${roll.sender || 'Remote'}` : detIndicator;
+                const sender = roll.remote ? `🌐 ${roll.sender || 'Remote'}` : (roll.sender && roll.sender !== 'You' ? roll.sender : detIndicator);
                 
                 return `
                     <div class="history-item" style="display:flex;justify-content:space-between;align-items:center;padding:0.3rem 0;border-bottom:1px solid var(--border);font-size:0.85rem;gap:0.5rem;">
                         <div style="display:flex;flex-wrap:wrap;gap:0.3rem;align-items:center;">
                             <span style="font-size:0.7rem;color:var(--text3);">${escHtml(sender)}</span>
-                            <span style="font-weight:500;">${roll.attr || 0}+${roll.skill || 0}</span>
+                            <span style="font-weight:500;">${roll.label ? `${escHtml(roll.label)} ` : ''}${roll.attr || 0}+${roll.skill || 0}</span>
                             <span class="text-muted" style="font-size:0.75rem;">vs DV${roll.dv || 0}</span>
                             <span style="font-size:0.75rem;">${posIcon}</span>
                             <span style="color:${outcomeColor};font-weight:500;">${escHtml(String(roll.resultText || roll.outcome || 'Unknown'))}</span>

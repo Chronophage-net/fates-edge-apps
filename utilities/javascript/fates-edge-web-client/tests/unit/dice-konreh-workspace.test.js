@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 const dice=readFileSync(new URL('../../js/features/dice/index.js',import.meta.url),'utf8');
 const game=readFileSync(new URL('../../js/features/kon-reh/index.js',import.meta.url),'utf8');
 describe('Dice and Konreh workspaces',()=>{
-    it('previews the dice pool including boons and the 12-die cap',()=>{
-        assertEqual(poolSummary({attr:'2',skill:'1',boons:'0',dv:'3',position:'controlled'}),'3 dice · DV 3 · controlled');
-        assertEqual(poolSummary({attr:'5',skill:'5',boons:'5',dv:'6',position:'desperate'}),'12 dice · DV 6 · desperate · pool capped at 12');
+    it('previews the pool: Boons improve Position first, and the pool caps at 10',()=>{
+        assertEqual(poolSummary({attr:'2',skill:'1',boons:'0',dv:'3',position:'controlled'}),'3 dice · Controlled · DV 3');
+        assertEqual(poolSummary({attr:'5',skill:'5',boons:'5',dv:'6',position:'desperate'}),'10 dice · Desperate → Dominant · +3 dice from Boons past Dominant · +3 automatic successes (pool capped at 10) · DV 6');
     });
     it('presets only prepare controls and never schedule a roll',()=>{
         const preset=dice.slice(dice.indexOf('function applyPreset'),dice.indexOf('function handleRoll'));
