@@ -2,6 +2,13 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-01 — Readable bestiary in dark mode; better creature browsing
+
+- Dark mode: the creature detail dialog (and every native dialog in the app) showed black body text on the dark panel, because a `<dialog>` takes the browser's text colour rather than the page's. Dialogs now take the theme's text and panel colours and a themed backdrop, and the app declares `color-scheme` (dark by default, light in light mode) so native controls and scrollbars follow the theme too.
+- Creature details: the stat line is a labelled block — Threat Level with its SRD role, Resilience, Harm it deals, Fatigue track, and Armor by name ("Light (Step 1)") — instead of bare "harm / fatigue / armor" keys, and categories read as words ("Patron avatar", "NPC").
+- Bestiary browsing: filter by category as well as threat level and search; the threat-level menu and each card name the role (Minion, Elite, Boss…); the list shows how many creatures match.
+- Validation: all 503 tests pass.
+
 ## 2026-12-01 — Crafting follows the current books
 
 - Enchantments: a new project kind lays a Wonder into an item you already own (Wonder XP and Obligation, a [4] or [6] Timer, Arcana), recorded on the finished item.

@@ -22,6 +22,7 @@ import { showToast } from '@components/Toast.js';
 import { logToSession, addVTTEvent } from '@features/gm-tools/index.js';
 import { discoverBestiary } from '@core/discovery.js';
 import { openTracker } from './combat.js'; // 👈 Integration import
+import { TL_ROLES, ARMOR_STEPS, categoryLabel } from './workspace.js';
 
 // Resilience follows from Threat Level, per the SRD's adversary rating.
 // "None (puzzle)" is the one override and is carried on the creature itself.
@@ -772,19 +773,24 @@ export function showCreatureDetail(entry, { readOnly = false } = {}) {
     const wikiEntry = wikiData[name] || wikiData[name.toLowerCase()] || null;
     const wikiLink = wikiEntry ? `<div style="margin-top:0.5rem;"><strong>Wiki:</strong> <a href="#" onclick="window.openWiki('${encodeURIComponent(name)}')">${escHtml(name)}</a></div>` : '';
 
-    // Shipped records keep these fields at the top level; older packs use stats.
-    const stats = { ...(entry.stats || {}) };
-    for (const key of ['key_attribute', 'harm', 'fatigue', 'armor']) {
-        if (entry[key] != null) stats[key.replaceAll('_', ' ')] = entry[key];
+    // The stat line, labelled the way the SRD defines it: Harm is what the
+    // creature deals, the Fatigue number is the size of its Fatigue track,
+    // Armor is a Step. Older packs keep extra stats under `stats`.
+    const statRows = [];
+    if (entry.tl != null) statRows.push(['Threat Level', `TL ${entry.tl}${TL_ROLES[entry.tl] ? ` · ${TL_ROLES[entry.tl]}` : ''}`]);
+    const resilience = resilienceDisplay(entry);
+    if (resilience) statRows.push(['Resilience', resilience.text]);
+    if (entry.key_attribute != null) statRows.push(['Key attribute', entry.key_attribute]);
+    if (entry.harm != null) statRows.push(['Harm it deals', entry.harm]);
+    if (entry.fatigue != null) statRows.push(['Fatigue track', entry.fatigue]);
+    if (entry.armor != null) {
+        const step = Number(entry.armor);
+        statRows.push(['Armor', Number.isInteger(step) && ARMOR_STEPS[step] ? `${ARMOR_STEPS[step]} (Step ${step})` : entry.armor]);
     }
-    let statsHtml = '';
-    if (Object.keys(stats).length) {
-        statsHtml = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.3rem;font-size:0.85rem;">';
-        for (const [key, value] of Object.entries(stats)) {
-            statsHtml += `<div style="font-weight:600;">${escHtml(key)}</div><div>${escHtml(String(value))}</div>`;
-        }
-        statsHtml += '</div>';
-    }
+    for (const [key, value] of Object.entries(entry.stats || {})) statRows.push([key.replaceAll('_', ' '), value]);
+    const statsHtml = statRows.length
+        ? `<dl class="creature-stats">${statRows.map(([label, value]) => `<dt>${escHtml(label)}</dt><dd>${escHtml(String(value))}</dd>`).join('')}</dl>`
+        : '';
 
     let extraHtml = entry.resolution ? `<p><strong>Resolution:</strong> ${escHtml(entry.resolution)}</p>` : '';
     if (entry.locations && entry.locations.length > 0) {
@@ -831,12 +837,8 @@ export function showCreatureDetail(entry, { readOnly = false } = {}) {
     overlay.innerHTML = `
         <div style="max-width:600px;margin:0 auto;">
             <button type="button" class="btn btn-secondary creature-detail-close" autofocus data-i18n="feature.encounters.bestiary.back">← Back</button>
-            <h2 style="margin-top:0;color:var(--gold);display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
-                ${escHtml(name)}
-                ${entry.tl ? `<span style="font-size:0.7rem;color:var(--text2);background:var(--bg2);padding:0.05rem 0.5rem;border-radius:12px;">TL ${entry.tl}</span>` : ''}
-                ${(() => { const rb = resilienceDisplay(entry); return rb ? `<span title="Resilience: ${escHtml(rb.title)}" style="font-size:0.7rem;color:var(--text2);background:var(--bg2);padding:0.05rem 0.5rem;border-radius:12px;border-inline-start:3px solid var(--${rb.color});">Resilience: ${escHtml(rb.text)}</span>` : ''; })()}
-            </h2>
-            ${entry.category ? `<span class="badge badge-${getCategoryBadgeColor(entry.category)}" style="margin-bottom:0.5rem;">${escHtml(entry.category)}</span>` : ''}
+            <h2 style="margin-top:0.6rem;color:var(--gold);">${escHtml(name)}</h2>
+            ${entry.category ? `<span class="badge badge-${getCategoryBadgeColor(entry.category)}" style="margin-bottom:0.5rem;">${escHtml(categoryLabel(entry.category))}</span>` : ''}
             ${description ? `<div style="margin:0.5rem 0;line-height:1.5;">${escHtml(description)}</div>` : ''}
             ${lore ? `<div style="margin:0.5rem 0;line-height:1.5;background:var(--bg2);padding:0.5rem;border-radius:var(--radius-sm);border-inline-start:3px solid var(--gold);"><strong>Lore:</strong> ${lore}</div>` : ''}
             ${statsHtml}

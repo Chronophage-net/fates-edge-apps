@@ -1,5 +1,5 @@
 import { describe, it, assert, assertEqual } from '../runner.js';
-import { filterEncounters, cloneEncounter, snapshotSession, canResume, parseTrackAmount, renderShell, renderLibrary, renderScene, renderCreatures } from '../../js/features/encounters/workspace.js';
+import { filterEncounters, cloneEncounter, snapshotSession, canResume, parseTrackAmount, renderShell, renderLibrary, renderScene, renderCreatures, filterCreatures, listCreatureCategories, categoryLabel, TL_ROLES } from '../../js/features/encounters/workspace.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const encounter = { id: 'one', title: 'The drowned bell', type: 'heist', status: 'draft', location: 'Harbor', body: 'Steal the bell.', stakes: 'Before the tide returns.', gmNotes: 'Secret patron', adversaries: [{ name: 'Bell keeper', tl: 3, stats: { armor: 1 } }] };
@@ -68,5 +68,31 @@ describe('Encounter workspace', () => {
         const source=readFileSync(new URL('../../js/features/encounters/editor.js',import.meta.url),'utf8');
         assert(!source.includes("generateId('enc_')")); assert(source.includes('baseEncounter.adversaries?.[row.dataset.index]'));
         assert(source.includes('if (!canEdit())')); assert(source.includes('currentEncounter.gmNotes'));
+    });
+    it('filters the bestiary by search, threat level and category, with readable labels', () => {
+        const creatures = [
+            { name: 'Sea-Wolf', category: 'lycanthrope', tl: 4, description: 'Hunts the Linn coast.' },
+            { name: 'Bell Ghost', category: 'spirit', tl: 2, description: 'A drowned voice.' },
+            { name: 'Avatar of Thorns', category: 'patron-avatar', tl: 10, description: 'The Lady walks.' }];
+        assertEqual(filterCreatures(creatures, { query: 'coast' })[0].name, 'Sea-Wolf');
+        assertEqual(filterCreatures(creatures, { tl: '2' })[0].name, 'Bell Ghost');
+        assertEqual(filterCreatures(creatures, { category: 'patron-avatar' }).length, 1);
+        assertEqual(filterCreatures(creatures, { query: 'patron avatar' }).length, 1, 'the readable label is searchable');
+        assertEqual(filterCreatures(creatures, { query: 'ghost', category: 'lycanthrope' }).length, 0);
+        assertEqual(categoryLabel('patron-avatar'), 'Patron avatar'); assertEqual(categoryLabel('npc'), 'NPC'); assertEqual(categoryLabel(''), 'Adversary');
+        assertEqual(listCreatureCategories(creatures).join(), 'lycanthrope,patron-avatar,spirit');
+        assertEqual(TL_ROLES[7], 'Boss');
+        const html = renderCreatures(creatures, false, false);
+        assert(html.includes('3 creatures')); assert(html.includes('Patron avatar · TL 10 · Avatar or Power'));
+        const shell = renderShell([], { ...ui, view: 'bestiary', categories: ['spirit'], category: 'spirit' }, true);
+        assert(shell.includes('id="bestiary-filter-category"')); assert(shell.includes('<option value="spirit" selected>Spirit</option>'));
+    });
+    it('themes native dialogs so their text stays readable in dark mode', () => {
+        const css = readFileSync(new URL('../../css/app.css', import.meta.url), 'utf8');
+        assert(/:root\s*\{[^}]*color-scheme:\s*dark/.test(css), 'the dark default declares its color scheme');
+        assert(/html\.light\s*\{[^}]*color-scheme:\s*light/.test(css), 'light mode declares its color scheme');
+        assert(/\ndialog\s*\{[^}]*color:\s*var\(--text\)/.test(css), 'dialogs take the theme text colour, not CanvasText');
+        const bestiary = readFileSync(new URL('../../js/features/encounters/bestiary.js', import.meta.url), 'utf8');
+        assert(bestiary.includes("'Harm it deals'") && bestiary.includes("'Fatigue track'") && bestiary.includes('ARMOR_STEPS[step]'));
     });
 });

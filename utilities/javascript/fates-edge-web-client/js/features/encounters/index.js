@@ -7,12 +7,12 @@ import { isConnectedToServer } from '@core/websocket.js';
 import { loadBestiaryData, loadWikiData, getCreatureDescription, showCreatureDetail } from './bestiary.js';
 import { openTracker, closeTracker } from './combat.js';
 import { closeEditor } from './editor.js';
-import { renderShell, renderLibrary, renderScene, renderCreatures, cloneEncounter } from './workspace.js';
+import { renderShell, renderLibrary, renderScene, renderCreatures, cloneEncounter, filterCreatures, listCreatureCategories, categoryLabel } from './workspace.js';
 
 let container = null;
 let bestiaryData = [];
 let loadVersion = 0;
-const ui = { view: 'library', selectedId: null, search: '', status: 'all', bestiarySearch: '', tl: 'all', targetId: '', drafts: {} };
+const ui = { view: 'library', selectedId: null, search: '', status: 'all', bestiarySearch: '', tl: 'all', category: 'all', categories: [], targetId: '', drafts: {} };
 const isGM = () => !isConnectedToServer() || isGmLikeRole(getMyStoredRole());
 const encounters = () => getState().encounters || [];
 const findEncounter = id => encounters().find(e => String(e.id) === String(id));
@@ -23,6 +23,7 @@ export async function render(el) {
     draw();
     try {
         bestiaryData = await loadBestiaryData();
+        ui.categories = listCreatureCategories(bestiaryData);
         await loadWikiData();
         if (version === loadVersion && container && ui.view === 'bestiary') renderBestiary();
     } catch (error) { console.warn('[Encounters] Bestiary unavailable', error); }
@@ -47,10 +48,13 @@ function renderList() {
 function renderBestiary() {
     const list = container?.querySelector('#bestiary-list');
     if (!list) return;
-    const query = ui.bestiarySearch.trim().toLowerCase();
-    const visible = bestiaryData.filter(e => [e.name, e.category, getCreatureDescription(e)].join(' ').toLowerCase().includes(query))
-        .filter(e => ui.tl === 'all' || String(e.tl) === ui.tl)
-        .map(e => ({ ...e, description: getCreatureDescription(e) }));
+    // The category list arrives with the data, after the shell first draws.
+    const categorySelect = container.querySelector('#bestiary-filter-category');
+    if (categorySelect && categorySelect.options.length <= 1 && ui.categories.length) {
+        for (const category of ui.categories) categorySelect.add(new Option(categoryLabel(category), category, false, category === ui.category));
+    }
+    const described = bestiaryData.map(e => ({ ...e, description: getCreatureDescription(e) }));
+    const visible = filterCreatures(described, { query: ui.bestiarySearch, tl: ui.tl, category: ui.category });
     const target = findEncounter(ui.targetId);
     list.innerHTML = renderCreatures(visible, isGM(), !!target && !target.archived && !target.trackerSession && target.status !== 'resolved');
 }
@@ -81,6 +85,7 @@ export function attachEvents() {
     root.addEventListener('change', event => {
         if (event.target.id === 'encounter-status') { ui.status = event.target.value; renderList(); }
         if (event.target.id === 'bestiary-filter-tl') { ui.tl = event.target.value; renderBestiary(); }
+        if (event.target.id === 'bestiary-filter-category') { ui.category = event.target.value; renderBestiary(); }
         if (event.target.id === 'encounter-target') { ui.targetId = event.target.value; renderBestiary(); }
     });
     root.addEventListener('submit', event => {
