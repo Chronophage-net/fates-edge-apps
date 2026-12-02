@@ -295,8 +295,6 @@ export function addGridToken() {
     const name = prompt(i18nText("feature.whiteboard.modules.combat.tokenLabel", null, "Token label:"), 'Guard');
     if (!name) return;
     const faction = prompt(i18nText("feature.whiteboard.modules.combat.factionAllyOrEnemy", null, "Faction (ally or enemy):"), 'enemy')?.toLowerCase() || 'enemy';
-    const bodyStr = prompt(i18nText("feature.whiteboard.modules.combat.bodyAttributeForMovement", null, "Body Attribute (for movement):"), '3');
-    const body = parseInt(bodyStr) || 3;
     const visionStr = prompt(i18nText("feature.whiteboard.modules.combat.visionRadiusInCells0NoVision", null, "Vision radius in cells (0 = no vision, 3 = default for allies):"),
         faction === 'ally' ? '3' : '0');
     const vision = parseInt(visionStr) || 0;
@@ -313,7 +311,6 @@ export function addGridToken() {
         id: 'token-' + Date.now(),
         label: name,
         faction,
-        body,
         x, y,
         color: colors[state.gridCombat.tokens.length % colors.length],
         harm: 0, fatigue: 0, tags: [], layerId: 'tokens', vision
@@ -333,70 +330,21 @@ export function clearGridTokens() {
     showToast(i18nText("feature.whiteboard.modules.combat.allTokensRemoved", null, "🗑️ All tokens removed"), 'info');
 }
 
-// ── Kon'reh Toggle ──
-class KonrehGame {
-    constructor() {
-        // minimal mock – you can replace with actual implementation
-        this.pieces = {
-            'p1': { id: 'p1', type: 'blue', player: 1, x: 0, y: 0, isAlive: true },
-            'p2': { id: 'p2', type: 'red', player: 2, x: 7, y: 7, isAlive: true }
-        };
-    }
-    getValidMoves(pieceId) { return [{ x: 1, y: 0, capture: false }]; }
-    makeMove(pieceId, move) { /* stub */ }
-}
-
+// ── Kon'reh ──
+// Kon'reh is played in its own modal (features/kon-reh). The whiteboard used
+// to switch into a two-piece mock board here, which cleared every token on
+// the map and never validated a move. toggleKonreh() stays for the public
+// API: it turns a legacy board mode off, or opens the real game.
 export function toggleKonreh() {
-    if (!gridCombatActive) toggleGridCombat();
-
     if (konrehActive) {
         konrehActive = false;
         konrehGame = null;
-        showToast(i18nText("feature.whiteboard.modules.combat.konRehModeDisabled", null, "Kon'reh mode disabled"), 'info');
-        const btn = document.getElementById('whiteboard-konreh');
-        if (btn) btn.className = 'btn btn-sm btn-secondary';
-        document.getElementById('whiteboard-add-token').style.display = 'inline-block';
-        document.getElementById('whiteboard-import-tracker').style.display = 'inline-block';
-        document.getElementById('whiteboard-grid-type').style.display = '';
+        restoreDrawings();
+        renderGridCombat();
         import('./ui.js').then(ui => ui.renderVttCombatToolbar());
         return;
     }
-
-    konrehGame = new KonrehGame();
-    konrehActive = true;
-    state.gridCombat.cellSize = 64;
-    state.gridCombat.gridType = 'square';
-
-    const btn = document.getElementById('whiteboard-konreh');
-    if (btn) btn.className = 'btn btn-sm btn-gold';
-    document.getElementById('whiteboard-add-token').style.display = 'none';
-    document.getElementById('whiteboard-import-tracker').style.display = 'none';
-    document.getElementById('whiteboard-grid-type').style.display = 'none';
-
-    state.gridCombat.tokens = [];
-    const cellSize = state.gridCombat.cellSize;
-    for (const id in konrehGame.pieces) {
-        const p = konrehGame.pieces[id];
-        if (p.isAlive) {
-            let color = '#d4af37';
-            if (p.type === 'blue') color = p.player === 1 ? '#4a90d9' : '#d94a4a';
-            if (p.type === 'red') color = '#d94a4a';
-            if (p.type === 'orange') color = '#d9a54a';
-            if (p.type === 'green') color = '#4ad97a';
-            state.gridCombat.tokens.push({
-                id: p.id,
-                label: p.type.charAt(0).toUpperCase(),
-                faction: p.player === 1 ? 'ally' : 'enemy',
-                x: p.x * cellSize, y: p.y * cellSize,
-                color, harm: 0, fatigue: 0, tags: [], layerId: 'tokens', vision: 0
-            });
-        }
-    }
-    saveWhiteboardData();
-    restoreDrawings();
-    renderGridCombat();
-    import('./ui.js').then(ui => ui.renderVttCombatToolbar());
-    showToast(i18nText("feature.whiteboard.modules.combat.konRehModeEnabledDragPiecesTo", null, "🌀 Kon'reh Mode enabled! Drag pieces to play."), 'success');
+    import('./ui.js').then(ui => ui.openKonrehGame?.());
 }
 
 // ── Tracker link ──

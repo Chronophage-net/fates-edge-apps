@@ -17,7 +17,7 @@ const STEPS = [
     {
         icon: '⚔️',
         title: 'Grid Combat',
-        body: `Turn on <b>Combat</b> to overlay a tactical grid (square, hex, or isometric) and place tokens. Drag tokens to move them — flanked tokens are highlighted automatically. Pull in your Encounter Tracker with <b>Import Tracker</b>, or try <b>Kon'reh</b> for the built-in board game.`
+        body: `Turn on <b>Combat</b> to overlay a tactical grid (square, hex, or isometric) and place tokens. Drag tokens to move them. Distances read as range bands — Close, Near, Reach, Far — and <b>Import Tracker</b> places the running encounter's combatants so each move sets their range in the GM's tracker. Leaving an enemy's Close range warns you about opportunity attacks. <b>Kon'reh</b> opens the board game in its own window.`
     },
     {
         icon: '🌫️',
