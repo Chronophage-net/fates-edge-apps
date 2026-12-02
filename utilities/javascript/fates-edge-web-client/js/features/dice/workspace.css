@@ -11,3 +11,21 @@
 .dice-workspace .history-item{flex-wrap:wrap}.dice-workspace .history-item>div{min-width:0;overflow-wrap:anywhere}
 .dice-workspace .btn{min-height:38px}.dice-workspace #roll-history{max-height:440px!important}
 @media(max-width:760px){.dice-play-layout{grid-template-columns:1fr}.dice-workspace .btn{min-height:44px}}
+.dice-workspace .dice-roll-for{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem;margin-bottom:.8rem}
+.dice-workspace .dice-roll-for-note{grid-column:1/-1;margin:0;font-size:.8rem;color:var(--text2)}
+.dice-workspace .dice-odds{margin:.5rem 0 .8rem}
+.dice-workspace .dice-odds-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--bg4)}
+.dice-workspace .dice-odds-seg.is-clean{background:var(--green)}.dice-workspace .dice-odds-seg.is-sb{background:var(--gold)}
+.dice-workspace .dice-odds-seg.is-partial{background:var(--orange)}.dice-workspace .dice-odds-seg.is-miss{background:var(--red)}
+.dice-workspace .dice-odds-text{margin:.35rem 0 0;font-size:.78rem;color:var(--text2)}
+.dice-workspace .dice-result{text-align:center;padding:.5rem}
+.dice-workspace .dice-result-who{font-size:.8rem;color:var(--text3);letter-spacing:.04em}
+.dice-workspace .dice-result-outcome{font-size:2rem;font-weight:700;line-height:1.2}
+.dice-workspace .dice-result-meaning{margin:.25rem 0 .6rem;color:var(--text2)}
+.dice-workspace .dice-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin:.4rem 0}
+.dice-workspace .dice-chip{display:inline-flex;align-items:center;justify-content:center;min-width:2.1rem;height:2.1rem;border-radius:6px;background:var(--bg4);color:var(--text);font-weight:700;border:2px solid transparent}
+.dice-workspace .dice-chip.is-hit{background:var(--green);color:#fff}.dice-workspace .dice-chip.is-ten{background:var(--gold);color:#111}
+.dice-workspace .dice-chip.is-one{background:var(--red);color:#fff}.dice-workspace .dice-chip.is-reroll{border-color:var(--text);border-style:dashed}
+.dice-workspace .dice-result-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1rem;font-size:.85rem;color:var(--text2)}
+.dice-workspace .dice-result-sb{color:var(--gold)}
+.dice-workspace .dice-result-note{font-size:.78rem;color:var(--text3);margin-top:.3rem}

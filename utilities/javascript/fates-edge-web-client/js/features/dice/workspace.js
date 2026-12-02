@@ -1,6 +1,23 @@
+import { rollPlan, rollOdds, describePlan } from './odds.js';
+
+// The pool cap in force (10, or a Tier I-II character's lower cap).
+const planContext = { maxPool: 10 };
+export function setPlanCap(maxPool) { planContext.maxPool = Number(maxPool) || 10; }
+
+export function planFor(values) {
+    return rollPlan({ attr: Number(values.attr), skill: Number(values.skill), position: values.position, boons: Number(values.boons), maxPool: planContext.maxPool });
+}
+
 export function poolSummary(values) {
-    const pool=Math.min(12,Number(values.attr)+Number(values.skill)+Number(values.boons));
-    return `${pool} dice · DV ${values.dv} · ${values.position}${Number(values.attr)+Number(values.skill)+Number(values.boons)>12?' · pool capped at 12':''}`;
+    return describePlan(planFor(values), Number(values.dv));
+}
+
+const pct = n => `${Math.round(n * 100)}%`;
+export function oddsHtml(values) {
+    const odds = rollOdds(planFor(values), Number(values.dv));
+    const seg = (cls, n, label) => n >= 0.005 ? `<span class="dice-odds-seg ${cls}" style="flex:${n}" title="${label} ${pct(n)}"></span>` : '';
+    return `<div class="dice-odds-bar" aria-hidden="true">${seg('is-clean', odds.clean, 'Clean Success')}${seg('is-sb', odds.sb, 'Success with SB')}${seg('is-partial', odds.partial, 'Partial')}${seg('is-miss', odds.miss, 'Miss')}</div>
+        <p class="dice-odds-text">Success ${pct(odds.success)} (clean ${pct(odds.clean)}) · Partial ${pct(odds.partial)} · Miss ${pct(odds.miss)} · at least one 1: ${pct(odds.anyBeat)}</p>`;
 }
 
 export function arrangeDiceWorkspace(root, values, onChange) {
@@ -12,8 +29,9 @@ export function arrangeDiceWorkspace(root, values, onChange) {
     const setup=root.querySelector('#roll-attr').closest('.panel'); setup.classList.add('dice-setup');
     const heading=document.createElement('h2'); heading.textContent='Build your roll'; setup.prepend(heading);
     const summary=document.createElement('p'); summary.id='dice-pool-preview'; summary.setAttribute('role','status');
-    setup.querySelector('.form-row').after(summary);
-    const update=()=>{for(const key of Object.keys(values)) values[key]=root.querySelector('#roll-'+key).value;summary.textContent=poolSummary(values);onChange?.();};
+    const odds=document.createElement('div'); odds.id='dice-odds'; odds.className='dice-odds';
+    setup.querySelector('.form-row').after(summary); summary.after(odds);
+    const update=()=>{for(const key of Object.keys(values)) values[key]=root.querySelector('#roll-'+key).value;summary.textContent=poolSummary(values);odds.innerHTML=oddsHtml(values);onChange?.();};
     for(const key of Object.keys(values)) {
         const field=root.querySelector('#roll-'+key); field.value=values[key];
         field.previousElementSibling?.setAttribute('for',field.id);

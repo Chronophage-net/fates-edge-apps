@@ -2,6 +2,15 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Dice roller: true pool preview, exact odds, roll for a character
+
+- The pool preview was wrong: it added Boons as dice and capped at 12, while the dice engine (correctly) spends each Boon on one step of Position, turns only steps past Dominant into dice, and caps the pool at 10 with extra dice as automatic successes. The preview now uses the engine's own rules: "5 dice · Controlled → Dominant · DV 3", with automatic successes and the Tier cap when they apply.
+- Exact odds under the controls: success (and clean success), Partial, Miss, and the chance of at least one 1, including Dominant's and Desperate's one-die re-roll. A test checks them against the engine over 20,000 simulated rolls.
+- Roll for a character (optional): pick from the roster, then an Attribute and Skill by name to fill the pool. Their Tier's pool cap applies (8 at Tier I, 9 at Tier II), and Boons can be spent from and gained on their sheet (+1 on a Partial, +2 on a Miss, up to their Boon cap). Fatigue, Harm, talents and gear stay with the character-sheet roller.
+- Wider controls: Attribute 1–6, Skill 0–6, DV 1–8 with the ladder named (6–8 marked Tier IV+), Boons 0–7.
+- The result shows each die as a chip (10s, successes and 1s coloured; the re-rolled die marked), what the outcome means, the Position shift from Boons, which die Dominant or Desperate re-rolled, automatic successes, and the Boon ledger. History shows who rolled and what.
+- Validation: all 548 tests pass.
+
 ## 2026-12-02 — The VTT table plays by the SRD's combat rules
 
 - Weapon range dice counted twice: the Combat Actions panel added the weapon bonus into the Skill box, and the Quick Roller added it again from its Weapon and Range fields. Attacks now set those two fields and leave the bonus to the roller, which applies the one shared table. Passive talents are no longer added as dice to every attack; they're listed to apply when they fit.
