@@ -4118,3 +4118,28 @@ body::before {
 .vtt-mini-row.is-down { opacity:.55; }
 .vtt-mini-mark { flex:0 0 1.1rem; text-align:center; color:var(--gold); }
 .vtt-mini-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Timers */
+.timer-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:.75rem; }
+.timer-group-title { font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text3); margin:.4rem 0 .5rem; }
+.timer-card { background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius); padding:.8rem; display:flex; flex-direction:column; gap:.5rem; }
+.timer-card.kind-threat { border-inline-start:3px solid var(--red); }
+.timer-card.kind-progress { border-inline-start:3px solid var(--green); }
+.timer-card.kind-contest { border-inline-start:3px solid var(--gold); }
+.timer-card.is-full { box-shadow:0 0 0 1px var(--gold) inset; }
+.timer-card.is-shelved { opacity:.7; }
+.timer-card-head { display:flex; justify-content:space-between; gap:.5rem; align-items:flex-start; }
+.timer-card-head h3 { margin:.1rem 0; font-size:1rem; }
+.timer-kind { font-size:.72rem; color:var(--text3); text-transform:uppercase; letter-spacing:.05em; }
+.timer-link { display:block; font-size:.75rem; color:var(--text2); }
+.timer-count { font-size:1.3rem; color:var(--gold); }
+.timer-segs { display:flex; flex-wrap:wrap; gap:4px; }
+.timer-seg { flex:1 0 14px; max-width:36px; height:12px; border-radius:3px; background:var(--bg4); border:1px solid var(--border); }
+.timer-seg.filled { background:var(--gold); border-color:var(--gold); }
+.kind-threat .timer-seg.filled { background:var(--red); border-color:var(--red); }
+.kind-progress .timer-seg.filled { background:var(--green); border-color:var(--green); }
+.timer-fills { margin:0; font-size:.82rem; }
+.timer-actions { display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; }
+.timer-gm-actions { display:flex; flex-wrap:wrap; gap:.25rem; margin-inline-start:auto; }
+.timer-load-warning { background:var(--bg3); border-inline-start:3px solid var(--orange); padding:.5rem .7rem; border-radius:6px; }
+.timer-shelf { margin-top:1rem; } .timer-shelf summary { cursor:pointer; font-weight:600; margin-bottom:.5rem; }
