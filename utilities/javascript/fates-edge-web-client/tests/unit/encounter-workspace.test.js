@@ -34,7 +34,7 @@ describe('Encounter workspace', () => {
         const source=readFileSync(new URL('../../js/features/encounters/combat.js',import.meta.url),'utf8');
         const start=source.indexOf('function persistTracker()'); const end=source.indexOf('// ============================================================',start);
         const data={encounters:[{id:'one'},{id:'two'}]}; let saves=0; let permitted=true;
-        const persist=vm.runInNewContext(source.slice(start,end)+'; persistTracker;', {...session,currentEncounterId:'two',canSetRange:()=>permitted,getState:()=>data,snapshotSession,saveState:()=>saves++});
+        const persist=vm.runInNewContext(source.slice(start,end)+'; persistTracker;', {...session,currentEncounterId:'two',canSetRange:()=>permitted,getState:()=>data,snapshotSession,saveState:()=>saves++,timerMirror:()=>({timerName:'Scene',timerSegments:0,timerMax:4})});
         persist(); assert(!data.encounters[0].trackerSession); assertEqual(data.encounters[1].trackerSession.round,3); assertEqual(saves,1);
         permitted=false; persist(); assertEqual(saves,1);
     });

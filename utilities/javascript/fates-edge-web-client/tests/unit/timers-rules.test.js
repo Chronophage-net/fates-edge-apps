@@ -39,3 +39,12 @@ describe('timers: shown in the encounter they belong to', () => {
         assertFalse(renderScene(e, false, timers).includes('data-enc-action="add-timer"'));
     });
 });
+
+describe('timers: one store for the tracker and the Timers page', () => {
+    it('the tracker no longer keeps its own timer state', async () => {
+        const { readFileSync } = await import('node:fs');
+        const src = readFileSync(new URL('../../js/features/encounters/combat.js', import.meta.url), 'utf8');
+        assertFalse(/let timerSegments|let timerMax|let timerName/.test(src));
+        assert(src.includes('function sceneTimers()') && src.includes('migrateSessionTimer'));
+    });
+});

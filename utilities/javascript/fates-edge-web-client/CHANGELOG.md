@@ -2,6 +2,12 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — One place for every clock; whiteboard tidy
+
+- The encounter tracker no longer has its own built-in timer. Its Timers panel shows the encounter's timers from the Timers page — tick them +2 / +1 / −1 on outcomes, add one with "+ Timer", or "Open Timers" to shelve, edit or reset. The same timers appear on the encounter's scene page and the VTT. A session saved with the old built-in timer turns it into a Threat timer linked to the encounter the first time it opens (once; reopening doesn't duplicate it), and saved sessions keep resuming as before. The "R to reset the timer" shortcut is gone.
+- Whiteboard: the last switches for the old Kon'reh practice board are removed; the Kon'reh button and API open the real game. The unused timer widget, the old "TL + 2" harm helper and the dead practice-board drag code are gone too.
+- Validation: all 567 tests pass.
+
 ## 2026-12-02 — Timers: kinds, outcome ticks, and a home under Encounters
 
 - Timers follow the SRD's kinds: Progress (fill it to succeed), Threat (when it fills, the danger arrives), Contest (two timers race; set "Contest against" to pair them) and a plain Clock. Each records what happens when it fills, and says so when it does.
