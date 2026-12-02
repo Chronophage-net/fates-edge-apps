@@ -76,7 +76,11 @@ import {
     getActiveVoiceClients,
     getVoiceClient,
     initiateVoiceCall,
-    onVoiceClientsChanged
+    onVoiceClientsChanged,
+    setPushToTalk,
+    isPushToTalk,
+    setClientVolume,
+    toggleClientMute
 } from './voice.js';
 import {
     initTtsNarration,
@@ -1666,13 +1670,22 @@ async function toggleVoice() {
                 toggleBtn.className = 'btn btn-sm btn-primary';
             }
             const containerEl = q('.flex-between .flex:last-child');
+            // Clicks reach these through the container's delegated handler (by id);
+            // a direct listener here made Mute toggle twice per click.
             if (containerEl && !q('#vtt-mute-toggle')) {
                 const muteBtn = document.createElement('button');
                 muteBtn.id = 'vtt-mute-toggle';
                 muteBtn.className = 'btn btn-sm btn-green';
                 muteBtn.textContent = i18nText("feature.vtt.vtt-connected.live", null, "🎙️ Live");
-                muteBtn.addEventListener('click', toggleMuteVoice);
                 containerEl.appendChild(muteBtn);
+            }
+            if (containerEl && !q('#vtt-ptt-toggle')) {
+                const pttBtn = document.createElement('button');
+                pttBtn.id = 'vtt-ptt-toggle';
+                pttBtn.className = 'btn btn-sm';
+                pttBtn.title = 'Push to talk: your mic is live only while you hold V';
+                pttBtn.textContent = '⌨️ Push to talk';
+                containerEl.appendChild(pttBtn);
             }
             showToast(i18nText("feature.vtt.vtt-connected.voiceChatEnabled", null, "Voice chat enabled!"), 'success');
         }
@@ -1686,6 +1699,7 @@ async function toggleVoice() {
         }
         const muteBtn = q('#vtt-mute-toggle');
         if (muteBtn) muteBtn.remove();
+        q('#vtt-ptt-toggle')?.remove();
         vttStore.updateVoiceClients([]);
         showToast(i18nText("feature.vtt.vtt-connected.voiceChatDisabled", null, "Voice chat disabled."), 'info');
     }
@@ -1704,14 +1718,33 @@ function toggleTtsNarration() {
 
 function toggleMuteVoice() {
     const muted = toggleMute();
+    updateMicButtons({ muted, pushToTalk: false, talking: false });
+}
+
+function togglePushToTalk() {
+    const on = setPushToTalk(!isPushToTalk());
+    showToast(on ? '⌨️ Push to talk on — hold V to speak (not while typing).' : '🎙️ Push to talk off — your mic is live.', 'info');
+}
+
+/** Keep the Mute and Push-to-talk buttons in step with the mic. */
+function updateMicButtons({ muted, pushToTalk, talking } = {}) {
     const btn = q('#vtt-mute-toggle');
-    if (!btn) return;
-    if (muted) {
-        btn.textContent = i18nText("feature.vtt.vtt-connected.muted", null, "🔇 Muted");
-        btn.className = 'btn btn-sm btn-danger';
-    } else {
-        btn.textContent = i18nText("feature.vtt.vtt-connected.live", null, "🎙️ Live");
-        btn.className = 'btn btn-sm btn-green';
+    if (btn) {
+        if (pushToTalk) {
+            btn.textContent = talking ? '🎙️ Talking' : '🤫 Hold V';
+            btn.className = `btn btn-sm ${talking ? 'btn-green' : ''}`;
+        } else if (muted) {
+            btn.textContent = i18nText("feature.vtt.vtt-connected.muted", null, "🔇 Muted");
+            btn.className = 'btn btn-sm btn-danger';
+        } else {
+            btn.textContent = i18nText("feature.vtt.vtt-connected.live", null, "🎙️ Live");
+            btn.className = 'btn btn-sm btn-green';
+        }
+    }
+    const ptt = q('#vtt-ptt-toggle');
+    if (ptt) {
+        ptt.className = `btn btn-sm ${pushToTalk ? 'btn-gold' : ''}`;
+        ptt.setAttribute('aria-pressed', String(!!pushToTalk));
     }
 }
 
@@ -1814,6 +1847,7 @@ function attachEvents() {
             }
             case 'vtt-voice-toggle': toggleVoice(); break;
             case 'vtt-mute-toggle': toggleMuteVoice(); break;
+            case 'vtt-ptt-toggle': togglePushToTalk(); break;
             case 'vtt-tts-toggle': toggleTtsNarration(); break;
             case 'vtt-deck-draw-1': handleDeckDraw(1); break;
             case 'vtt-deck-draw-2': handleDeckDraw(2); break;
@@ -1888,6 +1922,15 @@ function attachEvents() {
     };
     document.addEventListener('voice-call-request', voiceCallHandler);
     docEventListeners.push({ event: 'voice-call-request', handler: voiceCallHandler });
+
+    // Per-person playback and the local mic state (mute / push-to-talk).
+    const voiceVolumeHandler = (e) => { if (e.detail?.clientId) setClientVolume(e.detail.clientId, e.detail.volume); };
+    const voiceClientMuteHandler = (e) => { if (e.detail?.clientId) toggleClientMute(e.detail.clientId); };
+    const voiceLocalStateHandler = (e) => updateMicButtons(e.detail);
+    for (const [event, handler] of [['voice-volume-request', voiceVolumeHandler], ['voice-client-mute-request', voiceClientMuteHandler], ['voice-local-state', voiceLocalStateHandler]]) {
+        document.addEventListener(event, handler);
+        docEventListeners.push({ event, handler });
+    }
 
     // --- Follower chat listener ---
     const followerChatHandler = (e) => {
@@ -1995,7 +2038,8 @@ export function render(el) {
         <div class="vtt-stat-row" style="justify-content:space-between;">
             <div class="vtt-btn-row" style="align-items:center;">
             <button class="btn btn-sm ${voiceInitialized ? 'btn-primary' : ''}" id="vtt-voice-toggle">${voiceInitialized ? '🎤 Voice On' : '🎤 Voice Off'}</button>
-            ${voiceInitialized ? `<button class="btn btn-sm ${voiceStatus?.muted ? 'btn-danger' : 'btn-green'}" id="vtt-mute-toggle">${voiceStatus?.muted ? '🔇 Muted' : '🎙️ Live'}</button>` : ''}
+            ${voiceInitialized ? `<button class="btn btn-sm ${voiceStatus?.muted ? 'btn-danger' : 'btn-green'}" id="vtt-mute-toggle">${isPushToTalk() ? '🤫 Hold V' : voiceStatus?.muted ? '🔇 Muted' : '🎙️ Live'}</button>
+            <button class="btn btn-sm ${isPushToTalk() ? 'btn-gold' : ''}" id="vtt-ptt-toggle" aria-pressed="${isPushToTalk()}" title="Push to talk: your mic is live only while you hold V">⌨️ Push to talk</button>` : ''}
             <span class="vtt-stat-pill" id="voice-clients-count">${voiceClients.length} voice users</span>
             <button class="btn btn-sm ${isNarrationEnabled() ? 'btn-primary' : ''}" id="vtt-tts-toggle" title="Play the AI GM's replies aloud, when the bot has voice narration configured">${isNarrationEnabled() ? '🔊 AI Narration On' : '🔈 AI Narration Off'}</button>
             </div>

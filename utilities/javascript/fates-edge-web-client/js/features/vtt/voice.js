@@ -12,6 +12,7 @@ import { VoiceChat } from '@components/VoiceChat.js';
 import { sendVoiceOffer, sendVoiceAnswer, sendVoiceICECandidate, sendVoiceStatus, getSocketId, isConnectedToServer, onWSEvent, offWSEvent } from '@core/websocket.js';
 import { fetchTurnIceServers } from '@core/turn.js';
 import { showToast } from '@components/Toast.js';
+import { shouldInitiate, offerCollision, displayState, CandidateQueue, voicePrefFor, writeVoicePref, isPushToTalkKey } from './voice-mesh.js';
 
 // ============================================================
 // STATE
@@ -35,6 +36,49 @@ let _lastClientInfo = new Map();
 let wsEventListeners = [];
 let speakingDetectors = new Map();
 let audioContexts = new Map(); // clientId -> AudioContext, so detectSpeaking()'s contexts can actually be closed
+const candidateQueue = new CandidateQueue();
+const retryTimers = new Map();    // clientId -> timeout for a failed/disconnected link
+let pushToTalk = false;
+let pttHeld = false;
+let pttCleanup = null;
+
+const myName = () => localStorage.getItem('fates-edge-client-name') || 'Player';
+
+/** Remove a voice client completely: connection, audio element, detector, queued candidates. */
+function removeClient(clientId) {
+    voiceClients.delete(clientId);
+    if (voiceChat) {
+        voiceChat.cleanupPeerConnection(clientId);
+        const audio = voiceChat._audioElements?.get(clientId);
+        if (audio) { audio.pause(); audio.srcObject = null; voiceChat._audioElements.delete(clientId); }
+    }
+    stopSpeakingDetector(clientId);
+    candidateQueue.clear(clientId);
+    clearTimeout(retryTimers.get(clientId));
+    retryTimers.delete(clientId);
+}
+
+/** Apply this person's remembered volume / local mute to their audio. */
+function applyPlayback(clientId) {
+    const client = voiceClients.get(clientId);
+    const audio = voiceChat?._audioElements?.get(clientId);
+    if (!client || !audio) return;
+    const pref = voicePrefFor(client.name);
+    audio.volume = Math.max(0, Math.min(1, pref.volume));
+    audio.muted = !!pref.muted;
+}
+
+async function flushCandidates(clientId, pc) {
+    for (const candidate of candidateQueue.take(clientId)) {
+        try { await pc.addIceCandidate(new RTCIceCandidate(candidate)); } catch (e) { console.debug('[Voice] Late ICE candidate dropped:', e); }
+    }
+}
+
+/** Call a peer if the mesh rule says we're the caller and we have no link yet. */
+function connectIfCaller(clientId) {
+    if (!isInitialized || !voiceChat || voiceChat.getPeerConnection(clientId)) return;
+    if (shouldInitiate(getSocketId(), clientId)) initiateVoiceCall(clientId, { quiet: true });
+}
 
 /**
  * Stop a client's speaking detector AND close its AudioContext.
@@ -66,7 +110,9 @@ function notifyClientsChanged() {
         id,
         name: client.name || 'Player',
         speaking: client.speaking || false,
-        connectionState: client.connectionState || 'idle'
+        connectionState: client.connectionState || 'idle',
+        volume: voicePrefFor(client.name).volume,
+        locallyMuted: voicePrefFor(client.name).muted
     }));
 
     // Check if changed to avoid unnecessary updates
@@ -76,7 +122,8 @@ function notifyClientsChanged() {
     } else {
         for (const info of clientsInfo) {
             const prev = _lastClientInfo.get(info.id);
-            if (!prev || prev.speaking !== info.speaking || prev.connectionState !== info.connectionState) {
+            if (!prev || prev.speaking !== info.speaking || prev.connectionState !== info.connectionState
+                || prev.name !== info.name || prev.volume !== info.volume || prev.locallyMuted !== info.locallyMuted) {
                 changed = true;
                 break;
             }
@@ -163,10 +210,12 @@ export async function initVoice() {
         // dropped server-side under Socket.io transport -- see the
         // dedicated offer/answer/ICE-candidate send calls below) to the
         // dedicated, transport-aware sendVoiceStatus().
+        // Everyone already in voice answers with their own status (reply: true),
+        // so a late joiner learns who is here; the mesh rule then decides who calls.
         sendVoiceStatus({
             clientId: getSocketId(),
             enabled: true,
-            name: localStorage.getItem('fates-edge-client-name') || 'Player'
+            name: myName()
         });
 
         // Register activity listener (if available)
@@ -199,39 +248,31 @@ function setupVoiceEvents() {
     // WebRTC signaling - Offer
     const offerHandler = async (data) => {
         const { from, offer } = data;
-        if (from === getSocketId()) return;
-
-        if (!isInitialized || !voiceChat) {
-            showToast(i18nText("feature.vtt.voice.voiceNotInitializedStartVoiceFirst", null, "Voice not initialized. Start voice first."), 'warning');
-            return;
-        }
+        // Signalling is broadcast to the room; only act on messages for us.
+        if (from === getSocketId() || (data.to && data.to !== getSocketId())) return;
+        if (!isInitialized || !voiceChat) return; // not in voice: ignore quietly
 
         try {
-            // Ensure we have a client entry
             if (!voiceClients.has(from)) {
-                voiceClients.set(from, {
-                    name: data.name || 'Player',
-                    speaking: false,
-                    connectionState: 'connecting'
-                });
+                voiceClients.set(from, { name: data.name || 'Player', speaking: false, connectionState: 'connecting' });
                 notifyClientsChanged();
+            } else if (data.name) {
+                voiceClients.get(from).name = data.name;
             }
 
-            const pc = voiceChat.createPeerConnection(
-                from,
-                onRemoteTrack,
-                onIceCandidate,
-                onConnectionStateChange
-            );
+            // Crossed offers ("glare"): the caller keeps its own offer; the answerer drops its own.
+            const existing = voiceChat.getPeerConnection(from);
+            const decision = offerCollision(getSocketId(), from, existing?.signalingState);
+            if (decision === 'ignore') return;
+            if (decision === 'rollback') voiceChat.cleanupPeerConnection(from);
+
+            const pc = voiceChat.createPeerConnection(from, onRemoteTrack, onIceCandidate, onConnectionStateChange);
             await pc.setRemoteDescription(new RTCSessionDescription(offer));
+            await flushCandidates(from, pc);
             const answer = await pc.createAnswer();
             await pc.setLocalDescription(answer);
 
-            sendVoiceAnswer({
-                from: getSocketId(),
-                to: from,
-                answer: answer
-            });
+            sendVoiceAnswer({ from: getSocketId(), to: from, answer, name: myName() });
         } catch (err) {
             console.error('[Voice] Answer error:', err);
         }
@@ -242,20 +283,18 @@ function setupVoiceEvents() {
     // WebRTC signaling - Answer
     const answerHandler = async (data) => {
         const { from, answer } = data;
-        if (from === getSocketId()) return;
+        if (from === getSocketId() || (data.to && data.to !== getSocketId())) return;
 
         if (!isInitialized || !voiceChat) return;
 
         try {
             const pc = voiceChat.getPeerConnection(from);
-            if (pc) {
+            if (pc && pc.signalingState === 'have-local-offer') {
                 await pc.setRemoteDescription(new RTCSessionDescription(answer));
-                // Update connection state
+                await flushCandidates(from, pc);
                 const client = voiceClients.get(from);
-                if (client) {
-                    client.connectionState = 'connected';
-                    notifyClientsChanged();
-                }
+                if (client && data.name) client.name = data.name;
+                notifyClientsChanged();
             }
         } catch (err) {
             console.error('[Voice] Answer processing error:', err);
@@ -267,15 +306,19 @@ function setupVoiceEvents() {
     // WebRTC signaling - ICE Candidate
     const iceHandler = async (data) => {
         const { from, candidate } = data;
-        if (from === getSocketId()) return;
+        if (from === getSocketId() || (data.to && data.to !== getSocketId())) return;
 
         if (!isInitialized || !voiceChat) return;
 
         try {
             const pc = voiceChat.getPeerConnection(from);
-            if (pc) {
-                await pc.addIceCandidate(new RTCIceCandidate(candidate));
+            // A candidate can beat the offer/answer here; hold it until the
+            // remote description is set instead of throwing it away.
+            if (!pc || !pc.remoteDescription) {
+                if (candidate) candidateQueue.add(from, candidate);
+                return;
             }
+            await pc.addIceCandidate(new RTCIceCandidate(candidate));
         } catch (err) {
             console.error('[Voice] ICE candidate error:', err);
         }
@@ -285,32 +328,19 @@ function setupVoiceEvents() {
 
     // Voice status updates (remote client enables/disables voice)
     const statusHandler = (data) => {
-        const { clientId, enabled, name } = data;
+        const { clientId, enabled, name, reply } = data;
         if (!clientId || clientId === getSocketId()) return;
 
         if (enabled) {
-            // If we don't have this client yet, add with default name
-            if (!voiceClients.has(clientId)) {
-                voiceClients.set(clientId, {
-                    name: name || 'Player',
-                    speaking: false,
-                    connectionState: 'idle'
-                });
-                notifyClientsChanged();
-            } else {
-                // Update name if provided
-                const client = voiceClients.get(clientId);
-                if (name) client.name = name;
-                notifyClientsChanged();
-            }
+            const known = voiceClients.has(clientId);
+            if (!known) voiceClients.set(clientId, { name: name || 'Player', speaking: false, connectionState: 'idle' });
+            else if (name) voiceClients.get(clientId).name = name;
+            notifyClientsChanged();
+            // A newcomer announced themselves: tell them we're here too (once).
+            if (!reply && isInitialized) sendVoiceStatus({ clientId: getSocketId(), enabled: true, name: myName(), reply: true });
+            connectIfCaller(clientId);
         } else {
-            voiceClients.delete(clientId);
-            // Cleanup peer connection
-            if (voiceChat) {
-                voiceChat.cleanupPeerConnection(clientId);
-            }
-            // Cleanup speaking detector (and its AudioContext)
-            stopSpeakingDetector(clientId);
+            removeClient(clientId);
             notifyClientsChanged();
         }
     };
@@ -329,11 +359,7 @@ function setupVoiceEvents() {
     const leftHandler = (data) => {
         const clientId = typeof data === 'string' ? data : data?.clientId;
         if (!clientId) return;
-        voiceClients.delete(clientId);
-        if (voiceChat) {
-            voiceChat.cleanupPeerConnection(clientId);
-        }
-        stopSpeakingDetector(clientId);
+        removeClient(clientId);
         notifyClientsChanged();
     };
     onWSEvent('player-left', leftHandler);
@@ -367,29 +393,31 @@ function cleanupVoiceEvents() {
  */
 function onRemoteTrack(clientId, stream) {
     const existing = voiceClients.get(clientId) || { name: 'Player' };
-    voiceClients.set(clientId, {
-        ...existing,
-        stream: stream,
-        speaking: false,
-        connectionState: 'connected'
-    });
+    voiceClients.set(clientId, { ...existing, stream, speaking: false, connectionState: 'connected' });
     notifyClientsChanged();
 
-    // Auto-play audio with volume control
+    // One audio element per person (ontrack fires per track and on renegotiation).
     try {
-        const audio = new Audio();
-        audio.srcObject = stream;
-        audio.autoplay = true;
-        audio.volume = 0.8;
-        // Store for cleanup
         if (!voiceChat._audioElements) voiceChat._audioElements = new Map();
-        voiceChat._audioElements.set(clientId, audio);
+        let audio = voiceChat._audioElements.get(clientId);
+        if (!audio) {
+            audio = new Audio();
+            audio.autoplay = true;
+            voiceChat._audioElements.set(clientId, audio);
+        }
+        if (audio.srcObject !== stream) audio.srcObject = stream;
+        applyPlayback(clientId);
+        const playing = audio.play?.();
+        if (playing?.catch) playing.catch(() => {
+            showToast('🔈 Your browser blocked voice playback — click anywhere on the page to hear the table.', 'warning');
+            const resume = () => { audio.play?.().catch(() => {}); document.removeEventListener('click', resume); };
+            document.addEventListener('click', resume);
+        });
     } catch (err) {
-        console.warn('[Voice] Auto-play audio error:', err);
+        console.warn('[Voice] Audio playback error:', err);
     }
 
-    // Detect speaking on remote stream
-    detectSpeaking(clientId, stream);
+    if (!speakingDetectors.has(clientId)) detectSpeaking(clientId, stream);
 }
 
 /**
@@ -459,26 +487,25 @@ function onIceCandidate(clientId, candidate) {
  */
 function onConnectionStateChange(clientId, state) {
     const client = voiceClients.get(clientId);
-    if (client) {
-        client.connectionState = state;
-        notifyClientsChanged();
+    if (!client) return;
+    client.connectionState = displayState(state);
+    notifyClientsChanged();
+    clearTimeout(retryTimers.get(clientId));
+    retryTimers.delete(clientId);
 
-        if (state === 'failed' || state === 'disconnected') {
-            // Clean up failed connection after a delay
-            setTimeout(() => {
-                if (voiceClients.has(clientId)) {
-                    const c = voiceClients.get(clientId);
-                    if (c.connectionState === 'failed' || c.connectionState === 'disconnected') {
-                        voiceClients.delete(clientId);
-                        if (voiceChat) {
-                            voiceChat.cleanupPeerConnection(clientId);
-                        }
-                        stopSpeakingDetector(clientId);
-                        notifyClientsChanged();
-                    }
-                }
-            }, 5000);
-        }
+    if (state === 'failed' || state === 'disconnected') {
+        // A blip usually heals itself; give it a moment. If the link is still
+        // down (or failed outright), the caller builds a fresh one.
+        retryTimers.set(clientId, setTimeout(() => {
+            retryTimers.delete(clientId);
+            const c = voiceClients.get(clientId);
+            if (!c || c.connectionState === 'connected') return;
+            if (voiceChat) voiceChat.cleanupPeerConnection(clientId);
+            candidateQueue.clear(clientId);
+            c.connectionState = 'connecting';
+            notifyClientsChanged();
+            connectIfCaller(clientId);
+        }, state === 'failed' ? 1500 : 6000));
     }
 }
 
@@ -489,7 +516,7 @@ function onConnectionStateChange(clientId, state) {
 /**
  * Initiate voice connection to a client
  */
-export async function initiateVoiceCall(targetClientId) {
+export async function initiateVoiceCall(targetClientId, { quiet = false } = {}) {
     if (!isInitialized || !voiceChat) {
         showToast(i18nText("feature.vtt.voice.voiceNotInitialized", null, "Voice not initialized."), 'error');
         return false;
@@ -524,13 +551,13 @@ export async function initiateVoiceCall(targetClientId) {
             from: getSocketId(),
             to: targetClientId,
             offer: offer,
-            name: localStorage.getItem('fates-edge-client-name') || 'Player'
+            name: myName()
         });
 
         return true;
     } catch (err) {
         console.error('[Voice] Call init error:', err);
-        showToast(i18nText("feature.vtt.voice.failedToStartVoiceCall", null, "Failed to start voice call."), 'error');
+        if (!quiet) showToast(i18nText("feature.vtt.voice.failedToStartVoiceCall", null, "Failed to start voice call."), 'error');
         return false;
     }
 }
@@ -543,8 +570,57 @@ export function toggleMute() {
         showToast(i18nText("feature.vtt.voice.voiceNotInitialized", null, "Voice not initialized."), 'error');
         return false;
     }
+    if (pushToTalk) setPushToTalk(false);
     const muted = voiceChat.toggleMute();
     showToast(muted ? '🔇 Muted' : '🎙️ Unmuted', muted ? 'warning' : 'info');
+    return muted;
+}
+
+/**
+ * Push-to-talk: the mic stays muted except while V is held (never while
+ * typing in a field). Turning it off leaves the mic live.
+ */
+export function setPushToTalk(on) {
+    if (!isInitialized || !voiceChat) return false;
+    pushToTalk = !!on;
+    if (pttCleanup) { pttCleanup(); pttCleanup = null; }
+    pttHeld = false;
+    voiceChat.setMuted(pushToTalk);
+    if (pushToTalk) {
+        const down = (e) => { if (isPushToTalkKey(e) && !pttHeld) { pttHeld = true; voiceChat?.setMuted(false); notifyTalking(); } };
+        const up = (e) => { if (String(e.key || '').toLowerCase() === 'v' && pttHeld) { pttHeld = false; voiceChat?.setMuted(true); notifyTalking(); } };
+        const blur = () => { if (pttHeld) { pttHeld = false; voiceChat?.setMuted(true); notifyTalking(); } };
+        document.addEventListener('keydown', down);
+        document.addEventListener('keyup', up);
+        window.addEventListener('blur', blur);
+        pttCleanup = () => { document.removeEventListener('keydown', down); document.removeEventListener('keyup', up); window.removeEventListener('blur', blur); };
+    }
+    notifyTalking();
+    return pushToTalk;
+}
+export function isPushToTalk() { return pushToTalk; }
+
+function notifyTalking() {
+    try { document.dispatchEvent(new CustomEvent('voice-local-state', { detail: { pushToTalk, talking: pttHeld, muted: voiceChat?.isMutedState?.() ?? true } })); } catch { /* no DOM */ }
+}
+
+/** Per-person playback volume (0-1), remembered by their name. */
+export function setClientVolume(clientId, volume) {
+    const client = voiceClients.get(clientId);
+    if (!client) return;
+    writeVoicePref(client.name, { volume: Math.max(0, Math.min(1, Number(volume) || 0)) });
+    applyPlayback(clientId);
+    notifyClientsChanged();
+}
+
+/** Mute one person for yourself only (they are not told). */
+export function toggleClientMute(clientId) {
+    const client = voiceClients.get(clientId);
+    if (!client) return false;
+    const muted = !voicePrefFor(client.name).muted;
+    writeVoicePref(client.name, { muted });
+    applyPlayback(clientId);
+    notifyClientsChanged();
     return muted;
 }
 
@@ -620,6 +696,11 @@ export function cleanupVoice() {
     }
 
     voiceClients.clear();
+    candidateQueue.clear();
+    for (const timer of retryTimers.values()) clearTimeout(timer);
+    retryTimers.clear();
+    if (pttCleanup) { pttCleanup(); pttCleanup = null; }
+    pushToTalk = false; pttHeld = false;
     isInitialized = false;
     notifyClientsChanged();
 
@@ -650,5 +731,9 @@ export default {
     getVoiceClient,
     initiateVoiceCall,
     onVoiceClientsChanged,
-    isVoiceInitialized
+    isVoiceInitialized,
+    setPushToTalk,
+    isPushToTalk,
+    setClientVolume,
+    toggleClientMute
 };

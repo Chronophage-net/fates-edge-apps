@@ -1308,7 +1308,7 @@ export function renderVoiceClients() {
     voiceUnsubscribe = vttStore.subscribe('voiceClients', (clients) => {
         countEl.textContent = i18nPlural('feature.vtt.vtt-core.voiceUserCount', clients.length, null, '{{count}} voice users');
         if (!clients || clients.length === 0) {
-            setHtml(listEl, `<span style="color:var(--text3);font-size:0.85rem;">No other voice clients.</span>`);
+            setHtml(listEl, `<span style="color:var(--text3);font-size:0.85rem;">No one else is in voice yet. Anyone who turns voice on connects to everyone automatically.</span>`);
             return;
         }
         let html = '';
@@ -1327,6 +1327,10 @@ export function renderVoiceClients() {
                     statusLabel = '⏳ Connecting...';
                     statusColor = 'var(--gold)';
                     break;
+                case 'reconnecting':
+                    statusLabel = '↻ Reconnecting...';
+                    statusColor = 'var(--orange)';
+                    break;
                 case 'failed':
                     statusLabel = '❌ Failed';
                     statusColor = 'var(--red)';
@@ -1335,11 +1339,14 @@ export function renderVoiceClients() {
                     statusLabel = '📡 Idle';
                     break;
             }
-            if (state !== 'connected' && state !== 'connecting') {
-                callButton = `<button class="btn btn-sm btn-primary voice-call-btn" data-client-id="${client.id}" style="font-size:0.7rem;padding:0.1rem 0.6rem;">📞 Call</button>`;
-            } else if (state === 'connected') {
-                callButton = `<span style="font-size:0.7rem;color:var(--green);">● Live</span>`;
+            // Voice connects automatically; Call is a manual retry for a link that failed.
+            if (state === 'failed' || state === 'idle') {
+                callButton = `<button class="btn btn-sm btn-ghost voice-call-btn" data-client-id="${escHtml(client.id)}" style="font-size:0.7rem;padding:0.1rem 0.6rem;" title="Try connecting again">📞 Retry</button>`;
             }
+            const volumePct = Math.round((client.volume ?? 0.8) * 100);
+            const playback = state === 'connected' ? `
+                <input type="range" class="voice-volume" data-client-id="${escHtml(client.id)}" min="0" max="100" step="5" value="${volumePct}" aria-label="Volume for ${escHtml(client.name)}" title="Volume ${volumePct}%" style="width:70px;" ${client.locallyMuted ? 'disabled' : ''}>
+                <button class="btn btn-xs btn-ghost voice-client-mute" data-client-id="${escHtml(client.id)}" aria-pressed="${!!client.locallyMuted}" title="${client.locallyMuted ? 'Unmute' : 'Mute'} ${escHtml(client.name)} for you only">${client.locallyMuted ? '🔇' : '🔊'}</button>` : '';
             // Speaking is conveyed three ways, not just the color dot: a
             // visible 🔊 icon (so it's not color-only for colorblind users)
             // and an sr-only text suffix on the name (so it's discoverable
@@ -1352,12 +1359,19 @@ export function renderVoiceClients() {
                     <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${isSpeaking};transition:background 0.3s;" aria-hidden="true"></span>
                     <span style="font-weight:500;">${escHtml(client.name)}${speakingNow ? ' <span aria-hidden="true" title="Speaking">🔊</span>' : ''}<span class="sr-only">${speakingNow ? ', speaking' : ''}</span></span>
                     <span style="font-size:0.7rem;color:${statusColor};">${statusLabel}</span>
+                    ${playback}
                     ${callButton}
                 </span>
             `;
         }
         setHtml(listEl, html);
 
+        listEl.querySelectorAll('.voice-volume').forEach(input => {
+            input.addEventListener('change', () => document.dispatchEvent(new CustomEvent('voice-volume-request', { detail: { clientId: input.dataset.clientId, volume: Number(input.value) / 100 } })));
+        });
+        listEl.querySelectorAll('.voice-client-mute').forEach(btn => {
+            btn.addEventListener('click', (e) => { e.stopPropagation(); document.dispatchEvent(new CustomEvent('voice-client-mute-request', { detail: { clientId: btn.dataset.clientId } })); });
+        });
         listEl.querySelectorAll('.voice-call-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();

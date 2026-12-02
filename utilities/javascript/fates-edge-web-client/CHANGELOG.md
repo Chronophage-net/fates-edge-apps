@@ -2,6 +2,16 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — VTT voice chat connects the whole table
+
+- Voice now connects everyone automatically. Turning voice on announces you; everyone already in voice answers, so a late joiner learns who is there, and one side of each pair (chosen by a fixed rule, so both never call at once) places the call. It used to stop at "📡 Idle" until someone pressed Call for each person. "📞 Retry" remains for a link that failed.
+- At tables of three or more, voice signals meant for one person were answered by everyone: offers, answers and ICE candidates are broadcast to the room, and nothing checked who they were addressed to. Each client now acts only on its own.
+- Connections are sturdier: ICE candidates that arrive before the offer/answer are held instead of dropped, crossed offers resolve cleanly, a momentary network blip no longer tears the link down (it shows "↻ Reconnecting…"), and a failed link is rebuilt automatically. A fully connected ("completed") link no longer shows as Idle.
+- Per-person volume and "mute for me only", remembered by name between sessions. Each person gets exactly one audio element (re-negotiation used to add another, playing them twice), and leaving removes it. If the browser blocks playback, you're told to click once to hear the table.
+- Push to talk: your mic is live only while you hold V (never while typing in a field). The Mute button shows "🤫 Hold V" / "🎙️ Talking".
+- Fixed: the Mute button added when voice starts toggled twice per click (once from its own listener and once from the panel's), so it seemed not to work.
+- Validation: all 576 tests pass.
+
 ## 2026-12-02 — One place for every clock; whiteboard tidy
 
 - The encounter tracker no longer has its own built-in timer. Its Timers panel shows the encounter's timers from the Timers page — tick them +2 / +1 / −1 on outcomes, add one with "+ Timer", or "Open Timers" to shelve, edit or reset. The same timers appear on the encounter's scene page and the VTT. A session saved with the old built-in timer turns it into a Threat timer linked to the encounter the first time it opens (once; reopening doesn't duplicate it), and saved sessions keep resuming as before. The "R to reset the timer" shortcut is gone.
