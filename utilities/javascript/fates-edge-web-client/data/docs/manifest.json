@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-01T22:31:14.874Z",
+  "generated": "2026-12-02T02:03:39.444Z",
   "documents": [
     {
       "id": "srd",
@@ -361,13 +361,14 @@
     },
     {
       "id": "systems_reference_document",
-      "title": "Systems Reference Document",
+      "title": "SRD — Single-Page Edition",
       "file": "Fates_-_Edge_-_-Systems_-_Reference_-_Document.html",
       "path": "/data/docs/",
       "category": "core",
       "categoryLabel": "Core",
       "core": true,
-      "active": true
+      "active": true,
+      "description": "The whole Systems Reference Document on one page, for searching and printing. The chaptered reader edition is the easier read."
     },
     {
       "id": "a_roll_of_the_fallen",
@@ -1025,8 +1026,8 @@
       "title": "Kon'reh Quickstart",
       "file": "Kon'reh-_-Quickstart.html",
       "path": "/data/docs/quickstart/",
-      "category": "quickstart",
-      "categoryLabel": "Quickstart",
+      "category": "other-games",
+      "categoryLabel": "Other Games",
       "core": false,
       "active": true
     },
