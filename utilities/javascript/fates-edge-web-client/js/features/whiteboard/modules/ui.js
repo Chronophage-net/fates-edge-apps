@@ -657,7 +657,6 @@ export function attachEvents() {
     });
     updateTrackerLinkStatusUI();
     document.getElementById('whiteboard-konreh')?.addEventListener('click', () => {
-        toggleKonreh();
         openKonrehModal();
         postToVTTChat(`🌀 ${getWhiteboardSenderName()} opened Kon'reh on the Whiteboard.`);
     });
@@ -1699,3 +1698,8 @@ export { loadWhiteboardData, saveWhiteboardData, forceSync, onActivate, onDeacti
 export { toggleGridCombat, addGridToken, clearGridTokens, toggleKonreh, importFromTracker } from './combat.js';
 export { addSheet, renameSheet, duplicateSheet, deleteSheet } from './sheets.js';
 export { undo, redo } from './undo.js';
+
+/** Open the Kon'reh board game (its own modal; the map and tokens are untouched). */
+export function openKonrehGame() {
+    openKonrehModal();
+}
