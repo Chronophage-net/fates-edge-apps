@@ -117,11 +117,13 @@ export function renderAttunedItem(item) {
                 <span class="attuned-item-name">${escHtml(item.icon || '✨')} ${escHtml(item.name)}</span>
                 <span class="attuned-condition ${escHtml(item.condition)}">${cond.label}</span>
                 ${!needsUpkeep ? `<span class="attuned-note">(artifact)</span>` : ''}
-                ${compromised ? `<span class="attuned-note compromised">requires quest</span>` : ''}
+                ${compromised ? `<span class="attuned-note compromised">inert until repaired</span>` : ''}
             </div>
             <div class="attuned-item-actions">
                 ${needsUpkeep ? (compromised ? `
-                    <button class="btn btn-gold btn-xs" data-restore-item="${escHtml(item.id)}">Record restoration quest complete</button>
+                    <button class="btn btn-gold btn-xs" data-repair-item="${escHtml(item.id)}" data-repair-mode="scene" title="Craft DV 3: back to Neglected">Repair · scene, DV 3</button>
+                    <button class="btn btn-gold btn-xs" data-repair-item="${escHtml(item.id)}" data-repair-mode="day" title="Craft DV 4: restored, upkeep still owed">Repair · full day, DV 4</button>
+                    <button class="btn btn-secondary btn-xs" data-repair-item="${escHtml(item.id)}" data-repair-mode="smith" title="A smith's work: back to Neglected">A smith repaired it</button>
                 ` : `
                     <span class="attuned-upkeep-cost">Upkeep: ${upkeepCostFor(item)} XP</span>
                     <button class="btn btn-gold btn-xs" data-pay-upkeep="${escHtml(item.id)}" ${item.paidUpkeepThisDowntime ? 'disabled' : ''}>${item.paidUpkeepThisDowntime ? 'Paid this downtime' : 'Pay XP'}</button>
@@ -142,9 +144,15 @@ export function renderCodexEntry(entry, char) {
     const isAttuned = attuned.some(a => String(a.id) === String(entry.id));
     const tierMeta = entry.tier ? (TIER_META[entry.tier] || TIER_META.minor) : null;
 
+    // Consumables are Provisions: made with one roll at the bench, never
+    // bought with XP, so show the bench DV instead of a price.
     const costLine = entry.category === 'artifact'
         ? `<span class="codex-cost obligation">Obligation ${entry.obligation ?? '?'}</span>`
-        : `<span class="codex-cost">${entry.cost ?? '?'} XP${tierMeta ? ` · ${tierMeta.label}` : ''}</span>`;
+        : entry.category === 'consumable'
+            ? `<span class="codex-cost">Provision · DV ${entry.dv ?? 2}</span>`
+            : entry.tier === 'cantrip'
+                ? `<span class="codex-cost">No XP · 1 Obligation · Cantrip-Infused</span>`
+                : `<span class="codex-cost">${entry.cost ?? '?'} XP${tierMeta ? ` · ${tierMeta.label}` : ''}</span>`;
 
     return `
         <div class="codex-entry" style="--codex-entry-accent: ${tierMeta ? tierMeta.color : 'var(--gold)'};">
@@ -153,7 +161,7 @@ export function renderCodexEntry(entry, char) {
                 ${costLine}
             </div>
             <div class="codex-entry-body">${escHtml(entry.body || '')}</div>
-            ${entry.category === 'magic_item' ? `
+            ${entry.category === 'magic_item' && entry.tier !== 'cantrip' ? `
                 <div>
                     <button class="btn btn-gold btn-xs" data-toggle-attune="${escHtml(entry.id)}" ${!isAttuned && attuned.length >= ATTUNEMENT_LIMIT ? `disabled title="Already attuned to ${ATTUNEMENT_LIMIT} items"` : ''}>
                         ${isAttuned ? 'Release · quiet scene' : 'Record owned item · attune'}

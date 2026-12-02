@@ -2,6 +2,16 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-01 — Crafting follows the current books
+
+- Enchantments: a new project kind lays a Wonder into an item you already own (Wonder XP and Obligation, a [4] or [6] Timer, Arcana), recorded on the finished item.
+- Cantrip-Infused Wonders from The Artificer's Codex: no XP, 1 Obligation, Timer [4]; they always work and need no attunement or upkeep. Wonder tiers now default to their usual Timer (Minor and Major [6], Prestige [8], Epic [10]), and Obligation follows the tier table.
+- DV choices stop at 5; DV 6–8 appears only for Tier IV+ characters, as the SRD allows.
+- Compromised items are repaired with Craft — a scene at DV 3 (back to Neglected), a full day at DV 4 (restored), or a smith's work — instead of an unrecorded "restoration quest"; upkeep is still owed afterwards. Neglected items are described as working like worn gear (–1 die), not as giving no benefit.
+- Codex: consumables show their bench DV instead of an XP price; the Vial of the Last Breath is gone (it is a Provision); the Player's Guide consumables and the Codex's cantrip items are listed; the Pendant of the Witness and Mask of the Last Fear match the Player's Guide. The Codex's Cursed, Bound to Patron and Hidden Flaws join the SRD's five.
+- The rules panel links the Player's Guide's Gear chapter and The Artificer's Codex, and notes workshop Assets.
+- Validation: all 501 tests pass.
+
 ## 2026-12-01 — Deck reading journal renders like the live reading
 
 - Journal entries showed literal `<em>` tags and `**bold**` markers and ran a Crown Spread's positions into one paragraph. Readings are now saved with their paragraph breaks, and the journal renders them with the live reading's sanitizing renderer (emphasis, bold and labelled chips; everything else escaped). Entries saved before this change get their paragraph breaks back.

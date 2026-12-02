@@ -1,6 +1,6 @@
 import { describe, it, assert, assertEqual } from '../runner.js';
-import { createProject, resolveProjectRoll, choosePartial, completeProject, resolveGathering, toggleOwnedAttunement, payItemUpkeep } from '../../js/features/crafting/projects.js';
-import { canForage, resetForageCount, applyDowntimeTick } from '../../js/features/crafting/state.js';
+import { createProject, resolveProjectRoll, choosePartial, completeProject, resolveGathering, toggleOwnedAttunement, payItemUpkeep, repairItem, maxDvFor } from '../../js/features/crafting/projects.js';
+import { canForage, resetForageCount, applyDowntimeTick, itemRequiresUpkeep } from '../../js/features/crafting/state.js';
 import { renderWorkshop, renderCollection } from '../../js/features/crafting/workshop.js';
 import { readFileSync } from 'node:fs';
 const character = () => ({ totalXp: 20, xpSpent: 0, boons: 0, obligation: 0 });
@@ -158,5 +158,46 @@ describe('Crafting workshop and documentation', () => {
         const section = html => html.match(/<section id="crafting-reference">[\s\S]*?<\/section>/)?.[0];
         assert(section(documents[2]), 'missing SRD crafting section');
         assertEqual(section(documents[2]), section(documents[3]));
+    });
+    it('prices Wonders by tier, including the Codex\'s Cantrip-Infused items, with tier timers', () => {
+        const char = character();
+        const cantrip = createProject(char, { name: 'Dawn Bell', kind: 'wonder', tier: 'cantrip' }, 'c');
+        assertEqual(cantrip.cost, 0); assertEqual(cantrip.obligation, 1); assertEqual(cantrip.timer, 4);
+        const relic = createProject(char, { name: 'Pendant', kind: 'wonder', tier: 'prestige' }, 'p');
+        assertEqual(relic.cost, 6); assertEqual(relic.obligation, 3); assertEqual(relic.timer, 8);
+        assertEqual(createProject(char, { name: 'Key', kind: 'wonder', tier: 'epic' }, 'e').timer, 10);
+        cantrip.status = 'ready'; completeProject(char, cantrip);
+        const bell = char.crafting.crafted.find(i => i.name === 'Dawn Bell');
+        assertEqual(char.obligation, 1); assertEqual(char.xpSpent, 0);
+        rejects(() => toggleOwnedAttunement(char, bell.id));
+        assert(!itemRequiresUpkeep(bell), 'a cantrip item takes no upkeep');
+    });
+    it('lays an enchantment into an owned item as a Wonder with a short timer', () => {
+        const char = character();
+        const p = createProject(char, { name: 'Frostbrand', kind: 'enchantment', tier: 'major', enchants: 'my longsword', timer: 6 }, 'en');
+        assertEqual(p.cost, 4); assertEqual(p.obligation, 2); assertEqual(p.timer, 6); assertEqual(p.skill, 'arcana');
+        assertEqual(createProject(char, { name: 'Odd', kind: 'enchantment', tier: 'cantrip', timer: 10 }, 'en2').timer, 4, 'no cantrip enchantments or long timers');
+        p.status = 'ready'; completeProject(char, p);
+        const item = char.crafting.crafted.find(i => i.name === 'Frostbrand');
+        assertEqual(item.kind, 'wonder'); assertEqual(item.enchants, 'my longsword');
+        toggleOwnedAttunement(char, item.id); assertEqual(char.crafting.attuned.length, 1);
+    });
+    it('caps DV at 5 below Tier IV and at 8 from Tier IV', () => {
+        const low = character(), high = { ...character(), totalXp: 160 };
+        assertEqual(maxDvFor(low), 5); assertEqual(maxDvFor(high), 8);
+        assertEqual(createProject(low, { name: 'Over', kind: 'work', dv: 7 }, 'a').dv, 3);
+        assertEqual(createProject(high, { name: 'Ceiling', kind: 'work', dv: 7 }, 'b').dv, 7);
+        assertEqual(createProject(high, { name: 'Too far', kind: 'work', dv: 9 }, 'c').dv, 3);
+    });
+    it('repairs Compromised items with Craft instead of a quest, and keeps upkeep owed', () => {
+        const char = character(); char.crafting = { attuned: [{ id: 'w', name: 'Lamp', cost: 4, condition: 'compromised' }] };
+        const item = char.crafting.attuned[0];
+        assertEqual(repairItem(char, 'w', 'scene', roll(0)), 'miss'); assertEqual(item.condition, 'compromised'); assertEqual(char.boons, 2);
+        assertEqual(repairItem(char, 'w', 'scene', roll(3)), 'success'); assertEqual(item.condition, 'neglected');
+        rejects(() => repairItem(char, 'w', 'day', roll(4)));
+        item.condition = 'compromised';
+        assertEqual(repairItem(char, 'w', 'day', roll(2)), 'partial'); assertEqual(item.condition, 'maintained'); assertEqual(item.paidUpkeepThisDowntime, false);
+        item.condition = 'compromised'; assertEqual(repairItem(char, 'w', 'smith'), 'success'); assertEqual(item.condition, 'neglected');
+        rejects(() => repairItem(char, 'w', 'magic', roll(5)));
     });
 });
