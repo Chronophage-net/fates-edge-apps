@@ -1846,7 +1846,10 @@ export function getLiveCombatants() {
         weaponClass: c.weaponClass,
         objectiveType: c.objectiveType || DEFAULT_OBJECTIVE_TYPE,
         customLabel: c.customLabel || '', customTickLabel: c.customTickLabel || '',
-        maxMeansSuccess: c.maxMeansSuccess === true
+        maxMeansSuccess: c.maxMeansSuccess === true,
+        dealsHarm: c.dealsHarm || 0,
+        resilience: c.resilience, resilienceMax: c.resilienceMax, puzzle: !!c.puzzle,
+        acted: !!c.acted, reactionUsed: !!c.reactionUsed
     }));
 }
 
@@ -1895,7 +1898,10 @@ export function getTrackerState() {
             weaponClass: c.weaponClass,
             objectiveType: c.objectiveType || DEFAULT_OBJECTIVE_TYPE,
             customLabel: c.customLabel || '', customTickLabel: c.customTickLabel || '',
-            maxMeansSuccess: c.maxMeansSuccess === true
+            maxMeansSuccess: c.maxMeansSuccess === true,
+            dealsHarm: c.dealsHarm || 0,
+            resilience: c.resilience, resilienceMax: c.resilienceMax, puzzle: !!c.puzzle,
+            acted: !!c.acted, reactionUsed: !!c.reactionUsed
         })),
         obstacles: getLiveObstacles()
     };

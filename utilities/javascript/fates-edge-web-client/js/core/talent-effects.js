@@ -283,7 +283,7 @@ export function collectTalentModifiers(character, rollContext = {}) {
  * internal key stays 'near' for backward compatibility):
  *   close | near(=Medium) | reach | far | absent
  */
-const RANGE_BONUS_TABLE = {
+export const RANGE_BONUS_TABLE = {
     light:  { close:  2, near:  1, reach: -3, far: -3, absent: -3 },
     medium: { close:  1, near:  2, reach: -3, far: -3, absent: -3 },
     heavy:  { close: -1, near:  3, reach:  0, far: -3, absent: -3 },

@@ -71,3 +71,49 @@ export function showTimerForm(root, onCreate) {
     button.closest('.vtt-panel').appendChild(form);
     form.querySelector('input').focus();
 }
+
+// ─── Mini combat card (shared by local and connected tables) ────────────────
+const bareName = name => String(name || '').replace(/^👤\s*/, '').trim().toLowerCase();
+const escapeText = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+/**
+ * The VTT's read-only view of the GM's tracker: round, who has yet to take
+ * the spotlight, Reactions spent, adversary Resilience (or puzzle), PC Harm,
+ * and the range from the selected character.
+ */
+export function renderMiniTrackerHtml(trackerState, { selectedName = '', rangeBetween, rangeInfo, isCombatType = () => true, resolveObjectiveType = () => ({}) } = {}) {
+    const list = trackerState?.combatants || [];
+    if (!list.length) return '<div class="text-muted text-sm">No active encounter. The GM opens one from Encounters.</div>';
+    const self = selectedName ? list.find(c => c.type === 'player' && bareName(c.name) === bareName(selectedName)) : null;
+    const waiting = list.filter(c => c.type === 'player' && c.status === 'active' && !c.acted).length;
+    const rows = list.map(c => {
+        const combat = isCombatType(c.objectiveType);
+        const pills = [];
+        if (!combat) {
+            const type = resolveObjectiveType(c.objectiveType, c) || {};
+            pills.push(`<span class="text-sm" style="color:var(--orange);" title="${escapeText(type.progressLabel || 'Progress')}">${escapeText(type.icon || '')}${c.harm}/${c.maxHarm}</span>`);
+        } else if (c.type === 'adversary' && c.puzzle) {
+            pills.push('<span class="text-sm" title="Ends by its Resolution, not by Harm">🧩</span>');
+        } else if (c.type === 'adversary' && c.resilienceMax) {
+            pills.push(`<span class="text-sm" style="color:var(--red);" title="Resilience left">R${c.resilience}/${c.resilienceMax}</span>`);
+            if (c.dealsHarm) pills.push(`<span class="text-muted text-sm" title="Harm it deals — your defense DV">⚔${c.dealsHarm}</span>`);
+        } else if (c.harm > 0) {
+            pills.push(`<span class="text-sm" style="color:var(--red);" title="Harm level">H${c.harm}</span>`);
+        }
+        if (combat && c.fatigue > 0) pills.push(`<span class="text-muted text-sm" title="Fatigue">F${c.fatigue}</span>`);
+        if (c.type === 'player' && c.reactionUsed) pills.push('<span class="text-muted text-sm" title="Reaction spent this turn">↺</span>');
+        if (self && self.id !== c.id && rangeBetween && rangeInfo) {
+            const info = rangeInfo(rangeBetween(self.id, c.id)) || {};
+            pills.push(`<span class="vtt-stat-pill" style="background:${info.color}22;border:1px solid ${info.color};color:${info.color};font-size:0.7rem;" title="Range from ${escapeText(self.name)}">${escapeText(info.short || '')}</span>`);
+        }
+        const canAct = c.type === 'player' && c.status === 'active' && !c.acted;
+        const down = c.status === 'defeated' || c.status === 'resolved';
+        return `<div class="vtt-mini-row${canAct ? ' is-up' : ''}${down ? ' is-down' : ''}">
+            <span class="vtt-mini-mark" aria-hidden="true">${canAct ? '▶' : c.type === 'player' && c.acted ? '✓' : ''}</span>
+            <span class="vtt-mini-name" style="color:${c.type === 'player' ? 'var(--blue)' : 'var(--red)'};">${escapeText(c.name)}</span>
+            ${pills.join('')}
+        </div>`;
+    }).join('');
+    return `<div class="text-muted text-sm" style="margin-bottom:0.3rem;">Round ${trackerState.round || 0} · ${waiting ? `${waiting} PC${waiting === 1 ? '' : 's'} yet to act` : 'every PC has acted'}</div>
+        <div class="vtt-mini-list">${rows}</div>`;
+}
