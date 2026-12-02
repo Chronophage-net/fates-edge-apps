@@ -2,6 +2,16 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Encounters run on the SRD's adversary rules
+
+- Adversaries have Resilience, not hit points: 3 at TL 1–4, 8 at TL 5–6, 8 per phase at TL 7–9 (two phases at TL 7, three at TL 8–9), taken from each bestiary entry where it has one. Puzzle adversaries — the bestiary's 36 creatures with a Resolution and no Resilience, and TL 10 — can't be hit down; the tracker shows their Resolution and a "Mark resolved" control. This replaces the tracker's old "TL + 2 Harm".
+- Hits follow "Resolving an Adversary": Armor Step first (Harm up to the Step is absorbed as Fatigue; above it, Harm minus Step comes off Resilience, with the SRD's minimum 1 Fatigue), a hit that costs Resilience clears old Fatigue, a full Fatigue track takes 1 Resilience, and an exhausted phase starts the next with a fresh pool. A Fatigue button marks Fatigue from Charges, talents and lost advantages. Bestiary Armor, Harm and Fatigue track are used instead of "no armor".
+- Player characters take hits by the SRD procedure: armor conversion (Superior and Mythic included), a wound clears Fatigue and raises the Harm level, a full Fatigue track (Body) is +1 Harm, and Harm 3 is incapacitated. A PC added by a roster name takes Body, armor, Harm and Fatigue from the sheet.
+- No more players-then-adversaries phases. The spotlight follows the fiction: each PC has a Turn mark and a Reaction mark, "New round" clears them, and the banner explains adversary pressure (a Reaction rolls defense at DV = the adversary's Harm; new attacks and moves cost SB). Timers no longer tick automatically each round — tick them on outcomes and SB spends, as the SRD does.
+- Preparation: encounter cards and the scene page show what the encounter puts on the table (adversaries, top TL and role, total Resilience, puzzles, top Harm). The cast list shows each adversary's TL role, Resilience, Harm and armor, its Resolution, and its SB moves.
+- Older saved tracker sessions are converted when resumed.
+- Validation: all 538 tests pass.
+
 ## 2026-12-02 — Spellcraft follows the books
 
 - Free casting (calculator and spellbook): Backlash follows the SRD — one consequence from the Backlash menu on a Partial, two on a Miss, elemental fallout on a success with two or more 1s — colored by the spell's element tags. Corruption is no longer a Backlash result, and the spellbook's old "Harm 2, permanent Scar" Miss is gone. The calculator shows exact Success / Partial / Miss odds for the selected caster and warns when a DV above 5 needs Tier IV.

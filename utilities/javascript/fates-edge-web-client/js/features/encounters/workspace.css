@@ -43,3 +43,8 @@
 .enc-tracker #combat-close { width:auto !important; height:auto !important; padding:.65rem !important; border-radius:7px !important; font-size:.85rem !important; }
 @media(max-width:800px) { .enc-scene-grid,.enc-tools { grid-template-columns:minmax(0,1fr); } .enc-hero { padding:1.1rem; } .enc-tracker .combat-modal,.enc-editor .editor-screen { padding:.8rem !important; } .enc-tracker .combatant-entry { padding:.7rem !important; gap:.5rem !important; } .enc-tracker .combatant-entry > div:last-child { width:100%; } .enc-editor .editor-screen > div { flex-wrap:wrap; } }
 @media(max-width:420px) { .enc-card-foot .btn,.enc-hero-actions,.enc-hero-actions .btn { width:100%; } .enc-editor .editor-screen > div[style*="grid"] { grid-template-columns:minmax(0,1fr) !important; } }
+.enc-threat { font-size:.8rem; color:var(--text2); margin:.25rem 0 0; }
+.enc-cast summary { display:flex; flex-wrap:wrap; gap:.4rem; align-items:baseline; cursor:pointer; }
+.enc-moves { margin:.35rem 0 .2rem; padding-inline-start:1.1rem; font-size:.85rem; color:var(--text2); }
+.enc-moves li { margin-block:.2rem; }
+.enc-tracker .enc-track-note { font-size:.72rem; color:var(--text2); margin-top:.2rem; line-height:1.35; }

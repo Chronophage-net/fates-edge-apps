@@ -1,5 +1,6 @@
 import { escHtml as esc } from '@core/utils.js';
 import { getObjectiveType } from '@core/objective-types.js';
+import { encounterThreat, resilienceProfile, armorStep, ARMOR_STEPS as STEP_NAMES } from './resolution.js';
 
 export function filterEncounters(encounters, query = '', status = 'all') {
     const term = query.trim().toLowerCase();
@@ -53,6 +54,30 @@ export function parseTrackAmount(value) {
     return Number.isSafeInteger(amount) && amount > 0 && amount <= 999 ? amount : null;
 }
 
+/** One line on what an encounter puts on the table. */
+export function threatLine(adversaries = []) {
+    const threat = encounterThreat(adversaries);
+    if (!threat.count) return 'No adversaries yet';
+    const parts = [`${threat.count} adversar${threat.count === 1 ? 'y' : 'ies'}`];
+    if (threat.highestTl) parts.push(`top TL ${threat.highestTl} (${TL_ROLES[threat.highestTl]})`);
+    if (threat.resilience) parts.push(`${threat.resilience} Resilience in all`);
+    if (threat.puzzles) parts.push(`${threat.puzzles} puzzle${threat.puzzles === 1 ? '' : 's'}`);
+    if (threat.harm) parts.push(`hits up to Harm ${threat.harm}`);
+    return parts.join(' · ');
+}
+
+function castSummary(a) {
+    if (a.type === 'obstacle') return 'Obstacle';
+    const bits = [];
+    if (a.tl != null) bits.push(`TL ${a.tl}${TL_ROLES[a.tl] ? ` ${TL_ROLES[a.tl]}` : ''}`);
+    const profile = a.tl != null || a.resilience !== undefined ? resilienceProfile(a.tl, a.resilience === undefined && a.resolution ? null : a.resilience) : null;
+    if (profile) bits.push(profile.puzzle ? 'puzzle' : `Resilience ${profile.pool}${profile.phases > 1 ? ` × ${profile.phases} phases` : ''}`);
+    if (Number(a.harm) > 0) bits.push(`Harm ${a.harm}`);
+    const step = armorStep(a.armor ?? a.armorType);
+    if (step) bits.push(`${STEP_NAMES[step][0].toUpperCase()}${STEP_NAMES[step].slice(1)} armor`);
+    return bits.join(' · ');
+}
+
 const button = (action, label, id = '', style = 'btn-secondary') => `<button class="btn ${style}" data-enc-action="${action}" data-id="${esc(id)}">${label}</button>`;
 const field = (label, control) => `<label class="enc-field"><span>${label}</span>${control}</label>`;
 
@@ -69,7 +94,7 @@ export function renderLibrary(encounters, ui, canEdit) {
     if (!visible.length) return `<div class="enc-empty"><span aria-hidden="true">⚔</span><h2>${encounters.length ? 'No encounters match.' : 'Every scene starts with a question.'}</h2><p>${encounters.length ? 'Try a different search or status.' : 'Will they win the argument, stop the ritual, or survive the ambush?'}</p>${canEdit && !encounters.length ? button('new','Build your first encounter','','btn-gold') : ''}</div>`;
     return `<p class="enc-muted" role="status">${visible.length} encounter${visible.length === 1 ? '' : 's'}</p><div class="enc-card-grid">${visible.map(e => {
         const type = getObjectiveType(e.type);
-        return `<article class="enc-card"><div class="enc-row"><span class="enc-kicker">${esc(type.icon)} ${esc(type.label)}</span><span class="enc-chip">${esc(e.archived ? 'archived' : e.status || 'draft')}</span></div><h2>${esc(e.title || 'Untitled encounter')}</h2><p class="enc-muted">${esc(e.location || 'Location undecided')} · TL ${esc(e.difficulty || 3)}</p><p class="enc-clamp">${esc(e.stakes || e.body || 'Define what the party wants and what stands in the way.')}</p><div class="enc-card-foot"><span>${(e.adversaries || []).length} adversaries / obstacles${canResume(e.trackerSession) && canEdit ? ` · saved round ${e.trackerSession.round}` : ''}</span>${button('open','Open encounter',e.id,'btn-gold')}</div></article>`;
+        return `<article class="enc-card"><div class="enc-row"><span class="enc-kicker">${esc(type.icon)} ${esc(type.label)}</span><span class="enc-chip">${esc(e.archived ? 'archived' : e.status || 'draft')}</span></div><h2>${esc(e.title || 'Untitled encounter')}</h2><p class="enc-muted">${esc(e.location || 'Location undecided')} · TL ${esc(e.difficulty || 3)}</p><p class="enc-clamp">${esc(e.stakes || e.body || 'Define what the party wants and what stands in the way.')}</p><p class="enc-muted enc-threat">${esc(threatLine(e.adversaries))}</p><div class="enc-card-foot"><span>${canResume(e.trackerSession) && canEdit ? `Saved at round ${e.trackerSession.round}` : (e.status === 'resolved' ? 'Resolved' : 'Not yet run')}</span>${button('open','Open encounter',e.id,'btn-gold')}</div></article>`;
     }).join('')}</div>`;
 }
 
@@ -77,11 +102,11 @@ export function renderScene(e, canEdit) {
     const session = canResume(e.trackerSession) ? e.trackerSession : null;
     const type = getObjectiveType(e.type);
     return `<section class="enc-workspace"><div class="enc-row">${button('back','← Encounter library')}<span class="enc-chip">${esc(e.archived ? 'archived' : e.status || 'draft')}</span></div>
-    <header class="enc-hero"><div><p class="enc-kicker">${esc(type.icon)} ${esc(type.label)} · TL ${esc(e.difficulty || 3)}</p><h1>${esc(e.title)}</h1><p>${esc(e.location || 'Location undecided')}</p></div><div class="enc-hero-actions">${canEdit && !e.archived && e.status !== 'resolved' ? button('track',session ? 'Resume encounter' : 'Run encounter',e.id,'btn-gold') : ''}${canEdit ? button('edit','Edit preparation',e.id) : ''}</div></header>
+    <header class="enc-hero"><div><p class="enc-kicker">${esc(type.icon)} ${esc(type.label)} · TL ${esc(e.difficulty || 3)}</p><h1>${esc(e.title)}</h1><p>${esc(e.location || 'Location undecided')}</p><p class="enc-threat">${esc(threatLine(e.adversaries))}</p></div><div class="enc-hero-actions">${canEdit && !e.archived && e.status !== 'resolved' ? button('track',session ? 'Resume encounter' : 'Run encounter',e.id,'btn-gold') : ''}${canEdit ? button('edit','Edit preparation',e.id) : ''}</div></header>
     <div class="enc-scene-grid"><div><article class="enc-section"><h2>The situation</h2><p class="enc-prose">${esc(e.body || 'No scene description yet.')}</p><div class="enc-stakes"><h3>What is at stake?</h3><p class="enc-prose">${esc(e.stakes || 'Agree the objective and the cost of failure before the first roll.')}</p></div></article>
-    <article class="enc-section"><div class="enc-row"><h2>Cast & obstacles</h2><span>${(e.adversaries || []).length} prepared</span></div>${(e.adversaries || []).map(a => `<details class="enc-cast"><summary>${esc(a.name)}${a.tl != null ? ` · TL ${esc(a.tl)}` : ''}</summary><p class="enc-prose">${esc(a.body || 'No notes.')}</p></details>`).join('') || '<p class="enc-muted">Add adversaries or obstacles in the editor or from the Bestiary. The tracker can also add players and custom entries.</p>'}</article>
+    <article class="enc-section"><div class="enc-row"><h2>Cast & obstacles</h2><span>${(e.adversaries || []).length} prepared</span></div>${(e.adversaries || []).map(a => `<details class="enc-cast"><summary><strong>${esc(a.name)}</strong> <span class="enc-muted">${esc(castSummary(a))}</span></summary>${a.resolution ? `<p class="enc-prose"><strong>Resolution:</strong> ${esc(a.resolution)}</p>` : ''}<p class="enc-prose">${esc(a.body || 'No notes.')}</p>${(a.sb_spends || []).length ? `<ul class="enc-moves">${a.sb_spends.map(m => `<li><strong>${esc(m.cost ?? '?')} SB</strong> ${esc(m.name || m.label || '')}${m.effect || m.description ? ` — ${esc(m.effect || m.description)}` : ''}</li>`).join('')}</ul>` : ''}</details>`).join('') || '<p class="enc-muted">Add adversaries or obstacles in the editor or from the Bestiary. The tracker can also add players and custom entries.</p>'}</article>
     ${canEdit ? `<article class="enc-section"><h2>Aftermath</h2><p class="enc-muted">Record the outcome, bargains, costs, and threads for next time.</p><form id="enc-aftermath" data-id="${esc(e.id)}">${field('Outcome & follow-up notes', `<textarea name="aftermath" rows="5" maxlength="12000">${esc(e.aftermath || '')}</textarea>`)}<div class="enc-row"><button class="btn btn-secondary" type="submit">Save notes</button>${!e.archived && e.status !== 'resolved' ? '<button class="btn btn-gold" name="resolve" value="yes" type="submit">Save & resolve encounter</button>' : ''}</div></form></article>` : ''}</div>
-    <aside><article class="enc-section"><p class="enc-kicker">AT THE TABLE</p><h2>${session && canEdit ? 'Session saved' : 'Ready when you are'}</h2>${session && canEdit ? `<p>Round ${session.round} · ${esc(session.turnPhase)}’ turn</p><p>${session.combatants.length} combatants · ${session.obstacles.length} obstacles</p><p>${esc(session.timerName)} · ${session.timerSegments}/${session.timerMax}</p>` : '<p>Players act together, then adversaries. Obstacles never take a turn. Non-combat objectives use progress clocks.</p>'}<p class="enc-muted">Tracker changes save automatically. Closing the tracker pauses your view; it does not reset the scene or resolve it.</p></article>
+    <aside><article class="enc-section"><p class="enc-kicker">AT THE TABLE</p><h2>${session && canEdit ? 'Session saved' : 'Ready when you are'}</h2>${session && canEdit ? `<p>Round ${session.round}</p><p>${session.combatants.length} combatants · ${session.obstacles.length} obstacles</p><p>${esc(session.timerName)} · ${session.timerSegments}/${session.timerMax}</p>` : '<p>No initiative: the spotlight follows the fiction, and ambushers act first. Each PC has 1 Action + 1 Move and one Reaction. Adversaries take no turns — they press through narrated pressure and Story Beat moves. Non-combat objectives use progress and threat timers.</p>'}<p class="enc-muted">Tracker changes save automatically. Closing the tracker pauses your view; it does not reset the scene or resolve it.</p></article>
     ${canEdit ? `<article class="enc-section"><h2>GM preparation</h2><p class="enc-prose">${esc(e.gmNotes || 'No private notes yet. Add reveals, motives, or escalation ideas in the editor.')}</p></article><details class="enc-section"><summary>Manage encounter</summary><div class="enc-manage">${button('clone','Duplicate as a fresh draft',e.id)}${button('archive',e.archived ? 'Restore to library' : 'Archive · keep all data',e.id)}${e.status === 'resolved' ? button('reopen','Reopen saved session',e.id) : ''}</div></details>` : ''}</aside></div></section>`;
 }
 
