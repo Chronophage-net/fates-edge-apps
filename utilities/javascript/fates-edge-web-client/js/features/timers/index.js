@@ -504,7 +504,7 @@ export function attachEvents() {
     };
     container.addEventListener('click', _newTimerListener);
 
-    // Listen for custom "timer-edit" events from TimerWidget
+    // Listen for "timer-edit" events (other features can ask to open a timer)
     if (_editListener) {
         document.removeEventListener('timer-edit', _editListener);
         _editListener = null;

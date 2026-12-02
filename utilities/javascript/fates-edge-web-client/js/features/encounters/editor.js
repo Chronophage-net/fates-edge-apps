@@ -43,9 +43,6 @@ function getCategoryBadgeColor(category) {
     return map[(category || '').toLowerCase()] || 'gold';
 }
 
-function tlToMaxHarm(tl) {
-    return Math.max(1, (safeParseInt(tl, 2) + 2));
-}
 
 // ============================================================
 // PUBLIC API
