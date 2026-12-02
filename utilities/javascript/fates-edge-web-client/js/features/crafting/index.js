@@ -1,6 +1,6 @@
 /** Crafting: project-based bench, collection, and Codex. Rules live in both Downtime guides. */
 import { renderWorkshop, renderCollection } from './workshop.js';
-import { projectsFor, createProject, resolveProjectRoll, choosePartial, completeProject, resolveGathering, toggleOwnedAttunement, payItemUpkeep } from './projects.js';
+import { projectsFor, createProject, resolveProjectRoll, choosePartial, completeProject, resolveGathering, toggleOwnedAttunement, payItemUpkeep, repairItem, REPAIRS } from './projects.js';
 import { t as i18nText } from '@core/i18n.js';
 import { vttStore } from '@core/vtt-store.js';
 import { getState, getCharacter, updateCharacter } from '@core/state.js';
@@ -183,20 +183,25 @@ function payUpkeep(char, itemId, mode) {
     } catch (error) { showToast(error.message, 'error'); }
 }
 
-// Compromised items require a quest, not upkeep, to fix (items.tex).
-// This app has no quest-tracking of its own, so this is a deliberate,
-// explicit GM/player action to record that the quest happened —
-// distinct from payUpkeep(), which is blocked for compromised items.
-function restoreCompromisedItem(char, itemId) {
-    const attuned = getAttunedItems(char);
-    const item = attuned.find(a => String(a.id) === String(itemId));
-    if (!item) return showToast(i18nText("feature.crafting.itemNotFound", null, "Item not found."), 'error');
-    if (item.condition !== 'compromised') return showToast(i18nText("feature.crafting.valueIsnTCompromised", { value0: item.name }, "{{value0}} isn't Compromised."), 'info');
-    item.condition = 'maintained';
-    item.paidUpkeepThisDowntime = true;
-    saveCharacter({ crafting: char.crafting });
-    showToast(i18nText("feature.crafting.valueRestoredAfterAQuestToFix", { value0: item.name }, "✨ {{value0}} restored after a quest to fix it."), 'success');
-    refreshPanel();
+// Compromised items are repaired like any gear (SRD Equipment Condition):
+// a scene of work at Craft DV 3 brings one back to Neglected, a full day at
+// DV 4 restores it, and a smith's work is recorded without a roll. Upkeep is
+// still owed afterwards.
+function repairCompromisedItem(char, itemId, mode) {
+    try {
+        const repair = REPAIRS[mode];
+        const result = repair?.dv
+            ? performRoll(Number(char.wits) || 1, Number(char.skills?.craft) || 0, repair.dv, 'controlled')
+            : null;
+        const outcome = repairItem(char, itemId, mode, result);
+        saveCharacter({ crafting: char.crafting, boons: char.boons || 0 });
+        const rolled = result ? ` (${result.successes} successes, ${result.storyBeats} SB to bank)` : '';
+        showToast(outcome === 'miss'
+            ? `The repair did not take${rolled}. +2 Boons; the item is still Compromised.`
+            : `Repaired${rolled}${outcome === 'partial' ? ' at a cost the GM names. +1 Boon.' : '.'} Pay its upkeep to bring it back to full.`,
+            outcome === 'miss' ? 'warning' : 'success');
+        refreshPanel();
+    } catch (error) { showToast(error.message, 'error'); }
 }
 
 function retireItem(char, itemId) {
@@ -291,7 +296,7 @@ function attachEvents() {
         if (e.target.closest('#bench-create')) uiState.projectDraft = Object.fromEntries(new FormData(e.target.closest('form')));
     });
     container.addEventListener('change', e => {
-        if (e.target.matches('#bench-create [name="kind"]')) {
+        if (e.target.matches('#bench-create [name="kind"], #bench-create [name="tier"]')) {
             uiState.projectDraft = Object.fromEntries(new FormData(e.target.closest('form')));
             refreshPanel();
         }
@@ -376,8 +381,8 @@ function attachEvents() {
         if (scene) return payUpkeep(char, scene.dataset.sceneUpkeep, 'intensive');
         const release = e.target.closest('[data-retire-item]');
         if (release) return retireItem(char, release.dataset.retireItem);
-        const restore = e.target.closest('[data-restore-item]');
-        if (restore) return restoreCompromisedItem(char, restore.dataset.restoreItem);
+        const repair = e.target.closest('[data-repair-item]');
+        if (repair) return repairCompromisedItem(char, repair.dataset.repairItem, repair.dataset.repairMode);
     });
 }
 

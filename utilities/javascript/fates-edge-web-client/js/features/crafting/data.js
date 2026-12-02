@@ -137,14 +137,23 @@ export const FALLBACK_CODEX = [
     { id: 502, title: 'Coat of Second Debts', category: 'magic_item', tier: 'major', cost: 4, icon: '🧥', body: 'Once per scene, as a reaction, redirect Harm meant for an ally in Close to yourself instead. Each time you do, mark 1 Obligation to a creditor you have never met and cannot name.' },
     { id: 504, title: 'The Ninth Bell', category: 'magic_item', tier: 'prestige', cost: 6, icon: '🔔', body: "A hand bell with no clapper that rings anyway. Once per session, ring it: every active Downtime Project Timer and Promise Timer touching the scene advances 1 segment." },
     { id: 506, title: "Wanderer's Toll-Coin", category: 'magic_item', tier: 'epic', cost: 8, icon: '🪙', body: 'A coin that is always warm to the touch. Once per day, pay it to any gatekeeper, guard, or tollkeeper and you and your companions pass unmolested and unremembered.' },
-    { id: 520, title: "Widow's Draught", category: 'consumable', cost: 1, icon: '🍵', body: 'A bitter tea. Drink to remove 1 Fatigue and gain [CLEANSE] against one ongoing minor Condition rooted in grief or fear.' },
+    // Consumables are Provisions (one roll at the bench, no XP); `dv` is the usual bench DV.
+    { id: 520, title: "Widow's Draught", category: 'consumable', dv: 2, icon: '🍵', body: 'A bitter tea. Drink to remove 1 Fatigue and gain [CLEANSE] against one ongoing minor Condition rooted in grief or fear.' },
+    { id: 521, title: 'Cairn Dust', category: 'consumable', dv: 2, icon: '🪦', body: 'A pinch tossed over a corpse. For the rest of the scene, that body cannot be reanimated, possessed, or read for a necromantic sending.' },
+    { id: 522, title: 'Nine-Knot Twine', category: 'consumable', dv: 2, icon: '🧵', body: 'Tie it around a wrist as an action. The wearer gains +1 die to resist a single [BIND] or compulsion effect this scene. Consumed on use, whether or not it helps.' },
+    { id: 523, title: 'Bottled Squall', category: 'consumable', dv: 3, icon: '🌪️', body: 'Uncork for a burst of wind ([AREA], Near). Extinguishes mundane flames and grants allies +1 Position to disengage.' },
+    { id: 524, title: 'Chime-Glass Vial', category: 'consumable', dv: 3, icon: '🔔', body: 'Shatter it for a single ringing tone. Reveals [WARD] boundaries and thin spots in the Weave within Near for one exchange.' },
+    { id: 525, title: "Debtor's Chalk", category: 'consumable', dv: 2, icon: '✏️', body: 'Draw a line with it. Anyone who crosses it while owing you an unpaid promise suffers –1 die on their next roll, unless they acknowledge the debt aloud first.' },
+    // Cantrip-Infused items (The Artificer's Codex): magic with no mechanical edge. No XP, 1 Obligation, no upkeep.
+    { id: 530, title: 'Returning Knife', category: 'magic_item', tier: 'cantrip', cost: 0, icon: '🔪', body: 'A knife that returns to your hand when thrown, appearing in your palm after a heartbeat.' },
+    { id: 531, title: 'Dawn Bell', category: 'magic_item', tier: 'cantrip', cost: 0, icon: '🔔', body: 'A bell that rings once at dawn, wherever it is. It cannot be silenced.' },
+    { id: 532, title: 'Truth Coin', category: 'magic_item', tier: 'cantrip', cost: 0, icon: '🪙', body: 'A coin that lands on a particular face when a lie is told within Near. It gives no dice; it only tells you.' },
     { id: 540, title: "The Wanderer's Last Match", category: 'artifact', obligation: 1, icon: '🕯️', body: "A single match that relights itself every dawn. While lit, you automatically find the nearest safe way out of anywhere you're lost." },
     // New magic items from rulebook
     { id: 507, title: 'Emberfang Dagger', category: 'magic_item', tier: 'minor', cost: 2, icon: '🗡️', body: 'When drawn, glows faintly if undead are within Near. Once per scene, gain +1 die to detect hidden spirits.' },
     { id: 508, title: 'Storm Lantern', category: 'magic_item', tier: 'major', cost: 4, icon: '🏮', body: 'Once per session, as an action, create a gust of wind that extinguishes all mundane flames in Near and gives +1 Position to disengage.' },
     { id: 509, title: 'Cloak of the Unseen', category: 'magic_item', tier: 'major', cost: 4, icon: '🧥', body: '+1 die to Stealth in dim light. Once per scene, reroll a failed Stealth check.' },
-    { id: 510, title: 'Vial of the Last Breath', category: 'consumable', cost: 2, icon: '🧪', body: 'Heal 1 Fatigue when drunk. One use.' },
-    { id: 511, title: 'Pendant of the Witness', category: 'magic_item', tier: 'prestige', cost: 6, icon: '📿', body: 'Once per session, when you detect a lie, the liar suffers 1 Fatigue (no save).' },
+    { id: 511, title: 'Pendant of the Witness', category: 'magic_item', tier: 'prestige', cost: 6, icon: '📿', body: 'Once per session, when you detect a lie, the liar suffers 1 Fatigue (no roll to resist).' },
     { id: 512, title: "Raven's Key", category: 'magic_item', tier: 'epic', cost: 8, icon: '🔑', body: 'Once per day, as an action, unlock any mundane lock or open any door that is not magically sealed.' },
     { id: 513, title: 'Widow\'s Match', category: 'magic_item', tier: 'minor', cost: 2, icon: '🕯️', body: 'A matchstick that never burns down. Once per scene, strike it in darkness for +1 die to Insight when reading marks, ash, or messages left by fire or its absence.' },
     { id: 514, title: 'Nine-Knot Cord', category: 'magic_item', tier: 'major', cost: 4, icon: '🧵', body: 'A braided cord tied with nine knots. Untie one knot to add +1 die to a roll after seeing the result. The cord has nine knots for the life of the item – once untied, a knot cannot be retied.' },
@@ -156,7 +165,7 @@ export const FALLBACK_CODEX = [
     { id: 543, title: 'The Mourner\'s Cloak', category: 'artifact', obligation: 1, icon: '🧥', body: 'When you pull the hood up, you become invisible to anyone who is actively grieving (GM\'s judgment). The invisibility lasts until you speak or attack.' },
     { id: 544, title: 'Blade of the Riven Path', category: 'artifact', obligation: 2, icon: '🗡️', body: '+1 die melee. Once/scene, on a kill, make an extra attack in Close. Cannot sheathe until it draws blood. Mark 1 Corruption for +1 Harm.' },
     { id: 545, title: 'Hearthstone of the Lost Hearth', category: 'artifact', obligation: 2, icon: '🪨', body: 'Once per day, as an action, you may set the stone on a threshold. For the next hour, that threshold cannot be crossed by anyone with hostile intent (Spirit + Endurance DV 4 to resist).' },
-    { id: 546, title: 'Mask of the Riven Path', category: 'artifact', obligation: 2, icon: '🎭', body: 'Once per scene, as an action, you may cast a [FEAR] effect (Spirit + Endurance DV 4) to anyone in Near. Targets who fail are Frightened (–1 die) for the scene. Mark 1 Corruption.' },
+    { id: 546, title: 'Mask of the Last Fear', category: 'artifact', obligation: 2, icon: '🎭', body: 'Once per scene, as an action, you may cast a [FEAR] effect (Spirit + Endurance DV 4) to anyone in Near. Targets who fail are Frightened (–1 die) for the scene. Mark 1 Corruption.' },
     { id: 547, title: 'Amulet of the Unseen Gate', category: 'artifact', obligation: 3, icon: '📿', body: 'As an action, activate a personal [WARD] field (DV 5) for 1 hour. Blocks teleportation, shadow-walking, and planar travel into the wearer\'s space. Degrades by 1 each time it blocks an intrusion (minimum DV 2). Once per day.' },
     { id: 548, title: 'Spindle of the Unraveling Hour', category: 'artifact', obligation: 3, icon: '🧵', body: 'Once per session, spend a full turn to unwind the scene by one exchange, undoing the immediate consequences of a single failed roll (yours or an ally\'s). The GM gains 2 SB to spend against your very next roll.' },
     { id: 549, title: 'The Salt Prince\'s Toll-Box', category: 'artifact', obligation: 2, icon: '📦', body: 'A lacquered box that always holds exactly the coin for the next toll, bribe, or fare. Once per scene, open it to produce that price – but you must surrender something of comparable worth into the box: an heirloom, a memory spoken aloud, a secret.' },
@@ -213,6 +222,7 @@ export function parseCodexFromWiki(entries) {
 }
 
 export const TIER_META = {
+    cantrip: { label: 'Cantrip-Infused', color: 'var(--text3)' },
     minor: { label: 'Minor', color: 'var(--text3)' },
     standard: { label: 'Standard', color: 'var(--green)' },
     major: { label: 'Major', color: 'var(--green)' },

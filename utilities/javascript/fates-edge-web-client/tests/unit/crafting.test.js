@@ -193,8 +193,9 @@ describe('crafting: Wonders borrow their magic (SRD 6.9.5)', () => {
 });
 
 describe('crafting: Flaws (SRD 6.9.4)', () => {
-    it('offers the five named Flaws, each with an effect', () => {
-        assertEqual(FLAWS.length, 5, 'the SRD names five Flaws');
+    it("offers the SRD's five named Flaws and the Artificer's Codex's three, each with an effect", () => {
+        assertEqual(FLAWS.length, 8, 'five SRD Flaws plus three from the Codex');
+        assertEqual(FLAWS.filter(f => f.source === "Artificer's Codex").map(f => f.id).join(), 'cursed,bound,hidden');
         for (const f of FLAWS) {
             assertTrue(!!f.id && !!f.name && !!f.effect, `Flaw ${f.id} is missing a field`);
         }

@@ -126,12 +126,15 @@ export function conditionMeta(condition) {
 // ────────────────────────────────────────────────────────────────────
 // DECAY STATE (Maintained -> Neglected -> Compromised)
 //
-// Player's Guide, sections/items.tex "Attunement and Upkeep":
-//   "If you neglect upkeep, the item becomes Neglected (no benefit
-//    until you pay the upkeep retroactively). If neglected for two
-//    consecutive downtimes, it becomes Compromised (requires a quest
-//    to restore)."
-//   "Unlike ordinary magic items, artifacts require no upkeep."
+// Player's Guide, Gear chapter "Attunement and Upkeep" (and SRD Equipment
+// Condition): each downtime without upkeep moves an item one step down.
+//   Neglected: it still works, as worn gear does (-1 die on rolls it
+//     helps; armor converts one step worse). Paying upkeep restores it.
+//   Compromised: its magic is inert until it is repaired (a scene of work
+//     at Craft DV 3, or a full day at DV 4 -- see projects.js repairItem())
+//     and its upkeep is paid again.
+//   Artifacts, and the Artificer's Codex's Cantrip-Infused items, take no
+//   upkeep at all.
 //
 // A "downtime" here is whatever the table's GM calls one — there's no
 // in-app calendar. The app's stand-in is the 'downtime-tick' event
@@ -154,7 +157,7 @@ export function advanceDecay(condition) {
 // Artifacts require no upkeep at all (items.tex "No Upkeep, but No
 // Escape") — they never decay regardless of attunement.
 export function itemRequiresUpkeep(item) {
-    return item.category !== 'artifact';
+    return item.category !== 'artifact' && item.tier !== 'cantrip';
 }
 
 // Applies one downtime's worth of decay/renewal to a list of attuned
@@ -188,7 +191,11 @@ export const FLAWS = [
     { id: 'loud',        name: 'Loud',        effect: 'It announces you. Using it hands the GM 1 SB.' },
     { id: 'remembering', name: 'Remembering', effect: "It does what its materials' previous owner wanted, occasionally, and the GM picks when." },
     { id: 'brittle',     name: 'Brittle',     effect: 'On a Miss while using it, it breaks. Not damaged — broken.' },
-    { id: 'marked',      name: 'Marked',      effect: 'Anyone who knows the craft can recognise the hand that made it, and that hand is yours.' }
+    { id: 'marked',      name: 'Marked',      effect: 'Anyone who knows the craft can recognise the hand that made it, and that hand is yours.' },
+    // Additional Flaws from The Artificer's Codex.
+    { id: 'cursed',      name: 'Cursed',      effect: 'A minor curse that is purely narrative: it draws insects, smells of brimstone, whispers secrets.', source: "Artificer's Codex" },
+    { id: 'bound',       name: 'Bound to Patron', effect: "Tied to one Patron; using it against that Patron's interests brings Backlash.", source: "Artificer's Codex" },
+    { id: 'hidden',      name: 'Hidden Flaw', effect: 'A flaw only the maker knows. The GM may reveal it at a dramatic moment.', source: "Artificer's Codex" }
 ];
 
 export function flawById(id) {
@@ -200,7 +207,7 @@ export function flawById(id) {
 // it somewhere it will stay. A caster with no Patron marks it anyway.
 export function wonderObligationFor(xpCost) {
     const xp = Number(xpCost) || 0;
-    if (xp <= 0) return 0;   // a Provision or a Work costs no Obligation
+    if (xp <= 0) return 0;   // a Provision or a Work costs no Obligation (a Cantrip-Infused Wonder marks 1: projects.js OBLIGATION)
     if (xp <= 2) return 1;   // Minor
     if (xp <= 4) return 2;   // Major
     if (xp <= 6) return 3;   // Prestige
