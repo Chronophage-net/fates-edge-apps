@@ -35,6 +35,8 @@
  * ────────────────────────────────────────────────────────────────────────
  */
 
+import { startingXp as computeStartingXp, startingHooks, followerCost, skillCapViolations, shieldConflict } from './creation-rules.js';
+import { heritageSummary } from './heritage-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { generateId, escHtml, safeParseInt, clamp, getTierFromXp } from '@core/utils.js';
 import { getState, addCharacter } from '@core/state.js';
@@ -57,15 +59,15 @@ const SKILL_ATTRIBUTES = {
 };
 
 const HERITAGES = [
-    { id: 'human', label: 'Human — The Adaptable', adj: 'Affinity: +1 Position on any Skill you have no ranks in', note: 'Endless Reach: +1 Position on untrained skill rolls. Free Endless Reach talent.' },
+    { id: 'human', label: 'Human — The Adaptable', adj: 'Affinity: any Skill you have no ranks in • No Limit', note: 'Endless Reach (free): once per scene, +1 Position on a roll with an untrained Skill — and you may attempt it at all.' },
     { id: 'aelaerem', label: 'Aelaerem (Halfling) — Hearth & Hollow', adj: 'Affinity: Presence or Stealth • Limit: Body', note: 'Small Folk: Lucky break (improve Position 1/scene). Cannot use Heavy Armor.' },
     { id: 'aelinnel', label: 'Aelinnel (Gnome) — Stone, Bough, Bright Things', adj: 'Affinity: Wits or Craft • Limit: Body', note: 'Small Folk: Short Step (teleport) or Knack (handy item). Cannot use Heavy Armor.' },
     { id: 'aeler', label: 'Aeler (Dwarf) — Crowns & Under-Vaults', adj: 'Affinity: Body or Craft • Limit: Presence', note: 'Stone-sense, breath-counting, oath-cords. Heavy armor proficiency.' },
     { id: 'lethai-al', label: 'Lethai-al (Wood Elf) — Root, River, Roof-Tree', adj: 'Affinity: Wits or Stealth • Limit: Presence', note: 'Root-law, tree-speak, green ward in forests.' },
-    { id: 'lethai-thora', label: 'Lethai-thora (High Elf) — Mind\'s Eye & Civic Measure', adj: 'Affinity: Wits or Craft • Limit: Body', note: 'Lorekeeper, weave anchor, academic immunity.' },
+    { id: 'lethai-thora', label: 'Lethai-thora (High Elf) — Mind\'s Eye & Civic Measure', adj: 'Affinity: Wits or Lore • Limit: Body', note: 'Lorekeeper, weave anchor, academic immunity.' },
     { id: 'lethai-ar', label: 'Lethai-ar (Dark Elf) — The Oathbound', adj: 'Affinity: Presence or Deception • Limit: Spirit', note: 'Mask-right, vow-touch, serpent\'s shed.' },
-    { id: 'ykrul', label: 'Ykrul (Orc) — Wolf Standards, Winter Camps', adj: 'Affinity: Body or Craft • Limit: Presence', note: 'Blood memory, hostage strings, kon\'reh intuition. Mounted archery discount.' },
-    { id: 'narethi', label: 'Narethi — The Unburied of the Deep Desert', adj: 'Affinity: Wits or Craft • Limit: Body', note: 'Natural telepathy, sunken eyes (darkvision), resonance sense. Resonance Leash [4].' },
+    { id: 'ykrul', label: 'Ykrul (Orc) — Wolf Standards, Winter Camps', adj: 'Affinity: Body or Endurance • Limit: Presence', note: 'Blood memory, hostage strings, kon\'reh intuition. Mounted archery discount.' },
+    { id: 'narethi', label: 'Narethi — The Unburied of the Deep Desert', adj: 'Affinity: Spirit or Arcana • Limit: Body', note: 'Natural telepathy, sunken eyes (darkvision), resonance sense. Resonance Leash [4].' },
     { id: 'mixed', label: 'Mixed Heritage — Half-Elves, Half-Ykrul, Half-Others', adj: "Affinity: one parent's • Limit: the other's", note: 'Take one parent Affinity and the other parent Limit. Access both talent lists.' }
 ];
 
@@ -263,6 +265,7 @@ function calculateTotalXpSpent(d) {
     if (d.talents) d.talents.forEach(t => spent += safeParseInt(t.cost, 0));
     if (d.assets) d.assets.forEach(a => spent += safeParseInt(a.cost, 0));
     if (d.equipment) d.equipment.forEach(e => spent += safeParseInt(e.cost, 0));
+    if (d.followers) d.followers.forEach(f => spent += followerCost(f.cap));
     const path = MAGIC_PATHS.find(p => p.id === (d.magicPath || 'none'));
     if (path) spent += path.cost;
     const armor = ARMOR_TYPES.find(a => a.id === (d.armorType || 'none'));
@@ -275,9 +278,7 @@ function calculateTotalXpSpent(d) {
 }
 
 function calculateStartingXp(d) {
-    const bondCount = Math.min((d.bonds || []).filter(b => b.start).length, 2);
-    const compCount = Math.min((d.complications || []).filter(c => c.start).length, 2);
-    return Math.min(32 + bondCount * 2 + compCount * 2, 36);
+    return computeStartingXp(d.bonds || [], d.complications || []);
 }
 
 // ─── State ─────────────────────────────────────────────────────────
@@ -668,6 +669,16 @@ function collectIdentity(d) {
     d.heritage = getVal('#wz-heritage') || 'human';
     const heritage = HERITAGES.find(h => h.id === d.heritage);
     d.heritageNote = heritage?.note || '';
+    if (d.heritage === 'mixed') {
+        d.heritageAffinity = { attr: getVal('#wz-mixed-aff-attr'), skill: getVal('#wz-mixed-aff-skill') };
+        d.heritageLimit = getVal('#wz-mixed-limit');
+        if (d.heritageLimit && d.heritageLimit === d.heritageAffinity.attr) {
+            showToast('A Mixed heritage takes its Affinity from one parent and its Limit from the other — pick a different Limit Attribute.', 'error');
+            return false;
+        }
+    } else {
+        delete d.heritageAffinity; delete d.heritageLimit;
+    }
     d.region = getVal('#wz-region');
     d.culturalAffinity = getVal('#wz-cultural-affinity');
     d.background = getVal('#wz-background');
@@ -699,6 +710,12 @@ function collectSkills(d) {
         const val = getNum(`#wz-sk-${key}`);
         d.skills[key] = clamp(val, 0, 5);
     });
+    // Player's Guide, Attribute Limits: no Skill above its Attribute.
+    const over = skillCapViolations(d);
+    if (over.length) {
+        showToast(`A Skill can't be rated above its Attribute: ${over.map(v => `${capWord(v.skill)} ${v.skillValue} > ${capWord(v.attr)} ${v.attrValue}`).join(', ')}. Lower the Skill or raise the Attribute.`, 'error');
+        return false;
+    }
     d._stepDataCollected[2] = true;
     return true;
 }
@@ -741,6 +758,15 @@ function collectTalentsAndLoadout(d) {
     d.armorType = getVal('#wz-armor-type') || 'none';
     d.shieldType = getVal('#wz-shield-type') || 'none';
     d.weaponClass = getVal('#wz-weapon-class') || 'light';
+    if (shieldConflict(d)) {
+        showToast('A shield is carried off-hand with a Light or Medium weapon. Choose another weapon, or no shield.', 'error');
+        return false;
+    }
+    if ((d.heritage === 'aelaerem' || d.heritage === 'aelinnel') && d.armorType === 'heavy') {
+        showToast('Small Folk cannot use Heavy Armor.', 'error');
+        return false;
+    }
+    d.followers = readFollowerList();
     const armor = ARMOR_TYPES.find(a => a.id === d.armorType);
     d.armorConversion = armor?.conversion || '';
 
@@ -768,9 +794,7 @@ function collectBondsAndFinish(d) {
     d.complications = readCompList();
     d._stepDataCollected[4] = true;
     
-    const bondCount = Math.min(d.bonds.filter(b => b.start).length, 2);
-    const compCount = Math.min(d.complications.filter(c => c.start).length, 2);
-    d.startingXp = Math.min(32 + bondCount * 2 + compCount * 2, 36);
+    d.startingXp = calculateStartingXp(d);
     
     const spent = calculateTotalXpSpent(d);
     
@@ -868,9 +892,7 @@ function finishWizard() {
         return;
     }
 
-    const bondCount = Math.min((d.bonds || []).filter(b => b.start).length, 2);
-    const compCount = Math.min((d.complications || []).filter(c => c.start).length, 2);
-    d.startingXp = Math.min(32 + bondCount * 2 + compCount * 2, 36);
+    d.startingXp = calculateStartingXp(d);
     d.totalXp = d.startingXp;
     
     const tierInfo = getTierFromXp(d.totalXp);
@@ -880,7 +902,9 @@ function finishWizard() {
     d.fatigueMax = d.body;
     d.obligationCapacity = d.spirit + d.presence;
     d.corruptionMax = d.spirit;
-    d.mentalStrainMax = d.spirit;
+    d.mentalStrainMax = Math.max(2, d.spirit);
+    // Each unresolved starting Complication: the GM banks +1 SB at the start of every scene.
+    d.complicationSbPerScene = startingHooks(d.bonds || [], d.complications || []).complications;
     
     d.xpSpent = calculateTotalXpSpent(d);
 
@@ -1013,6 +1037,18 @@ function renderXpBudget(d) {
 
 // ─── Step Renderers ────────────────────────────────────────────────
 
+const ATTR_KEYS = ['body', 'wits', 'spirit', 'presence'];
+const capWord = s => s[0].toUpperCase() + s.slice(1);
+function mixedHeritageHtml(d) {
+    const opt = (list, sel) => ['<option value="">—</option>', ...list.map(v => `<option value="${v}" ${v === sel ? 'selected' : ''}>${capWord(v)}</option>`)].join('');
+    return `<div id="wz-mixed-heritage" class="wizard-field-grid" ${d.heritage === 'mixed' ? '' : 'hidden'} style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.4rem;margin-top:0.4rem;">
+        <label>Affinity Attribute<select id="wz-mixed-aff-attr">${opt(ATTR_KEYS, d.heritageAffinity?.attr)}</select></label>
+        <label>Affinity Skill<select id="wz-mixed-aff-skill">${opt(ALL_SKILLS.map(s => s.toLowerCase()), d.heritageAffinity?.skill)}</select></label>
+        <label>Limit Attribute<select id="wz-mixed-limit">${opt(ATTR_KEYS, d.heritageLimit)}</select></label>
+        <span class="field-hint" style="grid-column:1/-1;">Take one parent's Affinity and the other parent's Limit.</span>
+    </div>`;
+}
+
 function renderStep0Identity(d) {
     const heritageOptions = HERITAGES.map(h => 
         `<option value="${h.id}" ${d.heritage === h.id ? 'selected' : ''}>${escHtml(h.label)}</option>`
@@ -1029,7 +1065,7 @@ function renderStep0Identity(d) {
             <h3 style="margin-top:0;" data-i18n="feature.characters.wizard.step1IdentityConcept">🪪 Step 1 — Identity & Concept</h3>
             <div class="info-box">
                 Write one sentence describing your character's origin, profession, and one defining trait.
-                Choose your ancestry — each heritage provides attribute adjustments and special abilities.
+                Choose your ancestry. Heritage never adds or removes dice: its <strong>Affinity</strong> improves your Position one step on rolls using the Attribute or Skill it names, and its <strong>Limit</strong> worsens it on rolls using one Attribute.
             </div>
             
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-top:0.5rem;">
@@ -1042,9 +1078,10 @@ function renderStep0Identity(d) {
                     <label data-i18n="feature.characters.wizard.heritageAncestry">Heritage / Ancestry</label>
                     <select id="wz-heritage">${heritageOptions}</select>
                     <div class="heritage-note" id="wz-heritage-note">
-                        <strong>Adjustments:</strong> ${escHtml(heritage?.adj || 'None')}<br>
+                        <strong>Position:</strong> ${escHtml(heritage?.adj || 'None')}<br>
                         ${escHtml(heritage?.note || '')}
                     </div>
+                    ${mixedHeritageHtml(d)}
                 </div>
                 <div>
                     <label data-i18n="feature.characters.wizard.regionOfOrigin">Region of Origin</label>
@@ -1588,6 +1625,14 @@ function renderStep3TalentsAndLoadout(d) {
             <div id="wz-asset-list">${assetRows}</div>
             <button class="btn btn-sm btn-secondary" data-wizard-add="wz-asset" data-i18n="feature.characters.wizard.addAsset">+ Add Asset</button>
             
+            <h4 style="margin:0.8rem 0 0.2rem;">🧑‍🤝‍🧑 Followers (Optional)</h4>
+            <div class="info-box" style="font-size:0.75rem;">
+                A Follower costs <strong>Cap² XP</strong>: Cap 1 = 1 XP (a hound, a herald, an informant), Cap 2 = 4 XP (a scout, a healer), Cap 3 = 9 XP (a lieutenant).
+                They need upkeep each downtime. You can also take a Bond with a Follower.
+            </div>
+            <div id="wz-follower-list">${(d.followers || []).map((f, i) => followerRowHtml(i, f)).join('')}</div>
+            <button class="btn btn-sm btn-secondary" data-wizard-add="wz-follower">+ Add Follower</button>
+
             <h4 style="margin:0.8rem 0 0.2rem;" data-i18n="feature.characters.wizard.additionalEquipment">🎒 Additional Equipment</h4>
             <div id="wz-equip-list">${equipRows}</div>
             <button class="btn btn-sm btn-secondary" data-wizard-add="wz-equip" data-i18n="feature.characters.wizard.addEquipment">+ Add Equipment</button>
@@ -1599,9 +1644,9 @@ function renderStep4BondsAndSummary(d) {
     const bondRows = (d.bonds || []).map((b, i) => bondRowHtml(i, b)).join('');
     const compRows = (d.complications || []).map((c, i) => compRowHtml(i, c)).join('');
     
-    const bondCount = Math.min((d.bonds || []).filter(b => b.start).length, 2);
-    const compCount = Math.min((d.complications || []).filter(c => c.start).length, 2);
-    const startingXp = Math.min(32 + bondCount * 2 + compCount * 2, 36);
+    const hooks = startingHooks(d.bonds || [], d.complications || []);
+    const bondCount = hooks.bonds, compCount = hooks.complications;
+    const startingXp = calculateStartingXp(d);
     const spent = calculateTotalXpSpent(d);
     const remaining = startingXp - spent;
     
@@ -1615,8 +1660,9 @@ function renderStep4BondsAndSummary(d) {
             
             <h4 style="margin:0.3rem 0 0.2rem;" data-i18n="feature.characters.wizard.bonds">🤝 Bonds</h4>
             <div class="info-box" style="font-size:0.75rem;">
-                Establish up to 2 bonds with other characters. Each bond grants <strong>+2 XP</strong> at creation (max +4 from bonds).
-                In play: once per session per bond, act on it with intricate description → gain 1 Boon.
+                A Bond can be with any animate character — a PC, a Follower, an NPC, an animal, a familiar, a spirit — never a place, an object or an organization.
+                Write it as one sentence: who, what holds you together, and where it could crack.
+                In play: once per session per bond, act on it with an intricate description → gain 1 Boon.
                 At Tier III+: transfer up to 2 Boons to a bonded PC (once/scene).
             </div>
             <div id="wz-bond-list">${bondRows}</div>
@@ -1624,9 +1670,9 @@ function renderStep4BondsAndSummary(d) {
             
             <h4 style="margin:0.8rem 0 0.2rem;" data-i18n="feature.characters.wizard.complications">⚠️ Complications</h4>
             <div class="info-box" style="font-size:0.75rem;">
-                Take up to 2 complications (e.g., a feud, a cursed item, a debt). Each grants <strong>+2 XP</strong> at creation (max +4 from complications).
-                <strong>Warning:</strong> Each unresolved starting Complication adds +1 banked Story Beat to early scenes.
-                Maximum starting XP: <strong>36</strong> (32 base + 4 max from bonds/complications).
+                A Complication is the cost of a dramatic past: a price on your head, a curse in the blood, a body in the river.
+                <strong>In return</strong>, the GM starts <em>every</em> scene with +1 banked Story Beat per unresolved starting Complication.
+                <br><strong>Starting hooks:</strong> up to <strong>two in total</strong> — Bonds and Complications in any mix — give <strong>+2 XP</strong> each. Maximum starting XP: <strong>36</strong>.
             </div>
             <div id="wz-comp-list">${compRows}</div>
             <button class="btn btn-sm btn-secondary" data-wizard-add="wz-comp" data-i18n="feature.characters.wizard.addComplication">+ Add Complication</button>
@@ -1649,11 +1695,13 @@ function renderStep4BondsAndSummary(d) {
                 <hr style="border-color:var(--border);margin:0.6rem 0;" />
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.3rem 1rem;font-size:0.85rem;">
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.attributes">Attributes:</span> B${d.body} W${d.wits} S${d.spirit} P${d.presence}</div>
-                    <div><span class="text-muted" data-i18n="feature.characters.wizard.skillsWithRanks">Skills with ranks:</span> ${skilledCount}/16</div>
+                    <div><span class="text-muted" data-i18n="feature.characters.wizard.skillsWithRanks">Skills with ranks:</span> ${skilledCount}/12</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.magicPath_8q2qr">Magic Path:</span> ${escHtml(MAGIC_PATHS.find(p => p.id === d.magicPath)?.label.split('(')[0] || 'None')}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.patron_1nmsr">Patron:</span> ${escHtml(getPatronLabel(d.patron) || 'None')}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.talents_ee2oc">Talents:</span> ${(d.talents || []).length}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.assets">Assets:</span> ${(d.assets || []).length}</div>
+                    <div><span class="text-muted">Followers:</span> ${(d.followers || []).map(f => `${escHtml(f.name)} (Cap ${f.cap})`).join(', ') || 'None'}</div>
+                    <div><span class="text-muted">Heritage:</span> ${escHtml(d.heritage === 'mixed' && d.heritageAffinity?.attr ? `Affinity ${capWord(d.heritageAffinity.attr)}${d.heritageAffinity.skill ? ' or ' + capWord(d.heritageAffinity.skill) : ''} • Limit ${capWord(d.heritageLimit || '—')}` : heritageSummary(d.heritage))}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.bonds_15v65">Bonds:</span> ${(d.bonds || []).length} (${bondCount} for +XP)</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.complications_gdizb">Complications:</span> ${(d.complications || []).length} (${compCount} for +XP)</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.armor_148gn">Armor:</span> ${escHtml(ARMOR_TYPES.find(a => a.id === d.armorType)?.label.split('(')[0] || 'None')}</div>
@@ -1669,7 +1717,7 @@ function renderStep4BondsAndSummary(d) {
                 <hr style="border-color:var(--border);margin:0.6rem 0;" />
                 <div class="xp-budget-bar ${remaining < 0 ? 'xp-budget-over' : 'xp-budget-ok'}" id="wz-summary-xp-bar">
                     <strong>Starting XP:</strong> <span id="wz-summary-xp">${startingXp}</span>
-                    (32 base + ${bondCount * 2 + compCount * 2} bonus) |
+                    (32 base + <span id="wz-summary-bonus">${(bondCount + compCount) * 2}${hooks.extra ? ` — only two hooks count; ${hooks.extra} more give no XP` : ''}</span> bonus) |
                     <strong>Spent:</strong> <span id="wz-summary-spent">${spent}</span> |
                     <strong style="color:${remaining < 0 ? 'var(--red)' : 'var(--green)'};" id="wz-summary-remaining">
                         ${remaining > 0 ? remaining + ' remaining' : remaining === 0 ? 'exactly spent' : Math.abs(remaining) + ' OVER!'}
@@ -1760,6 +1808,9 @@ function updateXpBudgetFromDOM() {
     if (!state.data) return;
     const d = state.data;
     if (document.getElementById('wz-talent-list')) d.talents = readTalentListFromDOM();
+    if (document.getElementById('wz-asset-list')) d.assets = readDynamicList('wz-asset');
+    if (document.getElementById('wz-equip-list')) d.equipment = readDynamicList('wz-equip');
+    if (document.getElementById('wz-follower-list')) d.followers = readFollowerList();
     const budgetEl = document.querySelector('.xp-budget-bar');
     if (budgetEl) {
         const spent = calculateTotalXpSpent(d);
@@ -1797,11 +1848,12 @@ function updateSummaryDisplay() {
     d.bonds = readBondList();
     d.complications = readCompList();
     
-    const bondCount = Math.min(d.bonds.filter(b => b.start).length, 2);
-    const compCount = Math.min(d.complications.filter(c => c.start).length, 2);
-    const startingXp = Math.min(32 + bondCount * 2 + compCount * 2, 36);
+    const hooks = startingHooks(d.bonds, d.complications);
+    const startingXp = calculateStartingXp(d);
     const spent = calculateTotalXpSpent(d);
     const remaining = startingXp - spent;
+    const bonusEl = document.getElementById('wz-summary-bonus');
+    if (bonusEl) bonusEl.textContent = `${hooks.counted * 2}${hooks.extra ? ` — only two hooks count; ${hooks.extra} more give no XP` : ''}`;
     
     const xpEl = document.getElementById('wz-summary-xp');
     if (xpEl) xpEl.textContent = startingXp;
@@ -1830,12 +1882,32 @@ function dynamicRowHtml(prefix, idx, name = '', cost = 0) {
     `;
 }
 
+function followerRowHtml(idx, item = {}) {
+    const cap = Math.max(1, Math.min(3, Number(item.cap) || 1));
+    return `
+        <div class="dynamic-row wz-follower-row" data-index="${idx}">
+            <input type="text" class="wz-follower-name" placeholder="Name" value="${escHtml(item.name || '')}" style="flex:2;min-width:100px;" />
+            <input type="text" class="wz-follower-role" placeholder="Role (scout, healer…)" value="${escHtml(item.role || '')}" style="flex:2;min-width:100px;" />
+            <select class="wz-follower-cap" title="Capability">${[1, 2, 3].map(c => `<option value="${c}" ${c === cap ? 'selected' : ''}>Cap ${c} · ${followerCost(c)} XP</option>`).join('')}</select>
+            <button class="wizard-remove-btn">✕</button>
+        </div>
+    `;
+}
+
+function readFollowerList() {
+    return [...document.querySelectorAll('.wz-follower-row')].map(row => ({
+        name: row.querySelector('.wz-follower-name')?.value.trim() || '',
+        role: row.querySelector('.wz-follower-role')?.value.trim() || 'Follower',
+        cap: Number(row.querySelector('.wz-follower-cap')?.value) || 1,
+    })).filter(f => f.name);
+}
+
 function bondRowHtml(idx, item = {}) {
     return `
         <div class="dynamic-row wz-bond-row" data-index="${idx}">
-            <input type="text" class="wz-bond-name" placeholder="Bond name (with PC or NPC)" value="${escHtml(item.name || '')}" style="flex:1;min-width:100px;" />
+            <input type="text" class="wz-bond-name" placeholder="Who (any animate character)" value="${escHtml(item.name || '')}" style="flex:1;min-width:100px;" />
             <input type="text" class="wz-bond-desc" placeholder="Description" value="${escHtml(item.desc || '')}" style="flex:2;min-width:120px;" />
-            <label style="font-size:0.8rem;display:flex;align-items:center;gap:0.2rem;" title="+2 XP at creation (max 2 bonds)" data-i18n-attr="title:feature.characters.wizard.2XPAtCreationMax2Bonds">
+            <label style="font-size:0.8rem;display:flex;align-items:center;gap:0.2rem;" title="+2 XP at creation (two Bonds/Complications in total)" data-i18n-attr="title:feature.characters.wizard.2XPAtCreationMax2Bonds">
                 <input type="checkbox" class="wz-bond-start" ${item.start !== false ? 'checked' : ''} /> +2 XP
             </label>
             <button class="wizard-remove-btn">✕</button>
@@ -1848,7 +1920,7 @@ function compRowHtml(idx, item = {}) {
         <div class="dynamic-row wz-comp-row" data-index="${idx}">
             <input type="text" class="wz-comp-name" placeholder="Complication name" value="${escHtml(item.name || '')}" style="flex:1;min-width:100px;" />
             <input type="text" class="wz-comp-desc" placeholder="Description" value="${escHtml(item.desc || '')}" style="flex:2;min-width:120px;" />
-            <label style="font-size:0.8rem;display:flex;align-items:center;gap:0.2rem;" title="+2 XP at creation (max 2). Adds +1 banked SB to early scenes." data-i18n-attr="title:feature.characters.wizard.2XPAtCreationMax2Adds">
+            <label style="font-size:0.8rem;display:flex;align-items:center;gap:0.2rem;" title="+2 XP at creation (two Bonds/Complications in total). The GM banks +1 SB at the start of every scene until it is resolved." data-i18n-attr="title:feature.characters.wizard.2XPAtCreationMax2Adds">
                 <input type="checkbox" class="wz-comp-start" ${item.start !== false ? 'checked' : ''} /> +2 XP
             </label>
             <button class="wizard-remove-btn">✕</button>
@@ -1865,6 +1937,7 @@ export function addWizardDynamic(prefix) {
     let html;
     if (prefix === 'wz-bond') html = bondRowHtml(idx);
     else if (prefix === 'wz-comp') html = compRowHtml(idx);
+    else if (prefix === 'wz-follower') html = followerRowHtml(idx);
     else html = dynamicRowHtml(prefix, idx);
 
     const div = document.createElement('div');
@@ -1936,7 +2009,6 @@ function attachEvents() {
                 } else {
                     // Regular dynamic row removal (talents, assets, equipment)
                     row.remove();
-                    if (state.data) state.data.talents = readTalentListFromDOM();
                     updateXpBudgetFromDOM();
                     if (state.step === 4) setTimeout(updateSummaryDisplay, 50);
                 }
@@ -1958,8 +2030,10 @@ function attachEvents() {
             const heritage = HERITAGES.find(h => h.id === target.value);
             const noteEl = document.getElementById('wz-heritage-note');
             if (noteEl && heritage) {
-                noteEl.innerHTML = `<strong>Adjustments:</strong> ${escHtml(heritage.adj)}<br>${escHtml(heritage.note)}`;
+                noteEl.innerHTML = `<strong>Position:</strong> ${escHtml(heritage.adj)}<br>${escHtml(heritage.note)}`;
             }
+            const mixed = document.getElementById('wz-mixed-heritage');
+            if (mixed) mixed.hidden = target.value !== 'mixed';
             return;
         }
 
@@ -2057,7 +2131,7 @@ function attachEvents() {
         if (!state.isOpen) return;
         if (e.target.id === 'wz-talent-search') { renderTalentCatalog(); return; }
         // Update talent list when talent name/cost changes
-        if (e.target.matches('.wz-talent-name, .wz-talent-cost')) {
+        if (e.target.matches('.wz-talent-name, .wz-talent-cost, .wz-asset-name, .wz-asset-cost, .wz-equip-name, .wz-equip-cost, .wz-follower-name, .wz-follower-cap')) {
             state.data.talents = readTalentListFromDOM();
             updateXpBudgetFromDOM();
             if (state.step === 4) setTimeout(updateSummaryDisplay, 50);

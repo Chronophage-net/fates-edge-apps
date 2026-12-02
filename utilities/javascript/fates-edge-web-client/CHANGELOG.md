@@ -2,6 +2,17 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Character wizard, editor and roller follow the Player's Guide
+
+- Heritage now matters at the table: the character roller applies each people's Affinity (+1 Position on its Attribute or Skill) and Limit (−1 Position on its Attribute), cancelling when both apply and never turning into dice. Humans take the Affinity on any untrained Skill. Mixed heritage records the parent Affinity and Limit it chose, in both the wizard and the editor.
+- Three heritages in the wizard were wrong and are corrected: Lethai-thora is Wits or Lore, Ykrul is Body or Endurance, Narethi is Spirit or Arcana. The identity step explains Affinity and Limit instead of "attribute adjustments".
+- Starting hooks: up to two Bonds and/or Complications in total, in any mix, give +2 XP each (the wizard counted two of each). Bonds are described as with any animate character; a Complication tells you the GM banks +1 SB at the start of every scene until it's resolved, and the sheet shows that count.
+- A Skill can't be rated above its Attribute: the wizard won't move on, and the editor won't save, until it's fixed.
+- A shield needs a Light or Medium weapon, and Small Folk can't take Heavy Armor; both are checked.
+- Followers: the wizard and editor can add them at Cap² XP (Cap 1 = 1, Cap 2 = 4, Cap 3 = 9), counted in the XP budget and shown on the sheet. The wizard's budget now updates live for assets, equipment and Followers.
+- The sheet shows the real Boon cap for the character's Tier (it said /5 for everyone), a heritage chip with Affinity and Limit, and Followers. A Psion's Mental Strain track has its minimum of 2. The wizard summary counts skills out of 12, not 16.
+- Validation: all 555 tests pass.
+
 ## 2026-12-02 — Starting gear costs follow the Player's Guide
 
 - The character wizard charged XP for every armor, weapon and shield (Light armor 4, Medium 8, Heavy 12; shields 4 / 8 / 12; Medium and Heavy weapons 8 / 12). It now follows the Player's Guide's Starting Gear Options: Light and Medium weapons and armor are free, a Heavy weapon or Heavy armor is 4 XP, and any shield is 2 XP. The Ranged weapon is now offered at creation (free), and the starting-gear note says what costs XP and that later gear costs none.
