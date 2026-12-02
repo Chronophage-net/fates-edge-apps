@@ -8,9 +8,12 @@
  * ✅ Import from Bestiary via searchable modal
  * ✅ Armor auto‑conversion (Essentials §2.4 & §A.7)
  * ✅ Weapon range rules: melee vs ranged vs Reach-tagged weapons
- * ✅ Side-based turn order: players act in any order they choose, then the
- *    GM narrates the adversary side's actions together as one turn — no
- *    per-adversary initiative slot (see TURN_PHASES below).
+ * ✅ SRD turn model: no initiative. The spotlight follows the fiction; each
+ *    PC has one Action + Move and one Reaction per turn. Adversaries take no
+ *    turns — they press through narrated pressure and SB moves, and a PC may
+ *    spend a Reaction to roll defense at DV = the adversary's Harm.
+ * ✅ Adversaries use Resilience (3 / 8 / 8 per phase / puzzle), a Fatigue
+ *    track and an Armor Step, resolved by encounters/resolution.js.
  * ✅ Obstacles (terrain, traps, doors, hazards) are tracked separately from
  *    combatants — they can have Harm/status like anything else, but they
  *    never appear in turn order and are never "active".
@@ -26,6 +29,7 @@ import { logToSession, addVTTEvent } from '@features/gm-tools/index.js';
 import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
 import { getObjectiveType, resolveObjectiveType, isCombatType, DEFAULT_OBJECTIVE_TYPE } from '@core/objective-types.js';
 import { snapshotSession, canResume, parseTrackAmount } from './workspace.js';
+import { adversaryTrack, characterTrack, hitAdversary, hitCharacter, fatigueAdversary, restoreResilience, armorStep, ARMOR_STEPS, HARM_LEVEL_TEXT } from './resolution.js';
 
 // NOTE: combatant.type ('player'|'adversary') is the *role* field, pre-existing
 // and unrelated to the objective type below — kept separate to avoid a naming
@@ -41,20 +45,41 @@ import { snapshotSession, canResume, parseTrackAmount } from './workspace.js';
 // what it says.
 
 // ============================================================
-// TURN PHASES — side-based initiative
+// ROUNDS — spotlight, not initiative (SRD 8.1 and Reactions)
 // ============================================================
-// The whole player side acts first (in whatever order they choose among
-// themselves — the tracker doesn't police that), then the GM narrates the
-// whole adversary side's actions together as a single turn. That's it; no
-// per-adversary initiative slot, no rolling initiative for monsters. Round
-// advances (and the timer ticks) after the adversary phase.
-const TURN_PHASES = ['players', 'adversaries'];
-function phaseLabel(phase) {
-    return phase === 'adversaries' ? '👾 Adversaries' : '👤 Players';
+// There are no phases. A round is a pass of the spotlight: each PC takes a
+// turn (1 Action + 1 Move) when the fiction says so, and has one Reaction to
+// spend against adversary pressure. "New round" clears both marks.
+// `turnPhase` stays in saved sessions as 'players' for compatibility only.
+function phaseLabel() {
+    return `Round ${round}`;
 }
-function combatantsInPhase(phase) {
-    const wantType = phase === 'players' ? 'player' : 'adversary';
-    return combatants.filter(c => c.type === wantType);
+function combatantsInPhase() {
+    return combatants.filter(c => c.type === 'player' && !c.acted);
+}
+
+// Keep the generic harm/maxHarm bar (read by the VTT mini tracker and the
+// non-combat clocks) in step with the SRD tracks.
+function syncBar(c) {
+    if (c.type === 'player' && c.harmLevel !== undefined) { c.harm = c.harmLevel; c.maxHarm = 3; }
+    else if (c.type === 'adversary' && c.resilienceMax !== undefined && !c.puzzle) { c.harm = c.resilienceMax - c.resilience; c.maxHarm = c.resilienceMax; }
+    else if (c.puzzle) { c.harm = 0; c.maxHarm = 1; }
+}
+
+function syncEntry(c) { syncBar(c); return c; }
+
+// Give older saved entries the SRD tracks (one-time, on load).
+function migrateEntry(c) {
+    if (!isCombatType(c.objectiveType)) return c;
+    if (c.type === 'adversary' && c.resilienceMax === undefined) {
+        const track = adversaryTrack({ ...c, armor: c.armorType });
+        Object.assign(c, track, { resilience: Math.max(0, track.resilienceMax - (c.harm || 0)) || (track.puzzle ? 0 : track.resilienceMax), fatigue: Math.min(c.fatigue || 0, track.fatigueMax - 1) });
+    }
+    if (c.type === 'player' && c.harmLevel === undefined) {
+        Object.assign(c, characterTrack({ body: 2, armor: c.armorType }), { harmLevel: Math.min(3, c.harm || 0), fatigue: c.fatigue || 0 });
+    }
+    syncBar(c);
+    return c;
 }
 
 /**
@@ -74,7 +99,7 @@ let currentEncounterId = null;
 let combatants = [];
 let obstacles = [];
 let round = 0;
-let turnPhase = 'players'; // 'players' | 'adversaries' — see TURN_PHASES above
+let turnPhase = 'players'; // kept in saved sessions for compatibility; rounds use the spotlight
 let timerSegments = 0;
 let timerMax = 6;
 let timerName = 'Combat Timer';
@@ -555,15 +580,18 @@ export async function openTracker(encounterId) {
         const body = a.body || (creature ? getCreatureDescription(creature) : '');
         const stats = a.stats || creature?.stats || {};
         const weaponClass = deriveWeaponClass(a) || deriveWeaponClass(creature);
+        const track = adversaryTrack({ ...(creature || {}), ...a, tl,
+            resilience: a.resilience !== undefined ? a.resilience : creature?.resilience,
+            armor: a.armor ?? (a.armorType && a.armorType !== 'none' ? a.armorType : creature?.armor) });
 
         return {
+            ...track,
             id: 'combat-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
             name: a.name || 'Adversary',
             harm: 0,
-            fatigue: 0,                         // NEW
-            armorType: a.armorType || 'none',   // NEW
+            armorType: ARMOR_STEPS[track.armorStep],
             weaponClass,                         // 'light' | 'medium' | 'heavy' | 'ranged' | undefined (untracked)
-            maxHarm: tlToMaxHarm(tl),
+            maxHarm: track.resilienceMax || 1,
             status: 'active',
             notes: body || '',
             type: a.type === 'obstacle' || looksLikeObstacle(a) ? 'obstacle' : 'adversary',
@@ -589,7 +617,7 @@ export async function openTracker(encounterId) {
     // type: 'obstacle') goes to the obstacles list instead of combatants, so
     // it never picks up a turn. This is a guess, not a rule — the 🧱/👾
     // toggle on each entry lets the GM correct it either direction.
-    combatants = loadedAdversaries.filter(a => a.type !== 'obstacle');
+    combatants = loadedAdversaries.filter(a => a.type !== 'obstacle').map(syncEntry);
     obstacles = loadedAdversaries.filter(a => a.type === 'obstacle');
 
     round = 0;
@@ -605,7 +633,7 @@ export async function openTracker(encounterId) {
     const saved = encounter.trackerSession;
     if (canResume(saved)) {
         const session = snapshotSession(saved);
-        combatants = session.combatants; obstacles = session.obstacles;
+        combatants = session.combatants.map(migrateEntry); obstacles = session.obstacles;
         round = session.round; turnPhase = session.turnPhase;
         timerSegments = session.timerSegments; timerMax = session.timerMax; timerName = session.timerName || 'Scene timer';
         combatLog = session.combatLog || []; rangeMap = session.rangeMap || {};
@@ -631,7 +659,7 @@ function broadcastCombatStatus() {
     if (!isConnectedToServer()) return;
     if (!combatants.length) return;
 
-    const activeSide = combatantsInPhase(turnPhase).filter(c => c.status === 'active');
+    const activeSide = combatantsInPhase().filter(c => c.status === 'active');
     const encounter = (getState().encounters || []).find(e => String(e.id) === String(currentEncounterId));
 
     try {
@@ -642,9 +670,9 @@ function broadcastCombatStatus() {
                 encounterTitle: encounter ? encounter.title : null,
                 round,
                 turnPhase,
-                activeTurnText: `${phaseLabel(turnPhase)}'s turn`,
-                activeName: phaseLabel(turnPhase),
-                activeType: turnPhase === 'players' ? 'player' : 'adversary',
+                activeTurnText: `${phaseLabel()} · spotlight by fiction`,
+                activeName: phaseLabel(),
+                activeType: 'player',
                 activeCombatantIds: activeSide.map(c => c.id),
                 timerName,
                 timerSegments,
@@ -682,8 +710,10 @@ function renderTracker() {
         const isObstacle = list === 'obstacles';
         const objType = resolveObjectiveType(c.objectiveType, c);
         const isCombat = isCombatType(c.objectiveType);
-        const isActive = !isObstacle && c.status === 'active' &&
-            ((turnPhase === 'players' && c.type === 'player') || (turnPhase === 'adversaries' && c.type === 'adversary'));
+        // A PC who has not yet taken this round's turn can take the spotlight.
+        const isActive = !isObstacle && c.status === 'active' && c.type === 'player' && !c.acted;
+        const srdAdversary = isCombat && !isObstacle && c.type === 'adversary' && c.resilienceMax !== undefined;
+        const srdPlayer = isCombat && c.type === 'player' && c.harmLevel !== undefined;
         const isDefeated = c.status === 'defeated' || c.status === 'resolved';
         const harmPercent = (c.harm / c.maxHarm) * 100;
         // Non-combat clocks: whether hitting max is a good or bad outcome for
@@ -696,11 +726,15 @@ function renderTracker() {
 
         // ─── Armor & fatigue display ──────────────────────────────
         let armorLabel = '';
-        if (c.armorType && c.armorType !== 'none') {
+        if (srdAdversary || srdPlayer) {
+            armorLabel = c.armorStep ? `<span style="font-size:0.6rem;background:rgba(100,180,255,0.15);color:var(--gold);padding:0.05rem 0.35rem;border-radius:10px;flex-shrink:0;" title="Armor Step ${c.armorStep}: Harm up to ${c.armorStep} is absorbed as Fatigue">🛡️ ${escHtml(ARMOR_STEPS[c.armorStep])} (${c.armorStep})</span>` : '';
+        } else if (c.armorType && c.armorType !== 'none') {
             armorLabel = `<span style="font-size:0.6rem;background:rgba(100,180,255,0.15);color:var(--gold);padding:0.05rem 0.35rem;border-radius:10px;flex-shrink:0;">🛡️ ${escHtml(c.armorType)}</span>`;
         }
         let fatigueLabel = '';
-        if (c.fatigue > 0) {
+        if (srdAdversary || srdPlayer) {
+            fatigueLabel = `<span style="font-size:0.6rem;background:rgba(255,200,0,0.15);color:var(--gold);padding:0.05rem 0.35rem;border-radius:10px;flex-shrink:0;" title="Fatigue track: when it fills, ${srdPlayer ? 'Harm +1' : '−1 Resilience'} and it clears">💤 ${c.fatigue || 0}/${c.fatigueMax}</span>`;
+        } else if (c.fatigue > 0) {
             fatigueLabel = `<span style="font-size:0.6rem;background:rgba(255,200,0,0.15);color:var(--gold);padding:0.05rem 0.35rem;border-radius:10px;flex-shrink:0;">💤 ${c.fatigue}</span>`;
         }
 
@@ -783,17 +817,23 @@ function renderTracker() {
                             "></div>
                         </div>
                         <span style="font-size: 0.75rem; color: var(--text2); min-width: 40px; text-align: end;">
-                            ${c.harm}/${c.maxHarm}
+                            ${srdAdversary ? (c.puzzle ? 'Puzzle' : `Resilience ${c.resilience}/${c.resilienceMax}${c.phases > 1 ? ` · phase ${c.phase}/${c.phases}` : ''}`) : srdPlayer ? `Harm ${c.harmLevel}/3` : `${c.harm}/${c.maxHarm}`}
                         </span>
                     </div>
+                    ${srdAdversary ? `<div class="enc-track-note">${c.puzzle ? `🧩 No Resilience — ends by its Resolution: ${escHtml(c.resolution || 'see its entry')}` : `Deals Harm ${c.dealsHarm || '—'} · a defending PC rolls vs DV ${c.dealsHarm || '—'}`}${c.status === 'defeated' ? ' · <strong>defeated</strong>' : ''}</div>` : ''}
+                    ${srdPlayer ? `<div class="enc-track-note">${escHtml(HARM_LEVEL_TEXT[c.harmLevel] || '')}${c.acted ? ' · has acted this round' : ''}${c.reactionUsed ? ' · Reaction spent' : ''}</div>` : ''}
                     ${(!isCombat && c.status !== 'active') ? `<div style="font-size:0.7rem;color:${maxIsSuccess ? 'var(--green)' : 'var(--red)'};margin-top:0.15rem;">${resolvedLabel}</div>` : ''}
                 </div>
 
                 <div style="display: flex; gap: 0.25rem; flex-shrink: 0; flex-wrap: wrap; align-items:center;">
                     <input class="combat-amount" type="number" min="1" max="999" value="1" aria-label="Amount for ${attr(c.name)}" title="Amount to apply">
                     ${isCombat ? `
-                    <button class="btn btn-xs btn-ghost combat-damage-btn" data-list="${list}" data-index="${i}" title="Deal damage" style="padding: 0.25rem 0.4rem; font-size: 0.8rem; color: var(--red);">Damage</button>
-                    <button class="btn btn-xs btn-ghost combat-heal-btn" data-list="${list}" data-index="${i}" title="Heal" style="padding: 0.25rem 0.4rem; font-size: 0.8rem; color: var(--green);">Heal</button>
+                    <button class="btn btn-xs btn-ghost combat-damage-btn" data-list="${list}" data-index="${i}" title="${srdAdversary || srdPlayer ? 'Apply a hit of this much Harm through Armor' : 'Deal damage'}" style="padding: 0.25rem 0.4rem; font-size: 0.8rem; color: var(--red);" ${c.puzzle ? 'disabled' : ''}>Hit</button>
+                    ${srdAdversary && !c.puzzle ? `<button class="btn btn-xs btn-ghost combat-fatigue-btn" data-list="${list}" data-index="${i}" title="Mark this much Fatigue (Charge, a talent, a lost advantage)" style="padding: 0.25rem 0.4rem; font-size: 0.8rem; color: var(--gold);">Fatigue</button>` : ''}
+                    <button class="btn btn-xs btn-ghost combat-heal-btn" data-list="${list}" data-index="${i}" title="${srdAdversary ? 'Give back Resilience (correction)' : srdPlayer ? 'Treat: reduce Harm by this many levels' : 'Heal'}" style="padding: 0.25rem 0.4rem; font-size: 0.8rem; color: var(--green);" ${c.puzzle ? 'disabled' : ''}>${srdAdversary ? 'Undo' : srdPlayer ? 'Treat' : 'Heal'}</button>
+                    ${srdPlayer ? `<button class="btn btn-xs ${c.acted ? 'btn-secondary' : 'btn-ghost'} combat-acted-btn" data-list="${list}" data-index="${i}" aria-pressed="${!!c.acted}" title="Mark this PC's turn (Action + Move) as taken">${c.acted ? '✓ Acted' : 'Turn'}</button>
+                    <button class="btn btn-xs ${c.reactionUsed ? 'btn-secondary' : 'btn-ghost'} combat-reaction-btn" data-list="${list}" data-index="${i}" aria-pressed="${!!c.reactionUsed}" title="One Reaction per turn (a second costs 1 Boon): roll defense at DV = the adversary's Harm">${c.reactionUsed ? '✓ Reaction' : 'Reaction'}</button>` : ''}
+                    ${c.puzzle ? `<button class="btn btn-xs btn-ghost combat-resolve-btn" data-list="${list}" data-index="${i}" title="Its Resolution has been met">${c.status === 'defeated' ? 'Resolved' : 'Mark resolved'}</button>` : ''}
                     ` : `
                     <button class="btn btn-xs btn-ghost combat-damage-btn" data-list="${list}" data-index="${i}" title="${escHtml(objType.progressLabel)} (${objType.progressVerb})" style="padding: 0.25rem 0.4rem; font-size: 0.8rem; color: var(--orange);">${objType.icon} ${escHtml(objType.progressLabel)}</button>
                     <button class="btn btn-xs btn-ghost combat-heal-btn" data-list="${list}" data-index="${i}" title="${escHtml(objType.reliefLabel)} (${objType.reliefVerb})" style="padding: 0.25rem 0.4rem; font-size: 0.8rem; color: var(--green);">↩️ ${escHtml(objType.reliefLabel)}</button>
@@ -856,7 +896,7 @@ function renderTracker() {
                     </h2>
                     <div style="color:var(--text2);font-size:0.85rem;margin-top:0.25rem;">
                         ${combatants.length} combatants${obstacles.length ? ` · ${obstacles.length} obstacles` : ''} · Round ${round} · ${combatants.filter(c => c.status === 'active').length} active
-                        <span style="margin-inline-start:0.5rem;font-size:0.7rem;color:var(--text3);">[Space: next · R: reset timer]</span>
+                        <span style="margin-inline-start:0.5rem;font-size:0.7rem;color:var(--text3);">[Space: new round · R: reset timer]</span>
                     </div>
                 </div>
                 <button id="combat-close" style="
@@ -893,21 +933,19 @@ function renderTracker() {
                 </div>
             </div>
 
-            <!-- Turn Phase Banner: side-based — players act freely on their turn, -->
-            <!-- then the adversary side acts together as one turn. -->
-            <div style="
+            <!-- Spotlight banner: no initiative (SRD 8.1); adversaries act through pressure and SB. -->
+            <div class="enc-spotlight" style="
                 display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;
-                background: ${turnPhase === 'players' ? 'rgba(100,180,255,0.12)' : 'rgba(255,100,100,0.12)'};
-                border: 2px solid ${turnPhase === 'players' ? 'var(--blue)' : 'var(--red)'};
+                background: rgba(100,180,255,0.10); border: 2px solid var(--blue);
                 border-radius: 12px; padding: 0.85rem 1.1rem; margin-bottom: 1.25rem;
             ">
-                <div style="font-size:1.1rem;font-weight:700;color:${turnPhase === 'players' ? 'var(--blue)' : 'var(--red)'};">
-                    ${phaseLabel(turnPhase)}’ turn
+                <div style="font-size:1.1rem;font-weight:700;color:var(--blue);">
+                    ${round ? `Round ${round}` : 'Opening exchange'} · ${combatants.filter(c => c.type === 'player' && c.status === 'active' && !c.acted).length} PC${combatants.filter(c => c.type === 'player' && c.status === 'active' && !c.acted).length === 1 ? '' : 's'} yet to act
                 </div>
-                <div style="font-size:0.75rem;color:var(--text2);">
-                    ${turnPhase === 'players'
-                        ? 'Players act in any order they choose.'
-                        : "GM narrates the adversary side's actions together."}
+                <div style="font-size:0.75rem;color:var(--text2);max-width:34rem;">
+                    No initiative: the spotlight follows the fiction (ambushers act first). Each PC gets 1 Action + 1 Move and one Reaction.
+                    Adversaries take no turns — narrate their pressure; a PC may spend a Reaction to roll defense at DV = that adversary's Harm.
+                    New attacks and special moves cost Story Beats.
                 </div>
             </div>
 
@@ -1014,10 +1052,9 @@ function renderTracker() {
 
             <!-- Controls -->
             <div style="display:flex;flex-wrap:wrap;gap:0.75rem;border-top:1px solid var(--border);padding-top:1.25rem;">
-                <button class="btn btn-primary" id="combat-next" style="flex:1;min-width:100px;padding:0.6rem;">
-                    ${turnPhase === 'players' ? "⏭️ Adversaries' Turn" : '⏭️ New Round — Players'}
+                <button class="btn btn-primary" id="combat-next" style="flex:1;min-width:100px;padding:0.6rem;" title="Clears every PC's turn and Reaction marks">
+                    ⏭️ New round
                 </button>
-                <button class="btn btn-ghost" id="combat-end-round" style="flex:1;min-width:100px;padding:0.6rem;" data-i18n="feature.encounters.combat.endRound">🔚 End Round</button>
                 <button class="btn btn-ghost" id="combat-clear-log" style="flex:0 0 auto;padding:0.6rem;" data-i18n="feature.encounters.combat.log">🗑️ Log</button>
                 <button class="btn btn-danger" id="combat-close-tracker" style="flex:1;min-width:100px;padding:0.6rem;" data-i18n="feature.encounters.combat.close">✖️ Close</button>
             </div>
@@ -1116,7 +1153,6 @@ function renderTracker() {
     });
 
     modal.querySelector('#combat-next')?.addEventListener('click', nextCombatant);
-    modal.querySelector('#combat-end-round')?.addEventListener('click', endRound);
     modal.querySelector('#combat-clear-log')?.addEventListener('click', () => {
         combatLog = [];
         renderTracker();
@@ -1148,6 +1184,30 @@ function renderTracker() {
 
     modal.querySelectorAll('.combat-damage-btn').forEach(btn => {
         btn.addEventListener('click', (e) => { e.stopPropagation(); damageEntry(listFor(btn), parseInt(btn.dataset.index)); });
+    });
+    modal.querySelectorAll('.combat-fatigue-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); fatigueEntry(listFor(btn), parseInt(btn.dataset.index)); });
+    });
+    modal.querySelectorAll('.combat-acted-btn, .combat-reaction-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const c = listFor(btn)[parseInt(btn.dataset.index)];
+            if (!c) return;
+            const key = btn.classList.contains('combat-acted-btn') ? 'acted' : 'reactionUsed';
+            c[key] = !c[key];
+            if (c[key]) addLog('turn', key === 'acted' ? `${c.name} takes the spotlight.` : `${c.name} spends a Reaction to defend.`);
+            renderTracker();
+        });
+    });
+    modal.querySelectorAll('.combat-resolve-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const c = listFor(btn)[parseInt(btn.dataset.index)];
+            if (!c) return;
+            c.status = c.status === 'defeated' ? 'active' : 'defeated';
+            addLog('damage', c.status === 'defeated' ? `${c.name}: its Resolution is met.` : `${c.name}: Resolution reopened.`);
+            renderTracker();
+        });
     });
     modal.querySelectorAll('.combat-heal-btn').forEach(btn => {
         btn.addEventListener('click', (e) => { e.stopPropagation(); healEntry(listFor(btn), parseInt(btn.dataset.index)); });
@@ -1251,19 +1311,21 @@ function promptWeaponClass(defaultClass) {
 function addCombatant() {
     const name = prompt(i18nText("feature.encounters.combat.enterAdversaryName", null, "Enter adversary name:"));
     if (!name) return;
-    const harm = parseInt(prompt(i18nText("feature.encounters.combat.maxHarm120", null, "Max Harm (1-20):"), '3') || '3');
-    const armorPrompt = prompt(i18nText("feature.encounters.combat.armorTypeNoneLightMediumHeavyDefault", null, "Armor type: none, light, medium, heavy (default: none)"), 'none') || 'none';
-    const armorType = ['none', 'light', 'medium', 'heavy'].includes(armorPrompt) ? armorPrompt : 'none';
+    const tl = Math.max(1, Math.min(10, parseInt(prompt('Threat Level 1–10 (sets Resilience: 3 at TL 1–4, 8 at TL 5–6, 8 per phase at TL 7–9):', '3'), 10) || 3));
+    const step = armorStep(prompt('Armor: none, light, medium, heavy, superior, mythic — or a Step 0–5:', 'none') || 'none');
+    const dealt = parseInt(prompt('Harm it deals on a hit:', String([1, 1, 2, 2, 3, 3, 4, 5, 6, 8][tl - 1])), 10) || 2;
     const weaponClass = promptWeaponClass('medium');
+    const track = adversaryTrack({ tl, armor: step, harm: dealt });
 
     const newAdversary = {
+        ...track,
         id: 'combat-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
         name,
         harm: 0,
-        fatigue: 0,
-        armorType: armorType,
+        armorType: ARMOR_STEPS[step],
         weaponClass,
-        maxHarm: Math.min(Math.max(harm, 1), 20),
+        maxHarm: track.resilienceMax || 1,
+        tl,
         status: 'active',
         notes: '',
         type: 'adversary',
@@ -1276,6 +1338,7 @@ function addCombatant() {
         linkedAsset: getLinkedAsset(name),
         linkedRival: getLinkedRival(name)
     };
+    syncBar(newAdversary);
     combatants.push(newAdversary);
     initRangeForNewCombatant(newAdversary);
     addLog('info', `Added adversary: ${name}`);
@@ -1286,19 +1349,23 @@ function addCombatant() {
 function addPlayer() {
     const name = prompt(i18nText("feature.encounters.combat.enterPlayerName", null, "Enter player name:"));
     if (!name) return;
-    const harm = parseInt(prompt(i18nText("feature.encounters.combat.maxHarm120", null, "Max Harm (1-20):"), '4') || '4');
-    const armorPrompt = prompt(i18nText("feature.encounters.combat.armorTypeNoneLightMediumHeavyDefault", null, "Armor type: none, light, medium, heavy (default: none)"), 'none') || 'none';
-    const armorType = ['none', 'light', 'medium', 'heavy'].includes(armorPrompt) ? armorPrompt : 'none';
+    // A roster character with this name supplies Body and armor.
+    const roster = (getState().characters || []).find(ch => (ch.name || '').toLowerCase() === name.trim().toLowerCase());
+    const body = roster ? (roster.body || 1) : (parseInt(prompt('Body (the Fatigue track size):', '2'), 10) || 2);
+    const step = roster ? armorStep(roster.armorStep ?? roster.armorType ?? roster.armor ?? 0) : armorStep(prompt('Armor: none, light, medium, heavy, superior, mythic — or a Step 0–5:', 'none') || 'none');
     const weaponClass = promptWeaponClass('medium');
+    const track = characterTrack({ body, armor: step });
 
     const newPlayer = {
+        ...track,
         id: 'combat-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
         name: `👤 ${name}`,
         harm: 0,
-        fatigue: 0,
-        armorType: armorType,
+        harmLevel: Math.min(3, roster?.harm || 0),
+        fatigue: Math.min(roster?.fatigue || 0, track.fatigueMax - 1),
+        armorType: ARMOR_STEPS[step],
         weaponClass,
-        maxHarm: Math.min(Math.max(harm, 1), 20),
+        maxHarm: 3,
         status: 'active',
         notes: 'Player character',
         type: 'player',
@@ -1306,6 +1373,7 @@ function addPlayer() {
         customLabel: currentEncounterCustomLabel,
         customTickLabel: currentEncounterCustomTickLabel
     };
+    syncBar(newPlayer);
     combatants.push(newPlayer);
     initRangeForNewCombatant(newPlayer);
     addLog('info', `Added player: ${name}`);
@@ -1462,7 +1530,11 @@ async function importFromBestiary() {
                             category: entry.category || '',
                             stats: entry.stats || {},
                             sb_spends: entry.sb_spends || [],
-                            armorType: 'none',  // default armor
+                            armor: entry.armor,
+                            harm: entry.harm,
+                            fatigue: entry.fatigue,
+                            resilience: entry.resilience,
+                            resolution: entry.resolution || '',
                             weaponClass: deriveWeaponClass(entry)
                         });
                         saveState();
@@ -1470,16 +1542,18 @@ async function importFromBestiary() {
                 }
 
                 const isObstacle = looksLikeObstacle(entry);
+                const track = adversaryTrack(entry);
                 const newCombatant = {
+                    ...(isObstacle ? {} : track),
                     id: 'combat-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
                     name: entry.name || 'Adversary',
                     harm: 0,
                     fatigue: 0,
-                    armorType: 'none',
+                    armorType: ARMOR_STEPS[track.armorStep],
                     // Only set if the bestiary entry actually specifies it — otherwise
                     // leave untracked rather than guessing a weight class for a monster.
                     weaponClass: deriveWeaponClass(entry),
-                    maxHarm: tlToMaxHarm(entry.tl),
+                    maxHarm: isObstacle ? tlToMaxHarm(entry.tl) : (track.resilienceMax || 1),
                     status: 'active',
                     notes: getCreatureDescription(entry) || '',
                     type: isObstacle ? 'obstacle' : 'adversary',
@@ -1500,6 +1574,7 @@ async function importFromBestiary() {
                 if (isObstacle) {
                     obstacles.push(newCombatant);
                 } else {
+                    syncBar(newCombatant);
                     combatants.push(newCombatant);
                     initRangeForNewCombatant(newCombatant);
                 }
@@ -1518,37 +1593,19 @@ async function importFromBestiary() {
     searchInput.focus();
 }
 
-// Side-based turn order: exactly two phases per round (see TURN_PHASES).
-// "Next Turn" advances from players → adversaries, then from adversaries →
-// a new round back at players. Obstacles are never part of this — they
-// aren't in `combatants` at all.
+// A new round: clear every PC's turn and Reaction marks. Timers do not tick
+// on their own — the SRD ticks them on outcomes and SB spends (+1 Segment).
 function nextCombatant() {
-    if (combatants.filter(c => c.status === 'active').length === 0) {
-        showToast(i18nText("feature.encounters.combat.noActiveCombatants", null, "No active combatants."), 'info');
-        return;
-    }
-    if (turnPhase === 'players') {
-        turnPhase = 'adversaries';
-        addLog('turn', `${phaseLabel('adversaries')}'s turn`);
-        renderTracker();
-        showToast(`⏭️ ${phaseLabel('adversaries')}'s turn`, 'info');
-        return;
-    }
-    // Was the adversary phase — advancing ends the round.
     endRound();
 }
 
 function endRound() {
     round++;
     turnPhase = 'players';
-    addLog('info', `Round ${round} begins — ${phaseLabel('players')}'s turn`);
-    timerSegments = Math.min(timerSegments + 1, timerMax);
+    for (const c of combatants) { c.acted = false; c.reactionUsed = false; }
+    addLog('info', `Round ${round} — turns and Reactions refresh`);
     renderTracker();
     showToast(i18nText("feature.encounters.combat.roundValueBegins", { value0: round }, "🔚 Round {{value0}} begins"), 'info');
-    if (timerSegments >= timerMax) {
-        addLog('warning', 'Timer completed!');
-        showToast(i18nText("feature.encounters.combat.timerCompleted", null, "⏱️ Timer completed!"), 'warning');
-    }
 }
 
 // ─── damageEntry/healEntry etc. work on either `combatants` or `obstacles` —
@@ -1590,7 +1647,20 @@ function damageEntry(list, idx) {
         return;
     }
 
-    // Combat — real Harm/Fatigue/armor math, unchanged.
+    // SRD procedures: adversaries take Armor, then Resilience; PCs take
+    // Armor, then Harm levels and Fatigue (encounters/resolution.js).
+    if ((c.type === 'adversary' && c.resilienceMax !== undefined) || (c.type === 'player' && c.harmLevel !== undefined)) {
+        const wasDefeated = c.status === 'defeated';
+        const result = c.type === 'player' ? hitCharacter(c, amount) : hitAdversary(c, amount);
+        syncBar(c);
+        addLog('damage', `${c.name} takes a Harm ${amount} hit: ${result.notes.join(' ')}`);
+        if (!wasDefeated && c.status === 'defeated') showToast(`💀 ${c.name}: ${c.type === 'player' ? 'incapacitated' : 'defeated'}`, 'error');
+        else showToast(`💥 ${c.name}: ${result.notes[0]}`, 'warning');
+        renderTracker();
+        return;
+    }
+
+    // Obstacles and older entries — plain Harm/Fatigue track.
     const armorType = c.armorType || 'none';
     const converted = applyArmorConversion(amount, armorType);
     // Apply fatigue first (if any)
@@ -1617,6 +1687,17 @@ function damageEntry(list, idx) {
     renderTracker();
 }
 
+function fatigueEntry(list, idx) {
+    const c = list[idx];
+    if (!c) return;
+    const amount = trackAmount(list, idx);
+    if (amount === null) return;
+    const notes = fatigueAdversary(c, amount);
+    syncBar(c);
+    addLog('damage', `${c.name} marks ${amount} Fatigue (${c.fatigue}/${c.fatigueMax}). ${notes.join(' ')}`);
+    renderTracker();
+}
+
 function healEntry(list, idx) {
     if (idx < 0 || idx >= list.length) return;
     const c = list[idx];
@@ -1636,6 +1717,22 @@ function healEntry(list, idx) {
             addLog('heal', `${c.name} ${objType.reliefVerb}s ${amount} ${objType.reliefLabel} (${c.harm}/${c.maxHarm})`);
             showToast(i18nText("feature.encounters.combat.valueValueValueValueValue", { value0: objType.icon, value1: c.name, value2: objType.reliefLabel, value3: c.harm, value4: c.maxHarm }, "{{value0}} {{value1}}: {{value2}} {{value3}}/{{value4}}"), 'success');
         }
+        renderTracker();
+        return;
+    }
+
+    if (c.type === 'adversary' && c.resilienceMax !== undefined) {
+        restoreResilience(c, amount);
+        syncBar(c);
+        addLog('heal', `${c.name}: Resilience restored to ${c.resilience}/${c.resilienceMax} (correction)`);
+        renderTracker();
+        return;
+    }
+    if (c.type === 'player' && c.harmLevel !== undefined) {
+        c.harmLevel = Math.max(0, c.harmLevel - amount);
+        if (c.status === 'defeated' && c.harmLevel < 3) c.status = 'active';
+        syncBar(c);
+        addLog('heal', `${c.name} treated: Harm ${c.harmLevel}`);
         renderTracker();
         return;
     }
@@ -1777,19 +1874,19 @@ export function getLiveObstacles() {
  * a player can glance at whose turn it is and their range without the
  * Encounters tab open.
  *
- * Turns are side-based (see TURN_PHASES): there's no single "active
+ * No initiative: "active" means PCs who have not yet taken this round's turn. There's no single "active
  * combatant" anymore, just an active side. `activeCombatantIds` lists every
  * id on that side; `activeCombatantId` is kept (first of that list, or null)
  * for older callers that only ever expected one.
  */
 export function getTrackerState() {
-    const activeSide = combatantsInPhase(turnPhase).filter(c => c.status === 'active');
+    const activeSide = combatantsInPhase().filter(c => c.status === 'active');
     return {
         encounterId: currentEncounterId,
         isModalOpen: !!modal,
         round,
         turnPhase,
-        turnPhaseLabel: phaseLabel(turnPhase),
+        turnPhaseLabel: phaseLabel(),
         activeCombatantIds: activeSide.map(c => c.id),
         activeCombatantId: activeSide[0]?.id || null,
         combatants: combatants.map(c => ({
