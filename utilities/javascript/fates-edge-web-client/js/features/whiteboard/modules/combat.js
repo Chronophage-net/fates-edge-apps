@@ -38,12 +38,9 @@ export function isVttGm() { return isConnectedToServer() && getVttRole() === 'gm
 export function canControlFog() { return !isConnectedToServer() || isVttGm(); }
 
 let gridCombatActive = false;
-let konrehActive = false;
-let konrehGame = null;
 
 // ── Exported for other modules ──
 export function isGridCombatActive() { return gridCombatActive; }
-export function isKonrehActive() { return konrehActive; }
 
 // ── Grid Combat Toggle ──
 export function toggleGridCombat() {
@@ -58,14 +55,13 @@ export function toggleGridCombat() {
         btn.textContent = gridCombatActive ? '⚔️ Combat ON' : '⚔️ Combat OFF';
         btn.className = gridCombatActive ? 'btn btn-sm btn-danger' : 'btn btn-sm btn-secondary';
     }
-    if (addTokenBtn) addTokenBtn.style.display = gridCombatActive && !konrehActive ? 'inline-block' : 'none';
-    if (importTrackerBtn) importTrackerBtn.style.display = gridCombatActive && !konrehActive ? 'inline-block' : 'none';
+    if (addTokenBtn) addTokenBtn.style.display = gridCombatActive ? 'inline-block' : 'none';
+    if (importTrackerBtn) importTrackerBtn.style.display = gridCombatActive ? 'inline-block' : 'none';
     for (const id of ['whiteboard-close-zones', 'whiteboard-band-cells']) {
         const el = document.getElementById(id);
         if (el) el.style.display = gridCombatActive ? 'inline-block' : 'none';
     }
 
-    if (!gridCombatActive && konrehActive) toggleKonreh();
     showToast(gridCombatActive ? '⚔️ Grid Combat Mode enabled' : 'Grid Combat disabled', gridCombatActive ? 'success' : 'info');
     restoreDrawings();
     renderGridCombat();
@@ -87,7 +83,7 @@ export function renderGridCombat() {
     else drawSquareGrid(cellSize);
     ctx.restore();
 
-    if (gc.showCoordinates && !konrehActive) drawCoordinates(cellSize, gc.gridType);
+    if (gc.showCoordinates) drawCoordinates(cellSize, gc.gridType);
     if (gc.showZones) drawZonesOfControl(cellSize, gc.gridType);
 
     if (!tokensLayer || isLayerVisibleNow(tokensLayer)) {
@@ -97,8 +93,7 @@ export function renderGridCombat() {
         ctx.restore();
     }
 
-    if (konrehActive) drawKonrehBoardOverlay(cellSize);
-    if (!konrehActive) drawFogOfWar(cellSize);
+    drawFogOfWar(cellSize);
 }
 
 // ── Drawing helpers (grid types, tokens, etc.) ──
@@ -279,7 +274,7 @@ function drawTokens(cellSize) {
         }
 
         // Vision radius indicator
-        if (token.vision > 0 && !konrehActive) {
+        if (token.vision > 0) {
             const fog = state.gridCombat.fogOfWar;
             if (fog?.enabled && (fog.mode === 'token-vision' || fog.mode === 'line-of-sight')) {
                 ctx.strokeStyle = 'rgba(107, 170, 122, 0.2)';
@@ -295,36 +290,10 @@ function drawTokens(cellSize) {
     }
 }
 
-// ── Kon'reh overlay ──
-function drawKonrehBoardOverlay(cellSize) {
-    if (!ctx) return;
-    ctx.save();
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.8)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(0, 0, cellSize * 8, cellSize * 8);
-    const drawApexMarker = (x, y, label, color) => {
-        ctx.fillStyle = color;
-        ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
-        ctx.fillStyle = 'rgba(255,255,255,0.6)';
-        ctx.font = 'bold 10px monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(label, x * cellSize + cellSize/2, y * cellSize + cellSize/2);
-    };
-    drawApexMarker(0, 0, 'H1', '#4a90d9');
-    drawApexMarker(7, 7, 'H2', '#d94a4a');
-    drawApexMarker(0, 7, 'S', '#d4af37');
-    drawApexMarker(7, 0, 'S', '#d4af37');
-    ctx.strokeStyle = 'rgba(107, 170, 122, 0.8)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(3 * cellSize, 3 * cellSize, cellSize * 2, cellSize * 2);
-    ctx.restore();
-}
-
 // ── Token Management ──
 export function addGridToken() {
-    if (!gridCombatActive || konrehActive) {
-        showToast(i18nText("feature.whiteboard.modules.combat.disableKonRehModeToAddCustom", null, "Disable Kon'reh mode to add custom tokens"), 'error');
+    if (!gridCombatActive) {
+        showToast('Turn on Combat to add tokens.', 'warning');
         return;
     }
     if (isLayerLocked('tokens')) {
@@ -371,19 +340,9 @@ export function clearGridTokens() {
 }
 
 // ── Kon'reh ──
-// Kon'reh is played in its own modal (features/kon-reh). The whiteboard used
-// to switch into a two-piece mock board here, which cleared every token on
-// the map and never validated a move. toggleKonreh() stays for the public
-// API: it turns a legacy board mode off, or opens the real game.
+// Kon'reh is played in its own modal (features/kon-reh); this stays as the
+// public API's way to open it from the whiteboard.
 export function toggleKonreh() {
-    if (konrehActive) {
-        konrehActive = false;
-        konrehGame = null;
-        restoreDrawings();
-        renderGridCombat();
-        import('./ui.js').then(ui => ui.renderVttCombatToolbar());
-        return;
-    }
     import('./ui.js').then(ui => ui.openKonrehGame?.());
 }
 

@@ -295,7 +295,7 @@ export function restoreDrawings() {
     if (state.gridCombat.enabled) {
         // defer to combat.js
         import('./combat.js').then(module => module.renderGridCombat());
-    } else if (!window.konrehActive) {
+    } else {
         // draw fog even if combat is off
         import('./fog.js').then(module => module.drawFogOfWar(state.gridCombat.cellSize || 40));
     }
@@ -329,7 +329,7 @@ export function getCurrentTool() { return currentTool; }
 
 // For snapToGrid (used by drawing functions, but we'll keep it in renderer)
 export function snapToGrid(x, y) {
-    if (!state.settings.gridSnap && !window.konrehActive) return { x, y };
-    const gridSize = window.konrehActive ? (state.gridCombat.cellSize || 64) : (state.settings.gridSize || 40);
+    if (!state.settings.gridSnap) return { x, y };
+    const gridSize = state.settings.gridSize || 40;
     return { x: Math.round(x / gridSize) * gridSize, y: Math.round(y / gridSize) * gridSize };
 }

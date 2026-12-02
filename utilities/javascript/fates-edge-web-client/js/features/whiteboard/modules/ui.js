@@ -15,8 +15,8 @@ import { undo, redo, pushUndoSnapshot } from './undo.js';
 import { drawArrow, drawPolygonShape, drawStroke, initCanvas, renderOverlay, renderPingMarker, restoreDrawings, snapToGrid, updateStats } from './renderer.js';
 import { drawFogOfWar, paintFogCell } from './fog.js';
 import {
-    toggleGridCombat, renderGridCombat, addGridToken, clearGridTokens, toggleKonreh, importFromTracker, syncRangeFromGrid, updateTrackerLinkStatusUI,
-    isGridCombatActive, isKonrehActive, canControlFog, setSpeakingNames
+    toggleGridCombat, renderGridCombat, addGridToken, clearGridTokens, importFromTracker, syncRangeFromGrid, updateTrackerLinkStatusUI,
+    isGridCombatActive, canControlFog, setSpeakingNames
 } from './combat.js';
 import { populateRoster, toggleRosterPanel, handleRosterDrop } from './roster.js';
 import { maybeShowOnboarding, showOnboardingModal, hideOnboardingModal } from './onboarding.js';
@@ -266,7 +266,7 @@ function rgbToHex(rgba) {
 
 export function renderVttCombatToolbar() {
     const fog = state.gridCombat?.fogOfWar;
-    const showFog = !isKonrehActive() && canControlFog();
+    const showFog = canControlFog();
 
     const fogToggle = document.getElementById('whiteboard-fog-toggle');
     const fogMode = document.getElementById('whiteboard-fog-mode');
@@ -328,7 +328,7 @@ export function renderVttCombatToolbar() {
     }
 
     const legend = document.getElementById('fog-legend');
-    if (legend) legend.style.display = (fog?.enabled && !isKonrehActive()) ? 'block' : 'none';
+    if (legend) legend.style.display = fog?.enabled ? 'block' : 'none';
 }
 
 // ============================================================
@@ -410,16 +410,16 @@ export function render(el) {
                     <div class="wb-toolbar-section-body">
                         <div class="flex gap-1 flex-center">
                             <button class="btn btn-sm ${isGridCombatActive() ? 'btn-danger' : 'btn-secondary'}" id="whiteboard-grid-combat">${isGridCombatActive() ? '⚔️ Combat ON' : '⚔️ Combat OFF'}</button>
-                            <select id="whiteboard-grid-type" style="${isKonrehActive() ? 'display:none;' : ''}font-size:0.8rem;padding:0.25rem 0.3rem;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:4px;">
+                            <select id="whiteboard-grid-type" style="font-size:0.8rem;padding:0.25rem 0.3rem;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:4px;">
                                 <option value="square" ${state.gridCombat.gridType === 'square' ? 'selected' : ''}>◻️ Square</option>
                                 <option value="hex" ${state.gridCombat.gridType === 'hex' ? 'selected' : ''}>⬡ Hex</option>
                                 <option value="isometric" ${state.gridCombat.gridType === 'isometric' ? 'selected' : ''}>◇ Isometric</option>
                             </select>
-                            <button class="btn btn-sm btn-secondary" id="whiteboard-add-token" style="${isGridCombatActive() && !isKonrehActive() ? '' : 'display:none;'}">🎯 Add Token</button>
-                            <button class="btn btn-sm btn-secondary" id="whiteboard-import-tracker" style="${isGridCombatActive() && !isKonrehActive() ? '' : 'display:none;'}" title="Place the running encounter's combatants; moving a token then sets its range band in the tracker">🔗 Import Tracker</button>
+                            <button class="btn btn-sm btn-secondary" id="whiteboard-add-token" style="${isGridCombatActive() ? '' : 'display:none;'}">🎯 Add Token</button>
+                            <button class="btn btn-sm btn-secondary" id="whiteboard-import-tracker" style="${isGridCombatActive() ? '' : 'display:none;'}" title="Place the running encounter's combatants; moving a token then sets its range band in the tracker">🔗 Import Tracker</button>
                             <button class="btn btn-sm ${state.gridCombat.showZones ? 'btn-gold' : 'btn-secondary'}" id="whiteboard-close-zones" aria-pressed="${!!state.gridCombat.showZones}" style="${isGridCombatActive() ? '' : 'display:none;'}" title="Show each token's Close range — leaving it without Disengage provokes an opportunity attack">◌ Close range</button>
                             <button class="btn btn-sm btn-ghost" id="whiteboard-band-cells" style="${isGridCombatActive() ? '' : 'display:none;'}" title="How many cells each range band covers on this map">📏 Bands</button>
-                            <button class="btn btn-sm ${isKonrehActive() ? 'btn-gold' : 'btn-secondary'}" id="whiteboard-konreh">🌀 Kon'reh</button>
+                            <button class="btn btn-sm btn-secondary" id="whiteboard-konreh" title="Open the Kon'reh board game in its own window">🌀 Kon'reh</button>
                             <button class="btn btn-sm btn-secondary" id="whiteboard-konreh-challenge" title="Challenge another connected player to a real-time Kon'reh match" style="${isConnectedToServer() ? '' : 'display:none;'}">🌐 Challenge Player</button>
                             <button class="btn btn-sm btn-secondary" id="whiteboard-tollveil" data-i18n="feature.whiteboard.modules.ui.tollVeil">🃏 Toll & Veil</button>
                             <button class="btn btn-sm btn-secondary" id="whiteboard-tollveil-host" title="Host a Toll & Veil table for the group over the existing VTT connection" style="${isConnectedToServer() ? '' : 'display:none;'}">🌐 Host Table</button>
@@ -1557,7 +1557,6 @@ export function clearWhiteboardAll() {
         state.gridCombat.fogOfWar.lightSources = [];
         state.gridCombat.fogOfWar.walls = [];
     }
-    if (isKonrehActive()) toggleKonreh();
     saveWhiteboardData();
     restoreDrawings();
     renderOverlay();

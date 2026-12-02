@@ -108,7 +108,6 @@ export function switchToSheet(sheetId) {
     if (sheetId === state.activeSheetId) return;
     if (!state.sheets.some(s => s.id === sheetId)) return;
     saveWhiteboardData();
-    if (window.konrehActive) window.toggleKonreh?.();
     state.activeSheetId = sheetId;
     syncActiveSheetRefs();
     initCanvas();
