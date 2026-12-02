@@ -8,6 +8,29 @@ export function filterEncounters(encounters, query = '', status = 'all') {
         .sort((a, b) => (({ active: 0, draft: 1, resolved: 2 })[a.status || 'draft'] ?? 3) - (({ active: 0, draft: 1, resolved: 2 })[b.status || 'draft'] ?? 3) || (b.created || 0) - (a.created || 0));
 }
 
+// SRD Threat Level table: what each TL is for.
+export const TL_ROLES = { 1: 'Rabble', 2: 'Minion', 3: 'Standard', 4: 'Elite', 5: 'Lieutenant', 6: 'Mini-boss', 7: 'Boss', 8: 'Greater boss', 9: 'Legendary', 10: 'Avatar or Power' };
+// Armor Step names (SRD Equipment).
+export const ARMOR_STEPS = ['None', 'Light', 'Medium', 'Heavy', 'Superior', 'Mythic'];
+// "patron-avatar" -> "Patron avatar"; "npc" -> "NPC".
+export function categoryLabel(category) {
+    const value = String(category || '').trim();
+    if (!value) return 'Adversary';
+    if (value.toLowerCase() === 'npc') return 'NPC';
+    const words = value.replace(/[-_]+/g, ' ');
+    return words[0].toUpperCase() + words.slice(1);
+}
+export function listCreatureCategories(entries) {
+    return [...new Set(entries.map(e => e.category).filter(Boolean))].sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b)));
+}
+// Search matches name, category and description; TL and category are exact.
+export function filterCreatures(entries, { query = '', tl = 'all', category = 'all' } = {}) {
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return entries.filter(e => (tl === 'all' || String(e.tl) === String(tl))
+        && (category === 'all' || e.category === category)
+        && words.every(word => [e.name, e.category, categoryLabel(e.category), e.description].join(' ').toLowerCase().includes(word)));
+}
+
 export function cloneEncounter(encounter, id) {
     const copy = JSON.parse(JSON.stringify(encounter));
     delete copy.trackerSession;
@@ -37,7 +60,7 @@ export function renderShell(encounters, ui, canEdit) {
     const live = encounters.filter(e => !e.archived && e.status === 'active').length;
     return `<section class="enc-workspace"><header class="enc-hero"><div><p class="enc-kicker">SCENES WITH SOMETHING AT STAKE</p><h1>Encounters</h1><p>Prepare the pressure. Run the moment. Remember what changed.</p></div><div class="enc-hero-actions"><span><strong>${live}</strong> active · ${encounters.filter(e => !e.archived).length} in your library</span>${canEdit ? button('new', '+ New encounter', '', 'btn-gold') : '<span class="enc-chip">Read-only reference</span>'}</div></header>
     <nav class="enc-tabs" aria-label="Encounter workspace">${[['library','Encounter library'],['bestiary','Bestiary']].map(([id,label]) => `<button class="btn ${ui.view === id ? 'btn-gold' : 'btn-ghost'}" data-enc-action="view" data-id="${id}" aria-pressed="${ui.view === id}">${label}</button>`).join('')}</nav>
-    ${ui.view === 'library' ? `<div class="enc-tools">${field('Search encounters', `<input id="encounter-search" type="search" value="${esc(ui.search)}" placeholder="Title, location, or adversary…">`)}${field('Status', `<select id="encounter-status">${['all','active','draft','resolved','archived'].map(s => `<option value="${s}" ${s === ui.status ? 'selected' : ''}>${s === 'all' ? 'All current encounters' : s}</option>`).join('')}</select>`)}</div><div id="encounter-list"></div>` : `<div class="enc-tools">${field('Search bestiary', `<input type="search" id="bestiary-search" value="${esc(ui.bestiarySearch)}" placeholder="Creature, description, category…">`)}${field('Threat level', `<select id="bestiary-filter-tl"><option value="all">All threat levels</option>${Array.from({length:10},(_,i) => `<option value="${i+1}" ${String(i+1) === ui.tl ? 'selected' : ''}>TL ${i+1}</option>`).join('')}</select>`)}</div>
+    ${ui.view === 'library' ? `<div class="enc-tools">${field('Search encounters', `<input id="encounter-search" type="search" value="${esc(ui.search)}" placeholder="Title, location, or adversary…">`)}${field('Status', `<select id="encounter-status">${['all','active','draft','resolved','archived'].map(s => `<option value="${s}" ${s === ui.status ? 'selected' : ''}>${s === 'all' ? 'All current encounters' : s}</option>`).join('')}</select>`)}</div><div id="encounter-list"></div>` : `<div class="enc-tools">${field('Search bestiary', `<input type="search" id="bestiary-search" value="${esc(ui.bestiarySearch)}" placeholder="Creature, description, category…">`)}${field('Threat level', `<select id="bestiary-filter-tl"><option value="all">All threat levels</option>${Array.from({length:10},(_,i) => `<option value="${i+1}" ${String(i+1) === ui.tl ? 'selected' : ''}>TL ${i+1} · ${TL_ROLES[i+1]}</option>`).join('')}</select>`)}${field('Category', `<select id="bestiary-filter-category"><option value="all">All categories</option>${(ui.categories || []).map(c => `<option value="${esc(c)}" ${c === ui.category ? 'selected' : ''}>${esc(categoryLabel(c))}</option>`).join('')}</select>`)}</div>
     ${canEdit ? field('Add creatures to this encounter', `<select id="encounter-target"><option value="">Choose a draft encounter…</option>${encounters.filter(e => !e.archived && !e.trackerSession && e.status !== 'resolved').map(e => `<option value="${esc(e.id)}" ${String(e.id) === ui.targetId ? 'selected' : ''}>${esc(e.title)}</option>`).join('')}</select>`) : ''}<p class="enc-muted">${canEdit ? 'Choose a target before adding. For a running encounter, import creatures inside its tracker.' : 'Browse creature details. Only the GM can change encounters.'}</p><div id="bestiary-list" class="enc-card-grid"></div>`}</section>`;
 }
 
@@ -63,5 +86,5 @@ export function renderScene(e, canEdit) {
 }
 
 export function renderCreatures(entries, canEdit, hasTarget) {
-    return entries.length ? entries.slice(0,80).map(entry => `<article class="enc-card"><p class="enc-kicker">${esc(entry.category || 'Adversary')} · TL ${esc(entry.tl ?? '?')}</p><h2>${esc(entry.name)}</h2><p class="enc-clamp">${esc(entry.description || '')}</p><div class="enc-row">${button('creature','Read creature',entry.name)}${canEdit ? `<button class="btn btn-gold" data-enc-action="add-creature" data-id="${esc(entry.name)}" ${hasTarget ? '' : 'disabled'}>Add to selected encounter</button>` : ''}</div></article>`).join('') + (entries.length > 80 ? '<p class="enc-muted">Showing the first 80 matches. Refine your search to narrow the list.</p>' : '') : '<div class="enc-empty"><h2>No creatures match.</h2><p>Try another name or threat level.</p></div>';
+    return entries.length ? `<p class="enc-muted" role="status">${entries.length} creature${entries.length === 1 ? '' : 's'}</p>` + entries.slice(0,80).map(entry => `<article class="enc-card"><p class="enc-kicker">${esc(categoryLabel(entry.category))} · TL ${esc(entry.tl ?? '?')}${TL_ROLES[entry.tl] ? ` · ${TL_ROLES[entry.tl]}` : ''}</p><h2>${esc(entry.name)}</h2><p class="enc-clamp">${esc(entry.description || '')}</p><div class="enc-row">${button('creature','Read creature',entry.name)}${canEdit ? `<button class="btn btn-gold" data-enc-action="add-creature" data-id="${esc(entry.name)}" ${hasTarget ? '' : 'disabled'}>Add to selected encounter</button>` : ''}</div></article>`).join('') + (entries.length > 80 ? '<p class="enc-muted">Showing the first 80 matches. Refine your search to narrow the list.</p>' : '') : '<div class="enc-empty"><h2>No creatures match.</h2><p>Try another name or threat level.</p></div>';
 }

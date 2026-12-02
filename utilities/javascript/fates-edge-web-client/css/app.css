@@ -12,6 +12,8 @@
    THEME SYSTEM – Color Tokens & Theme Switching
    ============================================================ */
 :root {
+    /* Native UI (dialogs, form controls, scrollbars) follows the theme. */
+    color-scheme: dark;
     --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-code: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
     /* Base palette (dark) */
@@ -95,6 +97,7 @@
 
 /* Light Theme */
 html.light {
+    color-scheme: light;
     --bg: #f8f6fa;
     --bg2: #eeeaef;
     --bg3: #e3dfe6;
@@ -738,7 +741,21 @@ h1, h2, h3, h4, h5, h6 {
     animation: fadeIn 0.3s ease;
 }
 
+/* A native <dialog> takes the browser's text colour (CanvasText), not the
+   page's, so without this a dialog's body text was black on the dark panel. */
+dialog {
+    color: var(--text);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+}
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
 .modal {
+    color: var(--text);
     background: var(--bg-panel);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md, var(--radius));
@@ -3961,6 +3978,12 @@ body::before {
 .bestiary-entry:hover { border-color: var(--gold-dark); }
 .entry-main { display: flex; align-items: baseline; gap: 0.45rem; flex-wrap: wrap; min-width: 0; }
 .entry-actions { display: flex; gap: 0.2rem; flex-shrink: 0; }
+/* Creature stat line in the bestiary detail dialog. */
+.creature-stats { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; margin: 0.8rem 0; padding: 0.7rem 0.9rem;
+    background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.9rem; }
+.creature-stats dt { color: var(--text2); font-weight: 600; }
+.creature-stats dd { margin: 0; color: var(--text); }
+.creature-detail-dialog { width: min(640px, calc(100vw - 2rem)); max-width: 640px; }
 .bestiary-detail { background: var(--bg3); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 0.7rem 0.85rem; margin-top: 0.5rem; }
 
