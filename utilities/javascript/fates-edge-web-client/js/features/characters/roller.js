@@ -17,6 +17,7 @@
  * - Regions match the guide's world chapter
  */
 
+import { heritageShift, applyHeritage } from './heritage-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacter, updateCharacter, addRoll, saveState, getState, getMacros, addMacro, deleteMacro } from '@core/state.js';
 import { performRoll, shiftPosition, capPool } from '@core/dice.js';
@@ -350,10 +351,23 @@ export function calculateDicePool(attr, skill, options = {}) {
     const netSteps = boonSteps + talentSteps - effectiveFatigue;
     const shifted = shiftPosition(position, netSteps);
     positionAfterFatigue = shifted.position;
+    // Heritage Affinity / Limit: one step, applied last, and never turned
+    // into dice (Player's Guide, Peoples: Mechanics).
+    if (character && attrKey) {
+        const heritage = heritageShift(character, attrKey, skillKey);
+        if (heritage.steps) {
+            const before = positionAfterFatigue;
+            positionAfterFatigue = applyHeritage(positionAfterFatigue, heritage.steps);
+            diceModifiers.push(before === positionAfterFatigue ? `${heritage.note} (no effect at ${before})` : heritage.note);
+        } else if (heritage.note) {
+            diceModifiers.push(heritage.note);
+        }
+    }
+    if (positionAfterFatigue !== position) diceModifiers.push(`Position: ${position} → ${positionAfterFatigue}`);
     if (effectiveFatigue > 0) diceModifiers.push(`Fatigue ${effectiveFatigue}: −${effectiveFatigue} step${effectiveFatigue === 1 ? '' : 's'}`);
     if (boonSteps > 0) diceModifiers.push(`Boon ${boonSteps}: +${boonSteps} step${boonSteps === 1 ? '' : 's'}`);
     if (talentSteps) diceModifiers.push(`Talent: ${talentSteps > 0 ? '+' : ''}${talentSteps} step${Math.abs(talentSteps) === 1 ? '' : 's'}`);
-    if (positionAfterFatigue !== position) diceModifiers.push(`Position: ${position} → ${positionAfterFatigue}`);
+
     if (shifted.diceDelta > 0) {
         pool += shifted.diceDelta;
         diceModifiers.push(`Beyond Dominant: +${shifted.diceDelta}d`);

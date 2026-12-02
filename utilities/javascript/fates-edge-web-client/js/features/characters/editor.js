@@ -31,6 +31,8 @@
  * ────────────────────────────────────────────────────────────────────────
  */
 
+import { followerCost, skillCapViolations, shieldConflict } from './creation-rules.js';
+import { heritageSummary } from './heritage-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getState, addCharacter, getCharacter, updateCharacter, deleteCharacter } from '@core/state.js';
 import { generateId, escHtml, safeParseInt, clamp, getTierFromXp as coreTierFromXp, TIERS } from '@core/utils.js';
@@ -274,6 +276,11 @@ function initEditor() {
     console.log('[Editor] initEditor called, initialized:', editorState.initialized);
     if (editorState.initialized) return;
     
+    // Dynamic rows (assets, equipment, followers) update the XP budget as they change.
+    document.addEventListener('input', (e) => {
+        if (e.target.matches?.('.ce-asset-cost, .ce-equipment-cost, .ce-follower-cap, .ce-follower-name')) recalculateXpBudget();
+    });
+
     document.addEventListener('click', (e) => {
         const target = e.target;
         
@@ -355,6 +362,9 @@ function calculateTotalXpSpent(c) {
     }
     if (c.equipment) {
         c.equipment.forEach(e => spent += safeParseInt(e.cost, 0));
+    }
+    if (c.followers) {
+        c.followers.forEach(f => spent += followerCost(f.cap));
     }
     return spent;
 }
@@ -744,6 +754,18 @@ function dynamicRowHTML(type, idx, item = {}) {
                 </div>
             `;
             break;
+        case 'follower': {
+            const cap = Math.max(1, Math.min(5, Number(item?.cap) || 1));
+            html = `
+                <div class="dynamic-row ce-follower-row" data-index="${idx}">
+                    <input type="text" class="ce-follower-name" placeholder="Name" value="${escHtml(name)}" style="flex:2;" />
+                    <input type="text" class="ce-follower-role" placeholder="Role" value="${escHtml(item?.role ?? '')}" style="flex:2;" />
+                    <select class="ce-follower-cap" title="Capability (Cap² XP)">${[1, 2, 3, 4, 5].map(c => `<option value="${c}" ${c === cap ? 'selected' : ''}>Cap ${c} · ${followerCost(c)} XP</option>`).join('')}</select>
+                    <button class="btn btn-xs editor-remove-btn">✕</button>
+                </div>
+            `;
+            break;
+        }
         case 'symbol':
             html = `
                 <div class="dynamic-row ce-symbol-row" data-index="${idx}">
@@ -877,6 +899,11 @@ function readDynamicList(type) {
             if (!name) continue;
             items.push({ name });
         }
+        else if (type === 'follower') {
+            const name = row.querySelector('.ce-follower-name')?.value?.trim() || '';
+            if (!name) continue;
+            items.push({ ...(row._original || {}), name, role: row.querySelector('.ce-follower-role')?.value?.trim() || 'Follower', cap: Number(row.querySelector('.ce-follower-cap')?.value) || 1 });
+        }
         else if (['asset', 'equipment', 'talent'].includes(type)) {
             const nameEl = row.querySelector('.ce-' + type + '-name');
             const costEl = row.querySelector('.ce-' + type + '-cost');
@@ -922,7 +949,8 @@ function recalculateXpBudget() {
             skills: {},
             talents: liveChar?.talents || [],
             assets: readDynamicList('asset'),
-            equipment: readDynamicList('equipment')
+            equipment: readDynamicList('equipment'),
+            followers: readDynamicList('follower')
         };
         ALL_SKILLS.forEach(s => {
             const key = s.toLowerCase();
@@ -1046,8 +1074,10 @@ function updateHeritageNote() {
     const heritage = HERITAGES.find(h => h.id === heritageId);
     const noteEl = document.getElementById('ce-heritage-note');
     if (noteEl && heritage) {
-        noteEl.textContent = heritage.note;
+        noteEl.textContent = heritageSummary(heritageId) || heritage.note;
     }
+    const mixed = document.getElementById('ce-mixed-heritage');
+    if (mixed) mixed.hidden = heritageId !== 'mixed';
 }
 
 // ============================================================
@@ -1319,7 +1349,13 @@ function buildEditorHTML(c) {
                 <div>
                     <label data-i18n="feature.characters.editor.heritage">Heritage</label>
                     <select id="ce-heritage">${heritageOptions}</select>
-                    <div id="ce-heritage-note" style="font-size:0.7rem;color:var(--text3);margin-top:0.2rem;">${heritage?.note || ''}</div>
+                    <div id="ce-heritage-note" style="font-size:0.7rem;color:var(--text3);margin-top:0.2rem;">${escHtml(heritageSummary(c.heritage || 'human') || heritage?.note || '')}</div>
+                    <div id="ce-mixed-heritage" ${c.heritage === 'mixed' ? '' : 'hidden'} style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.3rem;margin-top:0.3rem;font-size:0.75rem;">
+                        ${[['ce-mixed-aff-attr', 'Affinity Attribute', ['body', 'wits', 'spirit', 'presence'], c.heritageAffinity?.attr],
+                           ['ce-mixed-aff-skill', 'Affinity Skill', ALL_SKILLS.map(s => s.toLowerCase()), c.heritageAffinity?.skill],
+                           ['ce-mixed-limit', 'Limit Attribute', ['body', 'wits', 'spirit', 'presence'], c.heritageLimit]]
+                          .map(([id, label, list, sel]) => `<label>${label}<select id="${id}"><option value="">—</option>${list.map(x => `<option value="${x}" ${x === sel ? 'selected' : ''}>${x[0].toUpperCase() + x.slice(1)}</option>`).join('')}</select></label>`).join('')}
+                    </div>
                 </div>
                 <div>
                     <label data-i18n="feature.characters.editor.region">Region</label>
@@ -1475,6 +1511,14 @@ function buildEditorHTML(c) {
                 <h4 style="margin:0.3rem 0;" data-i18n="feature.characters.editor.assets">🏰 Assets</h4>
                 <div id="ce-asset-list">${assetRows}</div>
                 <button class="btn btn-sm btn-secondary" data-editor-add="asset" data-i18n="feature.characters.editor.addAsset">+ Add Asset</button>
+            </div>
+
+            <!-- Followers -->
+            <div>
+                <h4 style="margin:0.3rem 0;">🧑‍🤝‍🧑 Followers</h4>
+                <div class="field-hint" style="margin-bottom:0.2rem;">Cap² XP each (Cap 1 = 1, Cap 2 = 4, Cap 3 = 9); upkeep each downtime.</div>
+                <div id="ce-follower-list">${(c.followers || []).map((f, i) => dynamicRowHTML('follower', i, f)).join('')}</div>
+                <button class="btn btn-sm btn-secondary" data-editor-add="follower">+ Add Follower</button>
             </div>
 
             <!-- Equipment -->
@@ -1722,12 +1766,22 @@ export function saveEditor() {
         c.fatigueMax = c.body;
         c.obligationCapacity = c.spirit + c.presence;
         c.corruptionMax = c.spirit;
-        c.mentalStrainMax = c.spirit;
+        c.mentalStrainMax = Math.max(2, c.spirit);
 
         if (!c.skills) c.skills = defaultSkills();
         ALL_SKILLS.forEach(s => {
             c.skills[s.toLowerCase()] = clamp(n('#ce-sk-' + s.toLowerCase()), 0, 5);
         });
+        // Player's Guide, Attribute Limits: no Skill above its Attribute.
+        const over = skillCapViolations(c);
+        if (over.length) {
+            showToast(`A Skill can't be rated above its Attribute: ${over.map(o => `${o.skill} ${o.skillValue} > ${o.attr} ${o.attrValue}`).join(', ')}.`, 'error');
+            return;
+        }
+        if (c.heritage === 'mixed') {
+            c.heritageAffinity = { attr: v('#ce-mixed-aff-attr'), skill: v('#ce-mixed-aff-skill') };
+            c.heritageLimit = v('#ce-mixed-limit');
+        }
 
         c.magicPath = v('#ce-magic-path') || 'none';
         c.patron = v('#ce-patron');
@@ -1751,6 +1805,10 @@ export function saveEditor() {
         c.armorType = v('#ce-armor-type') || 'none';
         c.shieldType = v('#ce-shield-type') || 'none';
         c.weaponClass = v('#ce-weapon-class') || 'light';
+        if (shieldConflict(c)) {
+            showToast('A shield is carried off-hand with a Light or Medium weapon. Change the weapon or the shield.', 'error');
+            return;
+        }
         c.weaponTags = Array.from(document.querySelectorAll('.ce-weapon-tag:checked')).map(cb => cb.value).slice(0, 2);
         c.armorConversion = ARMOR_TYPES.find(a => a.id === c.armorType)?.conversion || '';
 
@@ -1791,6 +1849,7 @@ export function saveEditor() {
         // simple name+cost row here would silently discard tier/category/effects/
         // useLimit/prerequisites — which used to happen, and is the bug this fixes.
         c.assets = readDynamicList('asset').filter(a => a.name);
+        c.followers = readDynamicList('follower');
         c.equipment = readDynamicList('equipment').filter(e => e.name);
         c.bonds = readDynamicList('bond').filter(b => b.name);
         c.complications = readDynamicList('complication').filter(cp => cp.name);

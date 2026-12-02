@@ -37,8 +37,10 @@
  * ────────────────────────────────────────────────────────────────────────
  */
 
+import { followerCost } from './creation-rules.js';
+import { heritageSummary } from './heritage-rules.js';
 import { t as i18nText, tn as i18nPlural } from '@core/i18n.js';
-import { generateId, escHtml, safeParseInt, clamp, getTierFromXp } from '@core/utils.js';
+import { generateId, escHtml, safeParseInt, clamp, getTierFromXp, maxBoonsForXp } from '@core/utils.js';
 import { getCharacter, 
 	addCharacter, 
 	updateCharacter,
@@ -331,7 +333,7 @@ export function render(el) {
             <div class="flex-between" style="flex-wrap:wrap;gap:0.5rem;">
                 <div>
                     <h1 class="page-title" style="margin:0;" data-i18n="feature.characters.characters">👤 Characters</h1>
-                    <p class="page-sub" style="margin:0.2rem 0 0;" data-i18n="feature.characters.createAndManageYourPartyStartingXP">Create and manage your party. Starting XP: 32 (max 36 with bonds/complications).</p>
+                    <p class="page-sub" style="margin:0.2rem 0 0;" data-i18n="feature.characters.createAndManageYourPartyStartingXP">Create and manage your party. Starting XP: 32 (up to 36 with Bonds and Complications).</p>
                 </div>
                 <div class="flex" style="gap:0.4rem;flex-wrap:wrap;">
                     <button class="btn btn-gold" id="wizardCharBtn" data-i18n="feature.characters.newCharacterWizard">+ New Character (Wizard)</button>
@@ -503,7 +505,7 @@ export function renderCharList() {
                 <div>No characters yet.</div>
                 <div style="font-size:0.8rem;margin-top:0.3rem;">
                     Click "New Character (Wizard)" for guided creation, or "Blank Editor" for the full editor.<br>
-                    Starting XP: 32 (max 36 with up to 2 Bonds and 2 Complications).
+                    Starting XP: 32, plus 2 for each of up to two Bonds or Complications in total (max 36).
                 </div>
                 <div style="margin-top:1rem;text-align: start;">
                     ${getMagicPathsReferenceHtml()}
@@ -599,7 +601,7 @@ function createCharacterSummary(char) {
     // Psion: mental strain
     if (char.magicPath === 'psion') {
         const strain = char.mentalStrain || 0;
-        const maxStrain = char.mentalStrainMax || char.spirit || 1;
+        const maxStrain = char.mentalStrainMax || Math.max(2, char.spirit || 1);
         pathStats += ` | 🧠 ${strain}/${maxStrain}`;
     }
 
@@ -667,7 +669,10 @@ function createCharacterSummary(char) {
         ${pathStats}
         <span style="color:${harmColor};font-weight:${harm>0?'600':'400'};" title="Harm level (0-3)">${harm===0?'✓':'💔'} Harm ${harm}/3</span>
         <span style="color:${fatigueColor};" title="Fatigue (max = Body = ${fatigueMax}). Full → Harm+1, clear">😓 ${fatigue}/${fatigueMax}</span>
-        ${boons > 0 ? `<span style="color:var(--gold);" title="Boons (max 5). Spend: re-roll, Position, Asset, 2→1 XP" data-i18n-attr="title:feature.characters.boonsMax5SpendReRollPosition">⭐ ${boons}/5</span>` : ''}
+        ${boons > 0 ? `<span style="color:var(--gold);" title="Boons (cap ${maxBoonsForXp(xpTotal)} at this Tier). Spend: +1 Position before a roll, assist, Asset, 2 → 1 XP">⭐ ${boons}/${maxBoonsForXp(xpTotal)}</span>` : ''}
+        ${char.heritage ? `<span style="color:var(--text2);" title="${escHtml(char.heritage === 'mixed' && char.heritageAffinity?.attr ? `Affinity: ${char.heritageAffinity.attr}${char.heritageAffinity.skill ? ' or ' + char.heritageAffinity.skill : ''} • Limit: ${char.heritageLimit || '—'}` : heritageSummary(char.heritage))} — ±1 Position, never dice">🧬 ${escHtml(char.heritage)}</span>` : ''}
+        ${(char.followers || []).length ? `<span style="color:var(--text2);" title="${escHtml(char.followers.map(f => `${f.name} (Cap ${f.cap})`).join(', '))}">🧑‍🤝‍🧑 ${char.followers.length}</span>` : ''}
+        ${char.complicationSbPerScene ? `<span style="color:var(--red);" title="Unresolved starting Complications: the GM banks this many SB at the start of every scene">⚠️ +${char.complicationSbPerScene} SB/scene</span>` : ''}
         ${obligInfo.current > 0 ? `<span style="color:${obligColor};" title="Obligation (capacity = Spirit + Presence). Over cap: 1 Fatigue/segment. Double: Patron intrusion">⛓️ ${obligInfo.current}/${obligInfo.capacity}</span>` : ''}
         ${char.vtt ? `<span style="color:var(--green);" title="Pushed to VTT" data-i18n-attr="title:feature.characters.pushedToVTT">📡</span>` : ''}
     `;
@@ -1399,6 +1404,8 @@ function calculateXpSpent(char) {
             spent += safeParseInt(e.cost, 0);
         });
     }
+
+    (char.followers || []).forEach(f => { spent += followerCost(f.cap); });
     
     return spent;
 }
