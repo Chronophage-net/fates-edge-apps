@@ -20,3 +20,15 @@ describe('whiteboard: range bands', () => {
         assertEqual(columnLabel(0), 'A'); assertEqual(columnLabel(25), 'Z'); assertEqual(columnLabel(26), 'AA');
     });
 });
+
+import { trackerBadge } from '../../js/features/whiteboard/modules/combat.js';
+describe('whiteboard: tokens linked to the tracker', () => {
+    it('shows Resilience, puzzles, PC Harm and who has yet to act', () => {
+        assertEqual(trackerBadge({ type: 'adversary', status: 'active', resilience: 2, resilienceMax: 3 }).text, 'R2/3');
+        assertEqual(trackerBadge({ type: 'adversary', status: 'defeated', resilienceMax: 3, resilience: 0 }).down, true);
+        assertEqual(trackerBadge({ type: 'adversary', status: 'active', puzzle: true }).text, '🧩');
+        const pc = trackerBadge({ type: 'player', status: 'active', harm: 1, acted: false });
+        assertEqual(pc.text, 'H1'); assertEqual(pc.waiting, true);
+        assertEqual(trackerBadge(null), null);
+    });
+});

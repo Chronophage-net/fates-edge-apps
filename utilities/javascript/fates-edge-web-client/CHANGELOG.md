@@ -2,6 +2,15 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Whiteboard: tracker link restored, range bands, honest Kon'reh
+
+- Two buttons had been silently broken since the whiteboard was split into modules: "Import Tracker" and the token-to-tracker range sync were left as empty stubs. Both are restored. Importing places the running encounter's PCs and adversaries on opposite sides of the map, and moving a linked token sets its range band to every opposing combatant in the GM's tracker.
+- Distances read as SRD range bands — Close, Near, Reach, Far, Absent — instead of "5 ft" per cell. The ruler shows the band; a "📏 Bands" control sets how many cells each band covers on this map (default 1 / 2 / 3 / 12). Diagonal steps count as one cell. Column labels continue past Z (AA, AB…).
+- Borrowed tactics are replaced by the SRD's: no more "flanked" or "zone of control" alerts. Leaving an enemy's Close range warns that it provokes an opportunity attack unless the token took Disengage, and a "◌ Close range" toggle shows each token's Close range on the map.
+- Tokens linked to the tracker show its live state: adversary Resilience (or 🧩 for a puzzle), PC Harm, a gold ring for a PC who hasn't acted this round, and a faded ✕ once defeated.
+- Kon'reh no longer wipes the map: the button used to switch into a two-piece mock board that deleted every token, then open the real game anyway. It now just opens the game. The unused "Body for movement" token prompt is gone, and onboarding describes the bands.
+- Validation: all 560 tests pass.
+
 ## 2026-12-02 — Character wizard, editor and roller follow the Player's Guide
 
 - Heritage now matters at the table: the character roller applies each people's Affinity (+1 Position on its Attribute or Skill) and Limit (−1 Position on its Attribute), cancelling when both apply and never turning into dice. Humans take the Affinity on any untrained Skill. Mixed heritage records the parent Affinity and Limit it chose, in both the wizard and the editor.

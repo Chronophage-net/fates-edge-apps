@@ -198,11 +198,44 @@ function drawZonesOfControl(cellSize) {
 let speakingNames = new Set(); // will be set by ui
 export function setSpeakingNames(names) { speakingNames = names; }
 
+// The GM tracker's live entry for a linked token, if the tracker is running.
+function liveEntryFor(token, live) {
+    if (!token.combatantName) return null;
+    const name = token.combatantName.toLowerCase();
+    return live.find(c => (c.name || '').toLowerCase() === name) || null;
+}
+
+/** Status line under a linked token: Resilience or puzzle for adversaries, Harm for PCs. */
+export function trackerBadge(entry) {
+    if (!entry) return null;
+    const down = entry.status === 'defeated' || entry.status === 'resolved';
+    if (entry.type === 'adversary') {
+        if (entry.puzzle) return { text: down ? '🧩 resolved' : '🧩', down };
+        if (entry.resilienceMax) return { text: down ? '✕' : `R${entry.resilience}/${entry.resilienceMax}`, down };
+    }
+    if (entry.type === 'player') return { text: down ? 'Harm 3' : (entry.harm ? `H${entry.harm}` : ''), down, waiting: !down && !entry.acted };
+    return { text: entry.harm ? `${entry.harm}/${entry.maxHarm}` : '', down };
+}
+
 function drawTokens(cellSize) {
     if (!ctx) return;
     const tokens = state.gridCombat.tokens || [];
+    let live = [];
+    try { live = getLiveCombatants() || []; } catch { live = []; }
     for (const token of tokens) {
+        const badge = trackerBadge(liveEntryFor(token, live));
         ctx.save();
+        if (badge?.down) ctx.globalAlpha *= 0.45;
+        // A PC who hasn't taken this round's turn yet: a thin gold ring.
+        if (badge?.waiting) {
+            ctx.save();
+            ctx.strokeStyle = '#d4af37';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(token.x + cellSize/2, token.y + cellSize/2, cellSize * 0.48, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
 
         // Speaking glow
         const tokenName = (token.combatantName || token.label || '').toLowerCase();
@@ -232,10 +265,17 @@ function drawTokens(cellSize) {
         ctx.textBaseline = 'middle';
         ctx.fillText(token.label?.substring(0, 3) || '?', token.x + cellSize/2, token.y + cellSize/2);
 
-        if (token.harm > 0) {
-            ctx.fillStyle = '#d97a7a';
+        const status = badge ? badge.text : (token.harm > 0 ? `❤${token.harm}` : '');
+        if (status) {
+            ctx.fillStyle = badge?.down ? '#bbbbbb' : '#d97a7a';
             ctx.font = tableModeActive ? '12px sans-serif' : '9px sans-serif';
-            ctx.fillText(`❤${token.harm}`, token.x + cellSize/2, token.y + cellSize + 8);
+            ctx.fillText(status, token.x + cellSize/2, token.y + cellSize + 8);
+        }
+        if (badge?.down) {
+            ctx.strokeStyle = '#eeeeee';
+            ctx.lineWidth = 2;
+            const r = cellSize * 0.28, cx = token.x + cellSize/2, cy = token.y + cellSize/2;
+            ctx.beginPath(); ctx.moveTo(cx - r, cy - r); ctx.lineTo(cx + r, cy + r); ctx.moveTo(cx + r, cy - r); ctx.lineTo(cx - r, cy + r); ctx.stroke();
         }
 
         // Vision radius indicator
