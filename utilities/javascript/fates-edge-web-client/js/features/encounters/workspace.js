@@ -98,7 +98,16 @@ export function renderLibrary(encounters, ui, canEdit) {
     }).join('')}</div>`;
 }
 
-export function renderScene(e, canEdit) {
+function sceneTimers(e, timers) {
+    const mine = (timers || []).filter(t => String(t.encounterId ?? '') === String(e.id));
+    const icon = { progress: '🏁', threat: '⚠️', contest: '⚖️' };
+    return `<article class="enc-section"><div class="enc-row"><h2>Timers</h2>${button('open-timers', 'Open Timers', e.id, 'btn-ghost')}</div>
+        ${mine.length ? `<ul class="enc-timers">${mine.map(t => `<li><span>${icon[t.kind] || '⏱️'} ${esc(t.name)}${t.active === false ? ' <span class="enc-muted">(shelved)</span>' : ''}</span><strong>${t.current || 0}/${t.segments || 0}</strong></li>`).join('')}</ul>`
+            : '<p class="enc-muted">No timers for this scene. A Threat timer shows what is coming; a Progress timer shows how close the party is.</p>'}
+        ${'%%CAN_EDIT%%'}</article>`;
+}
+
+export function renderScene(e, canEdit, timers = []) {
     const session = canResume(e.trackerSession) ? e.trackerSession : null;
     const type = getObjectiveType(e.type);
     return `<section class="enc-workspace"><div class="enc-row">${button('back','← Encounter library')}<span class="enc-chip">${esc(e.archived ? 'archived' : e.status || 'draft')}</span></div>
@@ -107,6 +116,7 @@ export function renderScene(e, canEdit) {
     <article class="enc-section"><div class="enc-row"><h2>Cast & obstacles</h2><span>${(e.adversaries || []).length} prepared</span></div>${(e.adversaries || []).map(a => `<details class="enc-cast"><summary><strong>${esc(a.name)}</strong> <span class="enc-muted">${esc(castSummary(a))}</span></summary>${a.resolution ? `<p class="enc-prose"><strong>Resolution:</strong> ${esc(a.resolution)}</p>` : ''}<p class="enc-prose">${esc(a.body || 'No notes.')}</p>${(a.sb_spends || []).length ? `<ul class="enc-moves">${a.sb_spends.map(m => `<li><strong>${esc(m.cost ?? '?')} SB</strong> ${esc(m.name || m.label || '')}${m.effect || m.description ? ` — ${esc(m.effect || m.description)}` : ''}</li>`).join('')}</ul>` : ''}</details>`).join('') || '<p class="enc-muted">Add adversaries or obstacles in the editor or from the Bestiary. The tracker can also add players and custom entries.</p>'}</article>
     ${canEdit ? `<article class="enc-section"><h2>Aftermath</h2><p class="enc-muted">Record the outcome, bargains, costs, and threads for next time.</p><form id="enc-aftermath" data-id="${esc(e.id)}">${field('Outcome & follow-up notes', `<textarea name="aftermath" rows="5" maxlength="12000">${esc(e.aftermath || '')}</textarea>`)}<div class="enc-row"><button class="btn btn-secondary" type="submit">Save notes</button>${!e.archived && e.status !== 'resolved' ? '<button class="btn btn-gold" name="resolve" value="yes" type="submit">Save & resolve encounter</button>' : ''}</div></form></article>` : ''}</div>
     <aside><article class="enc-section"><p class="enc-kicker">AT THE TABLE</p><h2>${session && canEdit ? 'Session saved' : 'Ready when you are'}</h2>${session && canEdit ? `<p>Round ${session.round}</p><p>${session.combatants.length} combatants · ${session.obstacles.length} obstacles</p><p>${esc(session.timerName)} · ${session.timerSegments}/${session.timerMax}</p>` : '<p>No initiative: the spotlight follows the fiction, and ambushers act first. Each PC has 1 Action + 1 Move and one Reaction. Adversaries take no turns — they press through narrated pressure and Story Beat moves. Non-combat objectives use progress and threat timers.</p>'}<p class="enc-muted">Tracker changes save automatically. Closing the tracker pauses your view; it does not reset the scene or resolve it.</p></article>
+    ${sceneTimers(e, timers).replace('%%CAN_EDIT%%', canEdit && !e.archived ? button('add-timer', '+ Timer for this scene', e.id) : '')}
     ${canEdit ? `<article class="enc-section"><h2>GM preparation</h2><p class="enc-prose">${esc(e.gmNotes || 'No private notes yet. Add reveals, motives, or escalation ideas in the editor.')}</p></article><details class="enc-section"><summary>Manage encounter</summary><div class="enc-manage">${button('clone','Duplicate as a fresh draft',e.id)}${button('archive',e.archived ? 'Restore to library' : 'Archive · keep all data',e.id)}${e.status === 'resolved' ? button('reopen','Reopen saved session',e.id) : ''}</div></details>` : ''}</aside></div></section>`;
 }
 

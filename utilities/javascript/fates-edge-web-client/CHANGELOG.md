@@ -2,6 +2,15 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Timers: kinds, outcome ticks, and a home under Encounters
+
+- Timers follow the SRD's kinds: Progress (fill it to succeed), Threat (when it fills, the danger arrives), Contest (two timers race; set "Contest against" to pair them) and a plain Clock. Each records what happens when it fills, and says so when it does.
+- Tick by outcome: +2 for a Clean Success, +1 for a Partial or a Story Beat spend, −1 to take one back. Anyone at the table can tick; resetting, editing, shelving and deleting are the GM's (reset used to be open to everyone).
+- Timer load: the GM can shelve timers that aren't in play — they stop advancing and leave the VTT's timer panel — and the page warns when more than three are running, as the SRD recommends.
+- Timers sit under Encounters in the menu, as their own entry so they stay open to players while encounter preparation is the GM's. A timer can belong to an encounter: the scene page lists its timers, and "+ Timer for this scene" opens the timer editor already linked to it.
+- The editor offers the usual sizes (4–12) and the SRD's guidance (Progress and Threat 4–8, rituals 6–12, persuasion by resolve 4 / 6 / 8). Older timers carry over as active Clocks.
+- Validation: all 566 tests pass.
+
 ## 2026-12-02 — Whiteboard: tracker link restored, range bands, honest Kon'reh
 
 - Two buttons had been silently broken since the whiteboard was split into modules: "Import Tracker" and the token-to-tracker range sync were left as empty stubs. Both are restored. Importing places the running encounter's PCs and adversaries on opposite sides of the map, and moving a linked token sets its range band to every opposing combatant in the GM's tracker.

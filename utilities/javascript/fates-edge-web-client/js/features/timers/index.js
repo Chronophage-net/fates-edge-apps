@@ -521,6 +521,10 @@ export function attachEvents() {
 
 export function onActivate() {
     renderTimers();
+    // "+ Timer for this scene" in Encounters hands over a prefilled editor.
+    let pending = null;
+    try { pending = JSON.parse(sessionStorage.getItem('fe-pending-timer') || 'null'); sessionStorage.removeItem('fe-pending-timer'); } catch {}
+    if (pending) openTimerEditor(null, pending);
 }
 
 export function onDeactivate() {}
