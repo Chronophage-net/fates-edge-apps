@@ -22,13 +22,14 @@
 import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
-import { escHtml } from '@core/utils.js';
+import { escHtml, generateId } from '@core/utils.js';
 import { loadBestiaryData, getCreatureDescription } from './bestiary.js';
 import { isConnectedToServer, sendEvent } from '@core/websocket.js';
 import { logToSession, addVTTEvent } from '@features/gm-tools/index.js';
 import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
 import { getObjectiveType, resolveObjectiveType, isCombatType, DEFAULT_OBJECTIVE_TYPE } from '@core/objective-types.js';
 import { snapshotSession, canResume, parseTrackAmount } from './workspace.js';
+import { TIMER_KINDS, normalizeTimer, tickAmount, applyTick, fillText } from '../timers/rules.js';
 import { adversaryTrack, characterTrack, hitAdversary, hitCharacter, fatigueAdversary, restoreResilience, armorStep, ARMOR_STEPS, HARM_LEVEL_TEXT } from './resolution.js';
 
 // NOTE: combatant.type ('player'|'adversary') is the *role* field, pre-existing
@@ -100,9 +101,51 @@ let combatants = [];
 let obstacles = [];
 let round = 0;
 let turnPhase = 'players'; // kept in saved sessions for compatibility; rounds use the spotlight
-let timerSegments = 0;
-let timerMax = 6;
-let timerName = 'Combat Timer';
+// Scene timers live in the shared Timers store (state.timers), linked to the
+// encounter by encounterId — one place for every clock, on the VTT too.
+function sceneTimers() {
+    return (getState().timers || []).filter(tm => String(tm.encounterId ?? '') === String(currentEncounterId));
+}
+function primaryTimer() {
+    const list = sceneTimers();
+    return list.find(tm => tm.active !== false && (tm.current || 0) < (tm.segments || 1)) || list.find(tm => tm.active !== false) || null;
+}
+// Saved sessions keep a mirror of the main timer (older readers expect it).
+function timerMirror() {
+    const tm = primaryTimer();
+    return tm ? { timerName: tm.name, timerSegments: tm.current || 0, timerMax: tm.segments || 1 } : { timerName: 'No timer', timerSegments: 0, timerMax: 1 };
+}
+function tickSceneTimer(id, result) {
+    const tm = (getState().timers || []).find(x => x.id === id);
+    if (!tm) return;
+    Object.assign(tm, normalizeTimer(tm));
+    const { justFilled } = applyTick(tm, tickAmount(result));
+    saveState();
+    addLog(justFilled ? 'warning' : 'info', `${tm.name}: ${tm.current}/${tm.segments}${justFilled ? ` — full: ${fillText(tm)}` : ''}`);
+    if (justFilled) showToast(`⏱️ ${tm.name} is full — ${fillText(tm)}`, tm.kind === 'progress' ? 'success' : 'warning');
+    renderTracker();
+}
+function addSceneTimer() {
+    const name = prompt('Timer name (e.g. "Reinforcements arrive", "Break the door"):', 'Reinforcements arrive');
+    if (!name) return;
+    const kind = (prompt('Kind — threat (fills: danger arrives) or progress (fills: they succeed):', 'threat') || 'threat').trim().toLowerCase();
+    const segments = Math.max(1, Math.min(24, parseInt(prompt('Segments (4, 6, 8…):', '6'), 10) || 6));
+    const consequence = prompt('When it fills…', '') || '';
+    const state = getState();
+    (state.timers ||= []).push(normalizeTimer({ id: generateId('timer_'), name: name.trim().slice(0, 100), kind: TIMER_KINDS[kind] ? kind : 'threat', segments, current: 0, active: true, consequence: consequence.trim().slice(0, 200), encounterId: currentEncounterId }));
+    saveState();
+    addLog('info', `Timer added: ${name} [${segments}]`);
+    renderTracker();
+}
+// One-time: an older saved session's built-in timer becomes a real timer.
+function migrateSessionTimer(session, encounter) {
+    if (!session || sceneTimers().length) return;
+    const used = (session.timerSegments || 0) > 0 || (session.timerName && !/^(Combat Timer|Scene timer|No timer)$/.test(session.timerName));
+    if (!used) return;
+    const state = getState();
+    (state.timers ||= []).push(normalizeTimer({ id: generateId('timer_'), name: session.timerName || `${encounter.title}: timer`, kind: 'threat', segments: session.timerMax || 6, current: session.timerSegments || 0, active: true, encounterId: encounter.id }));
+    saveState();
+}
 let combatLog = [];
 let keyHandler = null;
 
@@ -622,9 +665,6 @@ export async function openTracker(encounterId) {
 
     round = 0;
     turnPhase = 'players';
-    timerSegments = 0;
-    timerMax = 6;
-    timerName = 'Combat Timer';
     combatLog = [];
     rangeMap = {};
     rangeGridOpen = false;
@@ -635,7 +675,7 @@ export async function openTracker(encounterId) {
         const session = snapshotSession(saved);
         combatants = session.combatants.map(migrateEntry); obstacles = session.obstacles;
         round = session.round; turnPhase = session.turnPhase;
-        timerSegments = session.timerSegments; timerMax = session.timerMax; timerName = session.timerName || 'Scene timer';
+        migrateSessionTimer(session, encounter);
         combatLog = session.combatLog || []; rangeMap = session.rangeMap || {};
     }
     encounter.status = 'active';
@@ -647,7 +687,7 @@ function persistTracker() {
     if (!canSetRange() || currentEncounterId == null) return;
     const encounter = getState().encounters?.find(e => String(e.id) === String(currentEncounterId));
     if (!encounter) return;
-    encounter.trackerSession = snapshotSession({ combatants, obstacles, round, turnPhase, timerSegments, timerMax, timerName, combatLog, rangeMap });
+    encounter.trackerSession = snapshotSession({ combatants, obstacles, round, turnPhase, ...timerMirror(), combatLog, rangeMap });
     saveState();
 }
 
@@ -674,9 +714,7 @@ function broadcastCombatStatus() {
                 activeName: phaseLabel(),
                 activeType: 'player',
                 activeCombatantIds: activeSide.map(c => c.id),
-                timerName,
-                timerSegments,
-                timerMax,
+                ...timerMirror(),
                 activeCount: combatants.filter(c => c.status === 'active').length,
                 defeatedCount: combatants.filter(c => c.status === 'defeated').length
             }
@@ -896,7 +934,7 @@ function renderTracker() {
                     </h2>
                     <div style="color:var(--text2);font-size:0.85rem;margin-top:0.25rem;">
                         ${combatants.length} combatants${obstacles.length ? ` · ${obstacles.length} obstacles` : ''} · Round ${round} · ${combatants.filter(c => c.status === 'active').length} active
-                        <span style="margin-inline-start:0.5rem;font-size:0.7rem;color:var(--text3);">[Space: new round · R: reset timer]</span>
+                        <span style="margin-inline-start:0.5rem;font-size:0.7rem;color:var(--text3);">[Space: new round]</span>
                     </div>
                 </div>
                 <button id="combat-close" style="
@@ -949,38 +987,33 @@ function renderTracker() {
                 </div>
             </div>
 
-            <!-- Timer -->
-            <div style="
-                background: var(--bg3); padding: 1rem; border-radius: 12px;
-                margin-bottom: 1.25rem; border: 1px solid var(--border);
-            ">
-                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem;">
-                    <div style="display:flex;align-items:center;gap:0.5rem;">
-                        <span style="font-size:1.25rem;">⏱️</span>
-                        <div>
-                            <div style="font-weight:600;font-size:1rem;transition:color 0.3s ease;">${escHtml(timerName)}</div>
-                            <div style="font-size:0.8rem;color:var(--text2);">${timerSegments} of ${timerMax} segments</div>
+            <!-- Scene timers (shared with the Timers page and the VTT) -->
+            <div class="enc-tracker-timers" style="background: var(--bg3); padding: 1rem; border-radius: 12px; margin-bottom: 1.25rem; border: 1px solid var(--border);">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">
+                    <h3 style="margin:0;">⏱️ Timers</h3>
+                    <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                        <button class="btn btn-sm btn-secondary" id="combat-timer-add">+ Timer</button>
+                        <button class="btn btn-sm btn-ghost" id="combat-timer-open" title="Shelve, edit or reset on the Timers page">Open Timers</button>
+                    </div>
+                </div>
+                ${sceneTimers().filter(tm => tm.active !== false).map(tm => {
+                    const full = (tm.current || 0) >= (tm.segments || 1);
+                    const kind = TIMER_KINDS[tm.kind] || TIMER_KINDS.clock;
+                    return `<div class="enc-tracker-timer" data-timer-id="${attr(tm.id)}" style="padding:0.5rem 0;border-top:1px solid var(--border);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;">
+                            <div><strong>${kind.icon} ${escHtml(tm.name)}</strong> <span style="color:var(--text2);font-size:0.85rem;">${tm.current || 0}/${tm.segments}</span></div>
+                            <div style="display:flex;gap:0.3rem;">
+                                <button class="btn btn-xs btn-primary combat-timer-tick" data-result="clean" ${full ? 'disabled' : ''} title="Clean Success">+2</button>
+                                <button class="btn btn-xs btn-secondary combat-timer-tick" data-result="partial" ${full ? 'disabled' : ''} title="Partial, or a Story Beat spend">+1</button>
+                                <button class="btn btn-xs btn-ghost combat-timer-tick" data-result="back" ${tm.current ? '' : 'disabled'} title="Take one back">−1</button>
+                            </div>
                         </div>
-                    </div>
-                    <div style="display:flex;gap:0.5rem;">
-                        <button class="btn btn-sm btn-primary" id="combat-timer-tick" style="padding:0.4rem 0.75rem;font-size:0.85rem;" data-i18n="feature.encounters.combat.1Segment">+1 Segment</button>
-                        <button class="btn btn-sm btn-utility" id="combat-timer-reset" style="padding:0.4rem 0.75rem;font-size:0.85rem;" data-i18n="feature.encounters.combat.reset">↺ Reset</button>
-                        <button class="btn btn-sm btn-ghost" id="combat-timer-rename" style="padding:0.4rem 0.75rem;font-size:0.85rem;">✏️</button>
-                    </div>
-                </div>
-                <div class="timer-track" style="width:100%;height:12px;background:var(--bg4);border-radius:6px;overflow:hidden;position:relative;">
-                    <div class="timer-fill" style="
-                        width: ${(timerSegments / timerMax) * 100}%; height: 100%;
-                        background: ${timerSegments >= timerMax ? 'var(--red)' : 'var(--gold)'};
-                        border-radius: 6px; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-                        ${timerSegments > 0 ? 'box-shadow: 0 0 20px rgba(212,175,55,0.2);' : ''}
-                    "></div>
-                </div>
-                ${timerSegments >= timerMax ? `
-                    <div style="color:var(--red);font-size:0.85rem;margin-top:0.5rem;animation:pulse 1.5s infinite;">
-                        ⚠️ Timer Complete!
-                    </div>
-                ` : ''}
+                        <div style="width:100%;height:10px;background:var(--bg4);border-radius:5px;overflow:hidden;margin-top:0.35rem;">
+                            <div style="width:${Math.min(100, ((tm.current || 0) / (tm.segments || 1)) * 100)}%;height:100%;background:${full ? 'var(--red)' : tm.kind === 'progress' ? 'var(--green)' : 'var(--gold)'};border-radius:5px;transition:width 0.6s ease;"></div>
+                        </div>
+                        <div style="font-size:0.78rem;color:${full ? 'var(--red)' : 'var(--text3)'};margin-top:0.25rem;">${full ? 'Full: ' : 'When it fills: '}${escHtml(fillText(tm))}</div>
+                    </div>`;
+                }).join('') || '<div style="font-size:0.85rem;color:var(--text3);">No timers for this scene. Add a Threat timer for what is coming, or a Progress timer for what the party is working toward. Tick them on outcomes: +2 Clean Success, +1 Partial or a Story Beat.</div>'}
             </div>
 
             <!-- Combatants (turn order) -->
@@ -1107,28 +1140,11 @@ function renderTracker() {
     modal.querySelector('#combat-close')?.addEventListener('click', closeTracker);
     modal.querySelector('#combat-close-tracker')?.addEventListener('click', closeTracker);
 
-    modal.querySelector('#combat-timer-tick')?.addEventListener('click', () => {
-        timerSegments = Math.min(timerSegments + 1, timerMax);
-        addLog('info', `Timer advanced to ${timerSegments}/${timerMax}`);
-        renderTracker();
-        showToast(i18nText("feature.encounters.combat.timerAdvancedToValueValue", { value0: timerSegments, value1: timerMax }, "⏱️ Timer advanced to {{value0}}/{{value1}}"), 'info');
+    modal.querySelectorAll('.combat-timer-tick').forEach(btn => {
+        btn.addEventListener('click', () => tickSceneTimer(btn.closest('[data-timer-id]')?.dataset.timerId, btn.dataset.result));
     });
-
-    modal.querySelector('#combat-timer-reset')?.addEventListener('click', () => {
-        timerSegments = 0;
-        addLog('info', 'Timer reset');
-        renderTracker();
-        showToast(i18nText("feature.encounters.combat.timerReset", null, "⏱️ Timer reset"), 'info');
-    });
-
-    modal.querySelector('#combat-timer-rename')?.addEventListener('click', () => {
-        const newName = prompt(i18nText("feature.encounters.combat.enterTimerName", null, "Enter timer name:"), timerName);
-        if (newName) {
-            timerName = newName;
-            addLog('info', `Timer renamed to "${timerName}"`);
-            renderTracker();
-        }
-    });
+    modal.querySelector('#combat-timer-add')?.addEventListener('click', addSceneTimer);
+    modal.querySelector('#combat-timer-open')?.addEventListener('click', () => { closeTracker(); location.hash = 'timers'; });
 
     modal.querySelector('#combat-add-combatant')?.addEventListener('click', addCombatant);
     modal.querySelector('#combat-add-player')?.addEventListener('click', addPlayer);
@@ -1242,10 +1258,6 @@ function renderTracker() {
         if (e.key === ' ' && !e.target.closest('input, textarea, select, button, [contenteditable="true"]')) {
             e.preventDefault();
             modal.querySelector('#combat-next')?.click();
-        }
-        if ((e.key === 'r' || e.key === 'R') && !e.target.closest('input, textarea, select, button, [contenteditable="true"]')) {
-            e.preventDefault();
-            modal.querySelector('#combat-timer-reset')?.click();
         }
     };
     document.addEventListener('keydown', keyHandler);
