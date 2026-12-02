@@ -15,6 +15,7 @@ import {
     getMixerState, onMixerChange,
 } from '@core/soundboard.js';
 import { sendSoundboardCue } from '@core/websocket.js';
+import { logRecordingEvent } from '@core/media.js';
 
 let unsubscribe = null;
 let fadeMs = 2000;
@@ -26,11 +27,13 @@ export function cuePlayTrack(id, transitionDuration = fadeMs) {
     const track = getSoundTracks().find(t => t.id === id);
     if (!track) return false;
     playAmbience(track.id, { transitionDuration });
+    logRecordingEvent('music', `Now playing: ${track.name}`);
     return sendSoundboardCue({ action: 'play', url: track.url, name: track.name, attribution: track.attribution || null, transitionDuration });
 }
 /** Stop the music here and for the table, fading out. */
 export function cueStop(transitionDuration = fadeMs || 1500) {
     stopAmbience({ transitionDuration });
+    logRecordingEvent('music', 'Music stopped');
     return sendSoundboardCue({ action: 'stop', transitionDuration });
 }
 /** Fire an effect here and for the table. */

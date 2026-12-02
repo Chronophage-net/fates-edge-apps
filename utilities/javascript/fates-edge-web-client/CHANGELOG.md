@@ -2,6 +2,14 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Session recording SRT: complete and well-formed
+
+- The event subtitle track (.srt) bundled with a session recording now carries the session: chat and every roll posted to the VTT (other players' included), timer ticks, the encounter tracker's log (hits, rounds, turns, Reactions), music the GM plays or stops, and Dice-page rolls — alongside the deck, travel and whiteboard events it already had. Whispers are left out, since a recording is shared later; deck cards aren't written twice.
+- "Recording stopped" was never written: the recorder marked itself stopped before logging it. Fixed.
+- Well-formed cues: no zero-length cues when two events land in the same moment (many editors reject those), a blank line inside an event can no longer end its cue early and corrupt the rest of the file, longer lines (speech, crown spreads) stay up long enough to read (2–7 s), HTML is reduced to text, and timestamps are right past 24 hours. The file downloads as a proper SubRip type.
+- Downloads are more reliable: the link is attached before it's clicked and the file URL isn't revoked mid-download (Firefox could drop the file).
+- Validation: all 588 tests pass, plus an end-to-end recording run that checks the downloaded SRT.
+
 ## 2026-12-02 — GM mixer: table audio for everyone
 
 - The soundboard used to play only on the GM's own computer: clicking a track in GM Tools never reached the players (only the AI GM bot's mood cues did). Music, stops and sound effects the GM plays now go to the whole table, from GM Tools or the new mixer.
