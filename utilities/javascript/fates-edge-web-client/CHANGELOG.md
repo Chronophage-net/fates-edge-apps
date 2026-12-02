@@ -2,6 +2,15 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — GM mixer: table audio for everyone
+
+- The soundboard used to play only on the GM's own computer: clicking a track in GM Tools never reached the players (only the AI GM bot's mood cues did). Music, stops and sound effects the GM plays now go to the whole table, from GM Tools or the new mixer.
+- 🎚️ Table audio panel in the VTT. The GM gets what's playing with a fading Stop, a crossfade length (cut, 2, 5 or 10 seconds), Master / Music / Effects faders that set the table's mix, and the library's music and effects as buttons. Players see what's playing (with its credit) and their own volume and mute, which only change what they hear and are remembered on their device.
+- Someone who joins mid-scene is brought up to date: the GM's client sends them the current mix and music.
+- Uses the server's existing GM-gated soundboard relay — no server change. The AI GM bot's mood cues keep working, and a repeated cue for the same URL reuses its library track instead of adding a copy each time.
+- Fixed: a sound's attribution link was written into the page unescaped; it is now escaped and must be an http(s) link.
+- Validation: all 581 tests pass.
+
 ## 2026-12-02 — VTT voice chat connects the whole table
 
 - Voice now connects everyone automatically. Turning voice on announces you; everyone already in voice answers, so a late joiner learns who is there, and one side of each pair (chosen by a fixed rule, so both never call at once) places the call. It used to stop at "📡 Idle" until someone pressed Call for each person. "📞 Retry" remains for a link that failed.
