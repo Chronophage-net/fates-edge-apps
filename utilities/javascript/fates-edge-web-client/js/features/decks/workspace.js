@@ -19,9 +19,21 @@ export function renderDeckWorkspace(regions, accessible, seed = null) {
     </div>`;
 }
 
-export function renderJournal(history, query = '') {
+// Older journal entries were saved with their paragraph breaks flattened to
+// spaces, which left a double space between the spread's positions. Restore
+// those breaks so old and new readings display the same way.
+export function journalParagraphs(text) {
+    const value = String(text || '');
+    return value.includes('\n') ? value : value.replace(/ {2,}/g, '\n\n');
+}
+const plainParagraphs = text => journalParagraphs(text).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => `<p>${escHtml(p)}</p>`).join('');
+
+// renderText turns a saved synthesis into safe HTML. The deck passes the same
+// renderer the live reading uses (allowed emphasis tags, **bold**, [chips]);
+// the default escapes everything.
+export function renderJournal(history, query = '', renderText = plainParagraphs) {
     const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const entries = history.filter(e => e && words.every(word => [e.region,e.cards,e.synthesis,e.type].join(' ').toLowerCase().includes(word))).slice().reverse();
     if (!entries.length) return `<p class="deck-help">${query ? 'No matching readings. Try another word or clear the search.' : 'No readings yet. Draw here or from GM Tools to begin your journal.'}</p>`;
-    return entries.map(e => `<details class="deck-journal-entry"><summary><span>${escHtml(e.type || 'Reading')}</span><span>${escHtml(e.region || 'Earlier session')}</span><time>${escHtml(e.time || '')}</time><strong>${escHtml(e.cards || '')}</strong></summary><p>${escHtml(e.synthesis || '')}</p>${e.aceEffect ? `<p class="deck-journal-ace">${escHtml(e.aceEffect)}</p>` : ''}</details>`).join('');
+    return entries.map(e => `<details class="deck-journal-entry"><summary><span>${escHtml(e.type || 'Reading')}</span><span>${escHtml(e.region || 'Earlier session')}</span><time>${escHtml(e.time || '')}</time><strong>${escHtml(e.cards || '')}</strong></summary><div class="deck-journal-synthesis">${renderText(journalParagraphs(e.synthesis))}</div>${e.aceEffect ? `<p class="deck-journal-ace">${escHtml(e.aceEffect)}</p>` : ''}</details>`).join('');
 }

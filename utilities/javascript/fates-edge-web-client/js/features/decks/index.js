@@ -478,7 +478,10 @@ function escapeKeepingAllowedTags(text) {
 }
 
 function renderBracketChips(html) {
-    return html.replace(/\[([A-Za-z][A-Za-z ]{0,20}):\s*([^\]]+)\]/g, (match, label, detail) => `
+    // The detail may itself hold one bracketed group, such as a timer size
+    // ("start a **Smuggler's Hunt [4]** timer"); stopping at that inner "]"
+    // would cut the chip, and any <strong> inside it, in half.
+    return html.replace(/\[([A-Za-z][A-Za-z ]{0,20}):\s*((?:[^\[\]]|\[[^\[\]]*\])+)\]/g, (match, label, detail) => `
         <span style="display:inline-block;margin:0.15rem 0.25rem 0.15rem 0;padding:0.05rem 0.5rem;background:var(--bg4);border-radius:10px;border-inline-start:2px solid var(--gold);font-size:0.85em;">
             <strong style="color:var(--gold);">${label}:</strong> ${detail}
         </span>
@@ -1411,7 +1414,7 @@ async function performConsequenceDraw() {
         region: selectedRegion,
         time: new Date().toLocaleString(),
         cards: cardStr,
-        synthesis: synthesis.replace(/\n/g, ' '),
+        synthesis,
         type: type === 'crown' ? 'Crown Spread' : `${type} Draw${type > 1 ? 's' : ''}`,
         aceEffect: aceEffect ? `${aceEffect.emoji} ${aceEffect.text}` : null
     });
@@ -1511,7 +1514,7 @@ function createTimerFromCard(cardName, segments) {
 function renderDeckHistory() {
     const el = document.getElementById('deck-history');
     if (!el) return;
-    el.innerHTML = renderJournal(deckHistory, document.getElementById('deck-history-search')?.value || '');
+    el.innerHTML = renderJournal(deckHistory, document.getElementById('deck-history-search')?.value || '', renderSynthesisHtml);
 }
 
 function saveJournal() {
@@ -1945,7 +1948,7 @@ export async function quickDraw(count = 1, regionName = null) {
         region: selectedRegion,
         time: new Date().toLocaleString(),
         cards: cardNames,
-        synthesis: synthesisWithAce.replace(/\n/g, ' '),
+        synthesis: synthesisWithAce,
         type: `${count} Draw${count > 1 ? 's' : ''}`,
         aceEffect: aceEffect ? `${aceEffect.emoji} ${aceEffect.text}` : null
     });
@@ -2006,7 +2009,7 @@ export async function quickCrownSpread(regionName = null) {
         region: selectedRegion,
         time: new Date().toLocaleString(),
         cards: cardNames,
-        synthesis: synthesisWithAce.replace(/\n/g, ' '),
+        synthesis: synthesisWithAce,
         type: 'Crown Spread',
         aceEffect: aceEffect ? `${aceEffect.emoji} ${aceEffect.text}` : null
     });
