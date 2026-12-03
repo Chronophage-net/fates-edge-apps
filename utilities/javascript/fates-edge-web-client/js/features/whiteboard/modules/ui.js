@@ -419,7 +419,7 @@ export function render(el) {
                             <button class="btn btn-sm btn-secondary" id="whiteboard-import-tracker" style="${isGridCombatActive() ? '' : 'display:none;'}" title="Place the running encounter's combatants; moving a token then sets its range band in the tracker">🔗 Import Tracker</button>
                             <button class="btn btn-sm ${state.gridCombat.showZones ? 'btn-gold' : 'btn-secondary'}" id="whiteboard-close-zones" aria-pressed="${!!state.gridCombat.showZones}" style="${isGridCombatActive() ? '' : 'display:none;'}" title="Show each token's Close range — leaving it without Disengage provokes an opportunity attack">◌ Close range</button>
                             <button class="btn btn-sm btn-ghost" id="whiteboard-band-cells" style="${isGridCombatActive() ? '' : 'display:none;'}" title="How many cells each range band covers on this map">📏 Bands</button>
-                            <button class="btn btn-sm btn-secondary" id="whiteboard-konreh" title="Open the Kon'reh board game in its own window">🌀 Kon'reh</button>
+                            <button class="btn btn-sm btn-secondary" id="whiteboard-konreh" title="Open the Kon'reh board game in its own window" data-i18n="feature.whiteboard.modules.ui.konReh">🌀 Kon'reh</button>
                             <button class="btn btn-sm btn-secondary" id="whiteboard-konreh-challenge" title="Challenge another connected player to a real-time Kon'reh match" style="${isConnectedToServer() ? '' : 'display:none;'}">🌐 Challenge Player</button>
                             <button class="btn btn-sm btn-secondary" id="whiteboard-tollveil" data-i18n="feature.whiteboard.modules.ui.tollVeil">🃏 Toll & Veil</button>
                             <button class="btn btn-sm btn-secondary" id="whiteboard-tollveil-host" title="Host a Toll & Veil table for the group over the existing VTT connection" style="${isConnectedToServer() ? '' : 'display:none;'}">🌐 Host Table</button>
@@ -641,19 +641,19 @@ export function attachEvents() {
     });
     document.getElementById('whiteboard-band-cells')?.addEventListener('click', () => {
         const current = { close: 1, near: 2, reach: 3, far: 12, ...(state.gridCombat.bandCells || {}) };
-        const answer = prompt('Cells each band reaches on this map — Close, Near, Reach, Far (anything beyond Far is Absent):', `${current.close}, ${current.near}, ${current.reach}, ${current.far}`);
+        const answer = prompt(i18nText("feature.whiteboard.modules.ui.cellsEachBandReachesOnThisMap", null, "Cells each band reaches on this map — Close, Near, Reach, Far (anything beyond Far is Absent):"), `${current.close}, ${current.near}, ${current.reach}, ${current.far}`);
         if (!answer) return;
         const [close, near, reach, far] = answer.split(/[,\s]+/).map(n => parseInt(n, 10));
         if (![close, near, reach, far].every(Number.isInteger) || !(close >= 0 && close < near && near < reach && reach < far)) {
-            showToast('Enter four whole numbers that increase, e.g. 1, 2, 3, 12.', 'error');
+            showToast(i18nText("feature.whiteboard.modules.ui.enterFourWholeNumbersThatIncreaseE", null, "Enter four whole numbers that increase, e.g. 1, 2, 3, 12."), 'error');
             return;
         }
         state.gridCombat.bandCells = { close, near, reach, far };
         saveWhiteboardData(); restoreDrawings(); renderGridCombat();
         for (const token of state.gridCombat.tokens || []) if (token.combatantName) syncRangeFromGrid(token);
         const legend = document.getElementById('grid-combat-legend');
-        if (legend?.firstElementChild) legend.firstElementChild.textContent = `Bands: Close ≤${close} · Near ≤${near} · Reach ≤${reach} · Far ≤${far} cells`;
-        showToast(`Bands set: Close ≤${close}, Near ≤${near}, Reach ≤${reach}, Far ≤${far} cells.`, 'success');
+        if (legend?.firstElementChild) legend.firstElementChild.textContent = i18nText("feature.whiteboard.modules.ui.bandsCloseValueNearValueReachValue", { value0: close, value1: near, value2: reach, value3: far }, "Bands: Close ≤{{value0}} · Near ≤{{value1}} · Reach ≤{{value2}} · Far ≤{{value3}} cells");
+        showToast(i18nText("feature.whiteboard.modules.ui.bandsSetCloseValueNearValueReach", { value0: close, value1: near, value2: reach, value3: far }, "Bands set: Close ≤{{value0}}, Near ≤{{value1}}, Reach ≤{{value2}}, Far ≤{{value3}} cells."), 'success');
     });
     updateTrackerLinkStatusUI();
     document.getElementById('whiteboard-konreh')?.addEventListener('click', () => {
@@ -689,11 +689,12 @@ export function attachEvents() {
             const capInput = window.prompt(i18nText("feature.whiteboard.modules.ui.xpWagerCapPerPlayer", null, "XP wager cap per player:"), '2');
             stakeConfig = { mode: 'xp', xpCap: Math.max(1, parseInt(capInput, 10) || 1) };
         } else if (stakeChoice === 'string') {
-            const risk = window.prompt('Choose the story promise: favor (one small, safe favor), rumor (a useful rumor chosen by its teller), or passage (an introduction or contact lead). Everyone can review it before joining.', 'favor');
+            const risk = window.prompt(i18nText("feature.whiteboard.modules.ui.chooseTheStoryPromiseFavorOneSmall", null, "Choose the story promise: favor (one small, safe favor), rumor (a useful rumor chosen by its teller), or passage (an introduction or contact lead). Everyone can review it before joining."), 'favor');
             if (risk === null) return;
-            const storyRisk = risk.trim().toLowerCase();
+            // Spanish players may answer "paso" (favor and rumor are the same word).
+            const storyRisk = ({ paso: 'passage' })[risk.trim().toLowerCase()] || risk.trim().toLowerCase();
             if (!['favor', 'rumor', 'passage'].includes(storyRisk)) {
-                showToast('Choose favor, rumor, or passage to host a story-stakes table.', 'error');
+                showToast(i18nText("feature.whiteboard.modules.ui.chooseFavorRumorOrPassageToHost", null, "Choose favor, rumor, or passage to host a story-stakes table."), 'error');
                 return;
             }
             stakeConfig = { mode: 'string', storyRisk };
@@ -1333,7 +1334,7 @@ function endDrawing(e) {
                 if (left.length) {
                     const names = left.map(t => t.label).join(', ');
                     logRecordingEvent('tactical_event', `${draggedToken.label} left Close range of ${names}.`);
-                    showToast(`${draggedToken.label} left Close range of ${names}: that provokes an opportunity attack unless they took Disengage.`, 'warning');
+                    showToast(i18nText("feature.whiteboard.modules.ui.valueLeftCloseRangeOfValueThat", { value0: draggedToken.label, value1: names }, "{{value0}} left Close range of {{value1}}: that provokes an opportunity attack unless they took Disengage."), 'warning');
                 }
                 saveWhiteboardData();
             }
@@ -1504,11 +1505,11 @@ export function uploadWhiteboardImage() {
         if (!file) return;
         // SECURITY: block SVG uploads
         if (!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)) {
-            showToast('Choose a PNG, JPEG, WebP, or GIF image. SVG uploads are not supported.', 'error');
+            showToast(i18nText("feature.whiteboard.modules.ui.chooseAPNGJPEGWebPOrGIF", null, "Choose a PNG, JPEG, WebP, or GIF image. SVG uploads are not supported."), 'error');
             return;
         }
         if (file.size > 5_000_000) {
-            showToast('Choose an image under 5 MB to keep board saves manageable.', 'error');
+            showToast(i18nText("feature.whiteboard.modules.ui.chooseAnImageUnder5MBTo", null, "Choose an image under 5 MB to keep board saves manageable."), 'error');
             return;
         }
         const reader = new FileReader();

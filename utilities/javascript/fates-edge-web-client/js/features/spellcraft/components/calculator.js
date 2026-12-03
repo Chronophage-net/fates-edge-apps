@@ -341,7 +341,7 @@ function calculatorSaveSpell() {
         <label>Effect description<textarea name="description" rows="3" style="display:block;width:100%;box-sizing:border-box;">${escHtml(generateSpellDescription(tags))}</textarea></label>
         <label><input name="overwrite" type="checkbox"> Replace an existing spell with the same name and tags</label>
         <p role="alert" class="save-error" hidden></p>
-        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;"><button type="submit" class="btn btn-gold">Save spell</button><button type="button" class="btn btn-ghost">Cancel</button></div>`;
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;"><button type="submit" class="btn btn-gold" data-i18n="feature.spellcraft.components.calculator.saveSpell">Save spell</button><button type="button" class="btn btn-ghost" data-i18n="feature.spellcraft.components.calculator.cancel">Cancel</button></div>`;
     form.querySelector('[type="button"]').addEventListener('click', () => {
         form.remove();
         calculatorContainer?.querySelector('#save-spell-btn')?.focus();

@@ -40,7 +40,7 @@ describe('VTT mini combat card', () => {
         ] };
         const html = renderMiniTrackerHtml(state, { selectedName: 'Wren', rangeBetween: () => 'near', rangeInfo: () => ({ short: 'N', color: '#fff' }) });
         assert(html.includes('R2/3')); assert(html.includes('⚔2')); assert(html.includes('🧩'));
-        assert(html.includes('1 PC yet to act')); assert(html.includes('is-up'));
+        assert(html.includes('PCs yet to act: 1')); assert(html.includes('is-up'));
         assert(html.includes('>N<')); assertFalse(html.includes('<x>'));
     });
 });

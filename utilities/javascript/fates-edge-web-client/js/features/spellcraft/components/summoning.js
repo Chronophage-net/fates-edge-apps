@@ -575,7 +575,7 @@ window.summonerBindFromBestiaryWithCost = async function(bestiaryId, cost) {
     }
 
     if (!BIND_COSTS[cost]) {
-        showToast('Binding costs 1 Boon or 1 Fatigue.', 'error');
+        showToast(i18nText("feature.spellcraft.components.summoning.bindingCosts1BoonOr1Fatigue", null, "Binding costs 1 Boon or 1 Fatigue."), 'error');
         return;
     }
 
@@ -647,13 +647,13 @@ window.summonerBindRitualFromSelect = function() {
     const servicesInput = prompt(i18nText("feature.spellcraft.components.summoning.servicesCommaSeparated", null, "Services (comma-separated):")) || '';
     const services = servicesInput.split(',').map(s => s.trim()).filter(Boolean);
     const price = prompt(i18nText("feature.spellcraft.components.summoning.priceWhatYouPay", null, "Price (what you pay):")) || 'None';
-    const tlInput = prompt('Threat Level (1 for a Lesser spirit, 3 for a Greater; your Pactwright talents set the limit):') || '1';
+    const tlInput = prompt(i18nText("feature.spellcraft.components.summoning.threatLevel1ForALesserSpirit", null, "Threat Level (1 for a Lesser spirit, 3 for a Greater; your Pactwright talents set the limit):")) || '1';
     const tl = Math.max(1, Math.min(3, parseInt(tlInput, 10) || 1));
     const cls = classForTl(tl);
     const meta = CLASS_META[cls] || CLASS_META['II'];
 
     if (!BIND_COSTS[cost]) {
-        showToast('Binding costs 1 Boon or 1 Fatigue.', 'error');
+        showToast(i18nText("feature.spellcraft.components.summoning.bindingCosts1BoonOr1Fatigue", null, "Binding costs 1 Boon or 1 Fatigue."), 'error');
         return;
     }
 
@@ -721,7 +721,7 @@ window.summonerTickLeash = function(amount = 1) {
     const mood = getMood(newLeash, max);
 
     if (newLeash >= max) {
-        showToast('💥 The Leash is full: the spirit acts once according to its nature, then departs. The bond is broken.', 'warning');
+        showToast(i18nText("feature.spellcraft.components.summoning.theLeashIsFullTheSpiritActs", null, "💥 The Leash is full: the spirit acts once according to its nature, then departs. The bond is broken."), 'warning');
         // Send VTT card for break
         const cardHtml = buildSummoningCardHtml(
             '💥 Leash Broken',
@@ -774,7 +774,7 @@ window.summonerNegotiateFromSelect = function() {
     }
     char.boons = (char.boons || 0) - 1;
     saveCharacter({ leash: char.leash, boons: char.boons });
-    showToast(`🪙 Boon Finesse: Leash ${char.leash}/${max}.`, 'success');
+    showToast(i18nText("feature.spellcraft.components.summoning.boonFinesseLeashValueValue", { value0: char.leash, value1: max }, "🪙 Boon Finesse: Leash {{value0}}/{{value1}}."), 'success');
     sendVTTMessage(buildSummoningCardHtml('🪙 Boon Finesse', 'Spirits', '🪙',
         'A token offered, control reaffirmed. One tick clears.', `Leash: ${char.leash}/${max}`, 'Once per round.'));
     renderSummoning(document.getElementById('summoning-container'));

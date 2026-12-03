@@ -150,7 +150,7 @@ function useCraftedItem(char, itemId) {
     item.uses = (item.uses || 1) - 1;
     if (item.uses <= 0) char.crafting.crafted = getCraftedItems(char).filter(i => String(i.id) !== String(itemId));
     saveCharacter({ crafting: char.crafting });
-    showToast('Used ' + item.name + '. Apply its effect and any Flaws at the table.', 'success');
+    showToast(i18nText("feature.crafting.usedValueApplyItsEffectAndAny", { value0: item.name }, "Used {{value0}}. Apply its effect and any Flaws at the table."), 'success');
     refreshPanel();
 }
 
@@ -178,7 +178,9 @@ function payUpkeep(char, itemId, mode) {
     try {
         const cost = payItemUpkeep(char, itemId, mode);
         saveCharacter({ xpSpent: char.xpSpent, crafting: char.crafting });
-        showToast('Upkeep paid: ' + cost + ' XP' + (mode === 'intensive' ? ' and a downtime scene.' : '.'), 'success');
+        showToast((mode === 'intensive'
+            ? i18nText("feature.crafting.upkeepPaidIntensive", { value0: cost }, "Upkeep paid: {{value0}} XP and a downtime scene.")
+            : i18nText("feature.crafting.upkeepPaid", { value0: cost }, "Upkeep paid: {{value0}} XP.")), 'success');
         refreshPanel();
     } catch (error) { showToast(error.message, 'error'); }
 }
@@ -212,7 +214,7 @@ function retireItem(char, itemId) {
     else (char.crafting.releasedItems ||= {})[itemId] = { ...item };
     char.crafting.attuned = getAttunedItems(char).filter(i => String(i.id) !== String(itemId));
     saveCharacter({ crafting: char.crafting });
-    showToast('Attunement released after a quiet scene. No XP refunded.', 'info');
+    showToast(i18nText("feature.crafting.attunementReleasedAfterAQuietSceneNo", null, "Attunement released after a quiet scene. No XP refunded."), 'info');
     refreshPanel();
 }
 
@@ -312,18 +314,18 @@ function attachEvents() {
             if (form.id === 'bench-create') {
                 createProject(char, data, `project_${generateId(20)}`);
                 uiState.projectDraft = {};
-                showToast('Project started. Agree each bench action with your GM.', 'success');
+                showToast(i18nText("feature.crafting.projectStartedAgreeEachBenchActionWith", null, "Project started. Agree each bench action with your GM."), 'success');
             } else {
                 const project = projectsFor(char).find(p => p.id === form.closest('[data-project]').dataset.project);
                 if (!project) return;
                 if (form.matches('.bench-notes')) {
                     project.materials = String(data.materials || '').trim().slice(0, 1000);
-                    showToast('Project notes saved.', 'success');
+                    showToast(i18nText("feature.crafting.projectNotesSaved", null, "Project notes saved."), 'success');
                 } else if (form.matches('.bench-gather-form')) {
                     if (!canForage(char)) throw new Error('Already gathered this downtime.');
                     const result = performRoll(Number(char.wits) || 1, Number(char.skills?.[data.skill]) || 0, Number(data.dv), data.position);
                     const success = resolveGathering(char, project, result, Number(data.dv));
-                    showToast((success ? 'Right materials secured.' : 'No gathering advantage; agree the consequence with your GM.') + ' ' + result.storyBeats + ' SB to bank.', success ? 'success' : 'info');
+                    showToast(i18nText("feature.crafting.valueValueSBToBank", { value0: success ? 'Right materials secured.' : 'No gathering advantage; agree the consequence with your GM.', value1: result.storyBeats }, "{{value0}} {{value1}} SB to bank."), success ? 'success' : 'info');
                 } else {
                     const bonus = Number(data.bonus);
                     const attr = Number(char[data.attribute]) || 1;

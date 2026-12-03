@@ -8,6 +8,7 @@
  * Players: what's playing, plus their own volume and mute (never sent).
  * The library itself is managed (added, searched, removed) in GM Tools.
  */
+import { t as i18nText } from '@core/i18n.js';
 import { escHtml } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 import {
@@ -16,6 +17,9 @@ import {
 } from '@core/soundboard.js';
 import { sendSoundboardCue } from '@core/websocket.js';
 import { logRecordingEvent } from '@core/media.js';
+
+// Localised labels (keys under feature.vtt.mixer.*).
+const L = (key, fallback, params = null) => i18nText(`feature.vtt.mixer.${key}`, params, fallback);
 
 let unsubscribe = null;
 let fadeMs = 2000;
@@ -53,7 +57,7 @@ function fader(id, label, value, title) {
 }
 
 function trackButtons(tracks, kind, currentId) {
-    if (!tracks.length) return `<span class="text-muted text-sm">None yet — add ${kind === 'music' ? 'ambience' : 'effects'} in GM Tools → Soundboard.</span>`;
+    if (!tracks.length) return `<span class="text-muted text-sm">${escHtml(kind === 'music' ? L('noMusicYet', 'None yet — add ambience in GM Tools → Soundboard.') : L('noEffectsYet', 'None yet — add effects in GM Tools → Soundboard.'))}</span>`;
     return tracks.map(t => `<button class="btn btn-xs ${t.id === currentId ? 'btn-gold' : 'btn-secondary'}" data-mixer-${kind}="${escHtml(t.id)}" title="${escHtml(credit(t.attribution) || t.name)}">${kind === 'music' ? (t.id === currentId ? '▶ ' : '♪ ') : '💥 '}${escHtml(t.name)}</button>`).join('');
 }
 
@@ -64,27 +68,27 @@ function gmHtml(state) {
     const np = state.nowPlaying;
     return `
         <div class="mixer-now">
-            <span>${np ? `🎵 <strong>${escHtml(np.name)}</strong>` : '<span class="text-muted">No music playing</span>'}</span>
-            ${np ? '<button class="btn btn-xs btn-ghost" id="mixer-stop" title="Fade the music out for everyone">■ Stop</button>' : ''}
-            <label class="mixer-fade">Crossfade <select id="mixer-fade">${[[0, 'Cut'], [2000, '2 s'], [5000, '5 s'], [10000, '10 s']].map(([ms, l]) => `<option value="${ms}" ${ms === fadeMs ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+            <span>${np ? `🎵 <strong>${escHtml(np.name)}</strong>` : `<span class="text-muted">${escHtml(L('noMusicPlaying', 'No music playing'))}</span>`}</span>
+            ${np ? `<button class="btn btn-xs btn-ghost" id="mixer-stop" title="${escHtml(L('stopTitle', 'Fade the music out for everyone'))}">${escHtml(L('stop', '■ Stop'))}</button>` : ''}
+            <label class="mixer-fade">${escHtml(L('crossfade', 'Crossfade'))} <select id="mixer-fade">${[[0, L('cut', 'Cut')], [2000, '2 s'], [5000, '5 s'], [10000, '10 s']].map(([ms, l]) => `<option value="${ms}" ${ms === fadeMs ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         </div>
         <div class="mixer-faders">
-            ${fader('mixer-master', 'Master', state.mix.master, 'Everything the table hears')}
-            ${fader('mixer-music', 'Music', state.mix.music, 'Ambience and music loops')}
-            ${fader('mixer-sfx', 'Effects', state.mix.sfx, 'One-shot sound effects')}
+            ${fader('mixer-master', L('master', 'Master'), state.mix.master, L('masterTitle', 'Everything the table hears'))}
+            ${fader('mixer-music', L('music', 'Music'), state.mix.music, L('musicTitle', 'Ambience and music loops'))}
+            ${fader('mixer-sfx', L('effects', 'Effects'), state.mix.sfx, L('effectsTitle', 'One-shot sound effects'))}
         </div>
-        <div class="mixer-tracks"><span class="mixer-label">Music</span>${trackButtons(music, 'music', np?.id)}</div>
-        <div class="mixer-tracks"><span class="mixer-label">Effects</span>${trackButtons(sfx, 'sfx')}</div>
-        <p class="mixer-hint text-muted text-sm">Plays for everyone at the table. Each player can still turn their own table audio down.</p>`;
+        <div class="mixer-tracks"><span class="mixer-label" data-i18n="feature.vtt.mixer.music">Music</span>${trackButtons(music, 'music', np?.id)}</div>
+        <div class="mixer-tracks"><span class="mixer-label" data-i18n="feature.vtt.mixer.effects">Effects</span>${trackButtons(sfx, 'sfx')}</div>
+        <p class="mixer-hint text-muted text-sm" data-i18n="feature.vtt.mixer.playsForEveryoneAtTheTableEach">Plays for everyone at the table. Each player can still turn their own table audio down.</p>`;
 }
 
 function playerHtml(state) {
     const np = state.nowPlaying;
     return `
-        <div class="mixer-now"><span>${np ? `🎵 <strong>${escHtml(np.name)}</strong>${credit(np.attribution) ? ` <span class="text-muted text-sm">— ${escHtml(credit(np.attribution))}</span>` : ''}` : '<span class="text-muted">The GM isn\'t playing anything</span>'}</span></div>
+        <div class="mixer-now"><span>${np ? `🎵 <strong>${escHtml(np.name)}</strong>${credit(np.attribution) ? ` <span class="text-muted text-sm">— ${escHtml(credit(np.attribution))}</span>` : ''}` : `<span class="text-muted">${escHtml(L('gmNotPlaying', "The GM isn't playing anything"))}</span>`}</span></div>
         <div class="mixer-faders">
-            ${fader('mixer-listener', 'My table audio', state.listener.volume, 'Only changes what you hear')}
-            <button class="btn btn-xs ${state.listener.muted ? 'btn-danger' : 'btn-ghost'}" id="mixer-listener-mute" aria-pressed="${!!state.listener.muted}">${state.listener.muted ? '🔇 Muted' : '🔊 On'}</button>
+            ${fader('mixer-listener', L('myTableAudio', 'My table audio'), state.listener.volume, L('myTableAudioTitle', 'Only changes what you hear'))}
+            <button class="btn btn-xs ${state.listener.muted ? 'btn-danger' : 'btn-ghost'}" id="mixer-listener-mute" aria-pressed="${!!state.listener.muted}">${state.listener.muted ? escHtml(L('muted', '🔇 Muted')) : escHtml(L('on', '🔊 On'))}</button>
         </div>`;
 }
 
@@ -113,7 +117,7 @@ function bind(el, isGM) {
     // Faders: the number follows the thumb while dragging; the change applies on release.
     el.querySelectorAll('input[type="range"]').forEach(input => {
         const out = el.querySelector(`output[for="${input.id}"]`);
-        input.addEventListener('input', () => { if (out) out.textContent = `${input.value}%`; });
+        input.addEventListener('input', () => { if (out) out.textContent = i18nText("feature.vtt.mixer.value", { value0: input.value }, "{{value0}}%"); });
         input.addEventListener('change', () => {
             const value = Number(input.value) / 100;
             if (input.id === 'mixer-listener') { setListener({ volume: value }); return; }
@@ -130,7 +134,7 @@ function bind(el, isGM) {
     el.querySelector('#mixer-fade')?.addEventListener('change', e => { fadeMs = Number(e.target.value) || 0; });
     el.querySelector('#mixer-stop')?.addEventListener('click', () => cueStop());
     el.querySelectorAll('[data-mixer-music]').forEach(btn => btn.addEventListener('click', () => {
-        if (!cuePlayTrack(btn.dataset.mixerMusic)) showToast('Playing here only — not connected to the table.', 'warning');
+        if (!cuePlayTrack(btn.dataset.mixerMusic)) showToast(i18nText("feature.vtt.mixer.playingHereOnlyNotConnectedToThe", null, "Playing here only — not connected to the table."), 'warning');
     }));
     el.querySelectorAll('[data-mixer-sfx]').forEach(btn => btn.addEventListener('click', () => cueSfx(btn.dataset.mixerSfx)));
 }

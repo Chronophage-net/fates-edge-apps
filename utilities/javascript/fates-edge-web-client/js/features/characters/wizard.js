@@ -673,7 +673,7 @@ function collectIdentity(d) {
         d.heritageAffinity = { attr: getVal('#wz-mixed-aff-attr'), skill: getVal('#wz-mixed-aff-skill') };
         d.heritageLimit = getVal('#wz-mixed-limit');
         if (d.heritageLimit && d.heritageLimit === d.heritageAffinity.attr) {
-            showToast('A Mixed heritage takes its Affinity from one parent and its Limit from the other — pick a different Limit Attribute.', 'error');
+            showToast(i18nText("feature.characters.wizard.aMixedHeritageTakesItsAffinityFrom", null, "A Mixed heritage takes its Affinity from one parent and its Limit from the other — pick a different Limit Attribute."), 'error');
             return false;
         }
     } else {
@@ -713,7 +713,7 @@ function collectSkills(d) {
     // Player's Guide, Attribute Limits: no Skill above its Attribute.
     const over = skillCapViolations(d);
     if (over.length) {
-        showToast(`A Skill can't be rated above its Attribute: ${over.map(v => `${capWord(v.skill)} ${v.skillValue} > ${capWord(v.attr)} ${v.attrValue}`).join(', ')}. Lower the Skill or raise the Attribute.`, 'error');
+        showToast(i18nText("feature.characters.wizard.aSkillCanTBeRatedAbove", { value0: over.map(v => `${capWord(v.skill)} ${v.skillValue} > ${capWord(v.attr)} ${v.attrValue}`).join(', ') }, "A Skill can't be rated above its Attribute: {{value0}}. Lower the Skill or raise the Attribute."), 'error');
         return false;
     }
     d._stepDataCollected[2] = true;
@@ -759,11 +759,11 @@ function collectTalentsAndLoadout(d) {
     d.shieldType = getVal('#wz-shield-type') || 'none';
     d.weaponClass = getVal('#wz-weapon-class') || 'light';
     if (shieldConflict(d)) {
-        showToast('A shield is carried off-hand with a Light or Medium weapon. Choose another weapon, or no shield.', 'error');
+        showToast(i18nText("feature.characters.wizard.aShieldIsCarriedOffHandWith", null, "A shield is carried off-hand with a Light or Medium weapon. Choose another weapon, or no shield."), 'error');
         return false;
     }
     if ((d.heritage === 'aelaerem' || d.heritage === 'aelinnel') && d.armorType === 'heavy') {
-        showToast('Small Folk cannot use Heavy Armor.', 'error');
+        showToast(i18nText("feature.characters.wizard.smallFolkCannotUseHeavyArmor", null, "Small Folk cannot use Heavy Armor."), 'error');
         return false;
     }
     d.followers = readFollowerList();
@@ -980,7 +980,7 @@ function renderStep() {
     document.querySelectorAll('.wizard-progress-step').forEach((el, idx) => {
         el.style.background = idx <= state.step ? 'var(--gold)' : 'var(--border)';
         el.style.color = idx <= state.step ? 'var(--text-inverse)' : 'var(--text)';
-        el.textContent = `${idx + 1}. ${stepNames[idx]}`;
+        el.textContent = i18nText("feature.characters.wizard.valueValue", { value0: idx + 1, value1: stepNames[idx] }, "{{value0}}. {{value1}}");
         el.setAttribute('aria-current', idx === state.step ? 'step' : 'false');
     });
 
@@ -1045,7 +1045,7 @@ function mixedHeritageHtml(d) {
         <label>Affinity Attribute<select id="wz-mixed-aff-attr">${opt(ATTR_KEYS, d.heritageAffinity?.attr)}</select></label>
         <label>Affinity Skill<select id="wz-mixed-aff-skill">${opt(ALL_SKILLS.map(s => s.toLowerCase()), d.heritageAffinity?.skill)}</select></label>
         <label>Limit Attribute<select id="wz-mixed-limit">${opt(ATTR_KEYS, d.heritageLimit)}</select></label>
-        <span class="field-hint" style="grid-column:1/-1;">Take one parent's Affinity and the other parent's Limit.</span>
+        <span class="field-hint" style="grid-column:1/-1;" data-i18n="feature.characters.wizard.takeOneParentSAffinityAndThe">Take one parent's Affinity and the other parent's Limit.</span>
     </div>`;
 }
 
@@ -1344,7 +1344,7 @@ export function addTalentFromCatalog(name, cost) {
     const listEl = document.getElementById('wz-talent-list');
     if (!listEl || !state.data) return;
     if ((state.data.talents || []).some(t => t.name === name)) {
-        showToast('This talent is already selected.', 'info');
+        showToast(i18nText("feature.characters.wizard.thisTalentIsAlreadySelected", null, "This talent is already selected."), 'info');
         return;
     }
     const talent = getAvailableTalentsForTier(state.data).find(t => t.name === name && Number(t.cost) === cost);
@@ -1607,7 +1607,7 @@ function renderStep3TalentsAndLoadout(d) {
                 Start with 0–3 talents. Many concepts work perfectly with zero talents.
             </div>
             
-            <label class="catalog-search">Find a talent<input type="search" id="wz-talent-search" placeholder="Name, effect, or prerequisite"></label>
+            <label class="catalog-search">Find a talent<input type="search" id="wz-talent-search" placeholder="Name, effect, or prerequisite" data-i18n-attr="placeholder:feature.characters.wizard.nameEffectOrPrerequisite"></label>
             <div id="wz-talent-catalog" class="talent-catalog"></div>
             
             <div id="wz-talent-list">${talentRows}</div>
@@ -1625,13 +1625,13 @@ function renderStep3TalentsAndLoadout(d) {
             <div id="wz-asset-list">${assetRows}</div>
             <button class="btn btn-sm btn-secondary" data-wizard-add="wz-asset" data-i18n="feature.characters.wizard.addAsset">+ Add Asset</button>
             
-            <h4 style="margin:0.8rem 0 0.2rem;">🧑‍🤝‍🧑 Followers (Optional)</h4>
+            <h4 style="margin:0.8rem 0 0.2rem;" data-i18n="feature.characters.wizard.followersOptional">🧑‍🤝‍🧑 Followers (Optional)</h4>
             <div class="info-box" style="font-size:0.75rem;">
                 A Follower costs <strong>Cap² XP</strong>: Cap 1 = 1 XP (a hound, a herald, an informant), Cap 2 = 4 XP (a scout, a healer), Cap 3 = 9 XP (a lieutenant).
                 They need upkeep each downtime. You can also take a Bond with a Follower.
             </div>
             <div id="wz-follower-list">${(d.followers || []).map((f, i) => followerRowHtml(i, f)).join('')}</div>
-            <button class="btn btn-sm btn-secondary" data-wizard-add="wz-follower">+ Add Follower</button>
+            <button class="btn btn-sm btn-secondary" data-wizard-add="wz-follower" data-i18n="feature.characters.wizard.addFollower">+ Add Follower</button>
 
             <h4 style="margin:0.8rem 0 0.2rem;" data-i18n="feature.characters.wizard.additionalEquipment">🎒 Additional Equipment</h4>
             <div id="wz-equip-list">${equipRows}</div>
@@ -1700,8 +1700,8 @@ function renderStep4BondsAndSummary(d) {
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.patron_1nmsr">Patron:</span> ${escHtml(getPatronLabel(d.patron) || 'None')}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.talents_ee2oc">Talents:</span> ${(d.talents || []).length}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.assets">Assets:</span> ${(d.assets || []).length}</div>
-                    <div><span class="text-muted">Followers:</span> ${(d.followers || []).map(f => `${escHtml(f.name)} (Cap ${f.cap})`).join(', ') || 'None'}</div>
-                    <div><span class="text-muted">Heritage:</span> ${escHtml(d.heritage === 'mixed' && d.heritageAffinity?.attr ? `Affinity ${capWord(d.heritageAffinity.attr)}${d.heritageAffinity.skill ? ' or ' + capWord(d.heritageAffinity.skill) : ''} • Limit ${capWord(d.heritageLimit || '—')}` : heritageSummary(d.heritage))}</div>
+                    <div><span class="text-muted" data-i18n="feature.characters.wizard.followers">Followers:</span> ${(d.followers || []).map(f => `${escHtml(f.name)} (Cap ${f.cap})`).join(', ') || 'None'}</div>
+                    <div><span class="text-muted" data-i18n="feature.characters.wizard.heritage">Heritage:</span> ${escHtml(d.heritage === 'mixed' && d.heritageAffinity?.attr ? `Affinity ${capWord(d.heritageAffinity.attr)}${d.heritageAffinity.skill ? ' or ' + capWord(d.heritageAffinity.skill) : ''} • Limit ${capWord(d.heritageLimit || '—')}` : heritageSummary(d.heritage))}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.bonds_15v65">Bonds:</span> ${(d.bonds || []).length} (${bondCount} for +XP)</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.complications_gdizb">Complications:</span> ${(d.complications || []).length} (${compCount} for +XP)</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.armor_148gn">Armor:</span> ${escHtml(ARMOR_TYPES.find(a => a.id === d.armorType)?.label.split('(')[0] || 'None')}</div>
@@ -1853,7 +1853,7 @@ function updateSummaryDisplay() {
     const spent = calculateTotalXpSpent(d);
     const remaining = startingXp - spent;
     const bonusEl = document.getElementById('wz-summary-bonus');
-    if (bonusEl) bonusEl.textContent = `${hooks.counted * 2}${hooks.extra ? ` — only two hooks count; ${hooks.extra} more give no XP` : ''}`;
+    if (bonusEl) bonusEl.textContent = i18nText("feature.characters.wizard.valueValue_1v8ba", { value0: hooks.counted * 2, value1: hooks.extra ? ` — only two hooks count; ${hooks.extra} more give no XP` : '' }, "{{value0}}{{value1}}");
     
     const xpEl = document.getElementById('wz-summary-xp');
     if (xpEl) xpEl.textContent = startingXp;
@@ -1888,7 +1888,7 @@ function followerRowHtml(idx, item = {}) {
         <div class="dynamic-row wz-follower-row" data-index="${idx}">
             <input type="text" class="wz-follower-name" placeholder="Name" value="${escHtml(item.name || '')}" style="flex:2;min-width:100px;" />
             <input type="text" class="wz-follower-role" placeholder="Role (scout, healer…)" value="${escHtml(item.role || '')}" style="flex:2;min-width:100px;" />
-            <select class="wz-follower-cap" title="Capability">${[1, 2, 3].map(c => `<option value="${c}" ${c === cap ? 'selected' : ''}>Cap ${c} · ${followerCost(c)} XP</option>`).join('')}</select>
+            <select class="wz-follower-cap" title="Capability" data-i18n-attr="title:feature.characters.wizard.capability">${[1, 2, 3].map(c => `<option value="${c}" ${c === cap ? 'selected' : ''}>Cap ${c} · ${followerCost(c)} XP</option>`).join('')}</select>
             <button class="wizard-remove-btn">✕</button>
         </div>
     `;
@@ -1907,7 +1907,7 @@ function bondRowHtml(idx, item = {}) {
         <div class="dynamic-row wz-bond-row" data-index="${idx}">
             <input type="text" class="wz-bond-name" placeholder="Who (any animate character)" value="${escHtml(item.name || '')}" style="flex:1;min-width:100px;" />
             <input type="text" class="wz-bond-desc" placeholder="Description" value="${escHtml(item.desc || '')}" style="flex:2;min-width:120px;" />
-            <label style="font-size:0.8rem;display:flex;align-items:center;gap:0.2rem;" title="+2 XP at creation (two Bonds/Complications in total)" data-i18n-attr="title:feature.characters.wizard.2XPAtCreationMax2Bonds">
+            <label style="font-size:0.8rem;display:flex;align-items:center;gap:0.2rem;" title="+2 XP at creation (two Bonds/Complications in total)" data-i18n-attr="title:feature.characters.wizard.2XPAtCreationMax2Bonds;title:feature.characters.wizard.2XPAtCreationTwoBondsComplications">
                 <input type="checkbox" class="wz-bond-start" ${item.start !== false ? 'checked' : ''} /> +2 XP
             </label>
             <button class="wizard-remove-btn">✕</button>
@@ -1920,7 +1920,7 @@ function compRowHtml(idx, item = {}) {
         <div class="dynamic-row wz-comp-row" data-index="${idx}">
             <input type="text" class="wz-comp-name" placeholder="Complication name" value="${escHtml(item.name || '')}" style="flex:1;min-width:100px;" />
             <input type="text" class="wz-comp-desc" placeholder="Description" value="${escHtml(item.desc || '')}" style="flex:2;min-width:120px;" />
-            <label style="font-size:0.8rem;display:flex;align-items:center;gap:0.2rem;" title="+2 XP at creation (two Bonds/Complications in total). The GM banks +1 SB at the start of every scene until it is resolved." data-i18n-attr="title:feature.characters.wizard.2XPAtCreationMax2Adds">
+            <label style="font-size:0.8rem;display:flex;align-items:center;gap:0.2rem;" title="+2 XP at creation (two Bonds/Complications in total). The GM banks +1 SB at the start of every scene until it is resolved." data-i18n-attr="title:feature.characters.wizard.2XPAtCreationMax2Adds;title:feature.characters.wizard.2XPAtCreationTwoBondsComplications_1li0a">
                 <input type="checkbox" class="wz-comp-start" ${item.start !== false ? 'checked' : ''} /> +2 XP
             </label>
             <button class="wizard-remove-btn">✕</button>

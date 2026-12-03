@@ -79,7 +79,7 @@ function blockedByOverflow(char, characterId) {
     const capacity = obligationCapacity(char);
     const total = getTotalObligation(characterId);
     if (total <= capacity) return false;
-    showToast(`Obligation ${total} is over your capacity of ${capacity} (Spirit + Presence). Clear it by an Act of Service before invoking a new Rite.`, 'error');
+    showToast(i18nText("feature.spellcraft.components.rites.obligationValueIsOverYourCapacityOf", { value0: total, value1: capacity }, "Obligation {{value0}} is over your capacity of {{value1}} (Spirit + Presence). Clear it by an Act of Service before invoking a new Rite."), 'error');
     return true;
 }
 

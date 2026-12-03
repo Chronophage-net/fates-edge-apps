@@ -33,6 +33,9 @@ import { snapshotSession, canResume, parseTrackAmount } from './workspace.js';
 import { TIMER_KINDS, normalizeTimer, tickAmount, applyTick, fillText } from '../timers/rules.js';
 import { adversaryTrack, characterTrack, hitAdversary, hitCharacter, fatigueAdversary, restoreResilience, armorStep, ARMOR_STEPS, HARM_LEVEL_TEXT } from './resolution.js';
 
+// Localised labels (keys under feature.encounters.tracker.*).
+const L = (key, fallback, params = null) => i18nText(`feature.encounters.tracker.${key}`, params, fallback);
+
 // NOTE: combatant.type ('player'|'adversary') is the *role* field, pre-existing
 // and unrelated to the objective type below — kept separate to avoid a naming
 // collision. Each combatant/clock carries its own `objectiveType` (an
@@ -123,15 +126,17 @@ function tickSceneTimer(id, result) {
     const { justFilled } = applyTick(tm, tickAmount(result));
     saveState();
     addLog(justFilled ? 'warning' : 'info', `${tm.name}: ${tm.current}/${tm.segments}${justFilled ? ` — full: ${fillText(tm)}` : ''}`);
-    if (justFilled) showToast(`⏱️ ${tm.name} is full — ${fillText(tm)}`, tm.kind === 'progress' ? 'success' : 'warning');
+    if (justFilled) showToast(i18nText("feature.encounters.combat.valueIsFullValue", { value0: tm.name, value1: fillText(tm) }, "⏱️ {{value0}} is full — {{value1}}"), tm.kind === 'progress' ? 'success' : 'warning');
     renderTracker();
 }
 function addSceneTimer() {
-    const name = prompt('Timer name (e.g. "Reinforcements arrive", "Break the door"):', 'Reinforcements arrive');
+    const name = prompt(i18nText("feature.encounters.combat.timerNameEGReinforcementsArriveBreak", null, "Timer name (e.g. \"Reinforcements arrive\", \"Break the door\"):"), 'Reinforcements arrive');
     if (!name) return;
-    const kind = (prompt('Kind — threat (fills: danger arrives) or progress (fills: they succeed):', 'threat') || 'threat').trim().toLowerCase();
-    const segments = Math.max(1, Math.min(24, parseInt(prompt('Segments (4, 6, 8…):', '6'), 10) || 6));
-    const consequence = prompt('When it fills…', '') || '';
+    const kindAliases = { amenaza: 'threat', progreso: 'progress', contienda: 'contest', reloj: 'clock' };
+    const kindRaw = (prompt(i18nText("feature.encounters.combat.kindThreatFillsDangerArrivesOrProgress", null, "Kind — threat (fills: danger arrives) or progress (fills: they succeed):"), 'threat') || 'threat').trim().toLowerCase();
+    const kind = kindAliases[kindRaw] || kindRaw;
+    const segments = Math.max(1, Math.min(24, parseInt(prompt(i18nText("feature.encounters.combat.segments468", null, "Segments (4, 6, 8…):"), '6'), 10) || 6));
+    const consequence = prompt(i18nText("feature.encounters.combat.whenItFills", null, "When it fills…"), '') || '';
     const state = getState();
     (state.timers ||= []).push(normalizeTimer({ id: generateId('timer_'), name: name.trim().slice(0, 100), kind: TIMER_KINDS[kind] ? kind : 'threat', segments, current: 0, active: true, consequence: consequence.trim().slice(0, 200), encounterId: currentEncounterId }));
     saveState();
@@ -590,7 +595,7 @@ function getLinkedRival(name) {
 // ============================================================
 
 export async function openTracker(encounterId) {
-    if (!canSetRange()) return showToast('Only the GM can run encounters.', 'error');
+    if (!canSetRange()) return showToast(i18nText("feature.encounters.combat.onlyTheGMCanRunEncounters", null, "Only the GM can run encounters."), 'error');
     if (modal) closeTracker();
     const opening = ++trackerGeneration;
     const state = getState();
@@ -599,8 +604,8 @@ export async function openTracker(encounterId) {
         showToast(i18nText("feature.encounters.combat.encounterNotFound", null, "Encounter not found."), 'error');
         return;
     }
-    if (encounter.archived || encounter.status === 'resolved') return showToast('Restore or reopen this encounter from its workspace first.', 'info');
-    if (encounter.trackerSession && !canResume(encounter.trackerSession)) return showToast('This saved session cannot be read. It has been preserved; duplicate the encounter for a fresh run.', 'warning');
+    if (encounter.archived || encounter.status === 'resolved') return showToast(i18nText("feature.encounters.combat.restoreOrReopenThisEncounterFromIts", null, "Restore or reopen this encounter from its workspace first."), 'info');
+    if (encounter.trackerSession && !canResume(encounter.trackerSession)) return showToast(i18nText("feature.encounters.combat.thisSavedSessionCannotBeReadIt", null, "This saved session cannot be read. It has been preserved; duplicate the encounter for a fresh run."), 'warning');
 
     const bestiaryCreatures = await loadBestiaryData();
     if (opening !== trackerGeneration || !canSetRange()) return;
@@ -859,8 +864,8 @@ function renderTracker() {
                             ${srdAdversary ? (c.puzzle ? 'Puzzle' : `Resilience ${c.resilience}/${c.resilienceMax}${c.phases > 1 ? ` · phase ${c.phase}/${c.phases}` : ''}`) : srdPlayer ? `Harm ${c.harmLevel}/3` : `${c.harm}/${c.maxHarm}`}
                         </span>
                     </div>
-                    ${srdAdversary ? `<div class="enc-track-note">${c.puzzle ? `🧩 No Resilience — ends by its Resolution: ${escHtml(c.resolution || 'see its entry')}` : `Deals Harm ${c.dealsHarm || '—'} · a defending PC rolls vs DV ${c.dealsHarm || '—'}`}${c.status === 'defeated' ? ' · <strong>defeated</strong>' : ''}</div>` : ''}
-                    ${srdPlayer ? `<div class="enc-track-note">${escHtml(HARM_LEVEL_TEXT[c.harmLevel] || '')}${c.acted ? ' · has acted this round' : ''}${c.reactionUsed ? ' · Reaction spent' : ''}</div>` : ''}
+                    ${srdAdversary ? `<div class="enc-track-note">${c.puzzle ? `🧩 ${escHtml(L('puzzleNote', 'No Resilience — ends by its Resolution: {{value0}}', { value0: c.resolution || L('seeEntry', 'see its entry') }))}` : escHtml(L('dealsHarmNote', 'Deals Harm {{value0}} · a defending PC rolls vs DV {{value0}}', { value0: c.dealsHarm || '—' }))}${c.status === 'defeated' ? ` · <strong>${escHtml(L('defeated', 'defeated'))}</strong>` : ''}</div>` : ''}
+                    ${srdPlayer ? `<div class="enc-track-note">${escHtml(L(`harmLevel.${c.harmLevel}`, HARM_LEVEL_TEXT[c.harmLevel] || ''))}${c.acted ? ` · ${escHtml(L('actedThisRound', 'has acted this round'))}` : ''}${c.reactionUsed ? ` · ${escHtml(L('reactionSpent', 'Reaction spent'))}` : ''}</div>` : ''}
                     ${(!isCombat && c.status !== 'active') ? `<div style="font-size:0.7rem;color:${maxIsSuccess ? 'var(--green)' : 'var(--red)'};margin-top:0.15rem;">${resolvedLabel}</div>` : ''}
                 </div>
 
@@ -943,7 +948,7 @@ function renderTracker() {
                     color: var(--text2); font-size: 1.25rem; cursor: pointer;
                     width: 36px; height: 36px; border-radius: 50%;
                     display: flex; align-items: center; justify-content: center;
-                " aria-label="Save and return to encounter">Save & return</button>
+                " aria-label="Save and return to encounter" data-i18n-attr="aria-label:feature.encounters.combat.saveAndReturnToEncounter" data-i18n="feature.encounters.combat.saveReturn">Save & return</button>
             </div>
 
             <!-- Stats Grid -->
@@ -979,22 +984,20 @@ function renderTracker() {
                 border-radius: 12px; padding: 0.85rem 1.1rem; margin-bottom: 1.25rem;
             ">
                 <div style="font-size:1.1rem;font-weight:700;color:var(--blue);">
-                    ${round ? `Round ${round}` : 'Opening exchange'} · ${combatants.filter(c => c.type === 'player' && c.status === 'active' && !c.acted).length} PC${combatants.filter(c => c.type === 'player' && c.status === 'active' && !c.acted).length === 1 ? '' : 's'} yet to act
+                    ${escHtml(round ? L('round', 'Round {{value0}}', { value0: round }) : L('openingExchange', 'Opening exchange'))} · ${escHtml(L('pcsYetToAct', 'PCs yet to act: {{value0}}', { value0: combatants.filter(c => c.type === 'player' && c.status === 'active' && !c.acted).length }))}
                 </div>
                 <div style="font-size:0.75rem;color:var(--text2);max-width:34rem;">
-                    No initiative: the spotlight follows the fiction (ambushers act first). Each PC gets 1 Action + 1 Move and one Reaction.
-                    Adversaries take no turns — narrate their pressure; a PC may spend a Reaction to roll defense at DV = that adversary's Harm.
-                    New attacks and special moves cost Story Beats.
+                    ${escHtml(L('spotlightRule', "No initiative: the spotlight follows the fiction (ambushers act first). Each PC gets 1 Action + 1 Move and one Reaction. Adversaries take no turns — narrate their pressure; a PC may spend a Reaction to roll defense at DV = that adversary's Harm. New attacks and special moves cost Story Beats."))}
                 </div>
             </div>
 
             <!-- Scene timers (shared with the Timers page and the VTT) -->
             <div class="enc-tracker-timers" style="background: var(--bg3); padding: 1rem; border-radius: 12px; margin-bottom: 1.25rem; border: 1px solid var(--border);">
                 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">
-                    <h3 style="margin:0;">⏱️ Timers</h3>
+                    <h3 style="margin:0;" data-i18n="feature.encounters.combat.timers">⏱️ Timers</h3>
                     <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-                        <button class="btn btn-sm btn-secondary" id="combat-timer-add">+ Timer</button>
-                        <button class="btn btn-sm btn-ghost" id="combat-timer-open" title="Shelve, edit or reset on the Timers page">Open Timers</button>
+                        <button class="btn btn-sm btn-secondary" id="combat-timer-add" data-i18n="feature.encounters.combat.timer">+ Timer</button>
+                        <button class="btn btn-sm btn-ghost" id="combat-timer-open" title="Shelve, edit or reset on the Timers page" data-i18n-attr="title:feature.encounters.combat.shelveEditOrResetOnTheTimers" data-i18n="feature.encounters.combat.openTimers">Open Timers</button>
                     </div>
                 </div>
                 ${sceneTimers().filter(tm => tm.active !== false).map(tm => {
@@ -1012,9 +1015,9 @@ function renderTracker() {
                         <div style="width:100%;height:10px;background:var(--bg4);border-radius:5px;overflow:hidden;margin-top:0.35rem;">
                             <div style="width:${Math.min(100, ((tm.current || 0) / (tm.segments || 1)) * 100)}%;height:100%;background:${full ? 'var(--red)' : tm.kind === 'progress' ? 'var(--green)' : 'var(--gold)'};border-radius:5px;transition:width 0.6s ease;"></div>
                         </div>
-                        <div style="font-size:0.78rem;color:${full ? 'var(--red)' : 'var(--text3)'};margin-top:0.25rem;">${full ? 'Full: ' : 'When it fills: '}${escHtml(fillText(tm))}</div>
+                        <div style="font-size:0.78rem;color:${full ? 'var(--red)' : 'var(--text3)'};margin-top:0.25rem;">${escHtml(full ? L('fullLabel', 'Full:') : L('whenItFillsLabel', 'When it fills:'))} ${escHtml(fillText(tm))}</div>
                     </div>`;
-                }).join('') || '<div style="font-size:0.85rem;color:var(--text3);">No timers for this scene. Add a Threat timer for what is coming, or a Progress timer for what the party is working toward. Tick them on outcomes: +2 Clean Success, +1 Partial or a Story Beat.</div>'}
+                }).join('') || `<div style="font-size:0.85rem;color:var(--text3);">${escHtml(L('noSceneTimers', 'No timers for this scene. Add a Threat timer for what is coming, or a Progress timer for what the party is working toward. Tick them on outcomes: +2 Clean Success, +1 Partial or a Story Beat.'))}</div>`}
             </div>
 
             <!-- Combatants (turn order) -->
@@ -1024,7 +1027,7 @@ function renderTracker() {
                     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                         <button class="btn btn-sm btn-primary" id="combat-add-combatant" style="padding:0.4rem 0.75rem;font-size:0.85rem;" data-i18n="feature.encounters.combat.adversary">+ Adversary</button>
                         <button class="btn btn-sm btn-ghost" id="combat-add-player" style="padding:0.4rem 0.75rem;font-size:0.85rem;" data-i18n="feature.encounters.combat.player">👤 Player</button>
-                        <button class="btn btn-sm btn-ghost" id="combat-add-obstacle" style="padding:0.4rem 0.75rem;font-size:0.85rem;">🧱 Obstacle</button>
+                        <button class="btn btn-sm btn-ghost" id="combat-add-obstacle" style="padding:0.4rem 0.75rem;font-size:0.85rem;" data-i18n="feature.encounters.combat.obstacle">🧱 Obstacle</button>
                         <button class="btn btn-sm btn-ghost" id="combat-import-factions" style="padding:0.4rem 0.75rem;font-size:0.85rem;" data-i18n="feature.encounters.combat.import">🏛️ Import</button>
                         <button class="btn btn-sm btn-ghost" id="combat-import-bestiary" style="padding:0.4rem 0.75rem;font-size:0.85rem;" data-i18n="feature.encounters.combat.bestiary">📖 Bestiary</button>
                         <button class="btn btn-sm ${rangeGridOpen ? 'btn-gold' : 'btn-ghost'}" id="combat-toggle-ranges" style="padding:0.4rem 0.75rem;font-size:0.85rem;">📏 Ranges</button>
@@ -1047,7 +1050,7 @@ function renderTracker() {
             ${obstacles.length ? `
             <div style="margin-bottom: 1.25rem;">
                 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem;">
-                    <h3 style="margin:0;color:var(--text2);">🧱 Obstacles</h3>
+                    <h3 style="margin:0;color:var(--text2);" data-i18n="feature.encounters.combat.obstacles">🧱 Obstacles</h3>
                     <div style="font-size:0.7rem;color:var(--text3);">Never get a turn</div>
                 </div>
                 <div id="obstacle-list" style="max-height: 260px; overflow-y: auto; padding-inline-end: 0.5rem;">
@@ -1086,8 +1089,8 @@ function renderTracker() {
 
             <!-- Controls -->
             <div style="display:flex;flex-wrap:wrap;gap:0.75rem;border-top:1px solid var(--border);padding-top:1.25rem;">
-                <button class="btn btn-primary" id="combat-next" style="flex:1;min-width:100px;padding:0.6rem;" title="Clears every PC's turn and Reaction marks">
-                    ⏭️ New round
+                <button class="btn btn-primary" id="combat-next" style="flex:1;min-width:100px;padding:0.6rem;" title="${escHtml(L('newRoundTitle', "Clears every PC's turn and Reaction marks"))}">
+                    ${escHtml(L('newRound', '⏭️ New round'))}
                 </button>
                 <button class="btn btn-ghost" id="combat-clear-log" style="flex:0 0 auto;padding:0.6rem;" data-i18n="feature.encounters.combat.log">🗑️ Log</button>
                 <button class="btn btn-danger" id="combat-close-tracker" style="flex:1;min-width:100px;padding:0.6rem;" data-i18n="feature.encounters.combat.close">✖️ Close</button>
@@ -1132,7 +1135,7 @@ function renderTracker() {
     for (const eventName of ['click', 'change', 'keydown']) modal.addEventListener(eventName, event => {
         if (!canSetRange() && !event.target.closest('#combat-close, #combat-close-tracker')) {
             event.preventDefault(); event.stopImmediatePropagation();
-            showToast('Only the GM can change the tracker.', 'warning');
+            showToast(i18nText("feature.encounters.combat.onlyTheGMCanChangeTheTracker", null, "Only the GM can change the tracker."), 'warning');
         }
     }, true);
     // Retain scroll position during actions; long rosters must not jump to the top.
@@ -1325,9 +1328,9 @@ function promptWeaponClass(defaultClass) {
 function addCombatant() {
     const name = prompt(i18nText("feature.encounters.combat.enterAdversaryName", null, "Enter adversary name:"));
     if (!name) return;
-    const tl = Math.max(1, Math.min(10, parseInt(prompt('Threat Level 1–10 (sets Resilience: 3 at TL 1–4, 8 at TL 5–6, 8 per phase at TL 7–9):', '3'), 10) || 3));
-    const step = armorStep(prompt('Armor: none, light, medium, heavy, superior, mythic — or a Step 0–5:', 'none') || 'none');
-    const dealt = parseInt(prompt('Harm it deals on a hit:', String([1, 1, 2, 2, 3, 3, 4, 5, 6, 8][tl - 1])), 10) || 2;
+    const tl = Math.max(1, Math.min(10, parseInt(prompt(i18nText("feature.encounters.combat.threatLevel110SetsResilience3", null, "Threat Level 1–10 (sets Resilience: 3 at TL 1–4, 8 at TL 5–6, 8 per phase at TL 7–9):"), '3'), 10) || 3));
+    const step = armorStep(prompt(i18nText("feature.encounters.combat.armorNoneLightMediumHeavySuperiorMythic", null, "Armor: none, light, medium, heavy, superior, mythic — or a Step 0–5:"), 'none') || 'none');
+    const dealt = parseInt(prompt(i18nText("feature.encounters.combat.harmItDealsOnAHit", null, "Harm it deals on a hit:"), String([1, 1, 2, 2, 3, 3, 4, 5, 6, 8][tl - 1])), 10) || 2;
     const weaponClass = promptWeaponClass('medium');
     const track = adversaryTrack({ tl, armor: step, harm: dealt });
 
@@ -1365,8 +1368,8 @@ function addPlayer() {
     if (!name) return;
     // A roster character with this name supplies Body and armor.
     const roster = (getState().characters || []).find(ch => (ch.name || '').toLowerCase() === name.trim().toLowerCase());
-    const body = roster ? (roster.body || 1) : (parseInt(prompt('Body (the Fatigue track size):', '2'), 10) || 2);
-    const step = roster ? armorStep(roster.armorStep ?? roster.armorType ?? roster.armor ?? 0) : armorStep(prompt('Armor: none, light, medium, heavy, superior, mythic — or a Step 0–5:', 'none') || 'none');
+    const body = roster ? (roster.body || 1) : (parseInt(prompt(i18nText("feature.encounters.combat.bodyTheFatigueTrackSize", null, "Body (the Fatigue track size):"), '2'), 10) || 2);
+    const step = roster ? armorStep(roster.armorStep ?? roster.armorType ?? roster.armor ?? 0) : armorStep(prompt(i18nText("feature.encounters.combat.armorNoneLightMediumHeavySuperiorMythic", null, "Armor: none, light, medium, heavy, superior, mythic — or a Step 0–5:"), 'none') || 'none');
     const weaponClass = promptWeaponClass('medium');
     const track = characterTrack({ body, armor: step });
 
@@ -1399,9 +1402,9 @@ function addPlayer() {
 // weapon class, or armor prompt: an obstacle never acts and never attacks,
 // it just has Harm/status like anything else worth tracking on the map.
 function addObstacle() {
-    const name = prompt('Enter obstacle name (e.g. "Barred door", "Rope bridge", "Collapsing ceiling"):');
+    const name = prompt(i18nText("feature.encounters.combat.enterObstacleNameEGBarredDoor", null, "Enter obstacle name (e.g. \"Barred door\", \"Rope bridge\", \"Collapsing ceiling\"):"));
     if (!name) return;
-    const harm = parseInt(prompt('Max Harm/Structure (1-20):', '3') || '3');
+    const harm = parseInt(prompt(i18nText("feature.encounters.combat.maxHarmStructure120", null, "Max Harm/Structure (1-20):"), '3') || '3');
 
     const newObstacle = {
         id: 'combat-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
@@ -1420,7 +1423,7 @@ function addObstacle() {
     obstacles.push(newObstacle);
     addLog('info', `Added obstacle: ${name}`);
     renderTracker();
-    showToast(`🧱 Added ${name}`, 'success');
+    showToast(i18nText("feature.encounters.combat.addedValue_1y6ov", { value0: name }, "🧱 Added {{value0}}"), 'success');
 }
 
 function importFromFactions() {
@@ -1629,7 +1632,7 @@ function trackAmount(list, idx) {
     const name = list === obstacles ? 'obstacles' : 'combatants';
     const row = [...modal.querySelectorAll('.combatant-entry')].find(el => el.dataset.list === name && Number(el.dataset.index) === idx);
     const amount = parseTrackAmount(row?.querySelector('.combat-amount')?.value);
-    if (amount === null) showToast('Enter a whole-number amount from 1 to 999.', 'warning');
+    if (amount === null) showToast(i18nText("feature.encounters.combat.enterAWholeNumberAmountFrom1", null, "Enter a whole-number amount from 1 to 999."), 'warning');
     return amount;
 }
 
@@ -1668,8 +1671,8 @@ function damageEntry(list, idx) {
         const result = c.type === 'player' ? hitCharacter(c, amount) : hitAdversary(c, amount);
         syncBar(c);
         addLog('damage', `${c.name} takes a Harm ${amount} hit: ${result.notes.join(' ')}`);
-        if (!wasDefeated && c.status === 'defeated') showToast(`💀 ${c.name}: ${c.type === 'player' ? 'incapacitated' : 'defeated'}`, 'error');
-        else showToast(`💥 ${c.name}: ${result.notes[0]}`, 'warning');
+        if (!wasDefeated && c.status === 'defeated') showToast(i18nText("feature.encounters.combat.valueValue_1993z", { value0: c.name, value1: c.type === 'player' ? 'incapacitated' : 'defeated' }, "💀 {{value0}}: {{value1}}"), 'error');
+        else showToast(i18nText("feature.encounters.combat.valueValue_1993z", { value0: c.name, value1: result.notes[0] }, "💥 {{value0}}: {{value1}}"), 'warning');
         renderTracker();
         return;
     }

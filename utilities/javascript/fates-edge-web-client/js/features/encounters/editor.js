@@ -49,7 +49,7 @@ function getCategoryBadgeColor(category) {
 // ============================================================
 
 export function openEditor(id) {
-    if (!canEdit()) return showToast('Only the GM can edit encounters.', 'error');
+    if (!canEdit()) return showToast(i18nText("feature.encounters.editor.onlyTheGMCanEditEncounters", null, "Only the GM can edit encounters."), 'error');
     closeEditor();
 
     const state = getState();
@@ -153,7 +153,7 @@ function renderEditor(encounter) {
                 <label title="What kind of clock is this? Combat keeps its real Harm/Fatigue/armor math; every other type is a labeled progress/setback track for the appropriate scene — a heist, a lock, a negotiation, etc." data-i18n-attr="title:feature.encounters.editor.whatKindOfClockIsThisCombat">
                     Objective Type
                 </label>
-                <select id="enc-objective-type" aria-label="Objective type">
+                <select id="enc-objective-type" aria-label="Objective type" data-i18n-attr="aria-label:feature.encounters.editor.objectiveType">
                     ${Object.entries(OBJECTIVE_TYPES).map(([id, t]) => `
                         <option value="${attr(id)}" ${(encounter.type || DEFAULT_OBJECTIVE_TYPE) === id ? 'selected' : ''}>
                             ${t.icon} ${escHtml(t.label)} — ${escHtml(t.description)}
@@ -175,15 +175,15 @@ function renderEditor(encounter) {
 
             <div class="form-group" style="margin-bottom:0.8rem;">
                 <label data-i18n="feature.encounters.editor.status">Status</label>
-                <select id="enc-status" aria-label="Encounter status">
+                <select id="enc-status" aria-label="Encounter status" data-i18n-attr="aria-label:feature.encounters.editor.encounterStatus">
                     <option value="draft" ${encounter.status === 'draft' ? 'selected' : ''}>Draft</option>
                     <option value="active" ${encounter.status === 'active' ? 'selected' : ''}>Active</option>
                     <option value="resolved" ${encounter.status === 'resolved' ? 'selected' : ''}>Resolved</option>
                 </select>
             </div>
 
-            <label class="enc-field"><span>Stakes · objective and cost of failure</span><textarea id="enc-stakes" rows="3" maxlength="4000" placeholder="Stop the ritual before the harbor floods. If they fail…">${escHtml(encounter.stakes || '')}</textarea></label>
-            <label class="enc-field"><span>GM notes · private preparation</span><textarea id="enc-gm-notes" rows="3" maxlength="8000" placeholder="Motives, secrets, clues, and escalation…">${escHtml(encounter.gmNotes || '')}</textarea></label>
+            <label class="enc-field"><span>Stakes · objective and cost of failure</span><textarea id="enc-stakes" rows="3" maxlength="4000" placeholder="Stop the ritual before the harbor floods. If they fail…" data-i18n-attr="placeholder:feature.encounters.editor.stopTheRitualBeforeTheHarborFloods">${escHtml(encounter.stakes || '')}</textarea></label>
+            <label class="enc-field"><span>GM notes · private preparation</span><textarea id="enc-gm-notes" rows="3" maxlength="8000" placeholder="Motives, secrets, clues, and escalation…" data-i18n-attr="placeholder:feature.encounters.editor.motivesSecretsCluesAndEscalation">${escHtml(encounter.gmNotes || '')}</textarea></label>
             ${encounter.trackerSession ? '<p class="enc-muted">This encounter has a saved session. Preparation edits do not reset the live roster; add live creatures inside the tracker.</p>' : ''}
             <div style="margin-bottom:0.8rem;">
                 <label style="display:block;margin-bottom:0.3rem;" data-i18n="feature.encounters.editor.adversaries">Adversaries</label>
@@ -374,7 +374,7 @@ async function importFromBestiary() {
 // ============================================================
 
 function saveEditor(baseEncounter, silent = false) {
-    if (!canEdit()) { showToast('Only the GM can save encounter changes.', 'error'); return false; }
+    if (!canEdit()) { showToast(i18nText("feature.encounters.editor.onlyTheGMCanSaveEncounterChanges", null, "Only the GM can save encounter changes."), 'error'); return false; }
     const title = document.getElementById('enc-title')?.value.trim();
     if (!title) {
         if (!silent) {

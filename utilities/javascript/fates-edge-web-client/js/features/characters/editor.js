@@ -760,7 +760,7 @@ function dynamicRowHTML(type, idx, item = {}) {
                 <div class="dynamic-row ce-follower-row" data-index="${idx}">
                     <input type="text" class="ce-follower-name" placeholder="Name" value="${escHtml(name)}" style="flex:2;" />
                     <input type="text" class="ce-follower-role" placeholder="Role" value="${escHtml(item?.role ?? '')}" style="flex:2;" />
-                    <select class="ce-follower-cap" title="Capability (Cap² XP)">${[1, 2, 3, 4, 5].map(c => `<option value="${c}" ${c === cap ? 'selected' : ''}>Cap ${c} · ${followerCost(c)} XP</option>`).join('')}</select>
+                    <select class="ce-follower-cap" title="Capability (Cap² XP)" data-i18n-attr="title:feature.characters.editor.capabilityCapXP">${[1, 2, 3, 4, 5].map(c => `<option value="${c}" ${c === cap ? 'selected' : ''}>Cap ${c} · ${followerCost(c)} XP</option>`).join('')}</select>
                     <button class="btn btn-xs editor-remove-btn">✕</button>
                 </div>
             `;
@@ -1515,10 +1515,10 @@ function buildEditorHTML(c) {
 
             <!-- Followers -->
             <div>
-                <h4 style="margin:0.3rem 0;">🧑‍🤝‍🧑 Followers</h4>
-                <div class="field-hint" style="margin-bottom:0.2rem;">Cap² XP each (Cap 1 = 1, Cap 2 = 4, Cap 3 = 9); upkeep each downtime.</div>
+                <h4 style="margin:0.3rem 0;" data-i18n="feature.characters.editor.followers">🧑‍🤝‍🧑 Followers</h4>
+                <div class="field-hint" style="margin-bottom:0.2rem;" data-i18n="feature.characters.editor.capXPEachCap11Cap">Cap² XP each (Cap 1 = 1, Cap 2 = 4, Cap 3 = 9); upkeep each downtime.</div>
                 <div id="ce-follower-list">${(c.followers || []).map((f, i) => dynamicRowHTML('follower', i, f)).join('')}</div>
-                <button class="btn btn-sm btn-secondary" data-editor-add="follower">+ Add Follower</button>
+                <button class="btn btn-sm btn-secondary" data-editor-add="follower" data-i18n="feature.characters.editor.addFollower">+ Add Follower</button>
             </div>
 
             <!-- Equipment -->
@@ -1775,7 +1775,7 @@ export function saveEditor() {
         // Player's Guide, Attribute Limits: no Skill above its Attribute.
         const over = skillCapViolations(c);
         if (over.length) {
-            showToast(`A Skill can't be rated above its Attribute: ${over.map(o => `${o.skill} ${o.skillValue} > ${o.attr} ${o.attrValue}`).join(', ')}.`, 'error');
+            showToast(i18nText("feature.characters.editor.aSkillCanTBeRatedAbove", { value0: over.map(o => `${o.skill} ${o.skillValue} > ${o.attr} ${o.attrValue}`).join(', ') }, "A Skill can't be rated above its Attribute: {{value0}}."), 'error');
             return;
         }
         if (c.heritage === 'mixed') {
@@ -1806,7 +1806,7 @@ export function saveEditor() {
         c.shieldType = v('#ce-shield-type') || 'none';
         c.weaponClass = v('#ce-weapon-class') || 'light';
         if (shieldConflict(c)) {
-            showToast('A shield is carried off-hand with a Light or Medium weapon. Change the weapon or the shield.', 'error');
+            showToast(i18nText("feature.characters.editor.aShieldIsCarriedOffHandWith", null, "A shield is carried off-hand with a Light or Medium weapon. Change the weapon or the shield."), 'error');
             return;
         }
         c.weaponTags = Array.from(document.querySelectorAll('.ce-weapon-tag:checked')).map(cb => cb.value).slice(0, 2);

@@ -136,13 +136,13 @@ export function renderLiveAdventure({ canRun, renderDescription = t => `<p>${esc
             </section>
             ${encounter ? `<section class="adv-panel"><h2>Encounter: ${escHtml(encounter.name || 'In progress')}</h2><p class="adv-muted">${encounter.dv ? `DV ${escHtml(String(encounter.dv))}` : ''}${encounter.position ? ` · ${escHtml(encounter.position)}` : ''}</p>
                 ${canRun ? '<div class="adv-toolbar"><button class="btn" data-live-resolve="clean">Clean</button><button class="btn" data-live-resolve="partial">Partial</button><button class="btn" data-live-resolve="miss">Miss</button></div>' : ''}</section>` : ''}
-            ${encounters ? `<section class="adv-panel"><h2>Encounters in this scene</h2><ul>${encounters}</ul></section>` : ''}
-            <section class="adv-outline"><h2>Scene outline</h2><ol>${toc || '<li>No scenes yet.</li>'}</ol></section>
+            ${encounters ? `<section class="adv-panel"><h2 data-i18n="feature.adventure-manager.live-adventure.encountersInThisScene">Encounters in this scene</h2><ul>${encounters}</ul></section>` : ''}
+            <section class="adv-outline"><h2 data-i18n="feature.adventure-manager.live-adventure.sceneOutline">Scene outline</h2><ol>${toc || '<li>No scenes yet.</li>'}</ol></section>
         </div><aside>
-            ${sceneTimers ? `<section class="adv-panel"><h2>Scene clocks</h2>${sceneTimers}</section>` : ''}
-            ${campaignTimers ? `<section class="adv-panel"><h2>Campaign clocks</h2>${campaignTimers}</section>` : ''}
-            ${knowledge ? `<section class="adv-panel"><h2>What the table knows</h2><ul>${knowledge}</ul></section>` : ''}
-            ${log ? `<details class="adv-panel" open><summary>Recent events</summary><ul>${log}</ul></details>` : ''}
+            ${sceneTimers ? `<section class="adv-panel"><h2 data-i18n="feature.adventure-manager.live-adventure.sceneClocks">Scene clocks</h2>${sceneTimers}</section>` : ''}
+            ${campaignTimers ? `<section class="adv-panel"><h2 data-i18n="feature.adventure-manager.live-adventure.campaignClocks">Campaign clocks</h2>${campaignTimers}</section>` : ''}
+            ${knowledge ? `<section class="adv-panel"><h2 data-i18n="feature.adventure-manager.live-adventure.whatTheTableKnows">What the table knows</h2><ul>${knowledge}</ul></section>` : ''}
+            ${log ? `<details class="adv-panel" open><summary data-i18n="feature.adventure-manager.live-adventure.recentEvents">Recent events</summary><ul>${log}</ul></details>` : ''}
         </aside></div>
     </div>`;
 }

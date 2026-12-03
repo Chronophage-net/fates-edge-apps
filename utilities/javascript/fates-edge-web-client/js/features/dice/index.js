@@ -26,6 +26,9 @@ import { isConnectedToServer, onEvent, offEvent, sendMessage as sendWSMessage } 
 import { announce } from '@core/a11y-announce.js';
 import { logRecordingEvent } from '@core/media.js';
 
+// Localised labels (keys under feature.dice.roller.*).
+const L = (key, fallback, params = null) => i18nText(`feature.dice.roller.${key}`, params, fallback);
+
 let container = null;
 let wsListeners = new Map();
 const rollSetup = {attr:'2',skill:'1',dv:'3',position:'controlled',boons:'0'};
@@ -43,16 +46,16 @@ function rollForHtml() {
     const char = rosterChar();
     return `
         <div class="dice-roll-for">
-            <div class="field"><label for="roll-character">Roll for</label>
-                <select id="roll-character"><option value="">Anyone — enter numbers</option>${chars.map(c => `<option value="${escHtml(String(c.id))}" ${String(c.id) === String(rollFor.id) ? 'selected' : ''}>${escHtml(c.name || 'Unnamed')}</option>`).join('')}</select></div>
+            <div class="field"><label for="roll-character" data-i18n="feature.dice.rollFor">Roll for</label>
+                <select id="roll-character"><option value="" data-i18n="feature.dice.anyoneEnterNumbers">Anyone — enter numbers</option>${chars.map(c => `<option value="${escHtml(String(c.id))}" ${String(c.id) === String(rollFor.id) ? 'selected' : ''}>${escHtml(c.name || 'Unnamed')}</option>`).join('')}</select></div>
             ${char ? `
-            <div class="field"><label for="roll-attr-name">Attribute from sheet</label>
+            <div class="field"><label for="roll-attr-name" data-i18n="feature.dice.attributeFromSheet">Attribute from sheet</label>
                 <select id="roll-attr-name"><option value="">—</option>${ATTRIBUTES.map(a => `<option value="${a}" ${a === rollFor.attr ? 'selected' : ''}>${cap(a)} ${char[a] ?? 1}</option>`).join('')}</select></div>
-            <div class="field"><label for="roll-skill-name">Skill from sheet</label>
+            <div class="field"><label for="roll-skill-name" data-i18n="feature.dice.skillFromSheet">Skill from sheet</label>
                 <select id="roll-skill-name"><option value="">—</option>${SKILLS.map(s => `<option value="${s}" ${s === rollFor.skill ? 'selected' : ''}>${cap(s)} ${char.skills?.[s] ?? 0}</option>`).join('')}</select></div>
-            <p class="dice-roll-for-note">${escHtml(char.name || 'This character')} holds ${char.boons || 0} Boon${char.boons === 1 ? '' : 's'} · Tier ${getTierFromXp(char.totalXp || 0).tier} pool cap ${tierCap(char)}d.
-                <label class="inline-check"><input type="checkbox" id="roll-apply-boons" ${rollFor.apply ? 'checked' : ''}> Spend and gain Boons on the sheet</label>
-                <br><span class="text-muted">Fatigue, Harm, talents and gear apply when you roll from the character sheet.</span></p>` : ''}
+            <p class="dice-roll-for-note">${escHtml(L('rollForNote', '{{value0}} — Boons: {{value1}} · Tier {{value2}} pool cap {{value3}} dice.', { value0: char.name || L('thisCharacter', 'This character'), value1: char.boons || 0, value2: getTierFromXp(char.totalXp || 0).tier, value3: tierCap(char) }))}
+                <label class="inline-check"><input type="checkbox" id="roll-apply-boons" ${rollFor.apply ? 'checked' : ''}> ${escHtml(L('applyBoons', 'Spend and gain Boons on the sheet'))}</label>
+                <br><span class="text-muted" data-i18n="feature.dice.fatigueHarmTalentsAndGearApplyWhen">Fatigue, Harm, talents and gear apply when you roll from the character sheet.</span></p>` : ''}
         </div>`;
 }
 
@@ -168,14 +171,14 @@ export function render(el) {
                 <div class="field small">
                     <label data-i18n="feature.dice.dv">DV</label>
                     <select id="roll-dv">
-                        <option value="1">1 · trivial</option>
-                        <option value="2">2 · easy</option>
-                        <option value="3" selected>3 · standard</option>
-                        <option value="4">4 · hard</option>
-                        <option value="5">5 · very hard</option>
-                        <option value="6">6 · Tier IV+</option>
-                        <option value="7">7 · Tier IV+</option>
-                        <option value="8">8 · Tier IV+</option>
+                        <option value="1" data-i18n="feature.dice.1Trivial">1 · trivial</option>
+                        <option value="2" data-i18n="feature.dice.2Easy">2 · easy</option>
+                        <option value="3" selected data-i18n="feature.dice.3Standard">3 · standard</option>
+                        <option value="4" data-i18n="feature.dice.4Hard">4 · hard</option>
+                        <option value="5" data-i18n="feature.dice.5VeryHard">5 · very hard</option>
+                        <option value="6" data-i18n="feature.dice.6TierIV">6 · Tier IV+</option>
+                        <option value="7" data-i18n="feature.dice.7TierIV">7 · Tier IV+</option>
+                        <option value="8" data-i18n="feature.dice.8TierIV">8 · Tier IV+</option>
                     </select>
                 </div>
                 <div class="field small">
@@ -188,7 +191,7 @@ export function render(el) {
                 </div>
                 <div class="field small">
                     <label data-i18n="feature.dice.boons">Boons</label>
-                    <select id="roll-boons" title="Each Boon spent improves Position one step; past Dominant, a Boon is +1 die">
+                    <select id="roll-boons" title="Each Boon spent improves Position one step; past Dominant, a Boon is +1 die" data-i18n-attr="title:feature.dice.eachBoonSpentImprovesPositionOneStep">
                         <option value="0" selected>0</option>
                         <option value="1">1</option>
                         <option value="2">2</option>
@@ -582,13 +585,13 @@ function displayResult(result) {
     const chips = (result.dice || []).map(d => {
         const isReroll = rerolled && !rerollMarked && d === rerolled.new && (rerollMarked = true);
         const cls = d === 10 ? 'is-ten' : d >= 6 ? 'is-hit' : d === 1 ? 'is-one' : '';
-        return `<span class="dice-chip ${cls}${isReroll ? ' is-reroll' : ''}" title="${isReroll ? `re-rolled from ${rerolled.old}` : ''}">${d}</span>`;
+        return `<span class="dice-chip ${cls}${isReroll ? ' is-reroll' : ''}" title="${isReroll ? escHtml(L('rerolledFrom', 're-rolled from {{value0}}', { value0: rerolled.old })) : ''}">${d}</span>`;
     }).join('');
-    const posLabel = p => ({ dominant: 'Dominant', controlled: 'Controlled', desperate: 'Desperate' }[p] || p);
+    const posLabel = p => ({ dominant: L('positionDominant', 'Dominant'), controlled: L('positionControlled', 'Controlled'), desperate: L('positionDesperate', 'Desperate') }[p] || p);
     const positionLine = result.requestedPosition && result.requestedPosition !== result.position
-        ? `${posLabel(result.requestedPosition)} → ${posLabel(result.position)} (${result.boons} Boon${result.boons === 1 ? '' : 's'})`
+        ? `${posLabel(result.requestedPosition)} → ${posLabel(result.position)} (${L('boonsSpent', 'Boons spent: {{value0}}', { value0: result.boons })})`
         : posLabel(result.position || 'controlled');
-    const rerollLine = rerolled ? `${result.position === 'dominant' ? 'Dominant re-rolled a failure' : 'Desperate re-rolled a success'}: ${rerolled.old} → ${rerolled.new}` : '';
+    const rerollLine = rerolled ? `${result.position === 'dominant' ? L('dominantRerolled', 'Dominant re-rolled a failure') : L('desperateRerolled', 'Desperate re-rolled a success')}: ${rerolled.old} → ${rerolled.new}` : '';
     const ledger = result.boonLedger;
     const seed = getSeed();
 
@@ -600,16 +603,16 @@ function displayResult(result) {
         <div class="dice-result">
             ${result.sender ? `<div class="dice-result-who">${escHtml(result.sender)}${result.label ? ` · ${escHtml(result.label)}` : ''}</div>` : ''}
             <div class="dice-result-outcome" style="color:${color};">${escHtml(result.resultText || 'Unknown')}</div>
-            <p class="dice-result-meaning">${escHtml(OUTCOME_MEANING[result.outcomeClass] || '')}</p>
-            <div class="dice-chips" aria-label="Dice">${chips}</div>
+            <p class="dice-result-meaning">${escHtml(L(`meaning.${result.outcomeClass}`, OUTCOME_MEANING[result.outcomeClass] || ''))}</p>
+            <div class="dice-chips" aria-label="Dice" data-i18n-attr="aria-label:feature.dice.dice">${chips}</div>
             <div class="dice-result-meta">
-                <span><strong>${result.successes || 0}</strong> of DV ${result.dv || 0} successes${result.autoSuccesses ? ` (incl. ${result.autoSuccesses} automatic)` : ''}</span>
+                <span>${L('successesOfDv', '<strong>{{value0}}</strong> successes against DV {{value1}}', { value0: result.successes || 0, value1: result.dv || 0 })}${result.autoSuccesses ? ` ${escHtml(L('inclAutomatic', '(incl. {{value0}} automatic)', { value0: result.autoSuccesses }))}` : ''}</span>
                 <span>${result.pool || 0}d · ${escHtml(positionLine)}</span>
-                ${result.storyBeats > 0 ? `<span class="dice-result-sb">✨ ${result.storyBeats} Story Beat${result.storyBeats > 1 ? 's' : ''} for the GM</span>` : ''}
+                ${result.storyBeats > 0 ? `<span class="dice-result-sb">✨ ${escHtml(L('sbForGm', 'Story Beats for the GM: {{value0}}', { value0: result.storyBeats }))}</span>` : ''}
             </div>
             ${rerollLine ? `<div class="dice-result-note">↻ ${escHtml(rerollLine)}</div>` : ''}
-            ${ledger ? `<div class="dice-result-note">Boons: ${ledger.before}${ledger.spent ? ` − ${ledger.spent} spent` : ''}${ledger.gained ? ` + ${ledger.gained} gained` : ''} → <strong>${ledger.after}</strong></div>` : ''}
-            ${seed ? `<div class="dice-result-note">🎲 seeded: ${escHtml(String(seed).substring(0, 8))}…</div>` : ''}
+            ${ledger ? `<div class="dice-result-note">${escHtml(L('boonLedger', 'Boons: {{value0}} − {{value1}} spent + {{value2}} gained', { value0: ledger.before, value1: ledger.spent, value2: ledger.gained }))} → <strong>${ledger.after}</strong></div>` : ''}
+            ${seed ? `<div class="dice-result-note">🎲 ${escHtml(L('seeded', 'seeded: {{value0}}…', { value0: String(seed).substring(0, 8) }))}</div>` : ''}
         </div>
     `;
 

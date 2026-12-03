@@ -409,7 +409,7 @@ function onRemoteTrack(clientId, stream) {
         applyPlayback(clientId);
         const playing = audio.play?.();
         if (playing?.catch) playing.catch(() => {
-            showToast('🔈 Your browser blocked voice playback — click anywhere on the page to hear the table.', 'warning');
+            showToast(i18nText("feature.vtt.voice.yourBrowserBlockedVoicePlaybackClickAnywhere", null, "🔈 Your browser blocked voice playback — click anywhere on the page to hear the table."), 'warning');
             const resume = () => { audio.play?.().catch(() => {}); document.removeEventListener('click', resume); };
             document.addEventListener('click', resume);
         });
