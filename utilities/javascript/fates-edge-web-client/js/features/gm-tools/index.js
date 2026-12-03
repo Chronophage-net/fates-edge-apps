@@ -1211,9 +1211,9 @@ function renderKanbanView() {
                     <button class="btn btn-sm btn-primary" onclick="window.gmAddKanbanItem()" data-i18n="feature.gm-tools.addItem">+ Add Item</button>
                 </div>
                 <div class="grid-2 mt-1">
-                    ${Object.entries(columns).map(([key, col]) => `
+                    ${Object.entries(columns).filter(([key, col]) => /^[\w-]+$/.test(key) && Array.isArray(col?.items)).map(([key, col]) => `
                         <div class="panel" data-column="${key}" style="background:var(--bg3); min-height: 150px;">
-                            <div class="panel-title text-sm">${col.title}</div>
+                            <div class="panel-title text-sm">${escHtml(col.title || key)}</div>
                             <div class="flex flex-col gap-1 mt-1">
                                 ${col.items.length === 0 ? '<p class="text-muted text-xs">Empty</p>' : ''}
                                 ${col.items.map((item, idx) => `

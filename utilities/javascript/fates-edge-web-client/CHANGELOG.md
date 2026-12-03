@@ -2,6 +2,10 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Kanban: column titles escaped
+
+- Fixed: GM Tools' Kanban view inserted column titles from saved, synced data as raw HTML. They are escaped now. Columns whose keys aren't plain identifiers are skipped, because those keys go into the move and remove buttons' handlers. The Kanban page escapes its column titles too.
+
 ## 2026-12-02 — GM Tools: the Deck of Consequences by the book
 
 - The Consequences tab now follows the SRD (§19). You draw as many cards as the Story Beats spent, from 1 to 3. With "Take the SB from the bank" ticked, a draw spends them from the Story Beat bank and counts against the scene's budget. The result shows the highest card's severity (Ace: a scene-altering twist; King to Jack: a major complication; 10–8 moderate; 7–5 minor; 4–2 an omen; red and black Jokers) above the region's reading.
