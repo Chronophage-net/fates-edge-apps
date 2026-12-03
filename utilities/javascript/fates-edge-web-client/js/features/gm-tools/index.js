@@ -67,8 +67,9 @@ import {
     isLiveTranscriptionSupported
 } from '@core/media.js';
 import { SB_MENU, sceneBudget, spendBeats, endSceneBeats, regionSpends, regionName } from './story-beats.js';
-import { TIMER_KINDS, TIMER_LOAD, tickAmount, applyTick, fillText } from '../timers/rules.js';
+import { TIMER_KINDS, TIMER_LOAD, tickAmount, applyTick, fillText, migrateCampaignTimers } from '../timers/rules.js';
 import { clocksInPlay, encountersInPlay } from '../dashboard/summary.js';
+import { ensureIds, campaignTimers, clockFor, makeCampaignClock, clockForThreat, clockForOpportunity } from './campaign.js';
 import { threatLine } from '../encounters/workspace.js';
 
 // ============================================================
@@ -119,6 +120,10 @@ function loadCampaignData() {
         whiteboardData = saved.campaign.whiteboard || { notes: [], drawings: [], stickyNotes: [] };
         kanbanData = saved.campaign.kanban || { columns: { todo: { title: '📋 To Do', items: [] }, doing: { title: '🔄 Doing', items: [] }, done: { title: '✅ Done', items: [] }, blocked: { title: '🚫 Blocked', items: [] } } };
         campaignState = saved.campaign.state || { activeThreats: [], opportunities: [], campaignTimers: [], notes: '', sessionLog: [], sceneTags: [], vttEvents: [] };
+        // Campaign timers now live in state.timers (scope 'campaign'); threats and opportunities need ids to link a clock.
+        const moved = migrateCampaignTimers(saved);
+        const ided = ensureIds(campaignState.activeThreats || [], 'threat') | ensureIds(campaignState.opportunities || [], 'opportunity');
+        if (moved || ided) saveState();
     }
 }
 
@@ -685,6 +690,12 @@ function render(el) {
         container.dataset.gmSceneBound = '1';
         container.addEventListener('click', handleSceneAction);
         container.addEventListener('change', handleSceneAction);
+        container.addEventListener('submit', e => {
+            const form = e.target.closest('[data-gm-form="camp-clock"]');
+            if (!form) return;
+            e.preventDefault();
+            if (getFeatureAccess('gm-tools').accessible && addCampaignClockFromForm(form) && activeTab === 'campaign') refreshView();
+        });
     }
     attachEvents();
     // Region discovery is async and must not block the first paint: the
@@ -1173,7 +1184,8 @@ function handleSceneAction(e) {
         window.location.hash = 'encounters';
         return;
     } else if (action === 'end-scene') { endScene(); changed = true; }
-    if (changed && activeTab === 'scene') refreshView();
+    else if (action.startsWith('camp-')) changed = handleCampaignAction(action, el);
+    if (changed && (activeTab === 'scene' || activeTab === 'campaign')) refreshView();
 }
 
 // ============================================================
@@ -1234,77 +1246,97 @@ function renderWhiteboardView() {
 // CAMPAIGN VIEW
 // ============================================================
 
+const LC = (key, fallback, params = null) => i18nText(`feature.gm-tools.campaign.${key}`, params, fallback);
+const SEVERITY_TONE = { high: 'var(--red)', medium: 'var(--orange)', low: 'var(--gold)' };
+
+function campaignClockRow(t, { compact = false } = {}) {
+    const kind = TIMER_KINDS[t.kind] || TIMER_KINDS.clock;
+    const full = t.current >= t.segments;
+    const pips = Array.from({ length: t.segments }, (_, i) => `<span class="gm-pip${i < t.current ? ' is-on' : ''}"></span>`).join('');
+    return `
+        <div class="gm-camp-clock${full ? ' is-full' : ''}">
+            ${compact ? '' : `<span class="gm-camp-clock-name"><span aria-hidden="true">${kind.icon}</span> ${escHtml(t.name)}</span>`}
+            <span class="gm-pips" role="img" aria-label="${escHtml(`${t.current}/${t.segments}`)}">${pips}</span>
+            <span class="text-xs text-muted">${t.current}/${t.segments}</span>
+            <button type="button" class="btn btn-xs btn-ghost" data-gm-action="camp-tick" data-id="${escHtml(t.id)}" data-n="-1" aria-label="${escHtml(LC('tickBack', 'Tick back one'))}">−1</button>
+            <button type="button" class="btn btn-xs btn-primary" data-gm-action="camp-tick" data-id="${escHtml(t.id)}" data-n="1">+1</button>
+            ${compact ? '' : `<button type="button" class="btn btn-xs btn-danger" data-gm-action="camp-clock-remove" data-id="${escHtml(t.id)}" aria-label="${escHtml(LC('removeClock', 'Remove clock'))}">✕</button>`}
+            ${full ? `<span class="gm-camp-fills">${escHtml(LC('filled', 'Filled: {{value0}}', { value0: fillText(t) }))}</span>` : ''}
+        </div>`;
+}
+
+function campaignItemCard(item, { list, tone, clock }) {
+    return `
+        <div class="gm-camp-item" style="border-inline-start-color:${tone};">
+            <div class="flex gap-1 flex-center">
+                <span class="text-sm flex-1"><strong>${escHtml(item.name)}</strong></span>
+                ${list === 'threat' ? `<span class="badge ${item.severity === 'high' ? 'badge-red' : 'badge-gold'}">${escHtml(LC(`severity.${item.severity || 'medium'}`, item.severity || 'medium'))}</span>` : ''}
+                ${clock ? '' : `<button type="button" class="btn btn-xs btn-ghost" data-gm-action="camp-make-clock" data-list="${list}" data-id="${escHtml(item.id)}">⏱ ${escHtml(LC('makeClock', 'Make it a clock'))}</button>`}
+                <button type="button" class="btn btn-xs btn-danger" data-gm-action="camp-remove" data-list="${list}" data-id="${escHtml(item.id)}" aria-label="${escHtml(LC('remove', 'Remove'))}">✕</button>
+            </div>
+            ${item.description ? `<div class="text-xs text-muted mt-1">${escHtml(item.description)}</div>` : ''}
+            ${clock ? campaignClockRow(clock, { compact: true }) : ''}
+        </div>`;
+}
+
 function renderCampaignView() {
     const saved = getState();
-    const campaign = saved.campaign?.state || { activeThreats: [], opportunities: [], campaignTimers: [], notes: '', sessionLog: [] };
+    const campaign = saved.campaign?.state || {};
     const threats = campaign.activeThreats || [];
     const opportunities = campaign.opportunities || [];
-    const timers = campaign.campaignTimers || [];
+    const timers = saved.timers || [];
+    const linked = new Set([...threats, ...opportunities].map(x => x.id).filter(Boolean));
+    const clocks = campaignTimers(timers).filter(t => !linked.has(t.linkId));
     const sessionLog = campaign.sessionLog || [];
+    const logTone = { success: 'var(--green)', warning: 'var(--orange)', danger: 'var(--red)' };
 
     return `
         <div class="flex flex-col gap-2">
             <div class="panel">
                 <h3 class="panel-title" data-i18n="feature.gm-tools.campaignNotes">📝 Campaign Notes</h3>
-                <textarea id="campaign-notes" rows="4" class="mt-1">${escHtml(campaign.notes || '')}</textarea>
+                <textarea id="campaign-notes" rows="4" class="mt-1" aria-label="${escHtml(LC('notesLabel', 'Campaign notes'))}">${escHtml(campaign.notes || '')}</textarea>
                 <button class="btn btn-sm btn-primary mt-1" onclick="window.saveCampaignNotes()" data-i18n="feature.gm-tools.saveNotes">💾 Save Notes</button>
             </div>
 
-            <div class="panel">
-                <div class="flex-between">
-                    <h3 class="panel-title" data-i18n="feature.gm-tools.activeThreats">⚠️ Active Threats</h3>
-                    <button class="btn btn-sm btn-primary" onclick="window.addCampaignThreat()" data-i18n="feature.gm-tools.addThreat">+ Add Threat</button>
-                </div>
-                ${threats.length === 0 ? '<p class="text-muted mt-1">No active threats.</p>' : `
-                    <div class="flex flex-col gap-1 mt-1">
-                        ${threats.map((t, idx) => `
-                            <div class="panel" style="padding: 0.5rem; background: var(--bg3); border-inline-start: 4px solid ${t.severity === 'high' ? 'var(--red)' : t.severity === 'medium' ? 'var(--orange)' : 'var(--gold)'};">
-                                <div class="flex gap-1 flex-center">
-                                    <span class="text-sm flex-1">${escHtml(t.name)}</span>
-                                    <span class="badge ${t.severity === 'high' ? 'badge-red' : 'badge-gold'}">${t.severity || 'medium'}</span>
-                                    <button class="btn btn-xs btn-danger" onclick="window.removeCampaignThreat(${idx})">✕</button>
-                                </div>
-                                ${t.description ? `<div class="text-xs text-muted mt-1">${escHtml(t.description)}</div>` : ''}
-                            </div>
-                        `).join('')}
+            <div class="grid-2">
+                <div class="panel">
+                    <div class="flex-between">
+                        <h3 class="panel-title" data-i18n="feature.gm-tools.activeThreats">⚠️ Active Threats</h3>
+                        <button type="button" class="btn btn-sm btn-primary" data-gm-action="camp-add" data-list="threat" data-i18n="feature.gm-tools.addThreat">+ Add Threat</button>
                     </div>
-                `}
-            </div>
+                    <p class="text-xs text-muted">${escHtml(LC('threatHint', 'A threat with a clock fills as the world moves; when it fills, it lands.'))}</p>
+                    ${threats.length === 0 ? `<p class="text-muted mt-1">${escHtml(LC('noThreats', 'No active threats.'))}</p>` : `
+                        <div class="flex flex-col gap-1 mt-1">
+                            ${threats.map(t => campaignItemCard(t, { list: 'threat', tone: SEVERITY_TONE[t.severity] || SEVERITY_TONE.medium, clock: clockFor(timers, t.id) })).join('')}
+                        </div>`}
+                </div>
 
-            <div class="panel">
-                <div class="flex-between">
-                    <h3 class="panel-title" data-i18n="feature.gm-tools.opportunities">🌟 Opportunities</h3>
-                    <button class="btn btn-sm btn-primary" onclick="window.addCampaignOpportunity()" data-i18n="feature.gm-tools.addOpportunity">+ Add Opportunity</button>
-                </div>
-                ${opportunities.length === 0 ? '<p class="text-muted mt-1">No opportunities tracked.</p>' : `
-                    <div class="flex flex-col gap-1 mt-1">
-                        ${opportunities.map((o, idx) => `
-                            <div class="flex gap-1 flex-center panel" style="padding: 0.5rem; background: var(--bg3); border-inline-start: 4px solid var(--green);">
-                                <span class="text-sm flex-1">${escHtml(o.name)}</span>
-                                <button class="btn btn-xs btn-danger" onclick="window.removeCampaignOpportunity(${idx})">✕</button>
-                            </div>
-                        `).join('')}
+                <div class="panel">
+                    <div class="flex-between">
+                        <h3 class="panel-title" data-i18n="feature.gm-tools.opportunities">🌟 Opportunities</h3>
+                        <button type="button" class="btn btn-sm btn-primary" data-gm-action="camp-add" data-list="opportunity" data-i18n="feature.gm-tools.addOpportunity">+ Add Opportunity</button>
                     </div>
-                `}
+                    <p class="text-xs text-muted">${escHtml(LC('oppHint', 'An opportunity with a clock is a Progress timer: fill it and the party has it.'))}</p>
+                    ${opportunities.length === 0 ? `<p class="text-muted mt-1">${escHtml(LC('noOpportunities', 'No opportunities tracked.'))}</p>` : `
+                        <div class="flex flex-col gap-1 mt-1">
+                            ${opportunities.map(o => campaignItemCard(o, { list: 'opportunity', tone: 'var(--green)', clock: clockFor(timers, o.id) })).join('')}
+                        </div>`}
+                </div>
             </div>
 
             <div class="panel">
                 <div class="flex-between">
                     <h3 class="panel-title" data-i18n="feature.gm-tools.campaignTimers">⏱️ Campaign Timers</h3>
-                    <button class="btn btn-sm btn-primary" onclick="window.addCampaignTimer()" data-i18n="feature.gm-tools.addTimer">+ Add Timer</button>
+                    <a class="btn btn-sm btn-ghost" href="#timers">${escHtml(LC('openTimers', 'Open Timers →'))}</a>
                 </div>
-                ${timers.length === 0 ? '<p class="text-muted mt-1">No campaign timers.</p>' : `
-                    <div class="flex flex-col gap-1 mt-1">
-                        ${timers.map((t, idx) => `
-                            <div class="flex gap-1 flex-center">
-                                <span class="text-sm flex-1">${escHtml(t.name)}</span>
-                                <span class="text-xs text-muted">${t.current}/${t.segments}</span>
-                                <button class="btn btn-xs btn-primary" onclick="window.tickCampaignTimer(${idx})">+1</button>
-                                <button class="btn btn-xs btn-danger" onclick="window.removeCampaignTimer(${idx})">✕</button>
-                            </div>
-                        `).join('')}
-                    </div>
-                `}
+                <p class="text-xs text-muted">${escHtml(LC('clocksHint', 'Clocks that run between sessions. They show on the Timers page and the dashboard, and do not count towards the three in play.'))}</p>
+                ${clocks.length ? `<div class="flex flex-col gap-1 mt-1">${clocks.map(t => campaignClockRow(t)).join('')}</div>` : `<p class="text-muted mt-1">${escHtml(LC('noClocks', 'No campaign clocks of their own (threat and opportunity clocks show on their cards).'))}</p>`}
+                <form class="gm-camp-add mt-1" data-gm-form="camp-clock">
+                    <input id="camp-clock-name" placeholder="${escHtml(LC('clockNamePh', 'The duke’s levy, winter closes the pass…'))}" aria-label="${escHtml(LC('clockName', 'Clock name'))}" maxlength="80">
+                    <select id="camp-clock-segments" aria-label="${escHtml(LC('segments', 'Segments'))}">${[4, 6, 8, 10, 12].map(n => `<option value="${n}" ${n === 6 ? 'selected' : ''}>${n}</option>`).join('')}</select>
+                    <select id="camp-clock-kind" aria-label="${escHtml(LC('kind', 'Kind'))}">${['threat', 'progress', 'clock'].map(k => `<option value="${k}">${TIMER_KINDS[k].icon} ${escHtml(i18nText(`feature.timers.kind.${k}.label`, null, TIMER_KINDS[k].label))}</option>`).join('')}</select>
+                    <button type="submit" class="btn btn-sm btn-primary">${escHtml(LC('addClock', '+ Add clock'))}</button>
+                </form>
             </div>
 
             <div class="panel">
@@ -1316,11 +1348,11 @@ function renderCampaignView() {
                     </div>
                 </div>
                 <div id="session-log-container" class="mt-1 panel" style="max-height:250px; overflow-y:auto; background:var(--bg2); padding: 0.5rem; font-family: var(--font-code); font-size: 0.85rem;">
-                    ${sessionLog.length === 0 ? '<span class="text-muted text-sm">No events logged yet.</span>' : 
+                    ${sessionLog.length === 0 ? `<span class="text-muted text-sm">${escHtml(LC('noLog', 'No events logged yet.'))}</span>` :
                         sessionLog.map(entry => `
                             <div style="padding:0.2rem 0;border-bottom:1px solid var(--border);display:flex;gap:0.5rem;">
-                                <span class="text-muted" style="white-space:nowrap;">[${entry.time}]</span>
-                                <span style="color:${entry.type === 'success' ? 'var(--green)' : entry.type === 'warning' ? 'var(--orange)' : entry.type === 'danger' ? 'var(--red)' : 'var(--text)'};">${entry.message}</span>
+                                <span class="text-muted" style="white-space:nowrap;">[${escHtml(entry.time || '')}]</span>
+                                <span style="color:${logTone[entry.type] || 'var(--text)'};">${escHtml(entry.message || '')}</span>
                             </div>
                         `).join('')
                     }
@@ -1328,6 +1360,82 @@ function renderCampaignView() {
             </div>
         </div>
     `;
+}
+
+/** Campaign actions (delegated from handleSceneAction). Returns true if the view should redraw. */
+function handleCampaignAction(action, el) {
+    const state = getState();
+    state.timers ||= [];
+    const { id, list } = el.dataset;
+    const key = list === 'threat' ? 'activeThreats' : 'opportunities';
+    const items = campaignState[key] ||= [];
+    if (action === 'camp-tick') {
+        const t = state.timers.find(x => String(x.id) === String(id));
+        if (!t) return false;
+        const { justFilled } = applyTick(t, Number(el.dataset.n) || 1);
+        saveState();
+        if (justFilled) {
+            showToast(LC('clockFilled', '⏱️ “{{value0}}” has filled: {{value1}}', { value0: t.name, value1: fillText(t) }), 'warning');
+            logToSession(LC('clockFilledLog', 'Campaign clock filled: {{value0}}', { value0: t.name }), 'warning');
+        }
+        return true;
+    }
+    if (action === 'camp-clock-remove') {
+        const i = state.timers.findIndex(x => String(x.id) === String(id));
+        if (i < 0 || !confirm(LC('confirmRemoveClock', 'Remove the clock “{{value0}}”?', { value0: state.timers[i].name }))) return false;
+        state.timers.splice(i, 1);
+        saveState();
+        return true;
+    }
+    if (action === 'camp-add') {
+        const isThreat = list === 'threat';
+        const name = prompt(isThreat ? i18nText('feature.gm-tools.enterThreatName', null, 'Enter threat name:') : i18nText('feature.gm-tools.enterOpportunityName', null, 'Enter opportunity name:'));
+        if (!name?.trim()) return false;
+        const item = { id: `${list}_${Date.now().toString(36)}`, name: name.trim().slice(0, 120) };
+        if (isThreat) {
+            const sev = (prompt(i18nText('feature.gm-tools.severityLowMediumHigh', null, 'Severity (low/medium/high):'), 'medium') || 'medium').trim().toLowerCase();
+            item.severity = ['low', 'medium', 'high'].includes(sev) ? sev : 'medium';
+        }
+        item.description = (prompt(i18nText('feature.gm-tools.description', null, 'Description:')) || '').trim().slice(0, 300);
+        items.push(item);
+        saveCampaignData();
+        showToast(isThreat ? i18nText('feature.gm-tools.addedThreatValue', { value0: item.name }, '⚠️ Added threat: {{value0}}') : i18nText('feature.gm-tools.addedOpportunityValue', { value0: item.name }, '🌟 Added opportunity: {{value0}}'), 'success');
+        return true;
+    }
+    const item = items.find(x => x.id === id);
+    if (!item) return false;
+    if (action === 'camp-make-clock') {
+        if (clockFor(state.timers, item.id)) return false;
+        state.timers.push(list === 'threat' ? clockForThreat(item) : clockForOpportunity(item));
+        saveState();
+        return true;
+    }
+    if (action === 'camp-remove') {
+        const clock = clockFor(state.timers, item.id);
+        const msg = clock
+            ? LC('confirmRemoveWithClock', 'Remove “{{value0}}” and its clock?', { value0: item.name })
+            : LC('confirmRemove', 'Remove “{{value0}}”?', { value0: item.name });
+        if (!confirm(msg)) return false;
+        items.splice(items.indexOf(item), 1);
+        if (clock) state.timers.splice(state.timers.indexOf(clock), 1);
+        saveCampaignData();
+        return true;
+    }
+    return false;
+}
+
+function addCampaignClockFromForm(form) {
+    const name = form.querySelector('#camp-clock-name')?.value.trim();
+    if (!name) { form.querySelector('#camp-clock-name')?.focus(); return false; }
+    const state = getState();
+    (state.timers ||= []).push(makeCampaignClock({
+        name,
+        segments: Number(form.querySelector('#camp-clock-segments')?.value) || 6,
+        kind: form.querySelector('#camp-clock-kind')?.value || 'threat',
+    }));
+    saveState();
+    showToast(i18nText('feature.gm-tools.addedTimerValue', { value0: name }, '⏱️ Added timer: {{value0}}'), 'success');
+    return true;
 }
 
 // ============================================================
@@ -1885,68 +1993,6 @@ window.saveCampaignNotes = function() {
         saveCampaignData();
         showToast(i18nText("feature.gm-tools.campaignNotesSaved", null, "💾 Campaign notes saved"), 'success');
     }
-};
-
-window.addCampaignThreat = function() {
-    const name = prompt(i18nText("feature.gm-tools.enterThreatName", null, "Enter threat name:"));
-    if (!name) return;
-    const severity = prompt(i18nText("feature.gm-tools.severityLowMediumHigh", null, "Severity (low/medium/high):"), 'medium') || 'medium';
-    const description = prompt(i18nText("feature.gm-tools.description", null, "Description:")) || '';
-    campaignState.activeThreats.push({ name, severity, description });
-    saveCampaignData();
-    refreshView();
-    showToast(i18nText("feature.gm-tools.addedThreatValue", { value0: name }, "⚠️ Added threat: {{value0}}"), 'success');
-};
-
-window.removeCampaignThreat = function(index) {
-    if (!confirm(i18nText("feature.gm-tools.removeThreatValue", { value0: campaignState.activeThreats[index].name }, "Remove threat \"{{value0}}\"?"))) return;
-    campaignState.activeThreats.splice(index, 1);
-    saveCampaignData();
-    refreshView();
-};
-
-window.addCampaignOpportunity = function() {
-    const name = prompt(i18nText("feature.gm-tools.enterOpportunityName", null, "Enter opportunity name:"));
-    if (!name) return;
-    const description = prompt(i18nText("feature.gm-tools.description", null, "Description:")) || '';
-    campaignState.opportunities.push({ name, description });
-    saveCampaignData();
-    refreshView();
-    showToast(i18nText("feature.gm-tools.addedOpportunityValue", { value0: name }, "🌟 Added opportunity: {{value0}}"), 'success');
-};
-
-window.removeCampaignOpportunity = function(index) {
-    if (!confirm(i18nText("feature.gm-tools.removeOpportunityValue", { value0: campaignState.opportunities[index].name }, "Remove opportunity \"{{value0}}\"?"))) return;
-    campaignState.opportunities.splice(index, 1);
-    saveCampaignData();
-    refreshView();
-};
-
-window.addCampaignTimer = function() {
-    const name = prompt(i18nText("feature.gm-tools.enterTimerName", null, "Enter timer name:"));
-    if (!name) return;
-    const segments = parseInt(prompt(i18nText("feature.gm-tools.segments", null, "Segments:"), '6') || '6');
-    campaignState.campaignTimers.push({ name, segments, current: 0 });
-    saveCampaignData();
-    refreshView();
-    showToast(i18nText("feature.gm-tools.addedTimerValue", { value0: name }, "⏱️ Added timer: {{value0}}"), 'success');
-};
-
-window.tickCampaignTimer = function(index) {
-    const timer = campaignState.campaignTimers[index];
-    if (timer) {
-        timer.current = Math.min(timer.current + 1, timer.segments);
-        saveCampaignData();
-        if (timer.current >= timer.segments) showToast(i18nText("feature.gm-tools.campaignTimerValueCompleted", { value0: timer.name }, "⏱️ Campaign timer \"{{value0}}\" completed!"), 'warning');
-        refreshView();
-    }
-};
-
-window.removeCampaignTimer = function(index) {
-    if (!confirm(i18nText("feature.gm-tools.removeTimerValue", { value0: campaignState.campaignTimers[index].name }, "Remove timer \"{{value0}}\"?"))) return;
-    campaignState.campaignTimers.splice(index, 1);
-    saveCampaignData();
-    refreshView();
 };
 
 window.copySessionLog = function() {

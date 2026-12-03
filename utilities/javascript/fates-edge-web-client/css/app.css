@@ -4122,6 +4122,7 @@ body::before {
 /* Timers */
 .timer-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:.75rem; }
 .timer-group-title { font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text3); margin:.4rem 0 .5rem; }
+.timer-group-note { font-size:.8rem; margin:-.3rem 0 .5rem; }
 .timer-card { background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius); padding:.8rem; display:flex; flex-direction:column; gap:.5rem; }
 .timer-card.kind-threat { border-inline-start:3px solid var(--red); }
 .timer-card.kind-progress { border-inline-start:3px solid var(--green); }
@@ -4328,3 +4329,16 @@ button.vt-seat { background:none; border:0; padding:0; font:inherit; color:inher
 .gm-sb-option:disabled { cursor:not-allowed; color:var(--text3); }
 .gm-tag-remove { background:none; border:0; padding:0; font:inherit; font-size:.7rem; color:var(--red); cursor:pointer; }
 .gm-party-chip.is-out { opacity:.6; }
+
+/* GM Tools: Campaign tab */
+.gm-camp-item { padding:.5rem; background:var(--bg3); border-radius:6px; border-inline-start:4px solid var(--gold); }
+.gm-camp-clock { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin-top:.35rem; }
+.gm-camp-clock-name { flex:1 1 12rem; font-size:.875rem; }
+.gm-camp-clock.is-full .gm-camp-clock-name { color:var(--red); }
+.gm-pips { display:inline-flex; gap:2px; }
+.gm-pip { width:.6rem; height:.6rem; border-radius:2px; border:1px solid var(--border); background:var(--bg2); }
+.gm-pip.is-on { background:var(--gold); border-color:var(--gold); }
+.gm-camp-clock.is-full .gm-pip.is-on { background:var(--red); border-color:var(--red); }
+.gm-camp-fills { flex-basis:100%; font-size:.8rem; color:var(--red); }
+.gm-camp-add { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; }
+.gm-camp-add input { flex:1 1 14rem; }

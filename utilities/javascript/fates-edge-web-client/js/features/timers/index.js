@@ -9,7 +9,7 @@
 import { t as i18nText } from '@core/i18n.js';
 import { getState, addTimer, deleteTimer, updateTimer, saveState } from '@core/state.js';
 import { logRecordingEvent } from '@core/media.js';
-import { TIMER_KINDS, TIMER_LOAD, SEGMENT_CHOICES, normalizeTimer, tickAmount, applyTick, fillText as ruleFillText, contestRival, loadWarning } from './rules.js';
+import { TIMER_KINDS, TIMER_LOAD, SEGMENT_CHOICES, normalizeTimer, tickAmount, applyTick, fillText as ruleFillText, contestRival, loadWarning, isCampaignTimer } from './rules.js';
 
 // Localised labels for this page (keys under feature.timers.*).
 const L = (key, fallback, params = null) => i18nText(`feature.timers.${key}`, params, fallback);
@@ -259,12 +259,17 @@ function renderTimers() {
             </div>`;
         return;
     }
-    const active = timers.filter(t => t.active), shelved = timers.filter(t => !t.active);
-    const warning = loadWarning(timers) ? L('loadWarning', '{{value0}} timers are running. The SRD suggests no more than {{value1}} at once — shelve the ones not in play.', { value0: timers.filter(t => t.active !== false && (t.current || 0) < (t.segments || 1)).length, value1: TIMER_LOAD }) : '';
+    const active = timers.filter(t => t.active && !isCampaignTimer(t));
+    const campaign = timers.filter(t => t.active && isCampaignTimer(t));
+    const shelved = timers.filter(t => !t.active);
+    const warning = loadWarning(timers) ? L('loadWarning', '{{value0}} timers are running. The SRD suggests no more than {{value1}} at once — shelve the ones not in play.', { value0: active.filter(t => (t.current || 0) < (t.segments || 1)).length, value1: TIMER_LOAD }) : '';
     el.innerHTML = `
         ${warning ? `<p class="timer-load-warning" role="status">⚠️ ${escHtml(warning)}</p>` : ''}
         <h2 class="timer-group-title">${escHtml(L('inPlayCount', 'In play ({{value0}})', { value0: active.length }))}</h2>
         <div class="timer-grid">${active.map(t => timerCard(t, timers, canEdit)).join('') || `<p class="text-muted">${escHtml(L('nothingInPlay', 'Nothing in play.'))}</p>`}</div>
+        ${campaign.length ? `<h2 class="timer-group-title">${escHtml(L('campaignCount', 'Campaign ({{value0}})', { value0: campaign.length }))}</h2>
+        <p class="text-muted timer-group-note">${escHtml(L('campaignNote', 'Campaign clocks tick between sessions and do not count towards the three in play.'))}</p>
+        <div class="timer-grid">${campaign.map(t => timerCard(t, timers, canEdit)).join('')}</div>` : ''}
         ${shelved.length ? `<details class="timer-shelf"><summary>${escHtml(L('shelvedCount', 'Shelved ({{value0}})', { value0: shelved.length }))}</summary><div class="timer-grid">${shelved.map(t => timerCard(t, timers, canEdit)).join('')}</div></details>` : ''}
     `;
 }
@@ -380,6 +385,13 @@ export function openTimerEditor(timerId = null, prefill = {}) {
             </div>
             <div class="form-row" style="margin-top:0.6rem;">
                 <div class="field">
+                    <label for="te-scope" data-i18n="feature.timers.scope">Runs for</label>
+                    <select id="te-scope">
+                        <option value="scene" ${(timer?.scope || prefill.scope) !== 'campaign' ? 'selected' : ''}>${escHtml(L('scopeScene', 'This scene'))}</option>
+                        <option value="campaign" ${(timer?.scope || prefill.scope) === 'campaign' ? 'selected' : ''}>${escHtml(L('scopeCampaign', 'The campaign (between sessions)'))}</option>
+                    </select>
+                </div>
+                <div class="field">
                     <label for="te-encounter" data-i18n="feature.timers.encounter">Encounter</label>
                     <select id="te-encounter"><option value="" data-i18n="feature.timers.none">— none —</option>${(state.encounters || []).filter(e => !e.archived).map(e => `<option value="${escHtml(String(e.id))}" ${String(timer?.encounterId ?? prefill.encounterId ?? '') === String(e.id) ? 'selected' : ''}>${escHtml(e.title || 'Untitled')}</option>`).join('')}</select>
                 </div>
@@ -429,7 +441,7 @@ export function openTimerEditor(timerId = null, prefill = {}) {
 
 function readExtraFields() {
     const val = id => document.getElementById(id)?.value || '';
-    const fields = { kind: val('te-kind') || 'clock', consequence: val('te-consequence').trim().slice(0, 200), encounterId: val('te-encounter') || null };
+    const fields = { kind: val('te-kind') || 'clock', consequence: val('te-consequence').trim().slice(0, 200), encounterId: val('te-encounter') || null, scope: val('te-scope') === 'campaign' ? 'campaign' : 'scene' };
     fields.contestWith = fields.kind === 'contest' ? (val('te-contest') || null) : null;
     return fields;
 }

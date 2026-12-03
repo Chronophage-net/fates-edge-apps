@@ -55,7 +55,30 @@ export function contestRival(timer, timers = []) {
     return timer.kind === 'contest' && timer.contestWith ? timers.find(t => t.id === timer.contestWith) || null : null;
 }
 
+/** Campaign clocks run across sessions (faction plans, the season turning); they are not scene clocks. */
+export function isCampaignTimer(t) { return t?.scope === 'campaign'; }
+
+/**
+ * GM Tools used to keep campaign timers in a list of their own
+ * (campaign.state.campaignTimers) that no other page could see. Move them
+ * into state.timers as campaign-scope clocks. Mutates; returns how many moved.
+ */
+export function migrateCampaignTimers(state) {
+    const old = state?.campaign?.state?.campaignTimers;
+    if (!Array.isArray(old) || !old.length) return 0;
+    state.timers ||= [];
+    // A peer on an older build may sync the old list back; don't add a clock twice.
+    const have = new Set(state.timers.filter(isCampaignTimer).map(t => t.name));
+    old.filter(t => !have.has(t.name || 'Campaign clock')).forEach((t, i) => state.timers.push(normalizeTimer({
+        id: t.id || `timer_campaign_${Date.now().toString(36)}_${i}`,
+        name: t.name || 'Campaign clock', segments: t.segments, current: t.current,
+        kind: t.kind || 'clock', scope: 'campaign', consequence: t.consequence || '',
+    })));
+    state.campaign.state.campaignTimers = [];
+    return old.length;
+}
+
 export function loadWarning(timers = []) {
-    const active = timers.filter(t => t.active !== false && (t.current || 0) < (t.segments || 1)).length;
+    const active = timers.filter(t => !isCampaignTimer(t) && t.active !== false && (t.current || 0) < (t.segments || 1)).length;
     return active > TIMER_LOAD ? `${active} timers are running. The SRD suggests no more than ${TIMER_LOAD} at once — shelve the ones not in play.` : '';
 }

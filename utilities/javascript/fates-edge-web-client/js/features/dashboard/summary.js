@@ -7,10 +7,17 @@ import { TIMER_LOAD } from '../timers/rules.js';
 
 const n = v => Number(v) || 0;
 
-/** Clocks in play: not shelved, not yet full; the closest to filling first. */
+const running = t => t && t.active !== false && n(t.current) < Math.max(1, n(t.segments));
+
+/** Campaign clocks still running (they tick between sessions, not in a scene). */
+export function campaignClocks(timers = []) {
+    return timers.filter(t => running(t) && t.scope === 'campaign');
+}
+
+/** Scene clocks in play: not shelved, not yet full, not campaign clocks; the closest to filling first. */
 export function clocksInPlay(timers = []) {
     return timers
-        .filter(t => t && t.active !== false && n(t.current) < Math.max(1, n(t.segments)))
+        .filter(t => running(t) && t.scope !== 'campaign')
         .sort((a, b) => (n(b.current) / Math.max(1, n(b.segments))) - (n(a.current) / Math.max(1, n(a.segments))));
 }
 
@@ -54,7 +61,7 @@ export function attentionItems(state = {}) {
     }
     for (const row of obligationRows(state)) if (row.over) items.push({ level: 'warn', key: 'obligationOver', name: row.name, value: row.total, cap: row.capacity, action: 'open-character', id: row.id });
     const clocks = clocksInPlay(state.timers || []);
-    for (const t of clocks) {
+    for (const t of [...clocks, ...campaignClocks(state.timers || [])]) {
         const left = Math.max(1, n(t.segments)) - n(t.current);
         if (left <= 1) items.push({ level: t.kind === 'progress' ? 'info' : 'danger', key: t.kind === 'progress' ? 'clockNearDone' : 'clockNearFull', name: t.name, value: left, action: 'open-timers' });
     }

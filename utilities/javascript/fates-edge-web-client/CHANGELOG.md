@@ -2,6 +2,14 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — GM Tools: campaign clocks everyone can see
+
+- Campaign timers are now ordinary timers marked "campaign". GM Tools used to keep them in a list of its own that the Timers page, the dashboard and the Scene tab never saw. Existing ones move over on first load, and a peer on an older build can't sync them back in twice. The Timers page shows them under "Campaign", the editor has a "Runs for: this scene / the campaign" choice, and the dashboard lists them under its clocks. They don't count towards the SRD's three clocks in play, which is about the scene.
+- Threats and opportunities can carry a clock. "⏱ Make it a clock" turns a threat into a Threat timer (4 segments for a high threat, 6 for medium, 8 for low, with its description as what happens when it fills) and an opportunity into a 6-segment Progress timer. The clock shows on the card with −1 and +1. When it fills, the GM gets a toast and the session log gets a line. Removing a threat removes its clock.
+- Campaign clocks without a threat or opportunity are added from a form in place of three pop-ups (name, 4–12 segments, Threat, Progress or Clock), and tick both ways.
+- Fixed: session log entries were inserted as raw HTML, so a chat message or roll label with markup in it ran on the GM's page. They are escaped now. The Campaign tab's buttons use one delegated handler in place of index-based `onclick`s, which could hit the wrong row after a sync reordered the list.
+- Validation: all 633 tests pass, including new tests for the migration, the clock scopes, threat and opportunity clocks and their order.
+
 ## 2026-12-02 — GM Tools: a Story Beat bank you can spend, and a Scene tab that follows the rules
 
 - 🎲 Story Beats panel at the top of the Scene tab. GM Tools has always added the 1s from players' rolls to the GM's bank, but nothing showed the bank or let the GM spend it. Now it shows the bank, ±1 buttons, and this scene's spending against the SRD budget (4 + the highest character Tier, at most 12, or 16 with "Climactic scene" ticked). The SRD spend menu is laid out by cost (1 minor pressure, 2 moderate setback, 3 serious trouble, 4+ scene-shaping turn), each with options from the selected region's own table (for Acasia, "Exposure: tithe-collectors or petty lords take notice"). A spend comes out of the bank, counts against the scene budget and goes in the session log; GM Tools refuses spends the bank or budget can't cover.

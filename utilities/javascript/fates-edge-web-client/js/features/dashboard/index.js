@@ -18,7 +18,7 @@ import { logRecordingEvent } from '@core/media.js';
 import { showToast } from '@components/Toast.js';
 import { TIMER_KINDS, TIMER_LOAD, tickAmount, applyTick, fillText } from '../timers/rules.js';
 import { threatLine } from '../encounters/workspace.js';
-import { clocksInPlay, encountersInPlay, obligationRows, allFollowers, attentionItems } from './summary.js';
+import { clocksInPlay, campaignClocks, encountersInPlay, obligationRows, allFollowers, attentionItems } from './summary.js';
 
 // Localised labels (keys under feature.dashboard.*).
 const L = (key, fallback, params = null) => i18nText(`feature.dashboard.${key}`, params, fallback);
@@ -589,7 +589,9 @@ function renderTimers(state) {
     const full = timers.filter(t => t.active !== false && (Number(t.current) || 0) >= (Number(t.segments) || 1)).length;
     const gm = isGM();
     const foot = [shelved && L('shelvedSub', 'Shelved: {{value0}}', { value0: shelved }), full && L('fullSub', 'Full: {{value0}}', { value0: full })].filter(Boolean).join(' · ');
-    if (!clocks.length) return `<p class="text-muted">${escHtml(L('nothingRunningQuietSeason', 'Nothing running. Quiet season.'))}${foot ? ` ${escHtml(foot)}` : ''}</p>`;
+    const camp = campaignClocks(timers);
+    const campLine = camp.length ? `<p class="text-sm dash-campaign-clocks"><strong>${escHtml(L('campaignClocks', 'Campaign:'))}</strong> ${camp.map(t => `${(TIMER_KINDS[t.kind] || TIMER_KINDS.clock).icon} ${escHtml(t.name || '')} ${Number(t.current) || 0}/${Math.max(1, Number(t.segments) || 1)}`).join(' · ')}</p>` : '';
+    if (!clocks.length) return `<p class="text-muted">${escHtml(L('nothingRunningQuietSeason', 'Nothing running. Quiet season.'))}${foot ? ` ${escHtml(foot)}` : ''}</p>${campLine}`;
     return `
         ${clocks.length > TIMER_LOAD ? `<p class="dash-load-warning">⚠️ ${escHtml(L('loadWarning', 'More than {{value0}} clocks in play — shelve the ones not in this scene.', { value0: TIMER_LOAD }))}</p>` : ''}
         ${clocks.map(t => {
@@ -613,6 +615,7 @@ function renderTimers(state) {
                 </div>` : ''}
             </div>`;
         }).join('')}
+        ${campLine}
         ${foot ? `<p class="text-muted text-sm">${escHtml(foot)}</p>` : ''}`;
 }
 
