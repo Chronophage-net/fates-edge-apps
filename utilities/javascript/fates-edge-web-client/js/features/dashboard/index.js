@@ -9,7 +9,8 @@
  */
 
 import { t as i18nText } from '@core/i18n.js';
-import { getState, saveState, addArchive, clearChatHistory, clearDiceHistory } from '@core/state.js';
+import { getState, saveState, addArchive, clearChatHistory, clearDiceHistory, getGmState, updateGmState } from '@core/state.js';
+import { endSceneBeats } from '../gm-tools/story-beats.js';
 import { resetTalentCharges } from '@core/talent-effects.js';
 import { escHtml } from '@core/utils.js';
 import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
@@ -746,6 +747,10 @@ function endScene() {
         trimmed += before - c.boons;
         c.talentUses = resetTalentCharges(c, 'once-scene');
     }
+    // Story Beats: up to 4 unspent carry into the next scene; the scene's spending resets.
+    const gm = getGmState();
+    const { bank } = endSceneBeats(gm.sbBank);
+    updateGmState({ sbBank: bank, sbSpentThisScene: 0 });
     saveState();
     logRecordingEvent('scene', L('sceneEnded', 'Scene ended'));
     showToast(trimmed
