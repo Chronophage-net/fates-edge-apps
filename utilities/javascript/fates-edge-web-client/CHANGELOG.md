@@ -2,6 +2,12 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Landing page: try a roll, and tonight's table
+
+- "Try a roll" in the Core Mechanics section: choose how many dice (1–10), a DV (2–5) and a Position, and see the exact chance of a Clean Success, Success with Story Beats, Partial and Miss as a bar, worked out the same way as the Dice page. Roll and the dice appear (10s, successes and 1s marked), with the successes against the DV, the Story Beats, any Boons gained and whether Position re-rolled a die. The matching row of the Outcome Matrix below lights up. The shown odds were checked against 20,000 rolls of the real dice engine.
+- "Tonight's table" in the hero, for anyone with a game going: a fight in progress and its round, up to three clocks in play, and how many things need attention. It has "Resume the fight" and "Open the dashboard" buttons, uses the same summary as the dashboard's "Needs attention" panel, and does not appear for newcomers.
+- Validation: all 610 tests pass, including new tests for the roll setup, odds, result text and the table strip.
+
 ## 2026-12-02 — Dashboard: what needs attention now
 
 - A "Needs attention" panel leads the dashboard: characters taken out or badly hurt, out of Fatigue, holding more Boons than the scene end allows, or over their Obligation capacity (Spirit + Presence), clocks one segment from full, more than three clocks in play, and fights under way. Each item has a "Go →" button to the sheet, the Timers page or the running tracker.

@@ -4222,3 +4222,52 @@ body::before {
 .vt-controls { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; justify-content:center; font-size:.8rem; }
 @media (prefers-reduced-motion: reduce) { .vt-avatar { transition:none; } }
 button.vt-seat { background:none; border:0; padding:0; font:inherit; color:inherit; }
+
+/* Landing page: "Try a roll" (js/features/home/try-roll.js) */
+.tr-card { display:grid; gap:1rem; padding:1.1rem; border-radius:var(--radius); background:var(--bg2); border:1px solid var(--border); }
+.tr-controls { display:flex; flex-wrap:wrap; gap:1rem 1.6rem; }
+.tr-field { display:flex; flex-direction:column; gap:.3rem; }
+.tr-label { font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text3); }
+.tr-note { font-size:.75rem; color:var(--text2); }
+.tr-stepper { display:flex; align-items:center; gap:.35rem; }
+.tr-pool { min-width:2ch; text-align:center; font-size:1.4rem; font-weight:700; color:var(--gold); font-variant-numeric:tabular-nums; }
+.tr-segmented { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+.tr-opt { font:inherit; font-size:.85rem; padding:.35rem .7rem; border:0; background:var(--bg3); color:var(--text2); cursor:pointer; }
+.tr-opt + .tr-opt { border-inline-start:1px solid var(--border); }
+.tr-opt.is-on { background:var(--gold); color:var(--bg); font-weight:600; }
+.tr-opt:focus-visible { outline:2px solid var(--gold); outline-offset:-2px; }
+.tr-bar { display:flex; height:12px; border-radius:6px; overflow:hidden; background:var(--bg4); }
+.tr-bar-seg { display:block; flex-basis:0; min-width:2px; }
+.tr-clean { background:var(--green); }
+.tr-sb { background:var(--gold); }
+.tr-partial { background:var(--orange); }
+.tr-miss { background:var(--red); }
+.tr-legend { list-style:none; margin:.5rem 0 0; padding:0; display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; font-size:.82rem; color:var(--text2); }
+.tr-legend strong { color:var(--text); font-variant-numeric:tabular-nums; }
+.tr-swatch { display:inline-block; width:.7rem; height:.7rem; border-radius:3px; margin-inline-end:.35rem; vertical-align:-1px; }
+.tr-roll { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; }
+.tr-result { flex:1; min-width:min(100%, 260px); }
+.tr-hint { margin:0; font-size:.85rem; color:var(--text2); }
+.tr-dice { display:flex; flex-wrap:wrap; gap:.3rem; margin-bottom:.35rem; }
+.tr-die { display:inline-grid; place-items:center; width:1.9rem; height:1.9rem; border-radius:6px; background:var(--bg4); color:var(--text2); font-weight:700; font-variant-numeric:tabular-nums; }
+.tr-die.is-hit { background:color-mix(in srgb, var(--green) 30%, var(--bg4)); color:var(--text); }
+.tr-die.is-crit { background:var(--green); color:var(--bg); }
+.tr-die.is-beat { background:color-mix(in srgb, var(--red) 35%, var(--bg4)); color:var(--text); }
+.tr-outcome { margin:0; padding:.1rem 0 .1rem .6rem; border-inline-start:3px solid var(--text3); background:none; font-size:.9rem; }
+.tr-outcome.tr-clean { border-inline-start-color:var(--green); }
+.tr-outcome.tr-sb { border-inline-start-color:var(--gold); }
+.tr-outcome.tr-partial { border-inline-start-color:var(--orange); }
+.tr-outcome.tr-miss { border-inline-start-color:var(--red); }
+.home-rules tr[data-outcome-row] { transition:background .25s ease; }
+.home-rules tr.is-rolled { background:color-mix(in srgb, var(--gold) 18%, transparent); }
+.home-rules tr.is-rolled td:first-child { box-shadow:inset 3px 0 0 var(--gold); }
+
+/* Landing page: "Tonight's table" (js/features/home/table-strip.js) */
+.ts-strip { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; margin:1.4rem auto 0; padding:.7rem 1rem; max-width:860px; border-radius:var(--radius); background:color-mix(in srgb, var(--bg2) 88%, transparent); border:1px solid color-mix(in srgb, var(--gold) 35%, var(--border)); text-align:start; }
+.ts-title { font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--gold); font-weight:700; }
+.ts-chips { display:flex; flex-wrap:wrap; gap:.35rem; flex:1; }
+.ts-chip { font-size:.8rem; padding:.15rem .55rem; border-radius:999px; background:var(--bg4); color:var(--text); }
+.ts-chip.ts-warn { background:color-mix(in srgb, var(--orange) 30%, var(--bg4)); }
+.ts-chip.ts-fight { background:color-mix(in srgb, var(--red) 28%, var(--bg4)); }
+.ts-actions { display:flex; gap:.4rem; }
+@media (prefers-reduced-motion: reduce) { .home-rules tr[data-outcome-row] { transition:none; } }
