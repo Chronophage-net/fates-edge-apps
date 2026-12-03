@@ -4342,3 +4342,22 @@ button.vt-seat { background:none; border:0; padding:0; font:inherit; color:inher
 .gm-camp-fills { flex-basis:100%; font-size:.8rem; color:var(--red); }
 .gm-camp-add { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; }
 .gm-camp-add input { flex:1 1 14rem; }
+
+/* GM Tools: Consequences tab */
+.gm-deck-bar { padding:.4rem .6rem; background:var(--bg3); border-radius:6px; border-inline-start:3px solid var(--gold); }
+.gm-deck-left { margin-inline-start:auto; }
+.gm-deck-cues { display:flex; flex-direction:column; gap:.35rem; padding:.5rem .7rem; border-radius:6px; background:var(--bg3); border-inline-start:3px solid var(--orange); }
+.gm-deck-spend { display:inline-flex; align-items:center; gap:.3rem; margin-inline-start:.4rem; }
+.gm-deck-result-box { min-height:80px; background:var(--bg3); }
+.gm-deck-result { display:flex; flex-direction:column; gap:.35rem; }
+.gm-deck-sev { font-size:.875rem; padding:.3rem .5rem; border-radius:4px; background:var(--bg2); border-inline-start:3px solid var(--gold); }
+.gm-deck-sev.is-ace, .gm-deck-sev.is-redJoker { border-inline-start-color:var(--red); }
+.gm-deck-sev.is-major, .gm-deck-sev.is-blackJoker { border-inline-start-color:var(--orange); }
+.gm-deck-sev.is-omen { border-inline-start-color:var(--purple); }
+.gm-deck-text { white-space:pre-wrap; padding:.5rem; background:var(--bg2); border-radius:4px; font-size:.9rem; }
+.gm-deck-h { font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:var(--text3); margin:.2rem 0 .4rem; }
+.gm-deck-table { width:100%; border-collapse:collapse; font-size:.82rem; }
+.gm-deck-table th, .gm-deck-table td { text-align:start; vertical-align:top; padding:.3rem .4rem; border-bottom:1px solid var(--border); }
+.gm-deck-table thead th { color:var(--text3); font-weight:600; }
+.gm-suit.is-hearts, .gm-suit.is-diamonds { color:var(--red); }
+.gm-deck-ranks { margin:0 0 .5rem; padding-inline-start:1.1rem; font-size:.82rem; }

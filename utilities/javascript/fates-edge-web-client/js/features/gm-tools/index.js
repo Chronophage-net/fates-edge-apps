@@ -53,7 +53,9 @@ import {
     setSelectedRegion,
     onRegionChange,
     getRegionData,
-    ensureRegionsReady
+    ensureRegionsReady,
+    resetDeck,
+    getDeckRemaining
 } from '@features/decks/index.js';
 import { isConnectedToServer } from '@core/websocket.js';
 
@@ -69,6 +71,7 @@ import {
 import { SB_MENU, sceneBudget, spendBeats, endSceneBeats, regionSpends, regionName } from './story-beats.js';
 import { TIMER_KINDS, TIMER_LOAD, tickAmount, applyTick, fillText, migrateCampaignTimers } from '../timers/rules.js';
 import { clocksInPlay, encountersInPlay } from '../dashboard/summary.js';
+import { SUIT_THEMES, SEVERITY, JOKERS, MAX_DRAW, drawCues, severityOf, highestCard, crownSpreadClocks, deckTextHtml } from './consequences.js';
 import { ensureIds, campaignTimers, clockFor, makeCampaignClock, clockForThreat, clockForOpportunity } from './campaign.js';
 import { threatLine } from '../encounters/workspace.js';
 
@@ -109,6 +112,7 @@ let lastQuickGenResult = null; // { type: 'npc'|'location'|'rumor', data }
 // 👇 NEW: last Crown Spread drawn from this tab, so "Build Adventure
 // from this Reading" doesn't need to re-draw or guess at Decks' history.
 let lastCrownSpreadReading = null; // { synthesis, cardNames, region }
+let lastDeckDraw = null; // { kind: 'draw'|'crown'|'omen', count, cards, cardNames, synthesis, foreshadow:[{position,label,meaning}], clocksMade }
 
 // ============================================================
 // LOAD/SAVE
@@ -1148,7 +1152,7 @@ function spendStoryBeats(cost, text = '') {
             : LS('shortBudget', 'That would pass this scene’s budget of {{value0}} SB.', { value0: sb.budget }), 'warning');
         return false;
     }
-    updateGmState({ sbBank: res.bank, sbSpentThisScene: res.spent });
+    updateGmState({ sbBank: res.bank, sbSpentThisScene: res.spent, sbLastSpend: cost });
     const line = text ? `${cost} SB — ${text}` : `${cost} SB — ${LS(`menu.${SB_MENU.find(m => m.cost === Math.min(4, cost))?.key}`, '')}`;
     logToSession(`🎲 ${line}`, 'warning');
     showToast(LS('spent', 'Spent {{value0}} SB. Bank: {{value1}}.', { value0: cost, value1: res.bank }), 'info');
@@ -1185,6 +1189,11 @@ function handleSceneAction(e) {
         return;
     } else if (action === 'end-scene') { endScene(); changed = true; }
     else if (action.startsWith('camp-')) changed = handleCampaignAction(action, el);
+    else if (action.startsWith('deck-')) {
+        if (e.type !== 'click') return;
+        handleDeckAction(action, el).then(ok => { if (ok && activeTab === 'consequences') refreshView(); });
+        return;
+    }
     if (changed && (activeTab === 'scene' || activeTab === 'campaign')) refreshView();
 }
 
@@ -1442,65 +1451,186 @@ function addCampaignClockFromForm(form) {
 // CONSEQUENCES VIEW
 // ============================================================
 
+const LQ = (key, fallback, params = null) => i18nText(`feature.gm-tools.deck.${key}`, params, fallback);
+
+function deckResultHtml() {
+    const d = lastDeckDraw;
+    if (!d) return `<p class="text-muted text-sm">${escHtml(LQ('empty', 'Draw to see a consequence. Turn it into fiction that builds on the scene; don’t apply it as a bare penalty.'))}</p>`;
+    const top = d.kind === 'crown' ? null : highestCard(d.cards);
+    const sev = severityOf(top);
+    const title = d.kind === 'crown' ? LQ('crownTitle', '👑 Crown Spread')
+        : d.kind === 'omen' ? LQ('omenTitle', '🔮 An omen for later')
+        : LQ('drawnTitle', '🃏 {{value0}} drawn', { value0: d.count === 1 ? LQ('oneCard', '1 card') : LQ('nCards', '{{value0}} cards', { value0: d.count }) });
+    return `
+        <div class="gm-deck-result">
+            <div class="font-bold text-gold">${escHtml(title)}</div>
+            <div class="text-muted text-sm">${escHtml(d.cardNames || '')}</div>
+            ${sev ? `<div class="gm-deck-sev is-${escHtml(sev.key)}"><strong>${escHtml(LQ(`sev.${sev.key}.label`, sev.label))}</strong> — ${escHtml(LQ(`sev.${sev.key}.text`, sev.text))}</div>` : ''}
+            <div class="gm-deck-text">${deckTextHtml(d.synthesis || '', escHtml)}</div>
+            ${d.kind === 'crown' ? `
+                <div class="flex gap-1 flex-wrap mt-1">
+                    ${d.clocksMade
+                        ? `<span class="text-sm text-muted">${escHtml(LQ('clocksMade', '⏱ Foreshadow Timers made. They are on the Campaign tab.'))}</span>`
+                        : `<button type="button" class="btn btn-sm btn-primary" data-gm-action="deck-foreshadow">⏱ ${escHtml(LQ('makeForeshadow', 'Make Foreshadow Timers ({{value0}} × 4) and the Campaign Timer (8)', { value0: (d.foreshadow || []).length }))}</button>`}
+                    <button type="button" class="btn btn-sm btn-gold" onclick="window.gmBuildAdventureFromCrownSpread()" data-i18n="feature.gm-tools.buildAdventureFromThisReading">📖 Build Adventure from this Reading</button>
+                </div>` : ''}
+        </div>`;
+}
+
 function renderConsequencesView() {
     const regionNames = getRegionNames() || ['Acasia'];
     const selectedRegion = getSelectedRegion() || 'Acasia';
-    
+    const state = getState();
+    const gm = getGmState();
+    const cues = drawCues({ diceHistory: state.diceHistory || [], timers: state.timers || [], lastSpend: Number(gm.sbLastSpend) || 0, ack: gm.deckAck || {} });
+    const remaining = getDeckRemaining();
+    const cueText = {
+        ones: c => LQ('cue.ones', 'The last roll had {{value0}} dice showing 1.', { value0: c.detail }),
+        spend: c => LQ('cue.spend', 'You just spent {{value0}} Story Beats at once.', { value0: c.detail }),
+        timer: c => LQ('cue.timer', 'A clock has filled: {{value0}}.', { value0: c.detail }),
+    };
+    const live = cues.filter(c => c.on);
+
     return `
         <div class="flex flex-col gap-2">
             <div class="panel">
                 <h3 class="panel-title" data-i18n="feature.gm-tools.deckOfConsequences">🃏 Deck of Consequences</h3>
-                <p class="text-muted text-sm" data-i18n="feature.gm-tools.drawCardsFromTheDeckOfConsequences">Draw cards from the Deck of Consequences or use the Crown Spread.</p>
-                
-                <div class="flex gap-1 flex-center flex-wrap mt-1 panel" style="background:var(--bg3); border-inline-start: 3px solid var(--gold);">
-                    <span class="text-sm text-muted" data-i18n="feature.gm-tools.region">📍 Region:</span>
+                <p class="text-muted text-sm">${escHtml(LQ('lead', 'Draw as many cards as the Story Beats spent (1 to 3), then read the suits together and let the highest card set how bad it is.'))}</p>
+
+                <div class="flex gap-1 flex-center flex-wrap mt-1 gm-deck-bar">
+                    <label class="text-sm text-muted" for="scene-consequences-region-select" data-i18n="feature.gm-tools.region">📍 Region:</label>
                     <select id="scene-consequences-region-select" class="flex-1" style="max-width: 200px;">
-                        ${regionNames.map(name => `<option value="${name}" ${name === selectedRegion ? 'selected' : ''}>${name}</option>`).join('')}
+                        ${regionNames.map(name => `<option value="${escHtml(name)}" ${name === selectedRegion ? 'selected' : ''}>${escHtml(name)}</option>`).join('')}
                     </select>
+                    <span class="text-sm text-muted gm-deck-left">${escHtml(remaining == null ? LQ('fresh', 'Fresh deck') : LQ('left', '{{value0}} cards left', { value0: remaining }))}</span>
                 </div>
-                
-                <div class="flex gap-1 flex-wrap mt-2">
-                    <button class="btn btn-sm btn-gold" onclick="window.quickDrawConsequence(1)" data-i18n="feature.gm-tools.draw1">🃏 Draw 1</button>
-                    <button class="btn btn-sm btn-gold" onclick="window.quickDrawConsequence(2)" data-i18n="feature.gm-tools.draw2">🃏 Draw 2</button>
-                    <button class="btn btn-sm btn-gold" onclick="window.quickDrawConsequence(3)" data-i18n="feature.gm-tools.draw3">🃏 Draw 3</button>
-                    <button class="btn btn-sm btn-primary" onclick="window.quickCrownSpreadFromScene()" data-i18n="feature.gm-tools.crownSpread">👑 Crown Spread</button>
-                    <button class="btn btn-sm btn-secondary" onclick="window.shuffleDeck()" data-i18n="feature.gm-tools.shuffle">🔀 Shuffle</button>
+
+                ${live.length ? `
+                <div class="gm-deck-cues mt-1" role="status">
+                    <strong>${escHtml(LQ('cueTitle', 'Time to draw?'))}</strong>
+                    ${live.map(c => `
+                        <div class="flex gap-1 flex-center flex-wrap">
+                            <span class="text-sm flex-1">${escHtml(cueText[c.key](c))}</span>
+                            <button type="button" class="btn btn-xs btn-gold" data-gm-action="deck-draw" data-n="${c.count}" data-cue="${c.key}">${escHtml(LQ('drawN', 'Draw {{value0}}', { value0: c.count }))}</button>
+                            <button type="button" class="btn btn-xs btn-ghost" data-gm-action="deck-dismiss" data-cue="${c.key}">${escHtml(LQ('dismiss', 'Not now'))}</button>
+                        </div>`).join('')}
+                </div>` : ''}
+
+                <div class="flex gap-1 flex-wrap flex-center mt-2">
+                    ${Array.from({ length: MAX_DRAW }, (_, i) => `<button type="button" class="btn btn-sm btn-gold" data-gm-action="deck-draw" data-n="${i + 1}">🃏 ${escHtml(LQ('drawSb', 'Draw {{value0}} ({{value0}} SB)', { value0: i + 1 }))}</button>`).join('')}
+                    <label class="text-sm gm-deck-spend"><input type="checkbox" id="deck-spend-sb"> ${escHtml(LQ('spendFromBank', 'Take the SB from the bank ({{value0}})', { value0: Number(gm.sbBank) || 0 }))}</label>
                 </div>
-                
-                <div id="consequence-result" class="mt-2 panel" style="min-height:80px; background:var(--bg3);">
-                    <p class="text-muted text-sm" data-i18n="feature.gm-tools.drawCardsToSeeAConsequence">Draw cards to see a consequence.</p>
+                <div class="flex gap-1 flex-wrap mt-1">
+                    <button type="button" class="btn btn-sm btn-primary" data-gm-action="deck-crown" data-i18n="feature.gm-tools.crownSpread">👑 Crown Spread</button>
+                    <button type="button" class="btn btn-sm btn-secondary" data-gm-action="deck-omen">🔮 ${escHtml(LQ('omen', 'Omen for later'))}</button>
+                    <button type="button" class="btn btn-sm btn-ghost" data-gm-action="deck-shuffle">🔀 ${escHtml(LQ('shuffle', 'Shuffle'))}</button>
                 </div>
-                
-                <div id="crown-spread-result" style="margin-top:1rem;display:none;" class="panel" style="border: 2px solid var(--gold);">
-                    <h4 class="text-gold" data-i18n="feature.gm-tools.crownSpread">👑 Crown Spread</h4>
-                    <div id="crown-spread-cards" class="flex gap-1 flex-wrap flex-center mt-1"></div>
-                    <div id="crown-spread-interpretation" class="text-muted mt-1 text-sm"></div>
-                </div>
+
+                <div id="consequence-result" class="mt-2 panel gm-deck-result-box" aria-live="polite">${deckResultHtml()}</div>
             </div>
-            
+
             <div class="panel">
                 <h3 class="panel-title" data-i18n="feature.gm-tools.quickReference">📋 Quick Reference</h3>
                 <div class="grid-2 mt-1">
-                    <div class="panel" style="background:var(--bg3); border-inline-start: 3px solid var(--gold);">
-                        <strong class="text-gold">1 SB</strong>
-                        <div class="text-sm text-muted mt-1" data-i18n="feature.gm-tools.minorPressureNoiseTickTimer1">Minor pressure, noise, tick timer +1</div>
+                    <div>
+                        <h4 class="gm-deck-h">${escHtml(LQ('suitsTitle', 'Suits'))}</h4>
+                        <table class="gm-deck-table">
+                            <thead><tr><th></th><th>${escHtml(LQ('low', 'Low (2–5)'))}</th><th>${escHtml(LQ('high', 'High (J–A)'))}</th></tr></thead>
+                            <tbody>${SUIT_THEMES.map(t => `<tr><th scope="row"><span class="gm-suit is-${t.suit}" aria-hidden="true">${t.symbol}</span> ${escHtml(LQ(`suit.${t.suit}.label`, t.label))}<div class="text-xs text-muted">${escHtml(LQ(`suit.${t.suit}.theme`, t.theme))}</div></th><td>${escHtml(LQ(`suit.${t.suit}.low`, t.low))}</td><td>${escHtml(LQ(`suit.${t.suit}.high`, t.high))}</td></tr>`).join('')}</tbody>
+                        </table>
                     </div>
-                    <div class="panel" style="background:var(--bg3); border-inline-start: 3px solid var(--orange);">
-                        <strong style="color:var(--orange);">2 SB</strong>
-                        <div class="text-sm text-muted mt-1" data-i18n="feature.gm-tools.moderateSetbackAlarmLesserFoe">Moderate setback, alarm, lesser foe</div>
-                    </div>
-                    <div class="panel" style="background:var(--bg3); border-inline-start: 3px solid var(--red);">
-                        <strong style="color:var(--red);">3 SB</strong>
-                        <div class="text-sm text-muted mt-1" data-i18n="feature.gm-tools.seriousTroubleReinforcementsGearBreaks">Serious trouble, reinforcements, gear breaks</div>
-                    </div>
-                    <div class="panel" style="background:var(--bg3); border-inline-start: 3px solid var(--purple);">
-                        <strong style="color:var(--purple);">4+ SB</strong>
-                        <div class="text-sm text-muted mt-1" data-i18n="feature.gm-tools.majorTurnTrapAuthorityArrives">Major turn, trap, authority arrives</div>
+                    <div>
+                        <h4 class="gm-deck-h">${escHtml(LQ('ranksTitle', 'Ranks'))}</h4>
+                        <ul class="gm-deck-ranks">
+                            ${[...SEVERITY, JOKERS.red, JOKERS.black].map(r => `<li><strong>${escHtml(LQ(`sev.${r.key}.label`, r.label))}</strong> — ${escHtml(LQ(`sev.${r.key}.text`, r.text))}</li>`).join('')}
+                        </ul>
+                        <h4 class="gm-deck-h">${escHtml(LQ('whenTitle', 'When to draw'))}</h4>
+                        <ul class="gm-deck-ranks">
+                            <li>${escHtml(LQ('when.ones', 'A roll shows three or more 1s.'))}</li>
+                            <li>${escHtml(LQ('when.spend', 'You spend 2+ Story Beats at once.'))}</li>
+                            <li>${escHtml(LQ('when.timer', 'A major timer fills, scene or campaign.'))}</li>
+                            <li>${escHtml(LQ('when.travel', 'Travel, for an unexpected encounter.'))}</li>
+                        </ul>
+                        <p class="text-xs text-muted">${escHtml(LQ('budget', 'Aim for one or two draws a session. Don’t reshuffle until the deck runs out or the session ends: the deck is the session’s fate budget. If a card doesn’t fit, draw again or move its rank up or down one.'))}</p>
                     </div>
                 </div>
             </div>
         </div>
     `;
+}
+
+/** Deck actions (delegated). Async: the deck loads region data. Redraws the tab itself. */
+async function handleDeckAction(action, el) {
+    const gm = getGmState();
+    if (action === 'deck-dismiss') {
+        ackCue(el.dataset.cue);
+        return true;
+    }
+    if (action === 'deck-shuffle') {
+        const left = getDeckRemaining();
+        if (left && !confirm(LQ('confirmShuffle', '{{value0}} cards are still in the deck. The SRD keeps the deck unshuffled until it runs out or the session ends. Shuffle anyway?', { value0: left }))) return false;
+        resetDeck();
+        lastDeckDraw = null;
+        return true;
+    }
+    if (action === 'deck-draw' || action === 'deck-omen') {
+        const n = action === 'deck-omen' ? 1 : Math.max(1, Math.min(MAX_DRAW, Number(el.dataset.n) || 1));
+        const spend = action === 'deck-draw' && !el.dataset.cue && document.getElementById('deck-spend-sb')?.checked;
+        if (spend && !spendStoryBeats(n, LQ('spendLog', 'Deck of Consequences, {{value0}} card(s)', { value0: n }))) return false;
+        const region = document.getElementById('scene-consequences-region-select')?.value || null;
+        let result;
+        try { result = await quickDraw(n, region); } catch { result = null; }
+        if (!result) { showToast(i18nText('feature.gm-tools.couldNotDrawCards', null, 'Could not draw cards'), 'error'); return false; }
+        lastDeckDraw = { kind: action === 'deck-omen' ? 'omen' : 'draw', count: n, cards: result.cards || [], cardNames: result.cardNames, synthesis: result.synthesis };
+        if (el.dataset.cue) ackCue(el.dataset.cue);
+        else if (gm.sbLastSpend) updateGmState({ sbLastSpend: 0 });
+        const sev = severityOf(highestCard(result.cards || []));
+        logToSession(`🃏 ${result.cardNames}${sev ? ` — ${LQ(`sev.${sev.key}.label`, sev.label)}` : ''}`, sev?.key === 'ace' || sev?.key === 'redJoker' ? 'danger' : 'warning');
+        if (action === 'deck-omen') {
+            // SRD: draw at the end of a session, note the theme, bring it in later.
+            campaignState.notes = `${campaignState.notes ? `${campaignState.notes.trimEnd()}\n` : ''}🔮 ${new Date().toLocaleDateString()} — ${result.cardNames}`;
+            saveCampaignData();
+            showToast(LQ('omenNoted', '🔮 Omen noted in the Campaign notes.'), 'info');
+        }
+        return true;
+    }
+    if (action === 'deck-crown') {
+        const region = document.getElementById('scene-consequences-region-select')?.value || null;
+        let result;
+        try { result = await quickCrownSpread(region); } catch { result = null; }
+        if (!result) { showToast(i18nText('feature.gm-tools.couldNotPerformCrownSpread', null, 'Could not perform Crown Spread'), 'error'); return false; }
+        lastCrownSpreadReading = { synthesis: result.result.synthesis, cardNames: result.cardNames, region: getSelectedRegion() || 'Acasia' };
+        const positions = result.result.positions || [];
+        const foreshadow = positions.map(p => ({ position: p.position?.label || '', label: p.isJoker ? 'Joker' : `${p.rankName} of ${p.suitName}`, meaning: p.regionMeaning || '' }));
+        const w = result.wildcard;
+        if (w) foreshadow.push({ position: LQ('twist', 'Twist'), label: w.isJoker ? `${w.rankName || ''} Joker`.trim() : `${w.rankName} of ${w.suitName}`, meaning: '' });
+        lastDeckDraw = { kind: 'crown', count: result.cards?.length || 5, cards: result.cards || [], cardNames: result.cardNames, synthesis: result.result.synthesis, foreshadow, clocksMade: false };
+        logToSession(`👑 ${result.cardNames}`, 'info');
+        return true;
+    }
+    if (action === 'deck-foreshadow') {
+        if (!lastDeckDraw || lastDeckDraw.kind !== 'crown' || lastDeckDraw.clocksMade) return false;
+        const state = getState();
+        state.timers ||= [];
+        const clocks = crownSpreadClocks(lastDeckDraw.foreshadow, { existing: state.timers });
+        state.timers.push(...clocks);
+        saveState();
+        lastDeckDraw.clocksMade = true;
+        showToast(LQ('foreshadowMade', '⏱ {{value0}} campaign clocks added.', { value0: clocks.length }), 'success');
+        return true;
+    }
+    return false;
+}
+
+/** Mark a draw cue as dealt with, so it stops asking. */
+function ackCue(key) {
+    const state = getState();
+    const gm = getGmState();
+    const cue = drawCues({ diceHistory: state.diceHistory || [], timers: state.timers || [], lastSpend: Number(gm.sbLastSpend) || 0, ack: gm.deckAck || {} }).find(c => c.key === key);
+    const ack = { roll: gm.deckAck?.roll || null, timers: [...(gm.deckAck?.timers || [])] };
+    if (key === 'ones' && cue?.roll) ack.roll = cue.roll;
+    if (key === 'timer') ack.timers.push(...(cue?.ids || []));
+    updateGmState({ deckAck: { roll: ack.roll, timers: ack.timers.slice(-50) }, ...(key === 'spend' ? { sbLastSpend: 0 } : {}) });
 }
 
 // ============================================================
@@ -2029,91 +2159,6 @@ window.generateRumor = generateQuickRumor;
 window.exportSessionBundle = exportSessionBundle;
 window.clearSessionData = clearSessionData;
 
-window.quickDrawConsequence = async function(count = 1) {
-    try {
-        const result = await quickDraw(count);
-        if (result) {
-            const resultEl = document.getElementById('consequence-result');
-            if (resultEl) {
-                let aceHtml = '';
-                const cardsWithAces = result.cards.filter(c => c.rank === 'A' && !c.isJoker);
-                if (cardsWithAces.length > 0) {
-                    aceHtml = `<div class="mt-1 p-2 badge-gold" style="display:block;">♠️ <strong>Ace Effect triggered!</strong></div>`;
-                    logToSession(`♠️ Ace Effect triggered on draw`, 'warning');
-                }
-                resultEl.innerHTML = `
-                    <div class="p-1">
-                        <div class="font-bold text-gold mb-1">🃏 ${count} Card${count > 1 ? 's' : ''} Drawn</div>
-                        <div class="text-muted mb-1">${result.cardNames}</div>
-                        <div class="panel" style="background:var(--bg2); border-inline-start: 3px solid var(--gold); white-space: pre-wrap;">${result.synthesis}</div>
-                        ${aceHtml}
-                    </div>
-                `;
-            }
-            const crownEl = document.getElementById('crown-spread-result');
-            if (crownEl) crownEl.style.display = 'none';
-        }
-    } catch (err) {
-        showToast(i18nText("feature.gm-tools.couldNotDrawCards", null, "Could not draw cards"), 'error');
-    }
-};
-
-window.quickCrownSpreadFromScene = async function() {
-    try {
-        const result = await quickCrownSpread();
-        if (result) {
-            // 👇 NEW: stash the reading so "Build Adventure from this
-            // Reading" doesn't need to re-draw or dig through history.
-            lastCrownSpreadReading = {
-                synthesis: result.result.synthesis,
-                cardNames: result.cardNames,
-                region: getSelectedRegion() || 'Acasia'
-            };
-
-            const resultEl = document.getElementById('consequence-result');
-            if (resultEl) {
-                resultEl.innerHTML = `
-                    <div class="p-1">
-                        <div class="font-bold text-gold mb-1">👑 Crown Spread</div>
-                        <div class="text-muted mb-1">${result.cardNames}</div>
-                        <div class="panel" style="background:var(--bg2); border-inline-start: 3px solid var(--gold); white-space: pre-wrap;">${result.result.synthesis}</div>
-                    </div>
-                `;
-            }
-            const crownEl = document.getElementById('crown-spread-result');
-            if (crownEl) {
-                crownEl.style.display = 'block';
-                const cardsEl = document.getElementById('crown-spread-cards');
-                if (cardsEl) {
-                    cardsEl.innerHTML = result.mainCards.map((card, i) => {
-                        const positions = ['🌱 Root', '🏔️ Crest', '👑 Crown', '🤝 Left Hand'];
-                        const isJoker = card.isJoker || false;
-                        return `<div class="panel flex-center flex-col" style="min-width:60px; background:var(--bg3); border: 2px solid ${card.color || 'var(--gold)'};"><div class="text-xs text-muted">${positions[i]}</div><div style="font-size:1.5rem;">${isJoker ? '🃏' : (card.symbol || '♦')}</div><div class="text-xs text-muted">${isJoker ? 'Joker' : card.rankName}</div></div>`;
-                    }).join('') + `<div class="panel flex-center flex-col" style="min-width:60px; background:var(--bg4); border: 2px solid var(--gold); box-shadow: 0 0 15px var(--gold-glow);"><div class="text-xs text-gold">🌟 Wild</div><div style="font-size:1.5rem;">🃏</div><div class="text-xs text-gold">Twist</div></div>`;
-                }
-                // 👇 NEW: one-click path from "just drew this" to "now it's an adventure"
-                const interpEl = document.getElementById('crown-spread-interpretation');
-                if (interpEl) {
-                    interpEl.innerHTML = `<button class="btn btn-sm btn-gold" onclick="window.gmBuildAdventureFromCrownSpread()" data-i18n="feature.gm-tools.buildAdventureFromThisReading">📖 Build Adventure from this Reading</button>`;
-                }
-            }
-        }
-    } catch (err) {
-        showToast(i18nText("feature.gm-tools.couldNotPerformCrownSpread", null, "Could not perform Crown Spread"), 'error');
-    }
-};
-
-window.shuffleDeck = function() {
-    import('@features/decks/index.js').then(module => {
-        if (module.resetDeck || module.default?.resetDeck) {
-            (module.resetDeck || module.default.resetDeck)();
-            showToast(i18nText("feature.gm-tools.deckShuffled", null, "🔀 Deck shuffled"), 'success');
-        } else {
-            showToast(i18nText("feature.gm-tools.deckModuleNotAvailable", null, "Deck module not available"), 'error');
-        }
-    }).catch(() => showToast(i18nText("feature.gm-tools.deckModuleNotAvailable", null, "Deck module not available"), 'error'));
-};
-
 // ============================================================
 // CORE FUNCTIONS
 // ============================================================
@@ -2157,6 +2202,8 @@ function newSession() {
         c.talentUses = resetTalentCharges(c, 'once-scene');
     });
     saveState();
+    // SRD: the Deck of Consequences is reshuffled when the session ends.
+    try { resetDeck(); lastDeckDraw = null; updateGmState({ sbLastSpend: 0 }); } catch {}
     showToast(i18nText("feature.gm-tools.newSessionStartedPreviousArchivedRefreshedOnce", null, "New session started; previous archived; refreshed once/session (and once/scene) talents."), 'success');
 }
 
