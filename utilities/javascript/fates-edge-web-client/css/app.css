@@ -4162,3 +4162,43 @@ body::before {
 .mixer-tracks { display:flex; flex-wrap:wrap; gap:.3rem; align-items:center; }
 .mixer-label { font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text3); min-width:4.2rem; }
 .mixer-hint { margin:0; }
+
+/* Landing page: character cards (js/features/home/character-cards.js) */
+.home-party .section-header h2 { margin-bottom:.3rem; }
+.hc-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap:1rem; margin-top:1rem; }
+.hc-card { --hc-accent: var(--gold); position:relative; display:flex; flex-direction:column; gap:.65rem; padding:1.1rem 1.1rem 1rem; border-radius:14px; background:linear-gradient(160deg, color-mix(in srgb, var(--hc-accent) 14%, var(--bg2)) 0%, var(--bg2) 55%); border:1px solid color-mix(in srgb, var(--hc-accent) 35%, var(--border)); box-shadow:0 8px 24px rgba(0,0,0,.18); transition:transform .2s ease, box-shadow .2s ease; overflow:hidden; }
+.hc-card::before { content:''; position:absolute; inset-block-start:0; inset-inline:0; height:3px; background:var(--hc-accent); }
+.hc-card:hover { transform:translateY(-2px); box-shadow:0 14px 32px rgba(0,0,0,.25); }
+.hc-head { display:flex; gap:.8rem; align-items:center; }
+.hc-portrait { flex:0 0 64px; height:64px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--hc-accent) 30%, var(--bg3)); border:2px solid var(--hc-accent); }
+.hc-portrait-img { width:100%; height:100%; object-fit:cover; }
+.hc-monogram { font-size:1.45rem; font-weight:700; letter-spacing:.04em; color:var(--text); font-family:var(--font-display, inherit); }
+.hc-ident { min-width:0; }
+.hc-kicker { font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--text3); }
+.hc-name { margin:.1rem 0 .25rem; font-size:1.25rem; line-height:1.2; color:var(--text); }
+.hc-concept { margin:0; font-size:.88rem; color:var(--text2); line-height:1.45; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-style:italic; }
+.hc-signature { display:flex; flex-wrap:wrap; gap:.25rem .6rem; align-items:center; padding:.5rem .65rem; border-radius:8px; background:var(--bg3); font-size:.88rem; color:var(--text2); }
+.hc-signature strong { color:var(--gold); }
+.hc-dice { color:var(--hc-accent); letter-spacing:.12em; font-size:.95rem; }
+.hc-attrs { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.35rem .9rem; margin:0; }
+.hc-attrs > div { display:flex; justify-content:space-between; align-items:center; gap:.4rem; }
+.hc-attrs dt { font-size:.78rem; color:var(--text3); }
+.hc-attrs dd { margin:0; }
+.hc-pips { display:inline-flex; gap:3px; }
+.hc-pip { width:9px; height:9px; border-radius:50%; border:1px solid color-mix(in srgb, var(--hc-accent) 60%, var(--border)); }
+.hc-pip.is-on { background:var(--hc-accent); border-color:var(--hc-accent); }
+.hc-skills { display:flex; flex-wrap:wrap; gap:.3rem; }
+.hc-chip { display:inline-flex; align-items:center; padding:.12rem .55rem; border-radius:999px; font-size:.75rem; background:var(--bg3); border:1px solid var(--border); color:var(--text2); }
+.hc-chip.hc-talent { border-color:color-mix(in srgb, var(--gold) 45%, var(--border)); }
+.hc-chip.hc-path { margin-top:.1rem; border-color:var(--hc-accent); color:var(--text); }
+.hc-meters { display:grid; gap:.3rem; }
+.hc-meter { display:grid; grid-template-columns:4.5rem 1fr 2.5rem; align-items:center; gap:.45rem; font-size:.75rem; color:var(--text3); }
+.hc-meter-track { height:6px; border-radius:3px; background:var(--bg4); overflow:hidden; }
+.hc-meter-track > span { display:block; height:100%; border-radius:3px; }
+.hc-harm .hc-meter-track > span { background:var(--red); }
+.hc-fatigue .hc-meter-track > span { background:var(--orange); }
+.hc-boons .hc-meter-track > span { background:var(--gold); }
+.hc-meter-value { text-align:end; font-variant-numeric:tabular-nums; color:var(--text2); }
+.hc-actions { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:auto; padding-top:.3rem; }
+.hc-footer { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; justify-content:center; margin-top:1.2rem; }
+@media (prefers-reduced-motion: reduce) { .hc-card, .hc-card:hover { transition:none; transform:none; } }
