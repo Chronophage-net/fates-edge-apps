@@ -9,10 +9,12 @@ import { t as i18nText } from '@core/i18n.js';
 import { initMediaModule } from '@core/media.js';
 import { getState, getStableClientId } from '@core/state.js';
 import { VoiceChat } from '@components/VoiceChat.js';
-import { sendVoiceOffer, sendVoiceAnswer, sendVoiceICECandidate, sendVoiceStatus, getSocketId, isConnectedToServer, onWSEvent, offWSEvent } from '@core/websocket.js';
+import { sendVoiceOffer, sendVoiceAnswer, sendVoiceICECandidate, sendVoiceStatus, sendVoiceTable, getSocketId, isConnectedToServer, onWSEvent, offWSEvent } from '@core/websocket.js';
+import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
 import { fetchTurnIceServers } from '@core/turn.js';
 import { showToast } from '@components/Toast.js';
 import { shouldInitiate, offerCollision, displayState, CandidateQueue, voicePrefFor, writeVoicePref, isPushToTalkKey } from './voice-mesh.js';
+import { mergeSeats, relativePosition, stereoPan } from './voice-table.js';
 
 // ============================================================
 // STATE
@@ -44,9 +46,122 @@ let pttCleanup = null;
 
 const myName = () => localStorage.getItem('fates-edge-client-name') || 'Player';
 
+// ─── Positional audio ─────────────────────────────────────────────────
+// Every voice plays through Web Audio: source → panner → gain → speakers,
+// positioned by where its owner sits at the voice table relative to you.
+// The <audio> element stays attached but muted: Chrome only feeds a remote
+// WebRTC stream into Web Audio while some element is playing it.
+const SPATIAL_KEY = 'fates-edge-voice-spatial';
+let playbackCtx = null;
+const playbackNodes = new Map();    // clientId -> { source, panner, stereo, gain }
+let tableLayout = {};               // GM-set seats: clientId -> angle
+const tableListeners = new Set();
+let spatialOn = (() => { try { return localStorage.getItem(SPATIAL_KEY) !== 'off'; } catch { return true; } })();
+
+const isGM = () => !isConnectedToServer() || isGmLikeRole(getMyStoredRole());
+let testSelfId = null; // tests only (see _voiceTest below)
+const selfId = () => testSelfId || getSocketId();
+
+function getPlaybackCtx() {
+    if (playbackCtx) return playbackCtx;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    try { playbackCtx = new Ctx(); } catch { playbackCtx = null; }
+    return playbackCtx;
+}
+
+/** Everyone's seat, including your own (consistent on every client). */
+export function getTableSeats() {
+    return mergeSeats(tableLayout, [selfId(), ...voiceClients.keys()].filter(Boolean));
+}
+export function onTableChange(cb) { tableListeners.add(cb); return () => tableListeners.delete(cb); }
+function emitTable() {
+    const seats = getTableSeats();
+    tableListeners.forEach(cb => { try { cb(seats); } catch (e) { console.warn('[Voice] table subscriber', e); } });
+}
+
+/** Re-aim every voice at its seat, relative to your own. */
+function updatePositions() {
+    const seats = getTableSeats();
+    const me = seats[selfId()];
+    for (const [clientId, nodes] of playbackNodes) {
+        const them = seats[clientId];
+        if (me === undefined || them === undefined) continue;
+        const pos = spatialOn ? relativePosition(me, them) : { x: 0, y: 0, z: -1 };
+        try {
+            if (nodes.panner?.positionX) {
+                const t = playbackCtx.currentTime;
+                nodes.panner.positionX.setTargetAtTime(pos.x, t, 0.1);
+                nodes.panner.positionY.setTargetAtTime(0, t, 0.1);
+                nodes.panner.positionZ.setTargetAtTime(pos.z, t, 0.1);
+            } else if (nodes.panner?.setPosition) {
+                nodes.panner.setPosition(pos.x, 0, pos.z);
+            } else if (nodes.stereo) {
+                nodes.stereo.pan.value = spatialOn ? stereoPan(me, them) : 0;
+            }
+        } catch (e) { console.debug('[Voice] position update failed', e); }
+    }
+    emitTable();
+}
+
+/** Route a remote stream through the panner. Returns false if Web Audio isn't available. */
+function connectPlayback(clientId, stream) {
+    const ctx = getPlaybackCtx();
+    if (!ctx) return false;
+    disconnectPlayback(clientId);
+    try {
+        const source = ctx.createMediaStreamSource(stream);
+        const gain = ctx.createGain();
+        let panner = null, stereo = null;
+        if (typeof ctx.createPanner === 'function') {
+            panner = ctx.createPanner();
+            panner.panningModel = 'HRTF';
+            panner.distanceModel = 'inverse';
+            panner.refDistance = 1;
+            panner.rolloffFactor = 0.35;   // gentle: everyone is at the same table
+            source.connect(panner).connect(gain);
+        } else if (typeof ctx.createStereoPanner === 'function') {
+            stereo = ctx.createStereoPanner();
+            source.connect(stereo).connect(gain);
+        } else {
+            source.connect(gain);
+        }
+        gain.connect(ctx.destination);
+        playbackNodes.set(clientId, { source, panner, stereo, gain });
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return true;
+    } catch (e) {
+        console.warn('[Voice] Positional playback unavailable, using plain audio:', e);
+        return false;
+    }
+}
+function disconnectPlayback(clientId) {
+    const nodes = playbackNodes.get(clientId);
+    if (!nodes) return;
+    try { nodes.source.disconnect(); nodes.panner?.disconnect(); nodes.stereo?.disconnect(); nodes.gain.disconnect(); } catch { /* already gone */ }
+    playbackNodes.delete(clientId);
+}
+
+/** Positional audio on or off for you (kept on this device). */
+export function setSpatialAudio(on) {
+    spatialOn = !!on;
+    try { localStorage.setItem(SPATIAL_KEY, spatialOn ? 'on' : 'off'); } catch { /* private mode */ }
+    updatePositions();
+    return spatialOn;
+}
+export function isSpatialAudio() { return spatialOn; }
+
+/** The GM seats people (angles in degrees); the layout goes to the table. */
+export function setTableLayout(seats, { broadcast = true } = {}) {
+    tableLayout = { ...seats };
+    updatePositions();
+    if (broadcast && isGM()) sendVoiceTable({ seats: tableLayout });
+}
+
 /** Remove a voice client completely: connection, audio element, detector, queued candidates. */
 function removeClient(clientId) {
     voiceClients.delete(clientId);
+    disconnectPlayback(clientId);
     if (voiceChat) {
         voiceChat.cleanupPeerConnection(clientId);
         const audio = voiceChat._audioElements?.get(clientId);
@@ -64,6 +179,13 @@ function applyPlayback(clientId) {
     const audio = voiceChat?._audioElements?.get(clientId);
     if (!client || !audio) return;
     const pref = voicePrefFor(client.name);
+    const nodes = playbackNodes.get(clientId);
+    if (nodes) {
+        // Web Audio carries the sound; the element only keeps the stream flowing.
+        audio.muted = true;
+        nodes.gain.gain.value = pref.muted ? 0 : Math.max(0, Math.min(1, pref.volume));
+        return;
+    }
     audio.volume = Math.max(0, Math.min(1, pref.volume));
     audio.muted = !!pref.muted;
 }
@@ -338,14 +460,29 @@ function setupVoiceEvents() {
             notifyClientsChanged();
             // A newcomer announced themselves: tell them we're here too (once).
             if (!reply && isInitialized) sendVoiceStatus({ clientId: getSocketId(), enabled: true, name: myName(), reply: true });
+            // The GM's client gives a newcomer the current seating.
+            if (!known && isGM() && Object.keys(tableLayout).length) sendVoiceTable({ seats: tableLayout });
             connectIfCaller(clientId);
+            updatePositions();
         } else {
             removeClient(clientId);
             notifyClientsChanged();
+            updatePositions();
         }
     };
     onWSEvent('voice-status', statusHandler);
     wsEventListeners.push({ event: 'voice-status', handler: statusHandler });
+
+    // Seating from the GM: re-aim every voice.
+    const tableHandler = (data) => {
+        if (!data || typeof data.seats !== 'object') return;
+        const clean = {};
+        for (const [id, angle] of Object.entries(data.seats)) if (Number.isFinite(Number(angle))) clean[String(id)] = Number(angle);
+        tableLayout = clean;
+        updatePositions();
+    };
+    onWSEvent('voice-table', tableHandler);
+    wsEventListeners.push({ event: 'voice-table', handler: tableHandler });
 
     // Client joined – check if they have voice enabled
     const joinedHandler = (data) => {
@@ -361,6 +498,7 @@ function setupVoiceEvents() {
         if (!clientId) return;
         removeClient(clientId);
         notifyClientsChanged();
+        updatePositions();
     };
     onWSEvent('player-left', leftHandler);
     wsEventListeners.push({ event: 'player-left', handler: leftHandler });
@@ -405,8 +543,12 @@ function onRemoteTrack(clientId, stream) {
             audio.autoplay = true;
             voiceChat._audioElements.set(clientId, audio);
         }
-        if (audio.srcObject !== stream) audio.srcObject = stream;
+        if (audio.srcObject !== stream) {
+            audio.srcObject = stream;
+            connectPlayback(clientId, stream);
+        }
         applyPlayback(clientId);
+        updatePositions();
         const playing = audio.play?.();
         if (playing?.catch) playing.catch(() => {
             showToast(i18nText("feature.vtt.voice.yourBrowserBlockedVoicePlaybackClickAnywhere", null, "🔈 Your browser blocked voice playback — click anywhere on the page to hear the table."), 'warning');
@@ -696,6 +838,8 @@ export function cleanupVoice() {
     }
 
     voiceClients.clear();
+    for (const id of [...playbackNodes.keys()]) disconnectPlayback(id);
+    if (playbackCtx) { try { playbackCtx.close(); } catch { /* ignore */ } playbackCtx = null; }
     candidateQueue.clear();
     for (const timer of retryTimers.values()) clearTimeout(timer);
     retryTimers.clear();
@@ -735,5 +879,18 @@ export default {
     setPushToTalk,
     isPushToTalk,
     setClientVolume,
-    toggleClientMute
+    toggleClientMute,
+    getTableSeats,
+    onTableChange,
+    setTableLayout,
+    setSpatialAudio,
+    isSpatialAudio
+};
+
+/** Test hook: drive the positional playback without a live connection. */
+export const _voiceTest = {
+    setSelfId(id) { testSelfId = id; },
+    addClient(id, name) { voiceClients.set(id, { name, speaking: false, connectionState: 'connected' }); },
+    connectPlayback, applyPlayback, updatePositions, playbackNodes,
+    reset() { for (const id of [...playbackNodes.keys()]) disconnectPlayback(id); voiceClients.clear(); tableLayout = {}; testSelfId = null; playbackCtx = null; },
 };

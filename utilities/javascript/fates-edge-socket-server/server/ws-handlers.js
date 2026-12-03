@@ -472,6 +472,8 @@ function setupWSS(wss, appConfig) {
                     case 'module-cleanup':
                     case 'sync-state':
                     case 'combat-status-update':
+                    // Voice table seating -- GM-side only (security.js).
+                    case 'voice-table':
                     case 'scene-status-update':
                     // Effect callout -- a pure announcement, never state.
                     // See security.js's STORY_AUTHORITY_EVENTS.

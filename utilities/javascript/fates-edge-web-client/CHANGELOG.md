@@ -2,6 +2,13 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Voice table and positional voice audio
+
+- 🪑 Voice table, in the VTT next to the voice controls: everyone in voice sits around a round table, with a ring on you and a glow on whoever is speaking. The GM drags people to seats (twelve places around the table; arrow keys move a focused seat) or presses "Space evenly"; the seating is shared with everyone and given to people who join later. Players see the table read-only. Until the GM arranges it, every client seats people the same way (evenly, in a fixed order), and newcomers take the widest gap.
+- Positional audio: each voice now plays through Web Audio, placed by where its owner sits relative to you — the person to your right is heard on your right, the one across the table in front of you. Each listener can turn it off ("🎧 Positional audio", remembered on the device); headphones work best. Per-person volume and "mute for me" act on the same audio path. Browsers without a 3-D panner fall back to left/right panning, and without Web Audio to plain playback.
+- Socket server: a new `voice-table` relay on both transports, limited to GM-side roles like the other story-authority events; a test checks players are refused.
+- Validation: web client 597 tests, socket server 274 tests, all passing.
+
 ## 2026-12-02 — Landing page: real characters, front and centre
 
 - A character section now sits right under the hero. Returning players see their own party as cards — portrait or monogram, heritage, region and Tier, their concept, attribute pips, their strongest roll ("5 dice · Body + Melee"), top skills, talents and Followers, and Harm / Fatigue / Boons meters — with buttons to open the sheet, roll for them on the Dice page, or take them to the table. Newcomers meet the three starters as the same cards, with "Play as …" (adds them to the roster, opens their sheet and selects them for the table) and the Lantern at Dusk quick start.

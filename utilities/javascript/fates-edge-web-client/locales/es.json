@@ -3331,7 +3331,17 @@
     "home.cards.makeYourOwn": "Crea el tuyo",
     "home.cards.startersUnavailable": "No se pudieron cargar los personajes iniciales. Crea el tuyo desde Personajes.",
     "home.cards.adopted": "{{value0}} es tuyo. Su ficha está abierta.",
-    "home.meetTheCharacters": "Conoce a los personajes"
+    "home.meetTheCharacters": "Conoce a los personajes",
+    "vtt.voiceTable.turnVoiceOn": "Activa la voz para sentarte a la mesa.",
+    "vtt.voiceTable.you": "Tú",
+    "vtt.voiceTable.player": "Jugador",
+    "vtt.voiceTable.tableLabel": "Mesa de voz",
+    "vtt.voiceTable.dragHint": "Arrastra a cada persona a su asiento",
+    "vtt.voiceTable.seatedByGm": "El DJ asigna los asientos",
+    "vtt.voiceTable.seatTitleGm": "{{value0}} — arrástralo, o usa ← → para moverlo",
+    "vtt.voiceTable.spatialTitle": "Oye cada voz desde donde se sienta su dueño. Mejor con auriculares.",
+    "vtt.voiceTable.spatial": "🎧 Audio posicional",
+    "vtt.voiceTable.spaceEvenly": "Repartir los asientos"
   },
   "paperImport": {
     "title": "Importar desde papel",

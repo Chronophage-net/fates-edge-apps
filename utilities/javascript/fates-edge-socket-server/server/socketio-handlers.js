@@ -1085,6 +1085,9 @@ function setupSocketIO(io, appConfig) {
             // current scene/combat status) should reach every connected
             // client regardless of which transport they used to connect.
             'scene-status-update', 'combat-status-update',
+            // Voice table seating for positional voice audio (GM-side only;
+            // see security.js STORY_AUTHORITY_EVENTS).
+            'voice-table',
             // Effect callouts (see security.js's STORY_AUTHORITY_EVENTS and
             // the schema note in the web client's DATA_SCHEMA.md). Effect is
             // a NARRATIVE quantity in Fate's Edge -- Scale mismatch moves
