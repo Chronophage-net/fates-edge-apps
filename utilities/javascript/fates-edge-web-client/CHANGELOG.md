@@ -2,6 +2,10 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Ampersands show as "&" again
+
+- Fixed: some English labels showed "&amp;" in place of "&", for example "Toll &amp; Veil · rules &amp; reference" in Games. Nine catalogue strings had the HTML entity, and translations are applied as plain text, so the entity was shown literally. Also fixed in Crafting, Decks and Wiki. A new test keeps HTML entities out of every catalogue.
+
 ## 2026-12-02 — Kanban: column titles escaped
 
 - Fixed: GM Tools' Kanban view inserted column titles from saved, synced data as raw HTML. They are escaped now. Columns whose keys aren't plain identifiers are skipped, because those keys go into the move and remove buttons' handlers. The Kanban page escapes its column titles too.
