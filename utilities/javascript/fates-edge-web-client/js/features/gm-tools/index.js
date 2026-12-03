@@ -1949,10 +1949,12 @@ function resetAllTimers() {
 
 function newSession() {
     const state = getState();
-    if ((state.rollHistory || []).length === 0 && (state.chatHistory || []).length === 0) return showToast(i18nText("feature.gm-tools.noDataToArchive", null, "No data to archive."), 'info');
+    const rolls = [...(state.diceHistory || [])];
+    const chat = [...(state.chatMessages || [])];
+    if (rolls.length === 0 && chat.length === 0) return showToast(i18nText("feature.gm-tools.noDataToArchive", null, "No data to archive."), 'info');
 
     const label = prompt(i18nText("feature.gm-tools.sessionLabel", null, "Session label:"), `Session ${state.sessionId || 1}`) || `Session ${state.sessionId || 1}`;
-    addArchive({ id: Date.now(), timestamp: Date.now(), rollHistory: [...(state.rollHistory || [])], chatHistory: [...(state.chatHistory || [])], label });
+    addArchive({ id: Date.now(), timestamp: Date.now(), rollHistory: rolls, chatHistory: chat, label });
     clearRollHistory();
     clearChatHistory();
     // A new session implies every scene within it has also ended.

@@ -1,181 +1,114 @@
 /**
- * Dashboard feature module - Comprehensive Campaign Dashboard
- * 
- * Integrates: Characters, Timers, Encounters, Factions, Patrons, 
- * Followers, Assets, Scene Tools, VTT, and Campaign Status
+ * Dashboard — the table at a glance.
+ *
+ * What needs attention now (wounds, full Fatigue, Obligation over capacity,
+ * clocks about to fill, fights in progress), the party, the clocks in play,
+ * the encounters in play, and the slower campaign layer (factions, patrons,
+ * followers). Every button is wired here through data-action, so nothing
+ * depends on another feature having been opened first.
  */
 
 import { t as i18nText } from '@core/i18n.js';
-import { getState, saveState } from '@core/state.js';
+import { getState, saveState, addArchive, clearChatHistory, clearDiceHistory } from '@core/state.js';
+import { resetTalentCharges } from '@core/talent-effects.js';
 import { escHtml } from '@core/utils.js';
+import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
+import { logRecordingEvent } from '@core/media.js';
 import { showToast } from '@components/Toast.js';
+import { TIMER_KINDS, TIMER_LOAD, tickAmount, applyTick, fillText } from '../timers/rules.js';
+import { threatLine } from '../encounters/workspace.js';
+import { clocksInPlay, encountersInPlay, obligationRows, allFollowers, attentionItems } from './summary.js';
+
+// Localised labels (keys under feature.dashboard.*).
+const L = (key, fallback, params = null) => i18nText(`feature.dashboard.${key}`, params, fallback);
 
 let container = null;
 let refreshInterval = null;
+let clickHandler = null;
+
+const isGM = () => isGmLikeRole(getMyStoredRole());
+const goTo = hash => { window.location.hash = hash; };
+const handOff = (key, value, hash) => { try { sessionStorage.setItem(key, value); } catch {} goTo(hash); };
 
 // ============================================================
 // RENDER
 // ============================================================
 
+function panel(id, title, body, actions = '') {
+    return `
+        <section class="panel" id="${id}-panel">
+            <div class="panel-header">
+                <h3 class="panel-title">${escHtml(title)}</h3>
+                <div class="panel-actions">${actions}</div>
+            </div>
+            <div id="${id}">${body}</div>
+        </section>`;
+}
+
+const linkBtn = (action, label, style = 'btn-ghost') => `<button type="button" class="btn btn-sm ${style}" data-action="${action}">${escHtml(label)}</button>`;
+
+function quickAction(action, icon, label, desc, gmOnly = false) {
+    if (gmOnly && !isGM()) return '';
+    return `
+        <button type="button" class="quick-action-btn" data-action="${action}">
+            <span class="qa-icon" aria-hidden="true">${icon}</span>
+            <span class="qa-label">${escHtml(label)}</span>
+            <span class="qa-desc">${escHtml(desc)}</span>
+        </button>`;
+}
+
 export function render(el) {
     container = el;
-    
+    const loading = `<span class="text-muted">${escHtml(L('loading', 'Loading…'))}</span>`;
+
     container.innerHTML = `
         <div class="dashboard-modern-layout">
-            <!-- Header -->
             <header class="dashboard-header">
-                <h1 class="page-title" data-i18n="feature.dashboard.theTable">The Table</h1>
-                <p class="page-sub" data-i18n="feature.dashboard.whereTheCampaignStandsTonight">Where the campaign stands tonight.</p>
+                <h1 class="page-title">${escHtml(L('theTable', 'The Table'))}</h1>
+                <p class="page-sub">${escHtml(L('whereTheCampaignStandsTonight', 'Where the campaign stands tonight.'))}</p>
                 <div class="dashboard-status-bar">
-                    <span class="status-badge" id="dash-status" data-i18n="feature.dashboard.live">● Live</span>
-                    <span class="status-badge" id="dash-sync-status" data-i18n="feature.dashboard.local">● Local</span>
-                    <span class="status-badge" id="dash-timestamp">Updated: ${new Date().toLocaleTimeString()}</span>
+                    <span class="status-badge">${escHtml(isGM() ? L('roleGm', 'GM view') : L('rolePlayer', 'Player view'))}</span>
+                    <span class="status-badge" id="dash-timestamp"></span>
+                    <button type="button" class="btn btn-xs btn-ghost" data-action="refresh" aria-label="${escHtml(L('refresh', 'Refresh'))}">🔄</button>
                 </div>
             </header>
 
-            <!-- Stats Grid -->
-            <div class="dashboard-stats-grid" id="dash-stats">
-                ${renderStats()}
-            </div>
+            <div class="dashboard-stats-grid" id="dash-stats"></div>
 
-            <!-- Quick Actions (Player‑Facing) -->
-            <div class="panel" id="dash-actions-panel">
-                <div class="panel-header">
-                    <h3 class="panel-title" data-i18n="feature.dashboard.toHand">To hand</h3>
-                    <div class="panel-actions">
-                        <button class="btn btn-sm btn-ghost" onclick="window.dashboardRefresh()">🔄</button>
-                    </div>
-                </div>
-                
-                <!-- Quick Action Buttons -->
+            ${panel('dash-attention', L('needsAttention', 'Needs attention'), loading)}
+
+            <section class="panel" id="dash-actions-panel">
+                <div class="panel-header"><h3 class="panel-title">${escHtml(L('toHand', 'To hand'))}</h3></div>
                 <div class="quick-actions-grid">
-                    <button class="quick-action-btn" onclick="window.sceneEndTrimBoons()">
-                        <span class="qa-icon">✂️</span>
-                        <span class="qa-label" data-i18n="feature.dashboard.trimBoons">Trim Boons</span>
-                        <span class="qa-desc">Set all Boons to 2</span>
-                    </button>
-                    <button class="quick-action-btn" onclick="window.resetAllTimers()">
-                        <span class="qa-icon" aria-hidden="true">&#9719;</span>
-                        <span class="qa-label" data-i18n="feature.dashboard.resetTimers">Reset Timers</span>
-                        <span class="qa-desc">Zero all timers</span>
-                    </button>
-                    <button class="quick-action-btn" onclick="window.newSession()">
-                        <span class="qa-icon" aria-hidden="true">&#9707;</span>
-                        <span class="qa-label" data-i18n="feature.dashboard.newSession">New Session</span>
-                        <span class="qa-desc">Archive and reset</span>
-                    </button>
-                    <button class="quick-action-btn" onclick="window.openCombatTracker()">
-                        <span class="qa-icon" aria-hidden="true">&#8224;</span>
-                        <span class="qa-label" data-i18n="feature.dashboard.combatTracker">Combat Tracker</span>
-                        <span class="qa-desc">Open combat tracker</span>
-                    </button>
-                    <button class="quick-action-btn" onclick="window.location.hash='dice'">
-                        <span class="qa-icon">🎲</span>
-                        <span class="qa-label" data-i18n="feature.dashboard.diceRoller">Dice Roller</span>
-                        <span class="qa-desc">Roll some dice</span>
-                    </button>
-                    <button class="quick-action-btn" onclick="window.location.hash='vtt'">
-                        <span class="qa-icon">🌐</span>
-                        <span class="qa-label" data-i18n="feature.dashboard.vtt">VTT</span>
-                        <span class="qa-desc">Virtual Tabletop</span>
-                    </button>
-                    <button class="quick-action-btn" onclick="window.location.hash='whiteboard'">
-                        <span class="qa-icon">✏️</span>
-                        <span class="qa-label" data-i18n="feature.dashboard.whiteboard">Whiteboard</span>
-                        <span class="qa-desc">Visual planning</span>
-                    </button>
+                    ${quickAction('end-scene', '✂️', L('endScene', 'End the scene'), L('endSceneDesc', 'Boons down to 2; once-per-scene talents back'), true)}
+                    ${quickAction('new-session', '&#9707;', L('newSession', 'New Session'), L('newSessionDesc', 'Archive rolls and chat; refresh talents'), true)}
+                    ${quickAction('open-encounters', '&#8224;', L('encounters', 'Encounters'), L('encountersDesc', 'Prepare or run a scene'))}
+                    ${quickAction('open-timers', '&#9719;', L('timers', 'Timers'), L('timersDesc', 'Progress, threat and contest clocks'))}
+                    ${quickAction('open-dice', '🎲', L('diceRoller', 'Dice Roller'), L('diceRollerDesc', 'Roll with odds shown first'))}
+                    ${quickAction('open-vtt', '🌐', L('vtt', 'VTT'), L('vttDesc', 'Virtual Tabletop'))}
+                    ${quickAction('open-whiteboard', '✏️', L('whiteboard', 'Whiteboard'), L('whiteboardDesc', 'Maps and visual planning'))}
                 </div>
-            </div>
+            </section>
 
-            <!-- Main Grid -->
             <div class="dashboard-main-grid">
-                <!-- Left Column -->
                 <div class="dashboard-left">
-                    <!-- Characters -->
-                    <div class="panel" id="dash-characters-panel">
-                        <div class="panel-header">
-                            <h3 class="panel-title" data-i18n="feature.dashboard.characters">Characters</h3>
-                            <div class="panel-actions">
-                                <button class="btn btn-sm btn-ghost" onclick="window.dashboardRefresh()">🔄</button>
-                                <button class="btn btn-sm btn-primary" onclick="window.openCharacterBuilder()" data-i18n="feature.dashboard.new">+ New</button>
-                            </div>
-                        </div>
-                        <div id="dash-chars"><span class="text-muted" data-i18n="feature.dashboard.loading">Loading…</span></div>
-                    </div>
-
-                    <!-- Active Timers -->
-                    <div class="panel" id="dash-timers-panel">
-                        <div class="panel-header">
-                            <h3 class="panel-title" data-i18n="feature.dashboard.running">Running</h3>
-                            <div class="panel-actions">
-                                <button class="btn btn-sm btn-ghost" onclick="window.dashboardRefresh()">🔄</button>
-                                <button class="btn btn-sm btn-primary" onclick="window.addTimerFromDash()" data-i18n="feature.dashboard.add">+ Add</button>
-                            </div>
-                        </div>
-                        <div id="dash-timers"><span class="text-muted" data-i18n="feature.dashboard.nothingRunningQuietSeason">Nothing running. Quiet season.</span></div>
-                    </div>
-
-                    <!-- Active Encounters -->
-                    <div class="panel" id="dash-encounters-panel">
-                        <div class="panel-header">
-                            <h3 class="panel-title" data-i18n="feature.dashboard.inPlay">In play</h3>
-                            <div class="panel-actions">
-                                <button class="btn btn-sm btn-ghost" onclick="window.dashboardRefresh()">🔄</button>
-                                <button class="btn btn-sm btn-primary" onclick="window.addEncounterFromDash()" data-i18n="feature.dashboard.add">+ Add</button>
-                            </div>
-                        </div>
-                        <div id="dash-encounters"><span class="text-muted" data-i18n="feature.dashboard.nothingInPlay">Nothing in play.</span></div>
-                    </div>
+                    ${panel('dash-chars', L('characters', 'Characters'), loading, linkBtn('new-character', L('new', '+ New'), 'btn-primary'))}
+                    ${panel('dash-timers', L('clocksInPlay', 'Clocks in play'), loading, linkBtn('open-timers', L('manage', 'Manage'), 'btn-primary'))}
+                    ${panel('dash-encounters', L('encountersInPlay', 'Encounters in play'), loading, linkBtn('open-encounters', L('manage', 'Manage'), 'btn-primary'))}
                 </div>
-
-                <!-- Right Column -->
                 <div class="dashboard-right">
-                    <!-- Factions -->
-                    <div class="panel" id="dash-factions-panel">
-                        <div class="panel-header">
-                            <h3 class="panel-title" data-i18n="feature.dashboard.factions">🏛️ Factions</h3>
-                            <div class="panel-actions">
-                                <button class="btn btn-sm btn-ghost" onclick="window.dashboardRefresh()">🔄</button>
-                                <button class="btn btn-sm btn-primary" onclick="window.openFactions()" data-i18n="feature.dashboard.viewAll">View All</button>
-                            </div>
-                        </div>
-                        <div id="dash-factions"><span class="text-muted" data-i18n="feature.dashboard.noFactionsBeingWatchedYet">No factions being watched yet.</span></div>
-                    </div>
-
-                    <!-- Patrons -->
-                    <div class="panel" id="dash-patrons-panel">
-                        <div class="panel-header">
-                            <h3 class="panel-title" data-i18n="feature.dashboard.patrons">🌟 Patrons</h3>
-                            <div class="panel-actions">
-                                <button class="btn btn-sm btn-ghost" onclick="window.dashboardRefresh()">🔄</button>
-                                <button class="btn btn-sm btn-primary" onclick="window.openPatrons()" data-i18n="feature.dashboard.viewAll">View All</button>
-                            </div>
-                        </div>
-                        <div id="dash-patrons"><span class="text-muted" data-i18n="feature.dashboard.nobodyIsListeningYet">Nobody is listening yet.</span></div>
-                    </div>
-
-                    <!-- Followers & Assets -->
-                    <div class="panel" id="dash-followers-assets-panel">
-                        <div class="panel-header">
-                            <h3 class="panel-title" data-i18n="feature.dashboard.followersAndAssets">Followers and assets</h3>
-                            <div class="panel-actions">
-                                <button class="btn btn-sm btn-ghost" onclick="window.dashboardRefresh()">🔄</button>
-                                <button class="btn btn-sm btn-primary" onclick="window.openFactions()" data-i18n="feature.dashboard.manage">Manage</button>
-                            </div>
-                        </div>
-                        <div id="dash-followers-assets"><span class="text-muted" data-i18n="feature.dashboard.noFollowersOrAssets">No followers or assets.</span></div>
-                    </div>
+                    ${panel('dash-factions', L('factions', '🏛️ Factions'), loading, linkBtn('open-factions', L('viewAll', 'View All'), 'btn-primary'))}
+                    ${panel('dash-patrons', L('obligation', '🌟 Patrons and Obligation'), loading, linkBtn('open-patrons', L('viewAll', 'View All'), 'btn-primary'))}
+                    ${panel('dash-followers-assets', L('followersAndAssets', 'Followers and assets'), loading, linkBtn('open-factions', L('manage', 'Manage'), 'btn-primary'))}
                 </div>
             </div>
         </div>
     `;
-    
-    // Inject dashboard styles
+
     injectDashboardStyles();
-    
+    attachEvents();
     update();
     startAutoRefresh();
-    attachEvents();
 }
 
 // ============================================================
@@ -547,419 +480,378 @@ function injectDashboardStyles() {
         .follower-state, .asset-status {
             font-size: 0.6rem;
         }
+
+        /* Needs attention, rows as buttons, warnings */
+        .dash-attention-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+        .dash-attention { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.6rem; border-radius: 6px; background: var(--bg4); border-inline-start: 3px solid var(--text2); }
+        .dash-attention.is-danger { border-inline-start-color: var(--red); }
+        .dash-attention.is-warn { border-inline-start-color: var(--orange); }
+        .dash-attention.is-info { border-inline-start-color: var(--gold); }
+        .dash-attention-text { flex: 1; }
+        .dash-row-main { all: unset; cursor: pointer; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+        .dash-row-main:focus-visible, .stat-card:focus-visible, .dashboard-faction-item:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+        button.stat-card, button.dashboard-faction-item { font: inherit; color: inherit; text-align: inherit; cursor: pointer; width: 100%; }
+        .dashboard-char-item.is-out { opacity: 0.6; }
+        .char-stat.is-bad { color: var(--red); }
+        .char-stat.is-warn { color: var(--orange); }
+        .dash-load-warning { color: var(--orange); font-size: 0.85rem; margin: 0 0 0.4rem; }
+        .dashboard-patron-item.is-over .patron-domain { color: var(--red); }
+        .hc-link { all: unset; cursor: pointer; text-decoration: underline; }
     `;
     document.head.appendChild(styles);
 }
 
 // ============================================================
-// STATS
+// PANELS
 // ============================================================
 
-function renderStats() {
-    const state = getState();
-    const characters = state.characters || [];
+function statCard(icon, value, label, sub = '', action = '') {
+    const tag = action ? 'button type="button"' : 'div';
+    const close = action ? 'button' : 'div';
+    return `<${tag} class="stat-card"${action ? ` data-action="${action}"` : ''}>
+        <span class="stat-icon" aria-hidden="true">${icon}</span>
+        <span class="stat-value">${escHtml(String(value))}</span>
+        <span class="stat-label">${escHtml(label)}</span>
+        ${sub ? `<span class="stat-sub">${escHtml(sub)}</span>` : ''}
+    </${close}>`;
+}
+
+function renderStats(state) {
     const timers = state.timers || [];
-    const encounters = state.encounters || [];
-    const factions = state.factions?.factions || [];
-    const patrons = state.patrons?.cosmic || [];
-    const followers = state.factions?.followers || [];
-    const assets = state.factions?.assets || [];
-    
-    const activeTimers = timers.filter(t => t.current < t.segments);
-    const completedTimers = timers.filter(t => t.current >= t.segments);
-    
+    const clocks = clocksInPlay(timers);
+    const shelved = timers.filter(t => t.active === false).length;
+    const encounters = encountersInPlay(state.encounters || []);
+    const running = encounters.filter(e => e.trackerSession).length;
+    const followers = allFollowers(state);
+    const rolls = (state.diceHistory || []).length;
+    return [
+        statCard('&#10022;', (state.characters || []).length, L('characters', 'Characters'), '', 'open-characters'),
+        statCard('&#9719;', clocks.length, L('clocksStat', 'Clocks in play'), shelved ? L('shelvedSub', 'Shelved: {{value0}}', { value0: shelved }) : '', 'open-timers'),
+        statCard('&#8224;', encounters.length, L('encountersStat', 'Encounters'), running ? L('runningSub', 'Running: {{value0}}', { value0: running }) : '', 'open-encounters'),
+        statCard('🏛️', (state.factions?.factions || []).length, L('factions_121cs', 'Factions'), '', 'open-factions'),
+        statCard('&#10022;', followers.length, L('followers', 'Followers'), '', 'open-factions'),
+        statCard('&#8801;', rolls, L('rolls', 'Rolls'), L('chatSub', 'Chat: {{value0}}', { value0: (state.chatMessages || []).length }), 'open-dice'),
+    ].join('');
+}
+
+const ATTENTION_TEXT = {
+    harm3: i => L('att.harm3', '{{value0}} is taken out (Harm 3).', { value0: i.name }),
+    harm2: i => L('att.harm2', '{{value0}} is badly hurt (Harm 2).', { value0: i.name }),
+    fatigueFull: i => L('att.fatigueFull', '{{value0}} has no Fatigue left to take.', { value0: i.name }),
+    boonsOverScene: i => L('att.boonsOverScene', '{{value0}} holds {{value1}} Boons; the scene end trims them to 2.', { value0: i.name, value1: i.value }),
+    obligationOver: i => L('att.obligationOver', '{{value0}} owes Obligation {{value1}}, over their capacity of {{value2}}.', { value0: i.name, value1: i.value, value2: i.cap }),
+    clockNearFull: i => L('att.clockNearFull', '“{{value0}}” is one segment from full.', { value0: i.name }),
+    clockNearDone: i => L('att.clockNearDone', '“{{value0}}” is one segment from done.', { value0: i.name }),
+    tooManyClocks: i => L('att.tooManyClocks', 'Clocks in play: {{value0}}. Shelve some — no more than {{value1}} at once.', { value0: i.value, value1: i.cap }),
+    encounterRunning: i => L('att.encounterRunning', '“{{value0}}” is under way (round {{value1}}).', { value0: i.name, value1: i.value }),
+};
+const LEVEL_ICON = { danger: '⛔', warn: '⚠️', info: 'ℹ️' };
+
+function renderAttention(state) {
+    const items = attentionItems(state);
+    if (!items.length) return `<p class="text-muted dash-calm">${escHtml(L('allCalm', 'Nothing pressing. Everyone is on their feet and no clock is about to fill.'))}</p>`;
+    return `<ul class="dash-attention-list">${items.map(i => `
+        <li class="dash-attention is-${i.level}">
+            <span aria-hidden="true">${LEVEL_ICON[i.level]}</span>
+            <span class="dash-attention-text">${escHtml(ATTENTION_TEXT[i.key]?.(i) || i.key)}</span>
+            ${i.action ? `<button type="button" class="btn btn-xs btn-ghost" data-action="${i.action}" data-id="${escHtml(String(i.id || ''))}">${escHtml(L('go', 'Go →'))}</button>` : ''}
+        </li>`).join('')}</ul>`;
+}
+
+function renderCharacters(state) {
+    const chars = state.characters || [];
+    if (!chars.length) return `<p class="text-muted">${escHtml(L('noCharacters', 'No characters yet.'))} <button type="button" class="btn btn-xs btn-primary" data-action="new-character">${escHtml(L('makeOne', 'Make one'))}</button></p>`;
+    return chars.map(c => {
+        const id = escHtml(String(c.id || ''));
+        const harm = Number(c.harm) || 0, fatigue = Number(c.fatigue) || 0, boons = Number(c.boons) || 0;
+        const fmax = Math.max(1, Number(c.fatigueMax || c.body || 1));
+        return `
+            <div class="dashboard-char-item${harm >= 3 ? ' is-out' : ''}">
+                <button type="button" class="dash-row-main" data-action="open-character" data-id="${id}">
+                    <span class="char-name">${escHtml(c.name || L('unnamed', 'Unnamed'))}</span>
+                    <span class="char-detail">${escHtml([c.heritage, c.region].filter(Boolean).join(' · '))}</span>
+                </button>
+                <div class="char-stats">
+                    <span class="char-stat ${harm >= 2 ? 'is-bad' : ''}" title="${escHtml(L('harm', 'Harm'))}">❤️ ${harm}/3</span>
+                    <span class="char-stat ${fatigue >= fmax ? 'is-bad' : ''}" title="${escHtml(L('fatigue', 'Fatigue'))}">&#9650; ${fatigue}/${fmax}</span>
+                    <span class="char-stat ${boons > 2 ? 'is-warn' : ''}" title="${escHtml(L('boons', 'Boons'))}">🪙 ${boons}</span>
+                    <button type="button" class="btn btn-xs btn-ghost" data-action="roll-as" data-id="${id}" aria-label="${escHtml(L('rollAs', 'Roll as {{value0}}', { value0: c.name || '' }))}">🎲</button>
+                </div>
+            </div>`;
+    }).join('');
+}
+
+function renderTimers(state) {
+    const timers = state.timers || [];
+    const clocks = clocksInPlay(timers);
+    const shelved = timers.filter(t => t.active === false).length;
+    const full = timers.filter(t => t.active !== false && (Number(t.current) || 0) >= (Number(t.segments) || 1)).length;
+    const gm = isGM();
+    const foot = [shelved && L('shelvedSub', 'Shelved: {{value0}}', { value0: shelved }), full && L('fullSub', 'Full: {{value0}}', { value0: full })].filter(Boolean).join(' · ');
+    if (!clocks.length) return `<p class="text-muted">${escHtml(L('nothingRunningQuietSeason', 'Nothing running. Quiet season.'))}${foot ? ` ${escHtml(foot)}` : ''}</p>`;
     return `
-        <div class="stat-card">
-            <span class="stat-icon" aria-hidden="true">&#10022;</span>
-            <span class="stat-value">${characters.length}</span>
-            <span class="stat-label" data-i18n="feature.dashboard.characters">Characters</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-icon" aria-hidden="true">&#9719;</span>
-            <span class="stat-value">${activeTimers.length}</span>
-            <span class="stat-label" data-i18n="feature.dashboard.activeTimers">Active Timers</span>
-            <span class="stat-sub">${completedTimers.length} completed</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-icon" aria-hidden="true">&#8224;</span>
-            <span class="stat-value">${encounters.length}</span>
-            <span class="stat-label" data-i18n="feature.dashboard.encounters">Encounters</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-icon">🏛️</span>
-            <span class="stat-value">${factions.length}</span>
-            <span class="stat-label" data-i18n="feature.dashboard.factions_121cs">Factions</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-icon">🌟</span>
-            <span class="stat-value">${patrons.length}</span>
-            <span class="stat-label" data-i18n="feature.dashboard.patrons_1nmsr">Patrons</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-icon" aria-hidden="true">&#10022;</span>
-            <span class="stat-value">${followers.length}</span>
-            <span class="stat-label" data-i18n="feature.dashboard.followers">Followers</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-icon" aria-hidden="true">&#9707;</span>
-            <span class="stat-value">${assets.length}</span>
-            <span class="stat-label" data-i18n="feature.dashboard.assets">Assets</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-icon" aria-hidden="true">&#8801;</span>
-            <span class="stat-value">${state.rollHistory?.length || 0}</span>
-            <span class="stat-label" data-i18n="feature.dashboard.rolls">Rolls</span>
-            <span class="stat-sub">${state.chatHistory?.length || 0} chat</span>
-        </div>
-    `;
+        ${clocks.length > TIMER_LOAD ? `<p class="dash-load-warning">⚠️ ${escHtml(L('loadWarning', 'More than {{value0}} clocks in play — shelve the ones not in this scene.', { value0: TIMER_LOAD }))}</p>` : ''}
+        ${clocks.map(t => {
+            const kind = TIMER_KINDS[t.kind] || TIMER_KINDS.clock;
+            const segs = Math.max(1, Number(t.segments) || 1), cur = Number(t.current) || 0;
+            const id = escHtml(String(t.id));
+            return `
+            <div class="dashboard-timer-item kind-${escHtml(t.kind || 'clock')}">
+                <div class="timer-info">
+                    <span class="timer-name"><span aria-hidden="true">${kind.icon}</span> ${escHtml(t.name || '')}</span>
+                    <span class="timer-progress-text">${cur}/${segs}</span>
+                </div>
+                <div class="timer-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="${segs}" aria-valuenow="${cur}">
+                    <div class="timer-bar-fill ${segs - cur <= 1 ? 'urgent' : ''}" style="width:${(cur / segs) * 100}%;"></div>
+                </div>
+                ${gm ? `<div class="timer-actions">
+                    <button type="button" class="btn btn-xs btn-ghost" data-action="tick" data-result="clean" data-id="${id}" title="${escHtml(L('tickClean', 'Clean Success: +2'))}">+2</button>
+                    <button type="button" class="btn btn-xs btn-ghost" data-action="tick" data-result="partial" data-id="${id}" title="${escHtml(L('tickPartial', 'Partial, or the GM spends Story Beats: +1'))}">+1</button>
+                    <button type="button" class="btn btn-xs btn-ghost" data-action="tick" data-result="back" data-id="${id}" title="${escHtml(L('tickBack', 'Wind back one'))}">−1</button>
+                    <button type="button" class="btn btn-xs btn-ghost" data-action="shelve" data-id="${id}" title="${escHtml(L('shelve', 'Shelve until it matters again'))}">⏸</button>
+                </div>` : ''}
+            </div>`;
+        }).join('')}
+        ${foot ? `<p class="text-muted text-sm">${escHtml(foot)}</p>` : ''}`;
+}
+
+function renderEncounters(state) {
+    const list = encountersInPlay(state.encounters || []);
+    if (!list.length) return `<p class="text-muted">${escHtml(L('noEncounters', 'Nothing in play. Open Encounters to prepare a scene.'))}</p>`;
+    return list.slice(0, 5).map(e => {
+        const id = escHtml(String(e.id));
+        const running = !!e.trackerSession;
+        const status = running ? L('statusRunning', 'Round {{value0}}', { value0: Number(e.trackerSession.round) || 1 }) : (e.status || 'draft') === 'active' ? L('statusActive', 'Active') : L('statusDraft', 'Draft');
+        return `
+            <div class="dashboard-encounter-item">
+                <button type="button" class="dash-row-main" data-action="open-encounter" data-id="${id}">
+                    <span class="encounter-name">${escHtml(e.title || e.name || L('untitled', 'Untitled'))}</span>
+                    <span class="encounter-detail">${escHtml(threatLine(e.adversaries || []))}${e.location ? ` · 📍 ${escHtml(e.location)}` : ''}</span>
+                </button>
+                <span class="encounter-status ${running ? 'active' : ''}">${escHtml(status)}</span>
+                ${isGM() ? `<button type="button" class="btn btn-xs btn-primary" data-action="run-encounter" data-id="${id}">${escHtml(running ? L('resume', 'Resume') : L('run', 'Run'))}</button>` : ''}
+            </div>`;
+    }).join('');
+}
+
+const STANDING = [
+    [2, 'ally', 'var(--green)'], [1, 'friendly', 'var(--green)'], [0, 'neutral', 'var(--text2)'],
+    [-1, 'unfriendly', 'var(--orange)'], [-Infinity, 'hostile', 'var(--red)'],
+];
+
+function renderFactions(state) {
+    const factions = state.factions?.factions || [];
+    if (!factions.length) return `<p class="text-muted">${escHtml(L('noFactions', 'No factions tracked. Add them under Factions & Assets.'))}</p>`;
+    return factions.slice(0, 4).map(f => {
+        const standing = Number(f.standing) || 0;
+        const [, key, colour] = STANDING.find(([min]) => standing >= min);
+        const cur = Number(f.agendaTimer?.current) || 0, segs = Math.max(1, Number(f.agendaTimer?.segments) || 6);
+        return `
+            <button type="button" class="dashboard-faction-item" data-action="open-faction" data-id="${escHtml(String(f.id))}">
+                <span class="faction-info">
+                    <span class="faction-icon" aria-hidden="true">${escHtml(f.icon || '🏛️')}</span>
+                    <span class="faction-name">${escHtml(f.name || '')}</span>
+                    <span class="faction-standing" style="color:${colour};">${escHtml(L(`standing.${key}`, key))}</span>
+                </span>
+                ${f.agenda ? `<span class="faction-agenda">${escHtml(f.agenda)}</span>` : ''}
+                <span class="faction-timer-mini">&#9719; ${cur}/${segs}
+                    <span class="timer-bar-track mini"><span class="timer-bar-fill" style="width:${(cur / segs) * 100}%;"></span></span>
+                </span>
+            </button>`;
+    }).join('');
+}
+
+function renderPatrons(state) {
+    const rows = obligationRows(state);
+    const ledger = state.patrons?.obligation || {};
+    const all = ['cosmic', 'terrestrial', 'faiths'].flatMap(k => state.patrons?.[k] || []);
+    const patronName = pid => all.find(p => p.id === pid)?.name || pid;
+    if (!rows.length) return `<p class="text-muted">${escHtml(L('noObligation', 'Nobody owes a patron anything yet. Obligation shows here once it is tracked.'))}</p>`;
+    return rows.map(r => {
+        const debts = Object.entries(ledger[r.id] || {}).filter(([, v]) => Number(v) > 0);
+        return `
+            <div class="dashboard-patron-item${r.over ? ' is-over' : ''}">
+                <div class="patron-info">
+                    <span class="patron-name">${escHtml(r.name || '')}</span>
+                    <span class="patron-domain">${escHtml(L('obligationOf', 'Obligation {{value0}} of {{value1}}', { value0: r.total, value1: r.capacity }))}</span>
+                </div>
+                <div class="timer-bar-track mini"><div class="timer-bar-fill ${r.over ? 'urgent' : ''}" style="width:${Math.min(100, (r.total / Math.max(1, r.capacity)) * 100)}%;"></div></div>
+                ${debts.length ? `<div class="patron-detail">${debts.map(([pid, v]) => `<button type="button" class="hc-link" data-action="open-patron" data-id="${escHtml(pid)}">${escHtml(patronName(pid))} ${Number(v)}</button>`).join(' · ')}</div>` : ''}
+            </div>`;
+    }).join('');
+}
+
+function renderFollowersAssets(state) {
+    const followers = allFollowers(state);
+    const assets = state.factions?.assets || [];
+    if (!followers.length && !assets.length) return `<p class="text-muted">${escHtml(L('noFollowersOrAssets', 'No followers or assets.'))}</p>`;
+    const loyaltyIcon = { faithful: '💚', strained: '⚠️' };
+    const fitnessIcon = { ready: '✅', hurt: '🩹' };
+    const assetIcon = { maintained: '✅', neglected: '⚠️' };
+    return `
+        ${followers.length ? `<div class="dash-followers-list">${followers.slice(0, 6).map(f => `
+            <div class="dash-follower-item">
+                <span class="follower-name">${escHtml(f.name || '')}</span>
+                <span class="follower-cap">${escHtml(L('cap', 'Cap {{value0}}', { value0: Number(f.cap) || 1 }))}</span>
+                ${f.owner ? `<span class="follower-state">${escHtml(L('with', 'with {{value0}}', { value0: f.owner }))}</span>` : ''}
+                ${f.loyalty ? `<span class="follower-state">${loyaltyIcon[f.loyalty] || '💔'} ${escHtml(f.loyalty)}</span>` : ''}
+                ${f.fitness ? `<span class="follower-state">${fitnessIcon[f.fitness] || '❌'} ${escHtml(f.fitness)}</span>` : ''}
+            </div>`).join('')}</div>` : ''}
+        ${assets.length ? `<div class="dash-assets-list">${assets.slice(0, 4).map(a => `
+            <div class="dash-asset-item">
+                <span class="asset-name">${escHtml(a.name || '')}</span>
+                <span class="asset-tier">${escHtml(a.tier || 'Minor')}</span>
+                <span class="asset-status">${assetIcon[a.status || 'maintained'] || '❌'} ${escHtml(a.status || 'maintained')}</span>
+            </div>`).join('')}</div>` : ''}`;
 }
 
 // ============================================================
 // UPDATE
 // ============================================================
 
+const PANELS = [
+    ['dash-stats', renderStats], ['dash-attention', renderAttention], ['dash-chars', renderCharacters],
+    ['dash-timers', renderTimers], ['dash-encounters', renderEncounters], ['dash-factions', renderFactions],
+    ['dash-patrons', renderPatrons], ['dash-followers-assets', renderFollowersAssets],
+];
+
 export function update() {
-    updateCharacters();
-    updateTimers();
-    updateEncounters();
-    updateFactions();
-    updatePatrons();
-    updateFollowersAssets();
-    updateStats();
-}
-
-function updateCharacters() {
+    if (!container) return;
     const state = getState();
-    const el = document.getElementById('dash-chars');
-    if (!el) return;
-    
-    const chars = state.characters || [];
-    if (chars.length === 0) {
-        el.innerHTML = '<span class="text-muted">No characters yet. Open Characters to make one.</span>';
-        return;
+    for (const [id, draw] of PANELS) {
+        const el = container.querySelector(`#${id}`);
+        if (el) el.innerHTML = draw(state);
     }
-    
-    el.innerHTML = chars.map(c => {
-        const boons = c.boons || 0;
-        const fatigue = c.fatigue || 0;
-        const harm = c.harm || 0;
-        const boonClass = boons >= 3 ? 'boon-high' : boons >= 1 ? 'boon-mid' : 'boon-low';
-        const fatigueClass = fatigue >= 3 ? 'fatigue-high' : fatigue >= 1 ? 'fatigue-mid' : 'fatigue-low';
-        
-        return `
-            <div class="dashboard-char-item" onclick="window.openCharacter('${c.id}')">
-                <div class="char-info">
-                    <span class="char-name">${escHtml(c.name || 'Unnamed')}</span>
-                    <span class="char-detail">${escHtml(c.heritage || '')} · Tier ${c.tier || 'I'}</span>
-                </div>
-                <div class="char-stats">
-                    <span class="char-stat boon ${boonClass}" title="Boons">🪙 ${boons}</span>
-                    <span class="char-stat fatigue ${fatigueClass}" title="Fatigue">&#9650; ${fatigue}</span>
-                    <span class="char-stat harm" title="Harm" data-i18n-attr="title:feature.dashboard.harm">❤️ ${harm}</span>
-                    ${c.vtt ? '<span class="char-stat vtt" title="VTT Connected">🟢</span>' : ''}
-                </div>
-            </div>
-        `;
-    }).join('');
-}
-
-function updateTimers() {
-    const state = getState();
-    const el = document.getElementById('dash-timers');
-    if (!el) return;
-    
-    const timers = state.timers || [];
-    const active = timers.filter(t => t.current < t.segments);
-    
-    if (active.length === 0) {
-        const completed = timers.filter(t => t.current >= t.segments);
-        el.innerHTML = `<span class="text-muted">No active timers.${completed.length > 0 ? ` ${completed.length} completed.` : ''}</span>`;
-        return;
-    }
-    
-    el.innerHTML = active.map(t => {
-        const pct = (t.current / t.segments) * 100;
-        const isUrgent = pct >= 80;
-        return `
-            <div class="dashboard-timer-item">
-                <div class="timer-info">
-                    <span class="timer-name">${escHtml(t.name)}</span>
-                    <span class="timer-progress-text">${t.current}/${t.segments}</span>
-                </div>
-                <div class="timer-bar-track">
-                    <div class="timer-bar-fill ${isUrgent ? 'urgent' : ''}" style="width:${pct}%;"></div>
-                </div>
-                <div class="timer-actions">
-                    <button class="btn btn-xs btn-ghost" onclick="window.tickTimer('${t.id}')">+1</button>
-                    <button class="btn btn-xs btn-ghost" onclick="window.completeTimer('${t.id}')">✓</button>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
-
-function updateEncounters() {
-    const state = getState();
-    const el = document.getElementById('dash-encounters');
-    if (!el) return;
-    
-    const encounters = state.encounters || [];
-    if (encounters.length === 0) {
-        el.innerHTML = '<span class="text-muted">No active encounters. Open Encounters to prepare one.</span>';
-        return;
-    }
-    
-    el.innerHTML = encounters.slice(0, 5).map(e => {
-        const status = e.status || 'active';
-        const statusClass = status === 'active' ? 'active' : status === 'resolved' ? 'resolved' : 'failed';
-        const adversaryCount = e.adversaries?.length || 0;
-        
-        return `
-            <div class="dashboard-encounter-item" onclick="window.openEncounter('${e.id}')">
-                <div class="encounter-info">
-                    <span class="encounter-name">${escHtml(e.name)}</span>
-                    <span class="encounter-status ${statusClass}">${status}</span>
-                </div>
-                <div class="encounter-detail">
-                    <span class="encounter-adversaries">👾 ${adversaryCount} adversaries</span>
-                    ${e.location ? `<span class="encounter-location">📍 ${escHtml(e.location)}</span>` : ''}
-                </div>
-                <div class="encounter-actions">
-                    <button class="btn btn-xs btn-primary" onclick="event.stopPropagation();window.openCombatTrackerForEncounter('${e.id}')">&#8224; Track</button>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
-
-function updateFactions() {
-    const state = getState();
-    const el = document.getElementById('dash-factions');
-    if (!el) return;
-    
-    const factions = state.factions?.factions || [];
-    if (factions.length === 0) {
-        el.innerHTML = '<span class="text-muted">No factions tracked. Add them under Factions &amp; Assets.</span>';
-        return;
-    }
-    
-    el.innerHTML = factions.slice(0, 4).map(f => {
-        const standing = f.standing || 0;
-        const standingLabel = standing >= 2 ? 'ally' : standing >= 1 ? 'friendly' : standing >= 0 ? 'neutral' : standing >= -1 ? 'unfriendly' : 'hostile';
-        const standingColor = standing >= 2 ? 'var(--green)' : standing >= 1 ? '#8ac49a' : standing >= 0 ? 'var(--text2)' : standing >= -1 ? 'var(--orange)' : 'var(--red)';
-        
-        return `
-            <div class="dashboard-faction-item" onclick="window.openFactionDetail('${f.id}')">
-                <div class="faction-info">
-                    <span class="faction-icon">${f.icon || '🏛️'}</span>
-                    <span class="faction-name">${escHtml(f.name)}</span>
-                    <span class="faction-standing" style="color:${standingColor};">${standingLabel}</span>
-                </div>
-                <div class="faction-agenda">${escHtml(f.agenda || 'No agenda')}</div>
-                <div class="faction-timer-mini">
-                    &#9719; ${f.agendaTimer?.current || 0}/${f.agendaTimer?.segments || 6}
-                    <div class="timer-bar-track mini">
-                        <div class="timer-bar-fill" style="width:${((f.agendaTimer?.current || 0) / (f.agendaTimer?.segments || 6)) * 100}%;"></div>
-                    </div>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
-
-function updatePatrons() {
-    const state = getState();
-    const el = document.getElementById('dash-patrons');
-    if (!el) return;
-    
-    const patrons = state.patrons?.cosmic || [];
-    if (patrons.length === 0) {
-        el.innerHTML = '<span class="text-muted">No patrons loaded. Add some in the Patrons module!</span>';
-        return;
-    }
-    
-    el.innerHTML = patrons.slice(0, 4).map(p => {
-        const ritesCount = p.rites?.length || 0;
-        const rivalsCount = p.rivals?.length || 0;
-        
-        return `
-            <div class="dashboard-patron-item" onclick="window.openPatronDetail('${p.id}')">
-                <div class="patron-info">
-                    <span class="patron-icon">${p.icon || '🌟'}</span>
-                    <span class="patron-name">${escHtml(p.name)}</span>
-                    <span class="patron-domain">${escHtml(p.domain || '')}</span>
-                </div>
-                <div class="patron-detail">
-                    <span class="patron-rites">🔮 ${ritesCount} rites</span>
-                    ${rivalsCount > 0 ? `<span class="patron-rivals">&#8224; ${rivalsCount} rivals</span>` : ''}
-                </div>
-            </div>
-        `;
-    }).join('');
-}
-
-function updateFollowersAssets() {
-    const state = getState();
-    const el = document.getElementById('dash-followers-assets');
-    if (!el) return;
-    
-    const followers = state.factions?.followers || [];
-    const assets = state.factions?.assets || [];
-    
-    if (followers.length === 0 && assets.length === 0) {
-        el.innerHTML = '<span class="text-muted">No followers or assets tracked. Manage them in the Factions module!</span>';
-        return;
-    }
-    
-    let html = '';
-    
-    if (followers.length > 0) {
-        html += `<div class="dash-followers-list">`;
-        followers.slice(0, 3).forEach(f => {
-            const loyalty = f.loyalty || 'faithful';
-            const fitness = f.fitness || 'ready';
-            const loyaltyEmoji = loyalty === 'faithful' ? '💚' : loyalty === 'strained' ? '⚠️' : '💔';
-            const fitnessEmoji = fitness === 'ready' ? '✅' : fitness === 'hurt' ? '🩹' : '❌';
-            
-            html += `
-                <div class="dash-follower-item">
-                    <span class="follower-name">${escHtml(f.name)}</span>
-                    <span class="follower-cap">Cap ${f.cap || 1}</span>
-                    <span class="follower-state">${loyaltyEmoji} ${loyalty}</span>
-                    <span class="follower-state">${fitnessEmoji} ${fitness}</span>
-                </div>
-            `;
-        });
-        html += `</div>`;
-    }
-    
-    if (assets.length > 0) {
-        html += `<div class="dash-assets-list">`;
-        assets.slice(0, 3).forEach(a => {
-            const status = a.status || 'maintained';
-            const statusEmoji = status === 'maintained' ? '✅' : status === 'neglected' ? '⚠️' : '❌';
-            
-            html += `
-                <div class="dash-asset-item">
-                    <span class="asset-name">${escHtml(a.name)}</span>
-                    <span class="asset-tier">${a.tier || 'Minor'}</span>
-                    <span class="asset-status">${statusEmoji} ${status}</span>
-                </div>
-            `;
-        });
-        html += `</div>`;
-    }
-    
-    el.innerHTML = html;
-}
-
-function updateStats() {
-    const el = document.getElementById('dash-stats');
-    if (el) {
-        el.innerHTML = renderStats();
-    }
+    const stamp = container.querySelector('#dash-timestamp');
+    if (stamp) stamp.textContent = L('updatedAt', 'Updated {{value0}}', { value0: new Date().toLocaleTimeString() });
 }
 
 // ============================================================
-// AUTO REFRESH
+// ACTIONS
+// ============================================================
+
+function gmOnly() {
+    if (isGM()) return true;
+    showToast(L('gmOnly', 'Only the GM can do that.'), 'error');
+    return false;
+}
+
+function endScene() {
+    if (!gmOnly()) return;
+    const state = getState();
+    let trimmed = 0;
+    for (const c of state.characters || []) {
+        const before = Number(c.boons) || 0;
+        c.boons = Math.max(0, Math.min(2, before));
+        trimmed += before - c.boons;
+        c.talentUses = resetTalentCharges(c, 'once-scene');
+    }
+    saveState();
+    logRecordingEvent('scene', L('sceneEnded', 'Scene ended'));
+    showToast(trimmed
+        ? L('sceneEndTrimmed', 'Scene ended: {{value0}} Boons trimmed; once-per-scene talents refreshed.', { value0: trimmed })
+        : L('sceneEndClean', 'Scene ended: once-per-scene talents refreshed.'), 'success');
+}
+
+function newSession() {
+    if (!gmOnly()) return;
+    const state = getState();
+    const rolls = [...(state.diceHistory || [])];
+    const chat = [...(state.chatMessages || [])];
+    const label = prompt(L('sessionLabel', 'Label for the session you are closing:'), L('sessionDefault', 'Session {{value0}}', { value0: state.sessionId || 1 }));
+    if (label === null) return;
+    if (rolls.length || chat.length) {
+        addArchive({ id: Date.now(), timestamp: Date.now(), label: label || L('sessionDefault', 'Session {{value0}}', { value0: state.sessionId || 1 }), rollHistory: rolls, chatHistory: chat });
+        clearDiceHistory();
+        clearChatHistory();
+    }
+    for (const c of getState().characters || []) {
+        c.talentUses = resetTalentCharges(c, 'once-session');
+        c.talentUses = resetTalentCharges(c, 'once-scene');
+        c.boons = Math.max(0, Math.min(2, Number(c.boons) || 0));
+    }
+    saveState();
+    showToast(L('newSessionStarted', 'New session: the last one is archived and talents are refreshed.'), 'success');
+}
+
+function tick(id, result) {
+    if (!gmOnly()) return;
+    const timer = (getState().timers || []).find(t => String(t.id) === String(id));
+    if (!timer) return;
+    const { justFilled } = applyTick(timer, tickAmount(result));
+    saveState();
+    logRecordingEvent('timer', `${timer.name}: ${timer.current}/${timer.segments}${justFilled ? ` — ${fillText(timer)}` : ''}`);
+    if (justFilled) showToast(L('timerFull', '“{{value0}}” is full — {{value1}}', { value0: timer.name, value1: fillText(timer) }), timer.kind === 'progress' ? 'success' : 'warning');
+}
+
+function shelve(id) {
+    if (!gmOnly()) return;
+    const timer = (getState().timers || []).find(t => String(t.id) === String(id));
+    if (!timer) return;
+    timer.active = false;
+    saveState();
+    showToast(L('timerShelved', '“{{value0}}” shelved.', { value0: timer.name }), 'info');
+}
+
+const ACTIONS = {
+    refresh: () => {},
+    'end-scene': endScene,
+    'new-session': newSession,
+    tick: (id, btn) => tick(id, btn.dataset.result),
+    shelve,
+    'open-characters': () => goTo('characters'),
+    'new-character': () => goTo('characters'),
+    'open-character': id => handOff('fe-pending-character-editor', id, 'characters'),
+    'roll-as': id => handOff('fe-pending-roll-for', id, 'dice'),
+    'open-timers': () => goTo('timers'),
+    'open-encounters': () => goTo('encounters'),
+    'open-encounter': id => handOff('fe-pending-encounter-editor', id, 'encounters'),
+    'run-encounter': id => handOff('fe-pending-combat-tracker', id, 'encounters'),
+    'resume-encounter': id => handOff('fe-pending-combat-tracker', id, 'encounters'),
+    'open-factions': () => goTo('factions'),
+    'open-faction': id => handOff('fe-pending-faction-detail', id, 'factions'),
+    'open-patrons': () => goTo('patrons'),
+    'open-patron': id => handOff('fe-pending-patron-detail', id, 'patrons'),
+    'open-dice': () => goTo('dice'),
+    'open-vtt': () => goTo('vtt'),
+    'open-whiteboard': () => goTo('whiteboard'),
+};
+
+export function attachEvents() {
+    if (!container) return;
+    if (clickHandler) container.removeEventListener('click', clickHandler);
+    clickHandler = e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn || !container.contains(btn)) return;
+        const run = ACTIONS[btn.dataset.action];
+        if (!run) return;
+        run(btn.dataset.id || '', btn);
+        update();
+    };
+    container.addEventListener('click', clickHandler);
+}
+
+// ============================================================
+// LIFECYCLE
 // ============================================================
 
 function startAutoRefresh() {
-    if (refreshInterval) {
-        clearInterval(refreshInterval);
-    }
-    refreshInterval = setInterval(() => {
-        update();
-    }, 30000);
+    stopAutoRefresh();
+    refreshInterval = setInterval(update, 30000);
 }
 
-// ============================================================
-// WINDOW EXPOSURES
-// ============================================================
-
-window.dashboardRefresh = function() {
-    update();
-    showToast(i18nText("feature.dashboard.dashboardRefreshed", null, "🔄 Dashboard refreshed"), 'info');
-};
-
-// Simple cross-tab navigation — matches the window.location.hash pattern
-// used everywhere else in the app (router.js listens for 'hashchange').
-window.openCharacterBuilder = function() {
-    window.location.hash = 'characters';
-};
-
-window.addTimerFromDash = function() {
-    window.location.hash = 'timers';
-};
-
-window.addEncounterFromDash = function() {
-    window.location.hash = 'encounters';
-};
-
-window.openFactions = function() {
-    window.location.hash = 'factions';
-};
-
-window.openPatrons = function() {
-    window.location.hash = 'patrons';
-};
-
-// These two need to open a *specific* item on the target page, which the
-// target module can only do once it has actually rendered. Stash the id
-// where the target module's onActivate() knows to look for it, then hop
-// over via the normal hash route.
-window.openPatronDetail = function(patronId) {
-    sessionStorage.setItem('fe-pending-patron-detail', patronId);
-    window.location.hash = 'patrons';
-};
-
-window.openCombatTrackerForEncounter = function(encounterId) {
-    sessionStorage.setItem('fe-pending-combat-tracker', encounterId);
-    window.location.hash = 'encounters';
-};
-
-window.openCharacter = function(charId) {
-    sessionStorage.setItem('fe-pending-character-editor', charId);
-    window.location.hash = 'characters';
-};
-
-window.openEncounter = function(encounterId) {
-    sessionStorage.setItem('fe-pending-encounter-editor', encounterId);
-    window.location.hash = 'encounters';
-};
-
-window.openFactionDetail = function(factionId) {
-    sessionStorage.setItem('fe-pending-faction-detail', factionId);
-    window.location.hash = 'factions';
-};
-
-// window.tickTimer already exists (defined in features/gm-tools/index.js) —
-// completeTimer lives there too, right next to it.
-
-// ============================================================
-// EVENT LISTENERS
-// ============================================================
-
-export function attachEvents() {
-    // No custom event bindings needed — all buttons use inline onclick
+function stopAutoRefresh() {
+    if (refreshInterval) clearInterval(refreshInterval);
+    refreshInterval = null;
 }
-
-// ============================================================
-// LIFECYCLE METHODS
-// ============================================================
 
 export function onActivate() {
-    console.log('[Dashboard] Activated');
     update();
     startAutoRefresh();
 }
 
 export function onDeactivate() {
-    console.log('[Dashboard] Deactivated');
-    if (refreshInterval) {
-        clearInterval(refreshInterval);
-        refreshInterval = null;
-    }
+    stopAutoRefresh();
 }
 
 export function refresh() {
@@ -967,22 +859,10 @@ export function refresh() {
 }
 
 export function destroy() {
-    if (refreshInterval) {
-        clearInterval(refreshInterval);
-        refreshInterval = null;
-    }
+    stopAutoRefresh();
+    if (container && clickHandler) container.removeEventListener('click', clickHandler);
+    clickHandler = null;
     container = null;
 }
 
-// ============================================================
-// EXPORTS
-// ============================================================
-
-export default {
-    render,
-    destroy,
-    onActivate,
-    onDeactivate,
-    refresh,
-    update
-};
+export default { render, destroy, onActivate, onDeactivate, refresh, update };

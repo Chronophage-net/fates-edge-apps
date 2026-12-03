@@ -2181,7 +2181,10 @@ function renderSessionArchives() {
 
 function newSessionHandler() {
     const state = getAppState();
-    if (state.rollHistory.length === 0 && state.chatHistory.length === 0) {
+    // Rolls live in diceHistory and chat in chatMessages.
+    const rolls = [...(state.diceHistory || [])];
+    const chat = [...(state.chatMessages || [])];
+    if (rolls.length === 0 && chat.length === 0) {
         showToast(i18nText("feature.settings.noDataToArchive", null, "No data to archive."), 'info');
         return;
     }
@@ -2189,13 +2192,13 @@ function newSessionHandler() {
     const archive = {
         id: Date.now(),
         timestamp: Date.now(),
-        rollHistory: [...state.rollHistory],
-        chatHistory: [...state.chatHistory],
+        rollHistory: rolls,
+        chatHistory: chat,
         label
     };
     addArchive(archive);
-    state.rollHistory = [];
-    state.chatHistory = [];
+    state.diceHistory = [];
+    state.chatMessages = [];
     saveState();
     renderSessionArchives();
     showToast(i18nText("feature.settings.newSessionStartedPreviousArchived", null, "New session started; previous archived."), 'success');
