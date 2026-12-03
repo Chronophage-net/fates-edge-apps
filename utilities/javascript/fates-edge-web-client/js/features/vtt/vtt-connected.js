@@ -91,6 +91,7 @@ import { renderCombatActions, resetCombatScene } from './combat-actions.js';
 import { applyCue } from '@core/soundboard.js';
 import { logRecordingEvent } from '@core/media.js';
 import { renderMixer, destroyMixer, currentCues } from './mixer.js';
+import { renderVoiceTable, refreshVoiceTable, destroyVoiceTable } from './voice-table-ui.js';
 
 // ============================================================
 // STATE
@@ -1678,6 +1679,7 @@ async function toggleVoice() {
                 containerEl.appendChild(pttBtn);
             }
             showToast(i18nText("feature.vtt.vtt-connected.voiceChatEnabled", null, "Voice chat enabled!"), 'success');
+            refreshVoiceTable();
         }
     } else {
         cleanupVoice();
@@ -1691,6 +1693,7 @@ async function toggleVoice() {
         if (muteBtn) muteBtn.remove();
         q('#vtt-ptt-toggle')?.remove();
         vttStore.updateVoiceClients([]);
+        refreshVoiceTable();
         showToast(i18nText("feature.vtt.vtt-connected.voiceChatDisabled", null, "Voice chat disabled."), 'info');
     }
 }
@@ -2051,6 +2054,10 @@ export function render(el) {
         </div>
         <div id="presence-list"></div>
         </details>
+        <details class="vtt-status-more vtt-voice-table-panel" data-vtt-remember="vtt.voiceTable.open">
+        <summary><span>🪑 Voice table</span></summary>
+        <div id="vtt-voice-table" class="vtt-voice-table"></div>
+        </details>
         <details class="vtt-status-more vtt-mixer-panel" data-vtt-remember="vtt.mixer.open">
         <summary><span>🎚️ Table audio</span></summary>
         <div id="vtt-mixer" class="vtt-mixer"></div>
@@ -2252,6 +2259,7 @@ export function render(el) {
     renderLocalPresence();
     renderVoiceClients();
     renderMixer(q('#vtt-mixer'), { isGM: isGmLikeRole(getMyStoredRole()) });
+    renderVoiceTable(q('#vtt-voice-table'), { isGM: isGmLikeRole(getMyStoredRole()) });
     updateMessageCount();
     populateChatRecipients();
     updateCombatStatusUI();
@@ -2340,6 +2348,7 @@ export function destroy() {
         selectedCharUnsubscribe = null;
     }
     destroyMixer();
+    destroyVoiceTable();
     if (presenceUnsubscribe) {
         presenceUnsubscribe();
         presenceUnsubscribe = null;

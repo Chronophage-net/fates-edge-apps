@@ -3331,7 +3331,17 @@
     "home.cards.makeYourOwn": "Make your own",
     "home.cards.startersUnavailable": "The starter characters could not load. Make your own from Characters.",
     "home.cards.adopted": "{{value0}} is yours. Their sheet is open.",
-    "home.meetTheCharacters": "Meet the characters"
+    "home.meetTheCharacters": "Meet the characters",
+    "vtt.voiceTable.turnVoiceOn": "Turn voice on to take a seat at the table.",
+    "vtt.voiceTable.you": "You",
+    "vtt.voiceTable.player": "Player",
+    "vtt.voiceTable.tableLabel": "Voice table",
+    "vtt.voiceTable.dragHint": "Drag people to their seats",
+    "vtt.voiceTable.seatedByGm": "Seated by the GM",
+    "vtt.voiceTable.seatTitleGm": "{{value0}} — drag, or use ← → to move",
+    "vtt.voiceTable.spatialTitle": "Hear each voice from where its owner sits. Best with headphones.",
+    "vtt.voiceTable.spatial": "🎧 Positional audio",
+    "vtt.voiceTable.spaceEvenly": "Space evenly"
   },
   "paperImport": {
     "title": "Import from Paper",

@@ -309,6 +309,9 @@ const STORY_AUTHORITY_EVENTS = new Set([
     // because an Effect shift is a ruling about the fiction -- a player
     // announcing their own Effect is declaring their own outcome.
     'effect-called',
+    // Voice table seating (who sits where, for positional voice audio):
+    // arranging the table is the GM's call; everyone receives the layout.
+    'voice-table',
     'assistant-suggestion-created',
     'assistant-suggestion-resolved',
 ]);

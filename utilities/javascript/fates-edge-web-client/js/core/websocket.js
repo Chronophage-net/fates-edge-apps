@@ -151,6 +151,8 @@ const eventHandlers = {
     // [MOOD "..."] tag). See js/features/vtt/vtt-connected.js for the
     // listener that actually crossfades via core/soundboard.js.
     'soundboard-ambience': [],
+    // Voice table seating set by the GM (positional voice audio).
+    'voice-table': [],
 
     // The server refused an event because this client's role isn't
     // allowed to send it (see the socket server's security.js
@@ -623,6 +625,10 @@ function handleWebSocketMessage(data) {
 
         case 'soundboard-ambience':
             triggerEvent('soundboard-ambience', data);
+            break;
+
+        case 'voice-table':
+            triggerEvent('voice-table', data);
             break;
 
         case 'assistant-suggestion-created':
@@ -1159,6 +1165,10 @@ function setupSocketIOListeners() {
 
     socket.on('soundboard-ambience', (data) => {
         triggerEvent('soundboard-ambience', data);
+    });
+
+    socket.on('voice-table', (data) => {
+        triggerEvent('voice-table', data);
     });
 
     // AI-GM proposals and live scene state must reach the same subscribers
@@ -1880,6 +1890,16 @@ export function sendVoiceICECandidate(data) {
  * on the existing GM-gated 'soundboard-ambience' relay. The server only lets
  * GM-side roles send it; see core/mixer-rules.js for the payload shapes.
  */
+/** Share the voice table seating (GM-side only; the server refuses players). */
+export function sendVoiceTable(data) {
+    if (connectionMode === 'socketio') {
+        if (!isConnected || !socket || !socket.connected) return false;
+        socket.emit('voice-table', data);
+        return true;
+    }
+    return sendWSMessage({ type: 'voice-table', ...data, socketId, room: roomCode });
+}
+
 export function sendSoundboardCue(data) {
     if (connectionMode === 'socketio') {
         if (!isConnected || !socket || !socket.connected) return false;
@@ -2029,5 +2049,6 @@ export default {
     sendVoiceAnswer,
     sendVoiceICECandidate,
     sendVoiceStatus,
-    sendSoundboardCue
+    sendSoundboardCue,
+    sendVoiceTable
 };
