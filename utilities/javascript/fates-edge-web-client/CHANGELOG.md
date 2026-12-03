@@ -2,6 +2,15 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — GM Tools: a Story Beat bank you can spend, and a Scene tab that follows the rules
+
+- 🎲 Story Beats panel at the top of the Scene tab. GM Tools has always added the 1s from players' rolls to the GM's bank, but nothing showed the bank or let the GM spend it. Now it shows the bank, ±1 buttons, and this scene's spending against the SRD budget (4 + the highest character Tier, at most 12, or 16 with "Climactic scene" ticked). The SRD spend menu is laid out by cost (1 minor pressure, 2 moderate setback, 3 serious trouble, 4+ scene-shaping turn), each with options from the selected region's own table (for Acasia, "Exposure: tithe-collectors or petty lords take notice"). A spend comes out of the bank, counts against the scene budget and goes in the session log; GM Tools refuses spends the bank or budget can't cover.
+- "End the scene" (in place of "Trim Boons"), here and on the dashboard: Boons drop to 2, once-per-scene talents come back, and at most 4 unspent Story Beats carry into the next scene, as the SRD allows.
+- Clocks in play follow the Timers rules: shelved and full clocks are left out, each shows its kind, and the GM can tick +2, +1, −1, "+1 SB" (spends a Story Beat to tick it) or shelve it, with a warning past three in play. Encounters show their real titles (they were blank), a threat summary and Run or Resume, and leave out archived and resolved ones. The party row adds Harm, Fatigue out of maximum, Boons over 2 and Obligation against capacity.
+- Scene tags no longer add up made-up Position and DV modifiers (Light +1 Position, Wind +1, Fire −1 …). They are reminders, with the SRD's rule beside them: a circumstance raises the DV or worsens Position, whichever the fiction points at, never both. Tags are escaped when shown, and the remove control is a real button.
+- Quick Generate draws NPC names from the selected region's own name lists (every region file has them); before, only Acasia, Ecktoria and Vhasia had names and every other region got Acasian ones. A stray "Jackson" among the Ecktorian names is gone.
+- Validation: all 629 tests pass, including new tests for the scene budget, spending limits, carry-over, the region spend tables and region names.
+
 ## 2026-12-02 — Spellcraft: paths need their talents, and a path wizard
 
 - A magic path now needs what the books say opens it, and choosing a path no longer hands out its talents for free. Free casting needs Spellcraft (6 XP); Runekeeper needs a Patron, Familiar (2 XP) and Codex (4 XP); Invoker needs a Patron's Symbol (4 XP each, a Minor Asset); Cantor needs Cantor's Path (8 XP) and Presence 2, Performance 2, Lore 1; Witchcraft needs Craft of the Hedge (4 XP) and Lore or Insight 1; Summoner needs Pact-Whisperer and Lesser Pactwright (2 XP each); Psion needs the Psionics skill at 1 (2 XP); Monk needs a Monk talent, usually Disciplined Body (3 XP, Body 2 and Melee 1).

@@ -4307,3 +4307,24 @@ button.vt-seat { background:none; border:0; padding:0; font:inherit; color:inher
 .pw-choice { display:flex; flex-direction:column; gap:.2rem; font-size:.8rem; color:var(--text2); max-width:360px; }
 .pw-warn { margin:0; color:var(--orange); font-size:.82rem; }
 .pw-foot { display:flex; justify-content:space-between; gap:.5rem; flex-wrap:wrap; padding-top:.3rem; }
+
+/* GM Tools: Story Beats panel (js/features/gm-tools/story-beats.js) */
+.gm-sb-head { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; margin:.4rem 0 .6rem; }
+.gm-sb-bank { display:flex; align-items:baseline; gap:.4rem; }
+.gm-sb-bank strong { font-size:2rem; line-height:1; color:var(--gold); font-variant-numeric:tabular-nums; }
+.gm-sb-bank span { font-size:.8rem; color:var(--text2); }
+.gm-sb-adjust { display:flex; gap:.2rem; }
+.gm-sb-budget { flex:1; min-width:200px; display:flex; flex-direction:column; gap:.2rem; }
+.gm-sb-menu { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap:.5rem; }
+.gm-sb-tier { padding:.5rem .6rem; border-radius:8px; background:var(--bg3); border:1px solid var(--border); }
+.gm-sb-tier.is-short { opacity:.65; }
+.gm-sb-tier p { margin:.25rem 0; }
+.gm-sb-tier-head { display:flex; align-items:center; gap:.4rem; }
+.gm-sb-tier-head strong { flex:1; font-size:.85rem; }
+.gm-sb-cost { font-size:.7rem; font-weight:700; padding:.05rem .4rem; border-radius:999px; background:var(--gold); color:var(--bg); }
+.gm-sb-options { display:flex; flex-direction:column; gap:.25rem; }
+.gm-sb-option { font:inherit; font-size:.75rem; text-align:start; color:var(--text); background:var(--bg4); border:1px solid transparent; border-radius:6px; padding:.25rem .45rem; cursor:pointer; }
+.gm-sb-option:hover:not(:disabled), .gm-sb-option:focus-visible { border-color:var(--gold); outline:none; }
+.gm-sb-option:disabled { cursor:not-allowed; color:var(--text3); }
+.gm-tag-remove { background:none; border:0; padding:0; font:inherit; font-size:.7rem; color:var(--red); cursor:pointer; }
+.gm-party-chip.is-out { opacity:.6; }

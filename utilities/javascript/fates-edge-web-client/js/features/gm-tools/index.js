@@ -66,6 +66,10 @@ import {
     getRecordingStatus,
     isLiveTranscriptionSupported
 } from '@core/media.js';
+import { SB_MENU, sceneBudget, spendBeats, endSceneBeats, regionSpends, regionName } from './story-beats.js';
+import { TIMER_KINDS, TIMER_LOAD, tickAmount, applyTick, fillText } from '../timers/rules.js';
+import { clocksInPlay, encountersInPlay } from '../dashboard/summary.js';
+import { threatLine } from '../encounters/workspace.js';
 
 // ============================================================
 // STATE
@@ -333,28 +337,13 @@ function clearSceneTags() {
     showToast(i18nText("feature.gm-tools.allTagsCleared", null, "All tags cleared."), 'info');
 }
 
+/**
+ * Scene tags are reminders of the circumstances in play. The SRD charges a
+ * circumstance once: it raises the DV of a task *or* worsens Position,
+ * whichever the fiction points at — never a fixed sum of both.
+ */
 function getTagEffects() {
-    const tags = getSceneTags();
-    let dvMod = 0;
-    let posMod = 0;
-    tags.forEach(tag => {
-        switch(tag) {
-            case 'WARD': dvMod += 1; break;
-            case 'FIRE': posMod -= 1; break;
-            case 'DARK': posMod -= 1; break;
-            case 'LIGHT': posMod += 1; break;
-            case 'COLD': posMod -= 1; break;
-            case 'NOISY': posMod -= 1; break;
-            case 'SILENT': posMod += 1; break;
-            case 'CROWDED': posMod -= 1; break;
-            case 'WIND': posMod += 1; break;
-            case 'WET': posMod -= 1; break;
-            case 'DRY': posMod += 1; break;
-            case 'UNSTABLE': posMod -= 1; break;
-            default: break;
-        }
-    });
-    return { dvMod, posMod, activeTags: tags };
+    return { activeTags: getSceneTags() };
 }
 
 // ============================================================
@@ -363,7 +352,7 @@ function getTagEffects() {
 
 const REGION_NAMES = {
     acasia: { first: ['Alboin', 'Authari', 'Liutprand', 'Desiderius'], surnames: ['da Ponte', 'del Ferro', 'di Rocca'], epithets: ['the Stiff', 'Bridge-Born', 'Ash-Finger'] },
-    ecktoria: { first: ['Valerius', 'Jackson', 'Lucius', 'Tiberius'], surnames: ['de Urbe', 'Aquilinus', 'Lateranus'], epithets: ['the Iron', 'Flame-Touched', 'Bread-Counter'] },
+    ecktoria: { first: ['Valerius', 'Marcellus', 'Lucius', 'Tiberius'], surnames: ['de Urbe', 'Aquilinus', 'Lateranus'], epithets: ['the Iron', 'Flame-Touched', 'Bread-Counter'] },
     vhasia: { first: ['Valdais', 'Wymund', 'Renaud', 'Corin'], surnames: ['de la Marche', "l'Ever", 'de Lence'], epithets: ['the Unwed', 'Bell-Sworn', 'Ash-Banner'] }
     // Abbreviated for brevity, same as original file
 };
@@ -378,6 +367,12 @@ function getRandomItem(arr) {
 }
 
 function generateRandomName(region) {
+    // Prefer the loaded region file's own name lists (every region has them).
+    const fromFile = regionName(getRegionData());
+    if (fromFile) {
+        const [name, ...rest] = fromFile.name.split(' ');
+        return { name, surname: rest.join(' '), epithet: fromFile.epithet || '' };
+    }
     const names = getNamesForRegion(region);
     return {
         name: getRandomItem(names.first),
@@ -686,6 +681,11 @@ function render(el) {
         </div>
     `;
 
+    if (!container.dataset.gmSceneBound) {
+        container.dataset.gmSceneBound = '1';
+        container.addEventListener('click', handleSceneAction);
+        container.addEventListener('change', handleSceneAction);
+    }
     attachEvents();
     // Region discovery is async and must not block the first paint: the
     // header select renders as "Loading regions…" and is filled in when
@@ -896,9 +896,6 @@ function attachSoundboardEvents() {
 
 function renderSceneView() {
     const state = getState();
-    const activeTimers = state.timers || [];
-    const activeEncounters = state.encounters || [];
-    const characters = state.characters || [];
     const tagEffects = getTagEffects();
     const gmState = getGmState();
     const autoTick = gmState.autoTickTimers || false;
@@ -921,10 +918,11 @@ function renderSceneView() {
                 </div>
             </div>
             ${renderSafetyToolsPanel()}
+            ${renderStoryBeatsPanel(isViewOnly)}
             <div class="panel">
                 <h3 class="panel-title" data-i18n="feature.gm-tools.quickActions">⚡ Quick Actions</h3>
                 <div class="grid-2 mt-1">
-                    <button class="btn btn-secondary" onclick="window.sceneEndTrimBoons()" ${isViewOnly ? 'disabled' : ''}>✂️ Trim Boons</button>
+                    <button class="btn btn-secondary" data-gm-action="end-scene" title="${escHtml(LS('endSceneTitle', 'Boons down to 2, once-per-scene talents back, up to 4 SB carried over'))}" ${isViewOnly ? 'disabled' : ''}>${escHtml(LS('endScene', '🎬 End the scene'))}</button>
                     <button class="btn btn-utility" onclick="window.resetAllTimers()" ${isViewOnly ? 'disabled' : ''}>⏱️ Reset Timers</button>
                     <button class="btn btn-secondary" onclick="window.newSession()" ${isViewOnly ? 'disabled' : ''}>📦 New Session</button>
                     <button class="btn btn-secondary" onclick="window.openCombatTracker()" ${isViewOnly ? 'disabled' : ''}>⚔️ Combat Tracker</button>
@@ -960,72 +958,222 @@ function renderSceneView() {
                 <div id="scene-tag-container" class="flex gap-1 flex-wrap mt-1">
                     ${tagEffects.activeTags.length === 0 ? '<span class="text-muted text-sm">No tags active.</span>' : ''}
                     ${tagEffects.activeTags.map(tag => `
-                        <span class="badge badge-gold flex gap-1 flex-center">[${tag}] <span class="gm-tag-remove" data-tag="${tag}" style="cursor:pointer;color:var(--red);font-size:0.7rem;">✕</span></span>
+                        <span class="badge badge-gold flex gap-1 flex-center">[${escHtml(tag)}] <button type="button" class="gm-tag-remove" data-tag="${escHtml(tag)}" aria-label="${escHtml(LS('removeTag', 'Remove {{value0}}', { value0: tag }))}">✕</button></span>
                     `).join('')}
                 </div>
                 ${tagEffects.activeTags.length > 0 ? `
-                    <div class="text-xs text-muted mt-1 flex gap-1 flex-wrap">
-                        ${tagEffects.dvMod !== 0 ? `<span class="badge badge-red">DV ${tagEffects.dvMod > 0 ? '+' : ''}${tagEffects.dvMod}</span>` : ''}
-                        ${tagEffects.posMod !== 0 ? `<span class="badge badge-blue">Pos ${tagEffects.posMod > 0 ? '+' : ''}${tagEffects.posMod}</span>` : ''}
-                    </div>
+                    <p class="text-xs text-muted mt-1">${escHtml(LS('tagRule', 'Charge each circumstance once: it raises the DV (the task is harder) or worsens Position (failure is worse), whichever the fiction points at, not both.'))}</p>
                 ` : ''}
             </div>
 
-            <div class="panel">
-                <div class="flex-between">
-                    <h3 class="panel-title" data-i18n="feature.gm-tools.activeTimers">⏱️ Active Timers</h3>
-                    <button class="btn btn-sm btn-primary" onclick="window.addTimerFromScene()" ${isViewOnly ? 'disabled' : ''}>+ Add Timer</button>
-                </div>
-                ${activeTimers.length === 0 ? '<p class="text-muted mt-1">No active timers.</p>' : `
-                    <div class="flex flex-col gap-1 mt-1">
-                        ${activeTimers.map(t => `
-                            <div class="flex gap-1 flex-center">
-                                <span class="flex-1 text-sm">${escHtml(t.name)}</span>
-                                <div class="timer-progress flex-1" style="background:var(--bg3); border-radius:var(--radius); height:8px; overflow:hidden;">
-                                    <div style="width:${(t.current / t.segments) * 100}%; height:100%; background:var(--gold);"></div>
-                                </div>
-                                <span class="text-xs text-muted">${t.current}/${t.segments}</span>
-                                <button class="btn btn-xs btn-ghost" onclick="window.tickTimer('${t.id}')" ${isViewOnly ? 'disabled' : ''}>+1</button>
-                            </div>
-                        `).join('')}
-                    </div>
-                `}
-            </div>
-
-            <div class="panel">
-                <div class="flex-between">
-                    <h3 class="panel-title" data-i18n="feature.gm-tools.activeEncounters">⚔️ Active Encounters</h3>
-                    <button class="btn btn-sm btn-primary" onclick="window.addEncounterFromScene()" ${isViewOnly ? 'disabled' : ''}>+ Add Encounter</button>
-                </div>
-                ${activeEncounters.length === 0 ? '<p class="text-muted mt-1">No active encounters.</p>' : `
-                    <div class="flex flex-col gap-1 mt-1">
-                        ${activeEncounters.map(e => `
-                            <div class="flex gap-1 flex-center">
-                                <span class="flex-1 text-sm">${escHtml(e.name)}</span>
-                                ${e.fromAdventureTitle ? `<span class="badge badge-purple" title="From scene: ${escHtml(e.fromSceneTitle || '')}">📖 ${escHtml(e.fromAdventureTitle)}</span>` : ''}
-                                <span class="badge badge-red">${e.status || 'active'}</span>
-                                <button class="btn btn-xs btn-primary" onclick="window.openEncounterTracker('${e.id}')" ${isViewOnly ? 'disabled' : ''}>⚔️ Track</button>
-                            </div>
-                        `).join('')}
-                    </div>
-                `}
-            </div>
-
-            <div class="panel">
-                <h3 class="panel-title" data-i18n="feature.gm-tools.characters">👤 Characters</h3>
-                <div class="flex flex-wrap gap-1 mt-1">
-                    ${characters.map(c => `
-                        <div class="panel flex gap-1 flex-center" style="padding: 0.3rem 0.6rem; background: var(--bg3);">
-                            <span class="text-sm">${escHtml(c.name)}</span>
-                            <span class="badge badge-gold">🪙 ${c.boons || 0}</span>
-                            <span class="badge badge-purple">⚡ ${c.fatigue || 0}</span>
-                        </div>
-                    `).join('')}
-                    ${characters.length === 0 ? '<p class="text-muted">No characters loaded.</p>' : ''}
-                </div>
-            </div>
+            ${renderSceneTimersPanel(isViewOnly)}
+            ${renderSceneEncountersPanel(isViewOnly)}
+            ${renderSceneCharactersPanel()}
         </div>
     `;
+}
+
+// ============================================================
+// SCENE PANELS — Story Beats, clocks, encounters, the party
+// ============================================================
+
+// Localised labels for the scene panels (keys under feature.gm-tools.scene.*).
+const LS = (key, fallback, params = null) => i18nText(`feature.gm-tools.scene.${key}`, params, fallback);
+
+function sbState() {
+    const gm = getGmState();
+    const budget = sceneBudget(getState().characters || [], { climactic: !!gm.sbClimactic });
+    return { bank: Number(gm.sbBank) || 0, spent: Number(gm.sbSpentThisScene) || 0, budget, climactic: !!gm.sbClimactic };
+}
+
+function renderStoryBeatsPanel(isViewOnly) {
+    const sb = sbState();
+    const region = getRegionData();
+    const dis = isViewOnly ? 'disabled' : '';
+    return `
+        <div class="panel gm-sb-panel">
+            <div class="flex-between">
+                <h3 class="panel-title">${escHtml(LS('sbTitle', '🎲 Story Beats'))}</h3>
+                <label class="inline-check text-xs"><input type="checkbox" data-gm-action="sb-climax" ${sb.climactic ? 'checked' : ''} ${dis}> ${escHtml(LS('climactic', 'Climactic scene'))}</label>
+            </div>
+            <div class="gm-sb-head">
+                <div class="gm-sb-bank" aria-live="polite"><strong>${sb.bank}</strong><span>${escHtml(LS('inBank', 'in the bank'))}</span></div>
+                <div class="gm-sb-adjust">
+                    <button type="button" class="btn btn-xs btn-ghost" data-gm-action="sb-add" data-n="-1" ${dis} aria-label="${escHtml(LS('minusOne', 'Remove one'))}">−1</button>
+                    <button type="button" class="btn btn-xs btn-ghost" data-gm-action="sb-add" data-n="1" ${dis} aria-label="${escHtml(LS('plusOne', 'Add one'))}">+1</button>
+                </div>
+                <div class="gm-sb-budget">
+                    <div class="timer-bar-track"><div class="timer-bar-fill ${sb.spent >= sb.budget ? 'urgent' : ''}" style="width:${Math.min(100, (sb.spent / Math.max(1, sb.budget)) * 100)}%"></div></div>
+                    <span class="text-xs text-muted">${escHtml(LS('spentOf', 'Spent this scene: {{value0}} of {{value1}} (4 + highest Tier)', { value0: sb.spent, value1: sb.budget }))}</span>
+                </div>
+            </div>
+            <div class="gm-sb-menu">
+                ${SB_MENU.map(m => {
+                    const options = regionSpends(region, m.cost).slice(0, m.cost >= 4 ? 5 : 3);
+                    const can = sb.bank >= m.cost && sb.spent + m.cost <= sb.budget;
+                    return `
+                    <div class="gm-sb-tier${can ? '' : ' is-short'}">
+                        <div class="gm-sb-tier-head">
+                            <span class="gm-sb-cost">${m.cost}${m.cost === 4 ? '+' : ''} SB</span>
+                            <strong>${escHtml(LS(`menu.${m.key}`, m.label))}</strong>
+                            <button type="button" class="btn btn-xs btn-secondary" data-gm-action="sb-spend" data-cost="${m.cost}" ${can && !isViewOnly ? '' : 'disabled'}>${escHtml(LS('spend', 'Spend {{value0}}', { value0: m.cost }))}</button>
+                        </div>
+                        <p class="text-xs text-muted">${escHtml(LS(`menuText.${m.key}`, m.text))}</p>
+                        ${options.length ? `<div class="gm-sb-options">${options.map((o, i) => `<button type="button" class="gm-sb-option" data-gm-action="sb-spend" data-cost="${m.cost}" data-text="${escHtml(o)}" ${can && !isViewOnly ? '' : 'disabled'}>${escHtml(o)}</button>`).join('')}</div>` : ''}
+                    </div>`;
+                }).join('')}
+            </div>
+            <p class="text-xs text-muted">${escHtml(LS('sbRule', 'Spend them to change the situation and give the players something new to decide, never to take a decision away. At the end of the scene up to 4 unspent SB carry over.'))}</p>
+        </div>`;
+}
+
+function renderSceneTimersPanel(isViewOnly) {
+    const timers = getState().timers || [];
+    const clocks = clocksInPlay(timers);
+    const shelved = timers.filter(t => t.active === false).length;
+    const dis = isViewOnly ? 'disabled' : '';
+    return `
+        <div class="panel">
+            <div class="flex-between">
+                <h3 class="panel-title">${escHtml(LS('clocks', '⏱️ Clocks in play'))}</h3>
+                <button class="btn btn-sm btn-primary" onclick="window.addTimerFromScene()" ${dis}>${escHtml(LS('addTimer', '+ Add Timer'))}</button>
+            </div>
+            ${clocks.length > TIMER_LOAD ? `<p class="text-xs" style="color:var(--orange);">⚠️ ${escHtml(LS('tooMany', 'More than {{value0}} clocks in play. Shelve the ones not in this scene.', { value0: TIMER_LOAD }))}</p>` : ''}
+            ${clocks.length === 0 ? `<p class="text-muted mt-1">${escHtml(LS('noClocks', 'No clocks in play.'))}</p>` : `
+                <div class="flex flex-col gap-1 mt-1">
+                    ${clocks.map(t => {
+                        const kind = TIMER_KINDS[t.kind] || TIMER_KINDS.clock;
+                        const segs = Math.max(1, Number(t.segments) || 1), cur = Number(t.current) || 0;
+                        const id = escHtml(String(t.id));
+                        return `
+                        <div class="flex gap-1 flex-center">
+                            <span class="flex-1 text-sm"><span aria-hidden="true">${kind.icon}</span> ${escHtml(t.name || '')}</span>
+                            <div class="timer-progress flex-1" style="background:var(--bg3); border-radius:var(--radius); height:8px; overflow:hidden;">
+                                <div style="width:${(cur / segs) * 100}%; height:100%; background:${segs - cur <= 1 ? 'var(--red)' : 'var(--gold)'};"></div>
+                            </div>
+                            <span class="text-xs text-muted">${cur}/${segs}</span>
+                            <button class="btn btn-xs btn-ghost" data-gm-action="tick" data-result="clean" data-id="${id}" title="${escHtml(LS('tickClean', 'Clean Success: +2'))}" ${dis}>+2</button>
+                            <button class="btn btn-xs btn-ghost" data-gm-action="tick" data-result="partial" data-id="${id}" title="${escHtml(LS('tickPartial', 'Partial: +1'))}" ${dis}>+1</button>
+                            <button class="btn btn-xs btn-ghost" data-gm-action="tick-sb" data-id="${id}" title="${escHtml(LS('tickSb', 'Spend 1 SB: +1'))}" ${dis}>+1 SB</button>
+                            <button class="btn btn-xs btn-ghost" data-gm-action="tick" data-result="back" data-id="${id}" title="${escHtml(LS('tickBack', 'Wind back one'))}" ${dis}>−1</button>
+                            <button class="btn btn-xs btn-ghost" data-gm-action="shelve" data-id="${id}" title="${escHtml(LS('shelve', 'Shelve until it matters again'))}" ${dis}>⏸</button>
+                        </div>`;
+                    }).join('')}
+                </div>`}
+            ${shelved ? `<p class="text-xs text-muted mt-1">${escHtml(LS('shelvedCount', 'Shelved: {{value0}}', { value0: shelved }))}</p>` : ''}
+        </div>`;
+}
+
+function renderSceneEncountersPanel(isViewOnly) {
+    const list = encountersInPlay(getState().encounters || []);
+    const dis = isViewOnly ? 'disabled' : '';
+    return `
+        <div class="panel">
+            <div class="flex-between">
+                <h3 class="panel-title">${escHtml(LS('encounters', '⚔️ Encounters in play'))}</h3>
+                <button class="btn btn-sm btn-primary" onclick="window.addEncounterFromScene()" ${dis}>${escHtml(LS('addEncounter', '+ Add Encounter'))}</button>
+            </div>
+            ${list.length === 0 ? `<p class="text-muted mt-1">${escHtml(LS('noEncounters', 'Nothing in play.'))}</p>` : `
+                <div class="flex flex-col gap-1 mt-1">
+                    ${list.slice(0, 6).map(e => {
+                        const running = !!e.trackerSession;
+                        return `
+                        <div class="flex gap-1 flex-center">
+                            <span class="flex-1 text-sm"><strong>${escHtml(e.title || e.name || LS('untitled', 'Untitled'))}</strong>
+                                <span class="text-xs text-muted"> · ${escHtml(threatLine(e.adversaries || []))}</span></span>
+                            ${e.fromAdventureTitle ? `<span class="badge badge-purple" title="${escHtml(e.fromSceneTitle || '')}">📖 ${escHtml(e.fromAdventureTitle)}</span>` : ''}
+                            <span class="badge ${running ? 'badge-red' : 'badge-gold'}">${escHtml(running ? LS('round', 'Round {{value0}}', { value0: Number(e.trackerSession.round) || 1 }) : (e.status || 'draft') === 'active' ? LS('active', 'Active') : LS('draft', 'Draft'))}</span>
+                            <button class="btn btn-xs btn-primary" data-gm-action="run-encounter" data-id="${escHtml(String(e.id))}" ${dis}>${escHtml(running ? LS('resume', 'Resume') : LS('run', 'Run'))}</button>
+                        </div>`;
+                    }).join('')}
+                </div>`}
+        </div>`;
+}
+
+function renderSceneCharactersPanel() {
+    const chars = getState().characters || [];
+    const ledger = getState().patrons?.obligation || {};
+    return `
+        <div class="panel">
+            <h3 class="panel-title">${escHtml(LS('party', '👤 The party'))}</h3>
+            <div class="flex flex-wrap gap-1 mt-1">
+                ${chars.map(c => {
+                    const harm = Number(c.harm) || 0, fatigue = Number(c.fatigue) || 0, boons = Number(c.boons) || 0;
+                    const fmax = Math.max(1, Number(c.fatigueMax || c.body || 1));
+                    const obligation = Object.values(ledger[c.id] || {}).reduce((s, v) => s + (Number(v) || 0), 0) || Number(c.obligation) || 0;
+                    const cap = (Number(c.spirit) || 1) + (Number(c.presence) || 1);
+                    return `
+                    <div class="panel flex gap-1 flex-center gm-party-chip${harm >= 3 ? ' is-out' : ''}" style="padding: 0.3rem 0.6rem; background: var(--bg3);">
+                        <span class="text-sm">${escHtml(c.name || '')}</span>
+                        <span class="badge ${harm >= 2 ? 'badge-red' : ''}" title="${escHtml(LS('harm', 'Harm'))}">❤️ ${harm}/3</span>
+                        <span class="badge ${fatigue >= fmax ? 'badge-red' : 'badge-purple'}" title="${escHtml(LS('fatigue', 'Fatigue'))}">▲ ${fatigue}/${fmax}</span>
+                        <span class="badge ${boons > 2 ? 'badge-red' : 'badge-gold'}" title="${escHtml(LS('boonsTitle', 'Boons (trimmed to 2 at scene end)'))}">🪙 ${boons}</span>
+                        ${obligation ? `<span class="badge ${obligation > cap ? 'badge-red' : 'badge-blue'}" title="${escHtml(LS('obligationTitle', 'Obligation against Spirit + Presence'))}">⛓ ${obligation}/${cap}</span>` : ''}
+                    </div>`;
+                }).join('')}
+                ${chars.length === 0 ? `<p class="text-muted">${escHtml(LS('noCharacters', 'No characters loaded.'))}</p>` : ''}
+            </div>
+        </div>`;
+}
+
+function sceneTick(id, result) {
+    const timer = (getState().timers || []).find(t => String(t.id) === String(id));
+    if (!timer) return false;
+    const { justFilled } = applyTick(timer, tickAmount(result));
+    saveState();
+    if (justFilled) {
+        logToSession(`⏱️ ${timer.name}: ${fillText(timer)}`, 'warning');
+        showToast(LS('timerFull', '“{{value0}}” is full — {{value1}}', { value0: timer.name, value1: fillText(timer) }), timer.kind === 'progress' ? 'success' : 'warning');
+    }
+    return true;
+}
+
+function spendStoryBeats(cost, text = '') {
+    const sb = sbState();
+    const res = spendBeats(sb, cost);
+    if (!res.ok) {
+        showToast(res.reason === 'bank'
+            ? LS('shortBank', 'Not enough Story Beats in the bank ({{value0}}).', { value0: sb.bank })
+            : LS('shortBudget', 'That would pass this scene’s budget of {{value0}} SB.', { value0: sb.budget }), 'warning');
+        return false;
+    }
+    updateGmState({ sbBank: res.bank, sbSpentThisScene: res.spent });
+    const line = text ? `${cost} SB — ${text}` : `${cost} SB — ${LS(`menu.${SB_MENU.find(m => m.cost === Math.min(4, cost))?.key}`, '')}`;
+    logToSession(`🎲 ${line}`, 'warning');
+    showToast(LS('spent', 'Spent {{value0}} SB. Bank: {{value1}}.', { value0: cost, value1: res.bank }), 'info');
+    return true;
+}
+
+/** End the scene: Boons to 2, once-per-scene talents back, SB carry-over (max 4). */
+function endScene() {
+    sceneEndTrimBoons();
+    const gm = getGmState();
+    const { bank, dropped } = endSceneBeats(gm.sbBank);
+    updateGmState({ sbBank: bank, sbSpentThisScene: 0 });
+    if (dropped) logToSession(`🎲 ${LS('sbCarry', 'Scene over: {{value0}} SB carried over, {{value1}} let go.', { value0: bank, value1: dropped })}`, 'info');
+}
+
+function handleSceneAction(e) {
+    const el = e.target.closest('[data-gm-action]');
+    if (!el || !container?.contains(el)) return;
+    if (e.type === 'click' && el.matches('input')) return;
+    if (!getFeatureAccess('gm-tools').accessible) return;
+    const { gmAction: action, id } = el.dataset;
+    let changed = false;
+    if (action === 'sb-add') { updateGmState({ sbBank: Math.max(0, sbState().bank + Number(el.dataset.n)) }); changed = true; }
+    else if (action === 'sb-spend') changed = spendStoryBeats(Number(el.dataset.cost), el.dataset.text || '');
+    else if (action === 'sb-climax') { updateGmState({ sbClimactic: el.checked }); changed = true; }
+    else if (action === 'tick') changed = sceneTick(id, el.dataset.result);
+    else if (action === 'tick-sb') { if (spendStoryBeats(1, LS('tickedClock', 'tick “{{value0}}” +1', { value0: (getState().timers || []).find(t => String(t.id) === String(id))?.name || '' }))) changed = sceneTick(id, 'sb'); }
+    else if (action === 'shelve') {
+        const t = (getState().timers || []).find(x => String(x.id) === String(id));
+        if (t) { t.active = false; saveState(); changed = true; }
+    } else if (action === 'run-encounter') {
+        try { sessionStorage.setItem('fe-pending-combat-tracker', id); } catch {}
+        window.location.hash = 'encounters';
+        return;
+    } else if (action === 'end-scene') { endScene(); changed = true; }
+    if (changed && activeTab === 'scene') refreshView();
 }
 
 // ============================================================
@@ -1676,9 +1824,9 @@ window.tickTimer = function(id) {
     const state = getState();
     const timer = state.timers.find(t => t.id === id);
     if (timer) {
-        timer.current = Math.min(timer.current + 1, timer.segments);
+        const { justFilled } = applyTick(timer, tickAmount('one'));
         saveState();
-        if (timer.current >= timer.segments) {
+        if (justFilled) {
             logToSession(`⏱️ Timer completed: ${timer.name}`, 'warning');
             showToast(i18nText("feature.gm-tools.timerValueCompleted", { value0: timer.name }, "⏱️ Timer \"{{value0}}\" completed!"), 'warning');
         }
