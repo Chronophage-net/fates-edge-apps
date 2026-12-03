@@ -1557,6 +1557,9 @@ function clearDeckHistory() {
 }
 
 // ─── Expose local deck-draw history (newest last) ──────────
+/** Cards left before a reshuffle (null until the deck has been built this session). */
+export function getDeckRemaining() { return deckBuilt ? deck.length : null; }
+
 export function getDeckHistory() {
     return deckHistory.slice();
 }

@@ -2,6 +2,16 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — GM Tools: the Deck of Consequences by the book
+
+- The Consequences tab now follows the SRD (§19). You draw as many cards as the Story Beats spent, from 1 to 3. With "Take the SB from the bank" ticked, a draw spends them from the Story Beat bank and counts against the scene's budget. The result shows the highest card's severity (Ace: a scene-altering twist; King to Jack: a major complication; 10–8 moderate; 7–5 minor; 4–2 an omen; red and black Jokers) above the region's reading.
+- "Time to draw?" shows the SRD's triggers as they happen: the last roll had three or more 1s, the GM just spent 2+ Story Beats at once, or a clock filled. Each has a "Draw" button with the right number of cards and a "Not now" button, and once handled it doesn't ask again.
+- The deck is the session's fate budget. The tab shows how many cards are left, and Shuffle asks before throwing away a part-used deck. New Session reshuffles it, as the SRD says.
+- Crown Spread (§20) can turn its cards into campaign clocks: a Foreshadow Timer [4] for each card, named after its position (Root, Crest, Crown, Left Hand, Twist), plus the Campaign Timer [8] for the Crown confrontation, made only once. "🔮 Omen for later" draws one card and notes it in the Campaign notes, the SRD's end-of-session foreshadowing.
+- The Quick Reference now covers the deck, with suit themes (low and high), ranks and when to draw. It used to repeat the Story Beat menu, which is on the Scene tab. Draws and spreads go in the session log.
+- Fixed: drawn text, card names and region names were inserted as raw HTML. They are escaped now, keeping only the region files' own plain emphasis.
+- Validation: all 639 tests pass, including new tests for draw counts, severity, the draw cues and dismissing them, Crown Spread clocks and the text escaping.
+
 ## 2026-12-02 — GM Tools: campaign clocks everyone can see
 
 - Campaign timers are now ordinary timers marked "campaign". GM Tools used to keep them in a list of its own that the Timers page, the dashboard and the Scene tab never saw. Existing ones move over on first load, and a peer on an older build can't sync them back in twice. The Timers page shows them under "Campaign", the editor has a "Runs for: this scene / the campaign" choice, and the dashboard lists them under its clocks. They don't count towards the SRD's three clocks in play, which is about the scene.
