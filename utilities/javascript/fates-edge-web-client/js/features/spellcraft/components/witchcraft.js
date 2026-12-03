@@ -87,6 +87,7 @@ import { showToast } from '@components/Toast.js';
 import { getState, saveState } from '@core/state.js';
 import { performRoll } from '@core/dice.js';
 import patrons from '@features/patrons/index.js';
+import { hasTalent } from '../path-requirements.js';
 
 const { loadPatronData: ensurePatronDataLoaded } = patrons;
 
@@ -351,10 +352,9 @@ export async function renderWitchcraft(el) {
     await ensurePatronDataLoaded();
 
     const isWitch = char.magicPath === 'witch';
-    const hasCraftOfTheHedge = (char.talents || []).some(t =>
-        t.name === 'Craft of the Hedge' || t.id === 'craft-of-the-hedge'
-    );
-    const hasHedgeAccess = isWitch || hasCraftOfTheHedge
+    // The Witch path alone is not enough: Craft of the Hedge is what opens it.
+    const hasCraftOfTheHedge = hasTalent(char, 'craft-of-the-hedge');
+    const hasHedgeAccess = hasCraftOfTheHedge
         || (char.hedgeGifts || []).length > 0
         || (char.witch?.hedgeGifts || []).length > 0;
 
@@ -752,10 +752,7 @@ window.witchAddGiftFromSelect = function() {
     const char = getCharacterData();
     if (!char) return;
 
-    const hasCraft = (char.talents || []).some(t =>
-        t.name === 'Craft of the Hedge' || t.id === 'craft-of-the-hedge'
-    );
-    if (!hasCraft && char.magicPath !== 'witch') {
+    if (!hasTalent(char, 'craft-of-the-hedge')) {
         showToast(i18nText("feature.spellcraft.components.witchcraft.learnTheCraftOfTheHedgeTalent", null, "Learn the \"Craft of the Hedge\" talent first."), 'error');
         return;
     }
@@ -861,7 +858,7 @@ window.witchFullRitual = function() {
     const char = getCharacterData();
     if (!char) return;
 
-    if (char.magicPath !== 'witch') {
+    if (char.magicPath !== 'witch' || !hasTalent(char, 'craft-of-the-hedge')) {
         showToast(i18nText("feature.spellcraft.components.witchcraft.fullRitualsRequireTheWitchMagicPath", null, "Full rituals require the Witch magic path."), 'error');
         return;
     }

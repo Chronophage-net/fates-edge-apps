@@ -285,14 +285,6 @@ async function loadPsionTalents() {
 function getFallbackPsionTalents() {
     return [
         {
-            id: 'craft-of-the-psion',
-            title: 'Craft of the Psion',
-            category: 'magic',
-            body: 'Required for Psion. Grants access to Psionic Arts and the Mental Strain track. You gain the Psionics skill at rating 1 and may learn Arts as talents.',
-            tags: ['talent', 'magic', 'psion'],
-            cost: 4
-        },
-        {
             id: 'telekinetic-mastery',
             title: 'Telekinetic Mastery',
             category: 'magic',
@@ -474,8 +466,8 @@ export async function renderPsion(el) {
 
     const talents = await loadPsionTalents();
 
-    // Check if Craft of the Psion is learned
-    const hasCraft = learnedTalents.includes('craft-of-the-psion');
+    // Psionic Arts need the Psionics skill at 1+ (Psionics expansion); there is no gating talent.
+    const hasCraft = psionicsSkill(char) >= 1;
 
     let html = `
         <div class="psion-container" style="display:flex;flex-direction:column;gap:0.6rem;">
@@ -513,7 +505,7 @@ export async function renderPsion(el) {
                 </div>
                 <div style="display:flex;justify-content:space-between;font-size:0.6rem;color:var(--text3);margin-top:0.1rem;">
                     <span>Arts learned: ${learnedArts.length}</span>
-                    <span>${hasCraft ? '✅ Craft of the Psion' : '❌ Craft of the Psion required'}</span>
+                    <span>${hasCraft ? escHtml(i18nText('feature.spellcraft.pathWizard.psionicsHave', { value0: psionicsSkill(char) }, '✅ Psionics {{value0}}')) : escHtml(i18nText('feature.spellcraft.pathWizard.psionicsNeed', null, '❌ Psionics 1+ required'))}</span>
                 </div>
             </div>
 
@@ -525,7 +517,7 @@ export async function renderPsion(el) {
                 </div>
                 ${!hasCraft ? `
                     <div style="padding:0.3rem;background:rgba(212,175,55,0.15);border-radius:var(--radius);font-size:0.75rem;color:var(--gold);margin-bottom:0.3rem;">
-                        ⚠️ You need the <strong>Craft of the Psion</strong> talent to use psionic Arts.
+                        ⚠️ ${escHtml(i18nText('feature.spellcraft.pathWizard.psionicsGate', null, 'Psionic Arts need the Psionics skill at 1 or more (2 XP). The path wizard can buy it.'))}
                     </div>
                 ` : ''}
                 <div id="psion-arts-container" style="display:flex;flex-direction:column;gap:0.3rem;">
@@ -816,10 +808,8 @@ window.psionToggleArt = function(artId) {
         char.learnedArts.splice(index, 1);
         showToast(i18nText("feature.spellcraft.components.psionics.unlearnedValue", { value0: artId }, "Unlearned: {{value0}}"), 'info');
     } else {
-        // Check if Craft of the Psion is learned
-        const learnedTalents = char.learnedTalents || [];
-        if (!learnedTalents.includes('craft-of-the-psion')) {
-            showToast(i18nText("feature.spellcraft.components.psionics.youMustLearnCraftOfThePsion", null, "You must learn Craft of the Psion first."), 'error');
+        if (psionicsSkill(char) < 1) {
+            showToast(i18nText('feature.spellcraft.pathWizard.psionicsGate', null, 'Psionic Arts need the Psionics skill at 1 or more (2 XP). The path wizard can buy it.'), 'error');
             return;
         }
         char.learnedArts.push(artId);
@@ -850,12 +840,6 @@ window.psionToggleTalent = function(talentId) {
         showToast(i18nText("feature.spellcraft.components.psionics.unlearnedValue", { value0: talentId }, "Unlearned: {{value0}}"), 'info');
     } else {
         // Learn
-        if (talentId === 'craft-of-the-psion') {
-            if (!char.psionics || char.psionics < 1) {
-                char.psionics = 1;
-                showToast(i18nText("feature.spellcraft.components.psionics.craftOfThePsionLearnedPsionicsSkill", null, "Craft of the Psion learned! Psionics skill set to 1."), 'success');
-            }
-        }
         char.learnedTalents.push(talentId);
         showToast(i18nText("feature.spellcraft.components.psionics.learnedValue", { value0: talentId }, "Learned: {{value0}} ✨"), 'success');
     }

@@ -108,6 +108,7 @@ import { getTag, tagColor, canonicalTag as rulesTag } from '../tags.js';
 import { getState } from '@core/state.js';
 import patronsModule from '@features/patrons/index.js';
 import { sendEvent, sendRoll, isConnectedToServer } from '@core/websocket.js';
+import { canFreeCast } from '../path-requirements.js';
 
 // ============================================================
 // CONSTANTS
@@ -547,7 +548,7 @@ function buildSpellCardHTML(spell, char) {
     let pathInfo = '';
     let buttonsHtml = '';
 
-    if (magicPath === 'free-caster') {
+    if (magicPath === 'free-caster' && canFreeCast(char)) {
         pathInfo = `
             <div style="background:var(--bg3);padding:0.3rem 0.5rem;border-radius:6px;font-size:0.7rem;color:var(--text2);margin-top:0.2rem;">
                 <strong>Recommended DV:</strong> ${recommendedDv} (1 + ${tags.length} tag${tags.length > 1 ? 's' : ''})
@@ -714,7 +715,8 @@ export async function renderSpellbook(el) {
     const sorted = sortSpells(filtered, sortBy);
     const signatureCount = spells.filter(s => s.signature).length;
     const magicPath = char.magicPath || 'none';
-    const isFreeCaster = magicPath === 'free-caster';
+    // Casting needs Spellcraft; the Free Caster path alone only lets you study.
+    const isFreeCaster = magicPath === 'free-caster' && canFreeCast(char);
 
     // Calculate stats
     const totalCasts = spells.reduce((acc, s) => acc + (s.usage || 0), 0);
@@ -834,7 +836,7 @@ export async function renderSpellbook(el) {
             <!-- ─── Footer ──────────────────────────────────────── -->
             <div class="spellbook-footer" style="display:flex;justify-content:space-between;font-size:0.6rem;color:var(--text3);border-top:1px solid var(--border);padding-top:0.2rem;">
                 <span>${sorted.length} of ${spells.length} spells shown</span>
-                <span>${isFreeCaster ? '🔮 Free Caster — Can cast' : '📜 Study Only — Need Free Caster to cast'}</span>
+                <span>${isFreeCaster ? '🔮 Free Caster — Can cast' : escHtml(i18nText('feature.spellcraft.pathWizard.studyOnly', null, '📜 Study only — casting needs Spellcraft'))}</span>
             </div>
 
             <!-- ─── Hidden template loader (dropdown + button) ── -->
@@ -1414,8 +1416,8 @@ document.addEventListener('click', function(e) {
         showToast(i18nText("feature.spellcraft.components.spellbook.noCharacterSelected", null, "No character selected."), 'error');
         return;
     }
-    if ((char.magicPath || 'none') !== 'free-caster') {
-        showToast(i18nText("feature.spellcraft.components.spellbook.onlyFreeCastersCanCastSpells", null, "Only Free Casters can cast spells."), 'error');
+    if (!canFreeCast(char)) {
+        showToast(i18nText('feature.spellcraft.pathWizard.noSpellcraft', null, 'Free casting needs the Spellcraft talent (6 XP). The calculator still works out DVs and odds; open the path wizard to learn it.'), 'error');
         return;
     }
 
@@ -1429,8 +1431,8 @@ document.addEventListener('spell-cast-request', function(e) {
     if (!spellId || !attribute) return;
     const char = getCharacterData();
     if (!char) return;
-    if ((char.magicPath || 'none') !== 'free-caster') {
-        showToast(i18nText("feature.spellcraft.components.spellbook.onlyFreeCastersCanCastSpells", null, "Only Free Casters can cast spells."), 'error');
+    if (!canFreeCast(char)) {
+        showToast(i18nText('feature.spellcraft.pathWizard.noSpellcraft', null, 'Free casting needs the Spellcraft talent (6 XP). The calculator still works out DVs and odds; open the path wizard to learn it.'), 'error');
         return;
     }
     window.spellbookUse(spellId, attribute);
@@ -1446,13 +1448,13 @@ window.spellbookUse = async function(id, attributeChoice) {
     const char = getCharacterData();
     if (!char) return;
 
-    const magicPath = char.magicPath || 'none';
-    if (magicPath !== 'free-caster') {
+    // Casting from the grimoire is free casting: it needs Spellcraft, not just the path.
+    if (!canFreeCast(char)) {
         showToastWithHTML(`
             <div style="display:flex;flex-direction:column;gap:0.3rem;">
                 <div style="font-weight:600;font-size:1rem;color:var(--orange);">🔮 Free Caster Required</div>
                 <p style="font-size:0.85rem;color:var(--text2);">
-                    Only <strong>Free Casters</strong> can cast spells from their grimoire.
+                    ${escHtml(i18nText('feature.spellcraft.pathWizard.noSpellcraft', null, 'Free casting needs the Spellcraft talent (6 XP). The calculator still works out DVs and odds; open the path wizard to learn it.'))}
                 </p>
                 <p style="font-size:0.75rem;color:var(--text3);font-style:italic;">
                     "The Weave answers those who speak its raw grammar." – Lysandra

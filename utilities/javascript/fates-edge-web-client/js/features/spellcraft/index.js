@@ -34,6 +34,8 @@ import { renderWitchcraft } from './components/witchcraft.js';
 import { renderMonks } from './components/monks.js';
 import { renderCantor } from './components/cantor.js';
 import { renderPsion } from './components/psionics.js';
+import { openPathWizard } from './components/path-wizard.js';
+import { checkPath, requirementSummary, hasTalent } from './path-requirements.js';
 
 // ============================================================
 // CONSTANTS – Path metadata for the UI
@@ -779,16 +781,10 @@ function renderTourSlide(char) {
             closeTour();
             return;
         }
-        const result = updateCharacter(char.id, { magicPath: pathId });
-        if (result) {
-            showToast(i18nText("feature.spellcraft.chosenValue", { value0: meta.label }, "✨ Chosen: {{value0}}"), 'success');
-            setMagicTourSeen(true);
-            closeTour();
-            // Re-render the main view
-            if (container) render(container);
-        } else {
-            showToast(i18nText("feature.spellcraft.failedToUpdateCharacter", null, "Failed to update character."), 'error');
-        }
+        // The path is taken only with what it needs; otherwise the path wizard opens on it.
+        setMagicTourSeen(true);
+        closeTour();
+        requestPath(pathId);
     });
 
     overlay.querySelector('#tour-skip')?.addEventListener('click', () => {
@@ -933,10 +929,13 @@ export function render(el) {
                         ${pathOptionsHtml}
                     </select>
                     <button class="btn btn-sm btn-secondary" id="spellcraft-set-path" title="Set magic path" data-i18n-attr="title:feature.spellcraft.setMagicPath" data-i18n="feature.spellcraft.setPath">Set Path</button>
+                    <button class="btn btn-sm btn-primary" id="spellcraft-path-wizard">${escHtml(i18nText('feature.spellcraft.pathWizard.open', null, '🧭 Path wizard'))}</button>
                     <button class="btn btn-sm btn-ghost" id="spellcraft-refresh" title="Refresh" data-i18n-attr="title:feature.spellcraft.refresh">↻</button>
                     <button class="btn btn-sm btn-secondary" id="show-magic-tour-btn" title="Magic Paths Tour" data-i18n-attr="title:feature.spellcraft.magicPathsTour" data-i18n="feature.spellcraft.tour">🎭 Tour</button>
                 </div></details>
             </header>
+
+            ${renderPathGapBanner(char)}
 
             <!-- ─── Tracks ─────────────────────────────────────── -->
             <div id="trackers-container" class="panel" style="padding:0.3rem 0.5rem;background:var(--bg2);border-radius:var(--radius);"></div>
@@ -1000,6 +999,7 @@ function renderPathFinder(char, name, pathMeta, patron) {
                         ${pathOptionsHtml}
                     </select>
                     <button class="btn btn-sm btn-secondary" id="spellcraft-set-path" title="Set magic path" data-i18n-attr="title:feature.spellcraft.setMagicPath" data-i18n="feature.spellcraft.setPath">Set Path</button>
+                    <button class="btn btn-sm btn-primary" id="spellcraft-path-wizard">${escHtml(i18nText('feature.spellcraft.pathWizard.open', null, '🧭 Path wizard'))}</button>
                     <button class="btn btn-sm btn-ghost" id="spellcraft-refresh" title="Refresh" data-i18n-attr="title:feature.spellcraft.refresh">↻</button>
                     <button class="btn btn-sm btn-secondary" id="show-magic-tour-btn" title="Magic Paths Tour" data-i18n-attr="title:feature.spellcraft.magicPathsTour" data-i18n="feature.spellcraft.tour">🎭 Tour</button>
                 </div></details>
@@ -1035,6 +1035,7 @@ function renderPathFinder(char, name, pathMeta, patron) {
                                         ${isActive ? '<span style="font-size:0.6rem;color:var(--gold);">✓ Active</span>' : ''}
                                     </div>
                                     <div class="path-brief">${escHtml(meta.description)}</div>
+                                    ${pathCardRequirements(char, id)}
                                     ${meta.archetypes ? `
                                         <div class="path-archetypes">
                                             ${meta.archetypes.map(a => `<span>${escHtml(a)}</span>`).join('')}
@@ -1126,14 +1127,74 @@ function selectPathForCharacter(pathId) {
         return;
     }
 
-    const result = updateCharacter(char.id, { magicPath: pathId });
-    if (result) {
-        showToast(i18nText("feature.spellcraft.pathChangedToValue", { value0: PATH_META[pathId]?.label || pathId }, "✨ Path changed to {{value0}}"), 'success');
-        setMagicTourSeen(true);
-        render(container);
-    } else {
+    requestPath(pathId);
+}
+
+// ============================================================
+// PATH REQUIREMENTS — a path is taken only with what it needs
+// ============================================================
+
+/** Apply path updates (path plus any talents, ratings, Symbols bought for it). */
+function applyPathUpdates(updates, { path, spend = 0 } = {}) {
+    const char = getCharacterData();
+    if (!char) return false;
+    const result = updateCharacter(char.id, updates);
+    if (!result) {
         showToast(i18nText("feature.spellcraft.failedToChangePath", null, "Failed to change path."), 'error');
+        return false;
     }
+    activeTab = 'spellbook';
+    setMagicTourSeen(true);
+    const label = PATH_META[path]?.label || path;
+    showToast(spend
+        ? i18nText('feature.spellcraft.pathWizard.learned', { value0: label, value1: spend }, '✨ {{value0}}: learned for {{value1}} XP.')
+        : i18nText("feature.spellcraft.pathChangedToValue", { value0: label }, "✨ Path changed to {{value0}}"), 'success');
+    if (container) render(container);
+    return true;
+}
+
+/** Take a path if the character has what it needs; otherwise open the path wizard on it. */
+function requestPath(pathId, { onClose } = {}) {
+    const char = getCharacterData();
+    if (!char) return;
+    if (pathId === (char.magicPath || 'none')) {
+        showToast(i18nText("feature.spellcraft.alreadyOnTheValuePath", { value0: PATH_META[pathId]?.label || pathId }, "Already on the {{value0}} path."), 'info');
+        return;
+    }
+    if (pathId === 'none' || checkPath(char, pathId).ok) {
+        applyPathUpdates({ magicPath: pathId }, { path: pathId });
+        onClose?.();
+        return;
+    }
+    openPathWizard({ char, meta: PATH_META, path: pathId, apply: applyPathUpdates, onClose });
+}
+
+function openWizardForCurrent() {
+    const char = getCharacterData();
+    if (!char) return;
+    const path = char.magicPath || 'none';
+    openPathWizard({ char, meta: PATH_META, path: path !== 'none' && !checkPath(char, path).ok ? path : null, apply: applyPathUpdates });
+}
+
+function pathCardRequirements(char, id) {
+    const check = checkPath(char, id);
+    const status = check.ok
+        ? i18nText('feature.spellcraft.pathWizard.ready', null, 'Ready')
+        : check.xp ? i18nText('feature.spellcraft.pathWizard.needsXp', { value0: check.xp }, 'Needs {{value0}} XP') : i18nText('feature.spellcraft.pathWizard.needsPatron', null, 'Needs a Patron');
+    return `<div class="path-req"><span class="path-req-label">${escHtml(i18nText('feature.spellcraft.pathWizard.requires', null, 'Requires'))}:</span> ${escHtml(requirementSummary(id).join(' · '))}
+        <span class="path-req-status ${check.ok ? 'is-ready' : 'is-needs'}">${escHtml(status)}</span></div>`;
+}
+
+/** A character on a path without what it needs (set before paths were checked). */
+function renderPathGapBanner(char) {
+    const path = char.magicPath || 'none';
+    if (path === 'none') return '';
+    const check = checkPath(char, path);
+    if (check.ok) return '';
+    return `<div class="spellcraft-path-gap" role="alert">
+        <span>⚠️ ${escHtml(i18nText('feature.spellcraft.pathWizard.gap', { value0: PATH_META[path]?.label || path, value1: check.missing.map(m => m.label).join(', ') }, '{{value0}} needs {{value1}}, which this sheet does not have. Until then its magic will not work.'))}</span>
+        <button type="button" class="btn btn-sm btn-primary" id="spellcraft-path-fix">${escHtml(i18nText('feature.spellcraft.pathWizard.fix', null, 'Fix it with the path wizard'))}</button>
+    </div>`;
 }
 
 // ============================================================
@@ -1149,10 +1210,8 @@ function renderTabButtons(tabs) {
 }
 
 function hasHedgeAccess(char) {
-    const hasCraftOfTheHedge = (char.talents || []).some(t =>
-        t.name === 'Craft of the Hedge' || t.id === 'craft-of-the-hedge'
-    );
-    return char.magicPath === 'witch' || hasCraftOfTheHedge
+    // Craft of the Hedge opens Witchcraft; the Witch path alone does not.
+    return hasTalent(char, 'craft-of-the-hedge')
         || (char.hedgeGifts || []).length > 0
         || (char.witch?.hedgeGifts || []).length > 0;
 }
@@ -1411,6 +1470,10 @@ function attachEvents() {
             case 'show-magic-tour-btn':
                 showMagicTour();
                 break;
+            case 'spellcraft-path-wizard':
+            case 'spellcraft-path-fix':
+                openWizardForCurrent();
+                break;
         }
     };
 
@@ -1478,15 +1541,7 @@ function setPathFromSelect() {
         return;
     }
 
-    const result = updateCharacter(char.id, { magicPath: pathId });
-    if (result) {
-        activeTab = 'spellbook';
-        setMagicTourSeen(true);
-        showToast(i18nText("feature.spellcraft.magicPathChangedToValue", { value0: PATH_META[pathId]?.label || pathId }, "⚙️ Magic path changed to {{value0}}"), 'success');
-        render(container);
-    } else {
-        showToast(i18nText("feature.spellcraft.failedToUpdateCharacter", null, "Failed to update character."), 'error');
-    }
+    requestPath(pathId);
 }
 
 // Legacy function – kept for backward compatibility
