@@ -25,7 +25,11 @@ export const ARMOR_STEPS = ['none', 'light', 'medium', 'heavy', 'superior', 'myt
 /** Armor Step 0-5 from a number or a name ("Heavy", "heavy (step 3)"). */
 export function armorStep(value) {
     if (Number.isFinite(Number(value)) && String(value).trim() !== '') return Math.max(0, Math.min(5, Math.trunc(Number(value))));
-    const index = ARMOR_STEPS.findIndex(name => String(value || '').toLowerCase().startsWith(name));
+    const word = String(value || '').trim().toLowerCase();
+    // Spanish names as typed into the prompts (Ninguna / Ligera / Media / Pesada / Superior / Mítica).
+    const es = ['ninguna', 'ligera', 'media', 'pesada', 'superior', 'mítica'];
+    let index = ARMOR_STEPS.findIndex(name => word.startsWith(name));
+    if (index < 0) index = es.findIndex(name => word.startsWith(name) || word.startsWith(name.replace('í', 'i')));
     return index < 0 ? 0 : index;
 }
 

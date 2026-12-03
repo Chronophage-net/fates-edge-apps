@@ -1,3 +1,4 @@
+import { t as i18nText } from '@core/i18n.js';
 import { parsePaperImport, planPaperImport, PAPER_EXAMPLE } from '@core/paper-import.js';
 import { getState, ensureCharacterDefaults } from '@core/state.js';
 import { syncManager } from '@core/sync/index.js';
@@ -38,16 +39,16 @@ export function openPaperImport() {
         try {
             const operations = planPaperImport(parsed, getState(), () => crypto.randomUUID());
             reviewed = { parsed, operations };
-            output.textContent += '\n' + operations.map(op => `${t(op.type === 'update_character' ? 'paperImport.update' : 'paperImport.create')}\n${Object.entries(op.value).map(([key, value]) => {
+            output.textContent += i18nText("feature.settings.paper-import.value", { value0: operations.map(op => `${t(op.type === 'update_character' ? 'paperImport.update' : 'paperImport.create')}\n${Object.entries(op.value).map(([key, value]) => {
                 const label = key === 'totalXp' ? 'XP' : key === 'id' ? 'ID' : key[0].toUpperCase() + key.slice(1);
                 const text = key === 'skills' ? Object.entries(value).map(([skill, rating]) => `${skill}=${rating}`).join(', ') : Array.isArray(value) ? value.join(', ') : value;
                 return `${label}: ${text}`;
-            }).join('\n')}`).join('\n\n');
+            }).join('\n')}`).join('\n\n') }, "\n{{value0}}");
             apply.disabled = false;
         } catch (error) {
             reviewed = null;
             apply.disabled = true;
-            if (!parsed.issues.some(i => i.code !== 'corrected')) output.textContent += '\n' + t('paperImport.idError');
+            if (!parsed.issues.some(i => i.code !== 'corrected')) output.textContent += i18nText("feature.settings.paper-import.value", { value0: t('paperImport.idError') }, "\n{{value0}}");
         }
     });
     const apply = button('paperImport.apply', () => {

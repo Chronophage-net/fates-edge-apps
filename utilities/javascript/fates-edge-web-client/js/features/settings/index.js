@@ -854,13 +854,13 @@ export function render(el) {
                 </div>
                 
                 <details class="panel" id="managed-room-panel">
-                    <summary>Managed room</summary>
+                    <summary data-i18n="feature.settings.managedRoom">Managed room</summary>
                     <p>In your manager dashboard, open a room and choose <strong>Get connection</strong>. Paste it here to enter with your assigned role.</p>
-                    <label for="managed-room-credential">Room connection</label>
-                    <textarea id="managed-room-credential" rows="3" autocomplete="off" spellcheck="false" maxlength="18000" placeholder="Paste the connection copied from your manager"></textarea>
+                    <label for="managed-room-credential" data-i18n="feature.settings.roomConnection">Room connection</label>
+                    <textarea id="managed-room-credential" rows="3" autocomplete="off" spellcheck="false" maxlength="18000" placeholder="Paste the connection copied from your manager" data-i18n-attr="placeholder:feature.settings.pasteTheConnectionCopiedFromYourManager"></textarea>
                     <p class="text-muted small">Kept only for this connection. After ten minutes, get a fresh connection from the manager. Never paste your account password or an integration API key.</p>
-                    <button class="btn btn-primary" id="managed-room-connect">Enter managed room</button>
-                    <button class="btn btn-secondary" id="managed-room-disconnect">Leave managed room</button>
+                    <button class="btn btn-primary" id="managed-room-connect" data-i18n="feature.settings.enterManagedRoom">Enter managed room</button>
+                    <button class="btn btn-secondary" id="managed-room-disconnect" data-i18n="feature.settings.leaveManagedRoom">Leave managed room</button>
                     <p id="managed-room-status" role="status" aria-live="polite"></p>
                 </details>
 
@@ -1453,7 +1453,7 @@ async function connectToSyncServer() {
         showToast(i18nText("feature.settings.connectedToCampaign", null, "Connected to campaign!"), 'success');
     } catch (e) {
         if (statusEl) {
-            statusEl.textContent = `❌ ${connectionFeedback(e)}`;
+            statusEl.textContent = i18nText("feature.settings.value", { value0: connectionFeedback(e) }, "❌ {{value0}}");
             statusEl.className = 'sync-status disconnected';
         }
         showToast(i18nText("feature.settings.connectionFailedValue", { value0: e.message }, "Connection failed: {{value0}}"), 'error');
@@ -1737,16 +1737,16 @@ export function attachEvents() {
         try {
             const { parseManagedConnection } = await import('@core/managed-connection.js');
             const grant = parseManagedConnection(input);
-            status.textContent = `Connecting to ${grant.serverUrl}…`;
+            status.textContent = i18nText("feature.settings.connectingToValue", { value0: grant.serverUrl }, "Connecting to {{value0}}…");
             const result = await connectManagedRoom(input, document.getElementById('sync-user-name')?.value.trim() || 'Player');
-            status.textContent = `Connected to ${result.room} as ${result.role}. Connection expires at ${new Date(result.expiresAt).toLocaleTimeString()}.`;
+            status.textContent = i18nText("feature.settings.connectedToValueAsValueConnectionExpires", { value0: result.room, value1: result.role, value2: new Date(result.expiresAt).toLocaleTimeString() }, "Connected to {{value0}} as {{value1}}. Connection expires at {{value2}}.");
         } catch (error) { status.textContent = error.message; }
         finally { button.disabled = false; }
     });
     document.getElementById('managed-room-disconnect')?.addEventListener('click', () => {
         disconnectWebSocket();
         document.getElementById('managed-room-credential').value = '';
-        document.getElementById('managed-room-status').textContent = 'Disconnected.';
+        document.getElementById('managed-room-status').textContent = i18nText("feature.settings.disconnected_k249l", null, "Disconnected.");
     });
     document.getElementById('sync-connect-btn')?.addEventListener('click', connectToSyncServer);
     document.getElementById('sync-disconnect-btn')?.addEventListener('click', disconnectFromSyncServer);
@@ -2443,7 +2443,7 @@ export default { render, attachEvents };
 // Registered once per module; status remains accurate after expiry or network loss.
 onWSEvent('disconnected', () => {
     const status = document.getElementById('managed-room-status');
-    if (status && status.textContent) status.textContent = 'Disconnected. If your connection expired, get a new one from the manager.';
+    if (status && status.textContent) status.textContent = i18nText("feature.settings.disconnectedIfYourConnectionExpiredGetA", null, "Disconnected. If your connection expired, get a new one from the manager.");
 });
 
 
@@ -2458,13 +2458,13 @@ export function showConnectionSetup(host) {
     const header = document.createElement('section');
     header.className = 'panel connection-setup-header';
     header.innerHTML = `
-        <h1>Join your table</h1>
+        <h1 data-i18n="feature.settings.joinYourTable">Join your table</h1>
         <p>Choose the connection details your host gave you. Your local work stays in this browser.</p>
-        <div class="flex" role="group" aria-label="Connection method">
-            <button class="btn btn-primary" data-join-method="server" aria-pressed="true">Server and campaign code</button>
-            <button class="btn btn-secondary" data-join-method="managed" aria-pressed="false">Managed room connection</button>
+        <div class="flex" role="group" aria-label="Connection method" data-i18n-attr="aria-label:feature.settings.connectionMethod">
+            <button class="btn btn-primary" data-join-method="server" aria-pressed="true" data-i18n="feature.settings.serverAndCampaignCode">Server and campaign code</button>
+            <button class="btn btn-secondary" data-join-method="managed" aria-pressed="false" data-i18n="feature.settings.managedRoomConnection">Managed room connection</button>
         </div>
-        <p><a href="#vtt">Return to the table</a> · <button class="btn btn-sm btn-secondary" data-all-settings>Show all settings</button></p>`;
+        <p><a href="#vtt">Return to the table</a> · <button class="btn btn-sm btn-secondary" data-all-settings data-i18n="feature.settings.showAllSettings">Show all settings</button></p>`;
     panel.before(header);
     const managed = panel.querySelector('#managed-room-panel');
     const serverFields = panel.querySelector('#sync-server-url')?.closest('.form-row');

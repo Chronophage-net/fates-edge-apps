@@ -2,6 +2,14 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Translations: today's features in Spanish and regional English
+
+- Every toast, prompt and confirm in the app now goes through the translation system (the report shows no raw messages left), and the Timers page, table-audio mixer, voice roster, sidebar combat card, combat action menu (SRD actions, range bands and their effects), Dice page preview, odds and result card, and the encounter tracker's banner, notes and timers are drawn from the catalogue too. Rule-table text (timer kinds, outcome meanings, TL roles, Harm levels, armour steps) is translated where it is shown, so the rule modules themselves are unchanged.
+- Spanish is complete again (3,238 keys), using the SRD glossary's fixed terms: DJ, SB, DV, Grado, Nivel de Amenaza (TL), Resiliencia, Reacción, and the range bands Contacto / Cerca / Asta / Lejos / Ausente. The US and UK English catalogues are complete, with UK spellings (armour, defence, catalogue, colour).
+- Prompts that read a typed answer accept the Spanish word as well: amenaza / progreso / contienda / reloj for a timer's kind, ninguna / ligera / media / pesada / mítica for armour, and paso for the story stakes (favor and rumor are the same in both).
+- Messages that glued an English plural ending onto a number ("point{{s}}", "combatant{{s}}", "{{n}}d") are reworded so they can be translated.
+- Validation: all 587 tests pass; Spanish, US and UK English at 100%.
+
 ## 2026-12-02 — Session recording SRT: complete and well-formed
 
 - The event subtitle track (.srt) bundled with a session recording now carries the session: chat and every roll posted to the VTT (other players' included), timer ticks, the encounter tracker's log (hits, rounds, turns, Reactions), music the GM plays or stops, and Dice-page rolls — alongside the deck, travel and whiteboard events it already had. Whispers are left out, since a recording is shared later; deck cards aren't written twice.

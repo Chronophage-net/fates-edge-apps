@@ -697,7 +697,7 @@ export function render(el) {
               <div class="vtt-field" style="flex:0 0 80px;">
                 <label data-i18n="feature.vtt.vtt-local.dv">DV</label>
                 <select id="vtt-dv">
-                  <option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6 · Tier IV / defense</option><option value="7">7 · Tier IV / defense</option><option value="8">8 · Tier IV / defense</option>
+                  <option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6" data-i18n="feature.vtt.vtt-local.6TierIVDefense">6 · Tier IV / defense</option><option value="7" data-i18n="feature.vtt.vtt-local.7TierIVDefense">7 · Tier IV / defense</option><option value="8" data-i18n="feature.vtt.vtt-local.8TierIVDefense">8 · Tier IV / defense</option>
                 </select>
               </div>
               <div class="vtt-field" style="flex:0 0 90px;">

@@ -293,7 +293,7 @@ function drawTokens(cellSize) {
 // ── Token Management ──
 export function addGridToken() {
     if (!gridCombatActive) {
-        showToast('Turn on Combat to add tokens.', 'warning');
+        showToast(i18nText("feature.whiteboard.modules.combat.turnOnCombatToAddTokens", null, "Turn on Combat to add tokens."), 'warning');
         return;
     }
     if (isLayerLocked('tokens')) {
@@ -377,25 +377,25 @@ export function syncRangeFromGrid(movedToken) {
 // Restored: the modular refactor left this as an empty stub, so the
 // "Import Tracker" button did nothing.
 export function importFromTracker() {
-    if (!gridCombatActive) return showToast('Turn on Combat first.', 'warning');
+    if (!gridCombatActive) return showToast(i18nText("feature.whiteboard.modules.combat.turnOnCombatFirst", null, "Turn on Combat first."), 'warning');
     if (isLayerLocked('tokens')) return showToast(i18nText("feature.whiteboard.modules.combat.tokensGridLayerIsLocked", null, "Tokens & Grid layer is locked"), 'warning');
 
     const encounters = (getState().encounters || []).filter(e => !e.archived);
-    if (!encounters.length) return showToast('No encounters yet — create one in Encounters first.', 'warning');
+    if (!encounters.length) return showToast(i18nText("feature.whiteboard.modules.combat.noEncountersYetCreateOneInEncounters", null, "No encounters yet — create one in Encounters first."), 'warning');
     const open = encounters.find(e => isTrackerOpen(e.id));
     let encounter = open;
     if (!encounter) {
-        const choice = prompt(`Import combatants from which encounter?\n${encounters.map((e, i) => `${i + 1}. ${e.title}`).join('\n')}\n\nEnter a number:`);
+        const choice = prompt(i18nText("feature.whiteboard.modules.combat.importCombatantsFromWhichEncounterValueEnter", { value0: encounters.map((e, i) => `${i + 1}. ${e.title}`).join('\n') }, "Import combatants from which encounter?\n{{value0}}\n\nEnter a number:"));
         if (!choice) return;
         encounter = encounters[parseInt(choice, 10) - 1];
-        if (!encounter) return showToast('No encounter with that number.', 'error');
+        if (!encounter) return showToast(i18nText("feature.whiteboard.modules.combat.noEncounterWithThatNumber", null, "No encounter with that number."), 'error');
     }
 
     const source = isTrackerOpen(encounter.id)
         ? getLiveCombatants().map(c => ({ name: c.name, type: c.type }))
         : (encounter.adversaries || []).filter(a => a.type !== 'obstacle').map(a => ({ name: a.name, type: 'adversary' }));
-    if (!source.length) return showToast('That encounter has no combatants to place.', 'warning');
-    if (!isTrackerOpen(encounter.id)) showToast("Its tracker isn't open, so only adversaries were placed. Run the encounter to link players and ranges.", 'info');
+    if (!source.length) return showToast(i18nText("feature.whiteboard.modules.combat.thatEncounterHasNoCombatantsToPlace", null, "That encounter has no combatants to place."), 'warning');
+    if (!isTrackerOpen(encounter.id)) showToast(i18nText("feature.whiteboard.modules.combat.itsTrackerIsnTOpenSoOnly", null, "Its tracker isn't open, so only adversaries were placed. Run the encounter to link players and ranges."), 'info');
 
     pushUndoSnapshot();
     const cellSize = state.gridCombat.cellSize || 40;
@@ -419,14 +419,14 @@ export function importFromTracker() {
         });
         added++;
     }
-    if (!added) return showToast('Everyone from that encounter is already on the board.', 'info');
+    if (!added) return showToast(i18nText("feature.whiteboard.modules.combat.everyoneFromThatEncounterIsAlreadyOn", null, "Everyone from that encounter is already on the board."), 'info');
     state.gridCombat.linkedEncounterId = encounter.id;
     for (const token of state.gridCombat.tokens) if (token.combatantName) syncRangeFromGrid(token);
     saveWhiteboardData();
     restoreDrawings();
     renderGridCombat();
     updateTrackerLinkStatusUI();
-    showToast(`🔗 Placed ${added} combatant${added === 1 ? '' : 's'} from "${encounter.title}". Moving a token sets its range band in the tracker.`, 'success');
+    showToast(i18nText("feature.whiteboard.modules.combat.placedCombatantsFrom", { value0: added, value2: encounter.title }, "🔗 Combatants placed from \"{{value2}}\": {{value0}}. Moving a token sets its range band in the tracker."), 'success');
 }
 
 export { BAND_LABEL };

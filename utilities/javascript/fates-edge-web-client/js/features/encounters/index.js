@@ -1,4 +1,5 @@
 /** Encounter library, scene preparation, explicit Bestiary targets, and aftermath. */
+import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState } from '@core/state.js';
 import { generateId } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
@@ -60,7 +61,7 @@ function renderBestiary() {
 }
 
 export async function openEncounterEditor(id) {
-    if (!isGM()) return showToast('Only the GM can edit encounters.', 'error');
+    if (!isGM()) return showToast(i18nText("feature.encounters.onlyTheGMCanEditEncounters", null, "Only the GM can edit encounters."), 'error');
     ui.selectedId = id;
     const editor = await import('./editor.js');
     if (!isGM()) return;
@@ -68,9 +69,9 @@ export async function openEncounterEditor(id) {
 }
 
 function openCombatTracker(id) {
-    if (!isGM()) return showToast('Only the GM can run encounters.', 'error');
+    if (!isGM()) return showToast(i18nText("feature.encounters.onlyTheGMCanRunEncounters", null, "Only the GM can run encounters."), 'error');
     ui.selectedId = id;
-    openTracker(id).catch(error => showToast('Could not open tracker: ' + error.message, 'error'));
+    openTracker(id).catch(error => showToast(i18nText("feature.encounters.couldNotOpenTrackerValue", { value0: error.message }, "Could not open tracker: {{value0}}"), 'error'));
 }
 
 export function attachEvents() {
@@ -108,7 +109,7 @@ export function attachEvents() {
         if (action === 'open') { ui.selectedId = id; draw(); return; }
         if (action === 'open-timers') { location.hash = 'timers'; return; }
         if (action === 'add-timer') {
-            if (!isGM()) return showToast('Only the GM can create timers.', 'error');
+            if (!isGM()) return showToast(i18nText("feature.encounters.onlyTheGMCanCreateTimers", null, "Only the GM can create timers."), 'error');
             const encounter = findEncounter(id);
             try { sessionStorage.setItem('fe-pending-timer', JSON.stringify({ encounterId: id, kind: 'threat', name: encounter ? `${encounter.title}: ` : '' })); } catch {}
             location.hash = 'timers';
@@ -120,15 +121,15 @@ export function attachEvents() {
             return;
         }
         // Recheck permissions at action time, not just while rendering controls.
-        if (!isGM()) return showToast('Only the GM can change encounters.', 'error');
+        if (!isGM()) return showToast(i18nText("feature.encounters.onlyTheGMCanChangeEncounters", null, "Only the GM can change encounters."), 'error');
         if (action === 'new') return openEncounterEditor(null);
         if (action === 'edit') return openEncounterEditor(id);
         if (action === 'track') return openCombatTracker(id);
         if (action === 'add-creature') {
             const target = findEncounter(ui.targetId), creature = bestiaryData.find(e => e.name === id);
-            if (!target || !creature || target.archived || target.trackerSession || target.status === 'resolved') return showToast('Choose a draft target. Running encounters accept imports in their tracker.', 'warning');
+            if (!target || !creature || target.archived || target.trackerSession || target.status === 'resolved') return showToast(i18nText("feature.encounters.chooseADraftTargetRunningEncountersAccept", null, "Choose a draft target. Running encounters accept imports in their tracker."), 'warning');
             (target.adversaries ||= []).push({ ...JSON.parse(JSON.stringify(creature)), body: getCreatureDescription(creature) });
-            saveState(); showToast(`${creature.name} added to ${target.title}.`, 'success'); return;
+            saveState(); showToast(i18nText("feature.encounters.valueAddedToValue", { value0: creature.name, value1: target.title }, "{{value0}} added to {{value1}}."), 'success'); return;
         }
         const encounter = findEncounter(id); if (!encounter) return;
         if (action === 'clone') {

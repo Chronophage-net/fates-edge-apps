@@ -631,8 +631,8 @@ function buildPathSelectOptions(currentPath) {
 }
 
 function renderCharacterContext(char) {
-    return `<section class="spellcraft-context" aria-label="Spellcraft character">
-        <div><div class="spellcraft-context-title">Spellcraft & Magic</div><p>Your character, their tradition, and the tools to work it.</p></div>
+    return `<section class="spellcraft-context" aria-label="Spellcraft character" data-i18n-attr="aria-label:feature.spellcraft.spellcraftCharacter">
+        <div><div class="spellcraft-context-title" data-i18n="feature.spellcraft.spellcraftMagic">Spellcraft & Magic</div><p>Your character, their tradition, and the tools to work it.</p></div>
         <label class="spellcraft-character-field" for="spellcraft-char-select">Active character
             <select id="spellcraft-char-select">${(getState().characters || []).map(c => `<option value="${escHtml(c.id)}" ${c.id === char.id ? 'selected' : ''}>${escHtml(c.name || 'Unnamed')}</option>`).join('')}</select>
         </label>
@@ -824,7 +824,7 @@ function renderNoCharacterView() {
 
             <div style="display:flex;gap:0.4rem;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:1rem;">
                 ${characters.length > 0 ? `
-                    <select id="spellcraft-char-select" aria-label="Active character" style="background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:0.35rem 0.6rem;font-size:0.85rem;min-width:220px;">
+                    <select id="spellcraft-char-select" aria-label="Active character" style="background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:0.35rem 0.6rem;font-size:0.85rem;min-width:220px;" data-i18n-attr="aria-label:feature.spellcraft.activeCharacter">
                         <option value="" data-i18n="feature.spellcraft.chooseACharacter">— Choose a character —</option>
                         ${characters.map(c => {
                             const pathLabel = c.magicPath && c.magicPath !== 'none'
@@ -928,8 +928,8 @@ export function render(el) {
                         </div>
                     </div>
                 </div>
-                <details class="spellcraft-path-settings" ${char.magicPath && char.magicPath !== 'none' ? '' : 'open'}><summary>Path settings & guide</summary><div>
-                    <select id="spellcraft-path-select" aria-label="Magic path" class="spellcraft-path-select" title="Change magic path" data-i18n-attr="title:feature.spellcraft.changeMagicPath">
+                <details class="spellcraft-path-settings" ${char.magicPath && char.magicPath !== 'none' ? '' : 'open'}><summary data-i18n="feature.spellcraft.pathSettingsGuide">Path settings & guide</summary><div>
+                    <select id="spellcraft-path-select" aria-label="Magic path" class="spellcraft-path-select" title="Change magic path" data-i18n-attr="title:feature.spellcraft.changeMagicPath;aria-label:feature.spellcraft.magicPath">
                         ${pathOptionsHtml}
                     </select>
                     <button class="btn btn-sm btn-secondary" id="spellcraft-set-path" title="Set magic path" data-i18n-attr="title:feature.spellcraft.setMagicPath" data-i18n="feature.spellcraft.setPath">Set Path</button>
@@ -942,7 +942,7 @@ export function render(el) {
             <div id="trackers-container" class="panel" style="padding:0.3rem 0.5rem;background:var(--bg2);border-radius:var(--radius);"></div>
 
             <!-- ─── Tabs ────────────────────────────────────────── -->
-            <div class="spellcraft-tabs" role="tablist" aria-label="Magic tools" style="display:flex;gap:0.2rem;border-bottom:1px solid var(--border);padding-bottom:0.1rem;flex-wrap:wrap;">
+            <div class="spellcraft-tabs" role="tablist" aria-label="Magic tools" style="display:flex;gap:0.2rem;border-bottom:1px solid var(--border);padding-bottom:0.1rem;flex-wrap:wrap;" data-i18n-attr="aria-label:feature.spellcraft.magicTools">
                 ${renderTabButtons(tabs)}
             </div>
 
@@ -995,8 +995,8 @@ function renderPathFinder(char, name, pathMeta, patron) {
                         </div>
                     </div>
                 </div>
-                <details class="spellcraft-path-settings" ${char.magicPath && char.magicPath !== 'none' ? '' : 'open'}><summary>Path settings & guide</summary><div>
-                    <select id="spellcraft-path-select" aria-label="Magic path" class="spellcraft-path-select" title="Change magic path" data-i18n-attr="title:feature.spellcraft.changeMagicPath">
+                <details class="spellcraft-path-settings" ${char.magicPath && char.magicPath !== 'none' ? '' : 'open'}><summary data-i18n="feature.spellcraft.pathSettingsGuide">Path settings & guide</summary><div>
+                    <select id="spellcraft-path-select" aria-label="Magic path" class="spellcraft-path-select" title="Change magic path" data-i18n-attr="title:feature.spellcraft.changeMagicPath;aria-label:feature.spellcraft.magicPath">
                         ${pathOptionsHtml}
                     </select>
                     <button class="btn btn-sm btn-secondary" id="spellcraft-set-path" title="Set magic path" data-i18n-attr="title:feature.spellcraft.setMagicPath" data-i18n="feature.spellcraft.setPath">Set Path</button>
@@ -1062,7 +1062,7 @@ function renderPathFinder(char, name, pathMeta, patron) {
                 </div>
 
                 <!-- ─── Tabs (Spellbook, + Witchcraft if hedge-gifted) ─────────── -->
-                <div class="spellcraft-tabs" role="tablist" aria-label="Magic tools" style="display:flex;gap:0.2rem;border-bottom:1px solid var(--border);padding-bottom:0.1rem;flex-wrap:wrap;">
+                <div class="spellcraft-tabs" role="tablist" aria-label="Magic tools" style="display:flex;gap:0.2rem;border-bottom:1px solid var(--border);padding-bottom:0.1rem;flex-wrap:wrap;" data-i18n-attr="aria-label:feature.spellcraft.magicTools">
                     ${renderTabButtons(getAvailableTabs(char))}
                 </div>
 
@@ -1253,7 +1253,7 @@ export async function renderActiveTabContent() {
         }
     } catch (err) {
         console.error(`Spellcraft: error rendering tab "${activeTab}":`, err);
-        wrapper.innerHTML = `<div class="spellcraft-error" role="alert"><h3>This tool could not load</h3><p>Try again or choose another tool.</p><button class="btn btn-secondary" id="spellcraft-retry">Try again</button></div>`;
+        wrapper.innerHTML = `<div class="spellcraft-error" role="alert"><h3 data-i18n="feature.spellcraft.thisToolCouldNotLoad">This tool could not load</h3><p>Try again or choose another tool.</p><button class="btn btn-secondary" id="spellcraft-retry" data-i18n="feature.spellcraft.tryAgain">Try again</button></div>`;
     }
 
     if (myToken !== renderToken) return;

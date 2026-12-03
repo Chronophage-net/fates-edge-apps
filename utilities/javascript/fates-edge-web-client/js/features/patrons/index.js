@@ -635,18 +635,18 @@ export function render(el) {
     if (library.character !== 'default-character' && !characters.some(c => String(c.id) === library.character)) library.character = 'default-character';
     container.innerHTML = `
         <div class="patrons-modern-layout patron-workspace">
-            <header class="patrons-header"><p class="patron-kicker">FATE’S EDGE / POWERS & ALLEGIANCES</p><h1>Patrons</h1><p class="patrons-subtitle">Discover what a power offers, what it asks, and where its rivals stand.</p></header>
-            <div class="patrons-tabs" aria-label="Patron collections">${[['cosmic','Cosmic powers'],['terrestrial','Worldly patrons'],['religions','Faiths & orders']].map(([key,label]) => `<button class="patrons-tab ${state.viewMode === key ? 'active' : ''}" data-view="${key}" aria-pressed="${state.viewMode === key}">${label}</button>`).join('')}</div>
+            <header class="patrons-header"><p class="patron-kicker">FATE’S EDGE / POWERS & ALLEGIANCES</p><h1 data-i18n="feature.patrons.patrons_1nmsr">Patrons</h1><p class="patrons-subtitle" data-i18n="feature.patrons.discoverWhatAPowerOffersWhatIt">Discover what a power offers, what it asks, and where its rivals stand.</p></header>
+            <div class="patrons-tabs" aria-label="Patron collections" data-i18n-attr="aria-label:feature.patrons.patronCollections">${[['cosmic','Cosmic powers'],['terrestrial','Worldly patrons'],['religions','Faiths & orders']].map(([key,label]) => `<button class="patrons-tab ${state.viewMode === key ? 'active' : ''}" data-view="${key}" aria-pressed="${state.viewMode === key}">${label}</button>`).join('')}</div>
             <div class="patron-library-controls">
                 <label>Search the library<input type="search" id="patron-library-search" value="${escHtml(library.query)}" placeholder="Name, domain, rites, lore…"></label>
-                <label>Tradition<select id="patron-library-path"><option value="">All traditions</option><option value="rites">Rites</option><option value="witchcraft">Witchcraft</option><option value="monastic">Monastic</option></select></label>
-                <label>Collection<select id="patron-library-saved"><option value="">All entries</option><option value="saved">Saved powers</option></select></label>
-                <label>Track Obligation for<select id="patron-library-character"><option value="default-character">Table tracker (legacy)</option>${characters.map(c => `<option value="${escHtml(String(c.id))}">${escHtml(c.name || 'Unnamed character')}</option>`).join('')}</select></label>
+                <label>Tradition<select id="patron-library-path"><option value="" data-i18n="feature.patrons.allTraditions">All traditions</option><option value="rites" data-i18n="feature.patrons.rites">Rites</option><option value="witchcraft" data-i18n="feature.patrons.witchcraft">Witchcraft</option><option value="monastic" data-i18n="feature.patrons.monastic">Monastic</option></select></label>
+                <label>Collection<select id="patron-library-saved"><option value="" data-i18n="feature.patrons.allEntries">All entries</option><option value="saved" data-i18n="feature.patrons.savedPowers">Saved powers</option></select></label>
+                <label>Track Obligation for<select id="patron-library-character"><option value="default-character" data-i18n="feature.patrons.tableTrackerLegacy">Table tracker (legacy)</option>${characters.map(c => `<option value="${escHtml(String(c.id))}">${escHtml(c.name || 'Unnamed character')}</option>`).join('')}</select></label>
             </div>
-            <div class="patron-library-status"><span id="patron-library-count" role="status"></span><button class="btn btn-sm" data-patron-action="clear">Clear filters</button></div>
+            <div class="patron-library-status"><span id="patron-library-count" role="status"></span><button class="btn btn-sm" data-patron-action="clear" data-i18n="feature.patrons.clearFilters">Clear filters</button></div>
             <div id="patrons-view-container"></div>
-            <details class="patron-library-tools"><summary>Find a patron for a character concept</summary><p>Describe an ideal, a profession, or a promise. Suggestions use the cosmic patron catalogue.</p><label for="patron-recommender-input">Character concept</label><br><input id="patron-recommender-input" value="${escHtml(state.recommender.query)}" placeholder="A courier who never refuses shelter"><button class="btn btn-sm" data-patron-action="recommend">Suggest patrons</button><button class="btn btn-sm" data-patron-action="reset-recommend">Clear suggestions</button><p id="patron-recommender-status"></p></details>
-            <details class="patron-library-tools"><summary>Library tools</summary><p>Custom entries and Obligation records stay in this browser. Reload refreshes bundled references while keeping your custom entries.</p><button class="btn btn-sm" data-patron-action="create">Add custom entry</button><button class="btn btn-sm" data-patron-action="reload">Reload references</button></details>
+            <details class="patron-library-tools"><summary data-i18n="feature.patrons.findAPatronForACharacterConcept">Find a patron for a character concept</summary><p>Describe an ideal, a profession, or a promise. Suggestions use the cosmic patron catalogue.</p><label for="patron-recommender-input" data-i18n="feature.patrons.characterConcept">Character concept</label><br><input id="patron-recommender-input" value="${escHtml(state.recommender.query)}" placeholder="A courier who never refuses shelter"><button class="btn btn-sm" data-patron-action="recommend" data-i18n="feature.patrons.suggestPatrons">Suggest patrons</button><button class="btn btn-sm" data-patron-action="reset-recommend" data-i18n="feature.patrons.clearSuggestions">Clear suggestions</button><p id="patron-recommender-status"></p></details>
+            <details class="patron-library-tools"><summary data-i18n="feature.patrons.libraryTools">Library tools</summary><p>Custom entries and Obligation records stay in this browser. Reload refreshes bundled references while keeping your custom entries.</p><button class="btn btn-sm" data-patron-action="create" data-i18n="feature.patrons.addCustomEntry">Add custom entry</button><button class="btn btn-sm" data-patron-action="reload" data-i18n="feature.patrons.reloadReferences">Reload references</button></details>
             <div id="patron-modal" class="patron-modal" style="display:none;"></div><div id="asset-modal" class="patron-modal" style="display:none;"></div>
         </div>`;
     container.querySelector('#patron-library-path').value = library.path;
@@ -668,7 +668,7 @@ function renderView(view) {
     }
     const filtered = filterPatrons(patrons, library.query, view === 'cosmic' ? library.path : '', library.saved, favorites);
     const count = document.getElementById('patron-library-count');
-    if (count) count.textContent = `${filtered.length} of ${patrons.length} entries${state.usingFallback ? ' · Some fallback references are in use' : ''}`;
+    if (count) count.textContent = (i18nText("feature.patrons.valueOfValueEntries", { value0: filtered.length, value1: patrons.length }, "{{value0}} of {{value1}} entries") + (state.usingFallback ? ' · ' + i18nText("feature.patrons.someFallbackReferencesInUse", null, "Some fallback references are in use") : ''));
     return `<div class="patron-library-grid">${patronCards(filtered, favorites, state.obligation[library.character] || {}, view)}</div>`;
 }
 
@@ -1483,7 +1483,7 @@ window.viewReligion = function(id) {
         </div>` : '';
 
     const orders = Array.isArray(religion.orders) && religion.orders.length ? `
-        <div class="patron-detail-section"><h4>Orders</h4><ul>${
+        <div class="patron-detail-section"><h4 data-i18n="feature.patrons.orders">Orders</h4><ul>${
           religion.orders.map(o => `<li><strong>${escHtml(o.name || '')}</strong>${
             o.role ? ` &mdash; ${escHtml(o.role)}` : ''}${
             Array.isArray(o.patrons) && o.patrons.length
@@ -1501,7 +1501,7 @@ window.viewReligion = function(id) {
         </div>` : '';
 
     const regional = Array.isArray(religion.regional_variation) && religion.regional_variation.length ? `
-        <div class="patron-detail-section"><h4>As you travel</h4><ul>${
+        <div class="patron-detail-section"><h4 data-i18n="feature.patrons.asYouTravel">As you travel</h4><ul>${
           religion.regional_variation.map(r => `<li><strong>${escHtml(r.region || '')}</strong>${
             r.character ? ` &mdash; ${escHtml(r.character)}` : ''}${
             r.beauty ? `<div class="rite-description"><em>Beautiful:</em> ${escHtml(r.beauty)}</div>` : ''}${
@@ -1610,7 +1610,7 @@ function openLibraryEditor(kind, id = null) {
     const modal = document.getElementById('patron-modal');
     if (!modal) return;
     modal.style.display = 'block';
-    modal.innerHTML = `<div class="modal-content patron-editor"><button class="modal-close btn" type="button" aria-label="Close details">← Back</button><div class="patron-detail-header"><h2>${existing ? 'Edit entry' : 'Create a custom entry'}</h2></div><p>Change your local reference. Existing rites, gifts, rivalries, and other structured details are preserved.</p><form id="patron-library-form"><label>Name<input name="name" required value="${escHtml(entry.name || entry.title || '')}"></label><label>Subtitle / domain<input name="subtitle" value="${escHtml(entry.subtitle || entry.domain || '')}"></label><label>Description<textarea name="description" rows="8">${escHtml(getPatronDescription(entry) === 'No description available.' ? '' : getPatronDescription(entry))}</textarea></label>${kind === 'terrestrial' ? `<label>Location<input name="location" value="${escHtml(safeString(entry.location))}"></label><label>Leverage<textarea name="leverage">${escHtml(safeString(entry.leverage))}</textarea></label>` : ''}<div class="patron-editor-actions"><button class="btn btn-gold" type="submit">Save entry</button><button class="btn" type="button" data-cancel>Cancel</button></div></form></div>`;
+    modal.innerHTML = `<div class="modal-content patron-editor"><button class="modal-close btn" type="button" aria-label="Close details" data-i18n-attr="aria-label:feature.patrons.closeDetails" data-i18n="feature.patrons.back">← Back</button><div class="patron-detail-header"><h2>${existing ? 'Edit entry' : 'Create a custom entry'}</h2></div><p>Change your local reference. Existing rites, gifts, rivalries, and other structured details are preserved.</p><form id="patron-library-form"><label>Name<input name="name" required value="${escHtml(entry.name || entry.title || '')}"></label><label>Subtitle / domain<input name="subtitle" value="${escHtml(entry.subtitle || entry.domain || '')}"></label><label>Description<textarea name="description" rows="8">${escHtml(getPatronDescription(entry) === 'No description available.' ? '' : getPatronDescription(entry))}</textarea></label>${kind === 'terrestrial' ? `<label>Location<input name="location" value="${escHtml(safeString(entry.location))}"></label><label>Leverage<textarea name="leverage">${escHtml(safeString(entry.leverage))}</textarea></label>` : ''}<div class="patron-editor-actions"><button class="btn btn-gold" type="submit" data-i18n="feature.patrons.saveEntry">Save entry</button><button class="btn" type="button" data-cancel data-i18n="feature.patrons.cancel">Cancel</button></div></form></div>`;
     enhancePatronDetail(modal);
     modal.querySelector('.modal-close').onclick = window.closePatronModal;
     modal.querySelector('[data-cancel]').onclick = window.closePatronModal;
@@ -1631,7 +1631,7 @@ function openLibraryEditor(kind, id = null) {
         if (existing) state[key] = state[key].map(p => p.id === id ? updated : p);
         else state[key].push(updated);
         state[key].sort(sortByName); savePatronData(); window.closePatronModal(); refreshView();
-        showToast('Local reference saved.', 'success');
+        showToast(i18nText("feature.patrons.localReferenceSaved", null, "Local reference saved."), 'success');
     };
     modal.querySelector('input')?.focus();
 }
@@ -1752,7 +1752,7 @@ window.refreshPatrons = async function() {
     state.recommender.active = false;
     await loadPatronData(true);
     refreshView();
-    showToast('Patron references reloaded; custom entries and tracking preserved.', 'success');
+    showToast(i18nText("feature.patrons.patronReferencesReloadedCustomEntriesAndTracking", null, "Patron references reloaded; custom entries and tracking preserved."), 'success');
 };
  
 window.loadDefaultPatrons = function() {

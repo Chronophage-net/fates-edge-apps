@@ -414,7 +414,7 @@ export function connectWebSocket(room = null, url = null, managed = null) {
             client.send(JSON.stringify({type:'handshake', roomToken:managed.grant.roomToken, clientName:managed.name}));
             managedExpiryTimer = setTimeout(() => {
                 disconnectWebSocket();
-                showToast('Your room connection expired. Get a new connection from the manager.', 'warning');
+                showToast(i18nText("feature.core.websocket.yourRoomConnectionExpiredGetANew", null, "Your room connection expired. Get a new connection from the manager."), 'warning');
             }, Math.max(0, managed.grant.expiresAt - Date.now()));
         };
 
@@ -440,7 +440,7 @@ export function connectWebSocket(room = null, url = null, managed = null) {
             
             if (managed && (!authenticated || event.code === 1008 || managed.grant.expiresAt <= Date.now())) {
                 disconnectWebSocket();
-                showToast('Get a new connection from the manager to rejoin this room.', 'warning');
+                showToast(i18nText("feature.core.websocket.getANewConnectionFromTheManager", null, "Get a new connection from the manager to rejoin this room."), 'warning');
                 return;
             }
             if (config.reconnect && reconnectAttempts < CONFIG.MAX_RECONNECT) {

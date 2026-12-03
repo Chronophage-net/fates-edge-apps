@@ -30,25 +30,25 @@ export function render(el) {
     container.innerHTML = `
         <div class="wiki-modern-layout wiki-library">
             <header class="wiki-header">
-                <div><p class="wiki-source">FATE’S EDGE / REFERENCE LIBRARY</p><h1 class="wiki-title">Wiki</h1>
-                <p class="wiki-subtitle">Find a rule, explore the world, or keep your table’s own lore. Bookmark the references you reach for most.</p></div>
-                <button class="btn btn-gold" id="wiki-add-btn">+ Write an entry</button>
+                <div><p class="wiki-source">FATE’S EDGE / REFERENCE LIBRARY</p><h1 class="wiki-title" data-i18n="feature.wiki.wiki_mbwvj">Wiki</h1>
+                <p class="wiki-subtitle" data-i18n="feature.wiki.findARuleExploreTheWorldOr">Find a rule, explore the world, or keep your table’s own lore. Bookmark the references you reach for most.</p></div>
+                <button class="btn btn-gold" id="wiki-add-btn" data-i18n="feature.wiki.writeAnEntry">+ Write an entry</button>
             </header>
-            <div class="wiki-grid"><section class="wiki-content" aria-label="Wiki library">
+            <div class="wiki-grid"><section class="wiki-content" aria-label="Wiki library" data-i18n-attr="aria-label:feature.wiki.wikiLibrary">
                 <div class="wiki-toolbar">
-                    <label class="wiki-search-label">Search the library<input type="search" id="wiki-search" placeholder="Title, rules text, region, or tags…" class="wiki-search-input"></label>
-                    <label>Category<select id="wiki-cat-filter" class="wiki-filter-select"><option value="">All categories</option></select></label>
-                    <label>Region<select id="wiki-region-filter" class="wiki-filter-select"><option value="">All regions</option></select></label>
-                    <label>Collection<select id="wiki-source-filter" class="wiki-filter-select"><option value="">All entries</option><option value="local">My entries</option><option value="remote">Bundled reference</option><option value="bookmarks">Bookmarks</option></select></label>
-                    <label>Sort by<select id="wiki-sort" class="wiki-filter-select"><option value="">My entries first</option><option value="title">Title A–Z</option><option value="category">Category</option></select></label>
+                    <label class="wiki-search-label">Search the library<input type="search" id="wiki-search" placeholder="Title, rules text, region, or tags…" class="wiki-search-input" data-i18n-attr="placeholder:feature.wiki.titleRulesTextRegionOrTags"></label>
+                    <label>Category<select id="wiki-cat-filter" class="wiki-filter-select"><option value="" data-i18n="feature.wiki.allCategories_1wnl4">All categories</option></select></label>
+                    <label>Region<select id="wiki-region-filter" class="wiki-filter-select"><option value="" data-i18n="feature.wiki.allRegions">All regions</option></select></label>
+                    <label>Collection<select id="wiki-source-filter" class="wiki-filter-select"><option value="" data-i18n="feature.wiki.allEntries">All entries</option><option value="local" data-i18n="feature.wiki.myEntries">My entries</option><option value="remote" data-i18n="feature.wiki.bundledReference">Bundled reference</option><option value="bookmarks" data-i18n="feature.wiki.bookmarks">Bookmarks</option></select></label>
+                    <label>Sort by<select id="wiki-sort" class="wiki-filter-select"><option value="" data-i18n="feature.wiki.myEntriesFirst">My entries first</option><option value="title" data-i18n="feature.wiki.titleAZ">Title A–Z</option><option value="category" data-i18n="feature.wiki.category">Category</option></select></label>
                 </div>
                 <div id="wiki-status" role="status"></div>
-                <div class="wiki-resultbar"><span id="wiki-result-count" aria-live="polite"></span><span id="wiki-active-filters" class="wiki-active-filters"></span><button class="btn btn-xs btn-quiet" id="wiki-clear-btn">Clear filters</button></div>
+                <div class="wiki-resultbar"><span id="wiki-result-count" aria-live="polite"></span><span id="wiki-active-filters" class="wiki-active-filters"></span><button class="btn btn-xs btn-quiet" id="wiki-clear-btn" data-i18n="feature.wiki.clearFilters">Clear filters</button></div>
                 <div id="wiki-list-container"><div id="wiki-list"></div></div>
-                <nav class="wiki-pagination" aria-label="Wiki pages"><button class="btn btn-sm" id="wiki-prev">Previous</button><span id="wiki-page-count" aria-live="polite"></span><button class="btn btn-sm" id="wiki-next">Next</button></nav>
-                <details class="wiki-maintenance"><summary>Library tools &amp; storage</summary>
+                <nav class="wiki-pagination" aria-label="Wiki pages" data-i18n-attr="aria-label:feature.wiki.wikiPages"><button class="btn btn-sm" id="wiki-prev" data-i18n="feature.wiki.previous">Previous</button><span id="wiki-page-count" aria-live="polite"></span><button class="btn btn-sm" id="wiki-next" data-i18n="feature.wiki.next">Next</button></nav>
+                <details class="wiki-maintenance"><summary data-i18n="feature.wiki.libraryToolsStorage">Library tools &amp; storage</summary>
                     <p><span id="wiki-local-count">0</span> personal entries · <span id="wiki-remote-count">0</span> bundled · <span id="wiki-hidden-count">0</span> hidden. Clone a bundled entry to customize it without editing the source.</p>
-                    <div class="wiki-maintenance-actions"><button class="btn btn-sm" id="wiki-reload-btn">Reload bundled</button><button class="btn btn-sm" id="wiki-restore-btn">Restore hidden entries</button><button class="btn btn-sm" id="wiki-import-btn">Clone all bundled entries</button></div>
+                    <div class="wiki-maintenance-actions"><button class="btn btn-sm" id="wiki-reload-btn" data-i18n="feature.wiki.reloadBundled_16fp0">Reload bundled</button><button class="btn btn-sm" id="wiki-restore-btn" data-i18n="feature.wiki.restoreHiddenEntries">Restore hidden entries</button><button class="btn btn-sm" id="wiki-import-btn" data-i18n="feature.wiki.cloneAllBundledEntries">Clone all bundled entries</button></div>
                     <p>Reload preserves your personal entries and bookmarks. Cloning all entries makes editable copies; it is not a backup.</p>
                 </details>
             </section></div>
@@ -105,7 +105,7 @@ export function loadRemoteWiki() {
             state.wikiEntries = merged.entries;
             const added = merged.added;
             saveState();
-            if (status) status.textContent = `Bundled reference refreshed · ${added} entries available alongside your personal library.`;
+            if (status) status.textContent = i18nText("feature.wiki.bundledReferenceRefreshedValueEntriesAvailableAlongside", { value0: added }, "Bundled reference refreshed · {{value0}} entries available alongside your personal library.");
             renderWiki();
 
             return { added, total: entries.length };
@@ -212,7 +212,7 @@ export function renderWiki() {
     renderSidebar(entries);
     updateResultBar(entries.length);
     const pageLabel = document.getElementById('wiki-page-count');
-    if (pageLabel) pageLabel.textContent = `Page ${currentPage} of ${pagination.pages}`;
+    if (pageLabel) pageLabel.textContent = i18nText("feature.wiki.pageValueOfValue", { value0: currentPage, value1: pagination.pages }, "Page {{value0}} of {{value1}}");
     const prev = document.getElementById('wiki-prev');
     const next = document.getElementById('wiki-next');
     if (prev) prev.disabled = currentPage <= 1;
@@ -632,7 +632,7 @@ export function attachEvents() {
     addEventListenerSafe(document.getElementById('wiki-restore-btn'), 'click', async () => {
         const state = getState();
         const hidden = state.hiddenRemoteIds || [];
-        if (!hidden.length) { showToast('There are no hidden entries.', 'info'); return; }
+        if (!hidden.length) { showToast(i18nText("feature.wiki.thereAreNoHiddenEntries", null, "There are no hidden entries."), 'info'); return; }
         state.hiddenRemoteIds = []; saveState();
         const result = await loadRemoteWiki();
         if (result?.error) { state.hiddenRemoteIds = hidden; saveState(); }

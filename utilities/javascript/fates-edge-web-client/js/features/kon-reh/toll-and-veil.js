@@ -162,12 +162,12 @@ function cardHtml(card, extraClass = '', dataAttrs = '') {
 
 function renderSetupScreen(root, onStart) {
     root.innerHTML = `
-        <header class="game-heading"><div><p class="play-eyebrow">THE ROADSIDE CARD TABLE</p><h2>Toll &amp; Veil</h2></div><button class="tv-btn" id="tv-setup-close">Back to games</button></header>
+        <header class="game-heading"><div><p class="play-eyebrow">THE ROADSIDE CARD TABLE</p><h2 data-i18n="feature.kon-reh.toll-and-veil.tollVeil_b112k">Toll &amp; Veil</h2></div><button class="tv-btn" id="tv-setup-close" data-i18n="feature.kon-reh.toll-and-veil.backToGames">Back to games</button></header>
         <p class="game-intro">Read your hand. Name your price. Win the tricks you promised.</p>
         <p>Choose your table size, then start a match.</p>
-        <fieldset class="tv-story-setup"><legend>What is on the table?</legend>
-            <label for="tv-story-risk">Story stakes</label>
-            <select id="tv-story-risk"><option value="none">Points only — no story debt</option>${Object.entries(STORY_STAKES).map(([key,s])=>`<option value="${key}">${s.label}</option>`).join('')}</select>
+        <fieldset class="tv-story-setup"><legend data-i18n="feature.kon-reh.toll-and-veil.whatIsOnTheTable">What is on the table?</legend>
+            <label for="tv-story-risk" data-i18n="feature.kon-reh.toll-and-veil.storyStakes">Story stakes</label>
+            <select id="tv-story-risk"><option value="none" data-i18n="feature.kon-reh.toll-and-veil.pointsOnlyNoStoryDebt">Points only — no story debt</option>${Object.entries(STORY_STAKES).map(([key,s])=>`<option value="${key}">${s.label}</option>`).join('')}</select>
             <p id="tv-story-promise">No character sheets or XP will be changed.</p>
             <p>Agree with everyone before starting. Computer seats are practice opponents, not parties to player debts.</p>
         </fieldset>
@@ -249,10 +249,10 @@ function renderGame(root, controller, closeFn) {
     const isMyTurn = view.currentSeat === mySeat;
     const seatName = seat => escapeHtml(controller.seatNames[seat] || `Seat ${seat + 1}`);
     if (view.needsHandoff) {
-        root.innerHTML = `<header class="game-heading"><h2>Toll &amp; Veil</h2><button class="tv-btn" id="tv-close">Leave table</button></header>
+        root.innerHTML = `<header class="game-heading"><h2 data-i18n="feature.kon-reh.toll-and-veil.tollVeil_b112k">Toll &amp; Veil</h2><button class="tv-btn" id="tv-close" data-i18n="feature.kon-reh.toll-and-veil.leaveTable">Leave table</button></header>
             <section class="tv-handoff"><p class="play-eyebrow">PASS THE DEVICE</p><div class="tv-card-back" aria-hidden="true">♠</div>
             <h3>${seatName(mySeat)}, your turn</h3><p>Other hands are hidden. Reveal your cards when you are ready.</p>
-            <button class="tv-btn primary" id="tv-reveal">Reveal my hand</button></section>`;
+            <button class="tv-btn primary" id="tv-reveal" data-i18n="feature.kon-reh.toll-and-veil.revealMyHand">Reveal my hand</button></section>`;
         root.querySelector('#tv-close').onclick = closeFn;
         root.querySelector('#tv-reveal').onclick = () => controller.revealHand();
         root.querySelector('#tv-reveal').focus();
@@ -294,7 +294,7 @@ function renderGame(root, controller, closeFn) {
                 <div style="color:var(--muted); font-size:13px; margin-bottom:6px;">
                     ${isMyTurn ? "Your bid — how many of this hand's tricks will you take?" : `Waiting on ${seatName(view.currentSeat)}…`}
                 </div>
-                <div class="tv-hand" aria-label="Your hand for bidding">${view.myHand.map(c => cardHtml(c, c.suit === view.trump ? 'trump' : '')).join('')}</div>
+                <div class="tv-hand" aria-label="Your hand for bidding" data-i18n-attr="aria-label:feature.kon-reh.toll-and-veil.yourHandForBidding">${view.myHand.map(c => cardHtml(c, c.suit === view.trump ? 'trump' : '')).join('')}</div>
                 <p>Trump: <b>${escapeHtml(view.trump)}</b> · ${isLastBidder ? 'Dealer: total bids cannot equal 10.' : 'Bid 0–5. Meeting or beating your bid scores points.'}</p>
                 <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
                     ${options.map(n => {
@@ -321,7 +321,7 @@ function renderGame(root, controller, closeFn) {
                         <input type="checkbox" id="tv-use-leap" ${!controller.canPlay() || view.markerUsed[mySeat]?.leap ? 'disabled' : ''}> Leap (play trump early)
                     </label>
                 </div>
-                <div class="tv-hand" aria-label="Your hand">
+                <div class="tv-hand" aria-label="Your hand" data-i18n-attr="aria-label:feature.kon-reh.toll-and-veil.yourHand">
                     ${view.myHand.map(c => {
                         const key = c.rank + c.suit;
                         const isLegal = controller.canPlay() && (!legalMap || legalMap.has(key));
@@ -329,7 +329,7 @@ function renderGame(root, controller, closeFn) {
                     }).join('')}
                 </div>
                 <p id="tv-feedback" role="status">${view.leadSuit ? `Follow ${escapeHtml(view.leadSuit)} if you can.` : 'You may lead any legal card.'} Gold outlines mark trump.</p>
-                <button class="tv-btn primary" id="tv-confirm" disabled>Choose a card</button>
+                <button class="tv-btn primary" id="tv-confirm" disabled data-i18n="feature.kon-reh.toll-and-veil.chooseACard">Choose a card</button>
             </div>
         `;
     } else if (view.phase === 'game_over') {
@@ -349,16 +349,16 @@ function renderGame(root, controller, closeFn) {
                 <h2 style="color:var(--gold); margin:0; font-size:20px; letter-spacing:0.02em;" data-i18n="feature.kon-reh.toll-and-veil.tollVeil">Toll & Veil</h2>
                 <span style="color:var(--muted); font-size:12px;">${view.phase === 'bidding' ? 'Bidding' : `Trick ${Math.min(TRICKS_PER_HAND, view.trickNumber)} / ${TRICKS_PER_HAND}`} · Target: ${view.winningScore} points · ${stakeLabel}</span>
             </div>
-            <button class="tv-btn" id="tv-close">Leave table</button>
+            <button class="tv-btn" id="tv-close" data-i18n="feature.kon-reh.toll-and-veil.leaveTable">Leave table</button>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:10px;">${seatRow}</div>
-        <div class="tv-table" aria-label="Current trick">
+        <div class="tv-table" aria-label="Current trick" data-i18n-attr="aria-label:feature.kon-reh.toll-and-veil.currentTrick">
             ${trickRow || '<span style="color:var(--muted); font-size:12px;">No cards played yet this trick.</span>'}
         </div>
         ${phasePanel}
-        ${controller.stakeConfig?.mode === 'string' ? `<aside class="tv-story"><h3>The promise at stake</h3><p>${escapeHtml(storyPromise(controller.stakeConfig))}</p><p>${escapeHtml(view.phase === 'game_over' ? storySettlement(view,controller.stakeConfig,controller.seatNames,controller.humanSeats) : storyMoment(view,mySeat))}</p><small>Optional fiction, never a new scoring rule. Agree before carrying it into your campaign.</small></aside>` : ''}
-        ${view.lastHandSummary?.length ? `<details class="tv-history"><summary>Last hand · bids, risks &amp; consequences</summary>${view.lastHandSummary.map(row=>`<p><b>${seatName(row.seat)}</b>: bid ${escapeHtml(row.bid)}, took ${escapeHtml(row.tricks)} · ${row.score >= 0 ? '+' : ''}${escapeHtml(row.score)} points${row.perfectVeil ? ' · Perfect Veil: a secret kept' : ''}${row.cross ? ' · Cross: a turning point claimed' : ''}${row.cut && row.leap ? ' · Both markers spent: overcommitted' : ''}</p>`).join('')}<small>Story labels are prompts, not extra rewards or penalties.</small></details>` : ''}
-        <details class="tv-history"><summary>Table log &amp; recent tricks</summary><div class="tv-scroll tv-log">
+        ${controller.stakeConfig?.mode === 'string' ? `<aside class="tv-story"><h3 data-i18n="feature.kon-reh.toll-and-veil.thePromiseAtStake">The promise at stake</h3><p>${escapeHtml(storyPromise(controller.stakeConfig))}</p><p>${escapeHtml(view.phase === 'game_over' ? storySettlement(view,controller.stakeConfig,controller.seatNames,controller.humanSeats) : storyMoment(view,mySeat))}</p><small>Optional fiction, never a new scoring rule. Agree before carrying it into your campaign.</small></aside>` : ''}
+        ${view.lastHandSummary?.length ? `<details class="tv-history"><summary data-i18n="feature.kon-reh.toll-and-veil.lastHandBidsRisksConsequences">Last hand · bids, risks &amp; consequences</summary>${view.lastHandSummary.map(row=>`<p><b>${seatName(row.seat)}</b>: bid ${escapeHtml(row.bid)}, took ${escapeHtml(row.tricks)} · ${row.score >= 0 ? '+' : ''}${escapeHtml(row.score)} points${row.perfectVeil ? ' · Perfect Veil: a secret kept' : ''}${row.cross ? ' · Cross: a turning point claimed' : ''}${row.cut && row.leap ? ' · Both markers spent: overcommitted' : ''}</p>`).join('')}<small>Story labels are prompts, not extra rewards or penalties.</small></details>` : ''}
+        <details class="tv-history"><summary data-i18n="feature.kon-reh.toll-and-veil.tableLogRecentTricks">Table log &amp; recent tricks</summary><div class="tv-scroll tv-log">
             ${(view.log || []).slice(-30).map(l => `<div>${escapeHtml(l.msg)}</div>`).join('')}
         </div></details>
     `;
@@ -385,13 +385,13 @@ function renderGame(root, controller, closeFn) {
                 root.querySelector('#tv-feedback').textContent = cardEl.dataset.needsLeap === 'true' ? 'This play needs Leap. It is selected and will be spent when you confirm.' : 'Card selected. Add an available marker or confirm your play.';
                 const confirm = root.querySelector('#tv-confirm');
                 confirm.disabled = false;
-                confirm.textContent = `Play ${cardDisplay(selected)}`;
+                confirm.textContent = i18nText("feature.kon-reh.toll-and-veil.playValue", { value0: cardDisplay(selected) }, "Play {{value0}}");
             };
         });
         root.querySelector('#tv-confirm').onclick = () => {
             if (!selectedCard) return;
             const result = controller.play(selectedCard, { cut: root.querySelector('#tv-use-cut').checked, leap: root.querySelector('#tv-use-leap').checked });
-            if (result?.ok === false) root.querySelector('#tv-feedback').textContent = `Cannot play: ${String(result.reason).replaceAll('-', ' ')}. Choose again.`;
+            if (result?.ok === false) root.querySelector('#tv-feedback').textContent = i18nText("feature.kon-reh.toll-and-veil.cannotPlayValueChooseAgain", { value0: String(result.reason).replaceAll('-', ' ') }, "Cannot play: {{value0}}. Choose again.");
         };
     }
     const newGameBtn = root.querySelector('#tv-new-game');

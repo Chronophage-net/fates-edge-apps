@@ -1987,7 +1987,7 @@ export function openKonrehModal(netConfig = null) {
 
   const closeBtnTop = document.createElement('button');
   closeBtnTop.className = 'kr-btn';
-  closeBtnTop.textContent = 'Back to games';
+  closeBtnTop.textContent = i18nText("feature.kon-reh.backToGames", null, "Back to games");
   closeBtnTop.title = 'Close';
   closeBtnTop.setAttribute('aria-label','Back to game library');
   closeBtnTop.onclick = () => { stopCoachAnimation(); closeKonrehModal(); };
@@ -2243,7 +2243,7 @@ export function openKonrehModal(netConfig = null) {
   rulesDiv.innerHTML = getRulesText();
   const rulesDisclosure = document.createElement('details');
   const rulesSummary = document.createElement('summary');
-  rulesSummary.textContent = 'Rules & piece reference';
+  rulesSummary.textContent = i18nText("feature.kon-reh.rulesPieceReference", null, "Rules & piece reference");
   rulesSummary.style.cssText = 'cursor:pointer;color:var(--gold);padding:10px 0;font-weight:600;';
   rulesDisclosure.append(rulesSummary,rulesDiv);
   rulesHeader.remove();
@@ -2941,7 +2941,7 @@ export function openKonrehModal(netConfig = null) {
   function describeSquare() {
     const piece=game.getPieceAt(Number(squareX.value),Number(squareY.value));
     const destinations=selectedPiece ? [...new Set(validMoves.map(move=>`(${move.x}, ${move.y})`))].join(', ') : '';
-    squareControls.querySelector('p').textContent=(piece ? `Player ${piece.player} · ${pieceTitle(piece)}${piece.rooted?' · rooted':''}` : 'Empty square')+(selectedPiece ? `. Legal destinations: ${destinations || 'none'}.` : '. Select one of your pieces to see its legal destinations.');
+    squareControls.querySelector('p').textContent=i18nText("feature.kon-reh.valueValue_1v8ba", { value0: piece ? `Player ${piece.player} · ${pieceTitle(piece)}${piece.rooted?' · rooted':''}` : 'Empty square', value1: selectedPiece ? `. Legal destinations: ${destinations || 'none'}.` : '. Select one of your pieces to see its legal destinations.' }, "{{value0}}{{value1}}");
   }
   squareX.onchange=describeSquare; squareY.onchange=describeSquare;
   squareControls.querySelector('button').onclick=()=>{activateSquare(Number(squareX.value),Number(squareY.value));describeSquare();};
@@ -3148,12 +3148,12 @@ export default {
     if (!container) return;
 
     container.innerHTML = `
-      <section class="kr-lobby"><header><p class="play-eyebrow">FATE’S EDGE / THE GAMES ROOM</p><h1>A seat at the table.</h1><p>Outthink a rival. Risk a bid. Two ways to spend the hours between adventures.</p></header>
-      <div class="kr-lobby-cards"><article class="panel kr-game-card"><div class="kr-board-preview"><img src="${boardPreviewUrl}" alt="Kon’reh starting board: gold and red pieces at opposite Apexes, with the Cross in the center." width="522" height="522"></div><div class="kr-card-copy"><p class="play-eyebrow">01 / THE STRATEGY BOARD</p><h2>Kon’reh</h2><p>Guard your Blue. Control the Cross. Turn a desperate position into a Reforge.</p><ul class="kr-game-tags"><li>2 sides</li><li>Shared screen or AI</li><li>6 rival Schools</li></ul><button id="konreh-play-btn" class="btn btn-gold">Play Kon’reh <span aria-hidden="true">↗</span></button><p class="kr-start-tip">First game? Turn on Coach Mode for live suggestions and explanations.</p></div></article>
-      <article class="panel kr-game-card"><div class="tv-deck-preview" aria-hidden="true"><span>9<br>♣</span><span>A<br>♡</span><span>K<br>♠</span></div><div class="kr-card-copy"><p class="play-eyebrow">02 / THE ROADSIDE CARD GAME</p><h2>Toll &amp; Veil</h2><p>Read the trump. Name your bid. Make every trick and one-use marker count.</p><ul class="kr-game-tags"><li>3–5 seats</li><li>Pass &amp; play or AI</li><li>10 tricks per hand</li></ul><button id="tollveil-play-btn" class="btn btn-gold">Play Toll &amp; Veil <span aria-hidden="true">↗</span></button><p class="kr-start-tip">Pass-and-play keeps each hand covered until its player is ready.</p></div></article></div>
-      <aside class="kr-room-note"><div><h3>Friends at another screen?</h3><p>Connect to the same room, then challenge a player or host a Toll &amp; Veil table from Whiteboard.</p></div><a class="btn" href="#whiteboard">Open Whiteboard →</a></aside>
-      <details id="konreh-rules-panel"><summary>Kon’reh · rules &amp; reference</summary>${getRulesText()}</details>
-      <details id="tollveil-rules-panel"><summary>Toll &amp; Veil · rules &amp; reference</summary>${getTollVeilRulesText()}</details>
+      <section class="kr-lobby"><header><p class="play-eyebrow">FATE’S EDGE / THE GAMES ROOM</p><h1 data-i18n="feature.kon-reh.aSeatAtTheTable">A seat at the table.</h1><p>Outthink a rival. Risk a bid. Two ways to spend the hours between adventures.</p></header>
+      <div class="kr-lobby-cards"><article class="panel kr-game-card"><div class="kr-board-preview"><img src="${boardPreviewUrl}" alt="Kon’reh starting board: gold and red pieces at opposite Apexes, with the Cross in the center." width="522" height="522"></div><div class="kr-card-copy"><p class="play-eyebrow">01 / THE STRATEGY BOARD</p><h2 data-i18n="feature.kon-reh.konReh_7ef2e">Kon’reh</h2><p>Guard your Blue. Control the Cross. Turn a desperate position into a Reforge.</p><ul class="kr-game-tags"><li>2 sides</li><li>Shared screen or AI</li><li>6 rival Schools</li></ul><button id="konreh-play-btn" class="btn btn-gold">Play Kon’reh <span aria-hidden="true">↗</span></button><p class="kr-start-tip">First game? Turn on Coach Mode for live suggestions and explanations.</p></div></article>
+      <article class="panel kr-game-card"><div class="tv-deck-preview" aria-hidden="true"><span>9<br>♣</span><span>A<br>♡</span><span>K<br>♠</span></div><div class="kr-card-copy"><p class="play-eyebrow">02 / THE ROADSIDE CARD GAME</p><h2 data-i18n="feature.kon-reh.tollVeil_b112k">Toll &amp; Veil</h2><p>Read the trump. Name your bid. Make every trick and one-use marker count.</p><ul class="kr-game-tags"><li>3–5 seats</li><li>Pass &amp; play or AI</li><li>10 tricks per hand</li></ul><button id="tollveil-play-btn" class="btn btn-gold">Play Toll &amp; Veil <span aria-hidden="true">↗</span></button><p class="kr-start-tip">Pass-and-play keeps each hand covered until its player is ready.</p></div></article></div>
+      <aside class="kr-room-note"><div><h3 data-i18n="feature.kon-reh.friendsAtAnotherScreen">Friends at another screen?</h3><p>Connect to the same room, then challenge a player or host a Toll &amp; Veil table from Whiteboard.</p></div><a class="btn" href="#whiteboard" data-i18n="feature.kon-reh.openWhiteboard">Open Whiteboard →</a></aside>
+      <details id="konreh-rules-panel"><summary data-i18n="feature.kon-reh.konRehRulesReference">Kon’reh · rules &amp; reference</summary>${getRulesText()}</details>
+      <details id="tollveil-rules-panel"><summary data-i18n="feature.kon-reh.tollVeilRulesReference">Toll &amp; Veil · rules &amp; reference</summary>${getTollVeilRulesText()}</details>
       <p>Local matches last while the game is open. Leaving the game ends the local match.</p></section>
     `;
 

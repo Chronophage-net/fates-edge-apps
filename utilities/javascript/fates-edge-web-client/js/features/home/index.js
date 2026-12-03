@@ -872,7 +872,7 @@ function showWelcomeOverlay() {
           Start The Lantern at Dusk
         </button>
         <p class="welcome-subtext">Adds the starter adventure and the full ready-made character roster to this browser. Existing starter characters are kept. No account is needed to try it.</p>
-        <button class="btn btn-secondary" data-action="join-session">Join a session</button>
+        <button class="btn btn-secondary" data-action="join-session" data-i18n="feature.home.joinASession">Join a session</button>
         <p class="welcome-subtext">Have your host’s server address and room details ready. Choose server and campaign details, or paste a managed-room connection.</p>
         <button class="btn btn-secondary" data-action="dismiss-welcome">
           Take me to the toolkit
@@ -933,7 +933,7 @@ async function runQuickStart(overlayEl) {
   quickStartInFlight = true;
   const button = overlayEl?.querySelector('[data-action="quick-start"]');
   const originalLabel = button?.textContent;
-  if (button) { button.disabled = true; button.textContent = 'Preparing your adventure…'; }
+  if (button) { button.disabled = true; button.textContent = i18nText("feature.home.preparingYourAdventure", null, "Preparing your adventure…"); }
   overlayEl?.setAttribute('aria-busy', 'true');
   try {
     const result = await quickStart();
@@ -971,8 +971,8 @@ function renderQuickStartConfirmation(overlayEl, { character, adventure }) {
       <button class="btn btn-gold btn-large" data-action="enter-game" style="font-weight:700;border-width:2px;">
         Enter the Game
       </button>
-      <button class="btn btn-secondary" data-setup-route="characters">Read your character</button>
-      <button class="btn btn-secondary" data-setup-route="dice">Make a practice roll</button>
+      <button class="btn btn-secondary" data-setup-route="characters" data-i18n="feature.home.readYourCharacter">Read your character</button>
+      <button class="btn btn-secondary" data-setup-route="dice" data-i18n="feature.home.makeAPracticeRoll">Make a practice roll</button>
       <p class="welcome-subtext">The character roster contains the ready-made characters. The dice roller lets you try the core mechanic before opening a scene.</p>
     </div>
   `;
@@ -1099,7 +1099,7 @@ async function quickStart() {
             }
         } catch (e) {
             console.warn('[QuickStart] Pre‑gen load error:', e);
-            showToast('The adventure is available, but starter characters could not load. Retry when connected, or create a character from Characters.', 'warning');
+            showToast(i18nText("feature.home.theAdventureIsAvailableButStarterCharacters", null, "The adventure is available, but starter characters could not load. Retry when connected, or create a character from Characters."), 'warning');
             // Non-fatal: the adventure remains usable without a pregen.
         }
 

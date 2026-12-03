@@ -613,7 +613,7 @@ function renderPriceTracksSection(char, prices, identityThreshold) {
             <div>
                 <div style="font-size:0.8rem;color:var(--gold);font-weight:600;">🌀 Identity Strain · ${prices.identityStrain}/${IDENTITY_MAX}</div>
                 <div style="display:flex;gap:3px;margin:0.25rem 0;">${segments}</div>
-                ${identityThreshold ? `<button class="btn btn-xs btn-danger" onclick="window.witchIdentityCheck()">End of scene: Spirit + Endurance vs DV 4</button>` : '<div style="font-size:0.65rem;color:var(--text3);">At 4: a check at the end of each scene.</div>'}
+                ${identityThreshold ? `<button class="btn btn-xs btn-danger" onclick="window.witchIdentityCheck()" data-i18n="feature.spellcraft.components.witchcraft.endOfSceneSpiritEnduranceVsDV">End of scene: Spirit + Endurance vs DV 4</button>` : '<div style="font-size:0.65rem;color:var(--text3);">At 4: a check at the end of each scene.</div>'}
                 <button class="btn btn-xs btn-ghost" onclick="window.witchRestoreIdentity()" ${prices.identityStrain ? '' : 'disabled'} title="A downtime scene of confession, remembrance or reclaiming a name clears 1; a restoration ritual clears 2">Clear 1 · downtime</button>
             </div>
         </div>
@@ -631,7 +631,7 @@ function renderQuickWorkForm(char, isWitch) {
             </label>
             <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
                 <label style="${label}">Layer
-                    <select id="qw-layer" style="${input}"><option value="Echo">Echo — past memory</option><option value="Veil" selected>Veil — present boundary</option><option value="Flow">Flow — future direction</option></select>
+                    <select id="qw-layer" style="${input}"><option value="Echo" data-i18n="feature.spellcraft.components.witchcraft.echoPastMemory">Echo — past memory</option><option value="Veil" selected data-i18n="feature.spellcraft.components.witchcraft.veilPresentBoundary">Veil — present boundary</option><option value="Flow" data-i18n="feature.spellcraft.components.witchcraft.flowFutureDirection">Flow — future direction</option></select>
                 </label>
                 <label style="${label}">Tag
                     <input id="qw-tag" type="text" value="BIND" placeholder="BIND, VEIL, UNSEAL..." style="${input}">
@@ -645,7 +645,7 @@ function renderQuickWorkForm(char, isWitch) {
                     <select id="qw-approach" style="${input}">${Object.entries(APPROACHES).map(([id, a]) => `<option value="${id}">${a.label} (${(char[a.attribute] || 1) + (char.skills?.[a.skill] || 0)}d)</option>`).join('')}</select>
                 </label>
                 <label style="${label}">Position
-                    <select id="qw-position" style="${input}"><option value="controlled">Controlled — you have time</option><option value="desperate">Desperate — threatened</option></select>
+                    <select id="qw-position" style="${input}"><option value="controlled" data-i18n="feature.spellcraft.components.witchcraft.controlledYouHaveTime">Controlled — you have time</option><option value="desperate" data-i18n="feature.spellcraft.components.witchcraft.desperateThreatened">Desperate — threatened</option></select>
                 </label>
             </div>
             <div style="display:flex;gap:0.8rem;flex-wrap:wrap;font-size:0.7rem;color:var(--text2);">
@@ -655,18 +655,18 @@ function renderQuickWorkForm(char, isWitch) {
             ${isWitch ? `
             <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
                 <label style="${label}">Price (expanded working)
-                    <select id="qw-price" style="${input}"><option value="">None — plain working, book cost column</option>${Object.entries(PRICES).map(([id, p]) => `<option value="${id}">${p.label}</option>`).join('')}</select>
+                    <select id="qw-price" style="${input}"><option value="" data-i18n="feature.spellcraft.components.witchcraft.nonePlainWorkingBookCostColumn">None — plain working, book cost column</option>${Object.entries(PRICES).map(([id, p]) => `<option value="${id}">${p.label}</option>`).join('')}</select>
                 </label>
                 <label style="${label}">Push It (before the roll)
-                    <select id="qw-push" style="${input}"><option value="">No push</option>${Object.entries(PUSHES).map(([id, p]) => `<option value="${id}">${p.label}</option>`).join('')}</select>
+                    <select id="qw-push" style="${input}"><option value="" data-i18n="feature.spellcraft.components.witchcraft.noPush">No push</option>${Object.entries(PUSHES).map(([id, p]) => `<option value="${id}">${p.label}</option>`).join('')}</select>
                 </label>
             </div>
             <label style="font-size:0.7rem;color:var(--text2);">If Shame is paid, name the Condition
                 <input id="qw-shame" type="text" maxlength="120" placeholder="a vow-compulsion, a visible hesitation, an aversion..." style="${input}">
             </label>` : ''}
             <div style="display:flex;gap:0.3rem;">
-                <button class="btn btn-sm btn-gold" onclick="window.witchSubmitQuickWork()">⚡ Work It</button>
-                <button class="btn btn-sm btn-ghost" onclick="window.witchQuickWork()">Cancel</button>
+                <button class="btn btn-sm btn-gold" onclick="window.witchSubmitQuickWork()" data-i18n="feature.spellcraft.components.witchcraft.workIt">⚡ Work It</button>
+                <button class="btn btn-sm btn-ghost" onclick="window.witchQuickWork()" data-i18n="feature.spellcraft.components.witchcraft.cancel">Cancel</button>
             </div>
         </div>
     `;
@@ -682,9 +682,9 @@ function renderRitualForm() {
             <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
                 <label style="font-size:0.7rem;color:var(--text2);flex:1;min-width:130px;">Difficulty
                     <select id="ritual-dv" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.35rem;font-size:0.75rem;margin-top:0.1rem;">
-                        <option value="3">DV 3</option>
-                        <option value="4" selected>DV 4</option>
-                        <option value="5">DV 5</option>
+                        <option value="3" data-i18n="feature.spellcraft.components.witchcraft.dv3">DV 3</option>
+                        <option value="4" selected data-i18n="feature.spellcraft.components.witchcraft.dv4">DV 4</option>
+                        <option value="5" data-i18n="feature.spellcraft.components.witchcraft.dv5">DV 5</option>
                         ${Number(getCharacterData({ silent: true })?.totalXp) >= 151 ? '<option value="6">DV 6 · Tier IV</option>' : ''}
                     </select>
                 </label>
@@ -1018,7 +1018,7 @@ window.witchClearShame = function(index) {
     char.witch.shameConditions.splice(Number(index), 1);
     char.shame = char.witch.shameConditions.length;
     savePrices(char);
-    showToast('Shame cleared: you acted against it at cost, or confessed.', 'info');
+    showToast(i18nText("feature.spellcraft.components.witchcraft.shameClearedYouActedAgainstItAt", null, "Shame cleared: you acted against it at cost, or confessed."), 'info');
     refreshWitchcraftPanel();
 };
 
@@ -1028,7 +1028,7 @@ window.witchRestoreIdentity = function() {
     getPriceTracks(char);
     if (char.identityStrain > 0) char.identityStrain -= 1;
     savePrices(char);
-    showToast('Identity Strain cleared by 1 (a downtime scene of confession, remembrance, or reclaiming a name).', 'info');
+    showToast(i18nText("feature.spellcraft.components.witchcraft.identityStrainClearedBy1ADowntime", null, "Identity Strain cleared by 1 (a downtime scene of confession, remembrance, or reclaiming a name)."), 'info');
     refreshWitchcraftPanel();
 };
 

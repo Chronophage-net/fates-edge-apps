@@ -2057,7 +2057,7 @@ function renderCreateAdventure() {
     // This is only called when isGM() returns true (see renderView guard)
     return `
         <div class="adventure-create flex flex-col gap-2">
-            <div class="adv-hero"><div><p class="adv-eyebrow">ADVENTURE BUILDER</p><h1>Give the story a shape.</h1><p>Start with the premise, add an act and its scenes, then bring in people, places, and clocks. Optional sections can stay empty.</p></div></div>
+            <div class="adv-hero"><div><p class="adv-eyebrow">ADVENTURE BUILDER</p><h1 data-i18n="feature.adventure-manager.giveTheStoryAShape">Give the story a shape.</h1><p>Start with the premise, add an act and its scenes, then bring in people, places, and clocks. Optional sections can stay empty.</p></div></div>
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.3rem;border-bottom:2px solid var(--border);padding-bottom:0.3rem;">
                 <h2 style="margin:0;font-size:1.1rem;color:var(--gold);" data-i18n="feature.adventure-manager.createNewAdventure">✨ Create New Adventure</h2>
                 <button class="btn btn-sm btn-secondary" onclick="window.adventureBackToList()" data-i18n="feature.adventure-manager.back">← Back</button>
@@ -2363,7 +2363,7 @@ function attachCreateEvents() {
             const timerInputs = [...container.querySelectorAll('.adv-timer-segments, .adv-scene-timer-segments')];
             const invalidTimer = timerInputs.find(input => !Number.isInteger(Number(input.value)) || Number(input.value) < 1 || Number(input.value) > 60);
             if (invalidTimer) {
-                showToast('Timer segments must be a whole number from 1 to 60.', 'error');
+                showToast(i18nText("feature.adventure-manager.timerSegmentsMustBeAWholeNumber", null, "Timer segments must be a whole number from 1 to 60."), 'error');
                 invalidTimer.focus();
                 return;
             }

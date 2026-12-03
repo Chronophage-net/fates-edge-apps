@@ -505,7 +505,7 @@ export function render(el) {
             <!-- Subcategory: shown only when the chosen category has them
                  (e.g. Novels & Novellas by series). -->
             <div class="filter-group" id="docsSubFilterGroup" style="display:none;flex-wrap:wrap;gap:0.4rem;align-items:center;flex:1 1 200px;">
-                <label for="docsSubFilter" id="docsSubFilterLabel" style="margin:0;font-size:0.8rem;font-weight:600;color:var(--text2);white-space:nowrap;">Series</label>
+                <label for="docsSubFilter" id="docsSubFilterLabel" style="margin:0;font-size:0.8rem;font-weight:600;color:var(--text2);white-space:nowrap;" data-i18n="feature.docs.series">Series</label>
                 <select id="docsSubFilter" style="padding:0.35rem 0.6rem;font-size:0.9rem;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);flex:0 1 260px;"></select>
             </div>
             <div class="filter-group" style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;flex:1 1 200px;">
@@ -1044,7 +1044,7 @@ function attachDocEvents() {
                     printWindow.print();
                 }, { once: true });
             } else {
-                showToast('Allow this document to open in a new tab, then use Print.', 'warning');
+                showToast(i18nText("feature.docs.allowThisDocumentToOpenInA", null, "Allow this document to open in a new tab, then use Print."), 'warning');
             }
             return;
         }
@@ -1307,7 +1307,7 @@ function attachDocCardEvents(container) {
     container.querySelectorAll('.doc-card').forEach(card => {
         card.querySelector('[data-save-path]')?.addEventListener('click', event => {
             event.stopPropagation();
-            if(!toggleSaved(card.dataset.fullpath)) showToast('Could not save your reading preference. Browser storage may be full.','warning');
+            if(!toggleSaved(card.dataset.fullpath)) showToast(i18nText("feature.docs.couldNotSaveYourReadingPreferenceBrowser", null, "Could not save your reading preference. Browser storage may be full."),'warning');
             applyDocsFilter();
         });
         card.addEventListener('click', function() {

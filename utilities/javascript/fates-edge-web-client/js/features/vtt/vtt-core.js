@@ -25,6 +25,9 @@ import { getOutcomeColor, getOutcomeLabel, getOutcomeClass } from '@core/dice.js
 import { showToast } from '@components/Toast.js';
 import { commonRolls, SKILL_ATTRIBUTES } from './combat-rules.js';
 
+// Localised labels (keys under feature.vtt.voice.*).
+const L = (key, fallback, params = null) => i18nText(`feature.vtt.voice.${key}`, params, fallback);
+
 // ============================================================
 // Configuration
 // ============================================================
@@ -338,7 +341,7 @@ export function renderChat() {
                 selectedDisplay.innerHTML = `
                     <div class="vtt-speaking-as-pill">
                         ${avatarHtml}
-                        <span class="vtt-speaking-as-label">Speaking as</span>
+                        <span class="vtt-speaking-as-label" data-i18n="feature.vtt.vtt-core.speakingAs">Speaking as</span>
                         <span style="font-weight:700;font-size:1rem;">${escHtml(char.name)}</span>
                         <button class="btn btn-xs btn-ghost" id="clear-selected-char" title="Deselect" style="padding:0 0.3rem;" data-i18n-attr="title:feature.vtt.vtt-core.deselect">✕</button>
                     </div>
@@ -1308,7 +1311,7 @@ export function renderVoiceClients() {
     voiceUnsubscribe = vttStore.subscribe('voiceClients', (clients) => {
         countEl.textContent = i18nPlural('feature.vtt.vtt-core.voiceUserCount', clients.length, null, '{{count}} voice users');
         if (!clients || clients.length === 0) {
-            setHtml(listEl, `<span style="color:var(--text3);font-size:0.85rem;">No one else is in voice yet. Anyone who turns voice on connects to everyone automatically.</span>`);
+            setHtml(listEl, `<span style="color:var(--text3);font-size:0.85rem;">${escHtml(L('noOneElse', 'No one else is in voice yet. Anyone who turns voice on connects to everyone automatically.'))}</span>`);
             return;
         }
         let html = '';
@@ -1320,33 +1323,33 @@ export function renderVoiceClients() {
             let callButton = '';
             switch (state) {
                 case 'connected':
-                    statusLabel = '🔗 Connected';
+                    statusLabel = L('connected', '🔗 Connected');
                     statusColor = 'var(--green)';
                     break;
                 case 'connecting':
-                    statusLabel = '⏳ Connecting...';
+                    statusLabel = L('connecting', '⏳ Connecting…');
                     statusColor = 'var(--gold)';
                     break;
                 case 'reconnecting':
-                    statusLabel = '↻ Reconnecting...';
+                    statusLabel = L('reconnecting', '↻ Reconnecting…');
                     statusColor = 'var(--orange)';
                     break;
                 case 'failed':
-                    statusLabel = '❌ Failed';
+                    statusLabel = L('failed', '❌ Failed');
                     statusColor = 'var(--red)';
                     break;
                 default:
-                    statusLabel = '📡 Idle';
+                    statusLabel = L('idle', '📡 Idle');
                     break;
             }
             // Voice connects automatically; Call is a manual retry for a link that failed.
             if (state === 'failed' || state === 'idle') {
-                callButton = `<button class="btn btn-sm btn-ghost voice-call-btn" data-client-id="${escHtml(client.id)}" style="font-size:0.7rem;padding:0.1rem 0.6rem;" title="Try connecting again">📞 Retry</button>`;
+                callButton = `<button class="btn btn-sm btn-ghost voice-call-btn" data-client-id="${escHtml(client.id)}" style="font-size:0.7rem;padding:0.1rem 0.6rem;" title="${escHtml(L('retryTitle', 'Try connecting again'))}">${escHtml(L('retry', '📞 Retry'))}</button>`;
             }
             const volumePct = Math.round((client.volume ?? 0.8) * 100);
             const playback = state === 'connected' ? `
-                <input type="range" class="voice-volume" data-client-id="${escHtml(client.id)}" min="0" max="100" step="5" value="${volumePct}" aria-label="Volume for ${escHtml(client.name)}" title="Volume ${volumePct}%" style="width:70px;" ${client.locallyMuted ? 'disabled' : ''}>
-                <button class="btn btn-xs btn-ghost voice-client-mute" data-client-id="${escHtml(client.id)}" aria-pressed="${!!client.locallyMuted}" title="${client.locallyMuted ? 'Unmute' : 'Mute'} ${escHtml(client.name)} for you only">${client.locallyMuted ? '🔇' : '🔊'}</button>` : '';
+                <input type="range" class="voice-volume" data-client-id="${escHtml(client.id)}" min="0" max="100" step="5" value="${volumePct}" aria-label="${escHtml(L('volumeFor', 'Volume for {{value0}}', { value0: client.name }))}" title="${escHtml(L('volumePct', 'Volume {{value0}}%', { value0: volumePct }))}" style="width:70px;" ${client.locallyMuted ? 'disabled' : ''}>
+                <button class="btn btn-xs btn-ghost voice-client-mute" data-client-id="${escHtml(client.id)}" aria-pressed="${!!client.locallyMuted}" title="${escHtml(client.locallyMuted ? L('unmuteFor', 'Unmute {{value0}} for you only', { value0: client.name }) : L('muteFor', 'Mute {{value0}} for you only', { value0: client.name }))}">${client.locallyMuted ? '🔇' : '🔊'}</button>` : '';
             // Speaking is conveyed three ways, not just the color dot: a
             // visible 🔊 icon (so it's not color-only for colorblind users)
             // and an sr-only text suffix on the name (so it's discoverable

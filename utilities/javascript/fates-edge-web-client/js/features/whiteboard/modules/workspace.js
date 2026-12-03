@@ -1,3 +1,4 @@
+import { t as i18nText } from '@core/i18n.js';
 import { escHtml } from '@core/utils.js';
 
 export const TOOL_HELP = {
@@ -20,7 +21,7 @@ export const TOOL_HELP = {
 export function updateToolHelp(tool) {
     const hint = document.getElementById('wb-tool-help');
     const [label, help] = TOOL_HELP[tool] || [tool, ''];
-    if (hint) hint.textContent = `${label} · ${help}`;
+    if (hint) hint.textContent = i18nText("feature.whiteboard.modules.workspace.valueValue", { value0: label, value1: help }, "{{value0}} · {{value1}}");
     document.querySelectorAll('#whiteboard-toolbar [data-tool]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.tool === tool));
     });
@@ -33,7 +34,7 @@ export function arrangeWorkspace(root, tool) {
     layout.classList.add('wb-workspace');
     const header = root.querySelector('#whiteboard-header');
     const eyebrow = document.createElement('p');
-    eyebrow.className = 'wb-eyebrow'; eyebrow.textContent = 'FATE’S EDGE / SHARED TABLE';
+    eyebrow.className = 'wb-eyebrow'; eyebrow.textContent = i18nText("feature.whiteboard.modules.workspace.fateSEDGESHAREDTABLE", null, "FATE’S EDGE / SHARED TABLE");
     header.firstElementChild.prepend(eyebrow);
     const actions = root.querySelector('#whiteboard-controls-bar');
     const toolbar = root.querySelector('#whiteboard-toolbar');
@@ -59,7 +60,7 @@ export function arrangeWorkspace(root, tool) {
     root.querySelector('#whiteboard-redo').setAttribute('aria-label','Redo board change');
     root.querySelector('#whiteboard-grid-type').setAttribute('aria-label','Combat grid type');
     root.querySelector('#whiteboard-fog-mode').setAttribute('aria-label','Fog mode');
-    root.querySelector('#whiteboard-export').textContent = 'Export drawing PNG';
+    root.querySelector('#whiteboard-export').textContent = i18nText("feature.whiteboard.modules.workspace.exportDrawingPNG", null, "Export drawing PNG");
     root.querySelector('#whiteboard-export').removeAttribute('data-i18n');
     root.querySelector('#whiteboard-export').removeAttribute('data-i18n-attr');
     root.querySelector('#whiteboard-export').title = 'Exports the drawing canvas, grid and fog; pinned notes and images are not included.';
@@ -80,7 +81,7 @@ export function openNoteEditor(note, onSave) {
     const dialog = document.createElement('dialog');
     dialog.id='wb-note-editor'; dialog.className='wb-note-editor';
     dialog.setAttribute('aria-labelledby','wb-note-title');
-    dialog.innerHTML=`<form><p class="wb-eyebrow">A NOTE FOR THE TABLE</p><h2 id="wb-note-title">${note ? 'Edit note' : 'Pin a note'}</h2><label>Note text<textarea name="content" rows="7" maxlength="8000" required>${escHtml(note?.content || '')}</textarea></label><p>Drag the note to reposition it. Its layer controls visibility and locking.</p><footer><button type="button" class="btn" data-cancel>Cancel</button><button class="btn btn-gold" type="submit">${note ? 'Save note' : 'Pin note'}</button></footer></form>`;
+    dialog.innerHTML=`<form><p class="wb-eyebrow">A NOTE FOR THE TABLE</p><h2 id="wb-note-title">${note ? 'Edit note' : 'Pin a note'}</h2><label>Note text<textarea name="content" rows="7" maxlength="8000" required>${escHtml(note?.content || '')}</textarea></label><p>Drag the note to reposition it. Its layer controls visibility and locking.</p><footer><button type="button" class="btn" data-cancel data-i18n="feature.whiteboard.modules.workspace.cancel">Cancel</button><button class="btn btn-gold" type="submit">${note ? 'Save note' : 'Pin note'}</button></footer></form>`;
     document.body.append(dialog);
     dialog.addEventListener('close',()=>{dialog.remove(); if(opener?.isConnected) opener.focus();});
     dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();

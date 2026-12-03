@@ -42,7 +42,18 @@ import { vttStore } from '@core/vtt-store.js';
 import { q, qa } from './vtt-core.js';
 import { escHtml } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
-import { RANGE_BANDS, SKILL_ATTRIBUTES, actionsFor, weaponAtRange, worsenPosition, defenseDv } from './combat-rules.js';
+import { RANGE_BANDS, SKILL_ATTRIBUTES, actionsFor as ruleActionsFor, weaponAtRange, worsenPosition, defenseDv } from './combat-rules.js';
+
+// Localised labels (keys under feature.vtt.combatActions.*).
+const L = (key, fallback, params = null) => i18nText(`feature.vtt.combatActions.${key}`, params, fallback);
+/** SRD actions with their names, costs and effects in the current language. */
+const actionsFor = (skills) => ruleActionsFor(skills).map(a => ({
+    ...a,
+    label: L(`action.${a.id}.label`, a.label),
+    costs: L(`action.${a.id}.costs`, a.costs),
+    effect: L(`action.${a.id}.effect`, a.effect),
+}));
+const bandLabel = (key) => L(`band.${key}`, (RANGE_BANDS.find(b => b.key === key) || {}).label || key);
 
 // ============================================================
 // STATE — per-scene use tracking for active/reactive talents
@@ -203,12 +214,12 @@ async function renderForCharacter(container, char) {
 
     const targetOptions = targets.length
         ? targets.map(t => `<option value="${escHtml(t.name)}" ${t.name === currentTargetName ? 'selected' : ''}>${escHtml(t.name)}${t.dealsHarm ? ` · Harm ${t.dealsHarm}` : ''}${t.status === 'defeated' ? ' · down' : ''}</option>`).join('')
-        : `<option value="">No live targets (the GM's tracker isn't open)</option>`;
+        : `<option value="" data-i18n="feature.vtt.combat-actions.noLiveTargetsTheGMSTracker">No live targets (the GM's tracker isn't open)</option>`;
 
     const rangeChips = RANGE_BANDS.map(b => `
         <button class="btn btn-xs combat-range-btn" data-range="${b.key}" aria-pressed="${b.key === currentRangeKey}"
             style="background:${b.key === currentRangeKey ? b.color : 'var(--bg4)'};color:${b.key === currentRangeKey ? 'white' : 'var(--text2)'};border:none;">
-            ${escHtml(b.label)}
+            ${escHtml(bandLabel(b.key))}
         </button>`).join('');
 
     // Attacks: melee uses the character's weapon class; ranged uses "ranged".
@@ -218,10 +229,10 @@ async function renderForCharacter(container, char) {
     ].filter(a => (skills[a.skill] || 0) > 0);
     const attackButtons = attacks.map(a => {
         const at = a.weapon ? weaponAtRange(a.weapon, currentRangeKey) : null;
-        const note = at ? (at.blocked ? ' — out of reach' : ` ${at.bonus >= 0 ? '+' : ''}${at.bonus}d`) : '';
+        const note = at ? (at.blocked ? ` — ${L('outOfReach', 'out of reach')}` : ` ${at.bonus >= 0 ? '+' : ''}${at.bonus}d`) : '';
         return `<button class="btn btn-sm ${at?.blocked ? 'btn-ghost' : 'btn-primary'} combat-attack-btn" data-skill="${a.skill}" data-weapon="${a.weapon}" style="font-size:0.85rem;"
             title="${escHtml(`${SKILL_ATTRIBUTES[a.skill]} + ${a.label} at ${currentRangeKey}${a.weapon ? ` with a ${a.weapon} weapon` : ''}`)}">
-            ${a.icon} ${a.label} attack (${skills[a.skill]})${note}</button>`;
+            ${a.icon} ${escHtml(a.skill === 'melee' ? L('meleeAttack', 'Melee attack') : L('rangedAttack', 'Ranged attack'))} (${skills[a.skill]})${note}</button>`;
     }).join('');
 
     const actions = actionsFor(skills);
@@ -233,13 +244,13 @@ async function renderForCharacter(container, char) {
     const harm = target?.dealsHarm || 0;
     const defenseHtml = `
         <div>
-            ${label('🛡️ Reaction — defend against a hit')}
-            <div style="font-size:0.75rem;color:var(--text2);margin-bottom:0.3rem;">One Reaction per turn (a second costs 1 Boon). Roll against DV = the adversary's Harm${harm ? ` — <strong>DV ${defenseDv(harm)}</strong> for ${escHtml(target.name)}` : ''}. Success avoids the Harm, a Partial halves it, a Miss takes it.</div>
+            ${label(escHtml(L('reactionHeading', '🛡️ Reaction — defend against a hit')))}
+            <div style="font-size:0.75rem;color:var(--text2);margin-bottom:0.3rem;">${escHtml(L('reactionRule', "One Reaction per turn (a second costs 1 Boon). Roll against DV = the adversary's Harm"))}${harm ? ` — <strong>DV ${defenseDv(harm)}</strong> for ${escHtml(target.name)}` : ''}. Success avoids the Harm, a Partial halves it, a Miss takes it.</div>
             <div style="display:flex;gap:0.3rem;flex-wrap:wrap;align-items:center;">
-                <label style="font-size:0.75rem;color:var(--text2);">Harm <input type="number" id="combat-defense-harm" min="1" max="8" value="${harm || 2}" style="width:3.5rem;"></label>
-                <button class="btn btn-sm btn-secondary combat-defend-btn" data-skill="athletics">🏃 Dodge (Body + Athletics)</button>
-                <button class="btn btn-sm btn-secondary combat-defend-btn" data-skill="melee">⚔️ Parry (Body + Melee)</button>
-                <button class="btn btn-sm btn-secondary combat-defend-btn" data-skill="endurance">🪨 Endure (Body + Endurance)</button>
+                <label style="font-size:0.75rem;color:var(--text2);">${escHtml(L('harm', 'Harm'))} <input type="number" id="combat-defense-harm" min="1" max="8" value="${harm || 2}" style="width:3.5rem;"></label>
+                <button class="btn btn-sm btn-secondary combat-defend-btn" data-skill="athletics" data-i18n="feature.vtt.combat-actions.dodgeBodyAthletics">🏃 Dodge (Body + Athletics)</button>
+                <button class="btn btn-sm btn-secondary combat-defend-btn" data-skill="melee" data-i18n="feature.vtt.combat-actions.parryBodyMelee">⚔️ Parry (Body + Melee)</button>
+                <button class="btn btn-sm btn-secondary combat-defend-btn" data-skill="endurance" data-i18n="feature.vtt.combat-actions.endureBodyEndurance">🪨 Endure (Body + Endurance)</button>
             </div>
         </div>`;
 
@@ -257,19 +268,19 @@ async function renderForCharacter(container, char) {
 
     container.innerHTML = `
         <div style="display:flex;flex-direction:column;gap:0.7rem;">
-            <div style="font-size:0.75rem;color:var(--text2);">Each turn: 1 Action + 1 Move. No initiative — take the spotlight when the fiction offers it.</div>
+            <div style="font-size:0.75rem;color:var(--text2);">${escHtml(L('turnRule', 'Each turn: 1 Action + 1 Move. No initiative — take the spotlight when the fiction offers it.'))}</div>
             <div>
-                ${label('📏 Target and range')}
+                ${label(escHtml(L('targetAndRange', '📏 Target and range')))}
                 <div style="display:flex;gap:0.3rem;flex-wrap:wrap;align-items:center;">
-                    <select id="combat-target-select" style="font-size:0.8rem;padding:0.15rem 0.4rem;" aria-label="Target">${targetOptions}</select>
+                    <select id="combat-target-select" style="font-size:0.8rem;padding:0.15rem 0.4rem;" aria-label="Target" data-i18n-attr="aria-label:feature.vtt.combat-actions.target">${targetOptions}</select>
                     ${rangeChips}
                 </div>
             </div>
-            ${attackButtons ? `<div>${label('⚔️ Attack')}<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${attackButtons}</div></div>` : `<div style="color:var(--text3);font-size:0.8rem;">No Melee or Ranged rating yet.</div>`}
-            <div>${label('🎯 Actions — 🎲 fills the roller, the rest are declared in chat')}<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${actionButtons}</div></div>
+            ${attackButtons ? `<div>${label(escHtml(L('attack', '⚔️ Attack')))}<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${attackButtons}</div></div>` : `<div style="color:var(--text3);font-size:0.8rem;">${escHtml(L('noCombatSkills', 'No Melee or Ranged rating yet.'))}</div>`}
+            <div>${label(escHtml(L('actions', '🎯 Actions — 🎲 fills the roller, the rest are declared in chat')))}<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${actionButtons}</div></div>
             ${defenseHtml}
-            ${activeButtons ? `<div>${label('✨ Talents (active)')}<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${activeButtons}</div></div>` : ''}
-            ${passiveChips ? `<div>${label('🔄 Talents (passive — apply them when they fit)')}<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${passiveChips}</div></div>` : ''}
+            ${activeButtons ? `<div>${label(escHtml(L('talentsActive', '✨ Talents (active)')))}<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${activeButtons}</div></div>` : ''}
+            ${passiveChips ? `<div>${label(escHtml(L('talentsPassive', '🔄 Talents (passive — apply them when they fit)')))}<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${passiveChips}</div></div>` : ''}
         </div>
     `;
 
@@ -295,8 +306,8 @@ function attachActionEvents(container, char) {
             if (currentTargetName) {
                 const synced = await syncRangeToTracker(char.name, currentTargetName, currentRangeKey);
                 showToast(synced
-                    ? `📏 Range to ${currentTargetName}: ${currentRangeKey} (synced to the GM's tracker).`
-                    : `📏 Range to ${currentTargetName}: ${currentRangeKey} (narrative — the GM's tracker isn't linked).`, 'info');
+                    ? L('rangeSynced', "📏 Range to {{value0}}: {{value1}} (synced to the GM's tracker).", { value0: currentTargetName, value1: bandLabel(currentRangeKey) })
+                    : L('rangeNarrative', "📏 Range to {{value0}}: {{value1}} (narrative — the GM's tracker isn't linked).", { value0: currentTargetName, value1: bandLabel(currentRangeKey) }), 'info');
             }
             await renderForCharacter(container, char);
         });
@@ -318,7 +329,7 @@ function attachActionEvents(container, char) {
             const action = actionsFor(char.skills || {}).find(a => a.id === btn.dataset.action);
             if (!action) return;
             if (!action.roll) {
-                declare(char, `${action.icon} ${char.name || 'A character'} — ${action.label} (${action.costs}): ${action.effect}`);
+                declare(char, `${action.icon} ${char.name || L('aCharacter', 'A character')} — ${action.label} (${action.costs}): ${action.effect}`);
                 return;
             }
             const isAttack = ['charge', 'skirmish', 'sidestep'].includes(action.id);
@@ -326,7 +337,7 @@ function attachActionEvents(container, char) {
             const position = action.worsens ? worsenPosition(q('#vtt-pos')?.value || 'controlled') : undefined;
             prepareRoll(char, { ...action.roll, position, weaponClass: weapon, range: weapon ? currentRangeKey : '' });
             flashRollerNote(`${action.label} (${action.costs}): ${action.effect}`);
-            declare(char, `${action.icon} ${char.name || 'A character'} — ${action.label} (${action.costs})${currentTargetName ? ` → ${currentTargetName}` : ''}.`);
+            declare(char, `${action.icon} ${char.name || L('aCharacter', 'A character')} — ${action.label} (${action.costs})${currentTargetName ? ` → ${currentTargetName}` : ''}.`);
             scrollToRoller();
         });
     });
@@ -336,7 +347,7 @@ function attachActionEvents(container, char) {
             const harm = Number(container.querySelector('#combat-defense-harm')?.value) || 1;
             const skill = btn.dataset.skill;
             prepareRoll(char, { attr: 'body', skill, dv: defenseDv(harm) });
-            flashRollerNote(`Reaction prepared: Body + ${skill} vs DV ${defenseDv(harm)} (Harm ${harm}). Success avoids it, a Partial halves it (round up), a Miss takes it — then Armor converts.`);
+            flashRollerNote(L('reactionPrepared', 'Reaction prepared: Body + {{value0}} vs DV {{value1}} (Harm {{value2}}). Success avoids it, a Partial halves it (round up), a Miss takes it — then Armor converts.', { value0: skill, value1: defenseDv(harm), value2: harm }));
             scrollToRoller();
         });
     });

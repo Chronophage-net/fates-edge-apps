@@ -705,7 +705,7 @@ function performPsionicAction(char, artId, baseDv, strainCost, target, alternate
     const paid = payStrain(getMentalStrain(char), strainCost, mentalStrainMax);
     const notes = [];
     if (paid.unpaid > 0) {
-        const choice = confirm(`Mental Strain is full: ${paid.unpaid} point${paid.unpaid > 1 ? 's' : ''} cannot be paid.\n\nOK: take +${paid.unpaid * 2} Fatigue.\nCancel: take +${paid.unpaid} Harm (Stress).`) ? 'fatigue' : 'harm';
+        const choice = confirm(i18nText("feature.spellcraft.components.psionics.mentalStrainFullUnpaid", { value0: paid.unpaid, value2: paid.unpaid * 2, value3: paid.unpaid }, "Mental Strain is full. Unpaid Strain: {{value0}}.\n\nOK: take +{{value2}} Fatigue.\nCancel: take +{{value3}} Harm (Stress).")) ? 'fatigue' : 'harm';
         const cost = unpaidCost(paid.unpaid, choice);
         char.fatigue = (char.fatigue || 0) + cost.fatigue;
         char.harm = (char.harm || 0) + cost.harm;

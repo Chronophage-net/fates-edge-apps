@@ -569,27 +569,27 @@ function transformRegionData(raw) {
         if (raw.overview.genre) facts.push(['Genre', raw.overview.genre]);
         if (raw.overview.mood) facts.push(['Mood', raw.overview.mood]);
         if (facts.length) {
-            desc += `<div class="region-box"><div class="region-box-title">At a Glance</div><div class="region-box-content">` +
+            desc += `<div class="region-box"><div class="region-box-title" data-i18n="feature.decks.atAGlance">At a Glance</div><div class="region-box-content">` +
                 facts.map(([label, value]) => `<div class="region-section"><span class="region-label">${label}:</span> <span class="region-desc">${escHtmlLocal(value)}</span></div>`).join('') +
                 `</div></div>`;
         }
         if (raw.overview.starting_location) {
-            desc += `<h4 class="region-section-heading">Starting Location</h4>` +
+            desc += `<h4 class="region-section-heading" data-i18n="feature.decks.startingLocation">Starting Location</h4>` +
                 String(raw.overview.starting_location).split(/\n\s*\n/).map(paragraph => `<p>${escHtmlLocal(paragraph)}</p>`).join('');
         }
 
         if (raw.overview.lore) {
             if (raw.overview.lore.history) {
-                desc += `<h4 class="region-section-heading">History</h4>` +
+                desc += `<h4 class="region-section-heading" data-i18n="feature.decks.history_1jdz2">History</h4>` +
                     String(raw.overview.lore.history).split(/\n\s*\n/).map(paragraph => `<p>${escHtmlLocal(paragraph)}</p>`).join('');
             }
-            if (raw.overview.lore.first_notice) desc += `<div class="region-section"><span class="region-label">What you notice first:</span> <span class="region-desc">${escHtmlLocal(raw.overview.lore.first_notice)}</span></div>`;
+            if (raw.overview.lore.first_notice) desc += `<div class="region-section"><span class="region-label" data-i18n="feature.decks.whatYouNoticeFirst">What you notice first:</span> <span class="region-desc">${escHtmlLocal(raw.overview.lore.first_notice)}</span></div>`;
             // Called out (gold accent bar, same treatment as an "At N
             // segments:" timer note) since it's the one line a GM most
             // needs to not miss while skimming.
             if (raw.overview.lore.rule_that_kills) desc += `<p class="region-note">⚠️ Rule that kills: ${escHtmlLocal(raw.overview.lore.rule_that_kills)}</p>`;
         }
-        if (raw.overview.gm_guidance) desc += `<h4 class="region-section-heading">Running this region</h4>${String(raw.overview.gm_guidance).split(/\n\s*\n/).map(paragraph => `<p>${escHtmlLocal(paragraph)}</p>`).join('')}`;
+        if (raw.overview.gm_guidance) desc += `<h4 class="region-section-heading" data-i18n="feature.decks.runningThisRegion">Running this region</h4>${String(raw.overview.gm_guidance).split(/\n\s*\n/).map(paragraph => `<p>${escHtmlLocal(paragraph)}</p>`).join('')}`;
         transformed.description = desc;
         const text = JSON.stringify(raw.overview);
         transformed.tags = extractTags(text);
@@ -1407,7 +1407,7 @@ async function performConsequenceDraw() {
 
     lastDrawResults = { cards, synthesis, isCrown, details, timer, type, aceEffect, region: drawRegion, cardDisplay, drawnGmNotes };
     const readingContext = document.getElementById('deck-reading-context');
-    if (readingContext) readingContext.textContent = `Reading drawn in ${drawRegion}. Changing region affects the next draw.`;
+    if (readingContext) readingContext.textContent = i18nText("feature.decks.readingDrawnInValueChangingRegionAffects", { value0: drawRegion }, "Reading drawn in {{value0}}. Changing region affects the next draw.");
 
     const cardStr = cards.map(c => isJokerCard(c) ? `🃏${c.rank}` : `${c.rankName} of ${c.suitName}`).join(' | ');
     deckHistory.push({
@@ -1529,7 +1529,7 @@ function restoreLastReading() {
     const title = document.getElementById('consequence-title');
     if (title) title.textContent = isCrown ? 'Crown Spread' : `${type} card reading`;
     const context = document.getElementById('deck-reading-context');
-    if (context) context.textContent = `Reading drawn in ${region}. Changing region affects the next draw.`;
+    if (context) context.textContent = i18nText("feature.decks.readingDrawnInValueChangingRegionAffects", { value0: region }, "Reading drawn in {{value0}}. Changing region affects the next draw.");
     const text = document.getElementById('consequence-synthesis');
     if (text) text.innerHTML = renderSynthesisHtml(synthesis) + drawnGmNotes.map(({label,note}) => renderGmNote(note,{heading:label})).join('');
     for (const [id, html] of [['crown-spread-cards',cardDisplay],['crown-spread-details',details]]) {
@@ -1539,14 +1539,14 @@ function restoreLastReading() {
     const timerEl = document.getElementById('timer-result');
     if (timerEl && timer) {
         timerEl.style.display = 'block';
-        timerEl.innerHTML = `Suggested timer: ${Number(timer.segments)} segments <button class="btn btn-sm" id="create-timer-btn">Add Timer</button>`;
+        timerEl.innerHTML = `Suggested timer: ${Number(timer.segments)} segments <button class="btn btn-sm" id="create-timer-btn" data-i18n="feature.decks.addTimer_13r1p">Add Timer</button>`;
         timerEl.querySelector('button').onclick = () => createTimerFromCard(timer.card, timer.segments);
     }
 }
 
 function clearDeckHistory() {
     if (!getFeatureAccess('decks').accessible) return;
-    if (!confirm('Clear the saved reading journal? This cannot be undone. The current deck is unchanged.')) return;
+    if (!confirm(i18nText("feature.decks.clearTheSavedReadingJournalThisCannot", null, "Clear the saved reading journal? This cannot be undone. The current deck is unchanged."))) return;
     deckHistory = [];
     saveJournal();
     renderDeckHistory();
@@ -1656,7 +1656,7 @@ export function attachEvents() {
     if (reshuffleBtn) {
         const newBtn = reshuffleBtn.cloneNode(true);
         reshuffleBtn.parentNode.replaceChild(newBtn, reshuffleBtn);
-        newBtn.addEventListener('click', () => { if (confirm('Reshuffle all 54 cards? Your reading journal will be kept.')) resetDeck(); });
+        newBtn.addEventListener('click', () => { if (confirm(i18nText("feature.decks.reshuffleAll54CardsYourReadingJournal", null, "Reshuffle all 54 cards? Your reading journal will be kept."))) resetDeck(); });
     }
     const clearBtn = document.getElementById('deck-history-clear-btn');
     if (clearBtn) {

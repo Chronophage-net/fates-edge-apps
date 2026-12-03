@@ -1,6 +1,10 @@
 import { escHtml as esc } from '@core/utils.js';
 import { getObjectiveType } from '@core/objective-types.js';
 import { encounterThreat, resilienceProfile, armorStep, ARMOR_STEPS as STEP_NAMES } from './resolution.js';
+import { t as i18nText } from '@core/i18n.js';
+
+// Localised labels (keys under feature.encounters.workspace.*).
+const L = (key, fallback, params = null) => i18nText(`feature.encounters.workspace.${key}`, params, fallback);
 
 export function filterEncounters(encounters, query = '', status = 'all') {
     const term = query.trim().toLowerCase();
@@ -57,24 +61,24 @@ export function parseTrackAmount(value) {
 /** One line on what an encounter puts on the table. */
 export function threatLine(adversaries = []) {
     const threat = encounterThreat(adversaries);
-    if (!threat.count) return 'No adversaries yet';
-    const parts = [`${threat.count} adversar${threat.count === 1 ? 'y' : 'ies'}`];
-    if (threat.highestTl) parts.push(`top TL ${threat.highestTl} (${TL_ROLES[threat.highestTl]})`);
-    if (threat.resilience) parts.push(`${threat.resilience} Resilience in all`);
-    if (threat.puzzles) parts.push(`${threat.puzzles} puzzle${threat.puzzles === 1 ? '' : 's'}`);
-    if (threat.harm) parts.push(`hits up to Harm ${threat.harm}`);
+    if (!threat.count) return L('noAdversaries', 'No adversaries yet');
+    const parts = [L('adversaryCount', 'Adversaries: {{value0}}', { value0: threat.count })];
+    if (threat.highestTl) parts.push(L('topTl', 'top TL {{value0}} ({{value1}})', { value0: threat.highestTl, value1: L(`role.${threat.highestTl}`, TL_ROLES[threat.highestTl]) }));
+    if (threat.resilience) parts.push(L('resilienceTotal', '{{value0}} Resilience in all', { value0: threat.resilience }));
+    if (threat.puzzles) parts.push(L('puzzleCount', 'Puzzles: {{value0}}', { value0: threat.puzzles }));
+    if (threat.harm) parts.push(L('hitsUpTo', 'hits up to Harm {{value0}}', { value0: threat.harm }));
     return parts.join(' · ');
 }
 
 function castSummary(a) {
-    if (a.type === 'obstacle') return 'Obstacle';
+    if (a.type === 'obstacle') return L('obstacle', 'Obstacle');
     const bits = [];
     if (a.tl != null) bits.push(`TL ${a.tl}${TL_ROLES[a.tl] ? ` ${TL_ROLES[a.tl]}` : ''}`);
     const profile = a.tl != null || a.resilience !== undefined ? resilienceProfile(a.tl, a.resilience === undefined && a.resolution ? null : a.resilience) : null;
-    if (profile) bits.push(profile.puzzle ? 'puzzle' : `Resilience ${profile.pool}${profile.phases > 1 ? ` × ${profile.phases} phases` : ''}`);
+    if (profile) bits.push(profile.puzzle ? L('puzzle', 'puzzle') : profile.phases > 1 ? L('resiliencePhases', 'Resilience {{value0}} × {{value1}} phases', { value0: profile.pool, value1: profile.phases }) : L('resilience', 'Resilience {{value0}}', { value0: profile.pool }));
     if (Number(a.harm) > 0) bits.push(`Harm ${a.harm}`);
     const step = armorStep(a.armor ?? a.armorType);
-    if (step) bits.push(`${STEP_NAMES[step][0].toUpperCase()}${STEP_NAMES[step].slice(1)} armor`);
+    if (step) bits.push(L(`armor.${STEP_NAMES[step]}`, `${STEP_NAMES[step][0].toUpperCase()}${STEP_NAMES[step].slice(1)} armor`));
     return bits.join(' · ');
 }
 
@@ -83,10 +87,10 @@ const field = (label, control) => `<label class="enc-field"><span>${label}</span
 
 export function renderShell(encounters, ui, canEdit) {
     const live = encounters.filter(e => !e.archived && e.status === 'active').length;
-    return `<section class="enc-workspace"><header class="enc-hero"><div><p class="enc-kicker">SCENES WITH SOMETHING AT STAKE</p><h1>Encounters</h1><p>Prepare the pressure. Run the moment. Remember what changed.</p></div><div class="enc-hero-actions"><span><strong>${live}</strong> active · ${encounters.filter(e => !e.archived).length} in your library</span>${canEdit ? button('new', '+ New encounter', '', 'btn-gold') : '<span class="enc-chip">Read-only reference</span>'}</div></header>
-    <nav class="enc-tabs" aria-label="Encounter workspace">${[['library','Encounter library'],['bestiary','Bestiary']].map(([id,label]) => `<button class="btn ${ui.view === id ? 'btn-gold' : 'btn-ghost'}" data-enc-action="view" data-id="${id}" aria-pressed="${ui.view === id}">${label}</button>`).join('')}</nav>
-    ${ui.view === 'library' ? `<div class="enc-tools">${field('Search encounters', `<input id="encounter-search" type="search" value="${esc(ui.search)}" placeholder="Title, location, or adversary…">`)}${field('Status', `<select id="encounter-status">${['all','active','draft','resolved','archived'].map(s => `<option value="${s}" ${s === ui.status ? 'selected' : ''}>${s === 'all' ? 'All current encounters' : s}</option>`).join('')}</select>`)}</div><div id="encounter-list"></div>` : `<div class="enc-tools">${field('Search bestiary', `<input type="search" id="bestiary-search" value="${esc(ui.bestiarySearch)}" placeholder="Creature, description, category…">`)}${field('Threat level', `<select id="bestiary-filter-tl"><option value="all">All threat levels</option>${Array.from({length:10},(_,i) => `<option value="${i+1}" ${String(i+1) === ui.tl ? 'selected' : ''}>TL ${i+1} · ${TL_ROLES[i+1]}</option>`).join('')}</select>`)}${field('Category', `<select id="bestiary-filter-category"><option value="all">All categories</option>${(ui.categories || []).map(c => `<option value="${esc(c)}" ${c === ui.category ? 'selected' : ''}>${esc(categoryLabel(c))}</option>`).join('')}</select>`)}</div>
-    ${canEdit ? field('Add creatures to this encounter', `<select id="encounter-target"><option value="">Choose a draft encounter…</option>${encounters.filter(e => !e.archived && !e.trackerSession && e.status !== 'resolved').map(e => `<option value="${esc(e.id)}" ${String(e.id) === ui.targetId ? 'selected' : ''}>${esc(e.title)}</option>`).join('')}</select>`) : ''}<p class="enc-muted">${canEdit ? 'Choose a target before adding. For a running encounter, import creatures inside its tracker.' : 'Browse creature details. Only the GM can change encounters.'}</p><div id="bestiary-list" class="enc-card-grid"></div>`}</section>`;
+    return `<section class="enc-workspace"><header class="enc-hero"><div><p class="enc-kicker">SCENES WITH SOMETHING AT STAKE</p><h1 data-i18n="feature.encounters.workspace.encounters">Encounters</h1><p>Prepare the pressure. Run the moment. Remember what changed.</p></div><div class="enc-hero-actions"><span><strong>${live}</strong> active · ${encounters.filter(e => !e.archived).length} in your library</span>${canEdit ? button('new', '+ New encounter', '', 'btn-gold') : '<span class="enc-chip">Read-only reference</span>'}</div></header>
+    <nav class="enc-tabs" aria-label="Encounter workspace" data-i18n-attr="aria-label:feature.encounters.workspace.encounterWorkspace">${[['library','Encounter library'],['bestiary','Bestiary']].map(([id,label]) => `<button class="btn ${ui.view === id ? 'btn-gold' : 'btn-ghost'}" data-enc-action="view" data-id="${id}" aria-pressed="${ui.view === id}">${label}</button>`).join('')}</nav>
+    ${ui.view === 'library' ? `<div class="enc-tools">${field('Search encounters', `<input id="encounter-search" type="search" value="${esc(ui.search)}" placeholder="Title, location, or adversary…">`)}${field('Status', `<select id="encounter-status">${['all','active','draft','resolved','archived'].map(s => `<option value="${s}" ${s === ui.status ? 'selected' : ''}>${s === 'all' ? 'All current encounters' : s}</option>`).join('')}</select>`)}</div><div id="encounter-list"></div>` : `<div class="enc-tools">${field('Search bestiary', `<input type="search" id="bestiary-search" value="${esc(ui.bestiarySearch)}" placeholder="Creature, description, category…">`)}${field('Threat level', `<select id="bestiary-filter-tl"><option value="all" data-i18n="feature.encounters.workspace.allThreatLevels">All threat levels</option>${Array.from({length:10},(_,i) => `<option value="${i+1}" ${String(i+1) === ui.tl ? 'selected' : ''}>TL ${i+1} · ${TL_ROLES[i+1]}</option>`).join('')}</select>`)}${field('Category', `<select id="bestiary-filter-category"><option value="all" data-i18n="feature.encounters.workspace.allCategories">All categories</option>${(ui.categories || []).map(c => `<option value="${esc(c)}" ${c === ui.category ? 'selected' : ''}>${esc(categoryLabel(c))}</option>`).join('')}</select>`)}</div>
+    ${canEdit ? field('Add creatures to this encounter', `<select id="encounter-target"><option value="" data-i18n="feature.encounters.workspace.chooseADraftEncounter">Choose a draft encounter…</option>${encounters.filter(e => !e.archived && !e.trackerSession && e.status !== 'resolved').map(e => `<option value="${esc(e.id)}" ${String(e.id) === ui.targetId ? 'selected' : ''}>${esc(e.title)}</option>`).join('')}</select>`) : ''}<p class="enc-muted">${canEdit ? 'Choose a target before adding. For a running encounter, import creatures inside its tracker.' : 'Browse creature details. Only the GM can change encounters.'}</p><div id="bestiary-list" class="enc-card-grid"></div>`}</section>`;
 }
 
 export function renderLibrary(encounters, ui, canEdit) {
@@ -101,9 +105,9 @@ export function renderLibrary(encounters, ui, canEdit) {
 function sceneTimers(e, timers) {
     const mine = (timers || []).filter(t => String(t.encounterId ?? '') === String(e.id));
     const icon = { progress: '🏁', threat: '⚠️', contest: '⚖️' };
-    return `<article class="enc-section"><div class="enc-row"><h2>Timers</h2>${button('open-timers', 'Open Timers', e.id, 'btn-ghost')}</div>
-        ${mine.length ? `<ul class="enc-timers">${mine.map(t => `<li><span>${icon[t.kind] || '⏱️'} ${esc(t.name)}${t.active === false ? ' <span class="enc-muted">(shelved)</span>' : ''}</span><strong>${t.current || 0}/${t.segments || 0}</strong></li>`).join('')}</ul>`
-            : '<p class="enc-muted">No timers for this scene. A Threat timer shows what is coming; a Progress timer shows how close the party is.</p>'}
+    return `<article class="enc-section"><div class="enc-row"><h2 data-i18n="feature.encounters.workspace.timers">Timers</h2>${button('open-timers', esc(L('openTimers', 'Open Timers')), e.id, 'btn-ghost')}</div>
+        ${mine.length ? `<ul class="enc-timers">${mine.map(t => `<li><span>${icon[t.kind] || '⏱️'} ${esc(t.name)}${t.active === false ? ` <span class="enc-muted">${esc(L('shelved', '(shelved)'))}</span>` : ''}</span><strong>${t.current || 0}/${t.segments || 0}</strong></li>`).join('')}</ul>`
+            : `<p class="enc-muted">${esc(L('noSceneTimers', 'No timers for this scene. A Threat timer shows what is coming; a Progress timer shows how close the party is.'))}</p>`}
         ${'%%CAN_EDIT%%'}</article>`;
 }
 
@@ -112,12 +116,12 @@ export function renderScene(e, canEdit, timers = []) {
     const type = getObjectiveType(e.type);
     return `<section class="enc-workspace"><div class="enc-row">${button('back','← Encounter library')}<span class="enc-chip">${esc(e.archived ? 'archived' : e.status || 'draft')}</span></div>
     <header class="enc-hero"><div><p class="enc-kicker">${esc(type.icon)} ${esc(type.label)} · TL ${esc(e.difficulty || 3)}</p><h1>${esc(e.title)}</h1><p>${esc(e.location || 'Location undecided')}</p><p class="enc-threat">${esc(threatLine(e.adversaries))}</p></div><div class="enc-hero-actions">${canEdit && !e.archived && e.status !== 'resolved' ? button('track',session ? 'Resume encounter' : 'Run encounter',e.id,'btn-gold') : ''}${canEdit ? button('edit','Edit preparation',e.id) : ''}</div></header>
-    <div class="enc-scene-grid"><div><article class="enc-section"><h2>The situation</h2><p class="enc-prose">${esc(e.body || 'No scene description yet.')}</p><div class="enc-stakes"><h3>What is at stake?</h3><p class="enc-prose">${esc(e.stakes || 'Agree the objective and the cost of failure before the first roll.')}</p></div></article>
-    <article class="enc-section"><div class="enc-row"><h2>Cast & obstacles</h2><span>${(e.adversaries || []).length} prepared</span></div>${(e.adversaries || []).map(a => `<details class="enc-cast"><summary><strong>${esc(a.name)}</strong> <span class="enc-muted">${esc(castSummary(a))}</span></summary>${a.resolution ? `<p class="enc-prose"><strong>Resolution:</strong> ${esc(a.resolution)}</p>` : ''}<p class="enc-prose">${esc(a.body || 'No notes.')}</p>${(a.sb_spends || []).length ? `<ul class="enc-moves">${a.sb_spends.map(m => `<li><strong>${esc(m.cost ?? '?')} SB</strong> ${esc(m.name || m.label || '')}${m.effect || m.description ? ` — ${esc(m.effect || m.description)}` : ''}</li>`).join('')}</ul>` : ''}</details>`).join('') || '<p class="enc-muted">Add adversaries or obstacles in the editor or from the Bestiary. The tracker can also add players and custom entries.</p>'}</article>
-    ${canEdit ? `<article class="enc-section"><h2>Aftermath</h2><p class="enc-muted">Record the outcome, bargains, costs, and threads for next time.</p><form id="enc-aftermath" data-id="${esc(e.id)}">${field('Outcome & follow-up notes', `<textarea name="aftermath" rows="5" maxlength="12000">${esc(e.aftermath || '')}</textarea>`)}<div class="enc-row"><button class="btn btn-secondary" type="submit">Save notes</button>${!e.archived && e.status !== 'resolved' ? '<button class="btn btn-gold" name="resolve" value="yes" type="submit">Save & resolve encounter</button>' : ''}</div></form></article>` : ''}</div>
+    <div class="enc-scene-grid"><div><article class="enc-section"><h2 data-i18n="feature.encounters.workspace.theSituation">The situation</h2><p class="enc-prose">${esc(e.body || 'No scene description yet.')}</p><div class="enc-stakes"><h3 data-i18n="feature.encounters.workspace.whatIsAtStake">What is at stake?</h3><p class="enc-prose">${esc(e.stakes || 'Agree the objective and the cost of failure before the first roll.')}</p></div></article>
+    <article class="enc-section"><div class="enc-row"><h2 data-i18n="feature.encounters.workspace.castObstacles">Cast & obstacles</h2><span>${(e.adversaries || []).length} prepared</span></div>${(e.adversaries || []).map(a => `<details class="enc-cast"><summary><strong>${esc(a.name)}</strong> <span class="enc-muted">${esc(castSummary(a))}</span></summary>${a.resolution ? `<p class="enc-prose"><strong>Resolution:</strong> ${esc(a.resolution)}</p>` : ''}<p class="enc-prose">${esc(a.body || 'No notes.')}</p>${(a.sb_spends || []).length ? `<ul class="enc-moves">${a.sb_spends.map(m => `<li><strong>${esc(m.cost ?? '?')} SB</strong> ${esc(m.name || m.label || '')}${m.effect || m.description ? ` — ${esc(m.effect || m.description)}` : ''}</li>`).join('')}</ul>` : ''}</details>`).join('') || '<p class="enc-muted">Add adversaries or obstacles in the editor or from the Bestiary. The tracker can also add players and custom entries.</p>'}</article>
+    ${canEdit ? `<article class="enc-section"><h2 data-i18n="feature.encounters.workspace.aftermath">Aftermath</h2><p class="enc-muted">Record the outcome, bargains, costs, and threads for next time.</p><form id="enc-aftermath" data-id="${esc(e.id)}">${field('Outcome & follow-up notes', `<textarea name="aftermath" rows="5" maxlength="12000">${esc(e.aftermath || '')}</textarea>`)}<div class="enc-row"><button class="btn btn-secondary" type="submit" data-i18n="feature.encounters.workspace.saveNotes">Save notes</button>${!e.archived && e.status !== 'resolved' ? '<button class="btn btn-gold" name="resolve" value="yes" type="submit">Save & resolve encounter</button>' : ''}</div></form></article>` : ''}</div>
     <aside><article class="enc-section"><p class="enc-kicker">AT THE TABLE</p><h2>${session && canEdit ? 'Session saved' : 'Ready when you are'}</h2>${session && canEdit ? `<p>Round ${session.round}</p><p>${session.combatants.length} combatants · ${session.obstacles.length} obstacles</p>${(timers || []).filter(tm => String(tm.encounterId ?? '') === String(e.id) && tm.active !== false).map(tm => `<p>⏱️ ${esc(tm.name)} · ${tm.current || 0}/${tm.segments || 0}</p>`).join('')}` : '<p>No initiative: the spotlight follows the fiction, and ambushers act first. Each PC has 1 Action + 1 Move and one Reaction. Adversaries take no turns — they press through narrated pressure and Story Beat moves. Non-combat objectives use progress and threat timers.</p>'}<p class="enc-muted">Tracker changes save automatically. Closing the tracker pauses your view; it does not reset the scene or resolve it.</p></article>
-    ${sceneTimers(e, timers).replace('%%CAN_EDIT%%', canEdit && !e.archived ? button('add-timer', '+ Timer for this scene', e.id) : '')}
-    ${canEdit ? `<article class="enc-section"><h2>GM preparation</h2><p class="enc-prose">${esc(e.gmNotes || 'No private notes yet. Add reveals, motives, or escalation ideas in the editor.')}</p></article><details class="enc-section"><summary>Manage encounter</summary><div class="enc-manage">${button('clone','Duplicate as a fresh draft',e.id)}${button('archive',e.archived ? 'Restore to library' : 'Archive · keep all data',e.id)}${e.status === 'resolved' ? button('reopen','Reopen saved session',e.id) : ''}</div></details>` : ''}</aside></div></section>`;
+    ${sceneTimers(e, timers).replace('%%CAN_EDIT%%', canEdit && !e.archived ? button('add-timer', esc(L('addSceneTimer', '+ Timer for this scene')), e.id) : '')}
+    ${canEdit ? `<article class="enc-section"><h2 data-i18n="feature.encounters.workspace.gmPreparation">GM preparation</h2><p class="enc-prose">${esc(e.gmNotes || 'No private notes yet. Add reveals, motives, or escalation ideas in the editor.')}</p></article><details class="enc-section"><summary data-i18n="feature.encounters.workspace.manageEncounter">Manage encounter</summary><div class="enc-manage">${button('clone','Duplicate as a fresh draft',e.id)}${button('archive',e.archived ? 'Restore to library' : 'Archive · keep all data',e.id)}${e.status === 'resolved' ? button('reopen','Reopen saved session',e.id) : ''}</div></details>` : ''}</aside></div></section>`;
 }
 
 export function renderCreatures(entries, canEdit, hasTarget) {

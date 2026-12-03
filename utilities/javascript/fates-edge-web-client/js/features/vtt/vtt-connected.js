@@ -950,7 +950,7 @@ function updateCombatStatusUI() {
         ? ` · ⏱️ ${c.timerName || 'Timer'} ${c.timerSegments}/${c.timerMax}`
         : '';
     el.style.display = 'inline-flex';
-    el.textContent = `⚔️ Round ${c.round} — ${turnText}${timerText}`;
+    el.textContent = i18nText("feature.vtt.vtt-connected.roundValueValueValue", { value0: c.round, value1: turnText, value2: timerText }, "⚔️ Round {{value0}} — {{value1}}{{value2}}");
 }
 
 function updateSceneStatusUI() {
@@ -965,7 +965,7 @@ function updateSceneStatusUI() {
     const parts = [s.actTitle, s.sceneTitle].filter(Boolean);
     const label = parts.length ? parts.join(' — ') : (s.adventureTitle || 'Adventure in progress');
     el.style.display = 'inline-flex';
-    el.textContent = `🎭 ${label}`;
+    el.textContent = i18nText("feature.vtt.vtt-connected.value", { value0: label }, "🎭 {{value0}}");
 }
 
 // ============================================================
@@ -1230,7 +1230,7 @@ function setupWebSocketSync() {
         if (name) logRecordingEvent('music', name === 'stop' ? 'Music stopped' : `Now playing: ${name}`);
         if (!name || name === 'stop') return;
         if (data?.mood) showToast(i18nText("feature.vtt.vtt-connected.ambienceShiftingToValue", { value0: data.mood }, "🎵 Ambience shifting to \"{{value0}}\""), 'info');
-        else if (!data?.action || data.action === 'play') showToast(`🎵 Now playing: ${name}`, 'info');
+        else if (!data?.action || data.action === 'play') showToast(i18nText("feature.vtt.vtt-connected.nowPlayingValue", { value0: name }, "🎵 Now playing: {{value0}}"), 'info');
     };
     // Someone joined: the GM's client brings them up to date with the current mix and music.
     const mixerJoinHandler = () => {
@@ -1674,7 +1674,7 @@ async function toggleVoice() {
                 pttBtn.id = 'vtt-ptt-toggle';
                 pttBtn.className = 'btn btn-sm';
                 pttBtn.title = 'Push to talk: your mic is live only while you hold V';
-                pttBtn.textContent = '⌨️ Push to talk';
+                pttBtn.textContent = i18nText("feature.vtt.vtt-connected.pushToTalk", null, "⌨️ Push to talk");
                 containerEl.appendChild(pttBtn);
             }
             showToast(i18nText("feature.vtt.vtt-connected.voiceChatEnabled", null, "Voice chat enabled!"), 'success');
@@ -2167,7 +2167,7 @@ export function render(el) {
                 <div class="vtt-field" style="flex:0 0 80px;">
                     <label data-i18n="feature.vtt.vtt-connected.dv">DV</label>
                     <select id="vtt-dv">
-                    <option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6 · Tier IV / defense</option><option value="7">7 · Tier IV / defense</option><option value="8">8 · Tier IV / defense</option>
+                    <option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6" data-i18n="feature.vtt.vtt-connected.6TierIVDefense">6 · Tier IV / defense</option><option value="7" data-i18n="feature.vtt.vtt-connected.7TierIVDefense">7 · Tier IV / defense</option><option value="8" data-i18n="feature.vtt.vtt-connected.8TierIVDefense">8 · Tier IV / defense</option>
                     </select>
                 </div>
                 <div class="vtt-field" style="flex:0 0 90px;">
