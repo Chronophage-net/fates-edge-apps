@@ -2,6 +2,16 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Dashboard: what needs attention now
+
+- A "Needs attention" panel leads the dashboard: characters taken out or badly hurt, out of Fatigue, holding more Boons than the scene end allows, or over their Obligation capacity (Spirit + Presence), clocks one segment from full, more than three clocks in play, and fights under way. Each item has a "Go →" button to the sheet, the Timers page or the running tracker.
+- The dashboard's buttons now work on first load. "End the scene" (trim Boons to 2, refresh once-per-scene talents), "New session", timer ticks and the encounter tracker used to call functions that only existed after GM Tools had been opened, so they did nothing until then. All buttons are now handled by the dashboard itself, and ids are no longer pasted into inline handlers.
+- Clocks in play follow the Timers rules. Shelved and full clocks are left out and counted underneath; each clock shows its kind; the GM ticks +2 (Clean Success), +1 (Partial or a Story Beat spend) or −1, or shelves it; and a warning appears past three in play. Players see the clocks without the controls.
+- Encounters in play show the encounter's actual title (they were blank), leave out archived and resolved encounters, put running fights first with their round, summarise the threat (adversaries, top TL, Resilience, Harm), and offer Run or Resume.
+- The patrons panel now shows who owes what: each character's Obligation by patron against their capacity. It used to show the first four entries of the patron catalogue. The followers panel includes each character's own Followers.
+- Fixed: the Rolls and chat counts read stores that are no longer written, so they always showed 0. "New session" in the dashboard, GM Tools and Settings archived the same empty stores, so GM Tools always reported "No data to archive", and the Settings version could fail outright. All three now archive and clear the real roll and chat history.
+- Validation: all 603 tests pass, including new tests for the attention list, clocks, encounters, Obligation and followers.
+
 ## 2026-12-02 — Voice table and positional voice audio
 
 - 🪑 Voice table, in the VTT next to the voice controls: everyone in voice sits around a round table, with a ring on you and a glow on whoever is speaking. The GM drags people to seats (twelve places around the table; arrow keys move a focused seat) or presses "Space evenly"; the seating is shared with everyone and given to people who join later. Players see the table read-only. Until the GM arranges it, every client seats people the same way (evenly, in a fixed order), and newcomers take the widest gap.
