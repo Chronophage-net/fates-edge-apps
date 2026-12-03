@@ -71,3 +71,17 @@ describe('magic paths: learning a path', () => {
         assertEqual(inv.spend, 4); assertEqual(inv.updates.symbols.join(), 'inaea');
     });
 });
+
+import { stripFreePathTalents } from '../../js/features/spellcraft/path-requirements.js';
+describe('magic paths: cleaning up free talents', () => {
+    it('removes path talents that are not on the sheet, and invented ones', () => {
+        const c = { magicPath: 'free-caster', learnedTalents: ['spellcraft', 'psionic-training', 'high-cantor'], talents: [] };
+        assertEqual(stripFreePathTalents(c).join(), 'spellcraft,psionic-training');
+        assertEqual(c.learnedTalents.join(), 'high-cantor');
+        assertEqual(canFreeCast(c), false);
+    });
+    it('keeps the ones the character paid for', () => {
+        const c = { learnedTalents: ['familiar', 'codex'], talents: [{ name: 'Thiasos', cost: 2 }, { id: 'codex', name: 'Codex', cost: 4 }] };
+        assertEqual(stripFreePathTalents(c).length, 0);
+    });
+});

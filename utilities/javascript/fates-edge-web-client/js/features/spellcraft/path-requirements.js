@@ -210,3 +210,27 @@ export function requirementSummary(pathId) {
     if (req.anySkill) parts.push(Object.entries(req.anySkill).map(([s, m]) => `${cap(s)} ${m}+`).join(' or '));
     return parts;
 }
+
+// Path-access talents that older versions put in learnedTalents just for
+// choosing a path, without the talent on the sheet or its XP. Also the ids of
+// talents that exist in no book.
+const ACCESS_IDS = ['spellcraft', 'familiar', 'thiasos', 'codex', 'cantors-path', 'craft-of-the-hedge', 'pact-whisperer', 'lesser-pactwright'];
+const INVENTED_IDS = ['psionic-training', 'monastic-training', 'craft-of-the-psion'];
+
+/**
+ * Remove path talents a character was given for free. A learned id stays only
+ * if the talent itself is on the sheet. Returns the ids removed (and mutates).
+ */
+export function stripFreePathTalents(char) {
+    if (!char || !Array.isArray(char.learnedTalents) || !char.learnedTalents.length) return [];
+    const onSheet = id => (char.talents || []).some(t => {
+        const keys = typeof t === 'string' ? [slug(t)] : [slug(t?.id), slug(t?.name)];
+        return keys.includes(id) || (id === 'thiasos' && keys.includes('familiar')) || (id === 'familiar' && keys.includes('thiasos'));
+    });
+    const removed = char.learnedTalents.filter(id => {
+        const s = slug(id);
+        return INVENTED_IDS.includes(s) || (ACCESS_IDS.includes(s) && !onSheet(s));
+    });
+    if (removed.length) char.learnedTalents = char.learnedTalents.filter(id => !removed.includes(id));
+    return removed;
+}
