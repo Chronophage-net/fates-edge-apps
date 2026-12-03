@@ -1,4 +1,5 @@
 import { parsePregens, findExistingPregen } from './pregens.js';
+import { characterCard, partyHeading } from './character-cards.js';
 /**
  * Home feature module – Modern Reactive Landing Page
  * Provides a scrollable, single-page introduction to the game.
@@ -48,16 +49,29 @@ function buildHTML() {
           <p>“Eight is the world. Nobody sensible counts past it.”</p>
         </div>
         <div class="hero-actions">
-          <a href="#slide-rules" class="btn btn-secondary" data-action="rules-link" data-i18n="feature.home.readTheRules">Read the rules</a>
-          <a href="#" class="btn btn-secondary" data-action="create-char" data-i18n="feature.home.makeSomeone">Make someone</a>
-          <a href="#slide-toolkit" class="btn btn-secondary" data-action="toolkit-link" data-i18n="feature.home.openTheToolkit">Open the toolkit</a>
           <button class="btn btn-primary btn-large" data-action="quick-start" data-i18n="feature.home.beginTheLanternAtDusk">Begin — The Lantern at Dusk</button>
-          <button class="btn btn-secondary" data-action="product-tour" data-i18n="feature.home.takeTheTour">Take the tour</button>
+          <a href="#slide-party" class="btn btn-secondary" data-action="party-link" data-i18n="feature.home.meetTheCharacters">Meet the characters</a>
+          <a href="#" class="btn btn-secondary" data-action="create-char" data-i18n="feature.home.makeSomeone">Make someone</a>
+          <a href="#slide-rules" class="btn btn-ghost" data-action="rules-link" data-i18n="feature.home.readTheRules">Read the rules</a>
+          <a href="#slide-toolkit" class="btn btn-ghost" data-action="toolkit-link" data-i18n="feature.home.openTheToolkit">Open the toolkit</a>
+          <button class="btn btn-ghost" data-action="product-tour" data-i18n="feature.home.takeTheTour">Take the tour</button>
         </div>
       </div>
       <div class="scroll-indicator" aria-hidden="true">
         <span>Further in</span>
         <div class="scroll-arrow">↓</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 1b: CHARACTERS — the player's own party, or the starters -->
+    <section class="home-slide home-party" id="slide-party" role="region" aria-labelledby="home-party-title">
+      <div class="slide-content">
+        <div class="section-header">
+          <h2 id="home-party-title"></h2>
+          <p id="home-party-lead"></p>
+        </div>
+        <div id="home-party-grid" class="hc-grid" aria-live="polite"><p class="text-muted">…</p></div>
+        <div class="hc-footer" id="home-party-footer"></div>
       </div>
     </section>
 
@@ -76,7 +90,7 @@ function buildHTML() {
           ${buildMechanicsCard('Dice Pool', 'Attribute + Skill', 'Roll d10s. 6+ = success. 10 = 2 successes.')}
           ${buildMechanicsCard('Difficulty (DV)', '2 – 5+', '2 = routine · 3 = default · 4 = hard · 5+ = extreme')}
           ${buildMechanicsCard('Position', 'Dominant · Controlled · Desperate', 'Re-roll 1 failure · normal · re-roll 1 success')}
-          ${buildMechanicsCard('Boons', '1–5', 'Earn on Partial (1) or Miss (2). Spend to re-roll, improve Position, activate Assets.')}
+          ${buildMechanicsCard('Boons', '0–5', 'Earn on a Partial (1) or a Miss (2). Spend before a roll to improve Position one step, to assist an ally, or to activate an Asset.')}
         </div>
         ${buildOutcomeMatrix()}
         <div class="rules-nav">
@@ -91,16 +105,16 @@ function buildHTML() {
         <div class="section-header">
           <span class="section-number">02</span>
           <h2 data-i18n="feature.home.characterCreation">Character Creation</h2>
-          <p>Start with a person, then spend 32 XP deciding what they can do.</p>
+          <p>Start with a person, then spend 32 XP deciding what they can do. Aim for five dice in the thing they are for.</p>
         </div>
         <div class="quick-start">
           <p><strong>In order:</strong> Concept → Attributes → Skills → Talents → Bonds &amp; Complications</p>
         </div>
         <div class="creation-grid">
           ${buildCreationCard('', 'Attributes', 'Body · Wits · Spirit · Presence<br />Rated 1–5. Cost: new rating × 3 XP per step.', 'Body 3 costs 15 XP total')}
-          ${buildCreationCard('', 'Skills', 'Sixteen core skills, rated 0–5. Cost: new level × 2 XP per step.', 'Melee, Stealth, Lore, Arcana, and twelve more')}
+          ${buildCreationCard('', 'Skills', 'Twelve skills, rated 0–5 and never above their Attribute. Cost: new level × 2 XP per step.', 'Melee, Stealth, Lore, Arcana, and eight more')}
           ${buildCreationCard('', 'Talents', 'Training, gifts, and practiced advantages. Minor (2–3 XP), Major (4–6 XP), Prestige (7–10 XP).', 'Keen Senses · Weapon Mastery · Silver Tongue')}
-          ${buildCreationCard('', 'Bonds & Complications', 'Take up to two of each. Every one gives 2 more XP, to a maximum of 36.', '“I left my brother at the gate.” · “The magistrate knows my old name.”')}
+          ${buildCreationCard('', 'Bonds & Complications', 'Take up to two in total, in any mix. Each gives 2 more XP, to a maximum of 36. A Complication also hands the GM a Story Beat every scene.', '“I left my brother at the gate.” · “The magistrate knows my old name.”')}
         </div>
         <div class="creation-actions">
           <button class="btn btn-primary btn-large" data-action="create-char" data-i18n="feature.home.startBuilding">Start building</button>
@@ -119,7 +133,7 @@ function buildHTML() {
         <div class="toolkit-grid">
           ${buildToolkitCard('', 'Dice Roller', 'Set Position and DV, roll the pool, and count successes and Story Beats.')}
           ${buildToolkitCard('', 'Character Sheets', 'Keep attributes, skills, talents, Bonds, and Complications together. Export a PDF when paper is easier.')}
-          ${buildToolkitCard('', 'Encounter Tracker', 'Build the opposition, track initiative, and keep conditions visible.')}
+          ${buildToolkitCard('', 'Encounter Tracker', 'Build the opposition, follow the spotlight, and track Resilience, Harm and the clocks that matter.')}
           ${buildToolkitCard('', 'Faction Manager', 'Record allies, enemies, Followers, Assets, and the obligations tying them together.')}
         </div>
         <div class="toolkit-cta">
@@ -1166,6 +1180,7 @@ function handleContainerClick(e) {
   if (!target) return;
   const action = target.dataset.action;
 
+  if (handlePartyAction(action, target.dataset.id)) { e.preventDefault(); return; }
   if (action === 'create-char') {
     e.preventDefault();
     navigateToCharacters();
@@ -1203,6 +1218,94 @@ function handleContainerClick(e) {
   }
 }
 
+// ─── Characters section ──────────────────────────────────────────────
+
+let pregenCache = null;
+async function loadPregens() {
+  if (pregenCache) return pregenCache;
+  const response = await fetch(PREGENS_URL);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  pregenCache = parsePregens(await response.json());
+  return pregenCache;
+}
+
+/** The player's party if they have one; otherwise the three starters. */
+async function renderParty() {
+  const grid = container?.querySelector('#home-party-grid');
+  if (!grid) return;
+  const roster = (getState().characters || []).filter(c => c && c.name);
+  const heading = partyHeading({ roster: roster.length > 0 });
+  container.querySelector('#home-party-title').textContent = heading.title;
+  container.querySelector('#home-party-lead').textContent = heading.lead;
+  const footer = container.querySelector('#home-party-footer');
+
+  if (roster.length) {
+    const shown = roster.slice(0, 6);
+    grid.innerHTML = shown.map(c => characterCard(c, { mode: 'roster' })).join('');
+    footer.innerHTML = `
+      ${roster.length > shown.length ? `<span class="text-muted">${escHtml(i18nText('feature.home.cards.moreCharacters', { value0: roster.length - shown.length }, '+{{value0}} more on the Characters page'))}</span>` : ''}
+      <button class="btn btn-secondary" data-action="create-char">${escHtml(i18nText('feature.home.cards.manageCharacters', null, 'All characters'))}</button>
+      <button class="btn btn-ghost" data-action="new-char">${escHtml(i18nText('feature.home.cards.newCharacter', null, '+ New character'))}</button>`;
+    return;
+  }
+  try {
+    const pregens = await loadPregens();
+    if (!container) return;
+    grid.innerHTML = pregens.map(c => characterCard(c, { mode: 'starter' })).join('');
+    footer.innerHTML = `
+      <button class="btn btn-primary" data-action="quick-start">${escHtml(i18nText('feature.home.beginTheLanternAtDusk', null, 'Begin — The Lantern at Dusk'))}</button>
+      <button class="btn btn-ghost" data-action="new-char">${escHtml(i18nText('feature.home.cards.makeYourOwn', null, 'Make your own'))}</button>`;
+  } catch (e) {
+    grid.innerHTML = `<p class="text-muted">${escHtml(i18nText('feature.home.cards.startersUnavailable', null, 'The starter characters could not load. Make your own from Characters.'))}</p>`;
+    footer.innerHTML = `<button class="btn btn-primary" data-action="new-char">${escHtml(i18nText('feature.home.cards.newCharacter', null, '+ New character'))}</button>`;
+  }
+}
+
+function goTo(tab) {
+  const btn = document.querySelector(`.sidebar-nav button[data-tab="${tab}"]`);
+  if (btn) btn.click(); else location.hash = tab;
+}
+
+function selectForTable(id) {
+  import('@core/vtt-store.js').then(({ vttStore }) => {
+    try { vttStore.setState({ selectedCharacterId: id, selectedCharacterIds: [id] }); } catch { /* ignore */ }
+  }).catch(() => {});
+}
+
+async function adoptPregen(id) {
+  try {
+    const pregen = (await loadPregens()).find(c => c.id === id);
+    if (!pregen) return;
+    const state = getState();
+    state.characters ||= [];
+    let char = findExistingPregen(state.characters, pregen);
+    if (!char) {
+      char = JSON.parse(JSON.stringify(pregen));
+      state.characters.push(char);
+      saveState();
+    }
+    selectForTable(char.id);
+    showToast(i18nText('feature.home.cards.adopted', { value0: char.name }, '{{value0}} is yours. Their sheet is open.'), 'success');
+    sessionStorage.setItem('fe-pending-character-editor', char.id);
+    goTo('characters');
+  } catch (e) {
+    showToast(i18nText('feature.home.cards.startersUnavailable', null, 'The starter characters could not load. Make your own from Characters.'), 'error');
+  }
+}
+
+function handlePartyAction(action, id) {
+  if (action === 'open-sheet') { sessionStorage.setItem('fe-pending-character-editor', id); goTo('characters'); return true; }
+  if (action === 'roll-as') { sessionStorage.setItem('fe-pending-roll-for', id); goTo('dice'); return true; }
+  if (action === 'to-table') { selectForTable(id); goTo('vtt'); return true; }
+  if (action === 'adopt-pregen') { adoptPregen(id); return true; }
+  if (action === 'new-char') {
+    import('@features/characters/wizard.js').then(m => (m.openWizard || m.default?.openWizard || (() => goTo('characters')))()).catch(() => goTo('characters'));
+    return true;
+  }
+  if (action === 'party-link') { scrollToSlide('slide-party'); return true; }
+  return false;
+}
+
 // ─── Public API ──────────────────────────────────────────────────────
 
 /**
@@ -1214,6 +1317,7 @@ export function render(el) {
   container.innerHTML = buildHTML();
   injectStyles();
   attachEvents();
+  renderParty();
   // Show welcome overlay if not seen
   checkWelcomeOverlay();
 }
@@ -1242,4 +1346,9 @@ export function dispose() {
     delete container._listener;
   }
   container = null;
+}
+
+/** Returning to the landing page shows the party as it is now. */
+export function onActivate() {
+  renderParty();
 }

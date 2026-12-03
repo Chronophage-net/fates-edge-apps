@@ -2,6 +2,13 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-02 — Landing page: real characters, front and centre
+
+- A character section now sits right under the hero. Returning players see their own party as cards — portrait or monogram, heritage, region and Tier, their concept, attribute pips, their strongest roll ("5 dice · Body + Melee"), top skills, talents and Followers, and Harm / Fatigue / Boons meters — with buttons to open the sheet, roll for them on the Dice page, or take them to the table. Newcomers meet the three starters as the same cards, with "Play as …" (adds them to the roster, opens their sheet and selects them for the table) and the Lantern at Dusk quick start.
+- The starter characters are rebuilt to the Player's Guide. Each now spends exactly 36 XP (32 plus their starting Bond and Complication, which used to go uncounted), rolls five dice at what they do best, keeps every Skill at or below its Attribute (Kessa's Insight and Lore used to exceed her Wits), takes their kit free (Bram was being charged the old weapon and armour prices), and has current heritage notes. Kessa's Hedge Gifts are now two of the book's six, and Kessa and Sila each have a Cap 1 Follower.
+- The hero leads with the adventure, then "Meet the characters" and "Make someone"; the reading links step back. Rules text on the page is corrected: twelve skills (not sixteen), never above their Attribute; two Bonds or Complications in total; Boons improve Position rather than re-roll; the encounter tracker follows the spotlight instead of initiative.
+- Validation: all 592 tests pass, including checks that every starter's XP, skill caps and five-dice specialty match the Guide.
+
 ## 2026-12-02 — Translations: today's features in Spanish and regional English
 
 - Every toast, prompt and confirm in the app now goes through the translation system (the report shows no raw messages left), and the Timers page, table-audio mixer, voice roster, sidebar combat card, combat action menu (SRD actions, range bands and their effects), Dice page preview, odds and result card, and the encounter tracker's banner, notes and timers are drawn from the catalogue too. Rule-table text (timer kinds, outcome meanings, TL roles, Harm levels, armour steps) is translated where it is shown, so the rule modules themselves are unchanged.

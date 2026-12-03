@@ -117,7 +117,11 @@ function showToast(message, type = 'info') {
 // ============================================================
 
 export function render(el) {
-    console.log('🎲 Dice.render() called');
+    // The landing page's "Roll" button hands over a character to roll for.
+    try {
+        const pending = sessionStorage.getItem('fe-pending-roll-for');
+        if (pending) { sessionStorage.removeItem('fe-pending-roll-for'); rollFor = { ...rollFor, id: pending, attr: '', skill: '' }; }
+    } catch { /* storage unavailable */ }
     
     container = el;
     const seed = getSeed();
