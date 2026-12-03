@@ -43,6 +43,7 @@ import { ensureTalentEffects } from '@core/talent-effects.js';
 import { loadTalentCatalog, collectTalentTags } from '@core/talent-loader.js';
 import { TALENT_CATEGORIES } from './talent-editor.js';
 import { exportCharacterPDF, printCharacterPDF } from './character-pdf.js';
+import { checkPath, planPath } from '@features/spellcraft/path-requirements.js';
 
 console.log('[Editor] Module loaded');
 
@@ -129,28 +130,16 @@ const MAGIC_PATHS = [
     { id: 'none', label: 'No Magic Path', talents: [] },
     { id: 'free-caster', label: 'Free Caster (Spellcraft, 6 XP)', talents: ['Spellcraft'] },
     { id: 'runekeeper', label: 'Runekeeper (Familiar 2 XP + Codex 4 XP)', talents: ['Familiar', 'Codex'] },
-    { id: 'invoker', label: 'Invoker (Patron\'s Symbol, 4 XP/Patron)', talents: ['Patron\'s Symbol'] },
+    { id: 'invoker', label: 'Invoker (a Patron\'s Symbol, 4 XP each)', talents: [] },
     { id: 'cantor', label: 'Cantor (Cantor\'s Path, 8 XP)', talents: ['Cantor\'s Path'] },
     { id: 'witch', label: 'Witch (Craft of the Hedge, 4 XP)', talents: ['Craft of the Hedge'] },
-    { id: 'psion', label: 'Psion (Psionic Training, 6 XP)', talents: ['Psionic Training'] },
+    { id: 'psion', label: 'Psion (Psionics skill 1, 2 XP)', talents: [] },
     { id: 'summoner', label: 'Summoner (Pact-Whisperer 2 XP + Lesser Pactwright 2 XP)', talents: ['Pact-Whisperer', 'Lesser Pactwright'] },
-    { id: 'monk', label: 'Monk (Monastic Training, 4 XP)', talents: ['Monastic Training'] },
+    { id: 'monk', label: 'Monk (a Monk talent, e.g. Disciplined Body 3 XP)', talents: ['Disciplined Body'] },
     { id: 'familiar-only', label: 'Familiar Only (Familiar, 2 XP)', talents: ['Familiar'] },
     { id: 'hedge-gifts', label: 'Hedge Gifts Only (Craft of the Hedge, 4 XP)', talents: ['Craft of the Hedge'] }
 ];
 
-const MAGIC_PATH_LEARNED_TALENTS = {
-    runekeeper: ['familiar', 'codex'],
-    'familiar-only': ['familiar'],
-    cantor: ['cantors-path'],
-    summoner: ['pact-whisperer', 'lesser-pactwright'],
-    'free-caster': ['spellcraft'],
-    witch: ['craft-of-the-hedge'],
-    'hedge-gifts': ['craft-of-the-hedge'],
-    invoker: [], // no talent needed; symbols are stored separately
-    psion: ['psionic-training'],
-    monk: ['monastic-training']
-};
 
 function defaultSkills() {
     const skills = {};
@@ -354,6 +343,8 @@ function calculateTotalXpSpent(c) {
             spent += calculateSkillCost(0, level);
         });
     }
+    // Psionics (expansion skill) is not one of the twelve but costs XP the same way.
+    spent += calculateSkillCost(0, safeParseInt(c.skills?.psionics ?? c.psionics, 0));
     if (c.talents) {
         c.talents.forEach(t => spent += safeParseInt(t.cost, 0));
     }
@@ -1635,13 +1626,8 @@ export async function openEditor(id) {
         title.textContent = i18nText("feature.characters.editor.newCharacter", null, "New Character");
     }
 
+    // A path no longer grants its talents for free; see saveEditor().
     if (!c.learnedTalents) c.learnedTalents = [];
-    if (c.learnedTalents.length === 0 && c.magicPath && c.magicPath !== 'none') {
-        const talents = MAGIC_PATH_LEARNED_TALENTS[c.magicPath];
-        if (talents && talents.length) {
-            c.learnedTalents = [...talents];
-        }
-    }
 
     editorState.isOpen = true;
     editorState.saved = false;
@@ -1742,6 +1728,7 @@ export function saveEditor() {
         showToast(i18nText("feature.characters.editor.characterNotFound", null, "Character not found"), 'error');
         return;
     }
+    const prevPath = c.magicPath || 'none';
 
     try {
         c.name = name.trim();
@@ -1855,10 +1842,25 @@ export function saveEditor() {
         c.complications = readDynamicList('complication').filter(cp => cp.name);
 
         if (!c.learnedTalents) c.learnedTalents = [];
-        if (c.learnedTalents.length === 0 && c.magicPath && c.magicPath !== 'none') {
-            const talents = MAGIC_PATH_LEARNED_TALENTS[c.magicPath];
-            if (talents && talents.length) {
-                c.learnedTalents = [...talents];
+        // Taking a path means owning what it needs (SRD "Six Paths at a Glance").
+        // Its talents are bought here, with their XP, like any other talent;
+        // ratings, a Patron or a Symbol have to be on the sheet already.
+        const newPath = c.magicPath || 'none';
+        if (newPath !== prevPath && newPath !== 'none') {
+            const check = checkPath(c, newPath);
+            const buyable = m => m.type === 'talent' || m.type === 'anyTalent' || (m.type === 'skill' && m.key === 'psionics');
+            const blockers = check.missing.filter(m => !buyable(m));
+            const label = MAGIC_PATHS.find(p => p.id === newPath)?.label || newPath;
+            if (blockers.length) {
+                c.magicPath = prevPath;
+                showToast(i18nText('feature.characters.editor.pathNotChanged', { value0: label, value1: blockers.map(b => b.label).join(', ') }, 'Path not changed: {{value0}} needs {{value1}}. The rest of the sheet was saved.'), 'warning');
+            } else if (!check.ok) {
+                const plan = planPath(c, newPath);
+                c.talents = plan.updates.talents;
+                c.learnedTalents = plan.updates.learnedTalents;
+                c.skills = plan.updates.skills;
+                if (plan.updates.psionics !== undefined) c.psionics = plan.updates.psionics;
+                showToast(i18nText('feature.characters.editor.pathLearned', { value0: label, value1: plan.spend }, '{{value0}}: its talents were added for {{value1}} XP.'), 'info');
             }
         }
 

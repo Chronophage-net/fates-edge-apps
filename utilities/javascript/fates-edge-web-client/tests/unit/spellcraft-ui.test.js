@@ -2,10 +2,11 @@ import { describe, it, assert, assertEqual } from '../runner.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { canonicalTag, getTag } from '../../js/features/spellcraft/tags.js';
+import { hasTalent } from '../../js/features/spellcraft/path-requirements.js';
 
 const source = readFileSync(new URL('../../js/features/spellcraft/index.js', import.meta.url), 'utf8');
 const helperSource = source.slice(source.indexOf('function hasHedgeAccess('), source.indexOf('export async function renderActiveTabContent(')).replace('export function', 'function');
-const available = vm.runInNewContext(`${helperSource}; getAvailableTabs;`);
+const available = vm.runInNewContext(`${helperSource}; getAvailableTabs;`, { hasTalent });
 
 describe('Spellcraft calculator tags', () => {
     it('recognizes calculator tags in the spellbook regardless of case', () => {
@@ -48,10 +49,14 @@ describe('Spellcraft calculator tags', () => {
 describe('Spellcraft tool access', () => {
     it('preserves every tradition and always offers the spellbook', () => {
         for (const [path, tool] of Object.entries({'free-caster':'calculator',runekeeper:'rites',invoker:'rites',cantor:'cantor',witch:'witchcraft',psion:'psionics',summoner:'summoning',monk:'monks'})) {
-            const ids = available({magicPath:path}).map(tab=>tab.id);
+            // Witchcraft opens with Craft of the Hedge, not the path alone.
+            const ids = available({magicPath:path, talents: path === 'witch' ? [{id:'craft-of-the-hedge'}] : []}).map(tab=>tab.id);
             assert(ids.includes('spellbook'),path);
             assert(ids.includes(tool),path);
         }
+    });
+    it('does not open Witchcraft on the Witch path without Craft of the Hedge', () => {
+        assert(!available({magicPath:'witch'}).some(tab=>tab.id==='witchcraft'));
     });
     it('retains cross-path Hedge talent access without granting unrelated tools', () => {
         const ids = available({magicPath:'none',talents:[{id:'craft-of-the-hedge'}]}).map(tab=>tab.id);

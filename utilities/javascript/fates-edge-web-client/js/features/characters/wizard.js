@@ -37,6 +37,7 @@
 
 import { startingXp as computeStartingXp, startingHooks, followerCost, skillCapViolations, shieldConflict } from './creation-rules.js';
 import { heritageSummary } from './heritage-rules.js';
+import { checkPath, planPath, requirementSummary, SYMBOL_COST } from '@features/spellcraft/path-requirements.js';
 import { t as i18nText } from '@core/i18n.js';
 import { generateId, escHtml, safeParseInt, clamp, getTierFromXp } from '@core/utils.js';
 import { getState, addCharacter } from '@core/state.js';
@@ -129,13 +130,13 @@ const MAGIC_PATHS = [
     { id: 'familiar-only', label: 'Familiar Only (Familiar, 2 XP)', cost: 2, note: 'Companion + Patron\'s Gift. Obligation per use. Buy Codex later for full Runekeeper.' },
     { id: 'runekeeper', label: 'Runekeeper (Familiar 2 XP + Codex 4 XP)', cost: 6, note: 'Structured rites from a Patron. Obligation cost per rite. Reliable but accrues debt.' },
     { id: 'free-caster', label: 'Free Caster (Spellcraft, 6 XP)', cost: 6, note: 'Improvised magic via TAGS. Flexible but risky. Backlash on failure.' },
-    { id: 'invoker', label: 'Invoker (Patron\'s Symbol, 4 XP/Patron)', cost: 4, note: 'Ritual magic via symbols. Slow but flexible. Crack the Seal for emergencies.' },
+    { id: 'invoker', label: 'Invoker (a Patron\'s Symbol, 4 XP each)', cost: 0, note: 'Ritual magic via Symbols. Slow but flexible. Crack the Seal for emergencies. Add at least one Symbol below; each is a 4 XP Minor Asset.' },
     { id: 'cantor', label: 'Cantor (Cantor\'s Path, 8 XP)', cost: 8, note: 'Songs that mimic Low Rites. Accessible but corrupting. Requires Lore 1+, Performance 2+, Presence 2+.' },
     { id: 'summoner', label: 'Summoner (Pact-Whisperer 2 XP + Lesser Pactwright 2 XP)', cost: 4, note: 'Bind and command spirits. Powerful but requires Leash management.' },
     { id: 'witch', label: 'Witchcraft (Craft of the Hedge, 4 XP)', cost: 4, note: 'Threshold magic. Hedge Gifts + Quick Workings + Full Rituals. Identity Strain track.' },
     // ─── ADDED ──────────────────────────────────────────────────────
-    { id: 'psion', label: 'Psion (Psionic Training, 6 XP)', cost: 6, note: 'Mind-born power fueled by Mental Strain. No patron or tags – pure will.' },
-    { id: 'monk', label: 'Monk (Monastic Training, 4 XP)', cost: 4, note: 'Breath States, Meditation, and monastic Techniques. Patron-optional.' }
+    { id: 'psion', label: 'Psion (Psionics skill 1, 2 XP)', cost: 0, note: 'Mind-born power fuelled by Mental Strain. No patron or tags – pure will. Taking the path buys Psionics 1.' },
+    { id: 'monk', label: 'Monk (Disciplined Body, 3 XP)', cost: 0, note: 'Breath States, Meditation, and monastic Techniques. Patron-optional. Disciplined Body needs Body 2+ and Melee 1+.' }
 ];
 
 import { matchesCatalogQuery, collectTalentRecord } from './catalog-utils.js';
@@ -266,8 +267,7 @@ function calculateTotalXpSpent(d) {
     if (d.assets) d.assets.forEach(a => spent += safeParseInt(a.cost, 0));
     if (d.equipment) d.equipment.forEach(e => spent += safeParseInt(e.cost, 0));
     if (d.followers) d.followers.forEach(f => spent += followerCost(f.cap));
-    const path = MAGIC_PATHS.find(p => p.id === (d.magicPath || 'none'));
-    if (path) spent += path.cost;
+    spent += wizardPathCost(d);
     const armor = ARMOR_TYPES.find(a => a.id === (d.armorType || 'none'));
     if (armor) spent += armor.xpCost;
     const shield = SHIELD_TYPES.find(s => s.id === (d.shieldType || 'none'));
@@ -275,6 +275,47 @@ function calculateTotalXpSpent(d) {
     const weapon = WEAPON_CLASSES.find(w => w.id === (d.weaponClass || 'light'));
     if (weapon) spent += weapon.xpCost;
     return spent;
+}
+
+/**
+ * XP the chosen path adds: the talents it needs that are not already in the
+ * talent list, and Psionics 1 for a Psion. (Symbols are assets, counted there.)
+ */
+function wizardPathCost(d) {
+    const pathId = d.magicPath || 'none';
+    if (pathId === 'none') return 0;
+    return checkPath(d, pathId).missing
+        .filter(m => m.type === 'talent' || m.type === 'anyTalent' || (m.type === 'skill' && m.key === 'psionics'))
+        .reduce((sum, m) => sum + (m.cost || 0), 0);
+}
+
+/** Requirements a wizard choice cannot buy by itself: ratings set on earlier steps, a Patron, a Symbol. */
+function pathBlockers(d) {
+    const pathId = d.magicPath || 'none';
+    if (pathId === 'none') return [];
+    return checkPath(d, pathId).missing.filter(m =>
+        m.type === 'attr' || m.type === 'anySkill' || m.type === 'patron' || m.type === 'symbol'
+        || (m.type === 'skill' && m.key !== 'psionics'));
+}
+
+/** The live checklist under the path picker. */
+function pathNoteHtml(d) {
+    const pathId = d.magicPath || 'none';
+    const path = MAGIC_PATHS.find(p => p.id === pathId);
+    if (pathId === 'none') return escHtml(path?.note || '');
+    const check = checkPath(d, pathId);
+    const line = (m, ok) => {
+        let note = '';
+        if (!ok) {
+            if (m.type === 'talent' || m.type === 'anyTalent' || (m.type === 'skill' && m.key === 'psionics')) note = i18nText('feature.characters.wizard.pathAdds', { value0: m.cost }, 'added with this path: {{value0}} XP');
+            else if (m.type === 'attr' || m.type === 'skill' || m.type === 'anySkill') note = i18nText('feature.characters.wizard.pathRaise', null, 'go back and raise it');
+            else if (m.type === 'patron') note = i18nText('feature.characters.wizard.pathPickPatron', null, 'choose a Patron');
+            else if (m.type === 'symbol') note = i18nText('feature.characters.wizard.pathAddSymbol', null, 'add a Symbol below');
+        }
+        return `<li class="${ok ? 'is-met' : 'is-missing'}">${ok ? '✓' : '○'} ${escHtml(m.label)}${note ? ` — ${escHtml(note)}` : ''}</li>`;
+    };
+    return `<div>${escHtml(path?.note || '')}</div>
+        <ul class="wz-path-reqs">${check.met.map(m => line(m, true)).join('')}${check.missing.map(m => line(m, false)).join('')}</ul>`;
 }
 
 function calculateStartingXp(d) {
@@ -773,6 +814,14 @@ function collectTalentsAndLoadout(d) {
     // Read Invoker symbols from the DOM (rows added via the "Add Symbol" button).
     d.symbols = readSymbolListFromDOM();
 
+    // A path is taken with what it needs (SRD "Six Paths at a Glance").
+    const blockers = pathBlockers(d);
+    if (blockers.length) {
+        const label = MAGIC_PATHS.find(p => p.id === d.magicPath)?.label || d.magicPath;
+        showToast(i18nText('feature.characters.wizard.pathNeeds', { value0: label, value1: blockers.map(b => b.label).join(', ') }, '{{value0}} needs {{value1}}. Raise them on the earlier steps, choose a Patron or Symbol, or pick another path.'), 'error');
+        return false;
+    }
+
     d._stepDataCollected[3] = true;
     return true;
 }
@@ -908,24 +957,15 @@ function finishWizard() {
     
     d.xpSpent = calculateTotalXpSpent(d);
 
-    // ─── FIX: Added psion and monk to the path-talents mapping ──
-    const pathTalents = {
-        'runekeeper': ['familiar', 'codex'],
-        'familiar-only': ['familiar'],
-        'cantor': ['cantors-path'],
-        'summoner': ['pact-whisperer', 'lesser-pactwright'],
-        'free-caster': ['spellcraft'],
-        'witch': ['craft-of-the-hedge'],
-        'hedge-gifts': ['craft-of-the-hedge'],
-        'invoker': [], // no talent needed; symbols are separate
-        'psion': ['psionic-training'],    // ADDED
-        'monk': ['monastic-training']     // ADDED
-    };
-    if (d.magicPath && pathTalents[d.magicPath]) {
-        if (!d.learnedTalents) d.learnedTalents = [];
-        pathTalents[d.magicPath].forEach(t => {
-            if (!d.learnedTalents.includes(t)) d.learnedTalents.push(t);
-        });
+    // The path's talents go on the sheet as real talents with their XP cost
+    // (already counted in xpSpent through wizardPathCost), so the editor and
+    // Spellcraft see them, and Psions get Psionics 1.
+    if (d.magicPath && d.magicPath !== 'none') {
+        const plan = planPath(d, d.magicPath, { patron: d.patron });
+        d.talents = plan.updates.talents;
+        d.learnedTalents = plan.updates.learnedTalents;
+        d.skills = plan.updates.skills;
+        if (plan.updates.psionics !== undefined) d.psionics = plan.updates.psionics;
     }
 
     const pushCheck = document.getElementById('wz-push-vtt');
@@ -1390,47 +1430,6 @@ function renderStep3TalentsAndLoadout(d) {
         `<option value="${p.id}" ${d.magicPath === p.id ? 'selected' : ''}>${escHtml(p.label)}</option>`
     ).join('');
     
-    // ─── Invoker Symbols section ──────────────────────────────────────
-    const isInvoker = d.magicPath === 'invoker';
-    const symbolRows = (d.symbols || []).map((patronId, idx) => {
-        const patronName = getPatronLabel(patronId) || patronId;
-        return `
-            <div class="dynamic-row wz-symbol-row" data-index="${idx}">
-                <span class="wz-symbol-patron" style="flex:2; padding:0.2rem;">${escHtml(patronName)}</span>
-                <span class="wz-symbol-id" style="flex:1; padding:0.2rem;color:var(--text3);">${escHtml(patronId)}</span>
-                <button class="wizard-remove-btn" data-remove-symbol="${patronId}">✕</button>
-            </div>
-        `;
-    }).join('');
-
-    // In the HTML output, after the magic path fields, add:
-    `
-    <!-- ─── Invoker Symbols ──────────────────────────────────────────── -->
-    <div id="wz-invoker-fields" style="display:${isInvoker ? 'block' : 'none'}; margin-top:0.3rem;">
-        <div class="invoker-fields">
-            <h5>🎴 Invoker Symbols</h5>
-            <div class="info-box" style="font-size:0.75rem;">
-                Each symbol grants access to a patron's Borrowed Grace and rites. You can carry up to 4 symbols without penalty.
-                Symbols are assets that count toward your asset slots (but you may treat them as free for simplicity at creation).
-            </div>
-            <div style="display:flex; gap:0.4rem; margin-bottom:0.3rem;">
-                <select id="wz-add-symbol-select" style="flex:1;">
-                    <option value="" data-i18n="feature.characters.wizard.selectAPatron">— Select a patron —</option>
-                    ${getPatronOptions().filter(p => p.id).map(p => 
-                        `<option value="${p.id}">${escHtml(p.label)}</option>`
-                    ).join('')}
-                </select>
-                <button class="btn btn-sm btn-primary" id="wz-add-symbol-btn" data-i18n="feature.characters.wizard.addSymbol">➕ Add Symbol</button>
-            </div>
-            <div id="wz-symbol-list">
-                ${symbolRows}
-            </div>
-            <div style="font-size:0.65rem;color:var(--text3);margin-top:0.2rem;">
-                Symbols added here will appear as assets "Symbol of [Patron]" and will be available in the Spellcraft panel.
-            </div>
-        </div>
-    </div>
-    `
     const patronOptions = buildPatronOptionsHTML(d.patron || '');
     const boundPatronOptions = buildPatronOptionsHTML(d.boundPatron || '');
     
@@ -1484,7 +1483,7 @@ function renderStep3TalentsAndLoadout(d) {
                 <div>
                     <label data-i18n="feature.characters.wizard.magicPath">Magic Path</label>
                     <select id="wz-magic-path">${magicPathOptions}</select>
-                    <div class="field-hint" id="wz-magic-path-note" style="margin-top:0.2rem;">${escHtml(path?.note || '')}</div>
+                    <div class="field-hint" id="wz-magic-path-note" style="margin-top:0.2rem;">${pathNoteHtml(d)}</div>
                 </div>
                 <div>
                     <label data-i18n="feature.characters.wizard.patron">Patron</label>
@@ -1540,13 +1539,13 @@ function renderStep3TalentsAndLoadout(d) {
                     </div>
                 </div>
             </div>
-            // ─── Invoker: Symbols ──────────────────────────────────────────────
+            <!-- Invoker: Symbols -->
             <div id="wz-invoker-fields" style="display:${d.magicPath === 'invoker' ? 'block' : 'none'}; margin-top:0.3rem;">
                 <div class="invoker-fields">
                     <h5>🎴 Invoker Symbols</h5>
                     <div class="info-box" style="font-size:0.75rem;">
                         Each symbol grants access to a patron's Borrowed Grace and rites. You can carry up to 4 symbols without penalty.
-                        Symbols are assets that count toward your asset slots (but you may treat them as free for simplicity at creation).
+                        Each Symbol is a Minor Asset and costs 4 XP. An Invoker needs at least one.
                     </div>
                     <div style="display:flex; gap:0.4rem; margin-bottom:0.3rem;">
                         <select id="wz-add-symbol-select" style="flex:1;">
@@ -1811,6 +1810,12 @@ function updateXpBudgetFromDOM() {
     if (document.getElementById('wz-asset-list')) d.assets = readDynamicList('wz-asset');
     if (document.getElementById('wz-equip-list')) d.equipment = readDynamicList('wz-equip');
     if (document.getElementById('wz-follower-list')) d.followers = readFollowerList();
+    const noteEl = document.getElementById('wz-magic-path-note');
+    if (noteEl) {
+        d.magicPath = getVal('#wz-magic-path') || 'none';
+        d.patron = getVal('#wz-patron');
+        noteEl.innerHTML = pathNoteHtml(d);
+    }
     const budgetEl = document.querySelector('.xp-budget-bar');
     if (budgetEl) {
         const spent = calculateTotalXpSpent(d);
@@ -2037,12 +2042,19 @@ function attachEvents() {
             return;
         }
 
+        // Patron choice can complete a path's requirements
+        if (target.matches('#wz-patron')) {
+            updateXpBudgetFromDOM();
+            return;
+        }
+
         // Magic path change
         if (target.matches('#wz-magic-path')) {
-            const path = MAGIC_PATHS.find(p => p.id === target.value);
-            const noteEl = document.getElementById('wz-magic-path-note');
-            if (noteEl && path) {
-                noteEl.textContent = path.note;
+            if (state.data) {
+                state.data.magicPath = target.value;
+                state.data.patron = getVal('#wz-patron');
+                state.data.symbols = readSymbolListFromDOM();
+                updateXpBudgetFromDOM();
             }
             // Toggle path-specific fields
             const runekeeperFields = document.getElementById('wz-runekeeper-fields');
@@ -2116,7 +2128,7 @@ function attachEvents() {
             const assetName = `Symbol of ${patronName}`;
             if (!state.data.assets) state.data.assets = [];
             if (!state.data.assets.some(a => a.name === assetName)) {
-                state.data.assets.push({ name: assetName, cost: 0 });
+                state.data.assets.push({ name: assetName, cost: SYMBOL_COST });
             }
             renderStep();
             showToast(i18nText("feature.characters.wizard.addedSymbolOfValue", { value0: patronName }, "Added Symbol of {{value0}}"), 'success');

@@ -4271,3 +4271,39 @@ button.vt-seat { background:none; border:0; padding:0; font:inherit; color:inher
 .ts-chip.ts-fight { background:color-mix(in srgb, var(--red) 28%, var(--bg4)); }
 .ts-actions { display:flex; gap:.4rem; }
 @media (prefers-reduced-motion: reduce) { .home-rules tr[data-outcome-row] { transition:none; } }
+
+/* Spellcraft: path requirements and the path wizard (js/features/spellcraft/components/path-wizard.js) */
+.path-req { font-size:.72rem; color:var(--text2); margin:.25rem 0; display:flex; flex-wrap:wrap; gap:.25rem .4rem; align-items:center; }
+.path-req-label { color:var(--text3); text-transform:uppercase; letter-spacing:.05em; font-size:.64rem; }
+.path-req-status { margin-inline-start:auto; padding:.05rem .45rem; border-radius:999px; font-weight:600; font-size:.66rem; background:var(--bg4); }
+.path-req-status.is-ready { color:var(--green); }
+.path-req-status.is-needs { color:var(--orange); }
+.spellcraft-path-gap { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; justify-content:space-between; padding:.55rem .75rem; border-radius:var(--radius); background:color-mix(in srgb, var(--orange) 14%, var(--bg2)); border:1px solid color-mix(in srgb, var(--orange) 45%, var(--border)); font-size:.85rem; }
+.pw-overlay { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:1rem; background:rgba(0,0,0,.55); }
+.pw-card { width:min(760px, 100%); max-height:min(88vh, 900px); overflow:auto; border-radius:var(--radius); background:var(--bg2); border:1px solid var(--border); box-shadow:0 18px 50px var(--shadow); }
+.pw-header { position:sticky; top:0; display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem; padding:.8rem 1rem .6rem; background:var(--bg2); border-bottom:1px solid var(--border); }
+.pw-header h2 { margin:0; font-size:1.1rem; }
+.pw-step { font-size:.72rem; color:var(--text3); }
+.pw-body { padding:.8rem 1rem 1rem; display:flex; flex-direction:column; gap:.6rem; }
+.pw-lead { margin:0; color:var(--text2); font-size:.88rem; }
+.pw-xp { margin:0; font-size:.85rem; color:var(--text); }
+.pw-xp.is-over { color:var(--orange); }
+.pw-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap:.5rem; }
+.pw-path { font:inherit; color:inherit; text-align:start; cursor:pointer; display:flex; flex-direction:column; gap:.3rem; padding:.6rem .7rem; border-radius:10px; background:var(--bg3); border:1px solid var(--border); }
+.pw-path:hover, .pw-path:focus-visible { border-color:var(--gold); outline:none; }
+.pw-path-req { font-size:.72rem; color:var(--text2); }
+.pw-status { align-self:flex-start; font-size:.68rem; font-weight:600; padding:.05rem .45rem; border-radius:999px; background:var(--bg4); }
+.pw-path.is-ready .pw-status { color:var(--green); }
+.pw-path.is-needs .pw-status { color:var(--orange); }
+.pw-path.is-current { border-color:var(--gold); }
+.pw-path.is-current .pw-status { color:var(--gold); }
+.pw-title { margin:0; font-size:1.05rem; }
+.pw-sub { margin:.2rem 0 0; font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text3); }
+.pw-list, .wz-path-reqs { list-style:none; margin:0; padding:0; display:grid; gap:.25rem; font-size:.85rem; }
+.wz-path-reqs { margin-top:.3rem; font-size:.75rem; }
+.pw-list .is-met, .wz-path-reqs .is-met { color:var(--green); }
+.pw-list .is-missing, .wz-path-reqs .is-missing { color:var(--text); }
+.pw-note { color:var(--text2); }
+.pw-choice { display:flex; flex-direction:column; gap:.2rem; font-size:.8rem; color:var(--text2); max-width:360px; }
+.pw-warn { margin:0; color:var(--orange); font-size:.82rem; }
+.pw-foot { display:flex; justify-content:space-between; gap:.5rem; flex-wrap:wrap; padding-top:.3rem; }

@@ -26,6 +26,7 @@ import { escHtml, generateId } from '@core/utils.js';
 import { getState } from '@core/state.js';
 import { performRoll } from '@core/dice.js';
 import { TAGS, TAG_FAMILIES, canonicalTag } from '../tags.js';
+import { canFreeCast } from '../path-requirements.js';
 
 // ============================================================
 // STATE
@@ -405,6 +406,11 @@ function persistCalculatorSpell(char, name, description, tags) {
 }
 
 function calculatorTestCast() {
+    const caster = getCharacterData();
+    if (caster && !canFreeCast(caster)) {
+        showToast(i18nText('feature.spellcraft.pathWizard.noSpellcraft', null, 'Free casting needs the Spellcraft talent (6 XP). The calculator still works out DVs and odds; open the path wizard to learn it.'), 'error');
+        return;
+    }
     if (activeTags.length === 0) {
         showToast(i18nText("feature.spellcraft.components.calculator.addSomeTagsFirst", null, "Add some tags first."), 'error');
         return;
@@ -655,6 +661,8 @@ async function renderCalculator(el) {
                 </div>
             </div>
 
+            ${canFreeCast(char) ? '' : `<div class="spellcraft-path-gap" role="note"><span>🔒 ${escHtml(i18nText('feature.spellcraft.pathWizard.noSpellcraft', null, 'Free casting needs the Spellcraft talent (6 XP). The calculator still works out DVs and odds; open the path wizard to learn it.'))}</span><button type="button" class="btn btn-sm btn-primary" id="spellcraft-path-fix">${escHtml(i18nText('feature.spellcraft.pathWizard.fix', null, 'Fix it with the path wizard'))}</button></div>`}
+
             <!-- ─── Quick Templates ───────────────────────────── -->
             <div style="display:flex;gap:0.2rem;flex-wrap:wrap;padding:0.1rem 0;border-bottom:1px solid var(--border);">
                 <span style="font-size:0.65rem;color:var(--text3);padding-inline-end:0.3rem;">⚡ Quick:</span>
@@ -697,7 +705,7 @@ async function renderCalculator(el) {
             <!-- ─── Actions ────────────────────────────────────── -->
             <div style="display:flex;gap:0.3rem;flex-wrap:wrap;padding:0.2rem 0;">
                 <button class="btn btn-sm btn-gold" id="save-spell-btn" data-i18n="feature.spellcraft.components.calculator.saveAsSpell">💾 Save as Spell</button>
-                <button class="btn btn-sm btn-secondary" id="roll-test-btn" data-i18n="feature.spellcraft.components.calculator.testCast">🎲 Test Cast</button>
+                <button class="btn btn-sm btn-secondary" id="roll-test-btn" ${canFreeCast(char) ? '' : 'disabled aria-disabled="true"'} data-i18n="feature.spellcraft.components.calculator.testCast">🎲 Test Cast</button>
                 <button class="btn btn-sm btn-secondary" id="gamble-btn" data-i18n="feature.spellcraft.components.calculator.gamble">🎰 Gamble</button>
                 <button class="btn btn-sm btn-secondary" id="clear-tags-btn" data-i18n="feature.spellcraft.components.calculator.clear_nv42f">🧹 Clear</button>
                 <button class="btn btn-sm btn-ghost" onclick="window.calculatorShowHistory()" data-i18n="feature.spellcraft.components.calculator.history">📜 History</button>
