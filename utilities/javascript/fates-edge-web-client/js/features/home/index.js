@@ -1,5 +1,8 @@
 import { parsePregens, findExistingPregen } from './pregens.js';
 import { characterCard, partyHeading } from './character-cards.js';
+import { tryRollHtml, clampSetup, OUTCOME_ROW } from './try-roll.js';
+import { tableStripHtml } from './table-strip.js';
+import { performRoll } from '@core/dice.js';
 /**
  * Home feature module – Modern Reactive Landing Page
  * Provides a scrollable, single-page introduction to the game.
@@ -56,6 +59,7 @@ function buildHTML() {
           <a href="#slide-toolkit" class="btn btn-ghost" data-action="toolkit-link" data-i18n="feature.home.openTheToolkit">Open the toolkit</a>
           <button class="btn btn-ghost" data-action="product-tour" data-i18n="feature.home.takeTheTour">Take the tour</button>
         </div>
+        <div id="home-table-strip"></div>
       </div>
       <div class="scroll-indicator" aria-hidden="true">
         <span>Further in</span>
@@ -91,6 +95,10 @@ function buildHTML() {
           ${buildMechanicsCard('Difficulty (DV)', '2 – 5+', '2 = routine · 3 = default · 4 = hard · 5+ = extreme')}
           ${buildMechanicsCard('Position', 'Dominant · Controlled · Desperate', 'Re-roll 1 failure · normal · re-roll 1 success')}
           ${buildMechanicsCard('Boons', '0–5', 'Earn on a Partial (1) or a Miss (2). Spend before a roll to improve Position one step, to assist an ally, or to activate an Asset.')}
+        </div>
+        <div class="matrix-section tr-section">
+          <h3 id="home-try-roll-title">${escHtml(i18nText('feature.home.tryRoll.title', null, 'Try a roll'))}</h3>
+          <div id="home-try-roll"></div>
         </div>
         ${buildOutcomeMatrix()}
         <div class="rules-nav">
@@ -256,22 +264,22 @@ function buildOutcomeMatrix() {
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr data-outcome-row="clean">
               <td class="result-symbol">S ≥ DV, SB = 0</td>
               <td><strong>Clean Success</strong></td>
               <td>You get what you want, no cost.</td>
             </tr>
-            <tr>
+            <tr data-outcome-row="sb">
               <td class="result-symbol">S ≥ DV, SB &gt; 0</td>
               <td><strong>Success with SB</strong></td>
               <td>You succeed, but the world pushes back.</td>
             </tr>
-            <tr>
+            <tr data-outcome-row="partial">
               <td class="result-symbol">0 &lt; S &lt; DV</td>
               <td><strong>Partial</strong></td>
               <td>You make progress — gain <strong>1 Boon</strong>.</td>
             </tr>
-            <tr>
+            <tr data-outcome-row="miss">
               <td class="result-symbol">S = 0</td>
               <td><strong>Miss</strong></td>
               <td>You fail, things get worse — gain <strong>2 Boons</strong>.</td>
@@ -1176,6 +1184,8 @@ function scrollToSlide(id) {
 
 /** Handle click events via delegation */
 function handleContainerClick(e) {
+  const tr = e.target.closest('[data-tr]');
+  if (tr) { e.preventDefault(); handleTryRoll(tr.dataset.tr, tr.dataset.value, tr.dataset.focus); return; }
   const target = e.target.closest('[data-action]');
   if (!target) return;
   const action = target.dataset.action;
@@ -1303,7 +1313,43 @@ function handlePartyAction(action, id) {
     return true;
   }
   if (action === 'party-link') { scrollToSlide('slide-party'); return true; }
+  if (action === 'open-dashboard') { goTo('dashboard'); return true; }
+  if (action === 'resume-encounter') { sessionStorage.setItem('fe-pending-combat-tracker', id); goTo('encounters'); return true; }
   return false;
+}
+
+// ─── Try a roll ──────────────────────────────────────────────────────
+
+let trySetup = { pool: 4, dv: 3, position: 'controlled' };
+let tryResult = null;
+
+function renderTryRoll() {
+  const el = container?.querySelector('#home-try-roll');
+  if (!el) return;
+  el.innerHTML = tryRollHtml(trySetup, tryResult);
+  const row = tryResult ? OUTCOME_ROW[tryResult.outcomeCode] : null;
+  container.querySelectorAll('[data-outcome-row]').forEach(tr => tr.classList.toggle('is-rolled', tr.dataset.outcomeRow === row));
+}
+
+function handleTryRoll(field, value, focusKey) {
+  if (field === 'roll') {
+    const { pool, dv, position } = clampSetup(trySetup);
+    tryResult = performRoll(pool, 0, dv, position, 0);
+  } else {
+    trySetup = clampSetup({ ...trySetup, [field]: field === 'position' ? value : Number(value) });
+    tryResult = null;
+  }
+  renderTryRoll();
+  // Keep keyboard focus on the control that was pressed (it was redrawn).
+  const again = container?.querySelector(`[data-focus="${focusKey}"]`);
+  (again && !again.disabled ? again : container?.querySelector('[data-focus="roll"]'))?.focus();
+}
+
+// ─── Tonight's table ─────────────────────────────────────────────────
+
+function renderTableStrip() {
+  const el = container?.querySelector('#home-table-strip');
+  if (el) el.innerHTML = tableStripHtml(getState());
 }
 
 // ─── Public API ──────────────────────────────────────────────────────
@@ -1318,6 +1364,8 @@ export function render(el) {
   injectStyles();
   attachEvents();
   renderParty();
+  renderTableStrip();
+  renderTryRoll();
   // Show welcome overlay if not seen
   checkWelcomeOverlay();
 }
@@ -1351,4 +1399,5 @@ export function dispose() {
 /** Returning to the landing page shows the party as it is now. */
 export function onActivate() {
   renderParty();
+  renderTableStrip();
 }
