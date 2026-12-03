@@ -13,6 +13,7 @@
 
 import { generateId, getBaseUrl as utilsGetBaseUrl, getStorage, setStorage, removeStorage } from './utils.js';
 import { t as i18nText } from './i18n.js';
+import { stripFreePathTalents } from '../features/spellcraft/path-requirements.js';
 
 // ============================================================
 // CONSTANTS
@@ -328,6 +329,13 @@ export function ensureCharacterDefaults(char) {
 
     // ---- Magic Path & Patron ----
     if (char.magicPath === undefined) char.magicPath = 'none';
+    // Older versions granted a path's talents just for choosing it; keep only
+    // the ones actually on the sheet (with their XP). Spellcraft shows a
+    // banner to put the rest right.
+    if (!char._pathTalentsChecked) {
+        stripFreePathTalents(char);
+        char._pathTalentsChecked = true;
+    }
     if (char.patron === undefined) char.patron = null;
 
     // ---- Tracks ----
