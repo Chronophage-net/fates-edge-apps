@@ -7,6 +7,8 @@
 
 ### Added
 - The table's scene timers are kept on the room. The GM's ticks and new timers are stored as well as relayed, and late joiners get them in `room-joined`/`room-state` and `sync-request`, so a player arriving mid-scene sees the clocks in play. Only GM-like roles can set them. They're cut down to known fields and sane numbers, and campaign and shelved timers are dropped before they are stored or sent.
+- One timer store per room. The GM's VTT timers now live in `server/timers.js` alongside the AI GM's and the Adventure Manager's, tagged by source (`table`, `api`, `socket`). A GM sync replaces only the table's own timers, so an AI GM clock is never dropped because the GM's screen didn't list it. Every timer now has an id and a kind (`kind` is accepted when creating one over REST or the socket), and ticks accept an id as well as a name. When the GM's timers change, `adhoc-timer-state` is broadcast as well, so the Adventure Manager and the AI GM see them.
+- The VTT table shows the AI GM's timers. Until now they were visible only in the Adventure Manager. Players see every room timer; the GM sees their own plus the AI GM's (marked 🤖) and the Adventure Manager's (📜), and the GM's +2/+1/−1 on those tick them on the server.
 - Tests: `tests/state-sync.test.js` (roster, claims, ownership, spectators, timers) and `tests/state-sync-live.test.js` (both transports against a running server: no state blob relayed, players denied, late joiner gets the timers).
 
 ## [5.16.0] - 2026-11-26

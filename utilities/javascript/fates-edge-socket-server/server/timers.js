@@ -18,6 +18,12 @@
  * keeps "ad-hoc timer management" and "authored adventure management" as
  * two genuinely separate concerns rather than one bolted onto the other.
  *
+ * One store for the whole table: the GM's VTT timers land here too, tagged
+ * source 'table' (see setTableTimers() and server/state-sync.js), next to
+ * those the AI GM and the REST API make (source 'api') and those made over
+ * the socket by the Adventure Manager (source 'socket'). Every timer has an
+ * id and a kind; ticks accept an id or a name.
+ *
  * Enforces a 3-active-timer cap (a GM's attention budget) with automatic
  * merge-on-overflow, and offers a deck-draw integration hook -- both
  * ported from the bot's former bot-local, invisible-to-other-clients
@@ -44,10 +50,10 @@ function appendLog(state, entry) {
     }
 }
 
-/** `ref` accepts either a name string or a numeric list index. */
+/** `ref` accepts a name string, a timer id, or a numeric list index. */
 function findTimer(state, ref) {
     if (typeof ref === 'number') return state.list[ref] || null;
-    return state.list.find(t => t.name === ref) || null;
+    return state.list.find(t => t.id === ref) || state.list.find(t => t.name === ref) || null;
 }
 
 /**
@@ -80,6 +86,9 @@ function enforceTimerCap(state) {
     } else {
         const avgProgress = overflow.reduce((sum, t) => sum + (t.current / t.segments), 0) / overflow.length;
         kept.push({
+            id: newId(),
+            kind: 'threat',
+            source: 'api',
             name: mergedName,
             segments: mergedSegments,
             current: Math.min(mergedSegments, Math.floor(avgProgress * mergedSegments)),
@@ -98,7 +107,11 @@ function enforceTimerCap(state) {
  * ad-hoc timer. Enforces the 3-active-timer cap on creation of a
  * genuinely new timer.
  */
-function createTimer(room, { name, segments, description = '' } = {}) {
+const TIMER_KINDS = new Set(['progress', 'threat', 'contest', 'clock']);
+let idSeq = 0;
+const newId = () => `adhoc_${Date.now().toString(36)}${(idSeq++).toString(36)}`;
+
+function createTimer(room, { name, segments, description = '', kind = 'threat', source = 'api' } = {}) {
     if (!name) throw new Error('name is required');
     segments = Number(segments);
     if (!Number.isFinite(segments) || segments <= 0) throw new Error('segments must be a positive number');
@@ -110,7 +123,10 @@ function createTimer(room, { name, segments, description = '' } = {}) {
         existing.current = 0;
         existing.description = description || existing.description;
     } else {
-        state.list.push({ name, segments, current: 0, description, createdAt: Date.now() });
+        state.list.push({
+            id: newId(), name, segments, current: 0, description,
+            kind: TIMER_KINDS.has(kind) ? kind : 'threat', source, createdAt: Date.now(),
+        });
         enforceTimerCap(state);
     }
 
@@ -186,6 +202,46 @@ function getPublicState(room) {
 }
 
 /**
+ * The GM's table timers (from the VTT) live in the same list as the timers
+ * the AI GM and the REST API create, tagged source 'table'. A GM sync
+ * replaces only the table's own timers: an AI GM clock is never dropped
+ * because the GM's screen didn't list it. A table timer with the same name
+ * as an existing one takes its place.
+ * `list` must already be cleaned (see state-sync.js's cleanTableTimers).
+ */
+function setTableTimers(room, list = []) {
+    const state = ensureTimerState(room);
+    const names = new Set(list.map(t => t.name));
+    const before = new Map(state.list.map(t => [t.name, t]));
+    const kept = state.list.filter(t => t.source !== 'table' && !names.has(t.name));
+    state.list = [
+        ...kept,
+        ...list.map(t => ({
+            ...t, description: t.consequence || '', source: 'table',
+            createdAt: before.get(t.name)?.createdAt || Date.now(),
+        })),
+    ];
+    state.updatedAt = Date.now();
+    room.lastActivity = Date.now();
+    return state.list;
+}
+
+/** Every room timer in the shape the VTT table shows. */
+function tableView(room) {
+    const state = room?.data?.timers;
+    if (!state || !Array.isArray(state.list)) return [];
+    return state.list.map(t => ({
+        id: t.id || `adhoc:${t.name}`,
+        name: t.name,
+        kind: TIMER_KINDS.has(t.kind) ? t.kind : 'threat',
+        segments: t.segments,
+        current: t.current || 0,
+        consequence: t.consequence || t.description || '',
+        source: t.source || 'api',
+    }));
+}
+
+/**
  * Apply deck-draw consequences to ad-hoc timers: an Ace ticks one random
  * ad-hoc timer, a Crown Spread ticks all of them. Ported from the bot's
  * former local applyDeckDrawToTimers() for parity -- not yet wired into
@@ -229,4 +285,6 @@ module.exports = {
     resolveTimer,
     getPublicState,
     applyDeckDrawToTimers,
+    setTableTimers,
+    tableView,
 };

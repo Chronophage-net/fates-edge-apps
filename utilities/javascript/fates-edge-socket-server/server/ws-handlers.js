@@ -594,7 +594,7 @@ function setupWSS(wss, appConfig) {
                     // so they can't collide with 'timer-ticked' above.
                     case 'adhoc-timer-create': {
                         try {
-                            const state = timers.createTimer(currentRoom, { name: data.name, segments: data.segments, description: data.description });
+                            const state = timers.createTimer(currentRoom, { name: data.name, segments: data.segments, description: data.description, kind: data.kind, source: 'socket' });
                             room.broadcastToRoom(roomKey, 'adhoc-timer-created', state);
                         } catch (err) {
                             ws.send(JSON.stringify({ type: 'error', message: err.message }));
@@ -1138,6 +1138,8 @@ function handleStateUpdated(ws, roomState, data) {
     }
     if (!res.payload) return;
     room.broadcastToRoom(roomState.code, 'state-updated', res.payload, ws.clientId);
+    // Anything else watching the room's timers (Adventure Manager, the AI GM) hears it too.
+    if (res.timersChanged) room.broadcastToRoom(roomState.code, 'adhoc-timer-state', timers.getPublicState(roomState));
 }
 
 // ─── DECK HANDLERS ──────────────────────────────────────────────────

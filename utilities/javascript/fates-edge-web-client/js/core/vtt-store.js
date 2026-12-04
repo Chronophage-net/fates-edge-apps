@@ -18,6 +18,9 @@ class VTTStore {
       chatMessages: [],
       characters: [],
       timers: [],
+      // Every timer the room's server holds (the GM's table timers and the
+      // ones the AI GM or Adventure Manager made), as the VTT shows them.
+      roomTimers: [],
       voiceClients: [],
       presence: [],
       connectionStatus: 'local',

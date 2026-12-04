@@ -23,6 +23,7 @@
  */
 
 const { isGmLike, isSpectator } = require('./security');
+const timers = require('./timers');
 
 const MAX_CHARACTERS = 50;
 const MAX_TABLE_TIMERS = 24;
@@ -69,9 +70,12 @@ function cleanTableTimers(list) {
     return list.map(cleanTableTimer).filter(Boolean).slice(0, MAX_TABLE_TIMERS);
 }
 
-/** The table's timers as stored on the room (for late joiners). */
+/**
+ * Every timer in the room, for the table: the GM's (source 'table') and the
+ * ones the AI GM or the REST API made. One store, server/timers.js.
+ */
 function getTableTimers(room) {
-    return Array.isArray(room?.data?.tableTimers) ? room.data.tableTimers : [];
+    return timers.tableView(room);
 }
 
 /**
@@ -113,8 +117,7 @@ function applyStateUpdate(room, client, data, roomApi) {
     }
 
     if (gm && isPlainObject(data) && Array.isArray(data.timers)) {
-        if (!room.data) room.data = {};
-        room.data.tableTimers = cleanTableTimers(data.timers);
+        timers.setTableTimers(room, cleanTableTimers(data.timers));
         result.timersChanged = true;
     }
 
