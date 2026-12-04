@@ -1,5 +1,5 @@
 /** Room admission is separate from transport connectivity. Credentials stay in memory. */
-export function createSocketIOSession(socket, { timeoutMs = 10000, onReady = () => {}, onNotReady = () => {}, onError = () => {} } = {}) {
+export function createSocketIOSession(socket, { timeoutMs = 10000, onReady = () => {}, onNotReady = () => {}, onError = () => {}, seatFor = () => null } = {}) {
     let pending = null;
     let savedJoin = null;
     let disposed = false;
@@ -45,10 +45,14 @@ export function createSocketIOSession(socket, { timeoutMs = 10000, onReady = () 
                 // No request IDs in this protocol: close to exclude late acknowledgements.
                 socket.disconnect();
             }, timeoutMs) };
+            // A GM whose connection dropped rejoins as GM with their seat
+            // token (server/gm-seat.js), whatever role they first joined as.
+            const seat = seatFor(code);
             socket.emit('join-room', {
                 roomCode: code,
                 playerName: data.name || 'Player',
-                playerRole: data.role || 'player',
+                playerRole: seat ? 'gm' : (data.role || 'player'),
+                ...(seat ? { gmSeatToken: seat } : {}),
                 playerEmail: data.email || '',
                 password: data.password || '',
                 authToken: data.authToken || undefined,
@@ -61,6 +65,10 @@ export function createSocketIOSession(socket, { timeoutMs = 10000, onReady = () 
     socket.on('error', failed);
     return {
         join,
+        /** The GM seat changed hands: rejoin with the role held now, not the one first joined as. */
+        setRole(role) {
+            if (savedJoin && typeof role === 'string' && role) savedJoin.data = { ...savedJoin.data, role };
+        },
         leave() {
             const joining = !!pending;
             savedJoin = null;

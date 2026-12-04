@@ -17,6 +17,35 @@ function fixture(timeoutMs = 100) {
 async function rejects(promise) { let error; try { await promise; } catch (e) { error = e; } assert(error, 'expected rejection'); }
 
 describe('Socket.IO admission lifecycle', () => {
+    it('rejoins as GM with the seat token after a player took the seat (regression: came back a Player)', async () => {
+        const handlers = new Map(), sent = [];
+        const seats = new Map();
+        const socket = { connected: true, on(n, fn) { handlers.set(n, fn); }, off(n) { handlers.delete(n); }, emit(n, d) { sent.push({ n, d }); }, disconnect() {} };
+        const session = createSocketIOSession(socket, { seatFor: code => seats.get(code) || null });
+        try {
+            const first = session.join('LIVE', { name: 'Ana', role: 'player' });
+            assertEqual(sent[0].d.playerRole, 'player');
+            assertEqual(sent[0].d.gmSeatToken, undefined);
+            handlers.get('room-joined')({ room: 'LIVE', clientRole: 'player' });
+            await first;
+            // Ana takes the empty GM seat; the server hands her a token.
+            seats.set('LIVE', 'tok');
+            session.setRole('gm');
+            handlers.get('disconnect')();
+            handlers.get('connect')();
+            assertEqual(sent[1].d.playerRole, 'gm');
+            assertEqual(sent[1].d.gmSeatToken, 'tok');
+            // Handed on: rejoins as a Player, no token.
+            handlers.get('room-joined')({ room: 'LIVE', clientRole: 'gm' });
+            seats.delete('LIVE');
+            session.setRole('player');
+            handlers.get('disconnect')();
+            handlers.get('connect')();
+            assertEqual(sent[2].d.playerRole, 'player');
+            assertEqual(sent[2].d.gmSeatToken, undefined);
+        } finally { session.dispose(); }
+    });
+
     it('forwards join details and resolves only room admission, ignoring GM conflict warnings', async () => {
         const f = fixture();
         try {

@@ -12,6 +12,7 @@ const path = require('path');
 const { buildSafeDict, isSafeModuleId, clampCount, clampString, MAX_NAME_LENGTH, sanitizeCharacterSelection, isGmLike, createConnectionMessageLimiter, checkEventPermission, permissionDeniedMessage } = require('./security.js');
 const adventure = require('./adventure.js');
 const stateSync = require('./state-sync.js');
+const gmSeat = require('./gm-seat.js');
 const timers = require('./timers.js'); // NEW: ad-hoc timers -- deliberately separate from adventure.js, see server/timers.js header
 const auth = require('./auth.js');
 const turn = require('./turn.js');
@@ -298,6 +299,7 @@ function setupSocketIO(io, appConfig) {
                 const oldRoom = room.rooms.get(socket.room);
                 if (oldRoom) {
                     const wasGm = oldRoom.clients.get(socket.id)?.role === 'gm';
+                    if (wasGm) gmSeat.clear(oldRoom);
                     oldRoom.clients.delete(socket.id);
                     const oldClientsList = room.getClientsList(oldRoom);
                     room.broadcastToRoom(socket.room, 'player-left', {
@@ -332,11 +334,12 @@ function setupSocketIO(io, appConfig) {
             if (socket.sessionRoomRoles.get(roomKey) === 'spectator') {
                 assignedRole = 'spectator';
             }
-            const existingGm = room.getExistingGm(currentRoom);
-            if (assignedRole === 'gm' && existingGm) {
-                assignedRole = 'player';
-                socket.emit('error', { message: 'A GM is already hosting this room. You have joined as a Player.', code: 'GM_CONFLICT' });
-            }
+            // The GM seat survives a dropped connection (server/gm-seat.js).
+            const seat = gmSeat.admit(currentRoom, assignedRole, data?.gmSeatToken, room.getExistingGm(currentRoom));
+            if (seat.evict && seat.evict.id !== socket.id) gmSeat.evict(currentRoom, seat.evict);
+            assignedRole = seat.role;
+            if (seat.conflict) socket.emit('error', { message: seat.conflict, code: 'GM_CONFLICT' });
+            const seatToken = assignedRole === 'gm' ? gmSeat.issue(currentRoom, socket.id) : undefined;
 
             roomKey = currentRoom.room_id;
             socket.join(roomKey);
@@ -409,6 +412,7 @@ function setupSocketIO(io, appConfig) {
                 room: roomKey,
                 clients: clientsList,
                 clientRole: assignedRole,
+                ...(seatToken ? { gmSeatToken: seatToken } : {}),
                 deckRemaining: currentRoom.deck.length,
                 deckHistory: currentRoom.deckHistory.slice(-20),
                 totalClients: currentRoom.clients.size,
@@ -1230,6 +1234,7 @@ function setupSocketIO(io, appConfig) {
             const r = room.rooms.get(targetRoom);
             if (r) {
                 const wasGm = r.clients.get(socket.id)?.role === 'gm';
+                if (wasGm) gmSeat.clear(r);
                 r.clients.delete(socket.id);
                 room.broadcastToRoom(targetRoom, 'presence', { clients: room.getClientsList(r) }, socket.id);
                 room.broadcastToRoom(targetRoom, 'player-left', {
@@ -1268,6 +1273,7 @@ function setupSocketIO(io, appConfig) {
                 const r = room.rooms.get(socket.room);
                 if (r) {
                     const wasGm = r.clients.get(socket.id)?.role === 'gm';
+                    if (wasGm) gmSeat.release(r, socket.id);
                     r.clients.delete(socket.id);
                     room.broadcastToRoom(socket.room, 'presence', { clients: room.getClientsList(r) }, socket.id);
                     room.broadcastToRoom(socket.room, 'player-left', {
@@ -1277,7 +1283,7 @@ function setupSocketIO(io, appConfig) {
                     }, socket.id);
                     if (wasGm) {
                         room.broadcastToRoom(socket.room, 'server_announcement', {
-                            message: 'The Game Master has disconnected.',
+                            message: gmSeat.heldSeconds(r) ? `The Game Master has disconnected. Their seat is held for them for ${gmSeat.heldSeconds(r)}s.` : 'The Game Master has disconnected.',
                             timestamp: Date.now()
                         }, socket.id);
                     }

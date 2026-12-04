@@ -5,6 +5,7 @@
 
 const WebSocket = require('ws');
 const { safeAssign, buildSafeDict, UNSAFE_KEYS, MAX_NAME_LENGTH, isGmLike, canManageGmSeat, isSpectator } = require('./security.js');
+const gmSeat = require('./gm-seat.js');
 
 // Optional -- room.js stays usable with zero DB configured; these calls
 // are always best-effort (fire-and-forget, errors logged not thrown) and
@@ -271,6 +272,7 @@ function mergeDuplicateCharacters(room) {
 function kickClient(room, targetId, reason = 'Kicked by GM') {
     const target = room.clients.get(targetId);
     if (!target) return false;
+    if (target.role === 'gm') gmSeat.clear(room);
 
     if (target.type === 'socket.io' && target.socket) {
         target.socket.emit('kicked', { reason });
@@ -349,8 +351,20 @@ function handleGmRequest(room, requesterId) {
     if (!requester) return;
 
     const currentGm = getExistingGm(room);
+    const held = currentGm ? 0 : gmSeat.heldSeconds(room);
+    if (held) {
+        // The GM's connection dropped moments ago: their seat waits for them.
+        const msg = `The GM's connection dropped; their seat is held for them for ${held}s.`;
+        if (requester.type === 'socket.io' && requester.socket) {
+            requester.socket.emit('server_announcement', { message: msg, timestamp: Date.now() });
+        } else if (requester.type === 'ws' && requester.ws && requester.ws.readyState === WebSocket.OPEN) {
+            requester.ws.send(JSON.stringify({ type: 'server_announcement', message: msg, timestamp: Date.now() }));
+        }
+        return;
+    }
     if (!currentGm) {
         requester.role = 'gm';
+        const seatToken = gmSeat.issue(room, requesterId);
         room.clients.set(requesterId, requester);
         _persistRole(room, requester, 'gm');
         const clientsList = getClientsList(room);
@@ -360,9 +374,9 @@ function handleGmRequest(room, requesterId) {
             timestamp: Date.now()
         });
         if (requester.type === 'socket.io' && requester.socket) {
-            requester.socket.emit('gm_role_update', { role: 'gm' });
+            requester.socket.emit('gm_role_update', { role: 'gm', seatToken });
         } else if (requester.type === 'ws' && requester.ws && requester.ws.readyState === WebSocket.OPEN) {
-            requester.ws.send(JSON.stringify({ type: 'gm_role_update', role: 'gm' }));
+            requester.ws.send(JSON.stringify({ type: 'gm_role_update', role: 'gm', seatToken }));
         }
     } else {
         broadcastToRoom(room.code, 'gm_vote_request', {
@@ -389,6 +403,7 @@ function handleGmApproval(room, approverId, targetId) {
 
     approver.role = 'player';
     target.role = 'gm';
+    const seatToken = gmSeat.issue(room, targetId);
     room.clients.set(approverId, approver);
     room.clients.set(targetId, target);
     _persistRole(room, approver, 'player');
@@ -407,9 +422,9 @@ function handleGmApproval(room, approverId, targetId) {
         approver.ws.send(JSON.stringify({ type: 'gm_role_update', role: 'player' }));
     }
     if (target.type === 'socket.io' && target.socket) {
-        target.socket.emit('gm_role_update', { role: 'gm' });
+        target.socket.emit('gm_role_update', { role: 'gm', seatToken });
     } else if (target.type === 'ws' && target.ws) {
-        target.ws.send(JSON.stringify({ type: 'gm_role_update', role: 'gm' }));
+        target.ws.send(JSON.stringify({ type: 'gm_role_update', role: 'gm', seatToken }));
     }
 }
 
