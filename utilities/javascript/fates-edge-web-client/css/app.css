@@ -769,6 +769,12 @@ dialog {
     background: var(--bg-panel);
     border: 1px solid var(--border-color);
 }
+.backup-preview { width: min(560px, calc(100vw - 2rem)); padding: 1.25rem; }
+.backup-preview h2 { margin: 0 0 0.5rem; }
+.backup-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin: 0.75rem 0; }
+.backup-compare section { background: var(--bg3); border-radius: var(--radius); padding: 0.6rem 0.8rem; }
+.backup-compare h3 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.backup-compare ul { margin: 0; padding-inline-start: 1.1rem; }
 dialog::backdrop {
     background: rgba(0, 0, 0, 0.7);
     backdrop-filter: blur(4px);
