@@ -3,8 +3,7 @@ import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState } from '@core/state.js';
 import { generateId } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
-import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
-import { isConnectedToServer } from '@core/websocket.js';
+import { canActAsGM } from '@core/feature-toggles.js';
 import { loadBestiaryData, loadWikiData, getCreatureDescription, showCreatureDetail } from './bestiary.js';
 import { openTracker, closeTracker } from './combat.js';
 import { closeEditor } from './editor.js';
@@ -14,7 +13,7 @@ let container = null;
 let bestiaryData = [];
 let loadVersion = 0;
 const ui = { view: 'library', selectedId: null, search: '', status: 'all', bestiarySearch: '', tl: 'all', category: 'all', categories: [], targetId: '', drafts: {} };
-const isGM = () => !isConnectedToServer() || isGmLikeRole(getMyStoredRole());
+const isGM = () => canActAsGM();
 const encounters = () => getState().encounters || [];
 const findEncounter = id => encounters().find(e => String(e.id) === String(id));
 

@@ -13,3 +13,17 @@ export function getConnectionDefaults(env = import.meta.env || {}, location = gl
         room: env.VITE_WS_ROOM || 'AC12'
     };
 }
+
+/**
+ * A server address as typed (ws://, wss://, http://, https:// or a bare
+ * host) as a WebSocket URL, without a trailing slash. http(s) used to get
+ * "ws://" stuck in front, giving ws://http://host, which never connects:
+ * the Server URL field's own default is an http:// address.
+ */
+export function toWebSocketUrl(url, secure = globalThis.location?.protocol === 'https:') {
+    let base = String(url || '').trim();
+    if (/^https:\/\//i.test(base)) base = 'wss://' + base.slice(8);
+    else if (/^http:\/\//i.test(base)) base = 'ws://' + base.slice(7);
+    else if (!/^wss?:\/\//i.test(base)) base = (secure ? 'wss://' : 'ws://') + base;
+    return base.replace(/\/+$/, '');
+}

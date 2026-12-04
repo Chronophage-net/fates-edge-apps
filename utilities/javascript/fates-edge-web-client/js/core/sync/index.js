@@ -10,6 +10,7 @@ import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState, mergeState } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
 import { OfflineQueue } from './offline-queue.js';
+import { toWebSocketUrl } from '../connection-defaults.js';
 import { PresenceManager } from './presence.js';
 import { validateOperation } from './operations.js';
 
@@ -687,12 +688,7 @@ export class SyncManager {
  * Now uses ?room=... instead of /campaign/...
  */
 buildWebSocketUrl(serverUrl, campaignCode) {
-    let base = serverUrl.trim();
-    const isSecure = typeof window !== 'undefined' && window.location.protocol === 'https:';
-    if (!base.startsWith('ws://') && !base.startsWith('wss://')) {
-        base = (isSecure ? 'wss://' : 'ws://') + base;
-    }
-    base = base.replace(/\/+$/, '');
+    const base = toWebSocketUrl(serverUrl);
     // Append room as query parameter (same as VTT module)
     const separator = base.includes('?') ? '&' : '?';
     return `${base}${separator}room=${campaignCode}`;

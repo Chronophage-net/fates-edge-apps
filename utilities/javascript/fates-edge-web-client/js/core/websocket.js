@@ -1,6 +1,6 @@
 import { connectionFeedback } from './connection-feedback.js';
 import { createSocketIOSession } from './socketio-session.js';
-import { getConnectionDefaults } from './connection-defaults.js';
+import { getConnectionDefaults, toWebSocketUrl } from './connection-defaults.js';
 /**
  * WebSocket Client Module
  * Handles real-time communication with the server
@@ -276,14 +276,7 @@ function generateRequestId() {
  * Normalize WebSocket URL
  */
 function normalizeWSURL(url, room) {
-    let normalized = url.trim();
-    const isSecure = window.location.protocol === 'https:';
-    
-    if (!normalized.startsWith('ws://') && !normalized.startsWith('wss://')) {
-        normalized = (isSecure ? 'wss://' : 'ws://') + normalized;
-    }
-    
-    normalized = normalized.replace(/\/+$/, '');
+    let normalized = toWebSocketUrl(url);
     
     if (room) {
         const separator = normalized.includes('?') ? '&' : '?';

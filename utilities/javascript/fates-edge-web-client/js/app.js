@@ -1032,7 +1032,7 @@ function setupSyncEventListeners() {
         const connectBtn = document.getElementById('sync-connect-btn');
         const disconnectBtn = document.getElementById('sync-disconnect-btn');
         if (connectBtn && disconnectBtn) {
-            if (status.connected) {
+            if (status.isConnected ?? status.connected) {
                 connectBtn.style.display = 'none';
                 disconnectBtn.style.display = 'inline-flex';
             } else {
@@ -1059,7 +1059,7 @@ function updateSyncStatusUI(status) {
     const statusEl = document.getElementById('sync-status');
     if (!statusEl) return;
 
-    if (status.connected) {
+    if (status.isConnected ?? status.connected) {
         statusEl.innerHTML = `🟢 Connected to <strong>${status.campaignCode || 'campaign'}</strong>`;
         statusEl.style.color = 'var(--green)';
     } else {

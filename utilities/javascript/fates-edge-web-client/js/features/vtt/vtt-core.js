@@ -25,7 +25,7 @@ import { getOutcomeColor, getOutcomeLabel, getOutcomeClass } from '@core/dice.js
 import { showToast } from '@components/Toast.js';
 import { commonRolls, SKILL_ATTRIBUTES } from './combat-rules.js';
 import { getState, saveState } from '@core/state.js';
-import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
+import { canActAsGM } from '@core/feature-toggles.js';
 import { renderTableTimersHtml, tickTableTimer, combineTableTimers } from './table-ui.js';
 import { tickAmount } from '../timers/rules.js';
 
@@ -1049,7 +1049,7 @@ export function commitTimers(timers) {
 
 /** Offline, whoever holds the screen runs the table; connected, the GM does. */
 export function tableIsGM() {
-    return !isConnectedToServer() || isGmLikeRole(getMyStoredRole());
+    return canActAsGM();
 }
 
 export function renderVTTTimers() {

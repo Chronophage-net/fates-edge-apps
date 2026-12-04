@@ -72,7 +72,7 @@ import { wireLiveAdventure, onLiveAdventureChange, refreshLiveAdventure, isLiveA
 import { loadBestiaryData, getCreatureDescription } from '@features/encounters/bestiary.js';
 import { OBJECTIVE_TYPES, DEFAULT_OBJECTIVE_TYPE, getObjectiveType } from '@core/objective-types.js';
 // ─── Role check ──────────────────────────────────────────────
-import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
+import { canActAsGM } from '@core/feature-toggles.js';
 import { openInlineScreen, closeInlineScreen, inlineScreenShell } from '@components/InlineScreen.js';
 import { renderShelf, renderSession, sceneSummary } from './workspace.js';
 import './workspace.css';
@@ -101,10 +101,7 @@ const noteDrafts = new Map();
 
 // ─── Helper to check if current user is GM ──────────────────────────
 
-function isGM() {
-    if (!isConnectedToServer()) return true; // solo/local – allow all
-    return isGmLikeRole(getMyStoredRole());
-}
+const isGM = () => canActAsGM();
 
 // ============================================================
 // GM SESSION LOG + LIVE SCENE STATUS BROADCAST
