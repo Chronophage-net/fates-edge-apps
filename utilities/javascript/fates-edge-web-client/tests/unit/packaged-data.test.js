@@ -12,7 +12,7 @@ import { describe, it, assert, assertEqual, assertDeepEqual } from '../runner.js
 import { packagedEntries } from '../../js/core/packaged-data.js';
 import { parseBestiary } from '../../js/features/encounters/bestiary-schema.js';
 import { parsePregens } from '../../js/features/home/pregens.js';
-import { spiritsFromBestiary } from '../../js/features/spellcraft/summoning-rules.js';
+import { spiritsFromBestiary, SUMMONABLE_CATEGORIES } from '../../js/features/spellcraft/summoning-rules.js';
 import { loadTalentCatalog } from '../../js/core/talent-loader.js';
 import { getState, clearState } from '../../js/core/state.js';
 
@@ -52,7 +52,9 @@ describe('packaged data: each file through its feature\'s loader', () => {
         const creatures = parseBestiary(file);
         assertEqual(creatures.length, packagedEntries(file).length, 'every record has a name');
         const spirits = spiritsFromBestiary(file);
-        assertEqual(spirits.length, creatures.length);
+        assertEqual(spirits.length, creatures.filter(c => SUMMONABLE_CATEGORIES.has(c.category)).length, 'the Summoner offers only summonable creatures');
+        assert(!spirits.some(s => s.category === 'humanoid' || s.category === 'beast'), 'no bandits or wolves');
+        assertEqual(spiritsFromBestiary([{ name: 'Hand-made', tl: 2 }]).length, 1, 'uncategorized pack entries are kept');
         // The Summoner read the envelope as a name → details map and listed
         // "schemaVersion" and "data" as two spirits.
         assert(!spirits.some(s => s.name === 'schemaVersion' || s.name === 'data'), 'envelope keys are not spirits');

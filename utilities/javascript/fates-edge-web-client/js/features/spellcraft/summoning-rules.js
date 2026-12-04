@@ -40,15 +40,24 @@ export function boonFinesse(leash, max, boons) {
     return leash - 1;
 }
 
+/** Bestiary categories a summoner can Call and Bind: spirits and the things that answer like them. */
+export const SUMMONABLE_CATEGORIES = new Set(['spirit', 'undead', 'demon', 'fey']);
+
 /**
- * The summoner's roster from bestiary.json, each with an id. The file is a
- * licensed envelope ({ schemaVersion, data: [...] }); this read it as a
- * name → details map, so the roster listed "schemaVersion" and "data" as
- * spirits. It now reads the file the way the Encounters bestiary does.
+ * The summoner's roster from bestiary.json, each with an id. Only summonable
+ * categories: it offered every creature, so a summoner could bind a bandit
+ * or a wolf. Records without a category (older or hand-made packs) are kept,
+ * since nothing says they aren't spirits.
+ *
+ * The file is a licensed envelope ({ schemaVersion, data: [...] }); this
+ * used to read it as a name → details map, so the roster listed
+ * "schemaVersion" and "data" as spirits.
  */
 export function spiritsFromBestiary(payload) {
-    return parseBestiary(payload).map(entry => ({
-        ...entry,
-        id: entry.id || entry.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
-    }));
+    return parseBestiary(payload)
+        .filter(entry => !entry.category || SUMMONABLE_CATEGORIES.has(String(entry.category).toLowerCase()))
+        .map(entry => ({
+            ...entry,
+            id: entry.id || entry.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
+        }));
 }
