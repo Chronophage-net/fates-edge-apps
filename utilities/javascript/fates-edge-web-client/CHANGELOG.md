@@ -2,6 +2,22 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-03 — VTT: chat commands in both modes, one roll record, GM timer controls
+
+- Fixed: connected to a server, the VTT's chat commands were missing. Its copy of the command handler had lost everything but `/roll`, so `/help`, `/timer`, `/ooc`, `/status` and `/clear` all answered "Unknown command". Local and connected mode now share one set of commands:
+  - `/roll attr skill dv [position] [boons] [note]` (also `/r`). The Position can be typed in full or short (`dom`, `con`, `des`), Boons are optional, and anything after them is the note.
+  - `/me` for what your character does, shown as an action line.
+  - `/w name message` to whisper to a character by the start of their name, or `/w gm …`.
+  - `/timer name [segments] [kind]` and `/tick name [clean|partial|sb|back|+N]` (GM only when connected). The timer is matched by any part of its name.
+  - `/ooc`, `/status`, `/clear` and `/help`. When connected, `/help` shows on your own screen in place of being posted to the room.
+- Fixed: when connected, the server replays recent chat to anyone joining the room. Replayed roll messages were processed as new rolls, so every reload or rejoin banked their Story Beats for the GM again and could tick timers again. They're skipped now.
+- Rolls made in the VTT (the quick roller and `/roll`) are now recorded in the dice history, so they show on the Dice page and the dashboard and count for GM Tools' "three or more 1s" draw cue. The record's id goes with the chat message, so the GM's Story Beat bank counts each roll once.
+- Scene timers on the table: pip bars, the kind's icon, "When it fills" and a warning past three running. The GM gets +2, +1 and −1 buttons (Clean Success, Partial or a Story Beat, wind back). Connected, the GM's ticks and new timers reach every player. Campaign clocks and shelved timers stay off the table.
+- The VTT's timer form asks for a kind and what happens when it fills, and caps segments at 24, the same as the Timers page (it allowed 60, which was then cut to 24 without a word).
+- Fixed: connected, every player saw "Scene End". Pressing it trimmed everyone's Boons and sent that to the room, without resetting once-per-scene talents or carrying Story Beats over. Scene End and Add Timer are now GM-only and appear or disappear as the role changes. Both modes end the scene the GM Tools way: Boons to 2, once-per-scene talents back, and at most 4 Story Beats carried over. The room gets a chat line saying so.
+- Whispers show the recipient's name in place of their character id. Message ids are escaped where they go into the page.
+- Validation: all 655 tests pass, including new tests for every chat command, Position shorthand, timer and whisper lookup, GM-only commands, the roll line and its history id, and the table's timer panel.
+
 ## 2026-12-02 — Ampersands show as "&" again
 
 - Fixed: some English labels showed "&amp;" in place of "&", for example "Toll &amp; Veil · rules &amp; reference" in Games. Nine catalogue strings had the HTML entity, and translations are applied as plain text, so the entity was shown literally. Also fixed in Crafting, Decks and Wiki. A new test keeps HTML entities out of every catalogue.

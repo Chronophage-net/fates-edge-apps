@@ -2402,6 +2402,7 @@ export {
     getSceneTags,
     getTagEffects,
     sceneEndTrimBoons,
+    endScene,
     resetAllTimers,
     newSession,
     // 👇 NEW exports (optional)

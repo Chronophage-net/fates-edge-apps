@@ -24,6 +24,9 @@ import { isConnectedToServer, getRoomCode, getSocketId, getConnectionMode, chang
 import { getOutcomeColor, getOutcomeLabel, getOutcomeClass } from '@core/dice.js';
 import { showToast } from '@components/Toast.js';
 import { commonRolls, SKILL_ATTRIBUTES } from './combat-rules.js';
+import { getState, saveState } from '@core/state.js';
+import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
+import { renderTableTimersHtml, tickTableTimer } from './table-ui.js';
 
 // Localised labels (keys under feature.vtt.voice.*).
 const L = (key, fallback, params = null) => i18nText(`feature.vtt.voice.${key}`, params, fallback);
@@ -374,6 +377,11 @@ export function renderChat() {
         for (const msg of allMessages) {
             if (!msg || !msg.rollData || !msg.id) continue;
             if (processedRollIds.has(msg.id)) continue;
+            // Rolls replayed from the server's chat history on join already
+            // banked their Story Beats and ticked their timers when they were
+            // made. Processing them again credited the GM a second time on
+            // every reload or rejoin.
+            if (msg.fromHistory) { processedRollIds.add(msg.id); continue; }
 
             const rollData = msg.rollData;
             const outcomeCode = rollData.outcomeCode || getOutcomeCodeFromLabel(rollData.outcome);
@@ -453,7 +461,8 @@ export function renderChat() {
             else if (isDeck) senderColor = 'var(--purple)';
 
             const whisper = msg.whisper ? '🔒 ' : '';
-            const recipient = msg.recipient && msg.recipient !== 'all' ? ` → ${escHtml(msg.recipient)}` : '';
+            // Whispers are addressed by character id; show the name.
+            const recipient = msg.recipient && msg.recipient !== 'all' ? ` → ${escHtml(recipientLabel(msg.recipient))}` : '';
 
             let modeBadge = '';
             if (isLocal && !isConnected) {
@@ -485,8 +494,17 @@ export function renderChat() {
                 statusTitle = 'Synced to server';
             }
 
+            if (msg.emote && !isSystem) {
+                // "/me draws steel": an action line, not "Bram: ✦ Bram draws steel".
+                html += `
+                <div class="chat-message chat-emote" data-msg-id="${escHtml(String(msg.id || ''))}">
+                    <span class="chat-emote-time">${escHtml(time)}</span>
+                    <em>${escHtml(text)}</em>
+                </div>`;
+                continue;
+            }
             html += `
-                <div class="chat-message" data-msg-id="${msg.id || ''}" style="padding:0.4rem 0.6rem;border-bottom:1px solid var(--border);font-size:1rem;transition:background 0.2s;">
+                <div class="chat-message" data-msg-id="${escHtml(String(msg.id || ''))}" style="padding:0.4rem 0.6rem;border-bottom:1px solid var(--border);font-size:1rem;transition:background 0.2s;">
                     <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
                         <span style="color:var(--text2);font-size:0.8rem;">${escHtml(time)}</span>
                         <strong style="color:${senderColor};font-size:1rem;">${escHtml(sender)}${recipient}:</strong>
@@ -507,6 +525,14 @@ export function renderChat() {
             chatContainer.scrollTop = chatContainer.scrollHeight;
         }
     });
+}
+
+/** "gm" → GM, a character id → that character's name, otherwise the value itself. */
+function recipientLabel(value) {
+    if (value === 'gm') return 'GM';
+    const chars = vttStore.state.characters || [];
+    const c = chars.find(x => x && (x.id === value || String(x.name || '').toLowerCase().replace(/\s+/g, '-') === value));
+    return c?.name || value;
 }
 
 function renderRollDetails(rollData) {
@@ -1004,41 +1030,49 @@ export function renderCommonRolls() {
 // ============================================================
 let timerUnsubscribe = null;
 
+// How connected mode tells the room that timers changed (set by vtt-connected).
+let timerBroadcast = null;
+export function setTimerBroadcast(fn) { timerBroadcast = typeof fn === 'function' ? fn : null; }
+
+/** Save timers, refresh the table and, when connected, tell the room. */
+export function commitTimers(timers) {
+    const state = getState();
+    state.timers = timers;
+    saveState();
+    vttStore.updateTimers([...timers]);
+    try { timerBroadcast?.(timers); } catch (e) { console.debug('[VTT] timer broadcast failed:', e?.message); }
+}
+
+/** Offline, whoever holds the screen runs the table; connected, the GM does. */
+export function tableIsGM() {
+    return !isConnectedToServer() || isGmLikeRole(getMyStoredRole());
+}
+
 export function renderVTTTimers() {
     if (!currentContainer) return;
     const list = currentContainer.querySelector('#vttTimerList');
     if (!list) return;
 
+    if (!list.dataset.tickBound) {
+        list.dataset.tickBound = '1';
+        list.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-vtt-tick]');
+            if (!btn || !tableIsGM()) return;
+            const timers = getState().timers || [];
+            const res = tickTableTimer(timers, btn.dataset.id, btn.dataset.vttTick);
+            if (!res) return;
+            commitTimers(timers);
+            if (res.justFilled) {
+                const line = i18nText('feature.vtt.tableUi.filledChat', { value0: res.timer.name, value1: res.timer.consequence || '' }, '⏱ {{value0}} has filled! {{value1}}').trim();
+                if (typeof window.sendToVTT === 'function') window.sendToVTT(line, 'System');
+                else showToast(line, 'warning');
+            }
+        });
+    }
+
     if (timerUnsubscribe) timerUnsubscribe();
     timerUnsubscribe = vttStore.subscribe('timers', (timers) => {
-        // Shelved timers stay out of the shared space (SRD timer load).
-        const inPlay = (timers || []).filter(tm => tm.active !== false);
-        if (inPlay.length === 0) {
-            setHtml(list, `<div class="empty-state" style="text-align:center;padding:0.8rem;color:var(--text3);font-size:0.9rem;" data-i18n="feature.vtt.vtt-core.noActiveTimers">⏱️ No active timers</div>`);
-            return;
-        }
-        let html = '';
-        for (const timer of inPlay) {
-            const kindIcon = { progress: '🏁', threat: '⚠️', contest: '⚖️' }[timer.kind] || '';
-            const name = `${kindIcon ? kindIcon + ' ' : ''}${timer.name || 'Timer'}`;
-            const current = timer.current || 0;
-            const segments = timer.segments || 1;
-            const progress = segments > 0 ? Math.min((current / segments) * 100, 100) : 0;
-            const isComplete = progress >= 100;
-            html += `
-                <div class="vtt-timer" style="margin-bottom:0.4rem;background:var(--bg3);border-radius:6px;padding:0.4rem 0.6rem;${isComplete ? 'border:1px solid var(--red);' : ''}">
-                    <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
-                        <span style="font-weight:600;">${escHtml(name)}</span>
-                        <span>${current}/${segments} ${isComplete ? '✅' : ''}</span>
-                    </div>
-                    <div style="width:100%;height:6px;background:var(--bg4);border-radius:3px;margin-top:4px;overflow:hidden;">
-                        <div style="width:${progress}%;height:100%;background:${isComplete ? 'var(--red)' : 'var(--gold)'};border-radius:3px;transition:width 0.3s;"></div>
-                    </div>
-                    ${timer.consequence ? `<div style="font-size:0.75rem;color:var(--text3);margin-top:2px;">${isComplete ? 'Full: ' : 'When it fills: '}${escHtml(timer.consequence)}</div>` : ''}
-                </div>
-            `;
-        }
-        setHtml(list, html);
+        setHtml(list, renderTableTimersHtml(timers || [], { isGM: tableIsGM() }));
     });
 }
 

@@ -21,7 +21,8 @@
 import { t as i18nText, tn as i18nPlural } from '@core/i18n.js';
 import { setupTableUI, showTimerForm, renderMiniTrackerHtml } from './table-ui.js';
 import { vttStore, MAX_CONTROLLED_CHARACTERS } from '@core/vtt-store.js';
-import { getState, clearChatHistory, getCharacter, addVTTEvent, addSessionLogEntry, getCharacters, ensureCharacterDefaults, getStableClientId, onCharacterChange } from '@core/state.js';
+import { getState, clearChatHistory, getCharacter, addVTTEvent, addSessionLogEntry, getCharacters, ensureCharacterDefaults, getStableClientId, onCharacterChange, addRoll, saveState } from '@core/state.js';
+import { runSlash, rollLine, rollDataFor } from './slash-commands.js';
 import { performRoll } from '@core/dice.js';
 import { collectEquipmentModifiers } from '@core/talent-effects.js';
 import { RANGE_BAND_OPTIONS, RANGE_BAND_LABEL_MAP } from '@features/characters/roller.js';
@@ -58,6 +59,9 @@ import {
     renderChat,
     renderVTTChars,
     renderVTTTimers,
+    commitTimers,
+    setTimerBroadcast,
+    tableIsGM,
     renderLocalPresence,
     renderVoiceClients,
     updateMessageCount,
@@ -664,51 +668,33 @@ function rollConnected(postToChat = true) {
     }
 
     const postCheckbox = q('#vtt-post-chat');
-    const shouldPost = postToChat && postCheckbox?.checked;
-    if (shouldPost) {
-        const sender = getSenderName();
+    postVttRoll(result, { attr, skill, dv, pos, boons, range, rangeNote, post: postToChat && !!postCheckbox?.checked });
+}
 
-        let msg = `[${result.outcome}] ${attr}+${skill} vs DV${dv} (${pos})`;
-        if (range) msg += ` @ ${RANGE_BAND_LABEL_MAP[range] || range} range`;
-        msg += ' → ';
-        msg += result.dice.join(' ');
-        msg += ` | S:${result.successes} SB:${result.storyBeats}`;
-        if (result.reRolls > 0) {
-            msg += ` | Re-rolls: ${result.reRolledDice.map(r => `${r.old}→${r.new}`).join(', ')}`;
-        }
-        if (result.critical) msg += ` | 💥 CRIT (${result.tens}×10)`;
-        msg += ` — ${result.resultText}${rangeNote}`;
-
-        sendMessage(msg, sender, 'all', {
-            rollData: {
-                outcome: result.outcome,
-                outcomeClass: result.outcomeClass,
-                resultText: result.resultText,
-                dice: result.dice,
-                successes: result.successes,
-                storyBeats: result.storyBeats,
-                reRolls: result.reRolls,
-                reRolledDice: result.reRolledDice,
-                range: range || null,
-                tens: result.tens,
-                critical: result.critical
-            }
-        });
-
-        if (isConnectedToServer()) {
-            try {
-                sendRoll({
-                    ...result,
-                    sender,
-                    timestamp: Date.now()
-                });
-            } catch (e) { /* ignore */ }
-        }
-
-        import('@features/encounters/combat.js').then(module => {
-            module.logExternalAction?.(sender, msg, 'roll');
-        }).catch(() => {});
+/**
+ * Record a VTT roll in the dice history (so the Dice page, the dashboard and
+ * GM Tools see it) and, if asked, post it to chat. The history id travels
+ * with the chat message as rollId, so GM Tools banks its Story Beats once.
+ */
+function postVttRoll(result, { attr, skill, dv, pos, boons = 0, note = '', range = '', rangeNote = '', post = true }) {
+    const sender = getSenderName();
+    const entry = addRoll({
+        source: 'vtt', sender, attr, skill, dv, position: pos, boons, label: note,
+        pool: result.pool, dice: result.dice, initialDice: result.initialDice,
+        successes: result.successes, storyBeats: result.storyBeats, outcome: result.outcome,
+        resultText: result.resultText, outcomeClass: result.outcomeClass,
+        reRolls: result.reRolls, reRolledDice: result.reRolledDice, autoSuccesses: result.autoSuccesses,
+    });
+    if (!post) return entry;
+    const msg = rollLine(result, { attr, skill, dv, pos, note: [note, rangeNote.trim()].filter(Boolean).join(' '), range: range ? (RANGE_BAND_LABEL_MAP[range] || range) : '' });
+    sendMessage(msg, sender, 'all', { rollData: rollDataFor(result, { range: range || null, rollId: entry.id }) });
+    if (isConnectedToServer()) {
+        try { sendRoll({ ...result, id: entry.id, sender, timestamp: Date.now() }); } catch (e) { /* ignore */ }
     }
+    import('@features/encounters/combat.js').then(module => {
+        module.logExternalAction?.(sender, msg, 'roll');
+    }).catch(() => {});
+    return entry;
 }
 
 // ============================================================
@@ -716,45 +702,26 @@ function rollConnected(postToChat = true) {
 // ============================================================
 
 function handleSlash(text) {
-    const parts = text.slice(1).trim().split(/\s+/);
-    const cmd = parts[0].toLowerCase();
-    const sender = getSenderName();
-
-    switch (cmd) {
-        case 'roll': {
-            const attr = parseInt(parts[1], 10) || 3;
-            const skill = parseInt(parts[2], 10) || 0;
-            const dv = parseInt(parts[3], 10) || 3;
-            const pos = parts[4] || 'controlled';
-            const boons = parseInt(parts[5], 10) || 0;
-            const note = parts.slice(6).join(' ') || '';
+    const isGM = isGmLikeRole(getMyStoredRole());
+    runSlash(text, {
+        sender: getSenderName(),
+        isGM,
+        modeLabel: '🌐 ' + i18nText('feature.vtt.slash.connected', null, 'Connected'),
+        roster: () => vttStore.state.characters || [],
+        send: (body, from, to = 'all', meta = {}) => sendMessage(body, from, to, meta),
+        note: (body) => vttStore.addChatMessage({ ...createMessage(body, 'System', 'all'), sent: null }),
+        roll: ({ attr, skill, dv, pos, boons, note }) => {
             const result = performRoll(attr, skill, dv, pos, boons);
-            if (!result) { showToast(i18nText("feature.vtt.vtt-connected.poolMustBeAtLeast1Die", null, "Pool must be at least 1 die."), 'error'); return; }
-            const msg = `[${result.outcome}] ${attr}+${skill} vs DV${dv} (${pos}) → ${result.dice.join(' ')} (S:${result.successes} SB:${result.storyBeats})${result.critical ? ' | 💥 CRIT' : ''}${note ? ' — ' + note : ''}`;
-            sendMessage(msg, sender, 'all', {
-                rollData: {
-                    outcome: result.outcome,
-                    outcomeClass: result.outcomeClass,
-                    resultText: result.resultText,
-                    dice: result.dice,
-                    successes: result.successes,
-                    storyBeats: result.storyBeats,
-                    reRolls: result.reRolls,
-                    reRolledDice: result.reRolledDice,
-                    tens: result.tens,
-                    critical: result.critical
-                }
-            });
-            import('@features/encounters/combat.js').then(module => {
-                module.logExternalAction?.(sender, msg, 'roll');
-            }).catch(() => {});
-            break;
-        }
-        // ... (other slash commands unchanged)
-        default: {
-            showToast(i18nText("feature.vtt.vtt-connected.unknownCommandTryHelp", null, "Unknown command. Try /help"), 'error');
-        }
-    }
+            if (!result) { showToast(i18nText("feature.vtt.vtt-connected.poolMustBeAtLeast1Die", null, "Pool must be at least 1 die."), 'error'); return null; }
+            postVttRoll(result, { attr, skill, dv, pos, boons, note });
+            return result;
+        },
+        getTimers: () => getState().timers || [],
+        saveTimers: commitTimers,
+        clearChat: () => { clearChatHistory?.(); vttStore.clearChat(); },
+        toast: showToast,
+        t: (key, fallback, params) => i18nText(`feature.vtt.slash.${key}`, params || null, fallback),
+    });
 }
 
 // ============================================================
@@ -1619,8 +1586,14 @@ function updateGMUI() {
         }
     }
     
+    // Timer and scene controls follow the role as it changes mid-session.
+    const timerRow = q('#vtt-timer-gm-row');
+    if (timerRow) timerRow.hidden = !tableIsGM();
+    vttStore.updateTimers([...(getState().timers || [])]);
+
     const requestsContainer = q('#gm-requests');
     const requestsList = q('#gm-requests-list');
+    if (!requestsContainer || !requestsList) return;
     if (gmState.myRole === 'gm' && gmState.requests.length > 0) {
         requestsContainer.style.display = 'block';
         requestsList.innerHTML = gmState.requests.map(r => `
@@ -1814,28 +1787,31 @@ function attachEvents() {
             }
             case 'vtt-roll-post-btn': rollConnected(true); break;
             case 'vtt-roll-only-btn': rollConnected(false); break;
-            case 'vtt-add-timer': import('@core/state.js').then(m => {
+            case 'vtt-add-timer': {
+                if (!tableIsGM()) { showToast(i18nText('feature.vtt.slash.gmOnly', null, 'Only the GM can do that.'), 'error'); break; }
                 showTimerForm(container, timer => {
-                    const {name} = timer;
-                    m.addTimer(timer);
-                    vttStore.updateTimers(m.getState().timers || []);
-                    showToast(i18nText("feature.vtt.vtt-connected.timerValueCreated", { value0: name }, "Timer \"{{value0}}\" created."), 'success');
+                    commitTimers([...(getState().timers || []), timer]);
+                    sendMessage(i18nText('feature.vtt.slash.timerCreated', { value0: timer.name, value1: timer.segments }, '⏱ New timer: {{value0}} [{{value1}}]'), 'System', 'all');
                 });
-            }).catch(() => showToast(i18nText("feature.vtt.vtt-connected.timerFeatureNotAvailable", null, "Timer feature not available"), 'error')); break;
+                break;
+            }
             case 'vtt-scene-end': {
-                const state = getState();
-                (state.characters || []).forEach(c => {
-                    if (c.boons > 2) {
-                        c.boons = 2;
-                    }
+                // GM only: this trims everyone's Boons and tells the room.
+                if (!tableIsGM()) { showToast(i18nText('feature.vtt.slash.gmOnly', null, 'Only the GM can do that.'), 'error'); break; }
+                import('@features/gm-tools/index.js').then(module => {
+                    // Boons to 2, once-per-scene talents back, Story Beat carry-over (max 4).
+                    if (typeof module.endScene === 'function') module.endScene();
+                    else module.sceneEndTrimBoons?.();
+                }).catch(() => {
+                    (getState().characters || []).forEach(c => { if (c.boons > 2) c.boons = 2; });
+                    saveState();
+                }).finally(() => {
+                    vttStore.updateCharacters(getCharacters());
+                    resetCombatScene();
+                    try { sendEvent({ type: 'state-updated', state: getState() }); } catch (e) { /* ignore */ }
+                    sendMessage(i18nText('feature.vtt.vtt-connected.sceneEndedChat', null, '🌅 The scene ends: Boons drop to 2 and once-per-scene talents come back.'), 'System', 'all');
+                    showToast(i18nText("feature.vtt.vtt-connected.sceneEndedBoonsTrimmed", null, "Scene ended, boons trimmed."), 'info');
                 });
-                const chars = getCharacters();
-                vttStore.updateCharacters(chars);
-                resetCombatScene();
-                try {
-                    sendEvent({ type: 'state-updated', state: state });
-                } catch (e) { /* ignore */ }
-                showToast(i18nText("feature.vtt.vtt-connected.sceneEndedBoonsTrimmed", null, "Scene ended, boons trimmed."), 'info');
                 break;
             }
             case 'vtt-voice-toggle': toggleVoice(); break;
@@ -1961,6 +1937,9 @@ export function render(el) {
     container = el;
     setContainer(el);
     if (!el) return;
+    // GM timer changes (ticks, new timers, /timer) reach the room this way;
+    // the 'state-updated' handler on every client puts them on the table.
+    setTimerBroadcast(timers => sendEvent({ type: 'state-updated', timers }));
 
     // Capture the sendMessage function for global use
     vttSendMessageFn = sendMessage;
@@ -2238,7 +2217,7 @@ export function render(el) {
                 <span class="vtt-card-title" style="font-size:1.05rem;" data-i18n="feature.vtt.vtt-connected.sceneTimers">⏱️ Scene Timers</span>
                 </div>
                 <div id="vttTimerList"></div>
-                <div class="vtt-btn-row" style="margin-top:0.5rem;">
+                <div class="vtt-btn-row" id="vtt-timer-gm-row" style="margin-top:0.5rem;" ${tableIsGM() ? '' : 'hidden'}>
                 <button class="btn btn-sm" id="vtt-add-timer" data-i18n="feature.vtt.vtt-connected.addTimer">+ Add Timer</button>
                 <button class="btn btn-sm" id="vtt-scene-end" data-i18n="feature.vtt.vtt-connected.sceneEnd">🌅 Scene End</button>
                 </div>
@@ -2335,6 +2314,7 @@ export function render(el) {
 
 export function destroy() {
     isDestroyed = true;
+    setTimerBroadcast(null);
     if (presenceInterval) {
         clearInterval(presenceInterval);
         presenceInterval = null;
