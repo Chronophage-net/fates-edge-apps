@@ -11,6 +11,8 @@
 .enc-field input,.enc-field select,.enc-field textarea { padding:.75rem; border:1px solid var(--border); background:var(--bg); color:var(--text); border-radius:7px; font:inherit; width:100%; box-sizing:border-box; min-width:0; }
 .enc-field textarea { resize:vertical; }
 .enc-card-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr)); gap:1rem; }
+/* A count or note inside a card grid takes the whole row, above the cards. */
+.enc-card-grid > .enc-muted, .enc-card-grid > .enc-empty { grid-column:1 / -1; margin:0; }
 .enc-card,.enc-section,.enc-empty { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:1.25rem; overflow-wrap:anywhere; }
 .enc-card { display:flex; flex-direction:column; gap:.35rem; border-block-start:2px solid var(--gold); }
 .enc-card h2,.enc-section h2 { font-size:1.2rem; margin:.45rem 0 .8rem; }
