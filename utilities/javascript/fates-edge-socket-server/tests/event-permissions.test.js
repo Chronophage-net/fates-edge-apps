@@ -256,7 +256,9 @@ describe('refusals explain themselves', () => {
 
         const spectator = permissionDeniedMessage(checkEventPermission('chat-message', 'spectator'));
         assert.match(spectator, /Spectators can watch/);
-        assert.match(spectator, /chat-message/);
+        assert.equal(spectator, 'Spectators can watch but cannot chat.', 'in words, not the wire event name');
+        // An event without wording still says which one it was.
+        assert.match(permissionDeniedMessage(checkEventPermission('mystery-event', 'spectator')), /mystery-event/);
     });
 
     test('an allowed event produces no message', () => {

@@ -2969,6 +2969,7 @@
     "vtt.vtt-connected.timerValueCreated": "Timer \"{{value0}}\" creado.",
     "vtt.vtt-connected.toStepDownApproveAPendingRequest": "Para bajar, aprobar una solicitud pendiente o promover otro jugador.",
     "vtt.vtt-connected.typeRollTimerDeckHelp": "Escribe… (/roll, /timer, /deck, /help)",
+    "vtt.vtt-connected.spectatorChat": "Los espectadores observan la mesa. Pide al DJ que te siente como jugador para chatear.",
     "vtt.vtt-connected.unknownCommandTryHelp": "Comando desconocido. Probar /help",
     "vtt.vtt-connected.value": "🎭 {{value0}}",
     "vtt.vtt-connected.valueRequestsToBecomeGM": "👑 {{value0}} solicita ser DJ.",
