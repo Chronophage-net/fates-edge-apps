@@ -14,7 +14,11 @@
 ### New commands
 - `/check attr skill dv [position] [boons] [note]` is a Fate's Edge action roll using the web client's own `js/core/dice.js`. It is posted in the web VTT's format with `rollData`, so GM Tools banks its Story Beats. `EDGE_DICE_PATH` points at the rules for a standalone copy.
 - `/w`, `/me`, `/ooc`, `/timer shelve|activate`, `/debug`, `/clear`.
-- Tests: `npm test` (`tests/lib.test.js`).
+- Tests: `npm test` (`tests/lib.test.js`, `tests/commands.test.js`).
+
+### Split into modules
+- `terminal-client.js` was one 2,400-line file; it now only starts the client. The rest is in `lib/`: `config`, `state`, `screen`, `roster`, `output`, `extras`, `banners`, `dice`, `api`, `messages` and `connection`. Commands live in `lib/commands/`, one file per group, dispatched by `index.js`, which also builds the Tab-completion tree from them. Mutable session state is one shared object (`lib/state.js`) instead of about 30 globals. Each module imports only from the modules before it (one lazy `disconnect` call excepted, and a test checks this).
+- The two `case 'whoami'` blocks are merged: the identity card (the second block, which could never run) now shows along with the login status.
 
 ## Unreleased — socket server: room state sync
 
