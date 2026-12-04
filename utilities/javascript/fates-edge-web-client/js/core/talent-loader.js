@@ -11,6 +11,7 @@
  * re-running this after an update to the built-in data won't clobber house rules.
  */
 
+import { packagedEntries } from './packaged-data.js';
 import { getState, saveState } from './state.js';
 import { ensureTalentEffects } from './talent-effects.js';
 
@@ -42,9 +43,7 @@ export async function loadTalentCatalog(force = false) {
 
     loadingPromise = (async () => {
         const manifest = await fetchJSON(MANIFEST_PATH);
-        const slugs = Array.isArray(manifest)
-            ? manifest
-            : (Array.isArray(manifest?.data) ? manifest.data : null);
+        const slugs = packagedEntries(manifest);
         // A missing or malformed manifest is a failed load, not an empty
         // catalog. Leave `loaded` false so opening the editor again can retry.
         if (!slugs) {

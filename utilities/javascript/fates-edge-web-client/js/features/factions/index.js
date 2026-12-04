@@ -14,6 +14,7 @@
  * tab content area (swap-in "screens"), consistent with the rest of the app.
  */
 
+import { packagedEntries } from '../../core/packaged-data.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
@@ -104,8 +105,8 @@ async function discoverFactions() {
     try {
         const res = await fetch(`${FACTION_DATA_PATH}manifest.json`);
         if (res.ok) {
-            const manifest = await res.json();
-            if (Array.isArray(manifest) && manifest.length > 0) {
+            const manifest = packagedEntries(await res.json());
+            if (manifest?.length > 0) {
                 slugs = manifest;
             }
         }

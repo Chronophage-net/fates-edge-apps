@@ -26,7 +26,7 @@
  * ────────────────────────────────────────────────────────────────────────
  */
 
-import { BIND_COSTS, LEASH_TICKS, leashCapacity, classForTl, boonFinesse } from '../summoning-rules.js';
+import { BIND_COSTS, LEASH_TICKS, leashCapacity, classForTl, boonFinesse, spiritsFromBestiary } from '../summoning-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacterData, saveCharacter } from '@features/spellcraft/index.js';
 import { escHtml, generateId, safeParseInt } from '@core/utils.js';
@@ -251,31 +251,8 @@ async function loadBestiary() {
     try {
         const response = await fetch(BESTIARY_PATH);
         if (response.ok) {
-            const data = await response.json();
-            if (Array.isArray(data)) {
-                bestiaryCache = data.map(entry => {
-                    const keys = Object.keys(entry);
-                    if (keys.length === 1) {
-                        const name = keys[0];
-                        const details = entry[name];
-                        return {
-                            id: name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
-                            name: name,
-                            ...details
-                        };
-                    } else {
-                        return entry;
-                    }
-                });
-            } else if (typeof data === 'object') {
-                bestiaryCache = Object.entries(data).map(([name, details]) => ({
-                    id: name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
-                    name: name,
-                    ...details
-                }));
-            } else {
-                bestiaryCache = [];
-            }
+            bestiaryCache = spiritsFromBestiary(await response.json());
+            if (!bestiaryCache.length) throw new Error('no creatures in bestiary.json');
             return bestiaryCache;
         }
     } catch (e) {

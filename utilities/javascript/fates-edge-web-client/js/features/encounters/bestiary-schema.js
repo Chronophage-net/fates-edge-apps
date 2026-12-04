@@ -1,4 +1,6 @@
 /** Shared boundary for published bestiaries and older user-authored packs. */
+import { packagedEntries } from '../../core/packaged-data.js';
+
 export const BESTIARY_CACHE_KEY = 'fates-edge-bestiary-cache-v2';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
@@ -21,6 +23,6 @@ export function normalizeBestiaryRecord(raw) {
 }
 
 export function parseBestiary(payload) {
-    const entries = Array.isArray(payload) ? payload : payload?.data;
+    const entries = packagedEntries(payload);
     return Array.isArray(entries) ? entries.map(normalizeBestiaryRecord).filter(Boolean) : [];
 }

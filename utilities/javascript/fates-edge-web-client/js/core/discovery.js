@@ -4,6 +4,8 @@
  * Uses localStorage caching with TTL.
  */
 
+import { packagedEntries } from './packaged-data.js';
+
 // ─── CACHE CONFIG ──────────────────────────────────────────────
 
 const CACHE_TTL = 3600000; // 1 hour
@@ -89,12 +91,10 @@ export async function discoverPatrons(type, dataPath, fallbackPath = null, force
         const res = await fetch(manifestPath);
         if (res.ok) {
             const manifest = await res.json();
-            if (Array.isArray(manifest)) {
-                slugs = manifest;
+            const listed = packagedEntries(manifest, ['data', 'slugs']);
+            if (listed) {
+                slugs = listed;
                 console.log(`[Discovery] Loaded manifest for ${type} (${slugs.length} items)`);
-            } else if (manifest.slugs && Array.isArray(manifest.slugs)) {
-                slugs = manifest.slugs;
-                console.log(`[Discovery] Loaded manifest slugs for ${type} (${slugs.length} items)`);
             } else {
                 console.warn(`[Discovery] Manifest for ${type} is not an array or missing "slugs".`);
             }
@@ -184,8 +184,8 @@ export async function discoverRegions(regionDir = './data/regions', force = fals
     try {
         const res = await fetch(`${regionDir}/manifest.json`);
         if (res.ok) {
-            const manifest = await res.json();
-            if (Array.isArray(manifest) && manifest.length > 0) {
+            const manifest = packagedEntries(await res.json());
+            if (manifest?.length > 0) {
                 slugs = manifest;
                 console.log(`[Discovery] Loaded region manifest (${slugs.length} entries)`);
             }
@@ -278,12 +278,10 @@ export async function discoverBestiary(dataPath = './data/bestiary/', force = fa
         const res = await fetch(`${dataPath}manifest.json`);
         if (res.ok) {
             const manifest = await res.json();
-            if (Array.isArray(manifest)) {
-                slugs = manifest;
+            const listed = packagedEntries(manifest, ['data', 'slugs']);
+            if (listed) {
+                slugs = listed;
                 console.log(`[Discovery] Loaded bestiary manifest (${slugs.length} items)`);
-            } else if (manifest.slugs && Array.isArray(manifest.slugs)) {
-                slugs = manifest.slugs;
-                console.log(`[Discovery] Loaded bestiary manifest slugs (${slugs.length} items)`);
             } else {
                 console.warn('[Discovery] Bestiary manifest is not an array or missing "slugs".');
             }

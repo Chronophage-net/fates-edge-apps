@@ -1,5 +1,6 @@
 // js/feature-importer.js
 
+import { packagedEntries } from './core/packaged-data.js';
 import { getFeatureFlags, isFeatureEnabled } from './feature-flags.js';
 import { documentLoader } from './document-loader.js';
 
@@ -150,7 +151,7 @@ class FeatureImporter {
         return null;
       }
       
-      const manifest = await response.json();
+      const manifest = packagedEntries(await response.json()) ?? [];
       
       // Load each region's data
       const regions = [];

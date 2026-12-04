@@ -62,6 +62,7 @@
  *      timers/encounters/scenes.
  */
 
+import { packagedEntries } from '../../core/packaged-data.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
@@ -667,8 +668,8 @@ async function loadAdventureManifest() {
                 continue;
             }
             const manifest = await response.json();
-            if (Array.isArray(manifest)) return manifest;
-            if (Array.isArray(manifest?.adventures)) return manifest.adventures;
+            const listed = packagedEntries(manifest, ['data', 'adventures']);
+            if (listed) return listed;
             console.warn(`[Adventures] ${url} loaded but had unexpected shape:`, manifest);
             return [];
         } catch (e) {
