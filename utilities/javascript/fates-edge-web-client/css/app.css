@@ -533,6 +533,36 @@ h1, h2, h3, h4, h5, h6 {
 }
 .status-row:last-child { border-bottom: none; }
 
+/* Whether this device's characters have reached the table (core/share-status.js). */
+.footer-share {
+    flex-basis: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+.footer-share[hidden] { display: none; }
+.share-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--text-muted); }
+.footer-share[data-state="shared"] .share-dot { background: var(--accent-green); }
+.footer-share[data-state="queued"] .share-dot,
+.footer-share[data-state="sending"] .share-dot { background: var(--gold); animation: pulse 1s infinite; }
+.footer-share[data-state="failed"] .share-dot { background: var(--accent-red); }
+.footer-share[data-state="failed"] .share-text { color: var(--text); }
+.footer-share-retry {
+    margin-inline-start: auto;
+    min-height: 24px;
+    padding: 0 0.5rem;
+    font: inherit;
+    color: var(--accent-gold);
+    background: none;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    cursor: pointer;
+}
+.footer-share-retry:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--gold-glow-strong); }
+@media (prefers-reduced-motion: reduce) { .footer-share .share-dot { animation: none; } }
+
 .footer-actions {
     display: flex;
     gap: 0.25rem;
