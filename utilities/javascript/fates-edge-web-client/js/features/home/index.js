@@ -984,7 +984,9 @@ function renderQuickStartConfirmation(overlayEl, { character, adventure }) {
       <button class="btn btn-gold btn-large" data-action="enter-game" style="font-weight:700;border-width:2px;">
         Enter the Game
       </button>
-      <button class="btn btn-secondary" data-setup-route="characters" data-i18n="feature.home.readYourCharacter">Read your character</button>
+      ${character
+        ? '<button class="btn btn-secondary" data-setup-route="characters" data-i18n="feature.home.readYourCharacter">Read your character</button>'
+        : '<button class="btn btn-secondary" data-setup-route="characters" data-i18n="feature.home.makeACharacter">Make a character</button>'}
       <button class="btn btn-secondary" data-setup-route="dice" data-i18n="feature.home.makeAPracticeRoll">Make a practice roll</button>
       <p class="welcome-subtext">The character roster contains the ready-made characters. The dice roller lets you try the core mechanic before opening a scene.</p>
     </div>
@@ -998,7 +1000,18 @@ function renderQuickStartConfirmation(overlayEl, { character, adventure }) {
       overlayShown = false;
       overlayEl.restoreWelcomeView?.();
       markWelcomeSeen();
-      window.location.hash = button.dataset.setupRoute;
+      // Both routes start with the character just handed over: "Read your
+      // character" opens their sheet, not the roster, and the practice roll
+      // is rolled for them. With no starter loaded, it opens the wizard.
+      const route = button.dataset.setupRoute;
+      if (character?.id) {
+        selectForTable(character.id);
+        handlePartyAction(route === 'characters' ? 'open-sheet' : 'roll-as', character.id);
+      } else if (route === 'characters') {
+        handlePartyAction('new-char');
+      } else {
+        window.location.hash = route;
+      }
     });
   });
   card.querySelector('[data-action="enter-game"]')?.addEventListener('click', () => {
