@@ -1,5 +1,5 @@
 import { describe, it, assert, assertEqual, assertDeepEqual } from '../runner.js';
-import { characterUpdates, setShareStatus, getShareStatus, onShareStatus, shareOutcome, getShareKey, charactersToShare } from '../../js/core/share-status.js';
+import { characterUpdates, setShareStatus, getShareStatus, onShareStatus, shareOutcome, getShareKey, charactersToShare, tableChanges } from '../../js/core/share-status.js';
 import { ensureCharacterDefaults } from '../../js/core/state.js';
 
 describe('sharing characters with the table', () => {
@@ -52,5 +52,14 @@ describe('sharing characters with the table', () => {
         assertDeepEqual(charactersToShare(roster, {}), [], 'several and none chosen: nothing');
         assertDeepEqual(charactersToShare([roster[0]], {}).map(c => c.name), ['Kessa'], 'an only character');
         assertEqual(charactersToShare(roster, { gm: true }).length, 3, 'the GM shares the roster');
+    });
+
+    it('takes the GM\'s changes onto the sheet, so the next share does not undo them', () => {
+        const sent = { harm: 0, fatigue: 1, boons: 2 };
+        // The AI GM applied Harm 2 on the server; the sheet still says 0.
+        assertDeepEqual(tableChanges({ harm: 0, fatigue: 1, boons: 2 }, { harm: 2, fatigue: 1, boons: 2 }, sent), { harm: 2 });
+        // The server holds what this browser sent: nothing to take.
+        assertEqual(tableChanges({ harm: 1, fatigue: 1, boons: 2 }, { harm: 0, fatigue: 1, boons: 2 }, sent), null, 'a local edit not yet shared is kept');
+        assertEqual(tableChanges({ harm: 0 }, { harm: 0 }, null), null, 'never shared: nothing to compare');
     });
 });

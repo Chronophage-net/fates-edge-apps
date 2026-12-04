@@ -128,6 +128,16 @@ flowchart LR
 - On join/rejoin (either transport), a previously-saved claim auto-resolves against the room's live roster — a returning player doesn't have to re-pick their character every session.
 - The claimed character's roster record gets an `ownerId` field. A Player may only write to a character where `room.characterClaims[userId] === normalizeCharKey(name)` (checked via `room.canEditCharacter()`); GM/Co-GM bypass this check entirely; a Spectator never passes it.
 
+### Sharing sheets at the table (`character-share`)
+
+Players without accounts share their sheets over the socket they are seated on (`room.shareCharacters()`; the web client's footer shows the outcome). This replaced the client POSTing to `/api/rooms/:code/characters/update`, which needs the server's admin API key; that route remains for the AI GM bot and admin tools.
+
+- A player sends who they are playing (not their whole roster), plus a random per-browser `shareKey`. The server keeps only its hash, in `room.characterShareOwners`, never on the broadcast character record.
+- A player may overwrite only characters they shared first (same key, or same account). GM/Co-GM may overwrite anything. Account-claimed characters and characters the GM put on the roster are refused. Spectators are refused.
+- A character a player stops sending is released for anyone to take. Ownership is dropped when a character leaves the roster (`setCharacters`, duplicate cleanup).
+- Fields are limited to the sheet (attributes, skills, tracks, avatar, patron) and clamped; `playerName` is the seat's name. The answer is `{ ok, shared: [names], refused: { name: reason } }`, and other clients and the AI GM bot get the usual `state-updated` broadcast.
+- When the GM or AI GM changes a shared character's tracks, the player's client takes them onto its sheet (`tableChanges()` in the web client's `core/share-status.js`), so the next share doesn't undo them.
+
 ## 5. Where this is enforced in code
 
 | Concern | File | Function(s) |
@@ -141,4 +151,5 @@ flowchart LR
 | Character edit authorization | `server/room.js` | `canEditCharacter` |
 | Character claim/release (API) | `server/api.js` | `claim-character` routes |
 | Character claim/release (sockets) | `server/socketio-handlers.js`, `server/ws-handlers.js` | `claim-character` / `release-character` handlers |
+| Sharing sheets at the table | `server/room.js`, both socket handlers | `shareCharacters`, `character-share` |
 | Persistent role/claim storage | `server/storage.js` | `setMemberRole`, `setCharacterClaim`, `deleteCharacterClaim` |

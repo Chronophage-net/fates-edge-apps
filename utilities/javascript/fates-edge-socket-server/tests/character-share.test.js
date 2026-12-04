@@ -74,6 +74,12 @@ describe('room.shareCharacters', () => {
         assert.deepEqual(room.shareCharacters(r, client('Bo', 'player'), { Bram: sheet() }, KEY_B).shared, ['Bram']);
     });
 
+    test('a character removed from the roster is no longer held by whoever shared it', () => {
+        room.shareCharacters(r, client('Ana', 'player'), { Kessa: sheet() }, KEY_A);
+        room.setCharacters(r, []);
+        assert.deepEqual(room.shareCharacters(r, client('Bo', 'player'), { Kessa: sheet() }, KEY_B).shared, ['Kessa']);
+    });
+
     test('no more than 12 characters at once', () => {
         const many = Object.fromEntries(Array.from({ length: 14 }, (_, i) => [`C${i}`, sheet()]));
         const result = room.shareCharacters(r, client('p', 'player'), many, KEY_A);
