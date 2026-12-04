@@ -2969,6 +2969,7 @@
     "vtt.vtt-connected.timerValueCreated": "Timer \"{{value0}}\" created.",
     "vtt.vtt-connected.toStepDownApproveAPendingRequest": "To step down, approve a pending request or promote another player.",
     "vtt.vtt-connected.typeRollTimerDeckHelp": "Type… (/roll, /timer, /deck, /help)",
+    "vtt.vtt-connected.spectatorChat": "Spectators watch the table. Ask the GM to seat you as a player to chat.",
     "vtt.vtt-connected.unknownCommandTryHelp": "Unknown command. Try /help",
     "vtt.vtt-connected.value": "🎭 {{value0}}",
     "vtt.vtt-connected.valueRequestsToBecomeGM": "👑 {{value0}} requests to become GM.",

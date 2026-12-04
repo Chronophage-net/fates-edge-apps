@@ -1422,6 +1422,10 @@ async function connectToSyncServer() {
     try {
         localStorage.setItem('fates-edge-client-role', userRole);
         localStorage.setItem('fates-edge-server-url', serverUrl);
+        // The VTT and chat read the saved name: joining as "Cal" left them
+        // on the random name made up on first load ("Traveler-84").
+        if (userName) localStorage.setItem('fates-edge-client-name', userName);
+        if (userEmail) localStorage.setItem('fates-edge-user-email', userEmail);
         // The table connection: the VTT, chat, roles and GM checks all use
         // it. This used to open a separate sync connection they never saw.
         await joinTable({ serverUrl, room: campaignCode, name: userName, email: userEmail, role: userRole, password });

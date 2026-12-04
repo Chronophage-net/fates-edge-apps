@@ -30,7 +30,7 @@ import { RANGE_BAND_OPTIONS, RANGE_BAND_LABEL_MAP } from '@features/characters/r
 import { showToast } from '@components/Toast.js';
 import { announce } from '@core/a11y-announce.js';
 import { escHtml } from '@core/utils.js';
-import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
+import { getMyStoredRole, isGmLikeRole, isReadOnlyRole } from '@core/feature-toggles.js';
 import {
     isConnectedToServer,
     sendChatMessage,
@@ -156,7 +156,9 @@ function getClientRole() {
 }
 
 function sendClientName() {
-    if (!isConnectedToServer()) return;
+    // A spectator may not send presence: the server refused it with an
+    // error toast every time the VTT opened.
+    if (!isConnectedToServer() || isReadOnlyRole()) return;
     const name = getClientName();
     const role = getClientRole();
     sendEvent({ type: 'presence', name, role });
@@ -230,7 +232,8 @@ function getSenderName() {
     const chars = vttStore.state.characters || [];
     const active = chars.find(c => c.active !== false);
     if (active && active.name) return active.name;
-    return 'Player';
+    // No character to speak as: speak as yourself, not as "Player".
+    return getClientName();
 }
 
 // ============================================================
@@ -1603,22 +1606,54 @@ function cleanupWebSocketListeners() {
 // GM UI UPDATE
 // ============================================================
 
+/** The seat named as the server has it: everyone not GM used to read "Player". */
+function seatLabel(role) {
+    return { gm: 'You are GM', 'co-gm': 'Co-GM', 'assistant-gm': 'Assistant GM', spectator: 'Spectator' }[role] || 'Player';
+}
+
+/**
+ * A spectator watches: the server refuses their chat, posted rolls and
+ * presence. The box used to stay open and a refused message still showed
+ * as sent; now it says why it is closed. Rolling privately still works.
+ */
+function applySeatMode() {
+    const watching = isConnectedToServer() && isReadOnlyRole(gmState.myRole);
+    const input = q('#chatInput');
+    if (input) {
+        input.disabled = watching;
+        const key = watching ? 'spectatorChat' : 'typeRollTimerDeckHelp';
+        // Re-translation reads this attribute, so it must name the current text.
+        input.setAttribute('data-i18n-attr', `placeholder:feature.vtt.vtt-connected.${key}`);
+        input.placeholder = watching
+            ? i18nText('feature.vtt.vtt-connected.spectatorChat', null, 'Spectators watch the table. Ask the GM to seat you as a player to chat.')
+            : i18nText('feature.vtt.vtt-connected.typeRollTimerDeckHelp', null, 'Type… (/roll, /timer, /deck, /help)');
+    }
+    for (const id of ['#chat-send-btn', '#chatRecipient', '#vtt-roll-post-btn']) {
+        const el = q(id);
+        if (el) el.disabled = watching;
+    }
+}
+
 function updateGMUI() {
     const display = q('#gm-display');
     if (display) display.textContent = gmState.currentGmName || 'None';
     
     const badge = q('#gm-role-badge');
-    if (badge) badge.textContent = gmState.myRole === 'gm' ? 'You are GM' : 'Player';
+    if (badge) badge.textContent = seatLabel(gmState.myRole);
     
     const actions = q('#gm-actions');
     if (actions) {
-        if (gmState.myRole === 'gm') {
+        if (isReadOnlyRole(gmState.myRole)) {
+            actions.innerHTML = '';
+        } else if (gmState.myRole === 'gm') {
             actions.innerHTML = `<button class="btn btn-sm btn-danger" id="vtt-gm-resign" data-i18n="feature.vtt.vtt-connected.resignGM">Resign GM</button>`;
         } else {
             actions.innerHTML = `<button class="btn btn-sm btn-gold" id="vtt-gm-request" data-i18n="feature.vtt.vtt-connected.requestGM">Request GM</button>`;
         }
     }
     
+    applySeatMode();
+
     // Timer and scene controls follow the role as it changes mid-session.
     const timerRow = q('#vtt-timer-gm-row');
     if (timerRow) timerRow.hidden = !tableIsGM();
@@ -2084,7 +2119,7 @@ export function render(el) {
         <div class="vtt-card-header">
             <span class="vtt-card-title">👑 Game Master
             <span id="gm-display" style="font-weight:600;font-size:0.95rem;color:var(--text2);">${gmState.currentGmName || 'None'}</span>
-            <span id="gm-role-badge" class="vtt-stat-pill gm-badge">${gmState.myRole === 'gm' ? 'You are GM' : 'Player'}</span>
+            <span id="gm-role-badge" class="vtt-stat-pill gm-badge">${seatLabel(gmState.myRole)}</span>
             </span>
             <span id="gm-actions" class="vtt-btn-row">
             ${gmState.myRole === 'gm' ? `
@@ -2307,6 +2342,7 @@ export function render(el) {
 
     setupWebSocketSync();
     attachEvents();
+    if (isConnectedToServer()) gmState.myRole = getMyStoredRole();
     updateGMUI();
     if (isConnectedToServer()) {
         sendClientName();

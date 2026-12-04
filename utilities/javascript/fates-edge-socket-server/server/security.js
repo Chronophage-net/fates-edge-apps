@@ -390,10 +390,21 @@ function checkEventPermission(event, role) {
 
 /** Human-readable refusal, shared by both transports so the wording
  *  can't drift between them. */
+// What a refused event does, in words a player would use. The refusal
+// used to name the wire event ("cannot send chat-message").
+const EVENT_ACTIONS = {
+    'chat-message': 'chat', chat: 'chat', presence: 'update their presence', 'roll-dice': 'roll for the table',
+    'roll-result': 'post rolls', 'whiteboard-update': 'draw on the whiteboard', 'whiteboard-ping': 'ping the whiteboard',
+    'claim-character': 'claim a character', 'release-character': 'release a character', 'state-updated': 'change the table',
+    'request_gm': 'ask for the GM seat', 'deck-draw': 'draw from the deck', 'deck-shuffle': 'shuffle the deck',
+    'crown-spread': 'draw a Crown Spread', 'voice-offer': 'join voice', 'voice-status': 'join voice',
+};
+const actionFor = event => EVENT_ACTIONS[event] || `do that (${event})`;
+
 function permissionDeniedMessage(reason) {
     if (!reason) return '';
     if (reason.requires === 'participant') {
-        return `Spectators can watch but cannot send ${reason.event}.`;
+        return `Spectators can watch but cannot ${actionFor(reason.event)}.`;
     }
     return reason.requires === 'gm'
         ? `Only the GM or a Co-GM can do that (${reason.event}).`
