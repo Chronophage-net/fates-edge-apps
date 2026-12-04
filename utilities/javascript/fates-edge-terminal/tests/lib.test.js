@@ -87,3 +87,19 @@ describe('curses helpers', () => {
         assert.equal(out.split('\n')[0].replace(/\x1b\[[0-9;]*m/g, ''), 'AB  ');
     });
 });
+
+describe('command parsing', () => {
+    test('timer names can have spaces (regression: one word only)', () => {
+        assert.deepEqual(proto.parseTimerAdd(['The', 'bridge', 'gives', 'way', '6', 'It', 'falls']), { name: 'The bridge gives way', segments: 6, description: 'It falls' });
+        assert.deepEqual(proto.parseTimerAdd(['Guards', '4']), { name: 'Guards', segments: 4, description: '' });
+        assert.equal(proto.parseTimerAdd(['6', 'x']).error, 'usage');
+        assert.equal(proto.parseTimerAdd(['NoNumber']).error, 'usage');
+        assert.deepEqual(proto.parseNameAmount(['The', 'bridge', '+2']), { name: 'The bridge', amount: 2 });
+        assert.deepEqual(proto.parseNameAmount(['The', 'bridge']), { name: 'The bridge', amount: 1 });
+        assert.deepEqual(proto.parseNameAmount(['1']), { name: '1', amount: 1 }, 'a lone number is a name');
+    });
+    test('refused admissions are final; drops and timeouts retry', () => {
+        for (const c of [4000, 4001, 4002, 4003, 4004]) assert.equal(proto.isFinalClose(c), true, String(c));
+        for (const c of [1000, 1001, 1006, 4008]) assert.equal(proto.isFinalClose(c), false, String(c));
+    });
+});

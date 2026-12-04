@@ -4,6 +4,7 @@
  * its own prompt (async work), otherwise the caller redraws it.
  */
 const S = require('../state');
+const proto = require('../protocol');
 const { printAdventureHelp, printAdventureKnowledge, printAdventureState, printSystemMessage } = require('../output');
 const { colors } = require('../config');
 const { sendMessage } = require('../connection');
@@ -62,8 +63,7 @@ function adventureCommand({ args }) {
             break;
         }
         case 'timer': {
-            const timerName = subArgs[0];
-            const amount = subArgs[1] !== undefined ? parseInt(subArgs[1]) : 1;
+            const { name: timerName, amount } = proto.parseNameAmount(subArgs);
             if (!timerName) { printSystemMessage('Usage: /adventure timer <name> [amount]', colors.red); break; }
             sendMessage('adventure-timer', { ref: timerName, amount });
             printSystemMessage(`⏱️ Ticking timer "${timerName}" by ${amount}...`, colors.cyan);

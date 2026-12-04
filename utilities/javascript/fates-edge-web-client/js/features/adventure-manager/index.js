@@ -171,6 +171,12 @@ function requestAdhocTimers() {
 
 function applyAdhocTimerState(payload) {
     adhocTimers = (payload && payload.timers) || [];
+    // Timer Load (SRD): a new timer past three running shelves the least
+    // pressing one. Say which, so it doesn't just vanish from the list above.
+    const shelved = Array.isArray(payload?.shelvedTimers) ? payload.shelvedTimers.map(t => t?.name || t).filter(Boolean) : [];
+    if (shelved.length && isGM()) {
+        showToast(i18nText('feature.adventure-manager.timerShelvedToast', { value0: shelved.join(', ') }, 'Shelved to keep three timers running: {{value0}}. Its progress is kept; ▶ brings it back.'), 'info');
+    }
     if (container && !isDestroyed) renderView();
 }
 

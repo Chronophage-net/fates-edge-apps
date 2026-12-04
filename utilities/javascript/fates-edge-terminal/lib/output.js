@@ -254,7 +254,8 @@ ${colors.magenta}╔════════════════════
 ╚══════════════════════════════════════════════════════════════╝${colors.reset}
 
 ${colors.yellow}Connection:${colors.reset}
-  /connect [url] [room]      Connect (e.g., /connect ws://localhost:3000 AIGM)
+  /connect [url] [room] [password]  Connect (e.g., /connect ws://localhost:3000 AIGM)
+  /password <password|clear>  Room password for the next /connect
   /disconnect                 Disconnect
   /status                     Show status
 

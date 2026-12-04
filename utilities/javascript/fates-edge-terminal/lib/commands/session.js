@@ -15,8 +15,19 @@ function connectCommand({ args }) {
     if (S.connected) { printSystemMessage('Already connected.'); return; }
     const newUrl = args[0] || CONFIG.defaultServerUrl;
     const newRoom = args[1] || CONFIG.defaultRoom;
+    if (args[2]) S.password = args.slice(2).join(' ');
+    S.reconnectAttempts = 0;
     connectToServer(newUrl, newRoom);
 }
+
+// The room password for the next /connect. Never printed back.
+function passwordCommand({ args }) {
+    if (!args.length) { printSystemMessage(S.password ? 'A room password is set (used on the next /connect). /password clear removes it.' : 'No room password set. Usage: /password <password>'); return; }
+    if (args.length === 1 && args[0].toLowerCase() === 'clear') { S.password = null; printSystemMessage('Room password cleared.'); return; }
+    S.password = args.join(' ');
+    printSystemMessage(S.connected ? 'Room password set; it applies the next time you connect.' : 'Room password set for the next /connect.');
+}
+passwordCommand.subcommands = ['clear'];
 
 function disconnectCommand() {
     disconnect();
@@ -215,6 +226,7 @@ function quitCommand() {
 
 module.exports.commands = {
     connect: connectCommand,
+    password: passwordCommand,
     disconnect: disconnectCommand,
     status: statusCommand,
     name: nameCommand,

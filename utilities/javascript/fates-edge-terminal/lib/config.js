@@ -14,7 +14,7 @@ const CONFIG = {
     defaultServerUrl: 'ws://localhost:3000',
     defaultRoom: 'ABC123',
     defaultName: 'Terminal Player',
-    defaultPassword: 'password123',
+    defaultPassword: null,   // a room password, if the room has one: /password or /connect url room password
     reconnectDelay: 3000,
     maxReconnectAttempts: 5
 };

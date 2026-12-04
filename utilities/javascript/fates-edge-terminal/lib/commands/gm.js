@@ -34,7 +34,9 @@ function gmCommand({ args }) {
             const target = findClient(gmArg);
             if (!target) { printSystemMessage(`Client "${gmArg}" not found.`, colors.red); break; }
             S.pendingRequests = S.pendingRequests.filter(r => r.requesterId !== target.id);
-            printSystemMessage(`❌ Rejected ${target.name} as GM.`);
+            // The server has no "declined" event; tell the requester directly.
+            sendMessage('chat-message', { text: 'The GM has declined your request to take the GM seat.', sender: S.clientName, recipient: target.id, whisper: true, timestamp: Date.now() });
+            printSystemMessage(`❌ Declined ${target.name}'s request (they've been told).`);
             break;
         }
         case 'status': printGMStatus(); break;

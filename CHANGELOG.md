@@ -1,3 +1,16 @@
+## Unreleased — loose ends
+
+### Web client
+- The Adventure Manager now says which timer was shelved when a new one would have made four run at once (SRD Timer Load). Before, the shelved timer just moved down the list without comment.
+- The GM seat token is kept in `sessionStorage` (this tab only, never `localStorage`), so a GM who reloads the page within the server's hold gets the seat back. Before, it was kept in memory and lost on reload.
+
+### Terminal client
+- **Password-protected rooms:** the client always sent a placeholder password and had no way to set one, so it couldn't join them. Use `/password <password>` or `/connect <url> <room> <password>`. The password is never printed back.
+- **No retries after a refusal:** after a refused admission (wrong password, kicked, banned, room full, invalid code), the client no longer retries five times. It says how to fix the problem instead.
+- **Refused commands:** when the server refuses a command the role can't use (`permission-denied`), the client now says so. Before, the refusal was silent.
+- **Multi-word timer names:** `/timer add The bridge gives way 6`, `/timer tick <name> [n]`, `/timer remove` and `/adventure timer` accept names with spaces. Before, only the first word was used.
+- **`/gm reject`:** the requester is now told their request was declined. Before, only the GM's local list changed.
+
 ## Unreleased — terminal client 2.5.0
 
 ### Curses mode
