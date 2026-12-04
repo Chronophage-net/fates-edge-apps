@@ -1693,7 +1693,7 @@ function renderSessionView() {
                         sessionLog.map(entry => `
                             <div style="padding:0.2rem 0;border-bottom:1px solid var(--border);display:flex;gap:0.5rem;">
                                 <span class="text-muted" style="white-space:nowrap;">[${entry.time}]</span>
-                                <span style="color:${entry.type === 'success' ? 'var(--green)' : entry.type === 'warning' ? 'var(--orange)' : entry.type === 'danger' ? 'var(--red)' : 'var(--text)'};">${entry.message}</span>
+                                <span style="color:${entry.type === 'success' ? 'var(--green)' : entry.type === 'warning' ? 'var(--orange)' : entry.type === 'danger' ? 'var(--red)' : 'var(--text)'};">${escHtml(entry.message)}</span>
                             </div>
                         `).join('')
                     }

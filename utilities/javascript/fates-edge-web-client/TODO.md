@@ -97,6 +97,19 @@ Looking for what's actually left to build? The root [README's Roadmap](../../../
       ids, character tier and combat numbers are escaped or forced to numbers;
       message ids are `CSS.escape`d in selectors. The presence list no longer
       fetches avatars from ui-avatars.com (it sent every player's name there).
+      *Other people's text, second pass 2026-12-04.* The sync-conflict dialog
+      put the other device's whole record into a `<pre>` unescaped
+      (`JSON.stringify` leaves `<` alone), so a note on a shared character
+      ran as markup when the conflict appeared; it is escaped now, as is the
+      name in its heading. Also escaped: connected players' names, client id
+      and voice error on System Status; the GM session log (adventure titles,
+      secret subjects); pack install feedback, pack type and id; pack-supplied
+      witchcraft, monastic, cantor and cult names and colours on the Patron
+      page; and pack-supplied tradition, technique, talent, patron and gift
+      names in Spellcraft's selects. Checked and already safe: toasts, the
+      combat log, chat, the characters module's option lists, and the
+      recording log (written to files, never to the page). Remaining
+      `${...}` matches in the sweep are the app's own constants.
       The wiki was already sound (titles, categories, tags escaped; markdown
       through DOMPurify). Regression tests: `tests/unit/vtt-chat-safety.test.js`.
       Still open: the remaining modules (settings, docs, decks, kon-reh,

@@ -1058,10 +1058,10 @@ function buildPatronSections(patron) {
     // ─── Witchcraft ────────────────────────────────────────────
     if (patron.witchcraft) {
         const wc = patron.witchcraft;
-        const wcColor = wc.color || '#27ae60';
+        const wcColor = escHtml(wc.color || '#27ae60');
         html += `
             <div class="patron-detail-section" style="background:var(--bg2);border-radius:var(--radius);padding:0.8rem;border-inline-start:4px solid ${wcColor};">
-                <h3 style="margin:0 0 0.3rem 0;color:${wcColor};">🧹 ${wc.name || 'Witchcraft'}</h3>
+                <h3 style="margin:0 0 0.3rem 0;color:${wcColor};">🧹 ${escHtml(wc.name || 'Witchcraft')}</h3>
                 ${wc.description ? `<p style="margin:0.2rem 0;">${formatText(wc.description)}</p>` : ''}
                 ${wc.lore ? `<p style="margin:0.2rem 0;font-size:0.85rem;color:var(--text2);">${formatText(wc.lore)}</p>` : ''}
                 ${wc.signature_rite ? `<p style="margin:0.2rem 0;"><strong>Signature Rite:</strong> ${escHtml(wc.signature_rite)}</p>` : ''}
@@ -1088,10 +1088,10 @@ function buildPatronSections(patron) {
     // ─── Monastic Tradition ────────────────────────────────────
     if (patron.monastic_tradition) {
         const mt = patron.monastic_tradition;
-        const mtColor = mt.color || '#f39c12';
+        const mtColor = escHtml(mt.color || '#f39c12');
         html += `
             <div class="patron-detail-section" style="background:var(--bg2);border-radius:var(--radius);padding:0.8rem;border-inline-start:4px solid ${mtColor};">
-                <h3 style="margin:0 0 0.3rem 0;color:${mtColor};">⛩️ ${mt.name || 'Monastic Tradition'}</h3>
+                <h3 style="margin:0 0 0.3rem 0;color:${mtColor};">⛩️ ${escHtml(mt.name || 'Monastic Tradition')}</h3>
                 ${mt.description ? `<p style="margin:0.2rem 0;">${formatText(mt.description)}</p>` : ''}
                 ${mt.quote ? `<blockquote style="margin:0.2rem 0;padding:0.3rem 0.8rem;background:var(--bg3);border-radius:var(--radius);border-inline-start:3px solid ${mtColor};font-size:0.85rem;">${formatText(mt.quote)}</blockquote>` : ''}
                 ${mt.prerequisites ? `<p style="margin:0.2rem 0;"><strong>Prerequisites:</strong> ${escHtml(mt.prerequisites)}</p>` : ''}
@@ -1139,13 +1139,13 @@ function buildPatronSections(patron) {
                 <h3 style="margin:0 0 0.3rem 0;color:var(--gold);" data-i18n="feature.patrons.cantorsCults">🎶 Cantors & Cults</h3>
                 ${cc.cantors ? `
                     <div style="margin:0.2rem 0;">
-                        <strong>🎵 ${cc.cantors.name || 'Cantors'}:</strong>
+                        <strong>🎵 ${escHtml(cc.cantors.name || 'Cantors')}:</strong>
                         <p style="margin:0.1rem 0;">${formatText(safeString(cc.cantors.description))}</p>
                     </div>
                 ` : ''}
                 ${cc.cult ? `
                     <div style="margin:0.2rem 0;">
-                        <strong>🏛️ ${cc.cult.name || 'Cult'}:</strong>
+                        <strong>🏛️ ${escHtml(cc.cult.name || 'Cult')}:</strong>
                         <p style="margin:0.1rem 0;">${formatText(safeString(cc.cult.description))}</p>
                     </div>
                 ` : ''}

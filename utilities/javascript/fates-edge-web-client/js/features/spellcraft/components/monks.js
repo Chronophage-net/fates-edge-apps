@@ -589,7 +589,7 @@ export async function renderMonks(el) {
 
     // Build dropdown options for traditions
     const traditionOptionsHtml = allTraditions.map(t =>
-        `<option value="${t.patronId}" ${t.patronId === traditionId ? 'selected' : ''}>${t.patronIcon} ${t.patronName} – ${t.tradition.name}</option>`
+        `<option value="${escHtml(t.patronId)}" ${t.patronId === traditionId ? 'selected' : ''}>${escHtml(t.patronIcon)} ${escHtml(t.patronName)} – ${escHtml(t.tradition.name)}</option>`
     ).join('');
 
     // Meditation DV options
@@ -607,7 +607,7 @@ export async function renderMonks(el) {
         return missing === null;
     });
     const talentOptionsHtml = learnableTalents.map(t =>
-        `<option value="${t.id}">${t.name} (${t.xp} XP) — ${t.effect || t.description.substring(0, 40)}...</option>`
+        `<option value="${escHtml(t.id)}">${escHtml(t.name)} (${Number(t.xp) || 0} XP) — ${escHtml(t.effect || (t.description || '').substring(0, 40))}...</option>`
     ).join('');
 
     // Build technique dropdown for the current tradition
@@ -628,7 +628,7 @@ export async function renderMonks(el) {
             return true;
         });
         techniqueOptionsHtml = learnableLevels.map(l =>
-            `<option value="${l}">${labels[l]} — ${tradition.techniques[l]?.name || l} (${xpMap[l]} XP)</option>`
+            `<option value="${l}">${labels[l]} — ${escHtml(tradition.techniques[l]?.name || l)} (${xpMap[l]} XP)</option>`
         ).join('');
         if (!techniqueOptionsHtml) {
             techniqueOptionsHtml = `<option value="" data-i18n="feature.spellcraft.components.monks.allTechniquesLearned">All techniques learned!</option>`;
