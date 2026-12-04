@@ -896,15 +896,15 @@ function showConflictModal(conflicts) {
             <div class="modal-body">
                 ${conflicts.map(c => `
                     <div class="panel" style="margin-bottom: 1rem;">
-                        <h4>${c.type === 'character' ? 'Character' : 'Entity'} "${c.local.name || c.id}" was edited simultaneously.</h4>
+                        <h4>${c.type === 'character' ? 'Character' : 'Entity'} "${escHtml(c.local?.name || c.id)}" was edited simultaneously.</h4>
                         <div style="display: flex; gap: 1rem;">
                             <div style="flex: 1;">
                                 <strong>Your version:</strong>
-                                <pre style="white-space: pre-wrap; font-size: 0.85rem; background: var(--bg3); padding: 0.5rem;">${JSON.stringify(c.local, null, 2)}</pre>
+                                <pre style="white-space: pre-wrap; font-size: 0.85rem; background: var(--bg3); padding: 0.5rem;">${escHtml(JSON.stringify(c.local, null, 2))}</pre>
                             </div>
                             <div style="flex: 1;">
                                 <strong>Remote version:</strong>
-                                <pre style="white-space: pre-wrap; font-size: 0.85rem; background: var(--bg3); padding: 0.5rem;">${JSON.stringify(c.remote, null, 2)}</pre>
+                                <pre style="white-space: pre-wrap; font-size: 0.85rem; background: var(--bg3); padding: 0.5rem;">${escHtml(JSON.stringify(c.remote, null, 2))}</pre>
                             </div>
                         </div>
                     </div>

@@ -13,6 +13,7 @@
  * is broken.
  */
 
+import { escHtml } from '@core/utils.js';
 import {
     isConnectedToServer,
     getConnectionMode,
@@ -47,7 +48,7 @@ function statusDot(ok, label) {
 }
 
 function badge(text, color = 'blue') {
-    return `<span class="badge badge-${color}">${text}</span>`;
+    return `<span class="badge badge-${color}">${escHtml(text)}</span>`;
 }
 
 function capabilityRow(label, ok) {
@@ -171,7 +172,7 @@ async function buildStatusHtml() {
     const clientRows = clients.length
         ? clients.map(c => `
             <div class="status-row">
-                <span>${c.name || 'Unknown'}${looksLikeBot(c.name) ? ' ' + badge('🤖 possible bot', 'purple') : ''}</span>
+                <span>${escHtml(c.name || 'Unknown')}${looksLikeBot(c.name) ? ' ' + badge('🤖 possible bot', 'purple') : ''}</span>
                 ${badge(c.role || 'player', c.role === 'gm' ? 'gold' : 'blue')}
             </div>
         `).join('')
@@ -191,7 +192,7 @@ async function buildStatusHtml() {
                     <div class="status-row"><span>Status</span>${badge(server.connected ? 'Connected' : 'Disconnected', server.connected ? 'green' : 'red')}</div>
                     <div class="status-row"><span>Transport</span>${badge(server.mode, 'blue')}</div>
                     <div class="status-row"><span>Room</span>${badge(server.room || '—', 'blue')}</div>
-                    <div class="status-row"><span>Client ID</span><span class="text-muted small">${server.socketId || '—'}</span></div>
+                    <div class="status-row"><span>Client ID</span><span class="text-muted small">${escHtml(server.socketId || '—')}</span></div>
                 </div>
 
                 <div class="panel">
@@ -201,7 +202,7 @@ async function buildStatusHtml() {
                         <div class="status-row"><span>Muted</span>${badge(voice.status.muted ? 'Yes' : 'No', voice.status.muted ? 'gold' : 'green')}</div>
                         <div class="status-row"><span>Connected peers</span>${badge(String(voice.peerCount), 'blue')}</div>
                         <div class="status-row"><span>TURN (NAT traversal)</span>${voice.turnConfigured === null ? badge('Unknown', 'blue') : badge(voice.turnConfigured ? 'Available' : 'STUN-only', voice.turnConfigured ? 'green' : 'gold')}</div>
-                    ` : `<p class="text-muted small">Voice module unavailable: ${voice.error || 'unknown error'}</p>`}
+                    ` : `<p class="text-muted small">Voice module unavailable: ${escHtml(voice.error || 'unknown error')}</p>`}
                 </div>
 
                 <div class="panel">

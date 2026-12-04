@@ -388,7 +388,7 @@ export async function renderWitchcraft(el) {
                     <div>
                         <span style="font-weight:600;font-size:1.05rem;color:var(--gold);">Hedge Magic</span>
                         <span style="font-size:0.7rem;color:var(--text3);margin-inline-start:0.3rem;">${isWitch ? 'Witch' : hasHedgeAccess ? 'Hedge-Gifted' : 'Any character'}</span>
-                        ${witchcraftData ? `<span style="font-size:0.6rem;color:var(--text3);">· ${witchcraftData.patron.name}</span>` : ''}
+                        ${witchcraftData ? `<span style="font-size:0.6rem;color:var(--text3);">· ${escHtml(witchcraftData.patron.name)}</span>` : ''}
                     </div>
                 </div>
                 <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
@@ -471,7 +471,7 @@ function renderWeaver(witchcraftData, char) {
             ${signatureRite ? `<div style="font-size:0.75rem;color:var(--text2);"><strong>Signature Rite:</strong> ${signatureRite}</div>` : ''}
             ${hedgeGifts.length > 0 ? `
                 <div style="display:flex;gap:0.3rem;font-size:0.65rem;color:var(--text3);flex-wrap:wrap;margin-top:0.1rem;">
-                    ${hedgeGifts.map(g => `<span>🌿 ${g.name}</span>`).join(' · ')}
+                    ${hedgeGifts.map(g => `<span>🌿 ${escHtml(g.name)}</span>`).join(' · ')}
                 </div>
             ` : ''}
         </div>
@@ -522,7 +522,7 @@ function renderHedgeGiftsSection(gifts, uniqueGifts) {
                 <div style="display:flex;gap:0.2rem;align-items:center;">
                     <span style="font-size:0.6rem;color:var(--text3);">${gifts.length} learned</span>
                     <select id="witch-gift-select" style="font-size:0.6rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.05rem 0.3rem;max-width:140px;">
-                        ${uniqueGifts.map(g => `<option value="${g.id}">${g.name}</option>`).join('')}
+                        ${uniqueGifts.map(g => `<option value="${escHtml(g.id)}">${escHtml(g.name)}</option>`).join('')}
                     </select>
                     <button class="btn btn-xs btn-secondary" onclick="window.witchAddGiftFromSelect()" data-i18n="feature.spellcraft.components.witchcraft.add">+ Add</button>
                 </div>

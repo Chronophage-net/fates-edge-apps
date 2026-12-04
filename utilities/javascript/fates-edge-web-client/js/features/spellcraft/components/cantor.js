@@ -1114,7 +1114,7 @@ window.cantorToggleTalent = function(talentId) {
                 <div style="display:flex;flex-direction:column;gap:0.5rem;">
                     <p style="font-weight:600;">Choose a patron to bind to:</p>
                     <select id="bound-patron-select" style="padding:0.3rem;border-radius:var(--radius);background:var(--bg2);color:var(--text);border:1px solid var(--border);">
-                        ${allPatrons.map(p => `<option value="${p.id}">${p.icon || '🔮'} ${p.name || p.title}</option>`).join('')}
+                        ${allPatrons.map(p => `<option value="${escHtml(p.id)}">${escHtml(p.icon || '🔮')} ${escHtml(p.name || p.title)}</option>`).join('')}
                     </select>
                     <div style="display:flex;gap:0.5rem;">
                         <button class="btn btn-primary" id="bound-patron-confirm" data-i18n="feature.spellcraft.components.cantor.bind">Bind</button>

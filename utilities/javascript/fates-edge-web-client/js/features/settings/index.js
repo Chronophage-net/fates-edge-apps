@@ -617,12 +617,12 @@ export function render(el) {
                                 <div class="pack-info">
                                     <span class="pack-name">${escHtml(pack.name)}</span>
                                     <span class="pack-version">v${escHtml(pack.version)}</span>
-                                    <span class="pack-type">${pack.type}</span>
+                                    <span class="pack-type">${escHtml(pack.type)}</span>
                                     ${pack.theme ? `<span class="pack-type" title="This pack registers a theme: ${escHtml(pack.theme.label)}">🎨 theme</span>` : ''}
                                     <span class="pack-meta">${pack.author ? `by ${escHtml(pack.author)}` : ''} · ${new Date(pack.installed).toLocaleDateString()}</span>
                                 </div>
                                 <div class="flex">
-                                    <button class="btn btn-xs btn-danger uninstall-pack-btn" data-id="${pack.id}">🗑️ Uninstall</button>
+                                    <button class="btn btn-xs btn-danger uninstall-pack-btn" data-id="${escHtml(pack.id)}">🗑️ Uninstall</button>
                                 </div>
                             </div>
                         `).join('')}
@@ -1202,14 +1202,14 @@ async function handlePackInstall() {
     try {
         const result = await installPack(file);
         feedback.innerHTML = `
-            <span style="color:var(--green);">✅ Pack "${result.name}" v${result.version} installed successfully!</span>
+            <span style="color:var(--green);">✅ Pack "${escHtml(result.name)}" v${escHtml(result.version)} installed successfully!</span>
             <span class="text-muted small"> ${result.modules?.length || 0} modules, ${result.documents?.length || 0} documents</span>
         `;
         showToast(i18nText("feature.settings.packValueInstalled", { value0: result.name }, "Pack \"{{value0}}\" installed!"), 'success');
         fileInput.value = '';
         render(container);
     } catch (err) {
-        feedback.innerHTML = `<span style="color:var(--red);">❌ ${err.message}</span>`;
+        feedback.innerHTML = `<span style="color:var(--red);">❌ ${escHtml(err.message)}</span>`;
         showToast(i18nText("feature.settings.installFailedValue", { value0: err.message }, "Install failed: {{value0}}"), 'error');
     } finally {
         installBtn.disabled = false;
@@ -1663,7 +1663,7 @@ export function attachEvents() {
         const feedback = document.getElementById('pack-install-feedback');
         if (e.target.files && e.target.files.length > 0) {
             const file = e.target.files[0];
-            feedback.innerHTML = `<span class="text-muted">📎 Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)</span>`;
+            feedback.innerHTML = `<span class="text-muted">📎 Selected: ${escHtml(file.name)} (${(file.size / 1024).toFixed(1)} KB)</span>`;
         }
     });
     
