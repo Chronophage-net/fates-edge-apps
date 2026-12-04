@@ -3282,10 +3282,24 @@ body::before {
 
 /* --- misc --------------------------------------------------------------- */
 .vtt-timer {
-    display: flex; align-items: center; gap: 0.5rem;
-    padding: 0.3rem 0.4rem; border-radius: 6px; background: var(--vtt-surface2);
-    margin-bottom: 0.3rem;
+    display: flex; flex-direction: column; gap: 0.3rem;
+    padding: 0.4rem 0.6rem; border-radius: 6px; background: var(--vtt-surface2);
+    margin-bottom: 0.4rem; border: 1px solid transparent;
 }
+.vtt-timer.is-full { border-color: var(--red); }
+.vtt-timer-head { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.9rem; }
+.vtt-timer-name { font-weight: 600; }
+.vtt-timer-count { color: var(--vtt-text2); font-variant-numeric: tabular-nums; }
+.vtt-pips { display: flex; gap: 3px; flex-wrap: wrap; }
+.vtt-pip { flex: 1 1 0; min-width: 8px; max-width: 28px; height: 8px; border-radius: 2px; background: var(--bg4); }
+.vtt-pip.is-on { background: var(--vtt-gold); }
+.vtt-timer.is-full .vtt-pip.is-on { background: var(--red); }
+.vtt-timer-fills { font-size: 0.75rem; color: var(--vtt-text2); }
+.vtt-timer.is-full .vtt-timer-fills { color: var(--red); }
+.vtt-timer-actions { display: flex; gap: 0.25rem; justify-content: flex-end; }
+.vtt-timer-load { font-size: 0.8rem; color: var(--orange); margin-bottom: 0.4rem; }
+.vtt-timers-empty { text-align: center; padding: 0.8rem; color: var(--vtt-text2); font-size: 0.9rem; }
+.vtt-timer-form select { width: 100%; }
 .vtt-presence-details > summary {
     cursor: pointer; color: var(--vtt-text2); font-size: 0.85rem; padding: 0.2rem 0;
 }
@@ -4361,3 +4375,6 @@ button.vt-seat { background:none; border:0; padding:0; font:inherit; color:inher
 .gm-deck-table thead th { color:var(--text3); font-weight:600; }
 .gm-suit.is-hearts, .gm-suit.is-diamonds { color:var(--red); }
 .gm-deck-ranks { margin:0 0 .5rem; padding-inline-start:1.1rem; font-size:.82rem; }
+.chat-emote { padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--border); color: var(--vtt-text2, var(--text2)); }
+.chat-emote em { color: var(--text); }
+.chat-emote-time { font-size: 0.8rem; margin-inline-end: 0.5rem; color: var(--text3); }

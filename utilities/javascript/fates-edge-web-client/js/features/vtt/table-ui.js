@@ -1,4 +1,5 @@
 import { t as i18nText } from '@core/i18n.js';
+import { TIMER_KINDS, TIMER_LOAD, SEGMENT_CHOICES, normalizeTimer, tickAmount, applyTick } from '../timers/rules.js';
 
 // Localised labels (keys under feature.vtt.tableUi.*).
 const L = (key, fallback, params = null) => i18nText(`feature.vtt.tableUi.${key}`, params, fallback);
@@ -40,9 +41,10 @@ export function setupTableUI(root) {
     }
 }
 
+/** Same limits as the Timers page: a name, and 1–24 whole segments. */
 export function validTimerInput(name, segments) {
     return typeof name === 'string' && name.trim().length > 0 && name.trim().length <= 100
-        && Number.isInteger(segments) && segments >= 1 && segments <= 60;
+        && Number.isInteger(segments) && segments >= 1 && segments <= 24;
 }
 
 export function showTimerForm(root, onCreate) {
@@ -52,9 +54,13 @@ export function showTimerForm(root, onCreate) {
     if (existing) { existing.querySelector('input').focus(); return; }
     const form = document.createElement('form');
     form.className = 'vtt-timer-form';
-    form.setAttribute('aria-label', 'Create scene timer');
-    form.innerHTML = `<label>Timer name<input name="timerName" value="Scene Timer" maxlength="100" required></label>
-        <label>Segments (1–60)<input name="segments" type="number" value="6" min="1" max="60" step="1" required></label>
+    form.setAttribute('aria-label', L('formLabel', 'Create scene timer'));
+    const kinds = Object.entries(TIMER_KINDS).map(([id, k]) => `<option value="${id}" ${id === 'threat' ? 'selected' : ''}>${k.icon} ${escapeText(i18nText(`feature.timers.kind.${id}.label`, null, k.label))}</option>`).join('');
+    form.innerHTML = `<label>${escapeText(L('timerName', 'Timer name'))}<input name="timerName" value="" placeholder="${escapeText(L('namePh', 'The guards come back, the bridge gives way…'))}" maxlength="100" required></label>
+        <label>${escapeText(L('segments', 'Segments (1–24)'))}<input name="segments" type="number" value="6" min="1" max="24" step="1" list="vtt-seg-choices" required></label>
+        <datalist id="vtt-seg-choices">${SEGMENT_CHOICES.map(n => `<option value="${n}"></option>`).join('')}</datalist>
+        <label>${escapeText(L('kind', 'Kind'))}<select name="kind">${kinds}</select></label>
+        <label>${escapeText(L('whenItFills', 'When it fills (optional)'))}<input name="consequence" maxlength="200"></label>
         <p role="alert" hidden></p>
         <div class="vtt-btn-row"><button type="submit" class="btn btn-gold" data-i18n="feature.vtt.table-ui.createTimer">Create timer</button><button type="button" class="btn" data-i18n="feature.vtt.table-ui.cancel">Cancel</button></div>`;
     form.querySelector('[type="button"]').addEventListener('click', () => { form.remove(); button.focus(); });
@@ -65,10 +71,10 @@ export function showTimerForm(root, onCreate) {
         if (!validTimerInput(name, segments)) {
             const error = form.querySelector('[role="alert"]');
             error.hidden = false;
-            error.textContent = i18nText("feature.vtt.table-ui.enterANameAndAWholeNumber", null, "Enter a name and a whole number of segments from 1 to 60.");
+            error.textContent = i18nText("feature.vtt.table-ui.enterANameAndAWholeNumber", null, "Enter a name and a whole number of segments from 1 to 24.");
             return;
         }
-        onCreate({name, segments, current:0});
+        onCreate(newTableTimer({ name, segments, kind: form.elements.kind?.value || 'clock', consequence: form.elements.consequence?.value || '' }));
         form.remove();
         button.focus();
     });
@@ -121,3 +127,63 @@ export function renderMiniTrackerHtml(trackerState, { selectedName = '', rangeBe
     return `<div class="text-muted text-sm" style="margin-bottom:0.3rem;">${escapeText(L('round', 'Round {{value0}}', { value0: trackerState.round || 0 }))} · ${escapeText(waiting ? L('pcsYetToAct', 'PCs yet to act: {{value0}}', { value0: waiting }) : L('everyoneActed', 'every PC has acted'))}</div>
         <div class="vtt-mini-list">${rows}</div>`;
 }
+
+// ─── Scene timers panel (shared) ────────────────────────────────────────────
+
+/**
+ * The timers the table sees: scene timers in play. Shelved ones are out of
+ * play, and campaign clocks are the GM's long game (faction plans, the season
+ * turning), not something to put in front of the players mid-scene.
+ */
+export function tableTimers(timers = []) {
+    return timers.filter(t => t && t.active !== false && t.scope !== 'campaign');
+}
+
+/** HTML for the VTT timer list. GMs get +2 / +1 / −1 buttons (data-vtt-tick). */
+export function renderTableTimersHtml(timers = [], { isGM = false } = {}) {
+    const list = tableTimers(timers);
+    if (!list.length) return `<div class="empty-state vtt-timers-empty">${escapeText(L('noTimers', '⏱️ No timers in play'))}</div>`;
+    const running = list.filter(t => (t.current || 0) < (t.segments || 1)).length;
+    const warn = running > TIMER_LOAD
+        ? `<div class="vtt-timer-load" role="status">⚠️ ${escapeText(L('load', '{{value0}} running: the SRD suggests no more than {{value1}} at once.', { value0: running, value1: TIMER_LOAD }))}</div>` : '';
+    return warn + list.map(t => {
+        const kind = TIMER_KINDS[t.kind] || TIMER_KINDS.clock;
+        const segs = Math.max(1, Number(t.segments) || 1), cur = Math.max(0, Math.min(segs, Number(t.current) || 0));
+        const full = cur >= segs;
+        const id = escapeText(String(t.id));
+        const pips = Array.from({ length: segs }, (_, i) => `<span class="vtt-pip${i < cur ? ' is-on' : ''}"></span>`).join('');
+        return `
+            <div class="vtt-timer${full ? ' is-full' : ''}">
+                <div class="vtt-timer-head">
+                    <span class="vtt-timer-name"><span aria-hidden="true">${kind.icon}</span> ${escapeText(t.name || 'Timer')}</span>
+                    <span class="vtt-timer-count">${cur}/${segs}</span>
+                </div>
+                <div class="vtt-pips" role="progressbar" aria-valuemin="0" aria-valuemax="${segs}" aria-valuenow="${cur}" aria-label="${escapeText(t.name || 'Timer')}">${pips}</div>
+                ${t.consequence ? `<div class="vtt-timer-fills">${escapeText(full ? L('full', 'Full: {{value0}}', { value0: t.consequence }) : L('whenFills', 'When it fills: {{value0}}', { value0: t.consequence }))}</div>` : ''}
+                ${isGM ? `<div class="vtt-timer-actions">
+                    <button type="button" class="btn btn-xs btn-ghost" data-vtt-tick="clean" data-id="${id}" title="${escapeText(L('tickClean', 'Clean Success: +2'))}">+2</button>
+                    <button type="button" class="btn btn-xs btn-ghost" data-vtt-tick="partial" data-id="${id}" title="${escapeText(L('tickPartial', 'Partial, or a Story Beat: +1'))}">+1</button>
+                    <button type="button" class="btn btn-xs btn-ghost" data-vtt-tick="back" data-id="${id}" title="${escapeText(L('tickBack', 'Wind back one'))}">−1</button>
+                </div>` : ''}
+            </div>`;
+    }).join('');
+}
+
+/** Tick a timer in the list by id. Returns { timer, justFilled } or null. */
+export function tickTableTimer(timers = [], id, result = 'partial') {
+    const t = timers.find(x => String(x.id) === String(id));
+    if (!t) return null;
+    const { justFilled } = applyTick(t, tickAmount(result));
+    return { timer: t, justFilled };
+}
+
+/** A new scene timer from the VTT form, normalised like every other timer. */
+export function newTableTimer({ name, segments, kind = 'clock', consequence = '' }) {
+    return normalizeTimer({
+        id: `timer_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`,
+        name: String(name).trim().slice(0, 80), segments, kind, consequence: String(consequence || '').trim().slice(0, 200),
+        current: 0, active: true, scope: 'scene', createdAt: new Date().toISOString(),
+    });
+}
+
+export { SEGMENT_CHOICES };

@@ -7,11 +7,11 @@ describe('VTT timer input', () => {
     it('accepts named timers with whole-number segments', () => {
         assert(validTimerInput('Scene', 6));
         assert(validTimerInput(' One ', 1));
-        assert(validTimerInput('Long', 60));
+        assert(validTimerInput('Long', 24));
     });
     it('rejects blank names, oversized names and invalid segment counts', () => {
         for (const name of ['', '  ', 'x'.repeat(101), null]) assert(!validTimerInput(name, 6));
-        for (const count of [0, -1, 1.5, 61, NaN, Infinity, '6']) assert(!validTimerInput('Scene', count));
+        for (const count of [0, -1, 1.5, 25, NaN, Infinity, '6']) assert(!validTimerInput('Scene', count));
     });
     it('is safe when the table has unmounted', () => {
         showTimerForm(null, () => { throw new Error('must not create'); });
@@ -23,7 +23,7 @@ describe('VTT local timer and message integration', () => {
     const local = readFileSync(new URL('../../js/features/vtt/vtt-local.js', import.meta.url), 'utf8');
     it('persists new timers through the state API', () => {
         const block=local.slice(local.indexOf("case 'vtt-add-timer':"),local.indexOf("case 'vtt-scene-end':"));
-        assert(block.includes('addTimer(timer)'));
+        assert(block.includes('commitTimers('));
         assert(block.includes('showTimerForm(container'));
         assert(!block.includes('prompt('));
     });
