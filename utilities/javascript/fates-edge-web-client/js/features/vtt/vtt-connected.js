@@ -701,6 +701,21 @@ function postVttRoll(result, { attr, skill, dv, pos, boons = 0, note = '', range
 // SLASH COMMANDS – uses selected character
 // ============================================================
 
+/**
+ * The GM tells the room about the roster and the table's timers. Only those:
+ * this used to send the whole local state ({ state: getState() }), which
+ * every other client then merged into its own -- one reconnect could
+ * overwrite a player's data with the GM's, notes and all. Players don't
+ * send it at all; their own character reaches the room through the
+ * character push (and the server accepts only a claimed character from them).
+ */
+function syncTableToRoom() {
+    if (!tableIsGM()) return;
+    try {
+        sendEvent({ type: 'state-updated', characters: getCharacters(), timers: getState().timers || [] });
+    } catch (e) { /* ignore */ }
+}
+
 function handleSlash(text) {
     const isGM = isGmLikeRole(getMyStoredRole());
     runSlash(text, {
@@ -951,10 +966,8 @@ function setupWebSocketSync() {
     // whether the bot itself has TTS configured at all.
     initTtsNarration();
 
-    try {
-        sendEvent({ type: 'state-updated', state: getState() });
-    } catch (e) { /* ignore */ }
-    
+    syncTableToRoom();
+
     const chars = getCharacters();
     vttStore.updateCharacters(chars);
     vttStore.updateTimers(getState().timers || []);
@@ -975,6 +988,11 @@ function setupWebSocketSync() {
         if (isDestroyed) return;
         if (data && data.characters && Array.isArray(data.characters)) {
             receiveCharacters(data.characters);
+        }
+        // The table's timers as the GM last set them. The GM's own list is
+        // the source of truth on the GM's screen, so only players take these.
+        if (data && Array.isArray(data.timers) && !tableIsGM()) {
+            vttStore.updateTimers(data.timers);
         }
         if (data && data.deckRemaining !== undefined) {
             deckState.remaining = data.deckRemaining;
@@ -1027,7 +1045,7 @@ function setupWebSocketSync() {
         } else if (data && data.state && data.state.characters && Array.isArray(data.state.characters)) {
             receiveCharacters(data.state.characters);
         }
-        if (data && data.timers) {
+        if (data && Array.isArray(data.timers) && !tableIsGM()) {
             vttStore.updateTimers(data.timers);
         }
     };
@@ -1513,9 +1531,7 @@ function setupWebSocketSync() {
     const connectHandler = () => {
         if (isDestroyed) return;
         const state = getState();
-        try {
-            sendEvent({ type: 'state-updated', state: state });
-        } catch (e) { /* ignore */ }
+        syncTableToRoom();
         const chars = getCharacters();
         vttStore.updateCharacters(chars);
         vttStore.updateTimers(state.timers || []);
@@ -1589,7 +1605,8 @@ function updateGMUI() {
     // Timer and scene controls follow the role as it changes mid-session.
     const timerRow = q('#vtt-timer-gm-row');
     if (timerRow) timerRow.hidden = !tableIsGM();
-    vttStore.updateTimers([...(getState().timers || [])]);
+    // Redraw the list so tick buttons follow the role; a player keeps the room's timers.
+    vttStore.updateTimers(tableIsGM() ? [...(getState().timers || [])] : [...(vttStore.state.timers || [])]);
 
     const requestsContainer = q('#gm-requests');
     const requestsList = q('#gm-requests-list');
@@ -1808,7 +1825,7 @@ function attachEvents() {
                 }).finally(() => {
                     vttStore.updateCharacters(getCharacters());
                     resetCombatScene();
-                    try { sendEvent({ type: 'state-updated', state: getState() }); } catch (e) { /* ignore */ }
+                    syncTableToRoom();
                     sendMessage(i18nText('feature.vtt.vtt-connected.sceneEndedChat', null, '🌅 The scene ends: Boons drop to 2 and once-per-scene talents come back.'), 'System', 'all');
                     showToast(i18nText("feature.vtt.vtt-connected.sceneEndedBoonsTrimmed", null, "Scene ended, boons trimmed."), 'info');
                 });

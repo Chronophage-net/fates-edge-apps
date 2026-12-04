@@ -1,3 +1,14 @@
+## Unreleased — socket server: room state sync
+
+### Fixed
+- **A client's whole local state reached everyone in the room.** When the web client opened the VTT, connected or reconnected, it sent `state-updated` carrying its entire local state. The server relayed that message unchanged, and every other client deep-merged it into its own data. One player opening the VTT could overwrite the GM's campaign, notes and characters, and a GM reconnecting handed players the GM's notes, threats and adventure data. The server now never relays a `state` blob (`server/state-sync.js`), so older clients are protected too. The web client no longer merges one, and only the GM sends the roster and the table's timers.
+- **Any player could replace the room's roster** with `state-updated`, despite ROLES.md's "own claimed character only". A GM or Co-GM may replace the roster; characters players have claimed stay, with their owner. A Player may update only their claimed character, and anything else is refused with `CHARACTER_EDIT_DENIED`. Nobody can claim a character by writing `ownerId`.
+- **Syncing broke character lookups and claims.** The roster rebuilt by `state-updated` was keyed by the exact name, while the rest of the server keys characters by lower-cased name, and every record lost its claim. After any client synced, lookups by name failed and players could no longer edit their own characters. Both transports now go through the room's own `setCharacters`/`updateCharacter`.
+
+### Added
+- The table's scene timers are kept on the room. The GM's ticks and new timers are stored as well as relayed, and late joiners get them in `room-joined`/`room-state` and `sync-request`, so a player arriving mid-scene sees the clocks in play. Only GM-like roles can set them. They're cut down to known fields and sane numbers, and campaign and shelved timers are dropped before they are stored or sent.
+- Tests: `tests/state-sync.test.js` (roster, claims, ownership, spectators, timers) and `tests/state-sync-live.test.js` (both transports against a running server: no state blob relayed, players denied, late joiner gets the timers).
+
 ## [5.16.0] - 2026-11-26
 
 Installation, consoles, live room status and socket-message fixes, on

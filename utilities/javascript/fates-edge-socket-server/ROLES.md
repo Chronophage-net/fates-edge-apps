@@ -43,6 +43,7 @@ Only the GM seat itself is capped at exactly one; the diagram's downward arrows 
 | Draw/shuffle the deck or Crown Spread | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Read deck history | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Edit any character | ✅ | ✅ | ❌ | Own claimed character only | ❌ |
+| Set the table's scene timers (`state-updated` with `timers`) | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Kick / ban / unban a client | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Set/clear room password | ✅ | ✅ | ❌ | ❌ | ❌ |
 | GM-only / secret adventure state | ✅ | ✅ | ❌ | ❌ | ❌ |
@@ -53,6 +54,8 @@ Only the GM seat itself is capped at exactly one; the diagram's downward arrows 
 | Claim / release a character | n/a (doesn't need one) | n/a | n/a | ✅ | ❌ |
 | Chat, roll, signal voice, or update presence | ✅ | ✅ | ✅ | ✅ | ❌ |
 | Draw/update the whiteboard or send generic game events | ✅ | ✅ | ✅ | ✅ | ❌ |
+
+`state-updated` is open to players and GMs alike, but what it may change is decided per character in `server/state-sync.js`. A GM or Co-GM may replace the roster; claimed characters stay, with their owner. A Player may update only the character they have claimed. Anything else is refused with `CHARACTER_EDIT_DENIED`. Only the accepted characters, and the GM's scene timers, are relayed to the room. The raw message never is, so a client's local state (notes, campaign, GM data) cannot reach other clients this way. Campaign and shelved timers are dropped before they are stored or relayed, and late joiners receive the table's timers with `room-joined`/`room-state`.
 
 The three seat-management rows (promote/demote Co-GM/Assistant GM, transfer GM, delete/reset room) are gated by a strict `role === 'gm'` check (`security.canManageGmSeat()`) — everything else a GM can do, a Co-GM can also do, via `security.isGmLike(role)`. `assistant-gm` is deliberately **not** in `isGmLike()`'s set. It receives only the explicit story-authority event set used for narration (including deck draws, TTS, and assistant suggestions); character edits, roster control, secrets, and changes to the shared adventure record remain unavailable.
 

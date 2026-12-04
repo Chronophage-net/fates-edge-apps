@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const { buildSafeDict, isSafeModuleId, clampCount, clampString, MAX_NAME_LENGTH, sanitizeCharacterSelection, isGmLike, createConnectionMessageLimiter, checkEventPermission, permissionDeniedMessage } = require('./security.js');
 const adventure = require('./adventure.js');
+const stateSync = require('./state-sync.js');
 const timers = require('./timers.js'); // NEW: ad-hoc timers -- deliberately separate from adventure.js, see server/timers.js header
 const auth = require('./auth.js');
 const turn = require('./turn.js');
@@ -419,7 +420,9 @@ function setupSocketIO(io, appConfig) {
                 // missing) when MAX_CHAT_HISTORY=0 disables the feature,
                 // so older clients that don't check for the field's
                 // presence still behave correctly either way.
-                chatHistory: currentRoom.chatHistory || []
+                chatHistory: currentRoom.chatHistory || [],
+                // The table's scene timers, so a late joiner sees the clocks in play.
+                timers: stateSync.getTableTimers(currentRoom)
             });
 
             // Broadcast with sender exclusion
@@ -989,18 +992,14 @@ function setupSocketIO(io, appConfig) {
             if (!socket.room) return socket.emit('error', { message: 'Not in a room' });
             const r = room.rooms.get(socket.room);
             if (!r) return socket.emit('error', { message: 'Room not found' });
-
-            // If the update contains a characters array, store it in r.characters
-            if (data.state && data.state.characters && Array.isArray(data.state.characters)) {
-                r.characters = buildSafeDict(data.state.characters, c => c && c.name);
-            } else if (data.characters && Array.isArray(data.characters)) {
-                // Also support direct characters field
-                r.characters = buildSafeDict(data.characters, c => c && c.name);
+            // Only what this client may change is stored, and only that is
+            // relayed: never the raw message (see server/state-sync.js).
+            const res = stateSync.applyStateUpdate(r, socket.clientData, data, room);
+            if (res.denied.length) {
+                socket.emit('error', { code: 'CHARACTER_EDIT_DENIED', message: 'You can only update your own claimed character.', characters: res.denied.slice(0, 10) });
             }
-
-            r.lastActivity = Date.now();
-            // Broadcast to all clients in the room (including sender)
-            room.broadcastToRoom(socket.room, 'state-updated', data, socket.id);
+            if (!res.payload) return;
+            room.broadcastToRoom(socket.room, 'state-updated', res.payload, socket.id);
         });
 
         // ─── Sync requests ──────────────────────────────────────────
@@ -1013,9 +1012,10 @@ function setupSocketIO(io, appConfig) {
             // Send whiteboard state
             socket.emit('sync-state', { state: r.whiteboard || {}, timestamp: Date.now() });
             // Also send characters if present
-            if (r.characters) {
+            if (r.characters || stateSync.getTableTimers(r).length) {
                 socket.emit('state-updated', {
-                    characters: Object.values(r.characters),
+                    characters: r.characters ? Object.values(r.characters) : [],
+                    timers: stateSync.getTableTimers(r),
                     timestamp: Date.now()
                 });
             }

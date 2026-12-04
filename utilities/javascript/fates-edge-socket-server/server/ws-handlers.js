@@ -13,6 +13,7 @@ const deck = require('./deck.js');
 const logger = require('./logger.js').createLogger(process.env.LOG_LEVEL || 'INFO');
 const { buildSafeDict, clampCount, isSafeModuleId, clampString, MAX_NAME_LENGTH, sanitizeCharacterSelection, isGmLike, createConnectionMessageLimiter, checkEventPermission, permissionDeniedMessage } = require('./security.js');
 const adventure = require('./adventure.js');
+const stateSync = require('./state-sync.js');
 const timers = require('./timers.js'); // NEW: ad-hoc timers -- deliberately separate from adventure.js, see server/timers.js header
 const auth = require('./auth.js');
 const turn = require('./turn.js');
@@ -200,6 +201,8 @@ function setupWSS(wss, appConfig) {
             // Rolling chat window -- see room.js's recordChatMessage() and
             // the matching field on socketio-handlers.js's 'room-joined'.
             chatHistory: currentRoom.chatHistory || [],
+            // The table's scene timers, so a late joiner sees the clocks in play.
+            timers: stateSync.getTableTimers(currentRoom),
             timestamp: Date.now()
         };
         if (currentRoom.data?.region) {
@@ -1127,23 +1130,14 @@ async function handleSetRoomPassword(ws, roomState, data) {
 
 // ─── CHARACTER SYNC: store full characters ──────────────────────────
 function handleStateUpdated(ws, roomState, data) {
-    if (data.state && data.state.characters && Array.isArray(data.state.characters)) {
-        roomState.characters = buildSafeDict(data.state.characters, c => c && c.name);
-    } else if (data.characters && Array.isArray(data.characters)) {
-        roomState.characters = buildSafeDict(data.characters, c => c && c.name);
-    } else if (data.updates && typeof data.updates === 'object') {
-        if (!roomState.characters) roomState.characters = {};
-        for (const [name, charData] of Object.entries(data.updates)) {
-            roomState.characters[name] = { 
-                ...roomState.characters[name], 
-                ...charData,
-                playerName: charData.playerName || roomState.characters[name]?.playerName || null
-            };
-        }
+    // Only what this client may change is stored, and only that is relayed:
+    // never the raw message (see server/state-sync.js).
+    const res = stateSync.applyStateUpdate(roomState, ws.clientData, data, room);
+    if (res.denied.length) {
+        ws.send(JSON.stringify({ type: 'error', code: 'CHARACTER_EDIT_DENIED', message: 'You can only update your own claimed character.', characters: res.denied.slice(0, 10) }));
     }
-
-    roomState.lastActivity = Date.now();
-    room.broadcastToRoom(roomState.code, 'state-updated', data, ws.clientId);
+    if (!res.payload) return;
+    room.broadcastToRoom(roomState.code, 'state-updated', res.payload, ws.clientId);
 }
 
 // ─── DECK HANDLERS ──────────────────────────────────────────────────
@@ -1279,10 +1273,11 @@ function handleSyncRequest(ws, roomState) {
         state: roomState.whiteboard || {},
         timestamp: Date.now()
     }));
-    if (roomState.characters) {
+    if (roomState.characters || stateSync.getTableTimers(roomState).length) {
         ws.send(JSON.stringify({
             type: 'state-updated',
-            characters: Object.values(roomState.characters),
+            characters: roomState.characters ? Object.values(roomState.characters) : [],
+            timers: stateSync.getTableTimers(roomState),
             timestamp: Date.now()
         }));
     }
