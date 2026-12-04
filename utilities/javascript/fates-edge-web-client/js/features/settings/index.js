@@ -1279,7 +1279,12 @@ function initSyncUI() {
                 }
             }
         } else {
-            statusEl.innerHTML = '🔴 Disconnected';
+            // A dropped table reconnects by itself: say so, and say when it gave up.
+            statusEl.textContent = status?.wsStatus === 'reconnecting'
+                ? i18nText('feature.settings.reconnecting', null, '🟠 Connection lost. Reconnecting…')
+                : status?.wsStatus === 'failed'
+                    ? i18nText('feature.settings.reconnectFailed', null, '❌ Lost the connection. Connect again when the server is back.')
+                    : '🔴 Disconnected';
             statusEl.className = 'sync-status disconnected';
             if (badgeEl) {
                 badgeEl.textContent = i18nText("feature.settings.disconnected", null, "🔴 Disconnected");
@@ -1300,8 +1305,9 @@ function initSyncUI() {
     updateSyncStatus(tableStatus());
     if (!tableStatusSubscribed) {
         tableStatusSubscribed = true;
-        for (const event of ['connected', 'disconnected', 'player-joined', 'player-left', 'gm_role_update', 'role_update']) {
-            onWSEvent(event, () => updateTableStatus());
+        for (const event of ['connected', 'disconnected', 'error', 'player-joined', 'player-left', 'gm_role_update', 'role_update']) {
+            // Deferred: on a drop, the retry is scheduled just after 'disconnected' fires.
+            onWSEvent(event, () => setTimeout(() => updateTableStatus(), 0));
         }
     }
     updateTableStatus = () => updateSyncStatus(tableStatus());
@@ -1312,7 +1318,7 @@ let updateTableStatus = () => {};
 
 /** The Live Campaign panel's view of the table connection. */
 function tableStatus() {
-    return { isConnected: isWSConnected(), campaignCode: getRoomCode(), clientId: getSocketId(), clients: getTableClients() };
+    return { isConnected: isWSConnected(), wsStatus: getWSStatus(), campaignCode: getRoomCode(), clientId: getSocketId(), clients: getTableClients() };
 }
 
 // ============================================================

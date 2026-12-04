@@ -2170,6 +2170,8 @@
     "settings.confirmNewPassword": "Confirm new password",
     "settings.connect": "🔗 Connect",
     "settings.connected": "🟢 Connected",
+    "settings.reconnecting": "🟠 Connection lost. Reconnecting…",
+    "settings.reconnectFailed": "❌ Lost the connection. Connect again when the server is back.",
     "settings.connectedToCampaign": "Connected to campaign!",
     "settings.connectedToValueAsValueConnectionExpires": "Connected to {{value0}} as {{value1}}. Connection expires at {{value2}}.",
     "settings.connectingToValue": "Connecting to {{value0}}…",

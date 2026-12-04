@@ -543,6 +543,8 @@ export function connectWebSocket(room = null, url = null, managed = null) {
                 const delay = config.reconnectInterval * reconnectAttempts;
                 console.log(`🔄 Reconnecting in ${delay}ms (attempt ${reconnectAttempts}/${CONFIG.MAX_RECONNECT})...`);
                 
+                // Settings reads this to say "reconnecting", not just "disconnected".
+                wsStatus = 'reconnecting';
                 reconnectTimer = setTimeout(() => {
                     connectWebSocket(roomName, wsUrl, managed);
                 }, delay);
