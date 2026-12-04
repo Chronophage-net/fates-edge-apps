@@ -5,6 +5,7 @@
 const WebSocket = require('ws');
 const { CONFIG, colors, getApiBaseUrl, userConfig } = require('./config');
 const S = require('./state');
+const proto = require('./protocol');
 const { printSystemMessage, promptAgain } = require('./output');
 const { handleMessage } = require('./messages');
 
@@ -30,7 +31,7 @@ function connectToServer(url = S.serverUrl, room = S.roomCode) {
             S.ws.send(JSON.stringify({
                 type: 'handshake',
                 campaignCode: S.roomCode,
-                password: S.password,
+                password: S.password || undefined,
                 // NEW: optional -- omitted/invalid tokens just mean an
                 // anonymous join, exactly as before. See /login, /register.
                 authToken: userConfig.authToken || undefined,
@@ -54,6 +55,10 @@ function connectToServer(url = S.serverUrl, room = S.roomCode) {
             S.connected = false;
             S.myClientId = null;
             printSystemMessage(`Disconnected (${code} - ${reason || 'No reason'})`);
+            if (proto.isFinalClose(code)) {
+                if (/password/i.test(String(reason))) printSystemMessage('Set the room password with /password <password> (or /connect <url> <room> <password>) and connect again.', colors.yellow);
+                return;   // refused: retrying can't help
+            }
             if (code !== 1000) scheduleReconnect();
         });
 

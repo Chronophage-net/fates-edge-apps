@@ -341,6 +341,12 @@ function handleMessage(msg) {
             printSystemMessage(`Server: ${msg.message || msg.code || 'error'}`, msg.code === 'GM_CONFLICT' ? colors.yellow : colors.red);
             break;
 
+        // The server refused a command this role can't use (e.g. timers, deck
+        // or adventure commands as a Player). It used to vanish silently.
+        case 'permission-denied':
+            printSystemMessage(`⛔ ${msg.message || `Not allowed: ${msg.event}`}`, colors.red);
+            break;
+
         case 'kicked':
             printSystemMessage(`⚠️ You were removed from the room: ${msg.reason || 'no reason given'}.`, colors.red);
             S.reconnectAttempts = CONFIG.maxReconnectAttempts;   // don't bounce straight back in

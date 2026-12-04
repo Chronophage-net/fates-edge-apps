@@ -4,6 +4,7 @@
  * its own prompt (async work), otherwise the caller redraws it.
  */
 const S = require('../state');
+const proto = require('../protocol');
 const { printAdhocTimers, printSystemMessage } = require('../output');
 const { colors } = require('../config');
 const { sendMessage } = require('../connection');
@@ -18,24 +19,22 @@ function timerCommand({ args }) {
     const timerArgs = args.slice(1);
     switch (timerSub) {
         case 'add': {
-            const name = timerArgs[0];
-            const segments = parseInt(timerArgs[1]);
-            const description = timerArgs.slice(2).join(' ') || '';
-            if (!name || isNaN(segments)) { printSystemMessage('Usage: /timer add <name> <segments> [description]', colors.red); break; }
+            const parsed = proto.parseTimerAdd(timerArgs);
+            if (parsed.error) { printSystemMessage('Usage: /timer add <name> <segments> [description]  e.g. /timer add The bridge gives way 6', colors.red); break; }
+            const { name, segments, description } = parsed;
             sendMessage('adhoc-timer-create', { name, segments, description });
             printSystemMessage(`⏱️ Creating timer "${name}" (${segments} segments)...`, colors.cyan);
             break;
         }
         case 'tick': {
-            const name = timerArgs[0];
-            const amount = timerArgs[1] !== undefined ? parseInt(timerArgs[1]) : 1;
+            const { name, amount } = proto.parseNameAmount(timerArgs);
             if (!name) { printSystemMessage('Usage: /timer tick <name> [amount]', colors.red); break; }
             sendMessage('adhoc-timer-tick', { ref: name, amount });
             printSystemMessage(`⏱️ Ticking timer "${name}" by ${amount}...`, colors.cyan);
             break;
         }
         case 'remove': {
-            const name = timerArgs[0];
+            const name = timerArgs.join(' ');
             if (!name) { printSystemMessage('Usage: /timer remove <name>', colors.red); break; }
             sendMessage('adhoc-timer-remove', { ref: name });
             printSystemMessage(`⏱️ Removing timer "${name}"...`, colors.cyan);

@@ -386,6 +386,7 @@
     "adventure-manager.shelvedTimers": "Shelved ({{value0}}): kept with their progress, not ticked until they matter again.",
     "adventure-manager.timerBringBack": "Bring back into play",
     "adventure-manager.timerShelve": "Shelve until it matters again",
+    "adventure-manager.timerShelvedToast": "Shelved to keep three timers running: {{value0}}. Its progress is kept; ▶ brings it back.",
     "app.ac12": "AC12",
     "app.anErrorOccurredPleaseTryAgain": "❌ An error occurred. Please try again.",
     "app.anXCardWasCalledAtThe": "🛑 An X-Card was called at the table — scene paused.",

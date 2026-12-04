@@ -91,3 +91,19 @@ describe('Socket.IO admission lifecycle', () => {
         }
     });
 });
+
+describe('GM seat token across a reload', () => {
+    it('is kept in sessionStorage per room and dropped when the seat is handed on', async () => {
+        const store = new Map();
+        globalThis.sessionStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) };
+        try {
+            const ws = await import(`../../js/core/websocket.js?seat=${Date.now()}`);
+            ws.rememberGmSeat('live', 'gm', 'tok-1');
+            assertEqual(JSON.parse(store.get('fates-edge-gm-seats')).LIVE, 'tok-1');
+            const reloaded = await import(`../../js/core/websocket.js?seat2=${Date.now()}`);
+            assertEqual(reloaded.gmSeatFor('LIVE'), 'tok-1');
+            reloaded.rememberGmSeat('LIVE', 'player');
+            assertEqual(JSON.parse(store.get('fates-edge-gm-seats')).LIVE, undefined);
+        } finally { delete globalThis.sessionStorage; }
+    });
+});

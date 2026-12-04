@@ -51,8 +51,17 @@ let socketSession = null;
 // after a dropped connection, rejoining with it gets the seat back. Without
 // it, a player who took GM mid-session came back as a Player: Socket.IO
 // rejoined with the role first joined as, plain WebSocket with none.
-// Memory only, per tab, per room.
-const gmSeats = new Map(); // ROOM -> token
+// Per tab, per room.
+// Kept in sessionStorage so a page reload (same tab) can reclaim the seat
+// while the server still holds it; never localStorage, which other tabs share.
+const SEAT_STORE = 'fates-edge-gm-seats';
+const gmSeats = new Map((() => {
+    try { return Object.entries(JSON.parse(globalThis.sessionStorage?.getItem(SEAT_STORE) || '{}')).filter(([, v]) => typeof v === 'string'); }
+    catch { return []; }
+})()); // ROOM -> token
+function saveGmSeats() {
+    try { globalThis.sessionStorage?.setItem(SEAT_STORE, JSON.stringify(Object.fromEntries(gmSeats))); } catch { /* storage unavailable */ }
+}
 const seatKey = (room) => String(room || '').trim().toUpperCase();
 export function gmSeatFor(room) { return gmSeats.get(seatKey(room)) || null; }
 // The code typed to join, which the server's room id may not match.
@@ -63,6 +72,7 @@ export function rememberGmSeat(room, role, token) {
         if (!key) continue;
         if (role === 'gm' && typeof token === 'string' && token) gmSeats.set(key, token);
         else if (role !== 'gm') gmSeats.delete(key);
+        saveGmSeats();
     }
 }
 let socketInitGeneration = 0;

@@ -105,4 +105,31 @@ function parseCheckArgs(args = []) {
     };
 }
 
-module.exports = { chatFrom, roleUpdateTarget, timerView, QUIET_EVENTS, rollLine, rollDataFor, parseCheckArgs };
+/**
+ * "/timer add The bridge gives way 6 It collapses": the name runs up to the
+ * first whole number (the segments); the rest is the description. Names
+ * used to be one word, so most real timer names couldn't be made.
+ */
+function parseTimerAdd(words = []) {
+    const i = words.findIndex(w => /^\d+$/.test(w));
+    if (i < 1) return { error: 'usage' };
+    return { name: words.slice(0, i).join(' '), segments: Number(words[i]), description: words.slice(i + 1).join(' ') };
+}
+
+/** "Name of timer [+N|-N|N]": a trailing number is the amount (default 1). */
+function parseNameAmount(words = [], fallback = 1) {
+    const w = [...words];
+    let amount = fallback;
+    if (w.length > 1 && /^[+-]?\d+$/.test(w[w.length - 1])) amount = Number(w.pop());
+    return { name: w.join(' '), amount };
+}
+
+/**
+ * Close codes after which reconnecting can't help: refused admission
+ * (invalid room code, kicked, banned, wrong password, room full or not
+ * invited, invalid bot seat). Retrying a wrong password five times only
+ * repeated the refusal.
+ */
+function isFinalClose(code) { return code >= 4000 && code <= 4004; }
+
+module.exports = { parseTimerAdd, parseNameAmount, isFinalClose, chatFrom, roleUpdateTarget, timerView, QUIET_EVENTS, rollLine, rollDataFor, parseCheckArgs };
