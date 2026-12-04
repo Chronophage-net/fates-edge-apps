@@ -49,11 +49,11 @@ describe('Bestiary loader integration', () => {
         let calls = 0;
         globalThis.fetch = async () => { calls++; return { ok: true, json: async () => payload }; };
         try {
-            assertEqual((await loadBestiaryData({ refresh: true })).length, 257);
+            assertEqual((await loadBestiaryData({ refresh: true })).length, payload.data.length);
             assertEqual(calls, 1);
-            assertEqual((await loadBestiaryData()).length, 257);
+            assertEqual((await loadBestiaryData()).length, payload.data.length);
             assertEqual(calls, 1);
-            assertEqual((await loadBestiaryData({ refresh: true })).length, 257);
+            assertEqual((await loadBestiaryData({ refresh: true })).length, payload.data.length);
             assertEqual(calls, 2);
         } finally {
             globalThis.fetch = previousFetch;
