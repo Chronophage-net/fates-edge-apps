@@ -30,7 +30,7 @@ import { RANGE_BAND_OPTIONS, RANGE_BAND_LABEL_MAP } from '@features/characters/r
 import { showToast } from '@components/Toast.js';
 import { announce } from '@core/a11y-announce.js';
 import { escHtml } from '@core/utils.js';
-import { setShareStatus, shareFailureReason, characterUpdates } from '@core/share-status.js';
+import { setShareStatus, shareOutcome, characterUpdates, getShareKey, charactersToShare } from '@core/share-status.js';
 import { getMyStoredRole, isGmLikeRole, isReadOnlyRole } from '@core/feature-toggles.js';
 import {
     isConnectedToServer,
@@ -41,7 +41,6 @@ import {
     offEvent,
     getRoomCode,
     getSocketId,
-    getApiBaseUrl,
     drawCards,
     shuffleDeck,
     drawCrownSpread,
@@ -754,59 +753,26 @@ function handleSlash(text) {
 // ============================================================
 
 /**
- * Send this device's characters to the room. The footer shows the outcome
- * (core/share-status.js); only the server's answer marks them shared.
- * `interactive` is true when the person pressed Retry: only then may this
- * ask for an API key. It used to prompt() from a background edit or while
- * joining.
+ * Send this device's characters to the table over the socket this browser
+ * is seated on. The footer shows the outcome (core/share-status.js); only
+ * the server's answer marks them shared. This used to POST to the REST API
+ * with the server's admin API key, which players had to be given.
  */
-export async function pushCharactersToServer({ interactive = false } = {}) {
-    if (!isConnectedToServer() || isReadOnlyRole()) { setShareStatus('idle'); return; }
-    const roomCode = getRoomCode();
-    if (!roomCode || typeof roomCode !== 'string' || roomCode.trim() === '') { setShareStatus('idle'); return; }
-
-    const updates = characterUpdates(getState().characters, getClientName());
-    if (Object.keys(updates).length === 0) { setShareStatus('idle'); return; }
-
-    let apiKey = localStorage.getItem('fates-edge-api-key');
-    if (!apiKey && interactive) {
-        const input = prompt(i18nText("feature.vtt.vtt-connected.enterTheServerAPIKeyOrLeave", null, "Enter the server API key (or leave blank if not required):"), '');
-        apiKey = input?.trim() || '';
-        if (apiKey) localStorage.setItem('fates-edge-api-key', apiKey);
-    }
-    if (!apiKey) {
-        setShareStatus('failed', { reason: i18nText('feature.vtt.vtt-connected.shareNeedsApiKey', null, 'Sharing characters needs the server API key. Press Retry to enter it.') });
-        return;
-    }
-
-    let apiBase = getApiBaseUrl();
-    if (apiBase && typeof apiBase === 'string') {
-        apiBase = apiBase.split('?')[0].replace(/\/+$/, '');
-        if (apiBase === '') apiBase = null;
-    }
-    const endpoint = apiBase
-        ? `${apiBase}/rooms/${roomCode}/characters/update`
-        : `${window.location.origin || ''}/api/rooms/${roomCode}/characters/update`;
-
+export function pushCharactersToServer() {
+    if (!isConnectedToServer() || isReadOnlyRole()) { setShareStatus('idle'); return Promise.resolve(); }
+    const roster = getState().characters || [];
+    const playing = charactersToShare(roster, { gm: isGmLikeRole(getMyStoredRole()), playingIds: vttStore.getSelectedCharacterIds() });
+    if (playing.length === 0) { setShareStatus(roster.some(c => c?.name) ? 'choose' : 'idle'); return Promise.resolve(); }
+    const characters = characterUpdates(playing, getClientName());
     setShareStatus('sending');
-    try {
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey },
-            body: JSON.stringify({ updates })
+    return new Promise(resolve => {
+        sendWSMessage({ type: 'character-share', characters, shareKey: getShareKey() }, response => {
+            const { state, reason } = shareOutcome(response);
+            if (state === 'failed') console.warn('[VTT] Characters not shared:', reason);
+            setShareStatus(state, { reason });
+            resolve();
         });
-        if (response.ok) {
-            setShareStatus('shared');
-        } else {
-            console.warn(`❌ Failed to push characters: ${response.status} ${await response.text()}`);
-            // A refused key is forgotten, so Retry asks for it again.
-            if (response.status === 401 || response.status === 403) localStorage.removeItem('fates-edge-api-key');
-            setShareStatus('failed', { reason: shareFailureReason(response.status) });
-        }
-    } catch (e) {
-        console.warn('❌ Error pushing characters:', e);
-        setShareStatus('failed', { reason: i18nText('feature.vtt.vtt-connected.shareUnreachable', null, 'The server could not be reached. Your characters are safe on this device.') });
-    }
+    });
 }
 
 // ============================================================
@@ -841,6 +807,8 @@ function scheduleCharacterPush() {
 }
 
 onCharacterChange(() => scheduleCharacterPush());
+// Choosing who you play changes what is shared (and releases the rest).
+vttStore.subscribe('selectedCharacterIds', () => scheduleCharacterPush());
 // Sharing on joining is started by app.js's setupShareStatus(), which also
 // loads this module then: the VTT's own connect handler only ran while the
 // VTT was open.

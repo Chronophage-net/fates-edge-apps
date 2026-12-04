@@ -11,7 +11,7 @@ const { STORY_AUTHORITY_EVENTS, GM_GATED_EVENTS, SPECTATOR_READ_EVENTS, checkEve
 const participantEvents = new Set([
     'chat-message', 'roll-result', 'roll-dice', 'event', 'presence',
     'x-card-raised', 'x-card-resumed',
-    'character-select', 'claim-character', 'release-character',
+    'character-select', 'claim-character', 'release-character', 'character-share',
     'whiteboard-update', 'whiteboard-ping', 'sync-state', 'state-updated',
     'operation', 'operation_ack', 'media_recording',
     'voice-offer', 'voice-answer', 'voice-ice-candidate', 'voice-status',

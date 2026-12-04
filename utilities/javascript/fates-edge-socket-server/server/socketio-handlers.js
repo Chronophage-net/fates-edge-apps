@@ -543,6 +543,14 @@ function setupSocketIO(io, appConfig) {
             cb(result);
         });
 
+        socket.on('character-share', (data, callback) => {
+            const cb = typeof callback === 'function' ? callback : () => {};
+            if (!socket.room) return cb({ ok: false, error: 'Not in a room' });
+            const r = room.rooms.get(socket.room);
+            if (!r) return cb({ ok: false, error: 'Room not found' });
+            cb(room.shareCharacters(r, r.clients.get(socket.id), data && data.characters, data && data.shareKey));
+        });
+
         socket.on('release-character', (data, callback) => {
             const cb = typeof callback === 'function' ? callback : () => {};
             if (!socket.room) return cb({ ok: false, error: 'Not in a room' });

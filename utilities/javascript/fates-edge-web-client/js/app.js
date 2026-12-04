@@ -712,8 +712,8 @@ function setupShareStatus() {
     if (!box) return;
     const text = box.querySelector('.share-text');
     const retry = document.getElementById('share-retry');
-    const share = (options) => import('./features/vtt/vtt-connected.js')
-        .then(m => m.pushCharactersToServer(options))
+    const share = () => import('./features/vtt/vtt-connected.js')
+        .then(m => m.pushCharactersToServer())
         .catch(e => console.warn('[share] could not start sharing', e));
     const time = at => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
@@ -725,14 +725,21 @@ function setupShareStatus() {
             sending: i18nText('feature.app.shareSending', null, 'Sharing with the table…'),
             shared: i18nText('feature.app.shared', { value0: at ? time(at) : '' }, 'Shared with the table {{value0}}'),
             failed: `${i18nText('feature.app.shareFailed', null, 'Not shared.')} ${reason}`,
+            choose: i18nText('feature.app.shareChoose', null, 'Not shared: choose who you are playing at the table.'),
         }[state] || '';
         text.textContent = label;
         box.title = state === 'failed'
             ? i18nText('feature.app.shareKept', null, 'Your characters are saved on this device; Retry, or your next change, sends them again.')
             : i18nText('feature.app.shareExplain', null, 'Saved means saved on this device. Shared means the table\'s server has accepted this device\'s characters; its copy is replaced by yours each time.');
-        retry.hidden = state !== 'failed';
+        retry.hidden = state !== 'failed' && state !== 'choose';
+        retry.textContent = state === 'choose'
+            ? i18nText('feature.app.shareChooseButton', null, 'Choose')
+            : i18nText('feature.app.shareRetry', null, 'Retry');
     };
-    retry.addEventListener('click', () => share({ interactive: true }));
+    retry.addEventListener('click', () => {
+        if (box.dataset.state === 'choose') { window.location.hash = 'vtt'; return; }
+        share();
+    });
     onShareStatus(render);
     onWSEvent('connected', () => share());
     onWSEvent('disconnected', () => setShareStatus('idle'));
