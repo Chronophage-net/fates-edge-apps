@@ -27,7 +27,7 @@
  * file or know it exists.
  */
 
-import { isConnectedToServer, onEvent } from './websocket.js';
+import { isConnectedToServer, onEvent, getMyTableRole } from './websocket.js';
 import { t } from './i18n.js';
 
 const DISABLED_KEY = 'fates-edge-disabled-features';
@@ -142,9 +142,22 @@ onEvent('disconnected', () => {
 // On (re)connect: force a re-render too. Role defaults back to 'player'
 // until a fresh 'gmRoleUpdate'/'presenceUpdate' says otherwise — safe
 // default, and it self-corrects the moment the real update arrives.
-onEvent('connected', () => {
+onEvent('connected', (data) => {
+    // The role comes with the connection: the DOM events above only fire
+    // while the VTT is open, so joining from Settings left every GM check
+    // on the stale stored role.
+    if (data?.role) setMyStoredRole(data.role);
     document.dispatchEvent(new CustomEvent('featureVisibilityChanged', { detail: { connected: true } }));
 });
+
+// Seat changes (taking or handing over GM, a GM promoting someone):
+// core/websocket.js keeps this client's role; mirror it.
+for (const event of ['gm_role_update', 'role_update']) {
+    onEvent(event, () => {
+        const role = getMyTableRole();
+        if (role) setMyStoredRole(role);
+    });
+}
 
 /**
  * Whether a given feature should currently be shown/enabled in THIS
