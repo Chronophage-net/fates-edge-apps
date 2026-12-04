@@ -33,18 +33,19 @@
     }
   ],
   "succession_shadow_timer": {
-    "name": "The Himadri Foothills's Reckoning",
+    "name": "The Ninth Seal",
     "max_segments": 6,
+    "premise": "Not a succession crisis. The pressure on the sealed fragment, which rises whenever the people who keep it go cold, hungry, or unrelieved.",
     "advance_on": [
-      "Whiteout occurs in play (+1)",
-      "Landslide occurs in play (+1)",
-      "Ninth Echo Heard occurs in play (+1)",
-      "Breath Shortage occurs in play (+1)",
+      "Relief fails to reach the Seal-Keeper before a pass closes (+1)",
+      "Someone answers the warm voice: an offering taken, a crack widened, a lamp left lit at the seal (+1)",
+      "A dead name is spoken aloud in a pass, or the ninth echo on the Bridge of Nine Echoes is answered (+1)",
+      "Miners, High Folk, and the Seal-Keeper part ways over a route, a supply, or a duty, with no one left to carry it (+1)",
       "The GM spends 2 SB to introduce a related complication (+1)"
     ],
     "thresholds": {
-      "3": "The Himadri Foothills's institutions strain visibly — social rolls tied to authority suffer -1 die.",
-      "6": "A serious challenge to legitimate authority emerges in The Himadri Foothills, forcing the question of who truly rules."
+      "3": "The Seal-Keeper can no longer leave the seal, even to bargain for relief. Warm tools turn up in unheated rooms, and any roll to get the mine, the High Folk, and the seal working together takes -1 die.",
+      "6": "The seal opens a hand’s width. What it holds reaches past the temple into the shafts and the nearer passes, and the voice offering warmth can now be heard by anyone who is cold enough. Closing it again takes all three peoples at once; none of them can do it alone."
     },
     "stirrs_table": [
       {
