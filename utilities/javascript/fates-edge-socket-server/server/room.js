@@ -591,6 +591,115 @@ function canEditCharacter(room, client, name) {
     return room.characterClaims[client.userId] === normalizeCharKey(name);
 }
 
+// ---------- Sharing characters over the table connection ----------
+// Players used to push their sheets through POST /api/rooms/:code/
+// characters/update, which needs the server's admin API key -- a key no
+// player should hold. They now share over the socket they are seated on.
+//
+// Who may overwrite a character: a GM or Co-GM, always. Anyone else only a
+// character they shared first. Guests have no account, so a guest proves it
+// is the same browser with a random share key it keeps; only its hash is
+// stored, and never on the character record (which is broadcast). A
+// character claimed by an account, or one the GM put on the roster, cannot
+// be overwritten by a player.
+const crypto = require('crypto');
+const MAX_SHARED_CHARACTERS = 12;
+const SHARE_COUNTERS = ['harm', 'fatigue', 'obligation', 'boons', 'leash', 'corruption'];
+const MAX_AVATAR_LENGTH = 256 * 1024;
+// A player's character they stopped sharing: free for anyone to take.
+const RELEASED = 'released';
+
+function sharedFields(data) {
+    const d = data && typeof data === 'object' ? data : {};
+    const int = (v, lo, hi, fallback) => {
+        const n = Math.round(Number(v));
+        return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fallback;
+    };
+    const out = {};
+    for (const field of SHARE_COUNTERS) out[field] = int(d[field], 0, 99, 0);
+    const attrs = d.attributes && typeof d.attributes === 'object' ? d.attributes : {};
+    out.attributes = Object.fromEntries(Object.keys(DEFAULT_ATTRIBUTES).map(k => [k, int(attrs[k], 1, 10, DEFAULT_ATTRIBUTES[k])]));
+    const skills = d.skills && typeof d.skills === 'object' ? d.skills : {};
+    out.skills = Object.fromEntries(Object.keys(skills)
+        .filter(k => !UNSAFE_KEYS.has(k) && k.length <= MAX_NAME_LENGTH)
+        .slice(0, 40)
+        .map(k => [k, int(skills[k], 0, 10, 0)]));
+    out.avatar = typeof d.avatar === 'string' && d.avatar.length <= MAX_AVATAR_LENGTH ? d.avatar : null;
+    out.playerName = typeof d.playerName === 'string' ? d.playerName.slice(0, MAX_NAME_LENGTH) : '';
+    out.patron = typeof d.patron === 'string' ? d.patron.slice(0, 80) : null;
+    return out;
+}
+
+/**
+ * Share a client's characters with the room. `updates` maps character name
+ * to its sheet; `shareKey` is the guest's own random key. Returns
+ * { ok, shared: [names], refused: { name: reason } }; ok is false only when
+ * nothing could be considered at all.
+ */
+function shareCharacters(room, client, updates, shareKey) {
+    if (!client) return { ok: false, error: 'Client not found' };
+    if (isSpectator(client.role)) return { ok: false, error: 'Spectators can watch but cannot share characters.' };
+    if (!updates || typeof updates !== 'object' || Array.isArray(updates)) return { ok: false, error: 'No characters to share' };
+    const gm = isGmLike(client.role);
+    const validKey = typeof shareKey === 'string' && shareKey.length >= 16 && shareKey.length <= 128;
+    const me = client.userId != null
+        ? `user:${client.userId}`
+        : validKey ? `key:${crypto.createHash('sha256').update(shareKey).digest('hex')}` : null;
+    if (!gm && !me) return { ok: false, error: 'Missing share key' };
+
+    if (!room.characterShareOwners) room.characterShareOwners = Object.create(null);
+    const claimedBy = Object.create(null);
+    for (const [userId, key] of Object.entries(room.characterClaims || {})) claimedBy[key] = userId;
+
+    const shared = [];
+    const refused = Object.create(null);
+    const names = Object.keys(updates);
+    for (const [i, name] of names.entries()) {
+        if (i >= MAX_SHARED_CHARACTERS) { refused[name] = `At most ${MAX_SHARED_CHARACTERS} characters can be shared at once.`; continue; }
+        if (!name || typeof name !== 'string' || name.length > MAX_NAME_LENGTH || UNSAFE_KEYS.has(name)) { refused[name] = 'Invalid character name.'; continue; }
+        const key = normalizeCharKey(name);
+        if (UNSAFE_KEYS.has(key)) { refused[name] = 'Invalid character name.'; continue; }
+        if (!gm) {
+            const existing = room.characters ? room.characters[key] : null;
+            const owner = room.characterShareOwners[key] === RELEASED ? 'free' : room.characterShareOwners[key];
+            const accountOwner = existing && existing.ownerId != null ? String(existing.ownerId) : claimedBy[key];
+            if (accountOwner != null && `user:${accountOwner}` !== me) { refused[name] = 'Another player at this table has a character with this name.'; continue; }
+            if (owner && owner !== 'free' && owner !== me) { refused[name] = 'Another player at this table has a character with this name.'; continue; }
+            // An unowned record (from a loaded campaign, or shared before
+            // ownership was kept) may be taken back by the player it was
+            // shared under; anything else unowned is the GM's.
+            if (!owner && accountOwner == null && existing && !(existing.playerName && existing.playerName === client.name)) {
+                refused[name] = 'The GM has a character with this name on the roster.'; continue;
+            }
+            room.characterShareOwners[key] = me;
+        }
+        const fields = sharedFields(updates[name]);
+        // The seat's name, not whatever the payload claims.
+        if (!gm || !fields.playerName) fields.playerName = client.name || fields.playerName;
+        if (updateCharacter(room, name, { name, ...fields })) shared.push(name);
+        else refused[name] = 'Could not save this character.';
+    }
+
+    // What a player shares is what they are playing: a character they
+    // shared before but no longer send is released (the record stays), so
+    // another player can take it -- otherwise the first player to join
+    // with the starter roster held all three.
+    if (!gm) {
+        const keep = new Set(names.map(n => typeof n === 'string' ? normalizeCharKey(n) : ''));
+        for (const [key, owner] of Object.entries(room.characterShareOwners)) {
+            if (owner === me && !keep.has(key)) room.characterShareOwners[key] = RELEASED;
+        }
+    }
+
+    if (shared.length) {
+        room.lastActivity = Date.now();
+        // The same broadcast the REST route sends: the AI GM bot and other
+        // clients refresh their view of the party from it.
+        broadcastToRoom(room.code, 'state-updated', { characters: getCharacters(room), timestamp: Date.now() });
+    }
+    return { ok: true, shared, refused };
+}
+
 // ---------- Broadcast ----------
 let io = null;
 function setIo(ioInstance) { io = ioInstance; }
@@ -839,6 +948,8 @@ module.exports = {
     claimCharacter,
     releaseCharacter,
     canEditCharacter,
+    shareCharacters,
+    sharedFields,
     setIo,
     broadcastToRoom,
     deliverWhisper,

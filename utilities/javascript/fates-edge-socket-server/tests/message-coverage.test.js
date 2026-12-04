@@ -31,7 +31,7 @@ const ioHandles = e => ioSource.includes(`socket.on('${e}'`) || relayBlock.inclu
 // its callers), under the names that actually go out on the wire.
 const PLAYER_EVENTS = [
     'chat-message', 'roll-result', 'roll-dice', 'event', 'presence', 'character-select',
-    'claim-character', 'release-character', 'whiteboard-update', 'whiteboard-ping',
+    'claim-character', 'release-character', 'character-share', 'whiteboard-update', 'whiteboard-ping',
     'sync-state', 'state-updated', 'x-card-raised', 'x-card-resumed',
     'voice-offer', 'voice-answer', 'voice-ice-candidate', 'voice-status', 'media_recording',
     'turn-credentials-request', 'get-clients', 'sync-request', 'deck-history', 'module-list',

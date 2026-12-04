@@ -12,6 +12,16 @@
 // letting the server silently drop it after the fact.
 export const MAX_CONTROLLED_CHARACTERS = 6;
 
+// Who this browser is playing, kept across reloads: it is what gets shared
+// with the table (core/share-status.js's charactersToShare).
+const PLAYING_AS_KEY = 'fates-edge-playing-as';
+function loadPlayingAs() {
+  try {
+    const ids = JSON.parse(globalThis.localStorage?.getItem(PLAYING_AS_KEY) || '[]');
+    return Array.isArray(ids) ? ids.filter(id => typeof id === 'string' || typeof id === 'number').slice(0, MAX_CONTROLLED_CHARACTERS) : [];
+  } catch { return []; }
+}
+
 class VTTStore {
   constructor() {
     this.state = {
@@ -30,9 +40,10 @@ class VTTStore {
       // client claiming/driving" set used by Remote mode; when Remote is
       // off the two are always kept in lockstep (0 or 1 entries).
       selectedCharacterId: null,
-      selectedCharacterIds: [],
+      selectedCharacterIds: loadPlayingAs(),
       remoteEnabled: false,
     };
+    this.state.selectedCharacterId = this.state.selectedCharacterIds[0] ?? null;
     this.subscribers = new Map();
     this._nextId = 1;
   }
@@ -56,6 +67,9 @@ class VTTStore {
         this.state[key] = value;
         changedKeys.push(key);
       }
+    }
+    if (changedKeys.includes('selectedCharacterIds')) {
+      try { globalThis.localStorage?.setItem(PLAYING_AS_KEY, JSON.stringify(this.state.selectedCharacterIds || [])); } catch { /* storage unavailable */ }
     }
     for (const key of changedKeys) {
       if (this.subscribers.has(key)) {

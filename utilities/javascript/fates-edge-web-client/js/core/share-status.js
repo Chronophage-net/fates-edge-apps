@@ -10,6 +10,7 @@
  *   sending  sent, no answer yet
  *   shared   the server accepted it (`at` is when)
  *   failed   not shared (`reason` says why); Retry sends it again
+ *   choose   a player with several characters hasn't said who they play
  *
  * This device's copy is kept whatever happens, so a failure loses nothing:
  * the next change, or Retry, sends the whole roster again.
@@ -40,16 +41,45 @@ export function onShareStatus(listener) {
     return () => listeners.delete(listener);
 }
 
-/** The reason to show for a refused push, from the HTTP status. */
-export function shareFailureReason(httpStatus) {
-    if (httpStatus === 401 || httpStatus === 403) return 'The server refused the API key. Press Retry to enter it again.';
-    if (httpStatus === 404) return 'The server does not know this room.';
-    if (httpStatus >= 500) return 'The server had a problem. Try again shortly.';
-    return `The server refused the update (${httpStatus}).`;
+const SHARE_KEY = 'fates-edge-share-key';
+
+/**
+ * This browser's random share key. The server lets a player overwrite only
+ * characters they shared first; a guest has no account, so this key is how
+ * it knows the same browser came back. It is sent only to the table's
+ * server, which keeps a hash of it.
+ */
+export function getShareKey(storage = globalThis.localStorage) {
+    let key = storage?.getItem(SHARE_KEY);
+    if (!key || key.length < 16) {
+        const bytes = new Uint8Array(24);
+        globalThis.crypto.getRandomValues(bytes);
+        key = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+        storage?.setItem(SHARE_KEY, key);
+    }
+    return key;
 }
 
 /**
- * The roster as the server's character-update endpoint takes it. Attributes
+ * The status a 'character-share' answer means: shared only when the server
+ * accepted every character; otherwise failed, saying which and why.
+ */
+export function shareOutcome(response) {
+    if (!response || response.error === 'Request timeout') {
+        return { state: 'failed', reason: 'The server did not answer. Your characters are safe on this device.' };
+    }
+    if (response.error === 'Not connected') return { state: 'idle' };
+    if (response.type === 'permission-denied') return { state: 'failed', reason: response.message || 'The server refused.' };
+    if (!response.ok) return { state: 'failed', reason: response.error || 'The server refused.' };
+    const refused = Object.entries(response.refused || {});
+    if (refused.length === 0) return { state: 'shared' };
+    const [[name, why]] = refused;
+    const more = refused.length > 1 ? ` (and ${refused.length - 1} more)` : '';
+    return { state: 'failed', reason: `${name}${more}: ${why}` };
+}
+
+/**
+ * The roster as the server's 'character-share' takes it. Attributes
  * are flat (char.body, ...) in the client; this used to read
  * char.attributes.Body, which the client never sets (its mirror is
  * lowercase), so every character reached the server with 2 in everything.
@@ -76,4 +106,20 @@ export function characterUpdates(characters, playerName) {
         };
     }
     return updates;
+}
+
+/**
+ * Which characters this browser shares. A GM shares the whole roster. A
+ * player shares who they are playing (chosen at the table, or the starter
+ * Quick Start handed them), or their only character; with several and none
+ * chosen, nothing -- the starter roster gives every player the same three,
+ * and the server lets the first to share a name keep it.
+ */
+export function charactersToShare(characters, { gm = false, playingIds = [] } = {}) {
+    const roster = (characters || []).filter(c => c?.name);
+    if (gm) return roster;
+    const chosen = new Set((playingIds || []).map(String));
+    const playing = roster.filter(c => chosen.has(String(c.id)));
+    if (playing.length) return playing;
+    return roster.length === 1 ? roster : [];
 }

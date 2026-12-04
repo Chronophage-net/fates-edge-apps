@@ -1015,6 +1015,8 @@ function renderQuickStartConfirmation(overlayEl, { character, adventure }) {
     });
   });
   card.querySelector('[data-action="enter-game"]')?.addEventListener('click', () => {
+    // The character just handed over is who this player is playing.
+    if (character?.id) selectForTable(character.id);
     overlayEl.remove();
     overlayShown = false;
     overlayEl.restoreWelcomeView?.();

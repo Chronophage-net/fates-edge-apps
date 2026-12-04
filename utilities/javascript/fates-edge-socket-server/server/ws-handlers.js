@@ -290,6 +290,8 @@ function setupWSS(wss, appConfig) {
                         requires: denied.requires,
                         message: permissionDeniedMessage(denied),
                         code: 'PERMISSION_DENIED',
+                        // A request waiting on an answer gets this one.
+                        ...(typeof data.requestId === 'string' && { requestId: data.requestId }),
                         timestamp: Date.now()
                     }));
                     return;
@@ -344,6 +346,15 @@ function setupWSS(wss, appConfig) {
                         const { characterId, character } = data || {};
                         if (!characterId || !character) { respond({ ok: false, error: 'Missing characterId or character' }); break; }
                         respond(room.claimCharacter(currentRoom, clientEntry, characterId, character));
+                        break;
+                    }
+
+                    // Players share their sheets here (room.shareCharacters);
+                    // the REST route needs the admin API key.
+                    case 'character-share': {
+                        const clientEntry = currentRoom.clients.get(clientId);
+                        const result = room.shareCharacters(currentRoom, clientEntry, data && data.characters, data && data.shareKey);
+                        ws.send(JSON.stringify({ type: 'character-share-response', requestId: data.requestId, ...result }));
                         break;
                     }
 

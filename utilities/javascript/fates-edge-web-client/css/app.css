@@ -549,6 +549,7 @@ h1, h2, h3, h4, h5, h6 {
 .footer-share[data-state="sending"] .share-dot { background: var(--gold); animation: pulse 1s infinite; }
 .footer-share[data-state="failed"] .share-dot { background: var(--accent-red); }
 .footer-share[data-state="failed"] .share-text { color: var(--text); }
+.footer-share[data-state="choose"] .share-dot { background: var(--gold); }
 .footer-share-retry {
     margin-inline-start: auto;
     min-height: 24px;
