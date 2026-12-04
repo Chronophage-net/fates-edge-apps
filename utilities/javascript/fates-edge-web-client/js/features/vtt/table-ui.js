@@ -105,8 +105,8 @@ export function renderMiniTrackerHtml(trackerState, { selectedName = '', rangeBe
         } else if (c.type === 'adversary' && c.puzzle) {
             pills.push(`<span class="text-sm" title="${escapeText(L('puzzleTitle', 'Ends by its Resolution, not by Harm'))}">🧩</span>`);
         } else if (c.type === 'adversary' && c.resilienceMax) {
-            pills.push(`<span class="text-sm" style="color:var(--red);" title="Resilience left" data-i18n-attr="title:feature.vtt.table-ui.resilienceLeft">R${c.resilience}/${c.resilienceMax}</span>`);
-            if (c.dealsHarm) pills.push(`<span class="text-muted text-sm" title="Harm it deals — your defense DV" data-i18n-attr="title:feature.vtt.table-ui.harmItDealsYourDefenseDV">⚔${c.dealsHarm}</span>`);
+            pills.push(`<span class="text-sm" style="color:var(--red);" title="Resilience left" data-i18n-attr="title:feature.vtt.table-ui.resilienceLeft">R${Number(c.resilience) || 0}/${Number(c.resilienceMax) || 0}</span>`);
+            if (c.dealsHarm) pills.push(`<span class="text-muted text-sm" title="Harm it deals — your defense DV" data-i18n-attr="title:feature.vtt.table-ui.harmItDealsYourDefenseDV">⚔${Number(c.dealsHarm) || 0}</span>`);
         } else if (c.harm > 0) {
             pills.push(`<span class="text-sm" style="color:var(--red);" title="Harm level" data-i18n-attr="title:feature.vtt.table-ui.harmLevel">H${c.harm}</span>`);
         }

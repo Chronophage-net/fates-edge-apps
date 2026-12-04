@@ -87,6 +87,20 @@ Looking for what's actually left to build? The root [README's Roadmap](../../../
       established that user-supplied content — character names, wiki entries, adventure
       titles, VTT chat — routes through it. Worth a pass module by module; the VTT and
       wiki paths are the ones that carry other people's text.
+      *VTT and wiki done 2026-12-04.* Fixed: roll and deck details from other
+      clients went into `innerHTML` as sent (a crafted roll outcome ran script
+      at every seat); the GM's name in the GM panel was unescaped; anyone
+      could label a message "System" and get the rich HTML set, so System
+      cards now allow formatting only (no images, links, ids or data
+      attributes) and only a server-verified GM keeps the rich set, and
+      without DOMPurify they are escaped rather than regex-filtered; client
+      ids, character tier and combat numbers are escaped or forced to numbers;
+      message ids are `CSS.escape`d in selectors. The presence list no longer
+      fetches avatars from ui-avatars.com (it sent every player's name there).
+      The wiki was already sound (titles, categories, tags escaped; markdown
+      through DOMPurify). Regression tests: `tests/unit/vtt-chat-safety.test.js`.
+      Still open: the remaining modules (settings, docs, decks, kon-reh,
+      dashboard), which mostly render this device's own data.
 - [x] `target="_blank"` links in the home module were missing `rel="noopener noreferrer"`.
       Fixed.
 - [x] **`data/lock-reset.json` is no longer tracked.** Added to

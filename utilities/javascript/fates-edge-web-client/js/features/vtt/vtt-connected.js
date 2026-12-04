@@ -283,7 +283,7 @@ export function sendMessage(text, sender, recipient = 'all', metadata = {}) {
         try {
             sendChatMessage(msg);
             setTimeout(() => {
-                const msgEl = q(`[data-msg-id="${msg.id}"]`);
+                const msgEl = q(`[data-msg-id="${CSS.escape(String(msg.id))}"]`);
                 if (msgEl) {
                     const statusEl = msgEl.querySelector('.msg-status');
                     if (statusEl) {
@@ -296,7 +296,7 @@ export function sendMessage(text, sender, recipient = 'all', metadata = {}) {
         } catch (error) {
             console.warn('[VTT Connected] Failed to send via WebSocket:', error);
             showToast(i18nText("feature.vtt.vtt-connected.messageFailedToSendCheckConnection", null, "Message failed to send. Check connection."), 'error');
-            const msgEl = q(`[data-msg-id="${msg.id}"]`);
+            const msgEl = q(`[data-msg-id="${CSS.escape(String(msg.id))}"]`);
             if (msgEl) {
                 const statusEl = msgEl.querySelector('.msg-status');
                 if (statusEl) {
@@ -2043,7 +2043,7 @@ export function render(el) {
         <div class="panel vtt-card gm-panel gm-panel--compact">
         <div class="vtt-card-header">
             <span class="vtt-card-title">👑 Game Master
-            <span id="gm-display" style="font-weight:600;font-size:0.95rem;color:var(--text2);">${gmState.currentGmName || 'None'}</span>
+            <span id="gm-display" style="font-weight:600;font-size:0.95rem;color:var(--text2);">${escHtml(gmState.currentGmName || 'None')}</span>
             <span id="gm-role-badge" class="vtt-stat-pill gm-badge">${seatLabel(gmState.myRole)}</span>
             </span>
             <span id="gm-actions" class="vtt-btn-row">
