@@ -25,6 +25,7 @@ import { getFeatureAccess, getFeatureLockMessage, watchFeatureVisibility } from 
 import { lockApp, initLocalLock } from './core/local-lock.js';
 import { escHtml } from './core/utils.js';
 import { sendEvent, onWSEvent, isConnectedToServer } from './core/websocket.js';
+import { onShareStatus, getShareStatus, setShareStatus } from './core/share-status.js';
 import { initTheme, setTheme, getResolvedThemeId } from './core/theme-manager.js';
 import { initI18n, applyTranslations } from './core/i18n.js';
 import { initPackManager } from './core/pack-manager.js';
@@ -196,6 +197,8 @@ async function init() {
                 }
             });
         }
+
+        setupShareStatus();
 
         // 5. Setup UI components
         //
@@ -696,6 +699,45 @@ function setupLocalLock() {
     document.getElementById('lockAppBtn')?.addEventListener('click', () => {
         lockApp();
     });
+}
+
+/**
+ * The footer's second line, shown while seated at a table: whether this
+ * device's characters have reached it. "Saved" above it only ever means
+ * saved on this device. Joining starts a share; character edits share again
+ * (features/vtt/vtt-connected.js), and only the server's answer says shared.
+ */
+function setupShareStatus() {
+    const box = document.getElementById('share-status');
+    if (!box) return;
+    const text = box.querySelector('.share-text');
+    const retry = document.getElementById('share-retry');
+    const share = (options) => import('./features/vtt/vtt-connected.js')
+        .then(m => m.pushCharactersToServer(options))
+        .catch(e => console.warn('[share] could not start sharing', e));
+    const time = at => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    const render = ({ state, at, reason }) => {
+        box.hidden = state === 'idle' || !isConnectedToServer();
+        box.dataset.state = state;
+        const label = {
+            queued: i18nText('feature.app.shareQueued', null, 'Waiting to share with the table…'),
+            sending: i18nText('feature.app.shareSending', null, 'Sharing with the table…'),
+            shared: i18nText('feature.app.shared', { value0: at ? time(at) : '' }, 'Shared with the table {{value0}}'),
+            failed: `${i18nText('feature.app.shareFailed', null, 'Not shared.')} ${reason}`,
+        }[state] || '';
+        text.textContent = label;
+        box.title = state === 'failed'
+            ? i18nText('feature.app.shareKept', null, 'Your characters are saved on this device; Retry, or your next change, sends them again.')
+            : i18nText('feature.app.shareExplain', null, 'Saved means saved on this device. Shared means the table\'s server has accepted this device\'s characters; its copy is replaced by yours each time.');
+        retry.hidden = state !== 'failed';
+    };
+    retry.addEventListener('click', () => share({ interactive: true }));
+    onShareStatus(render);
+    onWSEvent('connected', () => share());
+    onWSEvent('disconnected', () => setShareStatus('idle'));
+    render(getShareStatus());
+    if (isConnectedToServer()) share();
 }
 
 function setupImportExport() {

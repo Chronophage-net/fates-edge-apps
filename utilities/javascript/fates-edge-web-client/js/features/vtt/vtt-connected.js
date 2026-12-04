@@ -30,6 +30,7 @@ import { RANGE_BAND_OPTIONS, RANGE_BAND_LABEL_MAP } from '@features/characters/r
 import { showToast } from '@components/Toast.js';
 import { announce } from '@core/a11y-announce.js';
 import { escHtml } from '@core/utils.js';
+import { setShareStatus, shareFailureReason, characterUpdates } from '@core/share-status.js';
 import { getMyStoredRole, isGmLikeRole, isReadOnlyRole } from '@core/feature-toggles.js';
 import {
     isConnectedToServer,
@@ -140,7 +141,6 @@ let gmState = {
 };
 let clientsMap = new Map();
 
-let charactersPushed = false;
 
 let combatStatus = null;
 let sceneStatus = null;
@@ -753,73 +753,29 @@ function handleSlash(text) {
 // CHARACTER PUSH TO SERVER
 // ============================================================
 
-async function pushCharactersToServer() {
+/**
+ * Send this device's characters to the room. The footer shows the outcome
+ * (core/share-status.js); only the server's answer marks them shared.
+ * `interactive` is true when the person pressed Retry: only then may this
+ * ask for an API key. It used to prompt() from a background edit or while
+ * joining.
+ */
+export async function pushCharactersToServer({ interactive = false } = {}) {
+    if (!isConnectedToServer() || isReadOnlyRole()) { setShareStatus('idle'); return; }
     const roomCode = getRoomCode();
-    if (!roomCode || typeof roomCode !== 'string' || roomCode.trim() === '') {
-        console.warn('[VTT] No valid room code, cannot push characters.');
-        return;
-    }
+    if (!roomCode || typeof roomCode !== 'string' || roomCode.trim() === '') { setShareStatus('idle'); return; }
+
+    const updates = characterUpdates(getState().characters, getClientName());
+    if (Object.keys(updates).length === 0) { setShareStatus('idle'); return; }
 
     let apiKey = localStorage.getItem('fates-edge-api-key');
+    if (!apiKey && interactive) {
+        const input = prompt(i18nText("feature.vtt.vtt-connected.enterTheServerAPIKeyOrLeave", null, "Enter the server API key (or leave blank if not required):"), '');
+        apiKey = input?.trim() || '';
+        if (apiKey) localStorage.setItem('fates-edge-api-key', apiKey);
+    }
     if (!apiKey) {
-        const input = prompt(i18nText("feature.vtt.vtt-connected.enterTheServerAPIKeyOrLeave", null, "Enter the server API key (or leave blank if not required):"), 'your-secret-key-here');
-        if (input !== null) {
-            apiKey = input.trim();
-            if (apiKey) localStorage.setItem('fates-edge-api-key', apiKey);
-        }
-        if (!apiKey) {
-            console.warn('[VTT] No API key – character sync disabled.');
-            return;
-        }
-    }
-
-    const state = getState();
-    const characters = state.characters || [];
-    if (characters.length === 0) {
-        console.log('[VTT] No characters to push.');
-        return;
-    }
-
-    const playerName = getClientName();
-
-    const updates = {};
-    characters.forEach(c => {
-        if (c.name) {
-            // NOTE: attribute keys are capitalized (Body/Wits/Spirit/Presence) to match
-            // the client's own character schema (roller.js, wizard.js, vtt-core.js) and
-            // the server's DEFAULT_ATTRIBUTES — sending lowercase keys here previously
-            // clobbered the character's real attributes on the server with a bogus
-            // lowercase object that nothing else (including an AI GM reading this data)
-            // could read.
-            const attrs = c.attributes || { Body: 2, Wits: 2, Spirit: 2, Presence: 2 };
-            const entry = {
-                attributes: {
-                    Body: attrs.Body ?? 2,
-                    Wits: attrs.Wits ?? 2,
-                    Spirit: attrs.Spirit ?? 2,
-                    Presence: attrs.Presence ?? 2,
-                },
-                harm: c.harm || 0,
-                fatigue: c.fatigue || 0,
-                obligation: c.obligation || 0,
-                boons: c.boons || 0,
-                leash: c.leash || 0,
-                corruption: c.corruption || 0,
-                skills: c.skills || {},
-                avatar: c.avatar || null,
-                playerName: playerName,
-                // NEW: previously dropped on the floor here, so the server
-                // (and anything reading server character data, like the AI
-                // GM Session Panel's per-Patron Obligation breakdown) never
-                // knew which Patron a character's Obligation was owed to.
-                patron: c.patron || null,
-            };
-            updates[c.name] = entry;
-        }
-    });
-
-    if (Object.keys(updates).length === 0) {
-        console.log('[VTT] No valid character data to push.');
+        setShareStatus('failed', { reason: i18nText('feature.vtt.vtt-connected.shareNeedsApiKey', null, 'Sharing characters needs the server API key. Press Retry to enter it.') });
         return;
     }
 
@@ -828,45 +784,28 @@ async function pushCharactersToServer() {
         apiBase = apiBase.split('?')[0].replace(/\/+$/, '');
         if (apiBase === '') apiBase = null;
     }
+    const endpoint = apiBase
+        ? `${apiBase}/rooms/${roomCode}/characters/update`
+        : `${window.location.origin || ''}/api/rooms/${roomCode}/characters/update`;
 
-    let endpoint;
-    if (apiBase) {
-        endpoint = `${apiBase}/rooms/${roomCode}/characters/update`;
-    } else {
-        const origin = window.location.origin || '';
-        endpoint = `${origin}/api/rooms/${roomCode}/characters/update`;
-    }
-
-    console.log('[VTT] Pushing characters to endpoint:', endpoint);
-
+    setShareStatus('sending');
     try {
         const response = await fetch(endpoint, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'x-api-key': apiKey
-            },
+            headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey },
             body: JSON.stringify({ updates })
         });
-
         if (response.ok) {
-            console.log(`✅ Pushed ${Object.keys(updates).length} characters to room ${roomCode}.`);
-            if (!charactersPushed) {
-                showToast(i18nText("feature.vtt.vtt-connected.charactersSyncedToServerForRoomValue", { value0: roomCode }, "📤 Characters synced to server for room {{value0}}."), 'success');
-                charactersPushed = true;
-            }
+            setShareStatus('shared');
         } else {
-            const text = await response.text();
-            console.warn(`❌ Failed to push characters: ${response.status} ${text}`);
-            if (!charactersPushed) {
-                showToast(i18nText("feature.vtt.vtt-connected.failedToSyncCharactersValueCheckAPI", { value0: response.status }, "❌ Failed to sync characters ({{value0}}). Check API key."), 'error');
-            }
+            console.warn(`❌ Failed to push characters: ${response.status} ${await response.text()}`);
+            // A refused key is forgotten, so Retry asks for it again.
+            if (response.status === 401 || response.status === 403) localStorage.removeItem('fates-edge-api-key');
+            setShareStatus('failed', { reason: shareFailureReason(response.status) });
         }
     } catch (e) {
         console.warn('❌ Error pushing characters:', e);
-        if (!charactersPushed) {
-            showToast(i18nText("feature.vtt.vtt-connected.errorSyncingCharactersCheckConnection", null, "❌ Error syncing characters. Check connection."), 'error');
-        }
+        setShareStatus('failed', { reason: i18nText('feature.vtt.vtt-connected.shareUnreachable', null, 'The server could not be reached. Your characters are safe on this device.') });
     }
 }
 
@@ -892,7 +831,8 @@ let characterPushDebounceTimer = null;
 const CHARACTER_PUSH_DEBOUNCE_MS = 1500;
 
 function scheduleCharacterPush() {
-    if (!isConnectedToServer() || isDestroyed) return;
+    if (!isConnectedToServer() || isReadOnlyRole()) return;
+    setShareStatus('queued');
     if (characterPushDebounceTimer) clearTimeout(characterPushDebounceTimer);
     characterPushDebounceTimer = setTimeout(() => {
         characterPushDebounceTimer = null;
@@ -901,6 +841,9 @@ function scheduleCharacterPush() {
 }
 
 onCharacterChange(() => scheduleCharacterPush());
+// Sharing on joining is started by app.js's setupShareStatus(), which also
+// loads this module then: the VTT's own connect handler only ran while the
+// VTT was open.
 
 // ============================================================
 // CHARACTER RECEIVE HELPERS
@@ -1557,8 +1500,6 @@ function setupWebSocketSync() {
         vttStore.updateTimers(state.timers || []);
         vttStore.setConnectionStatus('connected');
         showToast(i18nText("feature.vtt.vtt-connected.reconnectedToServer", null, "Reconnected to server!"), 'success');
-        charactersPushed = false;
-        pushCharactersToServer();
         sendClientName();
         const selected = vttStore.getSelectedCharacter();
         if (selected) {
@@ -1572,19 +1513,9 @@ function setupWebSocketSync() {
         if (isDestroyed) return;
         vttStore.setConnectionStatus('local');
         showToast(i18nText("feature.vtt.vtt-connected.disconnectedFromServerMessagesWillBeLocal", null, "Disconnected from server. Messages will be local."), 'warning');
-        charactersPushed = false;
     };
     onWSEvent('disconnected', disconnectHandler);
     wsListeners.set('disconnected', disconnectHandler);
-
-    // ─── HANDSHAKE ────────────────────────────────────
-    const handshakeHandler = (data) => {
-        if (data.success && !charactersPushed) {
-            setTimeout(() => pushCharactersToServer(), 500);
-        }
-    };
-    onWSEvent('handshake_ack', handshakeHandler);
-    wsListeners.set('handshake_ack', handshakeHandler);
 
     console.log('[VTT Connected] WebSocket sync enabled with full character support');
 }

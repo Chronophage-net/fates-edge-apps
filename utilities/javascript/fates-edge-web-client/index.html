@@ -311,9 +311,14 @@
             </nav>
             
             <div class="sidebar-footer">
-                <div class="footer-status">
+                <div class="footer-status" title="Saved on this device" data-i18n-attr="title:feature.app.savedOnDevice">
                     <span class="status-dot" id="save-status"></span>
                     <span class="status-label" data-i18n="footer.saved">Saved</span>
+                </div>
+                <div class="footer-share" id="share-status" role="status" hidden>
+                    <span class="share-dot" aria-hidden="true"></span>
+                    <span class="share-text"></span>
+                    <button type="button" class="footer-share-retry" id="share-retry" hidden data-i18n="feature.app.shareRetry">Retry</button>
                 </div>
                 <div class="footer-actions">
                     <button class="footer-btn" id="exportBtn" title="Export JSON" aria-label="Export Data" data-i18n-attr="title:footer.export.title;aria-label:footer.export.aria">⬇</button>
