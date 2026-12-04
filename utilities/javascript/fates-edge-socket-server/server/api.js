@@ -2089,7 +2089,7 @@ function createApiRouter(appConfig) {
                 characters: {
                     get: 'GET /api/rooms/:code/characters/:name - Get full character object',
                     list: 'GET /api/rooms/:code/characters - List all full character objects in a room',
-                    update: 'POST /api/rooms/:code/characters/update - Bulk update full character objects',
+                    update: 'POST /api/rooms/:code/characters/update - Bulk update full character objects (admin/bot; players share over the socket with \'character-share\')',
                     export: 'GET /api/characters/export - Export all characters across all rooms',
                     cleanup: 'POST /api/rooms/:code/characters/cleanup - One-time merge of case-fragmented duplicate character records (e.g. "Khor"/"khor") left over from before case-normalization',
                     fields: {

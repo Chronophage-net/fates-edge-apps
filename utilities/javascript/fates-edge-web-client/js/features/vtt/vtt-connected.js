@@ -21,7 +21,7 @@
 import { t as i18nText, tn as i18nPlural } from '@core/i18n.js';
 import { setupTableUI, showTimerForm, renderMiniTrackerHtml } from './table-ui.js';
 import { vttStore, MAX_CONTROLLED_CHARACTERS } from '@core/vtt-store.js';
-import { getState, clearChatHistory, getCharacter, addVTTEvent, addSessionLogEntry, getCharacters, ensureCharacterDefaults, getStableClientId, onCharacterChange, addRoll, saveState } from '@core/state.js';
+import { getState, updateCharacter, clearChatHistory, getCharacter, addVTTEvent, addSessionLogEntry, getCharacters, ensureCharacterDefaults, getStableClientId, onCharacterChange, addRoll, saveState } from '@core/state.js';
 import { runSlash, rollLine, rollDataFor } from './slash-commands.js';
 import { roomTimerView } from './table-ui.js';
 import { performRoll } from '@core/dice.js';
@@ -30,7 +30,7 @@ import { RANGE_BAND_OPTIONS, RANGE_BAND_LABEL_MAP } from '@features/characters/r
 import { showToast } from '@components/Toast.js';
 import { announce } from '@core/a11y-announce.js';
 import { escHtml } from '@core/utils.js';
-import { setShareStatus, shareOutcome, characterUpdates, getShareKey, charactersToShare } from '@core/share-status.js';
+import { setShareStatus, shareOutcome, characterUpdates, getShareKey, charactersToShare, tableChanges } from '@core/share-status.js';
 import { getMyStoredRole, isGmLikeRole, isReadOnlyRole } from '@core/feature-toggles.js';
 import {
     isConnectedToServer,
@@ -752,6 +752,31 @@ function handleSlash(text) {
 // CHARACTER PUSH TO SERVER
 // ============================================================
 
+/** What this browser last shared, by character name (see adoptTableChanges). */
+const lastShared = new Map();
+
+/**
+ * Take the GM's (or the AI GM's) changes to the characters this browser
+ * shares onto their sheets. The table shows the room's copy, but the sheet
+ * is this device's, and the next share sent it back unchanged.
+ */
+function adoptTableChanges(data) {
+    const serverChars = Array.isArray(data?.characters) ? data.characters : null;
+    if (!serverChars || lastShared.size === 0) return;
+    for (const server of serverChars) {
+        const sent = server && lastShared.get(server.name);
+        if (!sent) continue;
+        const local = (getState().characters || []).find(c => c.name === server.name);
+        const patch = tableChanges(local, server, sent);
+        if (!patch) continue;
+        lastShared.set(server.name, { ...sent, ...patch });   // the sheet now agrees with the table
+        updateCharacter(local.id, patch);
+        console.log(`[VTT] ${server.name}: took the table's changes`, patch);
+    }
+}
+onWSEvent('state-updated', adoptTableChanges);
+onWSEvent('disconnected', () => lastShared.clear());
+
 /**
  * Send this device's characters to the table over the socket this browser
  * is seated on. The footer shows the outcome (core/share-status.js); only
@@ -767,6 +792,7 @@ export function pushCharactersToServer() {
     setShareStatus('sending');
     return new Promise(resolve => {
         sendWSMessage({ type: 'character-share', characters, shareKey: getShareKey() }, response => {
+            for (const name of response?.shared || []) lastShared.set(name, characters[name]);
             const { state, reason } = shareOutcome(response);
             if (state === 'failed') console.warn('[VTT] Characters not shared:', reason);
             setShareStatus(state, { reason });

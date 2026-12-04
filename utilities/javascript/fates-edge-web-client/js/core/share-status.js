@@ -123,3 +123,25 @@ export function charactersToShare(characters, { gm = false, playingIds = [] } = 
     if (playing.length) return playing;
     return roster.length === 1 ? roster : [];
 }
+
+/** The tracks a GM (or the AI GM) changes on the table's copy during play. */
+export const TABLE_TRACKS = ['harm', 'fatigue', 'obligation', 'boons', 'leash', 'corruption'];
+
+/**
+ * Changes someone else made at the table to a character this browser
+ * shares. `sent` is what this browser last shared for it. A track the
+ * server holds differently from what was sent was changed by the GM or the
+ * AI GM, so the sheet takes it. Without this the sheet never learned of it,
+ * and the player's next share put the old value back (Harm undone by
+ * editing a note). Returns the fields to apply, or null.
+ */
+export function tableChanges(local, server, sent) {
+    if (!local || !server || !sent) return null;
+    const patch = {};
+    for (const track of TABLE_TRACKS) {
+        const theirs = Number(server[track]);
+        if (!Number.isFinite(theirs)) continue;
+        if (theirs !== Number(sent[track] || 0) && theirs !== Number(local[track] || 0)) patch[track] = theirs;
+    }
+    return Object.keys(patch).length ? patch : null;
+}

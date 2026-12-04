@@ -169,7 +169,17 @@ function setCharacters(room, charactersArray) {
         normalized[normalizeCharKey(rawKey)] = value;
     }
     room.characters = normalized;
+    pruneShareOwners(room);
     room.lastActivity = Date.now();
+}
+
+/** Drop sharing ownership for characters no longer on the roster, so a
+ *  removed character's name isn't held by whoever shared it last. */
+function pruneShareOwners(room) {
+    if (!room.characterShareOwners) return;
+    for (const key of Object.keys(room.characterShareOwners)) {
+        if (!room.characters || !room.characters[key]) delete room.characterShareOwners[key];
+    }
 }
 
 /**
@@ -264,7 +274,7 @@ function mergeDuplicateCharacters(room) {
         mergedCount++;
     }
 
-    if (mergedCount > 0) room.lastActivity = Date.now();
+    if (mergedCount > 0) { pruneShareOwners(room); room.lastActivity = Date.now(); }
     return { merged: mergedCount, removedKeys };
 }
 
