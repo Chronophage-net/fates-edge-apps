@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node terminal-client.js",
     "curses": "node terminal-client.js --curses",
-    "test": "echo \"No tests specified\" && exit 0"
+    "test": "node --test tests/"
   },
   "keywords": [
     "mud",
@@ -23,5 +23,5 @@
     "blessed": "^0.1.81",
     "ws": "^8.21.1"
   },
-  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+  "_license": "Fate's Edge Copyright \u2013 \u00a9 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }

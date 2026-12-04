@@ -1,8 +1,23 @@
 #!/usr/bin/env node
 
 /**
- * Fate's Edge Terminal Client v2.4.0 – Adventure Engine + Full Feature Set
+ * Fate's Edge Terminal Client v2.5.0 – Adventure Engine + Full Feature Set
  * Connects to ws://<host>:<port>?room=<ROOM_CODE>
+ *
+ * New in 2.5.0:
+ *  - Curses mode rebuilt: input history (↑/↓), Tab completion of commands,
+ *    subcommands and names, PgUp/PgDn/Home/End scrolling while typing, a
+ *    live sidebar (who's at the table, the room's timers with bars, the
+ *    scene), a narrow-terminal layout, safe ANSI-art banners, and a clean
+ *    exit (or crash) that restores the terminal. Fixed raw escape codes
+ *    written under the screen and the input box re-reading keys.
+ *  - Protocol catch-up with the socket server: own client id and role from
+ *    handshake_ack, GM seat updates, the GM seat token (a dropped GM gets the
+ *    seat back), player-joined/left, web-client chat, draw/crown replies,
+ *    every adhoc-timer-* event incl. shelved timers, recent chat on join.
+ *  - /check (Fate's Edge action roll, the web client's own rules), /w, /me,
+ *    /ooc, /timer shelve|activate, /debug, /clear. /roll results now reach
+ *    everyone (posted as chat); events with no view here stay quiet.
  *
  * New in 2.4.0:
  *  - Full Adventure Engine commands: load, scene, encounter, timer, log, status, reference
@@ -31,10 +46,13 @@ const WebSocket = require('ws');
 const readline = require('readline');
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
+const proto = require('./lib/protocol');
+const tui = require('./lib/tui');
 
 // ─── Configuration ──────────────────────────────────────────────
 const CONFIG = {
-    version: '2.4.0',
+    version: '2.5.0',
     defaultServerUrl: 'ws://localhost:3000',
     defaultRoom: 'ABC123',
     defaultName: 'Terminal Player',
@@ -59,6 +77,13 @@ const ADMIN_MODE = !!adminApiKey;
 let TUI_MODE = process.argv.includes('--curses') || process.argv.includes('--tui') || process.env.EDGE_TUI === '1';
 let blessed = null;
 let screen = null, logBox = null, sidebarBox = null, inputBox = null;
+const inputHistory = new tui.InputHistory();
+let unseenBelow = false;   // curses: lines arrived while scrolled back
+let debugMode = process.env.EDGE_DEBUG === '1';  // /debug: show events this client has no view for
+
+// Wipe the half-typed prompt line before printing (classic mode). In curses
+// mode this wrote raw escape codes underneath blessed and garbled the screen.
+function clearLine() { if (!TUI_MODE) process.stdout.write('\r\x1b[K'); }
 
 function getApiBaseUrl(serverUrl) {
     const httpUrl = serverUrl.replace(/^ws/, 'http');
@@ -253,6 +278,12 @@ let clients = {};
 let gmId = null;
 let pendingRequests = [];
 let myRole = 'player';
+// This connection's id, from the server's handshake_ack. Never set before,
+// so "is this me?" checks (role updates, the client list) never matched.
+let myClientId = null;
+// The GM seat token (socket server, server/gm-seat.js): rejoining with it
+// after a dropped connection gets the GM seat back. Memory only.
+let gmSeat = { room: null, token: null };
 let deckRemaining = 0;
 let defaultRegion = 'Acasia';
 
@@ -289,12 +320,52 @@ let sessionStats = {
 const MAX_ROLL_HISTORY = 20;
 let rollHistory = [];
 
-// ─── Curses/TUI setup (NEW) ──────────────────────────────────────
-// Builds a three-pane blessed screen: a scrolling log on the left,
-// a live status sidebar on the right, and an input box on the bottom.
-// All existing output keeps flowing through console.log/printX
-// helpers unchanged — we just patch console.log to route into the
-// log pane instead of stdout while TUI_MODE is active.
+// ─── Curses/TUI ──────────────────────────────────────────────────
+// A full-screen blessed UI: scrolling log, live sidebar (who's at the table,
+// the room's timers, the scene) and an input line with history and Tab
+// completion. Every print helper still goes through console.log, which is
+// routed into the log pane while TUI_MODE is on.
+//
+// Fixed here: the input box re-focused itself from its own submit handler
+// (blessed can then read keys twice, doubling characters); print helpers
+// wrote raw escape codes under blessed; the sidebar only refreshed after
+// you typed; ANSI-art banners full of cursor moves garbled the pane; a
+// crash left the terminal in raw mode.
+const COMMAND_TREE = {
+    connect: [], disconnect: [], status: [], name: [], register: [], login: [], logout: [],
+    mychar: ['list', 'save', 'delete'], whoami: [], roll: ['adv', 'dis'], r: ['adv', 'dis'],
+    check: [], history: [], draw: [], crown: [], shuffle: [], 'deck-status': [], region: [],
+    adventure: ['help', 'status', 'load', 'scene', 'encounter', 'timer', 'log', 'reference', 'knowledge', 'reveal', 'hide'],
+    timer: ['add', 'tick', 'shelve', 'activate', 'remove', 'list'],
+    gm: ['request', 'approve', 'reject', 'status', 'list'], modules: ['list', 'push', 'cleanup'],
+    soundsearch: [], admin: ['players', 'kick', 'ban', 'unban'], banner: ['reload', 'fetch'],
+    who: [], stats: [], theme: Object.keys(THEMES), time: [], fortune: [], ascii: [], matrix: [], party: [],
+    coffee: [], about: [], help: [], quit: [], exit: [], w: [], me: [], ooc: [], debug: ['on', 'off'], clear: [],
+};
+const SIDEBAR_WIDTH = 32;
+const SIDEBAR_MIN_SCREEN = 90;   // narrower than this, the log takes the whole width
+let renderQueued = false;
+function scheduleRender() {
+    if (!screen || renderQueued) return;
+    renderQueued = true;
+    setImmediate(() => { renderQueued = false; if (screen) screen.render(); });
+}
+
+function quit(code = 0) {
+    try { if (ws) ws.close(1000, 'Client quit'); } catch (e) {}
+    if (screen) { try { screen.destroy(); } catch (e) {} screen = null; }
+    process.exit(code);
+}
+
+function layoutTUI() {
+    if (!screen) return;
+    const showSidebar = screen.width >= SIDEBAR_MIN_SCREEN;
+    logBox.width = showSidebar ? screen.width - SIDEBAR_WIDTH : screen.width;
+    if (showSidebar) { sidebarBox.show(); sidebarBox.left = screen.width - SIDEBAR_WIDTH; sidebarBox.width = SIDEBAR_WIDTH; }
+    else sidebarBox.hide();
+    updateSidebar();
+}
+
 function initTUI() {
     try {
         blessed = require('blessed');
@@ -303,88 +374,131 @@ function initTUI() {
         TUI_MODE = false;
         return;
     }
+    if (!process.stdout.isTTY) {
+        console.error('Curses mode needs a terminal; falling back to classic mode.');
+        TUI_MODE = false;
+        return;
+    }
 
-    screen = blessed.screen({ smartCSR: true, title: `Edge CLI v${CONFIG.version}`, fullUnicode: true });
+    screen = blessed.screen({ smartCSR: true, title: `Edge CLI v${CONFIG.version}`, fullUnicode: true, dockBorders: true, warnings: false });
 
     logBox = blessed.log({
-        top: 0, left: 0, width: '75%', height: '100%-3',
+        parent: screen, top: 0, left: 0, width: '100%', height: '100%-3',
         border: { type: 'line' }, label: ' Edge CLI ',
-        tags: false, scrollback: 5000, mouse: true, keys: true, vi: true, alwaysScroll: true,
-        scrollbar: { ch: ' ', inverse: true },
+        tags: false, scrollback: 5000, mouse: true, scrollable: true, alwaysScroll: true,
+        scrollbar: { ch: ' ', style: { inverse: true } },
         style: { border: { fg: 'magenta' } }
     });
 
     sidebarBox = blessed.box({
-        top: 0, left: '75%', width: '25%', height: '100%-3',
-        border: { type: 'line' }, label: ' Status ',
-        tags: true, style: { border: { fg: 'cyan' } }
+        parent: screen, top: 0, width: SIDEBAR_WIDTH, height: '100%-3',
+        border: { type: 'line' }, label: ' Table ', tags: true,
+        style: { border: { fg: 'cyan' } }
     });
 
     inputBox = blessed.textbox({
-        bottom: 0, left: 0, width: '100%', height: 3,
+        parent: screen, bottom: 0, left: 0, width: '100%', height: 3,
         border: { type: 'line' }, label: ' > ',
-        inputOnFocus: true, style: { border: { fg: 'yellow' }, focus: { border: { fg: 'green' } } }
+        inputOnFocus: false, style: { border: { fg: 'green' } }
     });
 
-    screen.append(logBox);
-    screen.append(sidebarBox);
-    screen.append(inputBox);
+    // One read at a time: Enter submits, Esc clears the line, and the next
+    // read starts only after this one has finished.
+    const readLine = () => {
+        if (!inputBox) return;
+        inputBox.readInput((err, value) => {
+            const line = typeof value === 'string' ? value.replace(/\t/g, '') : '';
+            inputBox.clearValue();
+            if (line.trim()) {
+                inputHistory.push(line);
+                // Typing a command brings the log back to the newest line.
+                if (unseenBelow || logBox._userScrolled) { logBox.setScrollPerc(100); logBox._userScrolled = false; unseenBelow = false; }
+                try { handleInputLine(line); } catch (e) { printSystemMessage(`Command failed: ${e.message}`, colors.red); }
+            }
+            scheduleRender();
+            setImmediate(readLine);
+        });
+    };
 
-    inputBox.on('submit', (value) => {
-        inputBox.clearValue();
-        screen.render();
-        if (value && value.trim()) handleInputLine(value);
-        inputBox.focus();
+    const setInput = (text) => { inputBox.setValue(text); scheduleRender(); };
+    inputBox.key('up', () => setInput(inputHistory.prev(inputBox.getValue())));
+    inputBox.key('down', () => setInput(inputHistory.next()));
+    inputBox.key('tab', () => {
+        // The textbox appends the tab character after this handler; complete on the line without it.
+        const before = inputBox.getValue().replace(/\t/g, '');
+        const names = Object.values(clients).map(c => c.name).filter(Boolean);
+        const { line, options } = tui.complete(before, COMMAND_TREE, names);
+        setImmediate(() => {
+            setInput(line);
+            if (options.length) console.log(`${colors.gray}${options.join('  ')}${colors.reset}`);
+        });
     });
-    // Re-focus after Escape/blur so the user isn't stranded without an input target.
-    inputBox.key(['escape'], () => inputBox.focus());
-    screen.key(['C-c'], () => { if (ws) ws.close(); if (screen) screen.destroy(); process.exit(0); });
 
-    inputBox.focus();
-    updateSidebar();
-    screen.render();
+    const page = () => Math.max(1, logBox.height - 3);
+    const scrollLog = (n) => {
+        logBox.scroll(n);
+        if (logBox.getScrollPerc() >= 100) { logBox._userScrolled = false; unseenBelow = false; }
+        updateSidebar();
+    };
+    screen.key(['pageup'], () => scrollLog(-page()));
+    screen.key(['pagedown'], () => scrollLog(page()));
+    screen.key(['S-up'], () => scrollLog(-1));
+    screen.key(['S-down'], () => scrollLog(1));
+    screen.key(['home'], () => { logBox.setScrollPerc(0); logBox._userScrolled = true; updateSidebar(); });
+    screen.key(['end'], () => { logBox.setScrollPerc(100); logBox._userScrolled = false; unseenBelow = false; updateSidebar(); });
+    screen.key(['C-l'], () => { logBox.setContent(''); unseenBelow = false; scheduleRender(); });
+    screen.key(['f1'], () => printHelp());
+    screen.key(['C-c'], () => quit(0));
+    screen.on('resize', layoutTUI);
+    logBox.on('scroll', () => { if (logBox.getScrollPerc() >= 100) { unseenBelow = false; } });
 
-    // Route console.log (used by every print* helper and inline command
-    // output) into the log pane instead of the real stdout.
-    console.log = (...args) => {
+    // Route console output into the log pane.
+    const toPane = (...args) => {
         const str = args.map(a => typeof a === 'string' ? a : JSON.stringify(a, null, 2)).join(' ');
-        if (logBox) logBox.log(str);
-        if (screen) screen.render();
+        if (!logBox) return;
+        logBox.log(str);
+        if (logBox._userScrolled) { unseenBelow = true; updateSidebar(); }
+        scheduleRender();
+    };
+    console.log = toPane;
+    console.error = (...args) => toPane(colors.red + args.join(' ') + colors.reset);
+    console.warn = console.error;
+
+    // A crash must not leave the terminal in raw mode with the screen garbled.
+    const crash = (err) => {
+        if (screen) { try { screen.destroy(); } catch (e) {} screen = null; }
+        process.stderr.write(`\nEdge CLI crashed: ${err && err.stack || err}\n`);
+        process.exit(1);
+    };
+    process.on('uncaughtException', crash);
+    process.on('unhandledRejection', crash);
+
+    layoutTUI();
+    readLine();
+    screen.render();
+}
+
+function sidebarState() {
+    const gm = getCurrentGM();
+    const timers = [
+        ...adhocTimers.map(proto.timerView),
+        ...(adventureState.campaignTimers || []).map(proto.timerView),
+    ].filter(Boolean);
+    return {
+        version: CONFIG.version, connected, serverUrl, roomCode, name: clientName, role: myRole,
+        gmName: gm ? gm.name : null, region: defaultRegion, deck: deckRemaining,
+        clients: Object.values(clients).map(c => ({ name: c.name || '?', role: c.role || 'player', self: c.id === myClientId })),
+        scene: adventureState.currentScene?.title || null,
+        encounter: adventureState.activeEncounter ? (adventureState.activeEncounter.name || adventureState.activeEncounter.creatureId || 'Encounter') : null,
+        timers, rolls: sessionStats.rollsMade, admin: ADMIN_MODE, debug: debugMode,
+        scrolledBack: unseenBelow,
     };
 }
 
 function updateSidebar() {
     if (!sidebarBox) return;
-    const gm = getCurrentGM();
-    const lines = [];
-    lines.push(`{yellow-fg}{bold}Edge CLI v${CONFIG.version}{/bold}{/yellow-fg}`);
-    lines.push('');
-    lines.push(`{bold}Status:{/bold} ${connected ? '{green-fg}Connected{/green-fg}' : '{red-fg}Disconnected{/red-fg}'}`);
-    if (connected) {
-        lines.push(`Server: ${serverUrl}`);
-        lines.push(`Room:   ${roomCode}`);
-        lines.push(`Name:   ${clientName}`);
-        lines.push(`Role:   ${myRole}`);
-        lines.push(`GM:     ${gm ? gm.name : 'None'}`);
-        lines.push(`Region: ${defaultRegion}`);
-        lines.push(`Deck:   ${deckRemaining}`);
-        lines.push(`Clients: ${Object.keys(clients).length}`);
-    }
-    if (adventureState.moduleId) {
-        lines.push('');
-        lines.push(`{magenta-fg}{bold}Adventure{/bold}{/magenta-fg}`);
-        lines.push(`${adventureState.title || adventureState.moduleId}`);
-        lines.push(`${adventureState.status || ''}`);
-    }
-    lines.push('');
-    lines.push(`{cyan-fg}Session{/cyan-fg}`);
-    lines.push(`Rolls: ${sessionStats.rollsMade}`);
-    lines.push(`Crits: ${sessionStats.crits}  Fumbles: ${sessionStats.fumbles}`);
-    if (ADMIN_MODE) { lines.push(''); lines.push('{green-fg}Admin mode ON{/green-fg}'); }
-    lines.push('');
-    lines.push('{white-fg}Ctrl+C to quit{/white-fg}');
-    sidebarBox.setContent(lines.join('\n'));
-    if (screen) screen.render();
+    sidebarBox.setContent(tui.sidebarContent(sidebarState(), SIDEBAR_WIDTH - 4));
+    scheduleRender();
 }
 
 if (TUI_MODE) initTUI();
@@ -393,7 +507,14 @@ if (TUI_MODE) initTUI();
 const rl = TUI_MODE ? null : readline.createInterface({
     input: process.stdin,
     output: process.stdout,
-    prompt: `${colors.gray}>${colors.reset} `
+    prompt: `${colors.gray}>${colors.reset} `,
+    historySize: 200,
+    // Tab completes commands, subcommands and names at the table.
+    completer: (line) => {
+        const { line: done, options } = tui.complete(line, COMMAND_TREE, Object.values(clients).map(c => c.name).filter(Boolean));
+        if (options.length) return [options, line.slice(line.lastIndexOf(' ') + 1).replace(/^\//, '')];
+        return [[done], line];
+    }
 });
 
 function promptAgain(force) {
@@ -403,50 +524,61 @@ function promptAgain(force) {
 
 // ─── Print helpers ──────────────────────────────────────────────
 function printSystemMessage(msg, color = colors.gray) {
-    process.stdout.write('\r\x1b[K');
+    clearLine();
     console.log(`${color}[System] ${msg}${colors.reset}`);
     promptAgain(true);
 }
 
 function printChatMessage(sender, text) {
-    process.stdout.write('\r\x1b[K');
+    clearLine();
     console.log(`${colors.cyan}[${sender}]: ${colors.reset}${text}`);
     promptAgain(true);
 }
 
 function printRollResult(sender, formula, result, details = '') {
-    process.stdout.write('\r\x1b[K');
+    clearLine();
     const detailStr = details ? ` (${details})` : '';
     console.log(`${colors.yellow}🎲 ${sender} rolled ${formula}: ${colors.bold}${result}${colors.reset}${detailStr}`);
     promptAgain(true);
 }
 
+// The server sends camelCase card fields (rankName, suitName, isJoker); older ones snake_case.
+function cardName(c) {
+    if (!c) return '?';
+    if (c.isJoker || c.is_joker) return `🃏 ${c.rankName || c.rank_name || 'Joker'}`;
+    return `${c.rankName || c.rank_name || c.rank} of ${c.suitName || c.suit_name || c.suit}`;
+}
+
 function printDeckDraw(count, region, cards, synthesis) {
-    process.stdout.write('\r\x1b[K');
-    const cardNames = cards.map(c => c.is_joker ? '🃏 Joker' : `${c.rank_name || c.rank} of ${c.suit_name || c.suit}`).join(', ');
+    clearLine();
+    const cardNames = cards.map(cardName).join(', ');
     console.log(`${colors.magenta}🃏 Drew ${count} card${count > 1 ? 's' : ''} from ${region}:${colors.reset}`);
     console.log(`  ${cardNames}`);
-    if (synthesis) console.log(`${colors.dim}${synthesis}${colors.reset}`);
+    const text = typeof synthesis === 'string' ? synthesis : (synthesis && synthesis.synthesis) || '';
+    if (text) console.log(`${colors.dim}${text}${colors.reset}`);
     console.log(`${colors.gray}Cards remaining: ${deckRemaining}${colors.reset}`);
     promptAgain(true);
 }
 
 function printCrownSpread(result) {
-    process.stdout.write('\r\x1b[K');
+    clearLine();
     console.log(`${colors.magenta}👑 Crown Spread:${colors.reset}`);
-    if (result.positions) {
+    if (Array.isArray(result.cards) && result.cards.length) console.log(`  ${result.cards.map(cardName).join(' · ')}`);
+    const r = result.result || result;
+    if (typeof r.synthesis === 'string') console.log(r.synthesis.split('\n').filter(Boolean).map(l => `  ${l}`).join('\n'));
+    else if (result.positions) {
         result.positions.forEach(p => {
             console.log(`  ${p.icon} ${p.label}: ${p.meaning}`);
         });
     }
-    if (result.wildcard) console.log(`  🌟 Wildcard: ${result.wildcard}`);
+    if (typeof r.synthesis !== 'string' && typeof result.wildcard === 'string') console.log(`  🌟 Wildcard: ${result.wildcard}`);
     promptAgain(true);
 }
 
 function printGMStatus() {
     const gm = getCurrentGM();
     const gmName = gm ? gm.name : 'None';
-    process.stdout.write('\r\x1b[K');
+    clearLine();
     console.log(`${colors.yellow}👑 GM Status:${colors.reset}`);
     console.log(`  Current GM: ${gmName}`);
     console.log(`  Your role: ${myRole}`);
@@ -462,11 +594,11 @@ function printGMStatus() {
 function printClientList() {
     const list = Object.values(clients);
     if (list.length === 0) { printSystemMessage('No clients in room.'); return; }
-    process.stdout.write('\r\x1b[K');
+    clearLine();
     console.log(`${colors.cyan}👥 Clients (${list.length}):${colors.reset}`);
     list.forEach(c => {
         const isGM = c.id === gmId ? '👑 ' : '';
-        const isSelf = c.id === ws?.clientId ? ' (you)' : '';
+        const isSelf = c.id === myClientId ? ' (you)' : '';
         console.log(`  ${isGM}${c.name}${isSelf} — ${c.role || 'player'}`);
     });
     promptAgain(true);
@@ -478,7 +610,7 @@ function printAdventureState(state) {
         printSystemMessage('No adventure loaded.', colors.dim);
         return;
     }
-    process.stdout.write('\r\x1b[K');
+    clearLine();
     console.log(`${colors.magenta}📖 Adventure: ${colors.bold}${state.title || state.moduleId}${colors.reset}`);
     console.log(`  Status: ${state.status || 'unknown'}`);
     if (state.currentAct) {
@@ -525,16 +657,18 @@ function printAdventureState(state) {
 // NEW: ad-hoc timers (server/timers.js) -- see the adhocTimers doc
 // comment above for why these print independent of printAdventureState().
 function printAdhocTimers(list) {
-    process.stdout.write('\r\x1b[K');
+    clearLine();
     if (!list || !list.length) {
         printSystemMessage('No active ad-hoc timers.', colors.dim);
         return;
     }
     console.log(`${colors.cyan}⏱️ Ad-Hoc Timers:${colors.reset}`);
-    list.forEach(t => {
+    list.map(proto.timerView).filter(Boolean).forEach(t => {
         const tag = t.full ? ` ${colors.yellow}(FULL)${colors.reset}` : '';
-        console.log(`  - ${t.name}: ${t.current}/${t.segments}${tag}${t.description ? ` — ${t.description}` : ''}`);
+        const shelved = t.shelved ? ` ${colors.gray}(shelved)${colors.reset}` : '';
+        console.log(`  - ${t.name}: ${tui.bar(t.current, t.segments)} ${t.current}/${t.segments}${tag}${shelved}${t.description ? ` — ${t.description}` : ''}`);
     });
+    if (list.some(t => t && t.active === false)) console.log(`${colors.dim}  Shelved timers keep their progress; /timer activate <name> brings one back (no more than three run at once).${colors.reset}`);
     promptAgain(true);
 }
 
@@ -543,7 +677,7 @@ function printAdventureReference(ref) {
         printSystemMessage('No adventure loaded or no reference data available.', colors.dim);
         return;
     }
-    process.stdout.write('\r\x1b[K');
+    clearLine();
     console.log(`${colors.magenta}📚 Adventure Reference: ${ref.moduleId}${colors.reset}`);
     if (ref.bestiary && ref.bestiary.length) {
         console.log(`  🐉 Bestiary (${ref.bestiary.length}):`);
@@ -602,7 +736,7 @@ function printAdventureKnowledge(knowledge) {
         printSystemMessage('This adventure defines no knowledge/secret entries (or none is loaded).', colors.dim);
         return;
     }
-    process.stdout.write('\r\x1b[K');
+    clearLine();
     console.log(`${colors.magenta}🗝️  Knowledge State (${knowledge.length}):${colors.reset}`);
     knowledge.forEach(k => {
         const lock = k.revealed ? '🔓' : '🔒';
@@ -616,7 +750,7 @@ function printAdventureKnowledge(knowledge) {
 
 // ─── Help command ──────────────────────────────────────────────
 function printHelp() {
-    process.stdout.write('\r\x1b[K');
+    clearLine();
     console.log(`
 ${colors.magenta}╔══════════════════════════════════════════════════════════════╗
 ║  Edge CLI v${CONFIG.version} - Commands                                    ║
@@ -643,7 +777,12 @@ ${colors.yellow}Saved Characters (requires /login):${colors.reset}
 
 ${colors.yellow}Chat & Dice:${colors.reset}
   <message>                   Send chat
-  /roll <dice> [adv|dis] [reason]  Roll dice (e.g., /roll 1d20 adv "Attack")
+  /w <name|gm> <message>      Whisper to someone at the table, or the GM
+  /me <action>                Describe what your character does
+  /ooc <message>              Out of character
+  /check <attr> <skill> <dv> [position] [boons] [note]
+                              A Fate's Edge action roll (e.g., /check 3 2 3 desperate)
+  /roll <dice> [adv|dis] [reason]  Roll any dice (e.g., /roll 2d6 "Damage")
   /history                    Show your last 10 rolls
   /name <name>                Change your name
 
@@ -670,6 +809,8 @@ ${colors.yellow}Adventure Engine:${colors.reset}
 ${colors.yellow}Ad-Hoc Timers (independent of any loaded adventure):${colors.reset}
   /timer add <name> <segments> [description]  Create a timer
   /timer tick <name> [amount]                  Tick a timer (default +1)
+  /timer shelve <name>                         Shelve it (keeps progress; three run at once)
+  /timer activate <name>                       Bring a shelved timer back
   /timer remove <name>                         Remove a timer
   /timer list                                  Show active ad-hoc timers
 
@@ -702,9 +843,13 @@ ${colors.yellow}Extras:${colors.reset}
   /party                       🎉
   /who                         Request presence update
   /banner [reload|fetch]       Show a random banner; reload from cache, fetch new
+  /clear                       Clear the screen (curses: the log)
+  /debug [on|off]              Show server events this client has no view for
   /help                        This help
   /quit / exit                 Quit
-${colors.dim}(Launch with "node terminal-client.js --curses" for a full-screen curses UI.)${colors.reset}
+${TUI_MODE
+    ? `${colors.dim}Keys: Tab completes · ↑/↓ history · PgUp/PgDn, Shift+↑/↓, Home/End scroll · Esc clears the line · Ctrl+L clears the log · F1 help · Ctrl+C quits${colors.reset}`
+    : `${colors.dim}(Launch with "node terminal-client.js --curses" for a full-screen curses UI. Tab completes commands here too.)${colors.reset}`}
 ${ADMIN_MODE ? `
 ${colors.yellow}Admin (API Key Active):${colors.reset}
   /admin players              List clients
@@ -718,7 +863,7 @@ ${colors.dim}(Some commands aren't listed here. Curiosity is rewarded.)${colors.
 }
 
 function printAdventureHelp() {
-    process.stdout.write('\r\x1b[K');
+    clearLine();
     console.log(`
 ${colors.magenta}📖 Adventure Commands${colors.reset}
   /adventure status            Show current adventure state
@@ -873,7 +1018,7 @@ async function playPartyMode() {
         process.stdout.write('\r\x1b[K' + rainbow[i % rainbow.length] + '🎉 PARTY MODE 🎉' + colors.reset);
         await new Promise(r => setTimeout(r, 100));
     }
-    process.stdout.write('\r\x1b[K');
+    clearLine();
     promptAgain(true);
 }
 
@@ -1074,7 +1219,8 @@ function connectToServer(url = serverUrl, room = roomCode) {
                 // anonymous join, exactly as before. See /login, /register.
                 authToken: userConfig.authToken || undefined,
                 clientName: clientName,
-                role: 'player',
+                // A GM whose connection dropped asks for the seat back with its token.
+                ...(gmSeat.token && gmSeat.room === roomCode ? { role: 'gm', gmSeatToken: gmSeat.token } : { role: 'player' }),
                 version: CONFIG.version
             }));
         });
@@ -1090,6 +1236,7 @@ function connectToServer(url = serverUrl, room = roomCode) {
 
         ws.on('close', (code, reason) => {
             connected = false;
+            myClientId = null;
             printSystemMessage(`Disconnected (${code} - ${reason || 'No reason'})`);
             if (code !== 1000) scheduleReconnect();
         });
@@ -1108,6 +1255,8 @@ function disconnect() {
     if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
     if (ws) { ws.close(1000, 'Disconnected by user'); ws = null; }
     connected = false;
+    myClientId = null;
+    gmSeat = { room: null, token: null };   // leaving on purpose gives the seat up
     clients = {};
     gmId = null;
     pendingRequests = [];
@@ -1143,7 +1292,18 @@ function sendMessage(type, data = {}) {
     }
 }
 
-// ─── Dice roller (unchanged) ──────────────────────────────────
+// ─── Fate's Edge dice ─────────────────────────────────────────
+// The web client's rules module, loaded on first /check. EDGE_DICE_PATH
+// overrides where to find it (a standalone copy of this folder).
+let fatesEdgeDice = null;
+function loadFatesEdgeDice() {
+    if (fatesEdgeDice) return Promise.resolve(fatesEdgeDice);
+    const file = process.env.EDGE_DICE_PATH || path.join(__dirname, '..', 'fates-edge-web-client', 'js', 'core', 'dice.js');
+    if (!fs.existsSync(file)) return Promise.reject(new Error(`not found at ${file}`));
+    return import(pathToFileURL(file).href).then(m => (fatesEdgeDice = m.performRoll ? m : m.default));
+}
+
+// ─── Dice roller ──────────────────────────────────────────────
 function rollOnce(formula) {
     const parts = formula.match(/^(\d+)d(\d+)([+-]\d+)?$/i);
     if (!parts) {
@@ -1284,7 +1444,7 @@ function handleInputLine(input) {
                             const chars = body.characters || body || [];
                             if (!chars.length) { printSystemMessage('No saved characters.'); }
                             else {
-                                process.stdout.write('\r\x1b[K');
+                                clearLine();
                                 console.log(`${colors.cyan}🗂️ Saved Characters (${chars.length}/5):${colors.reset}`);
                                 chars.forEach(c => console.log(`  \`${c.id}\` - ${c.name}`));
                                 promptAgain(true);
@@ -1322,6 +1482,68 @@ function handleInputLine(input) {
                 if (connected) printSystemMessage(`In-room display name: ${clientName} (${myRole})`);
                 break;
 
+            // ─── Fate's Edge action roll ───────────────────────
+            // The web client's own rules (js/core/dice.js), posted in the
+            // web VTT's format with rollData, so GM Tools banks its Story Beats.
+            case 'check': {
+                const parsed = proto.parseCheckArgs(args);
+                if (parsed.error) { printSystemMessage('Usage: /check <attr> <skill> <dv> [dominant|controlled|desperate] [boons] [note]', colors.red); break; }
+                loadFatesEdgeDice().then(dice => {
+                    const r = dice.performRoll(parsed.attr, parsed.skill, parsed.dv, parsed.pos, parsed.boons);
+                    const line = proto.rollLine(r, parsed);
+                    const rollId = `term_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+                    if (connected && !sendMessage('chat-message', { text: line, sender: clientName, timestamp: Date.now(), rollData: proto.rollDataFor(r, rollId) })) return;
+                    sessionStats.rollsMade++;
+                    if (r.critical) sessionStats.crits++;
+                    const colour = r.outcomeClass === 'success' || r.outcomeClass === 'critical' ? colors.green : r.outcomeClass === 'partial' ? colors.yellow : colors.red;
+                    clearLine();
+                    console.log(`${colour}🎲 ${clientName} ${line}${colors.reset}`);
+                    if (!connected) console.log(`${colors.dim}  (not connected: rolled here only)${colors.reset}`);
+                    promptAgain(true);
+                }).catch(e => printSystemMessage(`/check needs the web client's dice rules (${e.message}). Set EDGE_DICE_PATH to fates-edge-web-client/js/core/dice.js.`, colors.red));
+                break;
+            }
+
+            // ─── Talk ──────────────────────────────────────────
+            case 'w':
+            case 'whisper':
+            case 'msg': {
+                const who = args[0];
+                const text = args.slice(1).join(' ');
+                if (!who || !text) { printSystemMessage('Usage: /w <name|gm> <message>', colors.red); break; }
+                const target = who.toLowerCase() === 'gm' ? { id: 'gm', name: 'GM' } : findClient(who);
+                if (!target) { printSystemMessage(`Nobody called "${who}" at the table.`, colors.red); break; }
+                if (sendMessage('chat-message', { text, sender: clientName, recipient: target.id, whisper: true, timestamp: Date.now() })) {
+                    clearLine();
+                    console.log(`${colors.magenta}[whisper → ${target.name}] ${colors.reset}${text}`);
+                    promptAgain(true);
+                }
+                break;
+            }
+            case 'me': {
+                if (!argStr) { printSystemMessage('Usage: /me <what your character does>'); break; }
+                const text = `✦ ${clientName} ${argStr}`;
+                if (sendMessage('chat-message', { text, sender: clientName, emote: true, timestamp: Date.now() })) {
+                    clearLine(); console.log(`${colors.cyan}${text}${colors.reset}`); promptAgain(true);
+                }
+                break;
+            }
+            case 'ooc': {
+                if (!argStr) { printSystemMessage('Usage: /ooc <message>'); break; }
+                if (sendMessage('chat-message', { text: argStr, sender: 'OOC', timestamp: Date.now() })) printChatMessage(`OOC ${clientName}`, argStr);
+                break;
+            }
+            case 'debug': {
+                const v = (args[0] || '').toLowerCase();
+                debugMode = v === 'on' ? true : v === 'off' ? false : !debugMode;
+                printSystemMessage(`Debug ${debugMode ? 'on: events this client has no view for are shown' : 'off'}.`);
+                break;
+            }
+            case 'clear':
+                if (TUI_MODE && logBox) { logBox.setContent(''); unseenBelow = false; scheduleRender(); }
+                else process.stdout.write('\x1b[2J\x1b[H');
+                break;
+
             // ─── Dice rolling ──────────────────────────────────
             case 'roll':
             case 'r': {
@@ -1348,7 +1570,14 @@ function handleInputLine(input) {
                 const isCrit = isD20 && natRoll === 20;
                 const isFumble = isD20 && natRoll === 1;
 
-                if (sendMessage('roll-dice', { roll: diceExpr, reason, mode })) {
+                let extraText = '';
+                if (mode !== 'normal') extraText += ` [${mode === 'adv' ? 'ADV' : 'DIS'}, other roll: ${rollData.alternateTotal}]`;
+                if (isCrit) extraText += ' ⭐ CRITICAL!';
+                if (isFumble) extraText += ' 💀 FUMBLE!';
+                // Posted as chat so the web VTT, other terminals and the AI GM all see the
+                // number: 'roll-dice' carried only the formula.
+                const rollText = `🎲 rolled ${diceExpr}: ${rollData.total} (${rollData.rolls.join(', ')})${extraText}${reason ? ` — ${reason}` : ''}`;
+                if (sendMessage('chat-message', { text: rollText, sender: clientName, timestamp: Date.now(), freeRoll: { formula: diceExpr, total: rollData.total, rolls: rollData.rolls, mode } })) {
                     sessionStats.rollsMade++;
                     sessionStats.diceTotal += rollData.total;
                     if (isCrit) sessionStats.crits++;
@@ -1368,7 +1597,7 @@ function handleInputLine(input) {
 
             case 'history': {
                 if (!rollHistory.length) { printSystemMessage('No rolls yet this session.'); break; }
-                process.stdout.write('\r\x1b[K');
+                clearLine();
                 console.log(`${colors.yellow}🎲 Recent Rolls:${colors.reset}`);
                 rollHistory.slice(-10).reverse().forEach(r => {
                     const tag = r.crit ? ` ${colors.green}⭐ CRIT${colors.reset}` : r.fumble ? ` ${colors.red}💀 FUMBLE${colors.reset}` : '';
@@ -1521,15 +1750,24 @@ function handleInputLine(input) {
                         const name = timerArgs[0];
                         const amount = timerArgs[1] !== undefined ? parseInt(timerArgs[1]) : 1;
                         if (!name) { printSystemMessage('Usage: /timer tick <name> [amount]', colors.red); break; }
-                        sendMessage('adhoc-timer-tick', { name, amount });
+                        sendMessage('adhoc-timer-tick', { ref: name, amount });
                         printSystemMessage(`⏱️ Ticking timer "${name}" by ${amount}...`, colors.cyan);
                         break;
                     }
                     case 'remove': {
                         const name = timerArgs[0];
                         if (!name) { printSystemMessage('Usage: /timer remove <name>', colors.red); break; }
-                        sendMessage('adhoc-timer-remove', { name });
+                        sendMessage('adhoc-timer-remove', { ref: name });
                         printSystemMessage(`⏱️ Removing timer "${name}"...`, colors.cyan);
+                        break;
+                    }
+                    // Timer Load (SRD): no more than three run at once. Shelved timers keep their progress.
+                    case 'shelve':
+                    case 'activate': {
+                        const name = timerArgs.join(' ');
+                        if (!name) { printSystemMessage(`Usage: /timer ${timerSub} <name>`, colors.red); break; }
+                        sendMessage(timerSub === 'shelve' ? 'adhoc-timer-shelve' : 'adhoc-timer-activate', { ref: name });
+                        printSystemMessage(`⏱️ ${timerSub === 'shelve' ? 'Shelving' : 'Bringing back'} "${name}"...`, colors.cyan);
                         break;
                     }
                     case 'list':
@@ -1537,7 +1775,7 @@ function handleInputLine(input) {
                         printAdhocTimers(adhocTimers);
                         break;
                     default:
-                        printSystemMessage('Timer subcommands: add <name> <segments> [description], tick <name> [amount], remove <name>, list');
+                        printSystemMessage('Timer subcommands: add <name> <segments> [description], tick <name> [amount], shelve <name>, activate <name>, remove <name>, list');
                 }
                 break;
             }
@@ -1617,7 +1855,7 @@ function handleInputLine(input) {
                     fetchRemoteBanner()
                         .then(banner => {
                             addToCache(banner);
-                            console.log(banner);
+                            console.log(TUI_MODE ? tui.ansiForPane(banner, Math.max(20, logBox.width - 4)) : banner);
                             printSystemMessage(`Added new banner to cache (now ${bannerCache.length} total)`, colors.green);
                             promptAgain(true);
                         })
@@ -1626,7 +1864,7 @@ function handleInputLine(input) {
                             promptAgain(true);
                         });
                 } else {
-                    console.log(getRandomBanner());
+                    console.log(TUI_MODE ? tui.ansiForPane(getRandomBanner(), Math.max(20, logBox.width - 4)) : getRandomBanner());
                     promptAgain(true);
                 }
                 break;
@@ -1638,7 +1876,7 @@ function handleInputLine(input) {
                 break;
 
             case 'whoami': {
-                process.stdout.write('\r\x1b[K');
+                clearLine();
                 console.log(`
 ${colors.magenta}╔════════════════════════════════╗
 ║  ${colors.yellow}Identity Card${colors.magenta}                   ║
@@ -1658,7 +1896,7 @@ ${colors.magenta}╚════════════════════
 
             case 'stats': {
                 const uptimeMin = Math.floor((Date.now() - sessionStats.sessionStart) / 60000);
-                process.stdout.write('\r\x1b[K');
+                clearLine();
                 console.log(`
 ${colors.cyan}📊 Session Stats${colors.reset}
   Uptime:         ${uptimeMin}m
@@ -1705,7 +1943,7 @@ ${colors.cyan}📊 Session Stats${colors.reset}
             case 'ascii': {
                 if (!argStr) { printSystemMessage('Usage: /ascii <text>'); break; }
                 const text = argStr.slice(0, 20);
-                process.stdout.write('\r\x1b[K');
+                clearLine();
                 console.log(colors.cyan + renderAsciiText(text) + colors.reset);
                 promptAgain(true);
                 break;
@@ -1740,9 +1978,7 @@ ${colors.gray}Try typing things you shouldn't. You might find more than this.${c
 
             case 'quit':
             case 'exit':
-                if (ws) ws.close();
-                if (screen) screen.destroy();
-                process.exit(0);
+                quit(0);
                 break;
 
             default:
@@ -1753,13 +1989,13 @@ ${colors.gray}Try typing things you shouldn't. You might find more than this.${c
         if (egg) {
             if (connected) {
                 sessionStats.messagesSent++;
-                sendMessage('chat-message', { text: trimmed, sender: clientName });
+                sendMessage('chat-message', { text: trimmed, sender: clientName, timestamp: Date.now() });
                 printChatMessage(clientName, trimmed);
             }
             egg.respond();
         } else if (connected) {
             sessionStats.messagesSent++;
-            sendMessage('chat-message', { text: trimmed, sender: clientName });
+            sendMessage('chat-message', { text: trimmed, sender: clientName, timestamp: Date.now() });
             printChatMessage(clientName, trimmed);
         } else {
             printSystemMessage('Not connected.');
@@ -1812,16 +2048,23 @@ function handleMessage(msg) {
     // NEW: ad-hoc timers (server/timers.js) -- separate event names
     // ('adhoc-timer-*') so they never collide with the adventure-module
     // 'timer-ticked' handler above. See the adhocTimers doc comment.
-    if (msg.type === 'adhoc-timer-created' || msg.type === 'adhoc-timer-ticked' || msg.type === 'adhoc-timer-removed') {
-        adhocTimers = msg.timers || [];
+    if (typeof msg.type === 'string' && msg.type.startsWith('adhoc-timer-') && Array.isArray(msg.timers)) {
+        adhocTimers = msg.timers;
+        const t = msg.tickedTimer && proto.timerView(msg.tickedTimer);
         if (msg.type === 'adhoc-timer-created') {
-            printSystemMessage(`⏱️ Ad-hoc timer created.`, colors.cyan);
-        } else if (msg.type === 'adhoc-timer-ticked' && msg.tickedTimer) {
-            const t = msg.tickedTimer;
-            printSystemMessage(`⏱️ Ad-hoc timer "${t.name}" advanced: ${t.current}/${t.segments}${t.full ? ' (FULL)' : ''}`, colors.cyan);
+            printSystemMessage(`⏱️ Timer created.`, colors.cyan);
+        } else if (msg.type === 'adhoc-timer-ticked' && t) {
+            printSystemMessage(`⏱️ "${t.name}" ${tui.bar(t.current, t.segments)} ${t.current}/${t.segments}${t.full ? ' — FULL! ' + (t.description || '') : ''}`, t.full ? colors.yellow : colors.cyan);
+            if (t.full && !TUI_MODE) process.stdout.write('\x07');
         } else if (msg.type === 'adhoc-timer-removed') {
-            printSystemMessage(`⏱️ Ad-hoc timer removed.`, colors.cyan);
+            printSystemMessage(`⏱️ Timer removed.`, colors.cyan);
+        } else if (msg.type === 'adhoc-timer-resolved') {
+            printSystemMessage(`⏱️ Timer resolved.`, colors.cyan);
         }
+        if (Array.isArray(msg.shelvedTimers) && msg.shelvedTimers.length) {
+            printSystemMessage(`⏸ Shelved to keep three running: ${msg.shelvedTimers.map(x => x.name || x).join(', ')}`, colors.gray);
+        }
+        updateSidebar();
         return;
     }
     if (msg.type === 'adventure-log') {
@@ -1868,17 +2111,70 @@ function handleMessage(msg) {
     // ─── Existing events (unchanged) ──────────────────────────
     switch (msg.type) {
         case 'handshake_ack':
-            printSystemMessage(`Handshake successful! You are ${clientName}.`);
+            myClientId = msg.clientId || myClientId;
+            if (msg.clientRole) myRole = msg.clientRole;
+            if (msg.gmSeatToken) gmSeat = { room: roomCode, token: msg.gmSeatToken };
+            else if (myRole !== 'gm') gmSeat = { room: null, token: null };
+            printSystemMessage(`Joined ${roomCode} as ${clientName} (${myRole}).`, colors.green);
             if (msg.activeClients) {
-                const names = msg.activeClients.map(c => c.name).join(', ');
-                printSystemMessage(`Players online: ${names}`);
                 updateClients(msg.activeClients);
+                const others = msg.activeClients.filter(c => c.id !== myClientId).map(c => c.name);
+                printSystemMessage(others.length ? `At the table: ${others.join(', ')}` : 'Nobody else is here yet.');
             }
             break;
 
-        case 'chat-message':
-            printChatMessage(msg.sender, msg.text);
+        case 'chat-message': {
+            const c = proto.chatFrom(msg);
+            if (!c.text) break;
+            // The server echoes a whisper to its sender; it was printed when sent.
+            if (c.whisper && msg.clientId && msg.clientId === myClientId) break;
+            clearLine();
+            if (c.whisper) console.log(`${colors.magenta}[whisper] ${c.sender}: ${colors.reset}${c.text}`);
+            else if (c.emote) console.log(`${colors.cyan}${c.text}${colors.reset}`);
+            else if (c.rollData) {
+                const r = c.rollData;
+                const colour = r.outcomeClass === 'success' || r.outcomeClass === 'critical' ? colors.green : r.outcomeClass === 'partial' ? colors.yellow : colors.red;
+                console.log(`${colour}🎲 ${c.sender} ${c.text}${colors.reset}`);
+            } else console.log(`${colors.cyan}[${c.verifiedGM ? '👑 ' : ''}${c.sender}]: ${colors.reset}${c.text}`);
+            promptAgain(true);
             break;
+        }
+
+        case 'player-joined':
+        case 'client-joined':
+            if (msg.clients) updateClients(msg.clients);
+            printSystemMessage(`${msg.clientName || 'Someone'} joined${msg.role && msg.role !== 'player' ? ` (${msg.role})` : ''}.`);
+            break;
+
+        case 'player-left':
+        case 'client-left':
+            if (msg.clients) updateClients(msg.clients);
+            else if (msg.clientId) { delete clients[msg.clientId]; if (gmId === msg.clientId) updateGmFromClients(); }
+            printSystemMessage(`${msg.clientName || 'Someone'} left.`);
+            break;
+
+        case 'deck-drawn-success':
+            deckRemaining = msg.remaining || 0;
+            sessionStats.cardsDrawn += (msg.cards || []).length;
+            printDeckDraw((msg.cards || []).length, msg.region || defaultRegion, msg.cards || [], msg.synthesis || '');
+            break;
+
+        case 'crown-spread-success':
+            deckRemaining = msg.remaining || 0;
+            printCrownSpread(msg);
+            break;
+
+        case 'role_update': {
+            const id = msg.targetId;
+            if (clients[id]) clients[id].role = msg.role;
+            if (id === myClientId) {
+                myRole = msg.role;
+                printSystemMessage(`Your role is now ${String(msg.role).toUpperCase()}${msg.persist ? '' : ' for this session'}.`, colors.green);
+            } else {
+                printSystemMessage(`${clients[id]?.name || 'Someone'} is now ${String(msg.role).toUpperCase()}.`, colors.yellow);
+            }
+            break;
+        }
 
         // NEW: optional AI GM voice narration (see the AI GM Bot's
         // TTS_ENABLED/TTS_URL). This terminal client has no audio
@@ -1903,9 +2199,16 @@ function handleMessage(msg) {
             break;
 
         case 'presence':
-            if (msg.clients) {
-                updateClients(msg.clients);
-                printSystemMessage(`Presence update: ${msg.clients.length} clients online.`);
+            // Sent often (every join, leave, view change): the sidebar shows it, the log doesn't.
+            if (msg.clients) updateClients(msg.clients);
+            if (!TUI_MODE && debugMode && msg.clients) printSystemMessage(`Presence: ${msg.clients.length} online.`, colors.dim);
+            break;
+
+        case 'roll-dice':
+        case 'roll-result':
+            // Older terminal clients and other tools; current ones post rolls as chat.
+            if (msg.outcome || msg.total !== undefined || msg.result !== undefined) {
+                printRollResult(msg.sender || 'Someone', msg.formula || msg.roll || 'dice', msg.outcome || msg.total || msg.result || '?', (msg.rolls || msg.dice || []).join(', '));
             }
             break;
 
@@ -1945,8 +2248,8 @@ function handleMessage(msg) {
             break;
 
         case 'crown-spread':
-            printCrownSpread(msg.result || {});
             deckRemaining = msg.remaining || 0;
+            printCrownSpread(msg);
             break;
 
         case 'module-list':
@@ -1976,7 +2279,7 @@ function handleMessage(msg) {
             break;
 
         case 'gm_vote_request':
-            if (myRole === 'gm' && ws && ws.clientId === msg.currentGmId) {
+            if (myRole === 'gm' && msg.currentGmId === myClientId) {
                 if (!pendingRequests.find(r => r.requesterId === msg.requesterId)) {
                     pendingRequests.push({ requesterId: msg.requesterId, requesterName: msg.requesterName });
                 }
@@ -1984,38 +2287,58 @@ function handleMessage(msg) {
             }
             break;
 
-        case 'gm_role_update':
-            if (msg.clientId === ws?.clientId) {
+        case 'gm_role_update': {
+            // Sent straight to the client whose seat changed, without a clientId.
+            const id = proto.roleUpdateTarget(msg, myClientId);
+            if (clients[id]) clients[id].role = msg.role;
+            if (msg.role === 'gm') gmId = id;
+            else if (gmId === id) updateGmFromClients();
+            if (id === myClientId) {
                 myRole = msg.role;
-                printSystemMessage(`Your role is now: ${msg.role.toUpperCase()}`, colors.green);
+                if (msg.role === 'gm' && msg.seatToken) gmSeat = { room: roomCode, token: msg.seatToken };
+                if (msg.role !== 'gm') gmSeat = { room: null, token: null };
+                printSystemMessage(`Your role is now ${String(msg.role).toUpperCase()}.`, colors.green);
+            } else {
+                printSystemMessage(`${clients[id]?.name || 'Someone'} is now ${String(msg.role).toUpperCase()}.`, colors.yellow);
             }
-            if (clients[msg.clientId]) clients[msg.clientId].role = msg.role;
-            if (msg.role === 'gm') gmId = msg.clientId;
-            else if (gmId === msg.clientId) updateGmFromClients();
-            const target = clients[msg.clientId];
-            printSystemMessage(`${target ? target.name : msg.clientId} is now ${msg.role.toUpperCase()}.`, colors.yellow);
             break;
+        }
 
         case 'server_announcement':
             printSystemMessage(`📢 ${msg.message}`, colors.cyan);
             break;
 
-        case 'room-state':
+        case 'room-state': {
             if (msg.clients) updateClients(msg.clients);
             if (msg.deckRemaining !== undefined) deckRemaining = msg.deckRemaining;
-            if (msg.data?.region) defaultRegion = msg.data.region;
-            if (msg.adventure) {
-                adventureState = { ...adventureState, ...msg.adventure };
+            if (msg.region || msg.data?.region) defaultRegion = msg.region || msg.data.region;
+            if (Array.isArray(msg.timers)) adhocTimers = msg.timers;
+            if (msg.adventure) adventureState = { ...adventureState, ...msg.adventure };
+            // Catch up on the conversation: the last few lines of the room's chat.
+            const recent = (msg.chatHistory || []).map(proto.chatFrom).filter(c => c.text && !c.whisper).slice(-8);
+            if (recent.length) {
+                clearLine();
+                console.log(`${colors.dim}── earlier ──${colors.reset}`);
+                recent.forEach(c => console.log(`${colors.dim}[${c.sender}]: ${c.text}${colors.reset}`));
+                console.log(`${colors.dim}─────────────${colors.reset}`);
+                promptAgain(true);
             }
-            printSystemMessage(`Room state received. ${Object.keys(clients).length} clients online.`);
+            updateSidebar();
             break;
+        }
 
         case 'state-updated':
-            printSystemMessage(`State updated by ${msg.updatedBy || 'Unknown'}`);
+            if (Array.isArray(msg.timers) && debugMode) printSystemMessage(`Table timers synced (${msg.timers.length}).`, colors.dim);
+            updateSidebar();
             break;
 
         case 'error':
-            printSystemMessage(`Server Error: ${msg.message}`, colors.red);
+            printSystemMessage(`Server: ${msg.message || msg.code || 'error'}`, msg.code === 'GM_CONFLICT' ? colors.yellow : colors.red);
+            break;
+
+        case 'kicked':
+            printSystemMessage(`⚠️ You were removed from the room: ${msg.reason || 'no reason given'}.`, colors.red);
+            reconnectAttempts = CONFIG.maxReconnectAttempts;   // don't bounce straight back in
             break;
 
         case 'room-closed':
@@ -2028,10 +2351,14 @@ function handleMessage(msg) {
             break;
 
         default:
-            process.stdout.write('\r\x1b[K');
-            console.log(`${colors.gray}[Unknown] ${JSON.stringify(msg)}${colors.reset}`);
+            // Events with no view here (whiteboard, voice, cursor pings…) stay
+            // out of the log unless /debug is on.
+            if (!debugMode) break;
+            clearLine();
+            console.log(`${colors.gray}[${msg.type || 'event'}] ${JSON.stringify(msg).slice(0, 300)}${colors.reset}`);
             promptAgain(true);
     }
+    updateSidebar();
 }
 
 function updateClients(clientsArray) {
@@ -2041,7 +2368,8 @@ function updateClients(clientsArray) {
         if (c.role === 'gm') gmId = c.id;
     });
     if (!clientsArray.some(c => c.role === 'gm')) gmId = null;
-    if (ws && ws.clientId && clients[ws.clientId]) myRole = clients[ws.clientId].role;
+    if (myClientId && clients[myClientId]) myRole = clients[myClientId].role || myRole;
+    updateSidebar();
 }
 
 function updateGmFromClients() {
@@ -2063,7 +2391,7 @@ function findClient(idOrName) {
 }
 
 // ─── Welcome ──────────────────────────────────────────────────────
-console.log(getRandomBanner());
+console.log(TUI_MODE ? tui.ansiForPane(getRandomBanner(), Math.max(20, (logBox ? logBox.width : 80) - 4)) : getRandomBanner());
 console.log(`Type ${colors.yellow}/help${colors.reset} for commands.`);
 console.log(`Set your name with ${colors.yellow}/name <Your Name>${colors.reset}`);
 console.log(`Connect with ${colors.yellow}/connect [url] [room]${colors.reset}`);
@@ -2076,7 +2404,5 @@ console.log('');
 promptAgain();
 
 process.on('SIGINT', () => {
-    if (ws) ws.close();
-    if (screen) screen.destroy();
-    process.exit(0);
+    quit(0);
 });
