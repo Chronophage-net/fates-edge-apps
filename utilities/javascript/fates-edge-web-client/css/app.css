@@ -180,6 +180,8 @@ a {
 }
 a:hover { color: var(--gold-light); }
 a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* Headings take focus only so screen readers land on them after a route change. */
+:is(h1, h2, h3, h4)[tabindex="-1"]:focus { outline: none; }
 ::selection {
     background: var(--gold-glow-strong);
     color: var(--text);
@@ -346,6 +348,25 @@ h1, h2, h3, h4, h5, h6 {
 /* Drawer controls must never fall back to unstyled desktop buttons. */
 .mobile-topbar, .mobile-nav-toggle, .mobile-nav-close, .sidebar-scrim, .nav-group-toggle { display: none; }
 .player-nav { display: none; }
+
+/* Player view home (features/player). Its shortcut links are <a class="panel">:
+   left inline, their padded boxes overlapped whenever the row wrapped. */
+.player-home { display: grid; gap: 1rem; max-width: 760px; }
+.player-home > h1, .player-home > p { margin: 0; }
+.player-eyebrow { font-size: 0.8rem; letter-spacing: 0.08em; color: var(--text2); }
+.player-home .panel { display: grid; gap: 0.6rem; justify-items: start; }
+.player-home .panel > * { margin: 0; }
+.player-home select { max-width: 100%; }
+.player-shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; }
+.player-shortcuts a.panel {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    min-height: 48px; text-decoration: none; color: var(--gold);
+}
+.player-shortcuts a.panel:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.player-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 0.5rem; margin: 0; }
+.player-stats div { display: grid; gap: 2px; }
+.player-stats dt { font-size: 0.75rem; color: var(--text2); }
+.player-stats dd { margin: 0; font-weight: 600; }
 
 .sidebar {
     width: var(--sidebar-width);
@@ -682,7 +703,7 @@ h1, h2, h3, h4, h5, h6 {
 .btn-danger:hover { box-shadow: 0 4px 20px var(--red-glow); }
 
 .btn-sm { padding: 0.3rem 0.8rem; font-size: 0.8rem; }
-.btn-xs { padding: 0.15rem 0.5rem; font-size: 0.7rem; gap: 0.25rem; }
+.btn-xs { padding: 0.15rem 0.5rem; font-size: 0.7rem; gap: 0.25rem; min-height: 24px; }
 .btn-lg { padding: 0.7rem 1.8rem; font-size: 1.05rem; }
 .btn-ghost {
     background: transparent;
@@ -941,6 +962,8 @@ input:focus, select:focus, textarea:focus {
     box-shadow: 0 0 0 4px var(--gold-glow);
 }
 input[type="number"] { width: 80px; }
+/* The base input rule stretched checkboxes and radios to the full row, squeezing their labels into a narrow column. */
+input[type="checkbox"], input[type="radio"] { width: auto; padding: 0; flex: 0 0 auto; accent-color: var(--gold); }
 input::placeholder { color: var(--text-muted); }
 
 select {
@@ -1192,7 +1215,7 @@ select {
 .sync-status .status-dot.offline { background: var(--red); box-shadow: 0 0 12px var(--red-glow); }
 .sync-status .status-dot.connecting { background: var(--gold); animation: pulse 1s infinite; }
 
-#presence-list { min-height: 2rem; padding: 0.3rem 0.6rem; }
+#presence-list, #settings-presence-list { min-height: 2rem; padding: 0.3rem 0.6rem; }
 .presence-item {
     display: flex;
     align-items: center;
@@ -4076,7 +4099,11 @@ body::before {
 .timer-seg.filled { background: var(--gold); border-color: var(--gold); }
 
 .form-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
-.inline-check { display: inline-flex; align-items: center; gap: 0.3rem; cursor: pointer; }
+.inline-check { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 24px; cursor: pointer; }
+/* Touch screens: small buttons and checkbox rows get a finger-sized target. */
+@media (pointer: coarse) {
+    .btn-xs, .btn-sm, .inline-check { min-height: 40px; }
+}
 .catalog-search { display:grid; gap:0.35rem; margin-block:0.75rem; font-size:0.85rem; }
 .catalog-search input { width:100%; min-width:0; box-sizing:border-box; min-height:44px; }
 #char-list .char-item { display:flex; flex-wrap:wrap; gap:0.75rem; padding:0.75rem; border:1px solid var(--border); border-radius:8px; }

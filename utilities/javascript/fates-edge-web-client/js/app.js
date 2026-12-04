@@ -900,7 +900,7 @@ function renderSyncUI() {
                     Show avatars
                 </label>
             </div>
-            <div id="presence-list" class="text-muted small" style="min-height:2rem;padding:0.3rem 0.6rem;background:var(--bg3);border-radius:var(--radius);">
+            <div id="settings-presence-list" class="text-muted small" style="min-height:2rem;padding:0.3rem 0.6rem;background:var(--bg3);border-radius:var(--radius);">
                 No other users online
             </div>
         </div>
@@ -1070,7 +1070,7 @@ function updateSyncStatusUI(status) {
 }
 
 function updatePresenceUI(clients) {
-    const presenceEl = document.getElementById('presence-list');
+    const presenceEl = document.getElementById('settings-presence-list');
     if (!presenceEl) return;
 
     if (!clients || clients.length === 0) {

@@ -892,7 +892,7 @@ export function render(el) {
                 
                 <div class="mt-1">
                     <h4 style="margin:0.5rem 0 0.2rem;font-size:0.95rem;" data-i18n="feature.settings.onlinePlayers">👥 Online Players</h4>
-                    <div id="presence-list" class="presence-list text-muted small">
+                    <div id="settings-presence-list" class="presence-list text-muted small">
                         No other users online
                     </div>
                 </div>
@@ -1150,6 +1150,7 @@ export function render(el) {
     `;
     
     renderSessionArchives();
+    linkFieldLabels(container);
     attachEvents();
       
     setTimeout(initSyncUI, 100);
@@ -1158,6 +1159,19 @@ export function render(el) {
         initPackManager();
     } catch (e) {
         // Pack manager may not be available
+    }
+}
+
+/**
+ * Tie each `.field` label to the control beside it. The markup writes bare
+ * <label>s, so screen readers announced the selects and inputs unnamed and
+ * tapping a label did nothing.
+ */
+function linkFieldLabels(root) {
+    for (const field of root.querySelectorAll('.field')) {
+        const label = field.querySelector(':scope > label');
+        const control = field.querySelector(':scope > input[id], :scope > select[id], :scope > textarea[id]');
+        if (label && control && !label.htmlFor && !label.contains(control)) label.htmlFor = control.id;
     }
 }
 
@@ -1230,7 +1244,7 @@ function initSyncUI() {
         const badgeEl = document.getElementById('sync-status-badge');
         const connectBtn = document.getElementById('sync-connect-btn');
         const disconnectBtn = document.getElementById('sync-disconnect-btn');
-        const presenceList = document.getElementById('presence-list');
+        const presenceList = document.getElementById('settings-presence-list');
         const showAvatars = document.getElementById('sync-show-avatars')?.checked !== false;
         
         if (!statusEl || !connectBtn || !disconnectBtn) return;
@@ -2496,11 +2510,7 @@ export function showConnectionSetup(host) {
         const heading = host.querySelector('h1, h2, h3');
         if (heading) { heading.tabIndex = -1; heading.focus(); }
     });
-    for (const id of ['sync-user-name', 'sync-user-email', 'sync-server-url', 'sync-campaign-code', 'sync-password']) {
-        const input = panel.querySelector('#' + id);
-        const label = input?.closest('.field')?.querySelector('label');
-        if (label) label.htmlFor = id;
-    }
+    linkFieldLabels(panel);
     for (const id of ['sync-status', 'managed-room-status']) {
         const status = panel.querySelector('#' + id);
         if (status) { status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); }
