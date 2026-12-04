@@ -36,7 +36,7 @@
  */
 
 import { t as i18nText } from '@core/i18n.js';
-import { getSyncManager } from './sync/index.js';
+import { sendMediaBroadcast, onEvent, isConnectedToServer } from './websocket.js';
 import { showToast } from '@components/Toast.js';
 // NEW: the recording-status overlay below is a visual-only pulsing badge
 // (position:fixed, pointer-events:none, no ARIA) -- a screen-reader user
@@ -112,8 +112,7 @@ function createOverlay() {
     }
     
     overlayElement.innerHTML = `
-        <span style="font-size:18px;">🔴</span>
-        <span id="media-recording-text">Recording...</span>
+        <span id="media-recording-text">🔴 Recording...</span>
         <span id="media-recording-timer" style="font-size:12px;font-weight:400;opacity:0.8;">00:00</span>
     `;
     
@@ -195,35 +194,22 @@ function startOverlayTimer() {
 // WEBSOCKET BROADCAST
 // ============================================================
 
-let syncManager = null;
-
-async function getSync() {
-    if (!syncManager) {
-        try {
-            syncManager = await getSyncManager();
-        } catch (e) {
-            console.warn('[Media] Sync manager not available:', e);
-        }
-    }
-    return syncManager;
-}
-
+// Over the table connection. This went through the sync manager, which no
+// longer connects (joining uses core/websocket.js), so other players
+// never saw that someone was recording.
 function broadcastRecordingStatus(action, userId, userName) {
-    getSync().then(sync => {
-        if (sync && sync.isConnected && sync.send) {
-            sync.send({
-                type: 'media_recording',
-                action: action,
-                userId: userId || sync.userId || 'unknown',
-                userName: userName || 'Player',
-                timestamp: Date.now()
-            });
-        }
-    }).catch(() => {});
+    if (!isConnectedToServer()) return;
+    sendMediaBroadcast({
+        type: 'media_recording',
+        action,
+        userId: userId || 'unknown',
+        userName: userName || 'Player',
+        timestamp: Date.now()
+    });
 }
 
 function handleMediaBroadcast(message) {
-    if (message.type !== 'media_recording') return;
+    if (!message || (message.type && message.type !== 'media_recording')) return;
     
     const { action, userId, userName, timestamp } = message;
     
@@ -474,16 +460,14 @@ export function initMediaModule(userId = 'local') {
     createOverlay();
     hideOverlay();
     
-    getSync().then(sync => {
-        if (sync && sync.on) {
-            if (typeof sync.on === 'function') {
-                sync.on('media_recording', handleMediaBroadcast);
-            } else if (typeof sync.addEventListener === 'function') {
-                sync.addEventListener('media_recording', (e) => handleMediaBroadcast(e.detail || e));
-            }
-        }
-    }).catch(() => {});
+    // initMediaModule runs on every visit to GM Tools and the VTT: listen once.
+    if (!listeningForRecordings) {
+        listeningForRecordings = true;
+        onEvent('media_recording', handleMediaBroadcast);
+    }
 }
+
+let listeningForRecordings = false;
 
 /**
  * Start recording Screen + Microphone

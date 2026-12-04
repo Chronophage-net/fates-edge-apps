@@ -27,7 +27,7 @@ import { loadBestiaryData, getCreatureDescription } from './bestiary.js';
 import { isConnectedToServer, sendEvent } from '@core/websocket.js';
 import { logToSession, addVTTEvent } from '@features/gm-tools/index.js';
 import { canActAsGM } from '@core/feature-toggles.js';
-import { getObjectiveType, resolveObjectiveType, isCombatType, DEFAULT_OBJECTIVE_TYPE } from '@core/objective-types.js';
+import { resolveObjectiveType, isCombatType, DEFAULT_OBJECTIVE_TYPE } from '@core/objective-types.js';
 import { logRecordingEvent } from '@core/media.js';
 import { snapshotSession, canResume, parseTrackAmount } from './workspace.js';
 import { TIMER_KINDS, normalizeTimer, tickAmount, applyTick, fillText } from '../timers/rules.js';

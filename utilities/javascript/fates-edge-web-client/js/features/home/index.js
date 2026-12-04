@@ -15,16 +15,6 @@ import { getState, saveState } from '@core/state.js';
 import { escHtml } from '@core/utils.js';
 import { isConnectedToServer } from '@core/websocket.js';
 
-// ─── Constants ──────────────────────────────────────────────────────────
-
-const SELECTORS = {
-  CREATE_CHAR: '[data-action="create-char"]',
-  RULES_LINK: '[data-action="rules-link"]',
-  TOOLKIT_LINK: '[data-action="toolkit-link"]',
-  QUICK_START: '[data-action="quick-start"]',
-  PRODUCT_TOUR: '[data-action="product-tour"]',
-};
-
 // ─── State ─────────────────────────────────────────────────────────────
 
 let container = null;

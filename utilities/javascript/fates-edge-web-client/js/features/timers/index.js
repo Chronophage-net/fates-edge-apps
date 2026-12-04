@@ -7,7 +7,7 @@
  */
 
 import { t as i18nText } from '@core/i18n.js';
-import { getState, addTimer, deleteTimer, updateTimer, saveState } from '@core/state.js';
+import { getState, addTimer, deleteTimer, saveState } from '@core/state.js';
 import { logRecordingEvent } from '@core/media.js';
 import { TIMER_KINDS, TIMER_LOAD, SEGMENT_CHOICES, normalizeTimer, tickAmount, applyTick, fillText as ruleFillText, contestRival, loadWarning, isCampaignTimer } from './rules.js';
 

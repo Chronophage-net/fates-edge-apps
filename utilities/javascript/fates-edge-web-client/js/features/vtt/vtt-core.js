@@ -19,7 +19,7 @@
 
 import { t as i18nText, tn as i18nPlural } from '@core/i18n.js';
 import { vttStore, MAX_CONTROLLED_CHARACTERS } from '@core/vtt-store.js';
-import { escHtml, getStorage, setStorage, setHtml, createElement, sanitizeHtml } from '@core/utils.js';
+import { escHtml, getStorage, setStorage, setHtml, sanitizeHtml } from '@core/utils.js';
 import { isConnectedToServer, getRoomCode, getSocketId, getConnectionMode, changeRole } from '@core/websocket.js';
 import { getOutcomeColor, getOutcomeLabel, getOutcomeClass } from '@core/dice.js';
 import { showToast } from '@components/Toast.js';
@@ -1093,7 +1093,6 @@ export function renderVTTTimers() {
 // ============================================================
 // Presence (reactive with WebSocket integration)
 // ============================================================
-let presenceUnsubscribe = null;
 
 export function renderLocalPresence() {
     if (!currentContainer) return;

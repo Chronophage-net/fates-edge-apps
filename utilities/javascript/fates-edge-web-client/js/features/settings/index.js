@@ -17,22 +17,20 @@ import { getConnectionDefaults } from '@core/connection-defaults.js';
 
 import { openPaperImport } from './paper-import.js';
 import { t as i18nText } from '@core/i18n.js';
-import { 
+import {
     getState as getAppState,
-    getArchives, 
-    addArchive, 
-    deleteArchive, 
-    clearAllData, 
-    importData, 
-    forceSave,
+    getArchives,
+    addArchive,
+    deleteArchive,
+    clearAllData,
+    importData,
     setBaseUrl,
     getBaseUrl,
     setPasswordHash,
-    saveState,
-    addCharacter
+    saveState
 } from '@core/state.js';
-import { checkPasswordGate, hashPassword } from '@core/password.js';
-import { escHtml, formatDate } from '@core/utils.js';
+import { hashPassword } from '@core/password.js';
+import { escHtml } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 import { getUserAvatar } from '@core/gravatar.js';
 import {
@@ -53,7 +51,6 @@ import {
     installPack,
     uninstallPack,
     getInstalledPacks,
-    getPack,
     getDocuments,
     initPackManager
 } from '@core/pack-manager.js';
@@ -1322,9 +1319,8 @@ function tableStatus() {
 // ACCOUNT (optional login/register)
 // ============================================================
 // Layers on top of the existing anonymous room-code+password flow --
-// see js/core/sync/index.js's sendHandshake() and js/core/websocket.js's
-// joinRoom(), both of which now send whatever token is stored under
-// 'fates-edge-auth-token'. A client that never uses this panel keeps
+// core/websocket.js's handshake and joinRoom() send whatever token is
+// stored under 'fates-edge-auth-token'. A client that never uses this panel keeps
 // joining exactly as it always has.
 
 /** Turn whatever's in the Server URL field (ws://, wss://, bare host, or
@@ -1378,13 +1374,6 @@ async function submitAccountAuth(mode) {
         localStorage.setItem('fates-edge-auth-token', data.token);
         localStorage.setItem('fates-edge-auth-username', data.user?.username || username);
 
-        // Keep any already-connected sync session's token current too --
-        // it only re-reads localStorage at connect() time otherwise.
-        try {
-            const { syncManager } = await import('@core/sync/index.js');
-            syncManager.authToken = data.token;
-        } catch (e) { /* sync module not loaded yet -- fine, connect() will pick it up */ }
-
         showToast(mode === 'register' ? 'Account created and logged in!' : 'Logged in!', 'success');
         render(container); // re-render to swap the form for the logged-in state
     } catch (e) {
@@ -1403,10 +1392,6 @@ function registerAccount() { submitAccountAuth('register'); }
 async function logoutAccount() {
     localStorage.removeItem('fates-edge-auth-token');
     localStorage.removeItem('fates-edge-auth-username');
-    try {
-        const { syncManager } = await import('@core/sync/index.js');
-        syncManager.authToken = '';
-    } catch (e) { /* fine */ }
     showToast(i18nText("feature.settings.loggedOut", null, "Logged out"), 'info');
     render(container);
 }
@@ -2379,31 +2364,10 @@ function openLicenseSummaryModal() {
 }
 
 // ============================================================
-// GET STATE HELPER
-// ============================================================
-
-function getState() {
-    return getAppState();
-}
-
-// ============================================================
 // PERIODIC UPDATES
 // ============================================================
 
-setInterval(() => {
-    const statusEl = document.getElementById('sync-status');
-    if (statusEl && window.__syncManager) {
-        try {
-            const status = window.__syncManager.getStatus ? window.__syncManager.getStatus() : null;
-            if (status && status.isConnected) {
-                statusEl.innerHTML = `🟢 Connected to ${status.campaignCode || 'campaign'}`;
-            }
-        } catch (e) {
-            // Ignore
-        }
-    }
-    updateWSStatusDisplay();
-}, 10000);
+setInterval(updateWSStatusDisplay, 10000);
 
 // ============================================================
 // EXPORT

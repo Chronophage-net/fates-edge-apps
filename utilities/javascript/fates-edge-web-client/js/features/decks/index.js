@@ -44,14 +44,13 @@
  */
 
 import { t as i18nText, tn as i18nPlural } from '@core/i18n.js';
-import { shuffleArray } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
-import { getState, addTimer, saveState } from '@core/state.js';
+import { getState, saveState } from '@core/state.js';
 import { logRecordingEvent } from '@core/media.js';
 import { parseRegionDescription } from './region-parser.js';
 import { renderDeckWorkspace, renderJournal } from './workspace.js';
 // ─── Use shared discovery ────────────────────────────────────
-import { initializeRegions, discoverRegions } from '@core/discovery.js';
+import { initializeRegions } from '@core/discovery.js';
 // ─── Role-based access ──────────────────────────────────────
 import { getFeatureAccess } from '@core/feature-toggles.js';
 
@@ -314,10 +313,6 @@ function getDeckRandomInt(min, max) {
     if (_deckSeedState.prng) return _deckSeedState.prng.randomInt(min, max);
     return Math.floor(getDeckRandom() * (max - min)) + min;
 }
-function getDeckRandomIntInclusive(min, max) {
-    if (_deckSeedState.prng) return _deckSeedState.prng.randomIntInclusive(min, max);
-    return Math.floor(getDeckRandom() * (max - min + 1)) + min;
-}
 function deterministicShuffle(array) {
     const arr = [...array];
     for (let i = arr.length - 1; i > 0; i--) {
@@ -387,7 +382,6 @@ let regionData = null;
 let regionNames = [];
 let selectedRegion = null;
 let isInitialized = false;
-let isSyncing = false;
 let regionChangeCallbacks = [];
 
 // Twist offset: a per-session salt that varies the fifth card's flavour
@@ -772,40 +766,6 @@ function drawOneOfEachSuit() {
         cards.push(deck.splice(index, 1)[0]);
     }
     return cards;
-}
-
-// ============================================================
-// WEBSOCKET SYNC
-// ============================================================
-
-async function getSyncManager() {
-    try {
-        const module = await import('@core/sync/index.js');
-        return module.syncManager;
-    } catch { return null; }
-}
-
-function broadcastDraw(cards, type, region, synthesis) {
-    getSyncManager().then(syncManager => {
-        if (syncManager && syncManager.isConnected && syncManager.send) {
-            const cardData = cards.map(c => ({
-                suit: c.suit, rank: c.rank, symbol: c.symbol,
-                rankName: c.rankName, suitName: c.suitName, isJoker: isJokerCard(c)
-            }));
-            syncManager.send({
-                type: 'deck_draw', action: 'draw', cards: cardData,
-                drawType: type, region, synthesis, timestamp: Date.now()
-            });
-        }
-    }).catch(() => {});
-}
-
-function broadcastReset() {
-    getSyncManager().then(syncManager => {
-        if (syncManager && syncManager.isConnected && syncManager.send) {
-            syncManager.send({ type: 'deck_draw', action: 'reset', timestamp: Date.now() });
-        }
-    }).catch(() => {});
 }
 
 // ============================================================
@@ -1421,8 +1381,6 @@ async function performConsequenceDraw() {
     saveJournal();
     renderDeckHistory();
 
-    broadcastDraw(cards, type, selectedRegion, synthesis);
-
     const cardNames = cards.map(c => isJokerCard(c) ? '🃏 Joker' : `${c.rankName} of ${c.suitName}`).join(', ');
     showToast(i18nPlural('feature.decks.cardsDrawn', cards.length, { cards: cardNames }, '🃏 Drew {{count}} cards: {{cards}}'), 'success');
 }
@@ -1593,8 +1551,6 @@ export function resetDeck() {
     if (timer) timer.style.display = 'none';
     const title = document.getElementById('consequence-title');
     if (title) title.textContent = i18nText("feature.decks.cardsDrawn", null, "Cards Drawn");
-
-    broadcastReset();
 
     if (typeof logRecordingEvent === 'function') {
         logRecordingEvent('deck_reset', 'Deck reset and reshuffled');
@@ -1804,7 +1760,6 @@ export function openCrownSpread() {
         crownSpreadHiddenSiblings.forEach(ch => { ch.style.display = 'none'; });
         hostContainer.appendChild(crownSpreadModal);
         window.scrollTo({ top: 0 });
-        broadcastDraw(cards, 'crown', regionName, result.synthesis);
 
         document.addEventListener('keydown', function escHandler(e) {
             if (e.key === 'Escape' && crownSpreadModal && crownSpreadModal.parentNode) {
@@ -1945,8 +1900,6 @@ export async function quickDraw(count = 1, regionName = null) {
             logRecordingEvent('quick_draw_ace', `♠️ Ace Effect: ${aceEffect.emoji} ${aceEffect.text} (${selectedRegion})`);
         }
     }
-
-    broadcastDraw(cards, String(count), selectedRegion, synthesisWithAce);
     deckHistory.push({
         region: selectedRegion,
         time: new Date().toLocaleString(),
@@ -2005,8 +1958,6 @@ export async function quickCrownSpread(regionName = null) {
             logRecordingEvent('crown_spread_ace', `♠️ Ace Effect: ${aceEffect.emoji} ${aceEffect.text} (${selectedRegion})`);
         }
     }
-
-    broadcastDraw(cards, 'crown', selectedRegion, synthesisWithAce);
     const cardNames = cards.map(c => isJokerCard(c) ? '🃏 Joker' : `${c.rankName} of ${c.suitName}`).join(', ');
     deckHistory.push({
         region: selectedRegion,

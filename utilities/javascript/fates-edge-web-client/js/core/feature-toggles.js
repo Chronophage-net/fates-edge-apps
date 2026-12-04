@@ -18,13 +18,12 @@
  * forever after leaving a connected session as a player.)
  *
  * DESIGN NOTE: this module is fully self-contained. It listens directly
- * for 'gmRoleUpdate' and 'presenceUpdate' (real DOM CustomEvents) to keep
- * its localStorage-mirrored role in sync, AND for 'connected'/
- * 'disconnected' via core/websocket.js's onEvent() — note those two are
+ * for 'gmRoleUpdate' (a real DOM CustomEvent) to keep its
+ * localStorage-mirrored role in sync, AND for 'connected'/'disconnected'
+ * and the seat-change events via core/websocket.js's onEvent() — note those two are
  * NOT DOM events, they're websocket.js's own internal pub-sub, so they
  * must be subscribed to via onEvent(), not document.addEventListener().
- * Neither vtt-connected.js nor core/sync/presence.js needs to import this
- * file or know it exists.
+ * vtt-connected.js doesn't need to import this file or know it exists.
  */
 
 import { isConnectedToServer, onEvent, getMyTableRole } from './websocket.js';
@@ -109,18 +108,9 @@ function setMyStoredRole(role) {
     document.dispatchEvent(new CustomEvent('featureVisibilityChanged', { detail: { roleChanged: true } }));
 }
 
-// Two independent DOM-event role sources exist in this codebase —
-// vtt-connected.js's 'gmRoleUpdate', and (per index.html's former inline
-// script) 'presenceUpdate' from core/sync/presence.js.
+// vtt-connected.js announces role changes it sees as 'gmRoleUpdate'.
 document.addEventListener('gmRoleUpdate', (e) => {
     if (e.detail?.role) setMyStoredRole(e.detail.role);
-});
-
-document.addEventListener('presenceUpdate', (e) => {
-    const myId = window.__vttClientId || (window.vttState && window.vttState.socketId);
-    if (!myId || !e.detail?.clients) return;
-    const me = e.detail.clients.find(c => c.id === myId);
-    if (me?.role) setMyStoredRole(me.role);
 });
 
 // BUGFIX: 'connected'/'disconnected' are NOT DOM CustomEvents in this
@@ -140,7 +130,7 @@ onEvent('disconnected', () => {
 });
 
 // On (re)connect: force a re-render too. Role defaults back to 'player'
-// until a fresh 'gmRoleUpdate'/'presenceUpdate' says otherwise — safe
+// until the connection or a 'gmRoleUpdate' says otherwise — safe
 // default, and it self-corrects the moment the real update arrives.
 onEvent('connected', (data) => {
     // The role comes with the connection: the DOM events above only fire
@@ -236,11 +226,9 @@ export function setFeatureVisible(featureId, visible) {
 export function watchFeatureVisibility(callback) {
     document.addEventListener('featureVisibilityChanged', callback);
     document.addEventListener('gmRoleUpdate', callback);
-    document.addEventListener('presenceUpdate', callback);
     return () => {
         document.removeEventListener('featureVisibilityChanged', callback);
         document.removeEventListener('gmRoleUpdate', callback);
-        document.removeEventListener('presenceUpdate', callback);
     };
 }
 

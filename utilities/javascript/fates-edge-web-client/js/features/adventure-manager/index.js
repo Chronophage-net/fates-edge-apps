@@ -82,7 +82,6 @@ import './workspace.css';
 // ============================================================
 
 const ADVENTURES_DATA_PATH = '/data/adventures/';
-const STORAGE_KEY = 'fates-edge-adventures';
 
 // ============================================================
 // STATE
@@ -524,19 +523,6 @@ function renderDescriptionHtml(text) {
         return `<p style="margin:0.3rem 0;line-height:1.5;">${withChips}</p>`;
     }
     return paragraphs.map(p => `<p style="margin:0.3rem 0;line-height:1.5;">${p}</p>`).join('');
-}
-
-function plainTextPreview(text, maxLen = 160) {
-    if (!text) return '';
-    let plain = String(text)
-        .replace(/<\/?[^>]+>/g, '')
-        .replace(/\[[^\]]+\]/g, '')
-        .replace(/\*\*/g, '')
-        .replace(/[🌱🏔️👑🤝🌟⏱️♠️]/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    if (plain.length > maxLen) plain = plain.slice(0, maxLen).trim() + '…';
-    return plain;
 }
 
 function makeId(prefix) {
