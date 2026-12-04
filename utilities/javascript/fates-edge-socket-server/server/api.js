@@ -1488,7 +1488,7 @@ function createApiRouter(appConfig) {
         try {
             const r = room.getRoom(req.params.code);
             const { name, segments, description } = req.body;
-            const state = timers.createTimer(r, { name, segments, description });
+            const state = timers.createTimer(r, { name, segments, description, kind: req.body?.kind, source: 'api' });
             const roomCode = req.params.code.toUpperCase();
             room.broadcastToRoom(roomCode, 'adhoc-timer-created', { source: 'api', ...state });
             res.json({ success: true, code: roomCode, ...state });

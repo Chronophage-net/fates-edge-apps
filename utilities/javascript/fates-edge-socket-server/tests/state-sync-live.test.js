@@ -42,9 +42,19 @@ test('state-updated relays only accepted characters and GM timers, on both trans
     await sleep(200);
     assert.ok(!gm.messages.some(m => m.type === 'state-updated'), 'nothing reached the GM');
 
-    // A late joiner gets the table's timers with the room snapshot.
+    // The GM's sync also reaches anything watching the room's timers.
+    assert.ok((await io.wait('adhoc-timer-state')).timers.some(x => x.name === 'Guards' && x.source === 'table'));
+
+    // A room timer (as the AI GM or Adventure Manager makes) survives the GM's next sync.
+    gm.send('adhoc-timer-create', { name: 'Village Unrest', segments: 6, description: 'Riots' });
+    await io.wait('adhoc-timer-created');
+    gm.send('state-updated', { timers: [{ id: 't1', name: 'Guards', segments: 4, current: 2 }] });
+    await io.wait('state-updated');
+
+    // A late joiner gets every room timer with the snapshot.
     const late = await connect(server, { socketIO: true });
     const joined = await late.join('SYNCLIVE', { clientName: 'Late' });
-    assert.deepEqual(joined.timers.map(x => x.name), ['Guards']);
+    assert.deepEqual(joined.timers.map(x => x.name).sort(), ['Guards', 'Village Unrest']);
+    assert.equal(joined.timers.find(x => x.name === 'Guards').current, 2);
     assert.equal(joined.characters.find(c => c.name === 'Bram').harm, 1);
 });

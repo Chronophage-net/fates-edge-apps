@@ -778,7 +778,7 @@ function setupSocketIO(io, appConfig) {
             const r = room.rooms.get(socket.room);
             if (!r) return socket.emit('error', { message: 'Room not found' });
             try {
-                const state = timers.createTimer(r, { name: data?.name, segments: data?.segments, description: data?.description });
+                const state = timers.createTimer(r, { name: data?.name, segments: data?.segments, description: data?.description, kind: data?.kind, source: 'socket' });
                 room.broadcastToRoom(socket.room, 'adhoc-timer-created', state);
             } catch (error) {
                 socket.emit('error', { message: error.message });
@@ -1000,6 +1000,8 @@ function setupSocketIO(io, appConfig) {
             }
             if (!res.payload) return;
             room.broadcastToRoom(socket.room, 'state-updated', res.payload, socket.id);
+            // Anything else watching the room's timers (Adventure Manager, the AI GM) hears it too.
+            if (res.timersChanged) room.broadcastToRoom(socket.room, 'adhoc-timer-state', timers.getPublicState(r));
         });
 
         // ─── Sync requests ──────────────────────────────────────────

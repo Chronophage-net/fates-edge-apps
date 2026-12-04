@@ -3396,6 +3396,8 @@
     "vtt.tableUi.segments": "Segments (1–24)",
     "vtt.tableUi.kind": "Kind",
     "vtt.tableUi.whenItFills": "When it fills (optional)",
+    "vtt.tableUi.fromAi": "From the AI GM",
+    "vtt.tableUi.fromRoom": "Room timer",
     "vtt.voice.noOneElse": "No one else is in voice yet. Anyone who turns voice on connects to everyone automatically.",
     "vtt.voice.connected": "🔗 Connected",
     "vtt.voice.connecting": "⏳ Connecting…",

@@ -151,22 +151,47 @@ export function renderTableTimersHtml(timers = [], { isGM = false } = {}) {
         const segs = Math.max(1, Number(t.segments) || 1), cur = Math.max(0, Math.min(segs, Number(t.current) || 0));
         const full = cur >= segs;
         const id = escapeText(String(t.id));
+        // A timer that lives on the server (the AI GM's, the Adventure Manager's) ticks there.
+        const room = t.source && t.source !== 'table' ? ' data-room="1"' : '';
+        const badge = t.source === 'api' ? ` <span class="vtt-timer-src" title="${escapeText(L('fromAi', 'From the AI GM'))}">🤖</span>` : t.source === 'socket' ? ` <span class="vtt-timer-src" title="${escapeText(L('fromRoom', 'Room timer'))}">📜</span>` : '';
         const pips = Array.from({ length: segs }, (_, i) => `<span class="vtt-pip${i < cur ? ' is-on' : ''}"></span>`).join('');
         return `
             <div class="vtt-timer${full ? ' is-full' : ''}">
                 <div class="vtt-timer-head">
-                    <span class="vtt-timer-name"><span aria-hidden="true">${kind.icon}</span> ${escapeText(t.name || 'Timer')}</span>
+                    <span class="vtt-timer-name"><span aria-hidden="true">${kind.icon}</span> ${escapeText(t.name || 'Timer')}${badge}</span>
                     <span class="vtt-timer-count">${cur}/${segs}</span>
                 </div>
                 <div class="vtt-pips" role="progressbar" aria-valuemin="0" aria-valuemax="${segs}" aria-valuenow="${cur}" aria-label="${escapeText(t.name || 'Timer')}">${pips}</div>
                 ${t.consequence ? `<div class="vtt-timer-fills">${escapeText(full ? L('full', 'Full: {{value0}}', { value0: t.consequence }) : L('whenFills', 'When it fills: {{value0}}', { value0: t.consequence }))}</div>` : ''}
                 ${isGM ? `<div class="vtt-timer-actions">
-                    <button type="button" class="btn btn-xs btn-ghost" data-vtt-tick="clean" data-id="${id}" title="${escapeText(L('tickClean', 'Clean Success: +2'))}">+2</button>
-                    <button type="button" class="btn btn-xs btn-ghost" data-vtt-tick="partial" data-id="${id}" title="${escapeText(L('tickPartial', 'Partial, or a Story Beat: +1'))}">+1</button>
-                    <button type="button" class="btn btn-xs btn-ghost" data-vtt-tick="back" data-id="${id}" title="${escapeText(L('tickBack', 'Wind back one'))}">−1</button>
+                    <button type="button" class="btn btn-xs btn-ghost" data-vtt-tick="clean" data-id="${id}"${room} title="${escapeText(L('tickClean', 'Clean Success: +2'))}">+2</button>
+                    <button type="button" class="btn btn-xs btn-ghost" data-vtt-tick="partial" data-id="${id}"${room} title="${escapeText(L('tickPartial', 'Partial, or a Story Beat: +1'))}">+1</button>
+                    <button type="button" class="btn btn-xs btn-ghost" data-vtt-tick="back" data-id="${id}"${room} title="${escapeText(L('tickBack', 'Wind back one'))}">−1</button>
                 </div>` : ''}
             </div>`;
     }).join('');
+}
+
+/** A server timer (server/timers.js's list or tableView) in the table's shape. */
+export function roomTimerView(t) {
+    if (!t || typeof t !== 'object' || !t.name) return null;
+    return {
+        id: t.id || `adhoc:${t.name}`, name: t.name,
+        kind: TIMER_KINDS[t.kind] ? t.kind : 'threat',
+        segments: Math.max(1, Number(t.segments) || 1), current: Math.max(0, Number(t.current) || 0),
+        consequence: t.consequence || t.description || '', source: t.source || 'api', active: true,
+    };
+}
+
+/**
+ * What the table shows. The GM: their own timers (the source of truth on
+ * their screen) plus the room's timers from elsewhere (AI GM, Adventure
+ * Manager). Everyone else: the room's list.
+ */
+export function combineTableTimers(local = [], room = [], isGM = false) {
+    if (!isGM) return room;
+    const names = new Set(local.map(t => t.name));
+    return [...local, ...room.filter(t => t.source !== 'table' && !names.has(t.name))];
 }
 
 /** Tick a timer in the list by id. Returns { timer, justFilled } or null. */

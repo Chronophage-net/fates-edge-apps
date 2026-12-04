@@ -86,3 +86,36 @@ describe('state-updated', () => {
         assert.equal(cleanTableTimer({ name: '' }), null);
     });
 });
+
+describe('one timer store for the table, the AI GM and the API', () => {
+    const timersMod = require('../server/timers.js');
+
+    test('a GM sync replaces only the table\'s own timers', () => {
+        timersMod.createTimer(r, { name: 'Village Unrest', segments: 6, description: 'Riots', source: 'api' });
+        applyStateUpdate(r, gm, { timers: [{ id: 't1', name: 'Guards', segments: 4, current: 1 }] }, room);
+        assert.deepEqual(getTableTimers(r).map(t => `${t.name}:${t.source}`).sort(), ['Guards:table', 'Village Unrest:api']);
+        // The GM's next sync no longer lists Guards: it goes, the AI GM's clock stays.
+        applyStateUpdate(r, gm, { timers: [] }, room);
+        assert.deepEqual(getTableTimers(r).map(t => t.name), ['Village Unrest']);
+        assert.equal(getTableTimers(r)[0].consequence, 'Riots');
+    });
+
+    test('a table timer with the same name takes the AI GM\'s place', () => {
+        timersMod.createTimer(r, { name: 'Guards', segments: 6, source: 'api' });
+        applyStateUpdate(r, gm, { timers: [{ id: 't1', name: 'Guards', segments: 4, current: 3 }] }, room);
+        const list = getTableTimers(r);
+        assert.equal(list.length, 1);
+        assert.equal(list[0].source, 'table');
+        assert.equal(list[0].current, 3);
+    });
+
+    test('timers get ids and kinds, and tick by id or name', () => {
+        const state = timersMod.createTimer(r, { name: 'Bridge', segments: 4, kind: 'progress' });
+        const t = state.timers.find(x => x.name === 'Bridge');
+        assert.ok(t.id);
+        assert.equal(t.kind, 'progress');
+        timersMod.tickTimer(r, { ref: t.id, amount: 2 });
+        timersMod.tickTimer(r, { ref: 'Bridge', amount: 1 });
+        assert.equal(getTableTimers(r).find(x => x.name === 'Bridge').current, 3);
+    });
+});

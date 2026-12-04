@@ -23,6 +23,7 @@ import { setupTableUI, showTimerForm, renderMiniTrackerHtml } from './table-ui.j
 import { vttStore, MAX_CONTROLLED_CHARACTERS } from '@core/vtt-store.js';
 import { getState, clearChatHistory, getCharacter, addVTTEvent, addSessionLogEntry, getCharacters, ensureCharacterDefaults, getStableClientId, onCharacterChange, addRoll, saveState } from '@core/state.js';
 import { runSlash, rollLine, rollDataFor } from './slash-commands.js';
+import { roomTimerView } from './table-ui.js';
 import { performRoll } from '@core/dice.js';
 import { collectEquipmentModifiers } from '@core/talent-effects.js';
 import { RANGE_BAND_OPTIONS, RANGE_BAND_LABEL_MAP } from '@features/characters/roller.js';
@@ -62,6 +63,7 @@ import {
     commitTimers,
     setTimerBroadcast,
     tableIsGM,
+    setRoomTimerTick,
     renderLocalPresence,
     renderVoiceClients,
     updateMessageCount,
@@ -709,6 +711,11 @@ function postVttRoll(result, { attr, skill, dv, pos, boons = 0, note = '', range
  * send it at all; their own character reaches the room through the
  * character push (and the server accepts only a claimed character from them).
  */
+/** The room's timers (server/timers.js), in the table's shape. */
+function setRoomTimers(list) {
+    vttStore.setState({ roomTimers: (Array.isArray(list) ? list : []).map(roomTimerView).filter(Boolean) });
+}
+
 function syncTableToRoom() {
     if (!tableIsGM()) return;
     try {
@@ -989,11 +996,9 @@ function setupWebSocketSync() {
         if (data && data.characters && Array.isArray(data.characters)) {
             receiveCharacters(data.characters);
         }
-        // The table's timers as the GM last set them. The GM's own list is
-        // the source of truth on the GM's screen, so only players take these.
-        if (data && Array.isArray(data.timers) && !tableIsGM()) {
-            vttStore.updateTimers(data.timers);
-        }
+        // Every timer the room's server holds: the GM's table timers and the
+        // AI GM's. See setRoomTimers().
+        if (data && Array.isArray(data.timers)) setRoomTimers(data.timers);
         if (data && data.deckRemaining !== undefined) {
             deckState.remaining = data.deckRemaining;
             updateDeckUI();
@@ -1045,12 +1050,24 @@ function setupWebSocketSync() {
         } else if (data && data.state && data.state.characters && Array.isArray(data.state.characters)) {
             receiveCharacters(data.state.characters);
         }
-        if (data && Array.isArray(data.timers) && !tableIsGM()) {
-            vttStore.updateTimers(data.timers);
-        }
+        if (data && Array.isArray(data.timers)) setRoomTimers(data.timers);
     };
     onWSEvent('state-updated', stateHandler);
     wsListeners.set('state-updated', stateHandler);
+
+    // ─── Room timers (server/timers.js) ──────────────
+    // The AI GM and the Adventure Manager make and tick timers on the
+    // server; every change arrives as one of these, carrying the whole list.
+    for (const type of ['adhoc-timer-state', 'adhoc-timer-created', 'adhoc-timer-ticked', 'adhoc-timer-removed', 'adhoc-timer-resolved']) {
+        const handler = (data) => {
+            if (isDestroyed || !data || !Array.isArray(data.timers)) return;
+            setRoomTimers(data.timers);
+            const t = data.tickedTimer;
+            if (t && t.full && tableIsGM()) showToast(i18nText('feature.vtt.tableUi.filledChat', { value0: t.name, value1: t.description || '' }, '⏱ {{value0}} has filled! {{value1}}').trim(), 'warning');
+        };
+        onWSEvent(type, handler);
+        wsListeners.set(type, handler);
+    }
 
     // ─── CHAT MESSAGES ──────────────────────────────
     const chatHandler = (data) => {
@@ -1957,6 +1974,8 @@ export function render(el) {
     // GM timer changes (ticks, new timers, /timer) reach the room this way;
     // the 'state-updated' handler on every client puts them on the table.
     setTimerBroadcast(timers => sendEvent({ type: 'state-updated', timers }));
+    // A timer that lives on the server (AI GM, Adventure Manager) is ticked there.
+    setRoomTimerTick((ref, amount) => sendEvent({ type: 'adhoc-timer-tick', ref: String(ref).replace(/^adhoc:/, ''), amount }));
 
     // Capture the sendMessage function for global use
     vttSendMessageFn = sendMessage;
@@ -2332,6 +2351,7 @@ export function render(el) {
 export function destroy() {
     isDestroyed = true;
     setTimerBroadcast(null);
+    setRoomTimerTick(null);
     if (presenceInterval) {
         clearInterval(presenceInterval);
         presenceInterval = null;

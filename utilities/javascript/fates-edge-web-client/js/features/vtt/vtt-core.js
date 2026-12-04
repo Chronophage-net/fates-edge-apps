@@ -26,7 +26,8 @@ import { showToast } from '@components/Toast.js';
 import { commonRolls, SKILL_ATTRIBUTES } from './combat-rules.js';
 import { getState, saveState } from '@core/state.js';
 import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
-import { renderTableTimersHtml, tickTableTimer } from './table-ui.js';
+import { renderTableTimersHtml, tickTableTimer, combineTableTimers } from './table-ui.js';
+import { tickAmount } from '../timers/rules.js';
 
 // Localised labels (keys under feature.vtt.voice.*).
 const L = (key, fallback, params = null) => i18nText(`feature.vtt.voice.${key}`, params, fallback);
@@ -1033,6 +1034,9 @@ let timerUnsubscribe = null;
 // How connected mode tells the room that timers changed (set by vtt-connected).
 let timerBroadcast = null;
 export function setTimerBroadcast(fn) { timerBroadcast = typeof fn === 'function' ? fn : null; }
+// How connected mode ticks a timer that lives on the server (set by vtt-connected).
+let roomTimerTick = null;
+export function setRoomTimerTick(fn) { roomTimerTick = typeof fn === 'function' ? fn : null; }
 
 /** Save timers, refresh the table and, when connected, tell the room. */
 export function commitTimers(timers) {
@@ -1058,6 +1062,11 @@ export function renderVTTTimers() {
         list.addEventListener('click', (e) => {
             const btn = e.target.closest('[data-vtt-tick]');
             if (!btn || !tableIsGM()) return;
+            if (btn.dataset.room) {
+                // The AI GM's or Adventure Manager's timer: the server ticks it and tells everyone.
+                roomTimerTick?.(btn.dataset.id, tickAmount(btn.dataset.vttTick));
+                return;
+            }
             const timers = getState().timers || [];
             const res = tickTableTimer(timers, btn.dataset.id, btn.dataset.vttTick);
             if (!res) return;
@@ -1071,9 +1080,14 @@ export function renderVTTTimers() {
     }
 
     if (timerUnsubscribe) timerUnsubscribe();
-    timerUnsubscribe = vttStore.subscribe('timers', (timers) => {
-        setHtml(list, renderTableTimersHtml(timers || [], { isGM: tableIsGM() }));
-    });
+    const draw = () => {
+        const isGM = tableIsGM();
+        const shown = combineTableTimers(vttStore.state.timers || [], vttStore.state.roomTimers || [], isGM);
+        setHtml(list, renderTableTimersHtml(shown, { isGM }));
+    };
+    const offLocal = vttStore.subscribe('timers', draw);
+    const offRoom = vttStore.subscribe('roomTimers', draw);
+    timerUnsubscribe = () => { offLocal(); offRoom(); };
 }
 
 // ============================================================

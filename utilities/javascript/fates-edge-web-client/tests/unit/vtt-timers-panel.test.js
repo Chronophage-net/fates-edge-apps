@@ -42,3 +42,33 @@ describe('VTT timers panel', () => {
         assert(t.active);
     });
 });
+
+import { roomTimerView, combineTableTimers } from '../../js/features/vtt/table-ui.js';
+
+describe('VTT room timers (server/timers.js)', () => {
+    it('reads the server\'s timers, old ones without an id or kind included', () => {
+        const v = roomTimerView({ name: 'Village Unrest', segments: 6, current: 2, description: 'Riots' });
+        assertEqual(v.id, 'adhoc:Village Unrest');
+        assertEqual(v.kind, 'threat');
+        assertEqual(v.consequence, 'Riots');
+        assertEqual(v.source, 'api');
+        assertEqual(roomTimerView(null), null);
+    });
+
+    it('shows the GM their own timers plus the AI GM\'s, and players the room\'s', () => {
+        const local = [{ id: 'l1', name: 'Guards', segments: 4, current: 1 }];
+        const room = [
+            { id: 'l1', name: 'Guards', segments: 4, current: 1, source: 'table' },
+            { id: 'a1', name: 'Village Unrest', segments: 6, current: 2, source: 'api' },
+        ];
+        assertEqual(combineTableTimers(local, room, true).map(t => t.name).join(), 'Guards,Village Unrest');
+        assertEqual(combineTableTimers(local, room, false).length, 2);
+        assertEqual(combineTableTimers(local, [], false).length, 0);
+    });
+
+    it('marks server timers so a GM tick goes to the server', () => {
+        const html = renderTableTimersHtml([{ id: 'a1', name: 'Unrest', segments: 4, current: 0, source: 'api' }, { id: 'l1', name: 'Guards', segments: 4, current: 0 }], { isGM: true });
+        assertEqual((html.match(/data-room="1"/g) || []).length, 3);
+        assert(html.includes('🤖'));
+    });
+});

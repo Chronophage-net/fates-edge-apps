@@ -3396,6 +3396,8 @@
     "vtt.tableUi.segments": "Segmentos (1–24)",
     "vtt.tableUi.kind": "Tipo",
     "vtt.tableUi.whenItFills": "Cuando se llene (opcional)",
+    "vtt.tableUi.fromAi": "Del DJ con IA",
+    "vtt.tableUi.fromRoom": "Temporizador de la sala",
     "vtt.voice.noOneElse": "Nadie más está aún en el chat de voz. Quien active la voz se conecta automáticamente con todos.",
     "vtt.voice.connected": "🔗 Conectado",
     "vtt.voice.connecting": "⏳ Conectando…",
