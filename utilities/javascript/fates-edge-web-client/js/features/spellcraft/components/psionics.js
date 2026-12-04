@@ -25,6 +25,7 @@
  * ────────────────────────────────────────────────────────────────────────
  */
 
+import { packagedEntries } from '../../../core/packaged-data.js';
 import { psionicsSkill, strainMax, payStrain, unpaidCost, psionicDv, fatiguePenalty, outcomeOf } from '../psionics-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacterData, saveCharacter } from '@features/spellcraft/index.js';
@@ -257,16 +258,12 @@ const SILENT_ORDERS = [
 
 // wiki.json is a bare array. An old copyright-stamping script briefly
 // rewrote it as { _license, data: [...] }, so accept either shape.
-function asWikiArray(payload) {
-    return Array.isArray(payload) ? payload : (payload?.data ?? []);
-}
-
 async function loadPsionTalents() {
     try {
         const response = await fetch('./data/wiki.json');
         if (response.ok) {
             const data = await response.json();
-            const entries = asWikiArray(data);
+            const entries = packagedEntries(data) ?? [];
             if (entries.length) {
                 return entries.filter(entry =>
                     entry.tags &&

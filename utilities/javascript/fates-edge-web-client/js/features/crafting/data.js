@@ -7,6 +7,7 @@
  * module can be imported independently for data-only concerns.
  */
 
+import { packagedEntries } from '../../core/packaged-data.js';
 import { getState, saveState } from '@core/state.js';
 
 // ============================================================
@@ -20,8 +21,7 @@ export async function ensureWikiLoaded(force = false) {
         const response = await fetch('/data/wiki.json');
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
-        // wiki.json is a bare array; tolerate the legacy { _license, data } wrapper.
-        state.wikiEntries = Array.isArray(data) ? data : (data?.data ?? []);
+        state.wikiEntries = packagedEntries(data) ?? [];
         state.wikiData = data;
         saveState();
     } catch (err) {

@@ -25,6 +25,7 @@
  * events (`onIndexProgress`) and renders whatever state it finds.
  */
 
+import { packagedEntries } from './packaged-data.js';
 import { getBaseUrl, buildDocumentUrl } from './utils.js';
 
 const DB_NAME = 'fates-edge-search';
@@ -333,7 +334,7 @@ async function indexDocuments(signal, report) {
 
 async function indexStructuredData(signal) {
     const out = [];
-    const asArray = (payload) => Array.isArray(payload) ? payload : (payload?.data ?? []);
+    const asArray = (payload) => packagedEntries(payload) ?? [];
 
     // Wiki
     for (const item of asArray(await fetchJSON('./data/wiki.json', signal))) {

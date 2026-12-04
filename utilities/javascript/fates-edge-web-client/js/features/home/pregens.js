@@ -1,4 +1,6 @@
 /** Read current licensed bundles and older bare-array character packs. */
+import { packagedEntries } from '../../core/packaged-data.js';
+
 const CORE_SKILLS = [
     'melee', 'ranged', 'athletics', 'stealth', 'endurance', 'craft',
     'sway', 'deception', 'performance', 'insight', 'lore', 'arcana'
@@ -11,7 +13,7 @@ const RETIRED_SKILLS = {
 };
 
 export function parsePregens(payload) {
-    const characters = Array.isArray(payload) ? payload : payload?.data;
+    const characters = packagedEntries(payload);
     if (!Array.isArray(characters)) throw new Error('The starter character pack could not be read.');
     const valid = characters.filter(character => character && typeof character.name === 'string' && character.name.trim() && character.skills && typeof character.skills === 'object' && Array.isArray(character.talents));
     if (!valid.length) throw new Error('The starter character pack contains no usable characters.');

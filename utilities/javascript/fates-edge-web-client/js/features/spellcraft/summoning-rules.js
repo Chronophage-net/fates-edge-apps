@@ -11,6 +11,8 @@
  *   departs (or turns hostile); the bond is broken.
  */
 
+import { parseBestiary } from '../encounters/bestiary-schema.js';
+
 export const BIND_COSTS = { boon: '1 Boon', fatigue: '1 Fatigue' };
 
 export const LEASH_TICKS = [
@@ -36,4 +38,17 @@ export function boonFinesse(leash, max, boons) {
     if (leash >= max) throw new Error('The Leash is already full: the spirit acts on its nature and departs.');
     if (leash <= 0) throw new Error('There is no tension on the Leash to clear.');
     return leash - 1;
+}
+
+/**
+ * The summoner's roster from bestiary.json, each with an id. The file is a
+ * licensed envelope ({ schemaVersion, data: [...] }); this read it as a
+ * name → details map, so the roster listed "schemaVersion" and "data" as
+ * spirits. It now reads the file the way the Encounters bestiary does.
+ */
+export function spiritsFromBestiary(payload) {
+    return parseBestiary(payload).map(entry => ({
+        ...entry,
+        id: entry.id || entry.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
+    }));
 }

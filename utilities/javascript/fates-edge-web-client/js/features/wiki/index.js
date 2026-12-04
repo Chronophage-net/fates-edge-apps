@@ -4,6 +4,7 @@
  * FIXED: Proper event listener cleanup.
  */
 
+import { packagedEntries } from '../../core/packaged-data.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getState, addWikiEntry, updateWikiEntry, deleteWikiEntry, saveState } from '@core/state.js';
 import { escHtml, debounce } from '@core/utils.js';
@@ -74,26 +75,9 @@ export function loadRemoteWiki() {
         })
         .then(data => {
             if (generation !== loadGeneration) return { added: 0, total: 0 };
-            // --- FIX: handle various structures ---
-            let entries = [];
-            if (Array.isArray(data)) {
-                entries = data;
-            } else if (data && typeof data === 'object') {
-                // Try common keys: entries, items, data, wiki, etc.
-                for (const key of ['entries', 'items', 'data', 'wiki', 'docs']) {
-                    if (Array.isArray(data[key])) {
-                        entries = data[key];
-                        break;
-                    }
-                }
-                if (entries.length === 0) {
-                    // If still empty, treat the object itself as a single entry?
-                    // Or log a warning and use empty array.
-                    console.warn('Wiki data is an object but no array property found. Using empty array.');
-                }
-            }
-
-            if (!Array.isArray(entries) || entries.length === 0) {
+            // Hand-made wiki files may also use "entries", "items", "wiki" or "docs".
+            const entries = packagedEntries(data, ['data', 'entries', 'items', 'wiki', 'docs']) ?? [];
+            if (entries.length === 0) {
                 throw new Error('wiki.json must contain an array (or an object with an "entries" array).');
             }
 
