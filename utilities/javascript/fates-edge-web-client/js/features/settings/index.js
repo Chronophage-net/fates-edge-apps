@@ -33,6 +33,7 @@ import { hashPassword } from '@core/password.js';
 import { escHtml } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 import { getUserAvatar } from '@core/gravatar.js';
+import { backupFilename, backupContents, parseBackup, summarizeBackup, hasContent } from '@core/backup.js';
 import {
     connectWebSocket,
     connectManagedRoom,
@@ -1847,40 +1848,93 @@ export function attachEvents() {
 // DATA MANAGEMENT FUNCTIONS
 // ============================================================
 
-export function exportAllData() {
-    const state = getAppState();
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+/** Download a file; Firefox only follows a link that is in the document. */
+function downloadJson(data, filename) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `fates-edge-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.download = filename;
+    a.hidden = true;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(a.href);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+export function exportAllData() {
+    const state = getAppState();
+    downloadJson(backupContents(state), backupFilename(state));
     showToast(i18nText("feature.settings.dataExported", null, "Data exported."), 'success');
 }
 
 export function importAllData(event) {
     const file = event.target.files[0];
-    if (!file) return;
-    
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        try {
-            const data = JSON.parse(e.target.result);
-            if (!data || typeof data !== 'object') throw new Error('Invalid data file.');
-            importData(data);
-            showToast(i18nText("feature.settings.dataImportedSuccessfully", null, "Data imported successfully!"), 'success');
-            render(container);
-        } catch (err) {
-            showToast(i18nText("feature.settings.errorImportingValue", { value0: err.message }, "Error importing: {{value0}}"), 'error');
-        }
-    };
-    reader.readAsText(file);
     event.target.value = '';
+    if (!file) return;
+    file.text().then(text => {
+        let backup;
+        try { backup = parseBackup(text); }
+        catch (err) {
+            showToast(i18nText("feature.settings.errorImportingValue", { value0: err.message }, "Error importing: {{value0}}"), 'error');
+            return;
+        }
+        previewImport(file.name, backup);
+    });
+}
+
+/**
+ * Show what a backup holds, next to what is here now, before it replaces
+ * anything. Importing used to apply the file the moment it was chosen.
+ */
+function previewImport(fileName, { data, exportedAt }) {
+    const incoming = summarizeBackup(data);
+    const current = getAppState();
+    const now = summarizeBackup(current);
+    const list = summary => summary.sections.length
+        ? `<ul>${summary.sections.map(s => `<li>${s.count} ${escHtml(s.label)}</li>`).join('')}</ul>`
+        : `<p class="text-muted">${escHtml(i18nText('feature.settings.backupEmpty', null, 'Nothing yet.'))}</p>`;
+    const names = incoming.characterNames.length
+        ? `<p class="text-muted small">${escHtml(incoming.characterNames.join(', '))}${incoming.moreCharacters ? ` +${incoming.moreCharacters}` : ''}</p>` : '';
+    const made = exportedAt && !Number.isNaN(Date.parse(exportedAt)) ? new Date(exportedAt).toLocaleString() : null;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'backup-preview';
+    dialog.setAttribute('aria-labelledby', 'backup-preview-title');
+    dialog.innerHTML = `
+        <h2 id="backup-preview-title">${escHtml(i18nText('feature.settings.importBackupTitle', null, 'Import this backup?'))}</h2>
+        <p><strong>${escHtml(fileName)}</strong>${incoming.label ? ` · ${escHtml(incoming.label)}` : ''}${made ? `<br><span class="text-muted small">${escHtml(i18nText('feature.settings.backupMade', { value0: made }, 'Made {{value0}}'))}</span>` : ''}</p>
+        <div class="backup-compare">
+            <section><h3>${escHtml(i18nText('feature.settings.backupInFile', null, 'In this file'))}</h3>${list(incoming)}${names}</section>
+            <section><h3>${escHtml(i18nText('feature.settings.backupHereNow', null, 'In this browser now'))}</h3>${list(now)}</section>
+        </div>
+        <p>${escHtml(i18nText('feature.settings.backupReplaces', null, 'Each section in the file replaces the same section here. Anything the file does not have is kept.'))}</p>
+        <label class="inline-check"><input type="checkbox" id="backup-keep-copy" ${hasContent(current) ? 'checked' : ''}> ${escHtml(i18nText('feature.settings.backupKeepCopy', null, 'Download a backup of what is here now first'))}</label>
+        <div class="flex" style="justify-content:flex-end;gap:0.5rem;margin-top:1rem;">
+            <button type="button" class="btn btn-secondary" data-backup="cancel">${escHtml(i18nText('feature.settings.cancel', null, 'Cancel'))}</button>
+            <button type="button" class="btn btn-gold" data-backup="import">${escHtml(i18nText('feature.settings.importBackup', null, 'Import backup'))}</button>
+        </div>`;
+    document.body.appendChild(dialog);
+    const opener = document.activeElement;
+    const close = () => { dialog.close(); dialog.remove(); if (opener?.isConnected) opener.focus(); };
+    dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
+    dialog.querySelector('[data-backup="cancel"]').addEventListener('click', close);
+    dialog.querySelector('[data-backup="import"]').addEventListener('click', () => {
+        if (dialog.querySelector('#backup-keep-copy').checked) downloadJson(backupContents(current), backupFilename(current).replace(/\.json$/, '-before-import.json'));
+        const result = importData(data);
+        close();
+        if (result && result.success === false) {
+            showToast(i18nText("feature.settings.errorImportingValue", { value0: result.error }, "Error importing: {{value0}}"), 'error');
+            return;
+        }
+        showToast(i18nText("feature.settings.dataImportedSuccessfully", null, "Data imported successfully!"), 'success');
+        if (container) render(container);
+    });
+    dialog.showModal();
+    dialog.querySelector('[data-backup="cancel"]').focus();
 }
 
 function clearAllDataHandler() {
-    if (!confirm(i18nText("feature.settings.deleteALLDataThisCannotBeUndone", null, "Delete ALL data? This cannot be undone."))) return;
-    clearAllData();
+    // clearAllData() asks for confirmation itself; this used to ask first as well.
+    if (!clearAllData()) return;
     showToast(i18nText("feature.settings.allDataCleared", null, "All data cleared."), 'success');
     render(container);
 }
