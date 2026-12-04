@@ -24,8 +24,7 @@ function fillText(timer) {
 import { escHtml, safeParseInt, generateId } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 // ─── Role check ──────────────────────────────────────────────
-import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
-import { isConnectedToServer } from '@core/websocket.js';
+import { canActAsGM } from '@core/feature-toggles.js';
 
 let container = null;
 let editingTimerId = null;
@@ -171,10 +170,7 @@ function closeModal() {
 }
 
 // ─── Helper to check if current user is GM ──────────────────────────
-function isGM() {
-    if (!isConnectedToServer()) return true; // solo/local – allow all
-    return isGmLikeRole(getMyStoredRole());
-}
+const isGM = canActAsGM;
 
 // ─── Render ────────────────────────────────────────────────────────────
 

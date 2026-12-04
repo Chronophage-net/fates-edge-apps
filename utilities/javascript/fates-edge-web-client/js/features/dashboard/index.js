@@ -13,7 +13,7 @@ import { getState, saveState, addArchive, clearChatHistory, clearDiceHistory, ge
 import { endSceneBeats } from '../gm-tools/story-beats.js';
 import { resetTalentCharges } from '@core/talent-effects.js';
 import { escHtml } from '@core/utils.js';
-import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
+import { canActAsGM } from '@core/feature-toggles.js';
 import { logRecordingEvent } from '@core/media.js';
 import { showToast } from '@components/Toast.js';
 import { TIMER_KINDS, TIMER_LOAD, tickAmount, applyTick, fillText } from '../timers/rules.js';
@@ -27,7 +27,7 @@ let container = null;
 let refreshInterval = null;
 let clickHandler = null;
 
-const isGM = () => isGmLikeRole(getMyStoredRole());
+const isGM = () => canActAsGM();
 const goTo = hash => { window.location.hash = hash; };
 const handOff = (key, value, hash) => { try { sessionStorage.setItem(key, value); } catch {} goTo(hash); };
 

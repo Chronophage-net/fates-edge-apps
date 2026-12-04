@@ -26,7 +26,7 @@ import { escHtml, generateId } from '@core/utils.js';
 import { loadBestiaryData, getCreatureDescription } from './bestiary.js';
 import { isConnectedToServer, sendEvent } from '@core/websocket.js';
 import { logToSession, addVTTEvent } from '@features/gm-tools/index.js';
-import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
+import { canActAsGM } from '@core/feature-toggles.js';
 import { getObjectiveType, resolveObjectiveType, isCombatType, DEFAULT_OBJECTIVE_TYPE } from '@core/objective-types.js';
 import { logRecordingEvent } from '@core/media.js';
 import { snapshotSession, canResume, parseTrackAmount } from './workspace.js';
@@ -94,7 +94,7 @@ function migrateEntry(c) {
  * play has no GM/player distinction, so it's always allowed there).
  */
 function canSetRange() {
-    return !isConnectedToServer() || isGmLikeRole(getMyStoredRole());
+    return canActAsGM();
 }
 
 let modal = null;

@@ -12,9 +12,8 @@ import { showToast } from '@components/Toast.js';
 import { openTracker } from './combat.js';
 import { loadBestiaryData, getCreatureDescription } from './bestiary.js';
 import { OBJECTIVE_TYPES, DEFAULT_OBJECTIVE_TYPE, getObjectiveType } from '@core/objective-types.js';
-import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
-import { isConnectedToServer } from '@core/websocket.js';
-const canEdit = () => !isConnectedToServer() || isGmLikeRole(getMyStoredRole());
+import { canActAsGM } from '@core/feature-toggles.js';
+const canEdit = () => canActAsGM();
 
 let modal = null;
 let editingId = null;

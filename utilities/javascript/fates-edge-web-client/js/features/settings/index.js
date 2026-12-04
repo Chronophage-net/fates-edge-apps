@@ -43,8 +43,7 @@ import {
     getWSStatus,
     testWSConnection,
     sendWSMessage,
-    onWSEvent,
-    isConnectedToServer
+    onWSEvent
 } from '@core/websocket.js';
 import {
     installPack,
@@ -72,7 +71,7 @@ import {
     t as translate
 } from '@core/i18n.js';
 import { getStorage, setStorage } from '@core/utils.js';
-import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
+import { canActAsGM } from '@core/feature-toggles.js';
 import {
     loadAdventureManifest,
     loadAdventureFromFile
@@ -105,10 +104,7 @@ let adventureLibraryEntries = null; // null = not yet loaded this session
 let adventureLibraryLoading = false;
 let adventureLibraryError = null;
 
-function isGMForLibrary() {
-    if (!isConnectedToServer()) return true; // solo/local -- allow all
-    return isGmLikeRole(getMyStoredRole());
-}
+const isGMForLibrary = canActAsGM;
 
 // Read-only metadata fetch -- does NOT call loadAdventureFromFile(), so
 // merely opening/refreshing this panel never installs anything.
@@ -1260,7 +1256,7 @@ function initSyncUI() {
             disconnectBtn.style.display = 'inline-block';
             
             if (presenceList) {
-                const clients = status.clients || [];
+                const clients = status.clients || status.onlineClients || [];
                 if (clients.length > 0) {
                     presenceList.innerHTML = clients
                         .filter(client => client.id !== status.clientId)
@@ -1312,7 +1308,10 @@ function initSyncUI() {
             
             if (syncManager.on) {
                 syncManager.on('connection_change', updateSyncStatus);
-                syncManager.on('presence_update', updateSyncStatus);
+                // A presence update carries only { clients }: passed on
+                // as-is it had no isConnected, so every join or leave
+                // repainted a live connection as "Disconnected".
+                syncManager.on('presence_update', (data) => updateSyncStatus({ ...syncManager.getConnectionStatus(), clients: data?.clients }));
             }
             
             console.log('✅ Sync module loaded successfully');

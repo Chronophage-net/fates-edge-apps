@@ -87,6 +87,18 @@ export function isGmLikeRole(role = getMyStoredRole()) {
     return role === 'gm' || role === 'co-gm';
 }
 
+/**
+ * May this client run the table: create and change encounters, timers,
+ * adventures, end scenes? Local play (not connected) is your own table, so
+ * yes; at a shared table only the GM and co-GM. The one check every feature
+ * uses: copies of it had drifted, and the Dashboard's (no local case)
+ * called solo play "Player view" and refused End Scene. UI gating only;
+ * the server enforces.
+ */
+export function canActAsGM(role = getMyStoredRole()) {
+    return !isConnectedToServer() || isGmLikeRole(role);
+}
+
 export function isReadOnlyRole(role = getMyStoredRole()) {
     return role === 'spectator';
 }

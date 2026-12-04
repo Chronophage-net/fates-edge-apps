@@ -10,7 +10,7 @@ import { initMediaModule } from '@core/media.js';
 import { getState, getStableClientId } from '@core/state.js';
 import { VoiceChat } from '@components/VoiceChat.js';
 import { sendVoiceOffer, sendVoiceAnswer, sendVoiceICECandidate, sendVoiceStatus, sendVoiceTable, getSocketId, isConnectedToServer, onWSEvent, offWSEvent } from '@core/websocket.js';
-import { getMyStoredRole, isGmLikeRole } from '@core/feature-toggles.js';
+import { canActAsGM } from '@core/feature-toggles.js';
 import { fetchTurnIceServers } from '@core/turn.js';
 import { showToast } from '@components/Toast.js';
 import { shouldInitiate, offerCollision, displayState, CandidateQueue, voicePrefFor, writeVoicePref, isPushToTalkKey } from './voice-mesh.js';
@@ -58,7 +58,7 @@ let tableLayout = {};               // GM-set seats: clientId -> angle
 const tableListeners = new Set();
 let spatialOn = (() => { try { return localStorage.getItem(SPATIAL_KEY) !== 'off'; } catch { return true; } })();
 
-const isGM = () => !isConnectedToServer() || isGmLikeRole(getMyStoredRole());
+const isGM = canActAsGM;
 let testSelfId = null; // tests only (see _voiceTest below)
 const selfId = () => testSelfId || getSocketId();
 
