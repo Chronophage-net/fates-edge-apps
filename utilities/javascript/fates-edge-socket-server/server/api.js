@@ -1526,6 +1526,21 @@ function createApiRouter(appConfig) {
         }
     });
 
+    // Timer Load (SRD): take a timer out of play, or bring one back.
+    for (const [action, fn] of [['shelve', timers.shelveTimer], ['activate', timers.activateTimer]]) {
+        router.post(`/api/rooms/:code/timers/:ref/${action}`, authenticate, (req, res) => {
+            try {
+                const r = room.getRoom(req.params.code);
+                const state = fn(r, req.params.ref);
+                const roomCode = req.params.code.toUpperCase();
+                room.broadcastToRoom(roomCode, 'adhoc-timer-state', { source: 'api', ...state });
+                res.json({ success: true, code: roomCode, ...state });
+            } catch (err) {
+                res.status(400).json({ error: err.message });
+            }
+        });
+    }
+
     router.delete('/api/rooms/:code/timers/:ref', authenticate, (req, res) => {
         try {
             const r = room.getRoom(req.params.code);

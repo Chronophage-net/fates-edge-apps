@@ -612,6 +612,18 @@ function setupWSS(wss, appConfig) {
                         break;
                     }
 
+                    case 'adhoc-timer-shelve':
+                    case 'adhoc-timer-activate': {
+                        // Timer Load (SRD): take a timer out of play, or bring one back.
+                        try {
+                            const fn = messageType === 'adhoc-timer-shelve' ? timers.shelveTimer : timers.activateTimer;
+                            room.broadcastToRoom(roomKey, 'adhoc-timer-state', fn(currentRoom, data.ref !== undefined ? data.ref : data.name));
+                        } catch (err) {
+                            ws.send(JSON.stringify({ type: 'error', message: err.message }));
+                        }
+                        break;
+                    }
+
                     case 'adhoc-timer-remove': {
                         try {
                             const state = timers.removeTimer(currentRoom, data.ref !== undefined ? data.ref : data.name);

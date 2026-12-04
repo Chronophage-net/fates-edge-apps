@@ -24,11 +24,16 @@
  * the socket by the Adventure Manager (source 'socket'). Every timer has an
  * id and a kind; ticks accept an id or a name.
  *
- * Enforces a 3-active-timer cap (a GM's attention budget) with automatic
- * merge-on-overflow, and offers a deck-draw integration hook -- both
- * ported from the bot's former bot-local, invisible-to-other-clients
- * modules/timers.js, so that logic survives the move server-side instead
- * of being silently lost.
+ * Timer Load (SRD, Core Principles): "Keep no more than three timers active
+ * in the shared play space at a time. This is a usability guideline, not a
+ * rules cap. Between scenes or encounters, swap which timers are active;
+ * keep unresolved timers in your notes and bring them back when relevant.
+ * Do not advance an inactive timer unless an established event calls for
+ * it." So a fourth running timer SHELVES the least pressing of the others
+ * (active: false); nothing is merged or lost, and shelveTimer() /
+ * activateTimer() swap them by hand. This replaced a merge-on-overflow
+ * rule ported from the bot, which folded the overflow into one
+ * "Merged: ..." timer and threw the originals away.
  */
 
 const MAX_ACTIVE_TIMERS = 3;
@@ -56,50 +61,28 @@ function findTimer(state, ref) {
     return state.list.find(t => t.id === ref) || state.list.find(t => t.name === ref) || null;
 }
 
+const isActive = t => t.active !== false;
+const isRunning = t => isActive(t) && (t.current || 0) < t.segments;
+
 /**
- * Enforce the 3-active-timer rule: when a create pushes the list past
- * MAX_ACTIVE_TIMERS, keep the top 3 (longer/older = more established,
- * same tie-break as the bot's former local rule) and coalesce the
- * overflow into a single persistent "Merged: ..." timer that carries
- * their averaged progress forward, rather than silently dropping them.
+ * Keep the Timer Load: while more than MAX_ACTIVE_TIMERS are running, shelve
+ * the least pressing (least filled, then oldest) of them -- never `keep`,
+ * the timer just created or brought back. Returns the shelved timers.
  */
-function enforceTimerCap(state) {
-    if (state.list.length <= MAX_ACTIVE_TIMERS) return;
-
-    state.list.sort((a, b) => {
-        if (a.segments !== b.segments) return b.segments - a.segments;
-        return a.createdAt - b.createdAt;
-    });
-
-    // Keep the top (MAX_ACTIVE_TIMERS - 1) and coalesce everything else
-    // into one merged timer, so the list lands back AT (not over)
-    // MAX_ACTIVE_TIMERS -- not (MAX_ACTIVE_TIMERS + 1) from appending a
-    // merged timer on top of a full top-N slice.
-    const kept = state.list.slice(0, MAX_ACTIVE_TIMERS - 1);
-    const overflow = state.list.slice(MAX_ACTIVE_TIMERS - 1);
-
-    const mergedName = 'Merged: ' + overflow.map(t => t.name).join(', ');
-    const mergedSegments = Math.max(...kept.map(t => t.segments));
-    const existingMerged = kept.find(t => t.name === mergedName);
-    if (existingMerged) {
-        existingMerged.current = Math.min(existingMerged.segments, existingMerged.current + 1);
-    } else {
-        const avgProgress = overflow.reduce((sum, t) => sum + (t.current / t.segments), 0) / overflow.length;
-        kept.push({
-            id: newId(),
-            kind: 'threat',
-            source: 'api',
-            name: mergedName,
-            segments: mergedSegments,
-            current: Math.min(mergedSegments, Math.floor(avgProgress * mergedSegments)),
-            description: 'Multiple ad-hoc threats coalesce into a single pressing timer.',
-            createdAt: Date.now(),
-            merged: true,
-        });
+function keepTimerLoad(state, keep = null) {
+    const shelved = [];
+    let running = state.list.filter(isRunning);
+    while (running.length > MAX_ACTIVE_TIMERS) {
+        const candidates = running.filter(t => t !== keep);
+        if (!candidates.length) break;
+        candidates.sort((a, b) => ((a.current || 0) / a.segments) - ((b.current || 0) / b.segments) || (a.createdAt || 0) - (b.createdAt || 0));
+        const t = candidates[0];
+        t.active = false;
+        shelved.push(t);
+        appendLog(state, { type: 'shelved', message: `Timer "${t.name}" shelved: more than ${MAX_ACTIVE_TIMERS} running (it keeps its ${t.current || 0}/${t.segments})` });
+        running = state.list.filter(isRunning);
     }
-
-    state.list = kept;
-    appendLog(state, { type: 'merged', message: `Merged overflow timers into "${mergedName}"` });
+    return shelved;
 }
 
 /**
@@ -117,23 +100,57 @@ function createTimer(room, { name, segments, description = '', kind = 'threat', 
     if (!Number.isFinite(segments) || segments <= 0) throw new Error('segments must be a positive number');
 
     const state = ensureTimerState(room);
-    const existing = findTimer(state, name);
-    if (existing) {
-        existing.segments = segments;
-        existing.current = 0;
-        existing.description = description || existing.description;
+    let timer = findTimer(state, name);
+    if (timer) {
+        timer.segments = segments;
+        timer.current = 0;
+        timer.active = true;
+        timer.description = description || timer.description;
     } else {
-        state.list.push({
-            id: newId(), name, segments, current: 0, description,
+        timer = {
+            id: newId(), name, segments, current: 0, description, active: true,
             kind: TIMER_KINDS.has(kind) ? kind : 'threat', source, createdAt: Date.now(),
-        });
-        enforceTimerCap(state);
+        };
+        state.list.push(timer);
     }
+    const shelved = keepTimerLoad(state, timer);
 
     appendLog(state, { type: 'created', message: `Timer "${name}" created (${segments} segments)` });
     state.updatedAt = Date.now();
     room.lastActivity = Date.now();
+    const result = getPublicState(room);
+    if (shelved.length) result.shelvedTimers = shelved.map(t => ({ ...t }));
+    return result;
+}
+
+/** Take a timer out of play without losing it (SRD Timer Load). */
+function shelveTimer(room, ref) {
+    const state = ensureTimerState(room);
+    const timer = findTimer(state, ref);
+    if (!timer) throw new Error(`Timer "${ref}" not found`);
+    timer.active = false;
+    appendLog(state, { type: 'shelved', message: `Timer "${timer.name}" shelved at ${timer.current || 0}/${timer.segments}` });
+    state.updatedAt = Date.now();
+    room.lastActivity = Date.now();
     return getPublicState(room);
+}
+
+/**
+ * Bring a shelved timer back into play, at the progress it had. If that
+ * puts more than three running, the least pressing other one is shelved.
+ */
+function activateTimer(room, ref) {
+    const state = ensureTimerState(room);
+    const timer = findTimer(state, ref);
+    if (!timer) throw new Error(`Timer "${ref}" not found`);
+    timer.active = true;
+    const shelved = keepTimerLoad(state, timer);
+    appendLog(state, { type: 'activated', message: `Timer "${timer.name}" back in play at ${timer.current || 0}/${timer.segments}` });
+    state.updatedAt = Date.now();
+    room.lastActivity = Date.now();
+    const result = getPublicState(room);
+    if (shelved.length) result.shelvedTimers = shelved.map(t => ({ ...t }));
+    return result;
 }
 
 /**
@@ -195,7 +212,7 @@ function resolveTimer(room, ref) {
 function getPublicState(room) {
     const state = ensureTimerState(room);
     return {
-        timers: state.list.map(t => ({ ...t, full: t.current >= t.segments })),
+        timers: state.list.map(t => ({ ...t, active: t.active !== false, full: t.current >= t.segments })),
         log: state.log.slice(-20),
         updatedAt: state.updatedAt,
     };
@@ -238,6 +255,7 @@ function tableView(room) {
         current: t.current || 0,
         consequence: t.consequence || t.description || '',
         source: t.source || 'api',
+        active: t.active !== false,
     }));
 }
 
@@ -251,19 +269,21 @@ function tableView(room) {
 function applyDeckDrawToTimers(room, drawResult) {
     const state = ensureTimerState(room);
     const ticked = [];
-    if (state.list.length === 0) return ticked;
+    // SRD: don't advance an inactive (shelved) timer unless an established event calls for it.
+    const inPlay = state.list.filter(isActive);
+    if (inPlay.length === 0) return ticked;
 
     const isAce = !!drawResult?.cards?.some(c => c.rank === 'A');
     const isCrown = drawResult?.type === 'crown';
 
     if (isCrown) {
-        for (const timer of state.list) {
+        for (const timer of inPlay) {
             timer.current = Math.min(timer.segments, timer.current + 1);
             ticked.push({ name: timer.name, current: timer.current, segments: timer.segments });
         }
     } else if (isAce) {
-        const idx = Math.floor(Math.random() * state.list.length);
-        const timer = state.list[idx];
+        const idx = Math.floor(Math.random() * inPlay.length);
+        const timer = inPlay[idx];
         timer.current = Math.min(timer.segments, timer.current + 1);
         ticked.push({ name: timer.name, current: timer.current, segments: timer.segments });
     }
@@ -287,4 +307,6 @@ module.exports = {
     applyDeckDrawToTimers,
     setTableTimers,
     tableView,
+    shelveTimer,
+    activateTimer,
 };
