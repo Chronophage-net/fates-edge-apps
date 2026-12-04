@@ -1896,15 +1896,9 @@ select {
     padding: 0.8rem 1rem;
 }
 
-#bestiary-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    padding: 0.2rem 0;
-    max-height: 300px;
-    overflow-y: auto;
-    scrollbar-width: thin;
-}
+/* #bestiary-list is the Encounters bestiary's card grid (.enc-card-grid,
+   workspace.css). An old rule here made it a 300px-tall wrapping flex row,
+   which beat the grid and put the creature count beside the first card. */
 
 #bestiary-list .bestiary-entry {
     background: var(--bg3);
