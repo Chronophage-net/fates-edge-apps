@@ -1,3 +1,21 @@
+## Unreleased — terminal client 2.5.0
+
+### Curses mode
+- **Input:** ↑/↓ history and Tab completion of commands, subcommands and the names of people at the table (classic mode completes too). PgUp/PgDn, Shift+↑/↓ and Home/End scroll the log while you type. Ctrl+L clears the log and F1 shows help.
+- **Sidebar:** shows who is at the table (👑 for the GM), the room's timers as bars with shelved ones listed apart, and the current scene. It refreshes as events arrive, not only after you type. Below 90 columns the log takes the full width.
+- **Fixes:** print helpers no longer write raw escape codes under the blessed screen. The input box no longer re-focuses itself from its own submit handler, which could make blessed read keys twice. ANSI-art banners are made safe for a scrolling pane (colour kept; cursor moves and SAUCE records dropped). Quitting or crashing restores the terminal.
+
+### Protocol fixes (both modes)
+- The client learns its own id and role from `handshake_ack`. It also handles GM seat updates (sent without a `clientId`), `role_update`, `player-joined`/`player-left`, chat from the web client (nested under `message`), `deck-drawn-success`/`crown-spread-success` and the server's camelCase card fields, every `adhoc-timer-*` event including shelved timers, and `room-state` timers and recent chat.
+- A GM whose connection drops rejoins as GM with the seat token.
+- `/roll` results reach everyone: they are posted as chat, since `roll-dice` carried only the formula.
+- Events this client has no view for stay out of the log unless `/debug` is on.
+
+### New commands
+- `/check attr skill dv [position] [boons] [note]` is a Fate's Edge action roll using the web client's own `js/core/dice.js`. It is posted in the web VTT's format with `rollData`, so GM Tools banks its Story Beats. `EDGE_DICE_PATH` points at the rules for a standalone copy.
+- `/w`, `/me`, `/ooc`, `/timer shelve|activate`, `/debug`, `/clear`.
+- Tests: `npm test` (`tests/lib.test.js`).
+
 ## Unreleased — socket server: room state sync
 
 ### Fixed
