@@ -14,6 +14,7 @@ const logger = require('./logger.js').createLogger(process.env.LOG_LEVEL || 'INF
 const { buildSafeDict, clampCount, isSafeModuleId, clampString, MAX_NAME_LENGTH, sanitizeCharacterSelection, isGmLike, createConnectionMessageLimiter, checkEventPermission, permissionDeniedMessage } = require('./security.js');
 const adventure = require('./adventure.js');
 const stateSync = require('./state-sync.js');
+const gmSeat = require('./gm-seat.js');
 const timers = require('./timers.js'); // NEW: ad-hoc timers -- deliberately separate from adventure.js, see server/timers.js header
 const auth = require('./auth.js');
 const turn = require('./turn.js');
@@ -954,6 +955,7 @@ function setupWSS(wss, appConfig) {
             const r = room.rooms.get(roomKey);
             if (r && r.clients.has(clientId)) {
                 const wasGm = r.clients.get(clientId)?.role === 'gm';
+                if (wasGm) gmSeat.release(r, clientId);
                 r.clients.delete(clientId);
                 room.broadcastToRoom(roomKey, 'presence', { clients: room.getClientsList(r) }, clientId);
                 room.broadcastToRoom(roomKey, 'player-left', {
@@ -963,7 +965,7 @@ function setupWSS(wss, appConfig) {
                 }, clientId);
                 if (wasGm) {
                     room.broadcastToRoom(roomKey, 'server_announcement', {
-                        message: 'The Game Master has disconnected.',
+                        message: gmSeat.heldSeconds(r) ? `The Game Master has disconnected. Their seat is held for them for ${gmSeat.heldSeconds(r)}s.` : 'The Game Master has disconnected.',
                         timestamp: Date.now()
                     }, clientId);
                 }
@@ -1048,11 +1050,6 @@ async function handleHandshake(ws, roomState, data) {
     // account's membership row (a grant made via room.handleRoleChangeRequest
     // with persist:true).
     let assignedRole = sideAccess.role || (managerClaims ? managerClaims.role : auth.resolveRoomJoinRole(data.role, membership?.role));
-    const existingGm = room.getExistingGm(roomState);
-    if (assignedRole === 'gm' && existingGm) {
-        assignedRole = 'player';
-        ws.send(JSON.stringify({ type: 'error', message: 'A GM is already hosting this room. You have joined as a Player.', code: 'GM_CONFLICT' }));
-    }
     // NEW: clamp -- see the matching comment in socketio-handlers.js's
     // join-room handler for why this was previously unbounded.
     ws.clientData.name = clampString(data.clientName, MAX_NAME_LENGTH) || (authUser ? authUser.username : 'Player');
@@ -1105,15 +1102,20 @@ async function handleHandshake(ws, roomState, data) {
         ws.close(4003, 'Room full');
         return;
     }
-    // Claim lookup above can yield after the first GM check.
-    if (assignedRole === 'gm' && room.getExistingGm(roomState)) assignedRole = 'player';
+    // The GM seat survives a dropped connection (server/gm-seat.js). Decided
+    // here, after every await, so no other join can slip in between.
+    const seat = gmSeat.admit(roomState, assignedRole, data.gmSeatToken, room.getExistingGm(roomState), { trusted: !!ws.clientData.botMode });
+    if (seat.evict && seat.evict.id !== ws.clientId) gmSeat.evict(roomState, seat.evict);
+    assignedRole = seat.role;
+    if (seat.conflict) ws.send(JSON.stringify({ type: 'error', message: seat.conflict, code: 'GM_CONFLICT' }));
+    const seatToken = assignedRole === 'gm' ? gmSeat.issue(roomState, ws.clientId) : undefined;
     ws.clientData.role = assignedRole;
     roomState.clients.set(ws.clientId, ws.clientData);
     ws.handshakeComplete = true;
     ws.finishHandshake();
     logger.info('🔌 Client joined', { room: roomState.code, name: ws.clientData.name, role: assignedRole, via: 'ws', ...(ws.clientData.botMode ? { bot: ws.clientData.botMode } : {}) });
     const clientsList = room.getClientsList(roomState);
-    ws.send(JSON.stringify({ type: 'handshake_ack', success: true, room_id: roomState.room_id, sideTasks: true, sideTaskId: roomState.sideTask?.id || null, clientId: ws.clientId, clientRole: assignedRole, versionVector: {}, activeClients: clientsList,
+    ws.send(JSON.stringify({ type: 'handshake_ack', success: true, room_id: roomState.room_id, sideTasks: true, sideTaskId: roomState.sideTask?.id || null, clientId: ws.clientId, clientRole: assignedRole, ...(seatToken ? { gmSeatToken: seatToken } : {}), versionVector: {}, activeClients: clientsList,
         ...(managerClaims ? { serverId: managerClaims.server_id, placementVersion: managerClaims.placement_version } : {}) }));
     ws.sendInitialState?.();
     room.broadcastToRoom(roomState.code, 'presence', { clients: clientsList }, ws.clientId);

@@ -46,6 +46,25 @@ const CONFIG = {
 
 let socket = null;          // Socket.io instance
 let socketSession = null;
+
+// The GM seat (server/gm-seat.js). Whoever holds it gets a private token;
+// after a dropped connection, rejoining with it gets the seat back. Without
+// it, a player who took GM mid-session came back as a Player: Socket.IO
+// rejoined with the role first joined as, plain WebSocket with none.
+// Memory only, per tab, per room.
+const gmSeats = new Map(); // ROOM -> token
+const seatKey = (room) => String(room || '').trim().toUpperCase();
+export function gmSeatFor(room) { return gmSeats.get(seatKey(room)) || null; }
+// The code typed to join, which the server's room id may not match.
+let joinCode = null;
+export function rememberGmSeat(room, role, token) {
+    if (!role) return;
+    for (const key of new Set([seatKey(room), seatKey(joinCode)])) {
+        if (!key) continue;
+        if (role === 'gm' && typeof token === 'string' && token) gmSeats.set(key, token);
+        else if (role !== 'gm') gmSeats.delete(key);
+    }
+}
 let socketInitGeneration = 0;
 let ws = null;              // Plain WebSocket instance
 let roomCode = null;
@@ -334,6 +353,7 @@ export function connectWebSocket(room = null, url = null, managed = null) {
     isConnected = false;
     awaitingHandshakeAck = true;
     const roomName = room || config.room;
+    joinCode = roomName;
     const wsUrl = url || config.url;
     const fullUrl = normalizeWSURL(wsUrl, roomName);
     
@@ -405,10 +425,12 @@ export function connectWebSocket(room = null, url = null, managed = null) {
         ws.onopen = () => {
             if (ws !== client) return;
             if (!managed) {
+                const seat = gmSeatFor(roomName);
                 client.send(JSON.stringify({
                     type: 'handshake',
                     campaignCode: roomName,
                     clientName: 'Player',
+                    ...(seat ? { role: 'gm', gmSeatToken: seat } : {}),
                     authToken: localStorage.getItem('fates-edge-auth-token') || undefined
                 }));
                 return;
@@ -477,6 +499,7 @@ export function connectWebSocket(room = null, url = null, managed = null) {
                 if (!managed && !authenticated) {
                     if (data.type === 'handshake_ack' && data.success !== false) {
                         socketId = data.clientId;
+                        rememberGmSeat(roomName, data.clientRole, data.gmSeatToken);
                         ready();
                         if (pendingInitialState) handleWebSocketMessage(pendingInitialState);
                         pendingInitialState = null;
@@ -678,6 +701,7 @@ function handleWebSocketMessage(data) {
             break;
 
         case 'gm_role_update':
+            rememberGmSeat(roomCode, data.role, data.seatToken);
             triggerEvent('gm_role_update', data);
             break;
 
@@ -981,7 +1005,9 @@ export function initSocketIO(serverUrl = null, options = {}) {
                         wsStatus = client.connected ? status : 'disconnected';
                         updateState({ ...getState(), wsStatus, wsSocketId: null });
                     },
+                    seatFor: gmSeatFor,
                     onReady(data) {
+                        rememberGmSeat(data.room, data.clientRole, data.gmSeatToken);
                         isConnected = true;
                         socketId = client.id;
                         roomCode = data.room;
@@ -1222,6 +1248,8 @@ function setupSocketIOListeners() {
     });
 
     socket.on('gm_role_update', (data) => {
+        rememberGmSeat(roomCode, data?.role, data?.seatToken);
+        socketSession?.setRole?.(data?.role);
         triggerEvent('gm_role_update', data);
     });
 
@@ -1296,6 +1324,7 @@ function setupSocketIOListeners() {
  */
 export function joinRoom(code, clientData = {}) {
     if (!socketSession) return Promise.reject(new Error('Not connected'));
+    joinCode = code;
     return socketSession.join(code, { ...clientData,
         authToken: clientData.authToken ?? localStorage.getItem('fates-edge-auth-token') ?? undefined });
 }
