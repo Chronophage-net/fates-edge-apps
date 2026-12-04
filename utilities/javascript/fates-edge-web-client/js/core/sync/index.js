@@ -41,15 +41,6 @@ function safeSetItem(key, value) {
   }
 }
 
-function safeRemoveItem(key) {
-  try {
-    if (hasLocalStorage) {
-      localStorage.removeItem(key);
-    }
-  } catch (e) {
-    // localStorage not available in test environment
-  }
-}
 
 // ============================================================
 // Utility: Safe DOM access

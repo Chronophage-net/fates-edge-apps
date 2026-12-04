@@ -16,20 +16,17 @@ import { t as i18nText } from '@core/i18n.js';
 import { initMediaModule } from './core/media.js';
 import { APP_VERSION, applyDisplayedVersion } from './core/version.js';
 import './core/highlight-tags.js';
-import { loadState, onSave, getState, mergeState, resolveConflict, saveState, getStableClientId } from './core/state.js';
+import { loadState, onSave, getState, resolveConflict, saveState, getStableClientId } from './core/state.js';
 import { checkPasswordGate, isToolkitUnlocked, unlockToolkit } from './core/password.js';
 import { initPlayerMode } from './core/player-mode.js';
-import { initRouter, navigate, ROUTE_REDIRECTS, preloadModule } from './router.js';
+import { initRouter, preloadModule } from './router.js';
 import { showToast } from './components/Toast.js';
-import { syncManager } from './core/sync/index.js';
-import { getUserAvatar } from './core/gravatar.js';
-import { getStorage, setStorage } from './core/utils.js';
 import { getFeatureAccess, getFeatureLockMessage, watchFeatureVisibility } from './core/feature-toggles.js';
 import { lockApp, initLocalLock } from './core/local-lock.js';
 import { escHtml } from './core/utils.js';
 import { sendEvent, onWSEvent, isConnectedToServer } from './core/websocket.js';
-import { initTheme, setTheme, getCurrentPreference, getResolvedThemeId } from './core/theme-manager.js';
-import { initI18n, applyTranslations, t } from './core/i18n.js';
+import { initTheme, setTheme, getResolvedThemeId } from './core/theme-manager.js';
+import { initI18n, applyTranslations } from './core/i18n.js';
 import { initPackManager } from './core/pack-manager.js';
 import { startBackgroundIndexing } from './core/search-index.js';
 
@@ -216,8 +213,6 @@ async function init() {
         setupTheme();
         setupI18nRefresh();
         setupModals();
-        setupSyncUI();
-        setupSettingsTabHook();
         setupNavigation();
         setupFeatureAccess();
         setupLocalLock();
@@ -254,9 +249,6 @@ async function init() {
         // IndexedDB, and refreshed periodically; by the time anyone reaches
         // the Search tab it is usually already warm. See core/search-index.js.
         startBackgroundIndexing();
-
-        // 8. Sync event listeners
-        setupSyncEventListeners();
 
         console.log(`✅ Fate's Edge Toolkit v${APP_VERSION} — Ready`);
     } catch (error) {
@@ -663,7 +655,7 @@ function setupFeatureAccess() {
 
     // Re-apply whenever the GM flips a toggle, or GM status changes hands
     // mid-session (watchFeatureVisibility listens for 'featureVisibilityChanged',
-    // 'gmRoleUpdate', and 'presenceUpdate' — see core/feature-toggles.js).
+    // and 'gmRoleUpdate' — see core/feature-toggles.js).
     watchFeatureVisibility(applyFeatureAccess);
 
     // Delegated click interceptor in the CAPTURE phase, so it runs before
@@ -817,303 +809,6 @@ function setupModals() {
             });
         }
     });
-}
-
-// ============================================================
-// SYNC UI SETUP
-// ============================================================
-
-function setupSyncUI() {
-    const settingsTab = document.getElementById('tab-settings');
-    if (!settingsTab) return;
-
-    const observer = new MutationObserver(() => {
-        if (settingsTab.classList.contains('active')) {
-            renderSyncUI();
-        }
-    });
-    observer.observe(settingsTab, { attributes: true, attributeFilter: ['class'] });
-
-    if (settingsTab.classList.contains('active')) {
-        renderSyncUI();
-    }
-}
-
-function renderSyncUI() {
-    if (document.getElementById('sync-panel')) return;
-
-    const settingsContent = document.getElementById('tab-settings');
-    if (!settingsContent) return;
-
-    const dataPanel = settingsContent.querySelector('.panel:first-child');
-    if (!dataPanel) return;
-
-    const savedEmail = getStorage('fates-edge-user-email') || '';
-
-    const syncPanel = document.createElement('div');
-    syncPanel.className = 'panel';
-    syncPanel.id = 'sync-panel';
-    syncPanel.innerHTML = `
-        <h3 data-i18n="feature.app.liveCampaign">🌐 Live Campaign</h3>
-        <p class="text-muted small" data-i18n="feature.app.connectToACampaignServerForReal">Connect to a campaign server for real-time collaboration with your group.</p>
-
-        <div class="form-row">
-            <div class="field large">
-                <label data-i18n="feature.app.serverURL">Server URL</label>
-                <input type="text" id="sync-server-url" placeholder="ws://localhost:3000 or https://your-server.com" / data-i18n-attr="placeholder:feature.app.wsLocalhost3000OrHttpsYourServer">
-            </div>
-            <div class="field">
-                <label data-i18n="feature.app.campaignCode">Campaign Code</label>
-                <input type="text" id="sync-campaign-code" placeholder="AC12" maxlength="6" style="text-transform:uppercase;" / data-i18n-attr="placeholder:feature.app.ac12">
-            </div>
-            <div class="field">
-                <label data-i18n="feature.app.password">Password</label>
-                <input type="password" id="sync-password" placeholder="Campaign password" / data-i18n-attr="placeholder:feature.app.campaignPassword">
-            </div>
-        </div>
-
-        <div class="form-row">
-            <div class="field large">
-                <label>Your Email <span class="text-muted small" data-i18n="feature.app.forGravatarAvatar">(for Gravatar avatar)</span></label>
-                <input type="email" id="sync-user-email" placeholder="your@email.com" value="${savedEmail}" />
-            </div>
-            <div class="field" style="flex:0 0 auto;align-self:end;">
-                <button class="btn btn-sm" id="sync-update-avatar-btn" data-i18n="feature.app.updateAvatar">🔄 Update Avatar</button>
-            </div>
-        </div>
-
-        <div class="flex">
-            <button class="btn btn-gold" id="sync-connect-btn" data-i18n="feature.app.connect">🔗 Connect</button>
-            <button class="btn btn-danger" id="sync-disconnect-btn" style="display:none;" data-i18n="feature.app.disconnect">⛔ Disconnect</button>
-            <button class="btn btn-sm btn-utility" id="sync-refresh-btn" data-i18n="feature.app.refresh">↻ Refresh</button>
-        </div>
-
-        <div id="sync-status" class="mt-1" style="font-size:0.9rem;padding:0.3rem 0.6rem;border-radius:var(--radius);background:var(--bg3);">
-            🔴 Disconnected
-        </div>
-
-        <div class="mt-1">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
-                <h4 style="margin:0;font-size:0.95rem;" data-i18n="feature.app.onlinePlayers">👥 Online Players</h4>
-                <label class="inline-check" style="font-size:0.8rem;">
-                    <input type="checkbox" id="sync-show-avatars" checked />
-                    Show avatars
-                </label>
-            </div>
-            <div id="settings-presence-list" class="text-muted small" style="min-height:2rem;padding:0.3rem 0.6rem;background:var(--bg3);border-radius:var(--radius);">
-                No other users online
-            </div>
-        </div>
-    `;
-
-    dataPanel.parentNode.insertBefore(syncPanel, dataPanel.nextSibling);
-
-    const savedUrl = getStorage('fates-edge-sync-url') || '';
-    const savedCode = getStorage('fates-edge-sync-code') || '';
-
-    const urlInput = document.getElementById('sync-server-url');
-    const codeInput = document.getElementById('sync-campaign-code');
-    const passInput = document.getElementById('sync-password');
-    const emailInput = document.getElementById('sync-user-email');
-    const connectBtn = document.getElementById('sync-connect-btn');
-    const disconnectBtn = document.getElementById('sync-disconnect-btn');
-    const refreshBtn = document.getElementById('sync-refresh-btn');
-    const avatarBtn = document.getElementById('sync-update-avatar-btn');
-    const showAvatarsCheck = document.getElementById('sync-show-avatars');
-
-    if (urlInput) urlInput.value = savedUrl;
-    if (codeInput) codeInput.value = savedCode;
-
-    if (emailInput) {
-        emailInput.addEventListener('change', () => {
-            const email = emailInput.value.trim();
-            setStorage('fates-edge-user-email', email);
-            if (syncManager.isConnected) {
-                syncManager.setEmail(email);
-            }
-        });
-    }
-
-    if (avatarBtn) {
-        avatarBtn.addEventListener('click', () => {
-            if (emailInput) {
-                const email = emailInput.value.trim();
-                setStorage('fates-edge-user-email', email);
-                if (syncManager.isConnected) {
-                    syncManager.setEmail(email);
-                }
-                showToast(i18nText("feature.app.avatarUpdated", null, "Avatar updated!"), 'success');
-            }
-        });
-    }
-
-    if (showAvatarsCheck) {
-        const savedShowAvatars = getStorage('fates-edge-show-avatars', 'true') !== 'false';
-        showAvatarsCheck.checked = savedShowAvatars;
-        showAvatarsCheck.addEventListener('change', () => {
-            setStorage('fates-edge-show-avatars', showAvatarsCheck.checked ? 'true' : 'false');
-            updatePresenceUI(syncManager.presence.getOnlineClients());
-        });
-    }
-
-    if (connectBtn) {
-        connectBtn.addEventListener('click', async () => {
-            const url = urlInput.value.trim();
-            const code = codeInput.value.trim().toUpperCase();
-            const password = passInput.value.trim();
-            const email = emailInput ? emailInput.value.trim() : '';
-
-            if (!url) {
-                showToast(i18nText("feature.app.pleaseEnterAServerURL", null, "Please enter a server URL."), 'error');
-                return;
-            }
-            if (!code) {
-                showToast(i18nText("feature.app.pleaseEnterACampaignCode", null, "Please enter a campaign code."), 'error');
-                return;
-            }
-
-            setStorage('fates-edge-sync-url', url);
-            setStorage('fates-edge-sync-code', code);
-            if (email) setStorage('fates-edge-user-email', email);
-
-            connectBtn.disabled = true;
-            connectBtn.textContent = i18nText("feature.app.connecting", null, "Connecting…");
-
-            try {
-                await syncManager.connect(url, code, password, { email: email });
-                connectBtn.style.display = 'none';
-                disconnectBtn.style.display = 'inline-flex';
-                updateSyncStatusUI({ connected: true, campaignCode: code });
-                showToast(i18nText("feature.app.connectedToCampaign", null, "Connected to campaign!"), 'success');
-            } catch (e) {
-                showToast(i18nText("feature.app.connectionFailedValue", { value0: e.message }, "Connection failed: {{value0}}"), 'error');
-                updateSyncStatusUI({ connected: false, reason: e.message });
-            } finally {
-                connectBtn.disabled = false;
-                connectBtn.textContent = i18nText("feature.app.connect", null, "🔗 Connect");
-            }
-        });
-    }
-
-    if (disconnectBtn) {
-        disconnectBtn.addEventListener('click', () => {
-            syncManager.disconnect();
-            connectBtn.style.display = 'inline-flex';
-            disconnectBtn.style.display = 'none';
-            updateSyncStatusUI({ connected: false });
-            showToast(i18nText("feature.app.disconnected", null, "Disconnected."), 'info');
-        });
-    }
-
-    if (refreshBtn) {
-        refreshBtn.addEventListener('click', () => {
-            if (syncManager.isConnected) {
-                syncManager.requestFullSync();
-                showToast(i18nText("feature.app.requestingFullSync", null, "Requesting full sync…"), 'info');
-            } else {
-                showToast(i18nText("feature.app.notConnected", null, "Not connected."), 'warning');
-            }
-        });
-    }
-}
-
-function setupSettingsTabHook() {
-    const settingsBtn = document.querySelector('.sidebar-nav .nav-item[data-tab="settings"]');
-    if (settingsBtn) {
-        settingsBtn.addEventListener('click', () => {
-            setTimeout(renderSyncUI, 100);
-        });
-    }
-}
-
-function setupSyncEventListeners() {
-    syncManager.on('connection_change', (status) => {
-        updateSyncStatusUI(status);
-        const connectBtn = document.getElementById('sync-connect-btn');
-        const disconnectBtn = document.getElementById('sync-disconnect-btn');
-        if (connectBtn && disconnectBtn) {
-            if (status.isConnected ?? status.connected) {
-                connectBtn.style.display = 'none';
-                disconnectBtn.style.display = 'inline-flex';
-            } else {
-                connectBtn.style.display = 'inline-flex';
-                disconnectBtn.style.display = 'none';
-            }
-        }
-    });
-
-    syncManager.on('presence_update', (data) => {
-        updatePresenceUI(data.clients);
-    });
-
-    syncManager.on('sync_ready', (data) => {
-        showToast(i18nText("feature.app.syncReadyConnectedToValueOtherUsers", { value0: data.clients?.length || 0 }, "Sync ready! Connected to {{value0}} other users."), 'success');
-    });
-
-    syncManager.on('sync_error', (error) => {
-        showToast(i18nText("feature.app.syncErrorValue", { value0: error.message }, "Sync error: {{value0}}"), 'error');
-    });
-}
-
-function updateSyncStatusUI(status) {
-    const statusEl = document.getElementById('sync-status');
-    if (!statusEl) return;
-
-    if (status.isConnected ?? status.connected) {
-        statusEl.innerHTML = `🟢 Connected to <strong>${status.campaignCode || 'campaign'}</strong>`;
-        statusEl.style.color = 'var(--green)';
-    } else {
-        const reason = status.reason ? `: ${status.reason}` : '';
-        statusEl.innerHTML = `🔴 Disconnected${reason}`;
-        statusEl.style.color = 'var(--red)';
-    }
-}
-
-function updatePresenceUI(clients) {
-    const presenceEl = document.getElementById('settings-presence-list');
-    if (!presenceEl) return;
-
-    if (!clients || clients.length === 0) {
-        presenceEl.innerHTML = '<span class="text-muted">No other users online</span>';
-        return;
-    }
-
-    const showAvatars = getStorage('fates-edge-show-avatars', 'true') !== 'false';
-
-    presenceEl.innerHTML = clients.map(client => {
-        const isYou = client.id === syncManager.clientId;
-        return `
-            <div class="presence-item" style="display:flex;align-items:center;gap:0.5rem;padding:0.3rem 0;border-bottom:1px solid var(--border);">
-                ${showAvatars ? generateAvatarHTML(client.email, client.name, 32) : `
-                    <span class="status-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${client.status === 'online' ? 'var(--green)' : 'var(--gold)'};"></span>
-                `}
-                <span style="font-weight:${isYou ? '600' : '400'};">${escHtml(client.name) || 'Unknown'} ${isYou ? '(you)' : ''}</span>
-                <span class="text-muted small" style="font-size:0.7rem;background:var(--bg4);padding:0.05rem 0.4rem;border-radius:12px;">${escHtml(client.role) || 'player'}</span>
-                ${client.status === 'away' ? '<span class="text-muted small">(away)</span>' : ''}
-            </div>
-        `;
-    }).join('');
-}
-
-function generateAvatarHTML(email, name, size = 32) {
-    const initial = (name || 'U')[0].toUpperCase();
-    const avatarUrl = getUserAvatar(email, name, size);
-
-    const fallbackSvg = encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-            <rect width="${size}" height="${size}" fill="#6C5CE7" rx="${size * 0.25}"/>
-            <text x="${size/2}" y="${size * 0.65}" text-anchor="middle"
-                  font-family="Arial" font-weight="bold" font-size="${size * 0.45}" fill="white">${initial}</text>
-        </svg>
-    `);
-    const fallbackDataUrl = `data:image/svg+xml,${fallbackSvg}`;
-
-    return `
-        <img src="${escHtml(avatarUrl)}" alt="${escHtml(name) || 'User'}"
-             style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;background:var(--bg3);border:2px solid var(--border);flex-shrink:0;"
-             loading="lazy"
-             onerror="this.src='${fallbackDataUrl.replace(/'/g, "\\'")}'" />
-    `;
 }
 
 // ============================================================

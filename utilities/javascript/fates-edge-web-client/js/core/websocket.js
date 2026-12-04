@@ -19,7 +19,7 @@ import { getConnectionDefaults, toWebSocketUrl } from './connection-defaults.js'
  */
 
 import { t as i18nText } from '@core/i18n.js';
-import { getState, importData, saveState, updateState } from './state.js';
+import { getState, importData, updateState } from './state.js';
 import { showToast } from '@components/Toast.js';
 import { parseManagedConnection } from './managed-connection.js';
 
@@ -95,7 +95,6 @@ let pingInterval = null;    // BUGFIX: moved here from inside ws.onopen — it
                              // now, so onopen/onclose/connectWebSocket/
                              // disconnectWebSocket all share the same one.
 let wsStatus = 'disconnected';
-let connectionPromise = null;
 let pendingCallbacks = new Map(); // For request/response patterns
 
 // Event callbacks

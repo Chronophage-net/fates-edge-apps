@@ -11,7 +11,7 @@ import { generateId, escHtml, safeParseInt } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 import { openTracker } from './combat.js';
 import { loadBestiaryData, getCreatureDescription } from './bestiary.js';
-import { OBJECTIVE_TYPES, DEFAULT_OBJECTIVE_TYPE, getObjectiveType } from '@core/objective-types.js';
+import { OBJECTIVE_TYPES, DEFAULT_OBJECTIVE_TYPE } from '@core/objective-types.js';
 import { canActAsGM } from '@core/feature-toggles.js';
 const canEdit = () => canActAsGM();
 

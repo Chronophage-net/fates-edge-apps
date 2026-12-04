@@ -7,7 +7,7 @@
 
 import { t as i18nText } from '@core/i18n.js';
 import { initMediaModule } from '@core/media.js';
-import { getState, getStableClientId } from '@core/state.js';
+import { getStableClientId } from '@core/state.js';
 import { VoiceChat } from '@components/VoiceChat.js';
 import { sendVoiceOffer, sendVoiceAnswer, sendVoiceICECandidate, sendVoiceStatus, sendVoiceTable, getSocketId, isConnectedToServer, onWSEvent, offWSEvent } from '@core/websocket.js';
 import { canActAsGM } from '@core/feature-toggles.js';
