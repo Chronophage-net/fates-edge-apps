@@ -179,7 +179,9 @@ export function roomTimerView(t) {
         id: t.id || `adhoc:${t.name}`, name: t.name,
         kind: TIMER_KINDS[t.kind] ? t.kind : 'threat',
         segments: Math.max(1, Number(t.segments) || 1), current: Math.max(0, Number(t.current) || 0),
-        consequence: t.consequence || t.description || '', source: t.source || 'api', active: true,
+        consequence: t.consequence || t.description || '', source: t.source || 'api',
+        // Shelved on the server (SRD Timer Load): kept, but not on the table.
+        active: t.active !== false,
     };
 }
 
@@ -189,9 +191,11 @@ export function roomTimerView(t) {
  * Manager). Everyone else: the room's list.
  */
 export function combineTableTimers(local = [], room = [], isGM = false) {
-    if (!isGM) return room;
+    // Shelved on the server (SRD Timer Load) stays in the GM's notes, not on the table.
+    const inPlay = room.filter(t => t && t.active !== false);
+    if (!isGM) return inPlay;
     const names = new Set(local.map(t => t.name));
-    return [...local, ...room.filter(t => t.source !== 'table' && !names.has(t.name))];
+    return [...local, ...inPlay.filter(t => t.source !== 'table' && !names.has(t.name))];
 }
 
 /** Tick a timer in the list by id. Returns { timer, justFilled } or null. */

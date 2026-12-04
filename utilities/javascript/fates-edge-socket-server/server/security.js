@@ -331,6 +331,8 @@ const GM_GATED_EVENTS = new Set([
     'adhoc-timer-create',
     'adhoc-timer-tick',
     'adhoc-timer-remove',
+    'adhoc-timer-shelve',
+    'adhoc-timer-activate',
     'module-push',
     'module-push-request',
     'module-cleanup',

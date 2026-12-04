@@ -66,6 +66,15 @@ describe('VTT room timers (server/timers.js)', () => {
         assertEqual(combineTableTimers(local, [], false).length, 0);
     });
 
+    it('keeps timers the server shelved (SRD Timer Load) off the table', () => {
+        assertEqual(roomTimerView({ name: 'Old debt', segments: 6, current: 3, active: false }).active, false);
+        const room = [
+            { id: 'a1', name: 'Village Unrest', segments: 6, current: 2, source: 'api' },
+            { id: 'a2', name: 'Old debt', segments: 6, current: 3, source: 'api', active: false },
+        ];
+        assertEqual(combineTableTimers([], room, false).map(t => t.name).join(), 'Village Unrest');
+    });
+
     it('marks server timers so a GM tick goes to the server', () => {
         const html = renderTableTimersHtml([{ id: 'a1', name: 'Unrest', segments: 4, current: 0, source: 'api' }, { id: 'l1', name: 'Guards', segments: 4, current: 0 }], { isGM: true });
         assertEqual((html.match(/data-room="1"/g) || []).length, 3);

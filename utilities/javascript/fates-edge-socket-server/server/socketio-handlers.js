@@ -809,6 +809,20 @@ function setupSocketIO(io, appConfig) {
             }
         });
 
+        // Timer Load (SRD): take a timer out of play, or bring one back.
+        for (const [event, fn] of [['adhoc-timer-shelve', timers.shelveTimer], ['adhoc-timer-activate', timers.activateTimer]]) {
+            socket.on(event, (data) => {
+                if (!socket.room) return socket.emit('error', { message: 'Not in a room' });
+                const r = room.rooms.get(socket.room);
+                if (!r) return socket.emit('error', { message: 'Room not found' });
+                try {
+                    room.broadcastToRoom(socket.room, 'adhoc-timer-state', fn(r, data?.ref !== undefined ? data.ref : data?.name));
+                } catch (error) {
+                    socket.emit('error', { message: error.message });
+                }
+            });
+        }
+
         // NEW: request/response for a client to seed its local ad-hoc
         // timer list on join/mount (no REST precedent exists in the web
         // client for this -- see the matching plain-WS case for the

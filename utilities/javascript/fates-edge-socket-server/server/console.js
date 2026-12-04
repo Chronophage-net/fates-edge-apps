@@ -74,6 +74,7 @@ function renderConsole(nonce, version) {
   .kv { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:13px; margin:0; }
   .kv dt { color:var(--dim); } .kv dd { margin:0; overflow-wrap:anywhere; }
   .clock { margin:6px 0; font-size:13px; }
+    .clock.shelved { opacity: .6; }
   .clock .row { display:flex; justify-content:space-between; gap:8px; }
   .clock progress { width:100%; height:8px; margin-top:3px; accent-color:var(--warn); }
   h2.sub, .toolbar.sub { margin-top:16px; }
@@ -235,7 +236,7 @@ function renderConsole(nonce, version) {
       '</tbody></table></div>' : '<p class="empty">No characters synced.</p>');
 
     html += '<h2 class="sub">Timers</h2>' + (timers.length ? timers.map(function (t) { var seg = Math.max(1, +t.segments || 1), cur = Math.min(seg, +t.current || 0);
-      return '<div class="clock"><div class="row"><span>' + esc(t.name) + '</span><span>' + cur + ' / ' + seg + '</span></div><progress max="' + seg + '" value="' + cur + '" aria-label="' + esc(t.name) + '"></progress></div>'; }).join('') : '<p class="empty">No ad-hoc timers.</p>');
+      return '<div class="clock' + (t.active === false ? ' shelved' : '') + '"><div class="row"><span>' + esc(t.name) + (t.active === false ? ' <span class="muted">shelved</span>' : '') + '</span><span>' + cur + ' / ' + seg + '</span></div><progress max="' + seg + '" value="' + cur + '" aria-label="' + esc(t.name) + '"></progress></div>'; }).join('') : '<p class="empty">No ad-hoc timers.</p>');
     $('room-body').innerHTML = html;
   }
 

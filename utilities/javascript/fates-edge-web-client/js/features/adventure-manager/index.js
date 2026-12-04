@@ -178,24 +178,37 @@ onWSEvent('adhoc-timer-state', applyAdhocTimerState);
 onWSEvent('adhoc-timer-created', applyAdhocTimerState);
 onWSEvent('adhoc-timer-ticked', applyAdhocTimerState);
 onWSEvent('adhoc-timer-removed', applyAdhocTimerState);
+onWSEvent('adhoc-timer-resolved', applyAdhocTimerState);
+
+// Buttons pass a list index, never the name: a timer name (often written by
+// the AI GM) placed inside an onclick string could break out of it, since
+// the browser decodes &#39; back to a quote before running the handler.
+const adhocRef = (i) => { const t = adhocTimers[i]; return t ? (t.id || t.name) : null; };
 
 function renderAdhocTimersPanel() {
     const canEdit = isGM();
-    const rows = adhocTimers.length
-        ? adhocTimers.map(t => `
-            <div class="flex gap-1 flex-center" style="margin:0.15rem 0;">
-                <span class="flex-1 text-sm">${escHtml(t.name)}</span>
+    const row = (t, i) => {
+        const shelved = t.active === false;
+        return `
+            <div class="flex gap-1 flex-center" style="margin:0.15rem 0;${shelved ? 'opacity:0.6;' : ''}">
+                <span class="flex-1 text-sm">${escHtml(t.name)}${t.source === 'table' ? ' <span class="text-xs text-muted">(VTT)</span>' : ''}</span>
                 ${t.description ? `<span style="font-size:0.65rem;color:var(--text2);">${escHtml(t.description)}</span>` : ''}
                 <div style="flex:1;background:var(--bg3);border-radius:var(--radius);height:6px;overflow:hidden;max-width:120px;">
-                    <div style="width:${(t.current / t.segments) * 100}%;height:100%;background:${t.full ? 'var(--red)' : 'var(--gold)'};"></div>
+                    <div style="width:${(Number(t.current) / Math.max(1, Number(t.segments))) * 100}%;height:100%;background:${t.full ? 'var(--red)' : 'var(--gold)'};"></div>
                 </div>
-                <span class="text-xs text-muted">${t.current}/${t.segments}${t.full ? ' 🔔' : ''}</span>
+                <span class="text-xs text-muted">${Number(t.current) || 0}/${Number(t.segments) || 0}${t.full ? ' 🔔' : ''}</span>
                 ${canEdit ? `
-                    <button class="btn btn-xs btn-primary" onclick="window.adhocTimerTick('${escHtml(t.name)}')">+1</button>
-                    <button class="btn btn-xs btn-danger" onclick="window.adhocTimerRemove('${escHtml(t.name)}')">✕</button>
+                    ${shelved ? '' : `<button class="btn btn-xs btn-primary" onclick="window.adhocTimerTick(${i})">+1</button>`}
+                    <button class="btn btn-xs btn-ghost" onclick="window.adhocTimerShelve(${i}, ${shelved ? 'false' : 'true'})" title="${escHtml(shelved ? i18nText('feature.adventure-manager.timerBringBack', null, 'Bring back into play') : i18nText('feature.adventure-manager.timerShelve', null, 'Shelve until it matters again'))}">${shelved ? '▶' : '⏸'}</button>
+                    <button class="btn btn-xs btn-danger" onclick="window.adhocTimerRemove(${i})">✕</button>
                 ` : ''}
-            </div>
-        `).join('')
+            </div>`;
+    };
+    const inPlay = adhocTimers.map((t, i) => [t, i]).filter(([t]) => t.active !== false);
+    const shelvedList = adhocTimers.map((t, i) => [t, i]).filter(([t]) => t.active === false);
+    const rows = adhocTimers.length
+        ? inPlay.map(([t, i]) => row(t, i)).join('')
+          + (shelvedList.length ? `<div class="text-xs text-muted" style="margin-top:0.3rem;">${escHtml(i18nText('feature.adventure-manager.shelvedTimers', { value0: shelvedList.length }, 'Shelved ({{value0}}): kept with their progress, not ticked until they matter again.'))}</div>${shelvedList.map(([t, i]) => row(t, i)).join('')}` : '')
         : '<span class="text-muted text-sm">No active ad-hoc timers.</span>';
 
     return `
@@ -222,17 +235,31 @@ window.adhocTimerAdd = function() {
     sendEvent({ type: 'adhoc-timer-create', name, segments, description });
 };
 
-window.adhocTimerTick = function(name, amount = 1) {
+window.adhocTimerTick = function(index, amount = 1) {
+    const name = typeof index === 'number' ? adhocRef(index) : index;
+    if (!name) return;
     if (!isGM()) { showToast(i18nText("feature.adventure-manager.onlyTheGMCanTickTimers", null, "Only the GM can tick timers."), 'error'); return; }
     if (!isConnectedToServer()) { showToast(i18nText("feature.adventure-manager.notConnectedToServer", null, "Not connected to server."), 'error'); return; }
-    sendEvent({ type: 'adhoc-timer-tick', name, amount });
+    sendEvent({ type: 'adhoc-timer-tick', ref: name, amount });
 };
 
-window.adhocTimerRemove = function(name) {
+// Timer Load (SRD): no more than three running; shelve the rest, keeping their progress.
+window.adhocTimerShelve = function(index, shelve = true) {
+    const ref = adhocRef(index);
+    if (!ref) return;
+    if (!isGM()) { showToast(i18nText("feature.adventure-manager.onlyTheGMCanTickTimers", null, "Only the GM can tick timers."), 'error'); return; }
+    if (!isConnectedToServer()) { showToast(i18nText("feature.adventure-manager.notConnectedToServer", null, "Not connected to server."), 'error'); return; }
+    sendEvent({ type: shelve ? 'adhoc-timer-shelve' : 'adhoc-timer-activate', ref });
+};
+
+window.adhocTimerRemove = function(index) {
+    const t = typeof index === 'number' ? adhocTimers[index] : adhocTimers.find(x => x.name === index);
+    if (!t) return;
+    const name = t.name;
     if (!isGM()) { showToast(i18nText("feature.adventure-manager.onlyTheGMCanRemoveTimers", null, "Only the GM can remove timers."), 'error'); return; }
     if (!confirm(i18nText("feature.adventure-manager.removeTimerValue", { value0: name }, "Remove timer \"{{value0}}\"?"))) return;
     if (!isConnectedToServer()) { showToast(i18nText("feature.adventure-manager.notConnectedToServer", null, "Not connected to server."), 'error'); return; }
-    sendEvent({ type: 'adhoc-timer-remove', name });
+    sendEvent({ type: 'adhoc-timer-remove', ref: t.id || name });
 };
 
 // ============================================================

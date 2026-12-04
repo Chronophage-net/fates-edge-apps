@@ -84,18 +84,56 @@ describe('timers.js ad-hoc timer management', () => {
         assert.equal(state.resolvedTimer.name, 'A');
     });
 
-    test('a 4th timer merges the overflow into the kept 3, preserving averaged progress', () => {
+    test('a 4th running timer shelves the least pressing one; nothing is merged or lost (SRD Timer Load)', () => {
         const room = makeRoom();
         timers.createTimer(room, { name: 'Short', segments: 4 });
-        timers.tickTimer(room, { name: 'Short', amount: 2 }); // 2/4 = 50%
+        timers.tickTimer(room, { name: 'Short', amount: 2 }); // 50%
         timers.createTimer(room, { name: 'Medium', segments: 6 });
-        timers.createTimer(room, { name: 'Long', segments: 8 });
+        timers.tickTimer(room, { name: 'Medium', amount: 1 }); // 17%
+        timers.createTimer(room, { name: 'Long', segments: 8 }); // 0%
         const state = timers.createTimer(room, { name: 'Extra', segments: 4 });
 
-        assert.equal(state.timers.length, 3);
-        const merged = state.timers.find(t => t.merged);
-        assert.ok(merged, 'expected a merged timer among the kept 3');
-        assert.ok(merged.name.startsWith('Merged: '));
+        assert.equal(state.timers.length, 4, 'every timer is kept');
+        assert.ok(!state.timers.some(t => /^Merged/.test(t.name)));
+        assert.deepEqual(state.timers.filter(t => !t.active).map(t => t.name), ['Long']);
+        assert.equal(state.shelvedTimers[0].name, 'Long');
+        assert.equal(state.timers.filter(t => t.active).length, 3);
+    });
+
+    test('full timers do not count towards the load', () => {
+        const room = makeRoom();
+        for (const n of ['A', 'B', 'C']) timers.createTimer(room, { name: n, segments: 2 });
+        timers.tickTimer(room, { name: 'A', amount: 2 });
+        const state = timers.createTimer(room, { name: 'D', segments: 4 });
+        assert.ok(state.timers.every(t => t.active));
+    });
+
+    test('shelve and bring back keep progress, and bringing one back shelves another past three', () => {
+        const room = makeRoom();
+        for (const n of ['A', 'B', 'C']) timers.createTimer(room, { name: n, segments: 6 });
+        timers.tickTimer(room, { name: 'A', amount: 3 });
+        let state = timers.shelveTimer(room, 'A');
+        assert.equal(state.timers.find(t => t.name === 'A').active, false);
+        timers.createTimer(room, { name: 'D', segments: 6 });
+        timers.tickTimer(room, { name: 'D', amount: 1 });
+        state = timers.activateTimer(room, 'A');
+        const a = state.timers.find(t => t.name === 'A');
+        assert.equal(a.active, true);
+        assert.equal(a.current, 3);
+        assert.equal(state.timers.filter(t => t.active).length, 3);
+        assert.equal(state.shelvedTimers.length, 1);
+        assert.notEqual(state.shelvedTimers[0].name, 'A');
+    });
+
+    test('deck draws never tick a shelved timer', () => {
+        const room = makeRoom();
+        timers.createTimer(room, { name: 'In play', segments: 10 });
+        timers.createTimer(room, { name: 'Shelved', segments: 10 });
+        timers.shelveTimer(room, 'Shelved');
+        timers.applyDeckDrawToTimers(room, { type: 'crown' });
+        const list = timers.getPublicState(room).timers;
+        assert.equal(list.find(t => t.name === 'Shelved').current, 0);
+        assert.equal(list.find(t => t.name === 'In play').current, 1);
     });
 
     test('applyDeckDrawToTimers() ticks one random timer on an Ace, all timers on a Crown Spread', () => {
