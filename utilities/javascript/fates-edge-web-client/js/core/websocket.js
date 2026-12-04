@@ -644,10 +644,10 @@ function handleWebSocketMessage(data) {
             break;
             
         case 'state-updated':
+            // Never merge another client's local state into ours: that is how
+            // one reconnect used to overwrite everyone's data. The server no
+            // longer relays a `state` blob; listeners read characters/timers.
             triggerEvent('state-updated', data);
-            if (data.state) {
-                importData(data.state);
-            }
             break;
             
         case 'event':
@@ -1086,9 +1086,7 @@ function setupSocketIOListeners() {
     });
     
     socket.on('state-updated', (data) => {
-        if (data.clientId !== socket.id && data.state) {
-            importData(data.state);
-        }
+        // See the plain-WebSocket case: never merge another client's state into ours.
         triggerEvent('state-updated', data);
     });
     
