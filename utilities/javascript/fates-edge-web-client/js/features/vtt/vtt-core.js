@@ -57,9 +57,24 @@ export const SENDER_TYPES = {
 // combat-rules.js SKILL_ATTRIBUTES); kept as a named map for older callers.
 export const COMMON_ROLLS = Object.fromEntries(Object.entries(SKILL_ATTRIBUTES).map(([skill, attr]) => [skill[0].toUpperCase() + skill.slice(1), { attr, skill }]));
 
-function trustedSanitize(html) {
+// What a 'System' card may contain. Anyone can label a message 'System'
+// (spell casts and timer notes are posted by players' own clients), so it
+// gets formatting only: no images (which load from any address and reveal
+// everyone's IP), links, ids or data attributes. A GM the server verified
+// keeps the rich set below.
+const SYSTEM_CARD_TAGS = ['div', 'span', 'p', 'br', 'b', 'i', 'strong', 'em', 'u', 'ul', 'ol', 'li', 'hr', 'h3', 'h4', 'blockquote'];
+const SYSTEM_CARD_ATTRS = ['class', 'style', 'title'];
+
+function trustedSanitize(html, { rich = false } = {}) {
     // Use global DOMPurify if available
     const purify = (typeof window !== 'undefined' && window.DOMPurify) ? window.DOMPurify : null;
+    if (!rich) {
+        if (purify && typeof purify.sanitize === 'function') {
+            return purify.sanitize(String(html), { ALLOWED_TAGS: SYSTEM_CARD_TAGS, ALLOWED_ATTR: SYSTEM_CARD_ATTRS, ALLOW_DATA_ATTR: false });
+        }
+        // No DOMPurify: show the text rather than trust a regex with it.
+        return escHtml(String(html)).replace(/\n/g, '<br>');
+    }
     if (purify && typeof purify.sanitize === 'function') {
         return purify.sanitize(html, {
             ALLOWED_TAGS: [
@@ -193,7 +208,7 @@ function renderCrownSpreadChatHtml(text) {
  * casts, ace effects, X-Card notices) any client can legitimately post for
  * its own actions, not a claim of GM authority.
  */
-function renderChatMessageText(rawText, sender = '', verifiedGM = false) {
+export function renderChatMessageText(rawText, sender = '', verifiedGM = false) {
     const text = String(rawText || '');
     if (!text) return '';
 
@@ -201,7 +216,7 @@ function renderChatMessageText(rawText, sender = '', verifiedGM = false) {
 
     // --- Trusted senders: render full sanitised HTML ---
     if (isTrusted) {
-        return trustedSanitize(text);
+        return trustedSanitize(text, { rich: sender === 'GM' && verifiedGM === true });
     }
 
     // --- Untrusted senders (players, etc.): use the original escaping logic ---
@@ -536,9 +551,13 @@ function recipientLabel(value) {
     return c?.name || value;
 }
 
-function renderRollDetails(rollData) {
+export function renderRollDetails(rollData) {
     if (!rollData) return '';
-    const diceHtml = (rollData.dice || []).map(die => {
+    // rollData arrives from other clients: numbers are forced to numbers
+    // and text is escaped. This used to go into innerHTML as sent, so a
+    // crafted roll could run script in every browser at the table.
+    const dice = (Array.isArray(rollData.dice) ? rollData.dice : []).map(Number).filter(Number.isFinite).slice(0, 60);
+    const diceHtml = dice.map(die => {
         let bgColor = 'var(--bg4)';
         let textColor = 'var(--text)';
         let label = die;
@@ -569,7 +588,9 @@ function renderRollDetails(rollData) {
     // rendering "Miss" on the card no matter what the roll actually was.
     // rollData.outcome is already the resolved label from the server
     // (see modules/dice.js's determineOutcome()); just use it directly.
-    const outcomeLabel = rollData.outcome || getOutcomeLabel(rollData.successes || 0, rollData.dv || 0, rollData.storyBeats || 0);
+    const successes = Number(rollData.successes) || 0;
+    const storyBeats = Number(rollData.storyBeats) || 0;
+    const outcomeLabel = escHtml(String(rollData.outcome || getOutcomeLabel(successes, Number(rollData.dv) || 0, storyBeats)));
     const outcomeClass = getOutcomeClass(rollData.outcome || '');
     
     return `
@@ -577,23 +598,24 @@ function renderRollDetails(rollData) {
             <div style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;">
                 <span class="outcome-tag ${outcomeClass}" style="padding:0.1rem 0.8rem;border-radius:20px;font-weight:700;background:${outcomeColor};color:white;font-size:0.9rem;">${outcomeLabel}</span>
                 <span>🎲 ${diceHtml}</span>
-                <span style="color:var(--text3);">S:${rollData.successes || 0} SB:${rollData.storyBeats || 0}</span>
+                <span style="color:var(--text3);">S:${successes} SB:${storyBeats}</span>
             </div>
         </div>
     `;
 }
 
-function renderDeckDetails(deckData) {
+export function renderDeckDetails(deckData) {
     if (!deckData) return '';
-    const cards = deckData.cards || [];
-    const cardNames = cards.map(c => 
-        c.is_joker ? '🃏 Joker' : `${c.rank_name || c.rank} of ${c.suit_name || c.suit}`
-    ).join(', ');
+    const cards = Array.isArray(deckData.cards) ? deckData.cards : [];
+    const cardNames = escHtml(cards.map(c =>
+        c?.is_joker ? '🃏 Joker' : `${c?.rank_name || c?.rank} of ${c?.suit_name || c?.suit}`
+    ).join(', '));
+    const remaining = Number(deckData.remaining);
     
     return `
         <div style="margin-top:0.3rem;padding:0.3rem 0.5rem;background:var(--bg2);border-radius:6px;font-size:0.85rem;color:var(--text3);">
             <span>🃏 ${cardNames}</span>
-            ${deckData.remaining !== undefined ? `<span style="margin-inline-start:0.5rem;">Remaining: ${deckData.remaining}</span>` : ''}
+            ${Number.isFinite(remaining) ? `<span style="margin-inline-start:0.5rem;">Remaining: ${remaining}</span>` : ''}
         </div>
     `;
 }
@@ -871,7 +893,7 @@ export function renderVTTChars() {
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;border-bottom:2px solid var(--gold);padding-bottom:0.3rem;">
                     <div>
                         <span style="font-size:1.2rem;font-weight:700;color:var(--gold);">${escHtml(char.name)}</span>
-                        <span style="font-size:0.7rem;color:var(--text3);background:var(--bg4);padding:0.05rem 0.5rem;border-radius:12px;margin-inline-start:0.5rem;">Tier ${char.tier || 1}</span>
+                        <span style="font-size:0.7rem;color:var(--text3);background:var(--bg4);padding:0.05rem 0.5rem;border-radius:12px;margin-inline-start:0.5rem;">Tier ${escHtml(String(char.tier || 1))}</span>
                     </div>
                     <button class="btn btn-xs btn-ghost" id="vtt-close-detail" style="font-size:1rem;padding:0.1rem 0.4rem;">✕</button>
                 </div>
@@ -1150,23 +1172,24 @@ export function renderLocalPresence() {
             // handleRoleChangeRequest which rejects target.role === 'gm'
             // through this path regardless).
             const roleControlHtml = (iAmGm && !isSelf && role !== 'gm') ? `
-                <span class="vtt-role-control" style="display:inline-flex;align-items:center;gap:0.25rem;" data-client-id="${p.id}">
-                    <select class="vtt-role-select" data-client-id="${p.id}" title="Assign a role" style="font-size:0.7rem;padding:0.05rem 0.2rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--text);">
+                <span class="vtt-role-control" style="display:inline-flex;align-items:center;gap:0.25rem;" data-client-id="${escHtml(String(p.id))}">
+                    <select class="vtt-role-select" data-client-id="${escHtml(String(p.id))}" title="Assign a role" style="font-size:0.7rem;padding:0.05rem 0.2rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--text);">
                         <option value="co-gm" ${role === 'co-gm' ? 'selected' : ''}>Co-GM</option>
                         <option value="assistant-gm" ${role === 'assistant-gm' ? 'selected' : ''}>Assistant GM</option>
                         <option value="player" ${role === 'player' ? 'selected' : ''}>Player</option>
                         <option value="spectator" ${role === 'spectator' ? 'selected' : ''}>Spectator</option>
                     </select>
                     <label style="display:flex;align-items:center;gap:0.1rem;font-size:0.6rem;color:var(--text3);white-space:nowrap;cursor:pointer;" title="Persist this grant across reconnects (demotions always persist)" data-i18n-attr="title:feature.vtt.vtt-core.persistThisGrantAcrossReconnectsDemotionsAlways">
-                        <input type="checkbox" class="vtt-role-persist" data-client-id="${p.id}" style="margin:0;" /> save
+                        <input type="checkbox" class="vtt-role-persist" data-client-id="${escHtml(String(p.id))}" style="margin:0;" /> save
                     </label>
-                    <button class="btn btn-xs btn-primary vtt-role-apply" data-client-id="${p.id}" style="font-size:0.65rem;padding:0.05rem 0.4rem;">Set</button>
+                    <button class="btn btn-xs btn-primary vtt-role-apply" data-client-id="${escHtml(String(p.id))}" style="font-size:0.65rem;padding:0.05rem 0.4rem;">Set</button>
                 </span>
             ` : '';
 
-            const avatarUrl = showAvatars
-                ? p.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(playerName)}&size=32&background=2c3e50&color=fff`
-                : '';
+            // No picture: the initial, drawn here. This used to fetch one
+            // from ui-avatars.com, sending every name at the table to it.
+            const initialAvatar = `data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Crect fill=%22%232c3e50%22 width=%2232%22 height=%2232%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.35em%22 fill=%22%23fff%22 font-family=%22Arial%22 font-size=%2214%22%3E${encodeURIComponent(playerName.charAt(0))}%3C/text%3E%3C/svg%3E`;
+            const avatarUrl = showAvatars ? (p.avatar || initialAvatar) : '';
 
             let charDisplayHtml = '';
             const isRemoteEnabled = getStorage('fates-edge-remote-enabled', 'false') === 'true';
@@ -1182,10 +1205,10 @@ export function renderLocalPresence() {
                     // gets ctrl/cmd-click (desktop) or tap-to-toggle (most
                     // mobile browsers) for free with no custom widget needed.
                     const selector = isRemoteEnabled
-                        ? `<select class="vtt-char-select" multiple size="${Math.min(Math.max(characters.length, 2), MAX_CONTROLLED_CHARACTERS)}" data-client-id="${p.id}" title="Up to ${MAX_CONTROLLED_CHARACTERS} characters (ctrl/cmd-click to select more than one)" style="font-size:0.75rem;padding:0.15rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--text);max-width:140px;">
+                        ? `<select class="vtt-char-select" multiple size="${Math.min(Math.max(characters.length, 2), MAX_CONTROLLED_CHARACTERS)}" data-client-id="${escHtml(String(p.id))}" title="Up to ${MAX_CONTROLLED_CHARACTERS} characters (ctrl/cmd-click to select more than one)" style="font-size:0.75rem;padding:0.15rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--text);max-width:140px;">
                                 ${characters.map(c => `<option value="${escHtml(c.name)}" ${currentChars.includes(c.name) ? 'selected' : ''}>${escHtml(c.name)}</option>`).join('')}
                             </select>`
-                        : `<select class="vtt-char-select" data-client-id="${p.id}" style="font-size:0.75rem;padding:0.05rem 0.3rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--text);max-width:120px;">
+                        : `<select class="vtt-char-select" data-client-id="${escHtml(String(p.id))}" style="font-size:0.75rem;padding:0.05rem 0.3rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--text);max-width:120px;">
                                 <option value="" data-i18n="feature.vtt.vtt-core.select">— Select —</option>
                                 ${characters.map(c => `<option value="${escHtml(c.name)}" ${c.name === currentChar ? 'selected' : ''}>${escHtml(c.name)}</option>`).join('')}
                             </select>`;
@@ -1214,7 +1237,7 @@ export function renderLocalPresence() {
             membersHtml += `
                 <div class="presence-item" style="display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem;padding:0.25rem 0;border-bottom:1px solid var(--border);${isSelf ? 'background:var(--bg4);border-radius:6px;padding:0.25rem 0.6rem;' : ''}">
                     <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${isOnline ? 'var(--green)' : 'var(--text3)'};flex-shrink:0;" title="${isOnline ? 'Online' : 'Offline'}"></span>
-                    ${showAvatars ? `<img src="${escHtml(avatarUrl)}" alt="${escHtml(playerName)}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Crect fill=%22%232c3e50%22 width=%2232%22 height=%2232%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.35em%22 fill=%22%23fff%22 font-family=%22Arial%22 font-size=%2214%22%3E${encodeURIComponent(playerName.charAt(0))}%3C/text%3E%3C/svg%3E'" />` : ''}
+                    ${showAvatars ? `<img src="${escHtml(avatarUrl)}" alt="${escHtml(playerName)}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;" onerror="this.onerror=null;this.src='${escHtml(initialAvatar)}'" />` : ''}
                     <span style="font-weight:${isSelf ? '600' : '400'};font-size:0.9rem;white-space:nowrap;">${escHtml(playerName)}${isSelf ? ' (you)' : ''}</span>
                     ${roleBadge}
                     ${roleControlHtml}
