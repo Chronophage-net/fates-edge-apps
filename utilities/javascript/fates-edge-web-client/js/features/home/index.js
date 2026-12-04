@@ -13,6 +13,7 @@ import { t as i18nText } from '@core/i18n.js';
 import { showToast } from '@components/Toast.js';
 import { getState, saveState } from '@core/state.js';
 import { escHtml } from '@core/utils.js';
+import { isConnectedToServer } from '@core/websocket.js';
 
 // ─── Constants ──────────────────────────────────────────────────────────
 
@@ -1029,7 +1030,9 @@ function markWelcomeSeen() {
 function checkWelcomeOverlay() {
   const state = getState();
   const welcomeSeen = state.app?.welcomeSeen || false;
-  if (!welcomeSeen && !overlayShown) {
+  // Already seated at a table: the card's "Join a session" is done, and it
+  // covered the screen when a player was sent Home from a GM-only page.
+  if (!welcomeSeen && !overlayShown && !isConnectedToServer()) {
     // Delay a bit so the home page renders first
     setTimeout(showWelcomeOverlay, 400);
   }

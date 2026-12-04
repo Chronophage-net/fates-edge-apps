@@ -306,6 +306,23 @@ function normalizeSocketURL(url) {
 // ============================================================
 
 let currentServerUrl = null;   // e.g., "ws://foobar:12345" or "https://..."
+// Who this client says it is when it joins (joinTable): name, email,
+// requested role and room password. Kept for reconnects after a drop; the
+// password stays in memory only.
+let joinProfile = null;
+// The joinTable() promise waiting on the server's answer.
+let pendingJoin = null;
+// This client's role as the server last told it.
+let myRole = null;
+// Everyone at the table, as of the last handshake or presence update.
+let tableClients = [];
+
+function settleJoin(error, value) {
+    const join = pendingJoin;
+    pendingJoin = null;
+    if (!join) return;
+    if (error) join.reject(error); else join.resolve(value);
+}
 let cachedApiBase = null;      // computed HTTP API base URL
 
 // Helper to get API port override (from config, env, or localStorage)
@@ -322,6 +339,41 @@ function getApiPortOverride() {
 /**
  * Connect to WebSocket server (plain WebSocket mode)
  */
+const storedValue = key => { try { return localStorage.getItem(key) || ''; } catch { return ''; } };
+
+/**
+ * Join a table with a server address and campaign code: the connection the
+ * VTT, chat, roles, timers and GM checks all use. (Settings' "Server and
+ * campaign code" used to open a separate sync connection that none of
+ * those saw: the VTT stayed in local mode and players got GM controls.)
+ * Remembers the server and room so a reload rejoins. Resolves with
+ * { room, role } once the server seats this client; rejects, and stops
+ * retrying, if it refuses, can't be reached or doesn't answer.
+ */
+export function joinTable({ serverUrl, room, name = '', email = '', role = '', password = '' } = {}) {
+    const url = toWebSocketUrl(serverUrl || CONFIG.DEFAULT_WS_URL);
+    const code = String(room || '').trim().toUpperCase();
+    if (!code) return Promise.reject(new Error('Enter the campaign code your host gave you.'));
+    disconnectWebSocket();
+    joinProfile = { name: String(name).trim(), email: String(email).trim(), role, password };
+    try {
+        localStorage.setItem('fates-edge-ws-url', url);
+        localStorage.setItem('fates-edge-ws-room', code);
+        const state = getState();
+        updateState({ ...state, settings: { ...(state.settings || {}), wsUrl: url, wsRoom: code } });
+    } catch { /* storage full or blocked: still join this time */ }
+    return new Promise((resolve, reject) => {
+        pendingJoin = { resolve, reject };
+        if (!connectWebSocket(code, url)) settleJoin(new Error('Could not open a connection to that server.'));
+    });
+}
+
+/** This client's role at the table as the server last said, or null when not seated. */
+export function getMyTableRole() { return isConnected ? myRole : null; }
+
+/** Everyone at the table, as of the last handshake or presence update. */
+export function getTableClients() { return isConnected ? tableClients.slice() : []; }
+
 export function connectManagedRoom(input, name = 'Player') {
     const grant = parseManagedConnection(input);
     disconnectWebSocket();
@@ -371,6 +423,11 @@ export function connectWebSocket(room = null, url = null, managed = null) {
         const timeoutId = setTimeout(() => {
             if (ws === client && (!authenticated || ws.readyState !== WebSocket.OPEN)) {
                 managed?.reject(new Error('The server did not confirm room access.'));
+                if (pendingJoin) {
+                    settleJoin(new Error('The server did not answer. Check the server address, then try again.'));
+                    disconnectWebSocket();
+                    return;
+                }
                 if (managed) { disconnectWebSocket(); return; }
                 ws.close();
                 wsStatus = 'timeout';
@@ -417,6 +474,8 @@ export function connectWebSocket(room = null, url = null, managed = null) {
             triggerEvent('connected', { 
                 socketId, 
                 room: roomName,
+                role: myRole,
+                clients: tableClients,
                 mode: 'websocket',
                 url: fullUrl,
                 ...(managed ? {managed:true, expiresAt:managed.grant.expiresAt} : {})
@@ -429,11 +488,16 @@ export function connectWebSocket(room = null, url = null, managed = null) {
             if (ws !== client) return;
             if (!managed) {
                 const seat = gmSeatFor(roomName);
+                const profile = joinProfile || {};
                 client.send(JSON.stringify({
                     type: 'handshake',
                     campaignCode: roomName,
-                    clientName: 'Player',
-                    ...(seat ? { role: 'gm', gmSeatToken: seat } : {}),
+                    // The auto-connect used to join as "Player" whatever
+                    // name was saved in Settings.
+                    clientName: profile.name || storedValue('fates-edge-client-name') || 'Player',
+                    clientEmail: profile.email || storedValue('fates-edge-user-email') || undefined,
+                    password: profile.password || undefined,
+                    ...(seat ? { role: 'gm', gmSeatToken: seat } : profile.role ? { role: profile.role } : {}),
                     authToken: localStorage.getItem('fates-edge-auth-token') || undefined
                 }));
                 return;
@@ -465,6 +529,11 @@ export function connectWebSocket(room = null, url = null, managed = null) {
                 reason: event.reason 
             });
             
+            if (pendingJoin && !authenticated) {
+                settleJoin(new Error(event.reason || 'Could not reach that server. Check the address, then try again.'));
+                disconnectWebSocket();
+                return;
+            }
             if (managed && (!authenticated || event.code === 1008 || managed.grant.expiresAt <= Date.now())) {
                 disconnectWebSocket();
                 showToast(i18nText("feature.core.websocket.getANewConnectionFromTheManager", null, "Get a new connection from the manager to rejoin this room."), 'warning');
@@ -502,13 +571,19 @@ export function connectWebSocket(room = null, url = null, managed = null) {
                 if (!managed && !authenticated) {
                     if (data.type === 'handshake_ack' && data.success !== false) {
                         socketId = data.clientId;
+                        myRole = data.clientRole || 'player';
+                        tableClients = Array.isArray(data.activeClients) ? data.activeClients : [];
                         rememberGmSeat(roomName, data.clientRole, data.gmSeatToken);
                         ready();
                         if (pendingInitialState) handleWebSocketMessage(pendingInitialState);
                         pendingInitialState = null;
+                        settleJoin(null, { room: roomName, role: myRole });
                     } else if (data.type === 'error' || data.type === 'handshake_ack') {
                         handleWebSocketMessage(data);
-                        if (data.code !== 'GM_CONFLICT') disconnectWebSocket();
+                        if (data.code !== 'GM_CONFLICT') {
+                            settleJoin(Object.assign(new Error(data.message || data.error || 'The server refused to seat you.'), { code: data.code }));
+                            disconnectWebSocket();
+                        }
                         return;
                     } else {
                         if (data.type === 'room-state') pendingInitialState = data;
@@ -524,6 +599,8 @@ export function connectWebSocket(room = null, url = null, managed = null) {
                             return;
                         }
                         socketId = data.clientId;
+                        myRole = data.clientRole || 'player';
+                        tableClients = Array.isArray(data.activeClients) ? data.activeClients : [];
                         if (pendingInitialState) handleWebSocketMessage(pendingInitialState);
                         pendingInitialState = null;
                         ready();
@@ -628,6 +705,7 @@ function handleWebSocketMessage(data) {
             break;
             
         case 'player-joined':
+            if (Array.isArray(data.clients)) tableClients = data.clients;
             triggerEvent('player-joined', data);
             if (data.clientName) {
                 showToast(i18nText("feature.core.websocket.playerValueJoined", { value0: data.clientName }, "Player {{value0}} joined"), 'success');
@@ -635,6 +713,7 @@ function handleWebSocketMessage(data) {
             break;
             
         case 'player-left':
+            if (Array.isArray(data.clients)) tableClients = data.clients;
             triggerEvent('player-left', data);
             if (data.clientName) {
                 showToast(i18nText("feature.core.websocket.playerValueLeft", { value0: data.clientName }, "Player {{value0}} left"), 'info');
@@ -705,10 +784,12 @@ function handleWebSocketMessage(data) {
 
         case 'gm_role_update':
             rememberGmSeat(roomCode, data.role, data.seatToken);
+            if (!data.clientId || data.clientId === socketId) myRole = data.role;
             triggerEvent('gm_role_update', data);
             break;
 
         case 'role_update':
+            if (data.targetId && data.targetId === socketId) myRole = data.role;
             triggerEvent('role_update', data);
             break;
 
@@ -869,6 +950,9 @@ export function sendWSMessage(data, callback = null) {
  */
 export function disconnectWebSocket() {
     socketInitGeneration++;
+    settleJoin(new Error('Connection cancelled.'));
+    myRole = null;
+    tableClients = [];
     socketSession?.dispose();
     socketSession = null;
     cancelManagedConnect?.();
@@ -1011,12 +1095,14 @@ export function initSocketIO(serverUrl = null, options = {}) {
                     seatFor: gmSeatFor,
                     onReady(data) {
                         rememberGmSeat(data.room, data.clientRole, data.gmSeatToken);
+                        myRole = data.clientRole || 'player';
+                        if (Array.isArray(data.clients)) tableClients = data.clients;
                         isConnected = true;
                         socketId = client.id;
                         roomCode = data.room;
                         wsStatus = 'connected';
                         updateState({ ...getState(), wsStatus, wsRoom: roomCode, wsSocketId: socketId });
-                        triggerEvent('connected', { socketId, room: roomCode, mode: 'socketio', url: normalizedUrl });
+                        triggerEvent('connected', { socketId, room: roomCode, role: myRole, clients: tableClients, mode: 'socketio', url: normalizedUrl });
                         showToast(i18nText('feature.core.websocket.connectedToServer', null, 'Connected to server'), 'success');
                     },
                     onError(error) { triggerEvent('error', { message: error.message, error }); },
@@ -2027,6 +2113,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 export default {
     connectManagedRoom,
+    joinTable,
+    getMyTableRole,
+    getTableClients,
     // Plain WebSocket
     connectWebSocket,
     disconnectWebSocket,

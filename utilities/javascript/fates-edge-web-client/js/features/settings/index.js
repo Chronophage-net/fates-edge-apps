@@ -43,7 +43,11 @@ import {
     getWSStatus,
     testWSConnection,
     sendWSMessage,
-    onWSEvent
+    onWSEvent,
+    joinTable,
+    getTableClients,
+    getRoomCode,
+    getSocketId
 } from '@core/websocket.js';
 import {
     installPack,
@@ -1246,7 +1250,7 @@ function initSyncUI() {
         if (!statusEl || !connectBtn || !disconnectBtn) return;
         
         if (status && status.isConnected) {
-            statusEl.innerHTML = `🟢 Connected to ${status.campaignCode || 'campaign'}`;
+            statusEl.textContent = `🟢 Connected to ${status.campaignCode || 'campaign'}`;
             statusEl.className = 'sync-status connected';
             if (badgeEl) {
                 badgeEl.textContent = i18nText("feature.settings.connected", null, "🟢 Connected");
@@ -1268,7 +1272,7 @@ function initSyncUI() {
                                 <div class="presence-item">
                                     ${showAvatars ? `<img src="${escHtml(avatarUrl)}" alt="${escHtml(client.name) || 'User'}" class="avatar" loading="lazy" />` : ''}
                                     <span class="name">${escHtml(client.name || 'Anonymous')}</span>
-                                    <span class="role">${client.role === 'gm' ? '🎯 GM' : '👤 Player'}</span>
+                                    <span class="role">${({ gm: '🎯 GM', 'co-gm': '⚜️ Co-GM', spectator: '👁️ Spectator' })[client.role] || '👤 Player'}</span>
                                     <span class="status-dot ${client.status === 'online' ? 'online' : 'away'}"></span>
                                 </div>
                             `;
@@ -1293,42 +1297,25 @@ function initSyncUI() {
         }
     }
     
-    import('@core/sync/index.js')
-        .then(module => {
-            const { syncManager } = module;
-            window.__syncManager = syncManager;
-            
-            try {
-                const status = syncManager.getStatus ? syncManager.getStatus() : { isConnected: false };
-                updateSyncStatus(status);
-            } catch (e) {
-                console.warn('Sync getStatus not available:', e);
-                updateSyncStatus({ isConnected: false });
-            }
-            
-            if (syncManager.on) {
-                syncManager.on('connection_change', updateSyncStatus);
-                // A presence update carries only { clients }: passed on
-                // as-is it had no isConnected, so every join or leave
-                // repainted a live connection as "Disconnected".
-                syncManager.on('presence_update', (data) => updateSyncStatus({ ...syncManager.getConnectionStatus(), clients: data?.clients }));
-            }
-            
-            console.log('✅ Sync module loaded successfully');
-        })
-        .catch(e => {
-            console.warn('⚠️ Sync module not available:', e.message);
-            const statusEl = document.getElementById('sync-status');
-            const badgeEl = document.getElementById('sync-status-badge');
-            if (statusEl) {
-                statusEl.innerHTML = '⚠️ Sync module unavailable';
-                statusEl.className = 'sync-status error';
-            }
-            if (badgeEl) {
-                badgeEl.textContent = i18nText("feature.settings.unavailable", null, "⚠️ Unavailable");
-                badgeEl.className = 'badge error';
-            }
-        });
+    // The table connection (core/websocket.js) is the one joining uses.
+    // Subscribed once; each update looks the elements up afresh, so it
+    // keeps working across Settings re-renders.
+    updateSyncStatus(tableStatus());
+    if (!tableStatusSubscribed) {
+        tableStatusSubscribed = true;
+        for (const event of ['connected', 'disconnected', 'player-joined', 'player-left', 'gm_role_update', 'role_update']) {
+            onWSEvent(event, () => updateTableStatus());
+        }
+    }
+    updateTableStatus = () => updateSyncStatus(tableStatus());
+}
+
+let tableStatusSubscribed = false;
+let updateTableStatus = () => {};
+
+/** The Live Campaign panel's view of the table connection. */
+function tableStatus() {
+    return { isConnected: isWSConnected(), campaignCode: getRoomCode(), clientId: getSocketId(), clients: getTableClients() };
 }
 
 // ============================================================
@@ -1448,22 +1435,12 @@ async function connectToSyncServer() {
     }
 
     try {
-        const { syncManager } = await import('@core/sync/index.js');
-
-        syncManager.lastPassword = password;
         localStorage.setItem('fates-edge-client-role', userRole);
-
-        await syncManager.connect(serverUrl, campaignCode, password, {
-            name: userName,
-            email: userEmail,
-            role: userRole,
-            // Explicit (rather than relying on SyncManager's constructor-
-            // time read) so logging in/out AFTER the manager already
-            // exists takes effect on the next connect without a reload.
-            authToken: localStorage.getItem('fates-edge-auth-token') || ''
-        });
-
-        showToast(i18nText("feature.settings.connectedToCampaign", null, "Connected to campaign!"), 'success');
+        localStorage.setItem('fates-edge-server-url', serverUrl);
+        // The table connection: the VTT, chat, roles and GM checks all use
+        // it. This used to open a separate sync connection they never saw.
+        await joinTable({ serverUrl, room: campaignCode, name: userName, email: userEmail, role: userRole, password });
+        updateTableStatus();
     } catch (e) {
         if (statusEl) {
             statusEl.textContent = i18nText("feature.settings.value", { value0: connectionFeedback(e) }, "❌ {{value0}}");
@@ -1479,8 +1456,8 @@ async function connectToSyncServer() {
 
 async function disconnectFromSyncServer() {
     try {
-        const { syncManager } = await import('@core/sync/index.js');
-        syncManager.disconnect();
+        disconnectWebSocket();
+        updateTableStatus();
         showToast(i18nText("feature.settings.disconnectedFromCampaign", null, "Disconnected from campaign"), 'info');
     } catch (e) {
         showToast(i18nText("feature.settings.disconnectFailedValue", { value0: e.message }, "Disconnect failed: {{value0}}"), 'error');
@@ -1517,21 +1494,8 @@ function saveUserProfile() {
         emailDisplay.textContent = userEmail || 'No email set';
     }
     
-    import('@core/sync/index.js').then(module => {
-        const { syncManager } = module;
-        if (syncManager.isConnected && syncManager.setName) {
-            syncManager.setName(userName || 'Player');
-            if (syncManager.send) {
-                syncManager.send({
-                    type: 'presence',
-                    action: 'update',
-                    clientId: syncManager.clientId,
-                    name: userName || 'Player',
-                    email: userEmail
-                });
-            }
-        }
-    }).catch(() => {});
+    // Rename at the table too, if seated (the server takes a presence name).
+    if (isWSConnected()) sendWSMessage({ type: 'presence', name: userName || 'Player' });
     
     showToast(i18nText("feature.settings.profileSaved", null, "Profile saved!"), 'success');
 }
@@ -1763,16 +1727,7 @@ export function attachEvents() {
     });
     document.getElementById('sync-connect-btn')?.addEventListener('click', connectToSyncServer);
     document.getElementById('sync-disconnect-btn')?.addEventListener('click', disconnectFromSyncServer);
-    document.getElementById('sync-refresh-btn')?.addEventListener('click', () => {
-        import('@core/sync/index.js').then(module => {
-            if (module.syncManager && module.syncManager.requestFullSync) {
-                module.syncManager.requestFullSync();
-                showToast(i18nText("feature.settings.refreshingSync", null, "Refreshing sync..."), 'info');
-            }
-        }).catch(() => {
-            showToast(i18nText("feature.settings.syncModuleNotAvailable", null, "Sync module not available"), 'warning');
-        });
-    });
+    document.getElementById('sync-refresh-btn')?.addEventListener('click', () => updateTableStatus());
     
     // Profile
     document.getElementById('sync-save-profile-btn')?.addEventListener('click', saveUserProfile);
