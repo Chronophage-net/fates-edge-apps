@@ -2,6 +2,23 @@ import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import { staticDataPlugin } from './js/tools/static-data-plugin.js';
 
+/**
+ * The locale loaders import each catalogue with `{ with: { type: 'json' } }`,
+ * which plain Node (npm test) requires. The dev server turns a JSON import
+ * into a JavaScript module but leaves the attribute on dynamic imports, so
+ * the browser expects JSON, gets JavaScript, and refuses it: every language
+ * but English failed to load under `vite` (the build was unaffected). This
+ * strips the attribute in dev only.
+ */
+const devJsonImports = () => ({
+    name: 'dev-json-import-attributes',
+    apply: 'serve',
+    transform(code, id) {
+        if (!id.endsWith('/locales/index.js')) return null;
+        return code.replace(/,\s*\{\s*with:\s*\{\s*type:\s*'json'\s*\}\s*\}/g, '');
+    },
+});
+
 export default defineConfig({
     base: '/',
     server: {
@@ -52,5 +69,5 @@ export default defineConfig({
         exclude: ['**/tests/**/*'],
     },
 
-    plugins: [staticDataPlugin(import.meta.dirname)],
+    plugins: [staticDataPlugin(import.meta.dirname), devJsonImports()],
 });

@@ -866,32 +866,26 @@ function showWelcomeOverlay() {
     <div class="welcome-card">
       <span style="font-size:2.6rem;color:var(--gold-dark);" aria-hidden="true">&#10022;</span>
       <h1 data-i18n="feature.home.welcomeToFateSEdge">Welcome to Fate's Edge</h1>
-      <p style="color:var(--text2);font-size:1.05rem;margin:0;">
-        Try a starter adventure, join your group, or explore the rules.
-      </p>
+      <p style="color:var(--text2);font-size:1.05rem;margin:0;" data-i18n="feature.home.welcomeIntro">Try a starter adventure, join your group, or explore the rules.</p>
 
       <div class="welcome-docs">
-        <p style="margin:0;font-weight:500;">The short ways in:</p>
+        <p style="margin:0;font-weight:500;" data-i18n="feature.home.shortWaysIn">The short ways in:</p>
         <ul>
-          <li><a href="/data/docs/resources/Reading-Guide.html" target="_blank" rel="noopener noreferrer">Reading guide</a> — where to find rules, setting, and table aids</li>
-          <li><a href="/data/docs/resources/Fates_-_Edge_-_-Essentials.html" target="_blank" rel="noopener noreferrer">Essentials</a> — enough rules to begin</li>
-          <li><a href="/data/docs/resources/Fates_-_Edge_-_-Playing-_-and-_-Running-_-Fate's-_-Edge.html" target="_blank" rel="noopener noreferrer">Playing &amp; Running Fate's Edge</a> — the complete rules</li>
-          <li><a href="${CAMPFIRE_DOC_URL}" target="_blank" rel="noopener noreferrer">Campfire Mode</a> — a short version to print and pass around</li>
+          <li><a href="/data/docs/resources/Reading-Guide.html" target="_blank" rel="noopener noreferrer" data-i18n="feature.home.linkReadingGuide">Reading guide</a> <span data-i18n="feature.home.linkReadingGuideDesc">— where to find rules, setting, and table aids</span></li>
+          <li><a href="/data/docs/resources/Fates_-_Edge_-_-Essentials.html" target="_blank" rel="noopener noreferrer" data-i18n="feature.home.linkEssentials">Essentials</a> <span data-i18n="feature.home.linkEssentialsDesc">— enough rules to begin</span></li>
+          <li><a href="/data/docs/resources/Fates_-_Edge_-_-Playing-_-and-_-Running-_-Fate's-_-Edge.html" target="_blank" rel="noopener noreferrer" data-i18n="feature.home.linkPlayingRunning">Playing &amp; Running Fate's Edge</a> <span data-i18n="feature.home.linkPlayingRunningDesc">— the complete rules</span></li>
+          <li><a href="${CAMPFIRE_DOC_URL}" target="_blank" rel="noopener noreferrer" data-i18n="feature.home.linkCampfire">Campfire Mode</a> <span data-i18n="feature.home.linkCampfireDesc">— a short version to print and pass around</span></li>
         </ul>
       </div>
 
       <div class="welcome-actions">
-        <button class="btn btn-gold btn-lg" data-action="quick-start">
-          Start The Lantern at Dusk
-        </button>
-        <p class="welcome-subtext">Adds the starter adventure and the full ready-made character roster to this browser. Existing starter characters are kept. No account is needed to try it.</p>
+        <button class="btn btn-gold btn-lg" data-action="quick-start" data-i18n="feature.home.startTheLantern">Start The Lantern at Dusk</button>
+        <p class="welcome-subtext" data-i18n="feature.home.startTheLanternHelp">Adds the starter adventure and the full ready-made character roster to this browser. Existing starter characters are kept. No account is needed to try it.</p>
         <button class="btn btn-secondary" data-action="join-session" data-i18n="feature.home.joinASession">Join a session</button>
-        <p class="welcome-subtext">Have your host’s server address and room details ready. Choose server and campaign details, or paste a managed-room connection.</p>
-        <button class="btn btn-secondary" data-action="dismiss-welcome">
-          Take me to the toolkit
-        </button>
+        <p class="welcome-subtext" data-i18n="feature.home.joinASessionHelp">Have your host’s server address and room details ready. Choose server and campaign details, or paste a managed-room connection.</p>
+        <button class="btn btn-secondary" data-action="dismiss-welcome" data-i18n="feature.home.takeMeToTheToolkit">Take me to the toolkit</button>
       </div>
-      <p class="welcome-footer">Solo work is saved in this browser. Use Export Data to keep a backup before changing devices or clearing browser data. Return here from Settings → Show Welcome Card.</p>
+      <p class="welcome-footer" data-i18n="feature.home.welcomeFooter">Solo work is saved in this browser. Use Export Data to keep a backup before changing devices or clearing browser data. Return here from Settings → Show Welcome Card.</p>
     </div>
   `;
 
@@ -964,9 +958,10 @@ async function runQuickStart(overlayEl) {
 function renderQuickStartConfirmation(overlayEl, { character, adventure }) {
   const card = overlayEl.querySelector('.welcome-card');
   if (!card) return;
+  const strong = text => `<strong>${escHtml(text)}</strong>`;
   const charLine = character
-    ? `<strong>${escHtml(character.name)}</strong> is ready for <strong>${escHtml(adventure.title)}</strong>. ${escHtml(character.tagline || '')}`
-    : `<strong>${escHtml(adventure.title)}</strong> is loaded. Choose or make a character when you are ready.`;
+    ? `${i18nText('feature.home.characterReadyFor', { value0: strong(character.name), value1: strong(adventure.title) }, '{{value0}} is ready for {{value1}}.')} ${escHtml(character.tagline || '')}`
+    : i18nText('feature.home.adventureLoadedChoose', { value0: strong(adventure.title) }, '{{value0}} is loaded. Choose or make a character when you are ready.');
   card.innerHTML = `
     <span style="font-size:3rem;">🏮</span>
     <h1 data-i18n="feature.home.theTableIsSet">The table is set.</h1>
@@ -974,21 +969,19 @@ function renderQuickStartConfirmation(overlayEl, { character, adventure }) {
       ${charLine}
     </p>
     <div class="welcome-docs">
-      <p style="margin:0;font-weight:500;">Keep one of these nearby:</p>
+      <p style="margin:0;font-weight:500;" data-i18n="feature.home.keepOneNearby">Keep one of these nearby:</p>
       <ul>
-        <li><a href="${ESSENTIALS_DOC_URL}" target="_blank" rel="noopener">Essentials</a> — the short rules reference</li>
-        <li><a href="${CAMPFIRE_DOC_URL}" target="_blank" rel="noopener">Campfire Mode</a> — the rules on a handful of pages</li>
+        <li><a href="${ESSENTIALS_DOC_URL}" target="_blank" rel="noopener" data-i18n="feature.home.linkEssentials">Essentials</a> <span data-i18n="feature.home.linkEssentialsShortDesc">— the short rules reference</span></li>
+        <li><a href="${CAMPFIRE_DOC_URL}" target="_blank" rel="noopener" data-i18n="feature.home.linkCampfire">Campfire Mode</a> <span data-i18n="feature.home.linkCampfireShortDesc">— the rules on a handful of pages</span></li>
       </ul>
     </div>
     <div class="welcome-actions">
-      <button class="btn btn-gold btn-large" data-action="enter-game" style="font-weight:700;border-width:2px;">
-        Enter the Game
-      </button>
+      <button class="btn btn-gold btn-large" data-action="enter-game" style="font-weight:700;border-width:2px;" data-i18n="feature.home.enterTheGame">Enter the Game</button>
       ${character
         ? '<button class="btn btn-secondary" data-setup-route="characters" data-i18n="feature.home.readYourCharacter">Read your character</button>'
         : '<button class="btn btn-secondary" data-setup-route="characters" data-i18n="feature.home.makeACharacter">Make a character</button>'}
       <button class="btn btn-secondary" data-setup-route="dice" data-i18n="feature.home.makeAPracticeRoll">Make a practice roll</button>
-      <p class="welcome-subtext">The character roster contains the ready-made characters. The dice roller lets you try the core mechanic before opening a scene.</p>
+      <p class="welcome-subtext" data-i18n="feature.home.setupRoutesHelp">The character roster contains the ready-made characters. The dice roller lets you try the core mechanic before opening a scene.</p>
     </div>
   `;
   const confirmationHeading = card.querySelector('h1');
