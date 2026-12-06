@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-06T19:36:53.382Z",
+  "generated": "2026-12-06T19:55:11.914Z",
   "documents": [
     {
       "id": "srd",
@@ -1200,6 +1200,16 @@
       "active": true
     },
     {
+      "id": "peoples_and_cultures_volume_iv",
+      "title": "Peoples and Cultures Volume IV",
+      "file": "Fates_-_Edge_-_-Peoples-_-and-_-Cultures-_-Volume-_-IV.html",
+      "path": "/data/docs/expansions/",
+      "category": "expansions",
+      "categoryLabel": "Expansions",
+      "core": false,
+      "active": true
+    },
+    {
       "id": "player_sheets",
       "title": "Player Sheets",
       "file": "Fates_-_Edge_-_-Player-_-Sheets.pdf",
@@ -1607,16 +1617,6 @@
       "active": true
     },
     {
-      "id": "the_book_of_the_seven_bell_court",
-      "title": "The Book of the Seven Bell Court",
-      "file": "Fates_-_Edge_-_-The-_-Book-_-of-_-the-_-Seven-_-Bell-_-Court.html",
-      "path": "/data/docs/expansions/",
-      "category": "expansions",
-      "categoryLabel": "Expansions",
-      "core": false,
-      "active": true
-    },
-    {
       "id": "the_brass_gate",
       "title": "The Brass Gate",
       "file": "Fates_-_Edge_-_-The-_-Brass-_-Gate.html",
@@ -1858,6 +1858,125 @@
       "categoryLabel": "Adventures",
       "core": false,
       "active": true
+    },
+    {
+      "id": "eastern-realms",
+      "title": "The Eastern Realms",
+      "subtitle": "Sihai, Nihori, Ayokha, and the Seven Bell Court",
+      "file": "index.html",
+      "path": "/data/docs/eastern-realms/",
+      "category": "travel",
+      "categoryLabel": "World",
+      "core": false,
+      "active": true,
+      "book": true,
+      "pages": [
+        {
+          "file": "Eastern-_-Realms-_-01-_-Preface-_-The-_-Censors-_-Report.html",
+          "label": "Chapter 1",
+          "title": "Preface: The Censor's Report"
+        },
+        {
+          "file": "Eastern-_-Realms-_-02-_-How-_-To-_-Use-_-This-_-Book.html",
+          "label": "Chapter 2",
+          "title": "How to Use This Book"
+        },
+        {
+          "file": "Eastern-_-Realms-_-03-_-Gateways-_-&-_-Travel.html",
+          "label": "Chapter 3",
+          "title": "Gateways & Travel"
+        },
+        {
+          "file": "Eastern-_-Realms-_-04-_-Sihai.html",
+          "label": "Chapter 4",
+          "title": "Sihai"
+        },
+        {
+          "file": "Eastern-_-Realms-_-05-_-Nihori.html",
+          "label": "Chapter 5",
+          "title": "Nihori"
+        },
+        {
+          "file": "Eastern-_-Realms-_-06-_-Ayokha.html",
+          "label": "Chapter 6",
+          "title": "Ayokha"
+        },
+        {
+          "file": "Eastern-_-Realms-_-07-_-Aelaerem-_-Of-_-The-_-Eastern-_-Realms.html",
+          "label": "Chapter 7",
+          "title": "Aelaerem of the Eastern Realms"
+        },
+        {
+          "file": "Eastern-_-Realms-_-08-_-Aelinnel-_-Of-_-The-_-Inland-_-Sea.html",
+          "label": "Chapter 8",
+          "title": "Aelinnel of the Inland Sea"
+        },
+        {
+          "file": "Eastern-_-Realms-_-09-_-Lethai-_-Al-_-Of-_-Nihori.html",
+          "label": "Chapter 9",
+          "title": "Lethai-al of Nihori"
+        },
+        {
+          "file": "Eastern-_-Realms-_-10-_-Lethai-_-Ar-_-Of-_-Ayokha.html",
+          "label": "Chapter 10",
+          "title": "Lethai-ar of Ayokha"
+        },
+        {
+          "file": "Eastern-_-Realms-_-11-_-Lethai-_-Thora-_-Of-_-Sihai.html",
+          "label": "Chapter 11",
+          "title": "Lethai-thora of Sihai"
+        },
+        {
+          "file": "Eastern-_-Realms-_-12-_-Aeler-_-Of-_-The-_-Eastern-_-Ranges.html",
+          "label": "Chapter 12",
+          "title": "Aeler of the Eastern Ranges"
+        },
+        {
+          "file": "Eastern-_-Realms-_-13-_-The-_-Seven-_-Bell-_-Court.html",
+          "label": "Chapter 13",
+          "title": "The Seven Bell Court"
+        },
+        {
+          "file": "Eastern-_-Realms-_-14-_-Monastic-_-Orders-_-Of-_-The-_-Three-_-Realms.html",
+          "label": "Chapter 14",
+          "title": "Monastic Orders of the Three Realms"
+        },
+        {
+          "file": "Eastern-_-Realms-_-15-_-Monastic-_-OrderPatron-_-Alignment.html",
+          "label": "Chapter 15",
+          "title": "Monastic Order–Patron Alignment"
+        },
+        {
+          "file": "Eastern-_-Realms-_-16-_-Equipment-_-Of-_-The-_-Eastern-_-Realms.html",
+          "label": "Chapter 16",
+          "title": "Equipment of the Eastern Realms"
+        },
+        {
+          "file": "Eastern-_-Realms-_-17-_-Running-_-The-_-Tales.html",
+          "label": "Chapter 17",
+          "title": "Running the Tales"
+        },
+        {
+          "file": "Eastern-_-Realms-_-18-_-Duel-_-To-_-The-_-Death-_-Wu-_-Xing-_-Vs-_-Ninja.html",
+          "label": "Chapter 18",
+          "title": "Duel to the Death: Wu-Xing vs. Ninja"
+        },
+        {
+          "file": "Eastern-_-Realms-_-19-_-The-_-Bridge-_-Of-_-Three-_-Echoes-_-Pilgrimage-_-Of-_-Memory-_-And-_-Mercy.html",
+          "label": "Chapter 19",
+          "title": "The Bridge of Three Echoes (Pilgrimage of Memory and Mercy)"
+        },
+        {
+          "file": "Eastern-_-Realms-_-20-_-Cultural-_-Sensitivity-_-&-_-Best-_-Practices.html",
+          "label": "Chapter 20",
+          "title": "Cultural Sensitivity & Best Practices"
+        },
+        {
+          "file": "Eastern-_-Realms-_-21-_-Epilogue-_-The-_-Second-_-Copy.html",
+          "label": "Chapter 21",
+          "title": "Epilogue: The Second Copy"
+        }
+      ]
     },
     {
       "id": "the_face_you_bear",
@@ -2670,7 +2789,7 @@
       "active": true
     }
   ],
-  "total_count": 185,
-  "active_count": 185,
+  "total_count": 186,
+  "active_count": 186,
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }

@@ -55,9 +55,10 @@ const CATEGORY_MAP = {
   // Expansions folder even though each lives in its own book directory.
   'witnessed-prey': { id: 'expansions', label: 'Expansions', path: '/data/docs/witnessed-prey/', book: true },
   'saikou-compendium': { id: 'expansions', label: 'Expansions', path: '/data/docs/saikou-compendium/', book: true },
-  // The Amaranthine is the core setting book: a Travel-category book directory
-  // built by fates-edge-docs/tools/build_travel_books.py.
+  // Travel-category books are chaptered directories built by
+  // fates-edge-docs/tools/build_travel_books.py.
   'complete-worldbook': { id: 'travel', label: 'World', path: '/data/docs/complete-worldbook/', book: true },
+  'eastern-realms': { id: 'travel', label: 'World', path: '/data/docs/eastern-realms/', book: true },
   'amaranthine': { id: 'travel', label: 'World', path: '/data/docs/amaranthine/', book: true },
 };
 
