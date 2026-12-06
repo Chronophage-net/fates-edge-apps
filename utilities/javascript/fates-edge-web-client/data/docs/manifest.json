@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-06T20:16:52.008Z",
+  "generated": "2026-12-06T20:46:49.770Z",
   "documents": [
     {
       "id": "srd",
@@ -2368,6 +2368,16 @@
       "order": 3
     },
     {
+      "id": "the_ninth_taboo",
+      "title": "The Ninth Taboo",
+      "file": "Fates_-_Edge_-_-The-_-Ninth-_-Taboo.html",
+      "path": "/data/docs/expansions/",
+      "category": "expansions",
+      "categoryLabel": "Expansions",
+      "core": false,
+      "active": true
+    },
+    {
       "id": "the_paper_table",
       "title": "The Paper Table",
       "file": "Fates_-_Edge_-_-The-_-Paper-_-Table.html",
@@ -2794,7 +2804,7 @@
       "active": true
     }
   ],
-  "total_count": 186,
-  "active_count": 186,
+  "total_count": 187,
+  "active_count": 187,
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }
