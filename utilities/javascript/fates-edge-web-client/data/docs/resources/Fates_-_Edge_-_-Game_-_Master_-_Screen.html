@@ -129,33 +129,38 @@
     .highlight { background: var(--bg4); border-left: 3px solid var(--gold); padding-left: 0.5rem; }
     .srd-reference { background: var(--bg2); border: 1px solid var(--gold); padding: 0.5rem 1rem; margin: 1rem 0; border-radius: var(--radius); }
 </style>
-<style data-gm-print="true">
-.gm-print-sheets {font-family: system-ui,sans-serif;}
-.gm-sheet {border:1px solid #888; padding:1rem; margin:2rem 0;}
-.gm-sheet-columns {columns:2; column-gap:1.2rem;}
-.gm-reference-box {break-inside:avoid; margin-bottom:1rem;}
-.gm-sheet h1 {font-size:1.6rem; margin:0 0 1rem;}
-.gm-sheet h2 {font-size:1.15rem; margin:0 0 .5rem;}
-.gm-sheet footer {font-size:.75rem; border-top:1px solid; margin-top:1rem;}
-@media(max-width:700px){.gm-sheet-columns {columns:1;}}
-@page {size:landscape; margin:10mm;}
+<style data-gm-print="true">.gm-print-sheets {font-family:system-ui,sans-serif; color:#241f1a;}
+.gm-sheet {border:1px solid #8b8176; padding:1rem; margin:2rem 0; background:#f4efe5;}
+.gm-screen-grid {display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:start;}
+.gm-reference-box {break-inside:avoid; margin-bottom:.8rem; padding:.65rem; border:1px solid #b6aa98; background:#fffdf8;}
+.gm-sheet h1 {font-size:1.55rem; margin:0 0 .8rem; padding-bottom:.3rem; border-bottom:2px solid #9c762c; color:#7a2526;}
+.gm-sheet h2 {font-size:1.02rem; margin:0 0 .4rem; color:#7a2526;}
+.gm-sheet p, .gm-sheet li {font-size:.88rem; line-height:1.3;}
+.gm-sheet ul, .gm-sheet ol {padding-left:1.2rem; margin:.25rem 0 .45rem;}
+.gm-sheet table {font-size:.8rem; width:100%; border-collapse:collapse; margin:.35rem 0;}
+.gm-sheet th, .gm-sheet td {padding:.28rem .35rem; border:1px solid #c8bda9; text-align:left; vertical-align:top;}
+.gm-sheet th {background:#eee5d5;}
+.gm-screen-callout {padding:.45rem .55rem; border-left:3px solid #9c762c; background:#f4efe5;}
+.gm-sheet footer {font-size:.72rem; border-top:1px solid #8b8176; margin-top:.6rem; padding-top:.3rem; text-align:right;}
+@media(max-width:700px){.gm-screen-grid {grid-template-columns:1fr;}.gm-sheet {padding:.7rem;}}
+@page {size:landscape; margin:8mm;}
 @media print {
-html, body {background:#fff!important; color:#000!important; margin:0!important; padding:0!important; max-width:none!important;}
-body > article > :not(.gm-print-sheets) {display:none!important;}
-.gm-print-sheets, .gm-print-sheets * {color:#000!important; background:transparent!important; box-shadow:none!important; text-shadow:none!important; border-color:#777!important;}
-.gm-print-sheets {font-family:Arial,sans-serif; font-size:11pt; line-height:1.28!important;}
-.gm-print-sheets .gm-sheet {border:0; padding:0; margin:0; break-after:page; page-break-after:always;}
-.gm-print-sheets .gm-sheet:last-child {break-after:auto; page-break-after:auto;}
-.gm-print-sheets .gm-sheet-columns {columns:2; column-gap:8mm;}
-.gm-print-sheets h1 {font-size:18pt!important; line-height:1.1!important; margin:0 0 5mm!important; padding:0 0 2mm!important;}
-.gm-print-sheets h2 {font-size:13pt!important; line-height:1.15!important; margin:0 0 2mm!important; padding:0!important;}
-.gm-print-sheets p, .gm-print-sheets li {font-size:11pt!important; margin:0 0 2mm!important;}
-.gm-print-sheets ul, .gm-print-sheets ol {padding-left:5mm; margin:0 0 3mm;}
-.gm-print-sheets table {font-size:10.5pt!important; width:100%; margin:2mm 0; table-layout:auto;}
-.gm-print-sheets th, .gm-print-sheets td {padding:1.5mm 2mm!important; font-size:10.5pt!important;}
-.gm-print-sheets .fe-table-scroll, .gm-print-sheets .table-wrap {overflow:visible!important; margin:0!important;}
-.gm-print-sheets .gm-reference-box {break-inside:avoid; margin-bottom:4mm;}
-.gm-print-sheets footer {font-size:8pt; margin-top:3mm; padding-top:2mm;}
+  html, body {background:#fff!important; color:#000!important; margin:0!important; padding:0!important; max-width:none!important;}
+  body > article > :not(.gm-print-sheets) {display:none!important;}
+  .gm-print-sheets, .gm-print-sheets * {color:#000!important; box-shadow:none!important; text-shadow:none!important; -webkit-print-color-adjust:economy; print-color-adjust:economy;}
+  .gm-print-sheets {font-family:Arial,sans-serif; font-size:9.2pt; line-height:1.2;}
+  .gm-sheet {border:0; padding:0; margin:0; background:#fff; break-after:page; page-break-after:always;}
+  .gm-sheet:last-child {break-after:auto; page-break-after:auto;}
+  .gm-screen-grid {display:grid; grid-template-columns:1fr 1fr; gap:6mm;}
+  .gm-reference-box {border:1px solid #777; background:#fff; margin:0 0 3mm; padding:2.2mm; break-inside:avoid;}
+  .gm-sheet h1 {font-size:16pt!important; line-height:1.05!important; margin:0 0 3mm!important; padding:0 0 1.5mm!important;}
+  .gm-sheet h2 {font-size:10.5pt!important; line-height:1.1!important; margin:0 0 1.5mm!important;}
+  .gm-sheet p, .gm-sheet li {font-size:8.7pt!important; line-height:1.2!important; margin:0 0 1mm!important;}
+  .gm-sheet ul, .gm-sheet ol {padding-left:4mm; margin:0 0 1.5mm!important;}
+  .gm-sheet table {font-size:8pt!important; width:100%; margin:1.5mm 0; table-layout:auto;}
+  .gm-sheet th, .gm-sheet td {padding:1.1mm 1.4mm!important; font-size:8pt!important; border:1px solid #999!important;}
+  .gm-screen-callout {padding:1.4mm 2mm; border-left:2px solid #555; background:#f3f3f3!important;}
+  .gm-sheet footer {font-size:7pt!important; margin-top:2mm; padding-top:1mm;}
 }
 </style><style data-fe-reader-added="styles">
 .fe-reading-document { line-height: 1.75; min-width: 0; overflow-wrap: break-word; }
@@ -178,71 +183,170 @@ body > article > :not(.gm-print-sheets) {display:none!important;}
 @media (max-width: 600px) { .fe-reading-document h1 { font-size: 1.8rem; } .fe-reading-document h2 { font-size: 1.5rem; } .fe-reading-document .fe-reader-note { padding: .8rem; } }
 @media print { .fe-reading-document .fe-reader-note, .fe-reading-document .fe-reader-contents { display: none; } .fe-reading-document h1, .fe-reading-document h2, .fe-reading-document h3 { break-after: avoid; } .fe-reading-document .fe-table-scroll { overflow: visible; } }
 </style></head>
-<body><article class="fe-reading-document" data-fe-reader-wrapper="content"><aside aria-label="Reading context" class="fe-reader-note" data-fe-reader-added="orientation"><p><strong>Resources · table aid</strong></p><p>Use this document for the task named in its title. A reference table or worked example is easier to use after you have read the corresponding procedure; return to the SRD or guides when timing or context is unclear.</p><nav aria-label="Library reading links"><a href="Reading-Guide.html">Where to start: library reading guide</a><a href="../srd/index.html">Core mechanic</a><a href="../complete-worldbook/index.html">Setting: Travel / Worldbook</a></nav></aside><details class="fe-reader-contents" data-fe-reader-added="contents"><summary>On this page</summary><ul><li><a href="#reader-section-1-section">Print the GM screen</a></li><li><a href="#reader-section-2-section">Fate’s Edge • Resolve the action</a></li><li><a href="#print-reader-section-61">Core Resolution</a></li><li><a href="#print-reader-section-62">Outcome Matrix</a></li><li><a href="#print-reader-section-63">Position Effects</a></li><li><a href="#print-reader-section-64">DV Screen</a></li><li><a href="#reader-section-7-section">Fate’s Edge • Pressure and consequences</a></li><li><a href="#print-reader-section-65">SB Spend Menu</a></li><li><a href="#print-reader-section-66">Boons (Player)</a></li><li><a href="#print-reader-section-69">Timers</a></li><li><a href="#print-reader-section-70">The Commando GM Workflow</a></li><li><a href="#reader-section-12-section">Fate’s Edge • Harm and protection</a></li><li><a href="#print-reader-section-67">Fatigue &amp; Harm</a></li><li><a href="#print-reader-section-68">Armor Conversion</a></li><li><a href="#reader-section-1">Fate's Edge</a></li><li><a href="#reader-section-2">Essential Starting Screen</a></li><li><a href="#reader-section-3">Fate's Edge: Essential Screen</a></li><li><a href="#reader-section-4">System Reference Document (SRD) Reference</a></li><li><a href="#reader-section-5">The Philosophy of Consequence</a></li><li><a href="#reader-section-6">Narrative First</a></li><li><a href="#reader-section-7">Safety at the Table</a></li><li><a href="#reader-section-8">The Core Resolution</a></li><li><a href="#reader-section-9">The 90-Second Loop</a></li><li><a href="#reader-section-10">Difficulty Value (DV)</a></li><li><a href="#reader-section-11">Position</a></li><li><a href="#reader-section-12">The Outcome Matrix</a></li><li><a href="#reader-section-13">Critical Success (10s)</a></li><li><a href="#reader-section-14">Resources: Boons &amp; Story Beats</a></li><li><a href="#reader-section-15">Boons — Player Currency</a></li><li><a href="#reader-section-16">Story Beats (SB) — GM Currency</a></li><li><a href="#reader-section-17">Injury &amp; Exhaustion</a></li><li><a href="#reader-section-18">Fatigue — The Weight of the World</a></li><li><a href="#reader-section-19">Harm — Serious Injury</a></li><li><a href="#reader-section-20">The Roller-Coaster Effect</a></li><li><a href="#reader-section-21">Armor Conversion</a></li><li><a href="#reader-section-22">Building Your Character</a></li><li><a href="#reader-section-23">10-Minute Checklist</a></li><li><a href="#reader-section-24">Attributes</a></li><li><a href="#reader-section-25">Skills</a></li></ul></details><aside class="fe-reader-note" id="gm-screen-print-instructions"><h2 id="reader-section-1-section">Print the GM screen</h2><p>Print produces three landscape reference sheets: resolution; pressure; harm and armor. Use A4 or US Letter, 100% scale, with browser headers and footers off. Background graphics are unnecessary. Place the sheets side by side behind your screen.</p><p>The longer starting guide follows the reference sheets and is omitted from printing.</p></aside><div class="gm-print-sheets" id="printable-screen"><section class="gm-sheet"><h1 id="reader-section-2-section">Fate’s Edge • Resolve the action</h1><div class="gm-sheet-columns"><section class="gm-reference-box"><h2 id="print-reader-section-61">Core Resolution</h2><ol>
-<li>Declare intent &amp; approach (Attribute + Skill)</li>
-<li>Set DV (standard ladder 2–5) and Position (Dominant/Controlled/Desperate)</li>
-<li>Roll Attribute + Skill d10s</li>
-<li>Count successes: 6–9 = 1; 10 = 2. Each die showing 1 gives the GM 1 SB.</li>
-<li>Apply Outcome Matrix</li>
-<li>Spend SB on complications</li>
-</ol></section><section class="gm-reference-box"><h2 id="print-reader-section-62">Outcome Matrix</h2><div class="table-wrap"><div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Result</th><th>What Happens</th></tr></thead>
+<body><article class="fe-reading-document" data-fe-reader-wrapper="content"><aside aria-label="Reading context" class="fe-reader-note" data-fe-reader-added="orientation"><p><strong>Resources · table aid</strong></p><p>Use this document for the task named in its title. A reference table or worked example is easier to use after you have read the corresponding procedure; return to the SRD or guides when timing or context is unclear.</p><nav aria-label="Library reading links"><a href="Reading-Guide.html">Where to start: library reading guide</a><a href="../srd/index.html">Core mechanic</a><a href="../complete-worldbook/index.html">Setting: Travel / Worldbook</a></nav></aside><details class="fe-reader-contents" data-fe-reader-added="contents"><summary>On this page</summary><ul><li><a href="#reader-section-1-section">Print the GM screen</a></li><li><a href="#reader-section-2-section">Fate’s Edge · Resolve the action</a></li><li><a href="#reader-section-3-section">The action loop</a></li><li><a href="#reader-section-4-section">Outcome at a glance</a></li><li><a href="#reader-section-5-section">Position · peril</a></li><li><a href="#reader-section-6-section">Difficulty · DV</a></li><li><a href="#reader-section-7-section">Fate’s Edge · Pressure and choices</a></li><li><a href="#reader-section-8-section">Spend Story Beats</a></li><li><a href="#reader-section-9-section">Timers</a></li><li><a href="#reader-section-10-section">Boons · player resource</a></li><li><a href="#reader-section-11-section">Frame a fast, fair scene</a></li><li><a href="#reader-section-12-section">Optional: Deck of Consequences</a></li><li><a href="#reader-section-13-section">Fate’s Edge · Harm, Fatigue, and protection</a></li><li><a href="#reader-section-14-section">Resolve a hit, in order</a></li><li><a href="#reader-section-15-section">Armor conversion examples</a></li><li><a href="#reader-section-16-section">Fatigue and Harm</a></li><li><a href="#reader-section-17-section">At the table</a></li><li><a href="#reader-section-1">Fate's Edge</a></li><li><a href="#reader-section-2">Essential Starting Screen</a></li><li><a href="#reader-section-3">Fate's Edge: Essential Screen</a></li><li><a href="#reader-section-4">System Reference Document (SRD) Reference</a></li><li><a href="#reader-section-5">The Philosophy of Consequence</a></li><li><a href="#reader-section-6">Narrative First</a></li><li><a href="#reader-section-7">Safety at the Table</a></li><li><a href="#reader-section-8">The Core Resolution</a></li><li><a href="#reader-section-9">The 90-Second Loop</a></li><li><a href="#reader-section-10">Difficulty Value (DV)</a></li><li><a href="#reader-section-11">Position</a></li><li><a href="#reader-section-12">The Outcome Matrix</a></li><li><a href="#reader-section-13">Critical Success (10s)</a></li><li><a href="#reader-section-14">Resources: Boons &amp; Story Beats</a></li><li><a href="#reader-section-15">Boons — Player Currency</a></li><li><a href="#reader-section-16">Story Beats (SB) — GM Currency</a></li><li><a href="#reader-section-17">Injury &amp; Exhaustion</a></li><li><a href="#reader-section-18">Fatigue — The Weight of the World</a></li><li><a href="#reader-section-19">Harm — Serious Injury</a></li><li><a href="#reader-section-20">Resolving Harm</a></li><li><a href="#reader-section-21">Armor Conversion</a></li><li><a href="#reader-section-22">Building Your Character</a></li><li><a href="#reader-section-23">10-Minute Checklist</a></li><li><a href="#reader-section-24">Attributes</a></li><li><a href="#reader-section-25">Skills</a></li></ul></details><aside class="fe-reader-note" id="gm-screen-print-instructions"><h2 id="reader-section-1-section">Print the GM screen</h2><p>Print produces three landscape reference sheets: resolution; pressure; harm and armor. Use A4 or US Letter, 100% scale, with browser headers and footers off. Background graphics are unnecessary. Place the sheets side by side behind your screen.</p><p>The longer starting guide follows the reference sheets and is omitted from printing.</p></aside><div class="gm-print-sheets" id="printable-screen">
+<section class="gm-sheet">
+<h1 id="reader-section-2-section">Fate’s Edge · Resolve the action</h1>
+<div class="gm-screen-grid">
+<div>
+<section class="gm-reference-box">
+<h2 id="reader-section-3-section">The action loop</h2>
+<ol>
+<li><strong>Intent:</strong> What do you want to change? How do you do it?</li>
+<li><strong>Frame:</strong> Choose the fitting Attribute + Skill. Set Position (peril) and DV (difficulty) separately.</li>
+<li><strong>Roll:</strong> Roll that many d10s. Each 6–9 is 1 success; each 10 is 2. Each 1 gives the GM 1 Story Beat (SB).</li>
+<li><strong>Resolve:</strong> Compare successes to DV, honor the intent, then apply any complication.</li>
+</ol>
+<p class="gm-screen-callout"><strong>Ask two questions:</strong> How hard is the task? How bad is a setback here? One circumstance should answer one question, not both.</p>
+</section>
+<section class="gm-reference-box">
+<h2 id="reader-section-4-section">Outcome at a glance</h2>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table><thead><tr><th>Roll</th><th>Outcome</th><th>At the table</th></tr></thead>
 <tbody>
-<tr><td>S ≥ DV, SB = 0</td><td>Clean Success — Intent achieved, no complication</td></tr>
-<tr><td>S ≥ DV, SB &gt; 0</td><td>Success with SB — Intent achieved; GM spends SB</td></tr>
-<tr><td>0 &lt; S &lt; DV</td><td>Partial — Progress with a cost; gain 1 Boon</td></tr>
-<tr><td>S = 0</td><td>Miss — No progress; meaningful roll earns 2 Boons (SB not required); GM applies a consequence</td></tr>
+<tr><td>Successes ≥ DV; no SB</td><td>Clean success</td><td>Intent achieved; no complication.</td></tr>
+<tr><td>Successes ≥ DV; SB present</td><td>Success with SB</td><td>Intent achieved; spend SB to add pressure.</td></tr>
+<tr><td>0 &lt; successes &lt; DV</td><td>Partial</td><td>Progress with a cost; player gains 1 Boon.</td></tr>
+<tr><td>0 successes</td><td>Miss</td><td>No progress; a meaningful roll earns 2 Boons; introduce a consequence.</td></tr>
 </tbody>
-</table></div></div></section><section class="gm-reference-box"><h2 id="print-reader-section-63">Position Effects</h2><div class="table-wrap"><div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Position</th><th>Frame</th><th>Effect</th></tr></thead>
+</table></div>
+<p>On a Miss, spend any SB the dice generated as well. A meaningful Miss earns its Boons whether or not it generated SB.</p>
+</section>
+</div>
+<div>
+<section class="gm-reference-box">
+<h2 id="reader-section-5-section">Position · peril</h2>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table><thead><tr><th>Position</th><th>Dice effect</th><th>Use when…</th></tr></thead>
 <tbody>
-<tr><td>Dominant</td><td>Press advantage</td><td>Re-roll one failure</td></tr>
-<tr><td>Controlled</td><td>Balanced norm</td><td>No re-rolls</td></tr>
-<tr><td>Desperate</td><td>Under duress</td><td>Re-roll one success</td></tr>
+<tr><td>Dominant</td><td>Re-roll one failure (1–5).</td><td>The character has room to recover.</td></tr>
+<tr><td>Controlled</td><td>No Position re-roll.</td><td>The risk is ordinary and contained.</td></tr>
+<tr><td>Desperate</td><td>Re-roll one success (6–9); never a 10.</td><td>Failure would expose them to immediate danger.</td></tr>
 </tbody>
-</table></div></div></section><section class="gm-reference-box"><h2 id="print-reader-section-64">DV Screen</h2><div class="table-wrap"><div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>DV</th><th>Situation</th></tr></thead>
+</table></div>
+<p>Position describes the cost of failure. It does not tell you how difficult the task is.</p>
+</section>
+<section class="gm-reference-box">
+<h2 id="reader-section-6-section">Difficulty · DV</h2>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table><thead><tr><th>DV</th><th>Task</th></tr></thead>
 <tbody>
-<tr><td>2</td><td>Routine — clear path, no pressure</td></tr>
-<tr><td>3</td><td>Pressured — mild opposition (default)</td></tr>
-<tr><td>4</td><td>Hard — serious resistance</td></tr>
-<tr><td>5</td><td>Extreme — dramatic gamble; standard ladder ends here</td></tr>
+<tr><td>2</td><td>Routine, low stakes</td></tr>
+<tr><td>3</td><td>Default; pressured or modest opposition</td></tr>
+<tr><td>4</td><td>Hard; active resistance or constraints</td></tr>
+<tr><td>5</td><td>Extreme; a dramatic gamble</td></tr>
 </tbody>
-</table></div></div></section></div><footer>1 / 3 • Fate’s Edge • Nicholas A. Gasper • SRD rules: CC BY-SA 4.0</footer></section><section class="gm-sheet"><h1 id="reader-section-7-section">Fate’s Edge • Pressure and consequences</h1><div class="gm-sheet-columns"><section class="gm-reference-box"><h2 id="print-reader-section-65">SB Spend Menu</h2><div class="table-wrap"><div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Cost</th><th>Complication</th></tr></thead>
+</table></div>
+<p>For a harder obstacle, consider a timer, worse Position, or a clear “not possible yet” instead of raising DV. DV 6–8 is reserved for specified epic-tier tests.</p>
+</section>
+</div>
+</div>
+<footer>1 / 3 · Fate’s Edge · GM quick reference</footer>
+</section>
+<section class="gm-sheet">
+<h1 id="reader-section-7-section">Fate’s Edge · Pressure and choices</h1>
+<div class="gm-screen-grid">
+<div>
+<section class="gm-reference-box">
+<h2 id="reader-section-8-section">Spend Story Beats</h2>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table><thead><tr><th>Cost</th><th>Pressure to introduce</th></tr></thead>
 <tbody>
-<tr><td>1 SB</td><td>Minor — noise, distraction, tick timer +1</td></tr>
-<tr><td>2 SB</td><td>Moderate — alarm raised, lose advantage, worsen Position</td></tr>
-<tr><td>3 SB</td><td>Serious — reinforcements, key gear breaks, campaign timer advances</td></tr>
-<tr><td>4+ SB</td><td>Major turn — trap springs, authority arrives, environment shifts dramatically</td></tr></tbody>
-</table></div></div></section><section class="gm-reference-box"><h2 id="print-reader-section-66">Boons (Player)</h2><div class="table-wrap"><div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Action</th><th>Effect</th></tr></thead>
-<tbody>
-<tr><td>Earn</td><td>Partial (1), Miss (2), Bond-driven (1), GM award</td></tr>
-<tr><td>Spend</td><td>Re-roll die (1), Improve Position (1), Activate Asset (1)</td></tr>
-<tr><td>Cap</td><td>5 held; reduce to 2 at scene end</td></tr>
+<tr><td>1 SB</td><td>Minor: noise, distraction, trace, or a timer tick.</td></tr>
+<tr><td>2 SB</td><td>Moderate: alarm raised, advantage lost, Position worsens, or a lesser foe appears.</td></tr>
+<tr><td>3 SB</td><td>Serious: reinforcements arrive, important gear breaks, or a campaign timer advances.</td></tr>
+<tr><td>4+ SB</td><td>Major turn: a trap springs, authority arrives, or the environment changes.</td></tr>
 </tbody>
-</table></div></div></section><section class="gm-reference-box"><h2 id="print-reader-section-69">Timers</h2><ul>
-<li><strong>Tick On:</strong> Partial/Miss, SB spend, fiction demands</li>
-<li><strong>Sizes:</strong> 4 (short), 6 (standard), 8 (extended), 10+ (campaign)</li>
-<li><strong>Progress Timers:</strong> Clean = +2, Partial = +1, Miss = 0. Story Beats come from dice showing 1 and may advance a threat; they do not gate the 2 Boons for a meaningful Miss.</li>
-</ul></section><section class="gm-reference-box"><h2 id="print-reader-section-70">The Commando GM Workflow</h2><ol>
-<li>Draw Spade (Place), Heart (Actor), Club (Pressure)</li>
-<li>Ask: "How does Pressure make Actor's life harder?"</li>
-<li>Set Timer (4/6/8)</li>
-<li>Player acts: DV=3, Position=Controlled (default)</li>
-<li>Resolve with Outcome Matrix</li>
-<li>Spend SB on complications</li>
-</ol><div class="gmcallout">
-<strong>Golden Rule:</strong> When in doubt, make a ruling that keeps the story moving. Set DV=3, Position=Controlled, let the dice fall.
-</div></section></div><footer>2 / 3 • Fate’s Edge • Nicholas A. Gasper • SRD rules: CC BY-SA 4.0</footer></section><section class="gm-sheet"><h1 id="reader-section-12-section">Fate’s Edge • Harm and protection</h1><div class="gm-sheet-columns"><section class="gm-reference-box"><h2 id="print-reader-section-67">Fatigue &amp; Harm</h2><div><p><strong>Fatigue track = Body (minimum 1).</strong> Each Fatigue point worsens Position one step; at Desperate, each gives −1 die.</p><p><strong>Harm:</strong> 1: −1 die on related actions; 2: −1 die on most actions; 3: incapacitated or dying; needs stabilization.</p><ol><li><strong>Convert incoming Harm</strong> using armor. Minimum 1 Fatigue per hit.</li><li><strong>Apply remaining Harm:</strong> clear existing Fatigue, then increase Harm by the amount remaining.</li><li><strong>Add converted Fatigue.</strong></li><li><strong>Check overflow:</strong> Fatigue at or above Body increases Harm by 1; clear Fatigue and discard excess.</li></ol><p><strong>Recovery:</strong> a short rest removes 2 Fatigue; a full night removes all. Harm needs treatment; resting is not automatic healing.</p></div></section><section class="gm-reference-box"><h2 id="print-reader-section-68">Armor Conversion</h2><div class="table-wrap"><div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Armor</th><th>Harm 1</th><th>Harm 2</th><th>Harm 3</th></tr></thead>
+</table></div>
+<p class="gm-screen-callout">A complication adds a choice or pressure. It should build on the scene and respect an intent the roll already achieved.</p>
+</section>
+<section class="gm-reference-box">
+<h2 id="reader-section-9-section">Timers</h2>
+<ul>
+<li><strong>4 segments:</strong> brief obstacle or immediate danger.</li>
+<li><strong>6 segments:</strong> a typical scene or extended task.</li>
+<li><strong>8–10+ segments:</strong> prolonged or campaign-scale pressure.</li>
+<li>Show the timer and name what fills it. Tick it when the fiction or a stated procedure says it advances.</li>
+</ul>
+<p>For an extended test, pair a visible Progress Timer (what success earns) with a Threat Timer (what happens if it fills first).</p>
+</section>
+</div>
+<div>
+<section class="gm-reference-box">
+<h2 id="reader-section-10-section">Boons · player resource</h2>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table><thead><tr><th>Earn</th><th>Spend 1</th><th>Limits</th></tr></thead>
 <tbody>
-<tr><td>Light</td><td>F1</td><td>H1 + F1</td><td>H2 + F1</td></tr>
-<tr><td>Medium</td><td>F1</td><td>F1</td><td>H2 + F1</td></tr>
-<tr><td>Heavy</td><td>F1</td><td>F1</td><td>F2</td></tr>
+<tr><td>Partial: 1. Meaningful Miss: 2. Bonds and GM awards may also grant them.</td><td>Re-roll one die; improve Position before a roll; activate an eligible Asset; fuel an ability that says so.</td><td>Hold up to 5; reduce to 2 at scene end. Failure-earned Boons are capped at 2 per character per scene.</td></tr>
 </tbody>
-</table></div><p><strong>Key:</strong> F = Fatigue; H = Harm. Use the procedure alongside the table, in order.</p><p><strong>Before a consequence:</strong> describe the threat and its cause. Respect the achieved intent; complications change the situation rather than erase success.</p><p><strong>Keep at hand:</strong> three named timers with visible triggers; the party’s current Position, Harm, Fatigue, and Boons; the adversary’s tells and available SB moves.</p></div></section></div><footer>3 / 3 • Fate’s Edge • Nicholas A. Gasper • SRD rules: CC BY-SA 4.0</footer></section></div>
+</table></div>
+<p>Two Boons may become 1 XP during downtime, once per session (up to 2 XP from conversion).</p>
+</section>
+<section class="gm-reference-box">
+<h2 id="reader-section-11-section">Frame a fast, fair scene</h2>
+<ol>
+<li>Give the place one vivid detail and a person something they want.</li>
+<li>Name the immediate pressure and what changes if nobody acts.</li>
+<li>Ask the player’s intent and approach; let the chosen Attribute + Skill follow from that approach.</li>
+<li>Set Position and DV from different facts. State the likely consequence before the roll.</li>
+<li>Resolve the roll, then ask what the result looks like in this place.</li>
+</ol>
+</section>
+<section class="gm-reference-box gm-screen-optional">
+<h2 id="reader-section-12-section">Optional: Deck of Consequences</h2>
+<p>Draw when a complication needs surprise. Hearts: social; Spades: physical; Clubs: material; Diamonds: magical or spiritual. Let the fiction decide how a card lands; the deck never replaces the Outcome Matrix.</p>
+</section>
+</div>
+</div>
+<footer>2 / 3 · Fate’s Edge · GM quick reference</footer>
+</section>
+<section class="gm-sheet">
+<h1 id="reader-section-13-section">Fate’s Edge · Harm, Fatigue, and protection</h1>
+<div class="gm-screen-grid">
+<div>
+<section class="gm-reference-box">
+<h2 id="reader-section-14-section">Resolve a hit, in order</h2>
+<ol>
+<li><strong>Convert:</strong> Use armor Step against incoming Harm. If Harm ≤ Step, mark max(1, Harm − 1) Fatigue and take no Harm. If Harm &gt; Step, mark max(1, Step − 1) Fatigue and take Harm − Step.</li>
+<li><strong>Apply remaining Harm:</strong> Clear existing Fatigue, then raise Harm by the amount left.</li>
+<li><strong>Add converted Fatigue.</strong></li>
+<li><strong>Check overflow:</strong> When Fatigue reaches Body, raise Harm by 1, clear Fatigue, and discard excess. Check once per hit.</li>
+</ol>
+<p class="gm-screen-callout">Even armor Step 0 converts a hit to at least 1 Fatigue. Describe the threat and cause before applying the consequence.</p>
+</section>
+<section class="gm-reference-box">
+<h2 id="reader-section-15-section">Armor conversion examples</h2>
+<div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table><thead><tr><th>Armor Step</th><th>Harm 1</th><th>Harm 2</th><th>Harm 3</th></tr></thead>
+<tbody>
+<tr><td>0 · None</td><td>F1</td><td>H2 + F1</td><td>H3 + F1</td></tr>
+<tr><td>1 · Light</td><td>F1</td><td>H1 + F1</td><td>H2 + F1</td></tr>
+<tr><td>2 · Medium</td><td>F1</td><td>F1</td><td>H1 + F1</td></tr>
+<tr><td>3 · Heavy</td><td>F1</td><td>F1</td><td>F2</td></tr>
+</tbody>
+</table></div>
+<p>Higher armor Steps use the same formula. F = Fatigue; H = Harm.</p>
+</section>
+</div>
+<div>
+<section class="gm-reference-box">
+<h2 id="reader-section-16-section">Fatigue and Harm</h2>
+<ul>
+<li><strong>Fatigue track:</strong> equals Body (minimum 1). Each Fatigue worsens Position by one step; at Desperate, each additional Fatigue is −1 die.</li>
+<li><strong>Fatigue overflow:</strong> Harm +1; clear the track. Excess is discarded.</li>
+<li><strong>Harm 1:</strong> −1 die on actions related to the injury.</li>
+<li><strong>Harm 2:</strong> −1 die on most actions until treated.</li>
+<li><strong>Harm 3:</strong> incapacitated or dying; cannot act and needs stabilization.</li>
+</ul>
+<p><strong>Recovery:</strong> a 1-hour short rest clears 2 Fatigue; a full night clears all Fatigue. Harm needs treatment, magic, or time; rest alone does not heal it.</p>
+</section>
+<section class="gm-reference-box">
+<h2 id="reader-section-17-section">At the table</h2>
+<ul>
+<li>Keep current Position, Fatigue, Harm, and Boons visible.</li>
+<li>Give an adversary a tell, an intention, and a way the scene can change.</li>
+<li>Use SB to complicate the situation, not to erase a success or take away a player’s choice.</li>
+<li>When uncertain, use DV 3 and Controlled Position, say the stakes, and keep play moving.</li>
+</ul>
+</section>
+</div>
+</div>
+<footer>3 / 3 · Fate’s Edge · GM quick reference</footer>
+</section>
+</div>
 <a class="back-to-top" href="#">⬆</a>
 <div id="main-content">
 <!-- ==================== TITLE PAGE ==================== -->
@@ -367,9 +471,9 @@ body > article > :not(.gm-print-sheets) {display:none!important;}
 <p>Every meaningful action follows this cycle:</p>
 <ol>
 <li><strong>Declare</strong> your intent and approach (Attribute + Skill).</li>
-<li><strong>GM sets DV</strong> (2–5+) and <strong>Position</strong> (Dominant/Controlled/Desperate).</li>
+<li><strong>GM sets DV</strong> <strong>Position</strong> (peril) and <strong>DV</strong> (difficulty) separately; standard DV is 2–5.</li>
 <li><strong>Roll</strong> dice pool (Attribute + Skill d10s).</li>
-<li><strong>Count successes</strong> (6–10 = 1 success). Each 1 = Story Beat (SB) for GM.</li>
+<li><strong>Count successes</strong> (6–9 = 1 success; 10 = 2). Each 1 = Story Beat (SB) for GM.</li>
 <li><strong>Apply outcome</strong> using the Outcome Matrix.</li>
 <li><strong>GM spends SB</strong> to introduce complications.</li>
 </ol>
@@ -390,7 +494,7 @@ body > article > :not(.gm-print-sheets) {display:none!important;}
 <tbody>
 <tr><td>Dominant</td><td>You press advantage</td><td>Re-roll one failure</td></tr>
 <tr><td>Controlled</td><td>Balanced norm</td><td>No re-rolls</td></tr>
-<tr><td>Desperate</td><td>Act under duress</td><td>Re-roll one success</td></tr>
+<tr><td>Desperate</td><td>Failure brings immediate danger</td><td>Re-roll one success (6–9; never a 10)</td></tr>
 </tbody>
 </table></div></div>
 <p><strong>Pro tip:</strong> Spend 1 Boon to improve Position by one step before rolling.</p>
@@ -401,7 +505,7 @@ body > article > :not(.gm-print-sheets) {display:none!important;}
 <tr><td>Successes ≥ DV, SB = 0</td><td><strong>Clean Success</strong> — Intent achieved, no complication.</td></tr>
 <tr><td>Successes ≥ DV, SB &gt; 0</td><td><strong>Success with SB</strong> — Intent achieved; GM spends SB.</td></tr>
 <tr><td>0 &lt; Successes &lt; DV</td><td><strong>Partial</strong> — Progress; gain 1 Boon.</td></tr>
-<tr><td>Successes = 0</td><td><strong>Miss</strong> — No progress; gain 2 Boons; GM spends SB.</td></tr>
+<tr><td>Successes = 0</td><td><strong>Miss</strong> — No progress; a meaningful roll earns 2 Boons; GM applies a consequence and spends any SB.</td></tr>
 </tbody>
 </table></div></div>
 <p><strong>A Partial is not failure.</strong> It moves the story forward: improve Position for next attempt, reduce DV, succeed at reduced scale, or reveal information.</p>
@@ -409,9 +513,9 @@ body > article > :not(.gm-print-sheets) {display:none!important;}
 <h2 id="reader-section-13">Critical Success (10s)</h2>
 <p>A roll of 10 counts as <strong>two successes</strong>. If the overall roll succeeds:</p>
 <ul>
-<li><strong>1 ten:</strong> Strong success—improve Position or gain minor advantage.</li>
-<li><strong>2 tens:</strong> Exceptional—choose two benefits.</li>
-<li><strong>3+ tens:</strong> Legendary—decisive victory; clear 1 segment from a relevant timer.</li>
+<li><strong>1 ten:</strong> Choose one: gain a free Boon, improve Position by one step, or add a narrative flourish.</li>
+<li><strong>2 tens:</strong> Choose two benefits or one powerful effect.</li>
+<li><strong>3+ tens:</strong> Resolve the conflict dramatically and advance a secondary timer or create a significant development.</li>
 </ul>
 </section>
 <section id="resources">
@@ -422,15 +526,15 @@ body > article > :not(.gm-print-sheets) {display:none!important;}
 <thead><tr><th>Earning Boons</th><th>Gain</th><th>Spending Boons</th></tr></thead>
 <tbody>
 <tr><td>Partial success</td><td>Gain 1</td><td>Re-roll a die (1 Boon)</td></tr>
-<tr><td>Miss</td><td>Gain 2</td><td>Improve Position (1 Boon)</td></tr>
+<tr><td>Meaningful Miss</td><td>Gain 2</td><td>Improve Position (1 Boon)</td></tr>
 <tr><td>Bond-driven action</td><td>Gain 1 (once/bond/session)</td><td>Activate Asset (1 Boon)</td></tr>
 <tr><td>GM award</td><td>+1 (rare)</td><td>Convert 2 → 1 XP (once/session)</td></tr>
 </tbody>
 </table></div></div>
-<p><strong>Holding cap:</strong> 5 Boons. At end of scene, reduce to 2 (excess lost).</p>
+<p><strong>Limits:</strong> Hold up to 5; reduce to 2 at scene end. Failure-earned Boons are capped at 2 per character per scene. A meaningful Miss earns Boons whether or not it generates SB.</p>
 <div class="sidebar">
 <span class="sidebar-title">The Math of Fun</span>
-<p>Hoarding Boons for XP conversion starves the table of drama. A re-rolled failure or an improved Position creates a memorable moment. Spend Boons!</p>
+<p>Spend 2 Boons to gain 1 XP during downtime, once per session (up to 2 XP from conversion). Re-rolls keep the new result; any new 1 creates another SB.</p>
 </div>
 <h2 id="reader-section-16">Story Beats (SB) — GM Currency</h2>
 <p>Every time a player rolls a 1, the GM gains Story Beats. Spend SB to introduce complications:</p>
@@ -439,25 +543,26 @@ body > article > :not(.gm-print-sheets) {display:none!important;}
 <tbody>
 <tr><td>1 SB</td><td>Minor — noise, distraction, tick a timer +1</td></tr>
 <tr><td>2 SB</td><td>Moderate — alarm raised, lose advantage, worsen Position</td></tr>
-<tr><td>3+ SB</td><td>Major — reinforcements, scene shifts, break an asset</td></tr>
+<tr><td>3 SB</td><td>Serious — reinforcements, key gear breaks, or a campaign timer advances</td></tr>
+<tr><td>4+ SB</td><td>Major — trap springs, authority arrives, or the environment shifts</td></tr>
 </tbody>
 </table></div></div>
-<p><strong>Be aggressive with SB.</strong> Unused pressure is wasted momentum.</p>
+<p>Spend SB to add a choice or pressure that builds on the scene. Do not erase achieved intent or remove player agency.</p>
 </section>
 <section id="injury">
 <h1 id="reader-section-17">Injury &amp; Exhaustion</h1>
 <h2 id="reader-section-18">Fatigue — The Weight of the World</h2>
-<p>Each point of Fatigue worsens your Position. If already Desperate, each Fatigue imposes <span class="math">−1</span> die instead.</p>
+<p>Fatigue track = Body (minimum 1). Each Fatigue worsens Position one step; at Desperate, each additional Fatigue imposes <span class="math">−1</span> die.</p>
 <div class="table-wrap"><div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead><tr><th>Fatigue Level</th><th>Effect</th></tr></thead>
 <tbody>
 <tr><td>1</td><td>Position worsens one step</td></tr>
 <tr><td>2</td><td>If already Desperate, <span class="math">−1</span> die; otherwise Position worsens</td></tr>
 <tr><td>3</td><td><span class="math">−2</span> dice (if already Desperate from Fatigue)</td></tr>
-<tr><td>4+</td><td>Collapse, KO, incapacitated</td></tr>
+<tr><td>Overflow</td><td>When Fatigue reaches Body: Harm +1, clear the track, discard excess</td></tr>
 </tbody>
 </table></div></div>
-<p><strong>Recovery:</strong> Short rest removes 2 Fatigue; full night's rest removes all.</p>
+<p><strong>Recovery:</strong> A 1-hour short rest removes 2 Fatigue; a full night removes all Fatigue.</p>
 <h2 id="reader-section-19">Harm — Serious Injury</h2>
 <div class="table-wrap"><div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
 <thead><tr><th>Harm Level</th><th>Effect</th></tr></thead>
@@ -467,17 +572,19 @@ body > article > :not(.gm-print-sheets) {display:none!important;}
 <tr><td>Harm 3</td><td>Incapacitated or dying</td></tr>
 </tbody>
 </table></div></div>
-<h2 id="reader-section-20">The Roller-Coaster Effect</h2>
-<p><strong>Taking Harm clears Fatigue.</strong> The shock of a wound resets your exhaustion. This creates dramatic swings—a character near collapse who takes a wound and finds a second wind.</p>
+<h2 id="reader-section-20">Resolving Harm</h2>
+<p>When Harm remains after armor conversion, clear existing Fatigue before increasing Harm. Then add converted Fatigue and check for overflow once.</p>
 <h2 id="reader-section-21">Armor Conversion</h2>
 <div class="table-wrap"><div aria-label="Scrollable reference table" class="fe-table-scroll" data-fe-reader-wrapper="table" role="region" tabindex="0"><table>
-<thead><tr><th>Armor</th><th>Harm 1</th><th>Harm 2</th><th>Harm 3</th></tr></thead>
+<thead><tr><th>Armor Step</th><th>Harm 1</th><th>Harm 2</th><th>Harm 3</th></tr></thead>
 <tbody>
-<tr><td>Light</td><td>Fatigue 1</td><td>Harm 1 + Fatigue 1</td><td>Harm 2 + Fatigue 1</td></tr>
-<tr><td>Medium</td><td>Fatigue 1</td><td>Fatigue 1</td><td>Harm 1 + Fatigue 1</td></tr>
-<tr><td>Heavy</td><td>Fatigue 1</td><td>Fatigue 1</td><td>Fatigue 2</td></tr>
+<tr><td>0 — None</td><td>F1</td><td>H2 + F1</td><td>H3 + F1</td></tr>
+<tr><td>1 — Light</td><td>F1</td><td>H1 + F1</td><td>H2 + F1</td></tr>
+<tr><td>2 — Medium</td><td>F1</td><td>F1</td><td>H1 + F1</td></tr>
+<tr><td>3 — Heavy</td><td>F1</td><td>F1</td><td>F2</td></tr>
 </tbody>
 </table></div></div>
+<p>For armor Step S and incoming Harm H: if H ≤ S, mark max(1, H−1) Fatigue and take no Harm. If H &gt; S, mark max(1, S−1) Fatigue and take H−S Harm. Resolve remaining Harm, add Fatigue, then check overflow once.</p>
 </section>
 <section id="character-creation">
 <h1 id="reader-section-22">Building Your Character</h1>
@@ -497,9 +604,9 @@ body > article > :not(.gm-print-sheets) {display:none!important;}
 <thead><tr><th>Attribute</th><th>What It Does</th><th>Example Skills</th></tr></thead>
 <tbody>
 <tr><td>Body</td><td>Strength, agility, endurance</td><td>Melee, Athletics, Stealth</td></tr>
-<tr><td>Wits</td><td>Perception, quick thinking</td><td>Insight, Lore, Insight</td></tr>
-<tr><td>Spirit</td><td>Willpower, intuition</td><td>Arcana, Endurance, Endurance</td></tr>
-<tr><td>Presence</td><td>Charisma, leadership</td><td>Sway, Sway, Deception</td></tr>
+<tr><td>Wits</td><td>Perception, speed, quick thinking</td><td>Ranged, Stealth, Insight, Lore</td></tr>
+<tr><td>Spirit</td><td>Willpower, focus, resolve</td><td>Arcana, Endurance, Lore</td></tr>
+<tr><td>Presence</td><td>Charisma, command, social influence</td><td>Sway, Deception, Performance</td></tr>
 </tbody>
 </table></div></div>
 <p><strong>Cost to raise:</strong> New rating × 3 XP. Downtime = new rating in days.</p>
