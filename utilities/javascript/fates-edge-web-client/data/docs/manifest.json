@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-06T20:46:49.770Z",
+  "generated": "2026-12-06T21:03:24.373Z",
   "documents": [
     {
       "id": "srd",
@@ -189,64 +189,14 @@
           "title": "The Known World: A Lore Compendium"
         },
         {
+          "file": "GM-_-Guide-_-App-_-L-_-Making-_-a-_-Region-_-Your-_-Campaign-_-Setting.html",
+          "label": "Chapter 16",
+          "title": "Making a Region Your Campaign Setting"
+        },
+        {
           "file": "GM-_-Guide-_-App-_-A-_-Core-_-Reference-_-Tables.html",
           "label": "Appendix A",
-          "title": "Core Reference Tables"
-        },
-        {
-          "file": "GM-_-Guide-_-App-_-B-_-Optional-_-Rules-_-and-_-Tactical-_-Tools.html",
-          "label": "Appendix B",
-          "title": "Optional Rules and Tactical Tools"
-        },
-        {
-          "file": "GM-_-Guide-_-App-_-C-_-Deck-_-and-_-Magic-_-Reference.html",
-          "label": "Appendix C",
-          "title": "Deck and Magic Reference"
-        },
-        {
-          "file": "GM-_-Guide-_-App-_-D-_-Campaign-_-Management.html",
-          "label": "Appendix D",
-          "title": "Campaign Management"
-        },
-        {
-          "file": "GM-_-Guide-_-App-_-E-_-Safety-_-and-_-Inclusivity.html",
-          "label": "Appendix E",
-          "title": "Safety and Inclusivity"
-        },
-        {
-          "file": "GM-_-Guide-_-App-_-F-_-Rival-_-Party-_-Generator.html",
-          "label": "Appendix F",
-          "title": "Rival Party Generator"
-        },
-        {
-          "file": "GM-_-Guide-_-App-_-G-_-One-_-Page-_-GM-_-Screen-_-Summary.html",
-          "label": "Appendix G",
-          "title": "One-Page GM Screen Summary"
-        },
-        {
-          "file": "GM-_-Guide-_-App-_-H-_-Sample-_-Deck-_-Reading.html",
-          "label": "Appendix H",
-          "title": "Sample Deck Reading (Example)"
-        },
-        {
-          "file": "GM-_-Guide-_-App-_-I-_-Session-_-Zero-_-Checklist.html",
-          "label": "Appendix I",
-          "title": "Session Zero Checklist Handout"
-        },
-        {
-          "file": "GM-_-Guide-_-App-_-J-_-Using-_-Expansions-_-and-_-Adversary-_-Templates.html",
-          "label": "Appendix J",
-          "title": "Using Expansions: A Guide for the Overwhelmed GM"
-        },
-        {
-          "file": "GM-_-Guide-_-App-_-K-_-Patron-_-Quick-_-Reference.html",
-          "label": "Appendix K",
-          "title": "Patron Quick Reference"
-        },
-        {
-          "file": "GM-_-Guide-_-App-_-L-_-Making-_-a-_-Region-_-Your-_-Campaign-_-Setting.html",
-          "label": "Appendix L",
-          "title": "Making a Region Your Campaign Setting"
+          "title": "At-a-Glance Reference"
         }
       ]
     },
