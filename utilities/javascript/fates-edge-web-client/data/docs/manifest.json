@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-04T19:51:41.436Z",
+  "generated": "2026-12-06T19:36:53.382Z",
   "documents": [
     {
       "id": "srd",
@@ -461,6 +461,16 @@
       "path": "/data/docs/adventures/",
       "category": "adventures",
       "categoryLabel": "Adventures",
+      "core": false,
+      "active": true
+    },
+    {
+      "id": "assets_allies_and_adversaries",
+      "title": "Assets Allies and Adversaries",
+      "file": "Fates_-_Edge_-_-Assets-_-Allies-_-and-_-Adversaries.html",
+      "path": "/data/docs/expansions/",
+      "category": "expansions",
+      "categoryLabel": "Expansions",
       "core": false,
       "active": true
     },
@@ -1261,6 +1271,16 @@
       "active": true
     },
     {
+      "id": "roads_caravans_and_cities",
+      "title": "Roads Caravans and Cities",
+      "file": "Fates_-_Edge_-_-Roads-_-Caravans-_-and-_-Cities.html",
+      "path": "/data/docs/expansions/",
+      "category": "expansions",
+      "categoryLabel": "Expansions",
+      "core": false,
+      "active": true
+    },
+    {
       "id": "saikou-compendium",
       "title": "Saikou Ira's Compendium of the Veil",
       "subtitle": "An investigation into the unquiet dead, the cursed, and the hungry",
@@ -1331,6 +1351,16 @@
       "path": "/data/docs/resources/",
       "category": "resources",
       "categoryLabel": "Resources",
+      "core": false,
+      "active": true
+    },
+    {
+      "id": "sand_and_seal",
+      "title": "Sand and Seal",
+      "file": "Fates_-_Edge_-_-Sand-_-and-_-Seal.html",
+      "path": "/data/docs/expansions/",
+      "category": "expansions",
+      "categoryLabel": "Expansions",
       "core": false,
       "active": true
     },
@@ -1529,6 +1559,16 @@
       "order": 6
     },
     {
+      "id": "the_bitter_root",
+      "title": "The Bitter Root",
+      "file": "Fates_-_Edge_-_-The-_-Bitter-_-Root.html",
+      "path": "/data/docs/anthology/",
+      "category": "anthology",
+      "categoryLabel": "Anthology",
+      "core": false,
+      "active": true
+    },
+    {
       "id": "the_blood_in_the_fold",
       "title": "The Blood in the Fold",
       "file": "Fates_-_Edge_-_-The-_-Blood-_-in-_-the-_-Fold.html",
@@ -1555,6 +1595,16 @@
       "subcategoryLabel": "The Riarhin Cycle",
       "subcategoryOrder": 1,
       "order": 7
+    },
+    {
+      "id": "the_book_of_air_mist_alder_thorn_and_mirror",
+      "title": "The Book of Air Mist Alder Thorn and Mirror",
+      "file": "Fates_-_Edge_-_-The-_-Book-_-of-_-Air-_-Mist-_-Alder-_-Thorn-_-and-_-Mirror.html",
+      "path": "/data/docs/anthology/",
+      "category": "anthology",
+      "categoryLabel": "Anthology",
+      "core": false,
+      "active": true
     },
     {
       "id": "the_book_of_the_seven_bell_court",
@@ -2066,6 +2116,16 @@
       "order": 2
     },
     {
+      "id": "the_knaves_regret",
+      "title": "The Knaves Regret",
+      "file": "Fates_-_Edge_-_-The-_-Knaves-_-Regret.html",
+      "path": "/data/docs/expansions/",
+      "category": "expansions",
+      "categoryLabel": "Expansions",
+      "core": false,
+      "active": true
+    },
+    {
       "id": "the_lady_under_the_waves",
       "title": "The Lady Under the Waves",
       "file": "Fates_-_Edge_-_-The-_-Lady-_-Under-_-the-_-Waves.html",
@@ -2304,6 +2364,16 @@
       "order": 2
     },
     {
+      "id": "the_threadweavers_spellbook",
+      "title": "The Threadweavers Spellbook",
+      "file": "Fates_-_Edge_-_-The-_-Threadweavers-_-Spellbook.html",
+      "path": "/data/docs/expansions/",
+      "category": "expansions",
+      "categoryLabel": "Expansions",
+      "core": false,
+      "active": true
+    },
+    {
       "id": "the_three_reckonings",
       "title": "The Three Reckonings",
       "file": "Fates_-_Edge_-_-The-_-Three-_-Reckonings.html",
@@ -2326,6 +2396,16 @@
       "subcategoryLabel": "The Riarhin Cycle",
       "subcategoryOrder": 1,
       "order": 12
+    },
+    {
+      "id": "the_two_fires",
+      "title": "The Two Fires",
+      "file": "Fates_-_Edge_-_-The-_-Two-_-Fires.html",
+      "path": "/data/docs/expansions/",
+      "category": "expansions",
+      "categoryLabel": "Expansions",
+      "core": false,
+      "active": true
     },
     {
       "id": "the_usurper_s_gambit",
@@ -2590,7 +2670,7 @@
       "active": true
     }
   ],
-  "total_count": 177,
-  "active_count": 177,
+  "total_count": 185,
+  "active_count": 185,
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }
