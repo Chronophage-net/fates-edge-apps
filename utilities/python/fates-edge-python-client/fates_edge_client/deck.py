@@ -138,7 +138,7 @@ def _transform_region_data(raw: Dict) -> Dict:
             if card.get('what_they_ask'):
                 meaning += f" [Asks: {card['what_they_ask']}]"
             if card.get('debt'):
-                meaning += f" [Debt: {card['debt']}]"
+                meaning += f" [Bound by: {card['debt']}]"
             if card.get('price'):
                 meaning += f" [Price: {card['price']}]"
             if card.get('curse_cost'):
