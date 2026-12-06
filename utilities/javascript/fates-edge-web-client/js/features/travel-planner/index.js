@@ -569,14 +569,22 @@ function stripHtml(str) {
 // blob that also leaked <em> tags from region flavor text as literal
 // characters since textContent doesn't parse HTML.
 function buildOverallSynthesis(headerLine, legs, aceEffects) {
-    const lines = [`${headerLine} (${legs.length} leg${legs.length === 1 ? '' : 's'})`, ''];
+    const lines = [
+        `${headerLine} (${legs.length} leg${legs.length === 1 ? '' : 's'})`,
+        'Keep one motif across the route; vary the pressure and the kind of Actor from leg to leg.',
+        ''
+    ];
     legs.forEach((leg, i) => {
         const label = leg.legLabel || `Leg ${i + 1}`;
-        lines.push(`${label}:`);
+        lines.push(`${label} — Travel Timer: Club ${getRankName(leg.cards.club.rank)} → ${leg.timerSegments} segments`);
+        lines.push(`  Cards: ${getRankName(leg.cards.spade.rank)}♠ ${getRankName(leg.cards.heart.rank)}♥ ${getRankName(leg.cards.club.rank)}♣ ${getRankName(leg.cards.diamond.rank)}♦; theme: ${leg.themeCard}`);
+        lines.push(`  Source decks: Spade ${leg.spadeSource}; Heart ${leg.heartSource}; Club ${leg.clubSource}; Diamond ${leg.diamondSource}`);
         lines.push(`  Place: ${stripHtml(leg.place)}`);
         lines.push(`  Actor: ${stripHtml(leg.actor)}`);
         lines.push(`  Pressure: ${stripHtml(leg.pressure)}`);
         lines.push(`  Leverage: ${stripHtml(leg.leverage)}`);
+        lines.push('  At the table: give the Actor a want, an offer, and an ask; ordinary or unaware people are valid. Choose a pressure mode and a fiction-led consequence for a miss.');
+        lines.push('  If a track is named, show its starting value, tick trigger, next effect, and rules reference.');
         lines.push('');
     });
     if (aceEffects && aceEffects.length > 0) {
@@ -815,6 +823,12 @@ function generateLeg(sources, legIndex) {
     const diamond = drawSuitCard('diamonds');
 
     const cards = { spade, heart, club, diamond };
+    const themeCard = [spade, heart, club, diamond].reduce((highest, card) => {
+        const rank = POKER_RANK[card.rank] || 0;
+        const highestRank = POKER_RANK[highest.rank] || 0;
+        if (rank !== highestRank) return rank > highestRank ? card : highest;
+        return (SUIT_ORDER[card.suit] || 0) > (SUIT_ORDER[highest.suit] || 0) ? card : highest;
+    });
 
     const place = getCardMeaningFromRegion('spades', spade.rank, sources.spadeData);
     const actor = getCardMeaningFromRegion('hearts', heart.rank, sources.heartData);
@@ -847,6 +861,7 @@ function generateLeg(sources, legIndex) {
         leverage,
         timerSegments,
         timerCard,
+        themeCard: `${getRankName(themeCard.rank)} of ${getSuitName(themeCard.suit)}`,
         synthesis,
         aceEffect,
         aceCount: aces.length,
@@ -898,35 +913,35 @@ async function generateJourneyAsync(startRegion, destRegion, numLegs = 3) {
     };
 
     const legs = [];
-    let totalTimer = 0;
+    let longestLegSegments = 0;
     let highestCardOverall = null;
     let allAceEffects = [];
 
     for (let i = 0; i < numLegs; i++) {
         const leg = generateLeg(sources, i);
         legs.push(leg);
-        totalTimer += leg.timerSegments;
+        longestLegSegments = Math.max(longestLegSegments, leg.timerSegments);
         if (leg.aceEffect) {
             allAceEffects.push(leg.aceEffect);
         }
-        if (!highestCardOverall) {
-            highestCardOverall = leg.cards.spade;
-        } else {
-            const rankA = POKER_RANK[leg.cards.spade.rank] || 0;
-            const rankB = POKER_RANK[highestCardOverall.rank] || 0;
+        for (const card of Object.values(leg.cards)) {
+            const rankA = POKER_RANK[card.rank] || 0;
+            const rankB = POKER_RANK[highestCardOverall?.rank] || 0;
             if (rankA > rankB) {
-                highestCardOverall = leg.cards.spade;
+                highestCardOverall = card;
             } else if (rankA === rankB) {
-                const suitA = SUIT_ORDER[leg.cards.spade.suit] || 0;
-                const suitB = SUIT_ORDER[highestCardOverall.suit] || 0;
+                const suitA = SUIT_ORDER[card.suit] || 0;
+                const suitB = SUIT_ORDER[highestCardOverall?.suit] || 0;
                 if (suitA > suitB) {
-                    highestCardOverall = leg.cards.spade;
+                    highestCardOverall = card;
                 }
             }
         }
     }
 
-    const totalSegments = Math.min(totalTimer, 10);
+    // Retain totalSegments as a legacy field for saved journeys. It now
+    // means the longest individual leg timer; leg timers never add together.
+    const totalSegments = longestLegSegments;
     const overallSynthesis = buildOverallSynthesis(`Journey: ${startRegion} → ${destRegion}`, legs, allAceEffects);
 
     const roles = TRAVEL_ROLES.map(role => ({ ...role, assigned: true }));
@@ -937,6 +952,7 @@ async function generateJourneyAsync(startRegion, destRegion, numLegs = 3) {
         numLegs,
         legs,
         totalSegments,
+        longestLegSegments,
         maxTimer: legs.reduce((max, leg) => Math.max(max, leg.timerSegments), 0),
         overallSynthesis,
         roles,
@@ -951,7 +967,7 @@ async function generateJourneyAsync(startRegion, destRegion, numLegs = 3) {
 
     // Comprehensive logging
     if (typeof logRecordingEvent === 'function') {
-        logRecordingEvent('journey_generated', `🗺️ Journey: ${journey.startRegion} → ${journey.destRegion} (${journey.numLegs} legs, ${journey.totalSegments} segments, ${journey.aceEffects.length} Ace effects)`);
+        logRecordingEvent('journey_generated', `🗺️ Journey: ${journey.startRegion} → ${journey.destRegion} (${journey.numLegs} legs; timers ${legs.map(leg => leg.timerSegments).join('/')}; ${journey.aceEffects.length} Ace effects)`);
         if (allAceEffects.length > 0) {
             const aceSummary = allAceEffects.map(e => `${e.emoji} ${e.text}`).join('; ');
             logRecordingEvent('journey_ace_summary', `♠️ Ace effects: ${aceSummary}`);
@@ -1007,7 +1023,7 @@ async function generateItineraryJourneyAsync(itineraryKey) {
     }
 
     const legs = [];
-    let totalTimer = 0;
+    let longestLegSegments = 0;
     let highestCardOverall = null;
     let allAceEffects = [];
 
@@ -1033,24 +1049,22 @@ async function generateItineraryJourneyAsync(itineraryKey) {
 
         const leg = generateLeg(sources, i);
         legs.push(leg);
-        totalTimer += leg.timerSegments;
+        longestLegSegments = Math.max(longestLegSegments, leg.timerSegments);
         if (leg.aceEffect) allAceEffects.push(leg.aceEffect);
-        if (!highestCardOverall) {
-            highestCardOverall = leg.cards.spade;
-        } else {
-            const rankA = POKER_RANK[leg.cards.spade.rank] || 0;
-            const rankB = POKER_RANK[highestCardOverall.rank] || 0;
+        for (const card of Object.values(leg.cards)) {
+            const rankA = POKER_RANK[card.rank] || 0;
+            const rankB = POKER_RANK[highestCardOverall?.rank] || 0;
             if (rankA > rankB) {
-                highestCardOverall = leg.cards.spade;
+                highestCardOverall = card;
             } else if (rankA === rankB) {
-                const suitA = SUIT_ORDER[leg.cards.spade.suit] || 0;
-                const suitB = SUIT_ORDER[highestCardOverall.suit] || 0;
-                if (suitA > suitB) highestCardOverall = leg.cards.spade;
+                const suitA = SUIT_ORDER[card.suit] || 0;
+                const suitB = SUIT_ORDER[highestCardOverall?.suit] || 0;
+                if (suitA > suitB) highestCardOverall = card;
             }
         }
     }
 
-    const totalSegments = Math.min(totalTimer, 10);
+    const totalSegments = longestLegSegments;
     const overallSynthesis = buildOverallSynthesis(`Worked Itinerary: ${itinerary.name}`, legs, allAceEffects);
 
     const roles = TRAVEL_ROLES.map(role => ({ ...role, assigned: true }));
@@ -1063,6 +1077,7 @@ async function generateItineraryJourneyAsync(itineraryKey) {
         numLegs: legs.length,
         legs,
         totalSegments,
+        longestLegSegments,
         maxTimer: legs.reduce((max, leg) => Math.max(max, leg.timerSegments), 0),
         overallSynthesis,
         roles,
@@ -1074,7 +1089,7 @@ async function generateItineraryJourneyAsync(itineraryKey) {
     currentJourney = journey;
 
     if (typeof logRecordingEvent === 'function') {
-        logRecordingEvent('journey_generated', `🗺️ Worked Itinerary: ${itinerary.name} (${journey.numLegs} legs, ${journey.totalSegments} segments, ${journey.aceEffects.length} Ace effects)`);
+        logRecordingEvent('journey_generated', `🗺️ Worked Itinerary: ${itinerary.name} (${journey.numLegs} legs; timers ${legs.map(leg => leg.timerSegments).join('/')}; ${journey.aceEffects.length} Ace effects)`);
         legs.forEach((leg) => {
             logRecordingEvent('journey_leg', `${leg.legLabel}: Place: ${leg.place} | Actor: ${leg.actor} | Pressure: ${leg.pressure} | Leverage: ${leg.leverage} | Timer: ${leg.timerSegments} segments`);
         });
@@ -1257,7 +1272,7 @@ export async function render(el) {
                 <div id="travel-journey-synthesis" style="margin-top:0.8rem;background:var(--bg3);padding:0.8rem 1rem;border-radius:var(--radius);border-inline-start:4px solid var(--gold);white-space:pre-wrap;"></div>
                 <div id="travel-timer-result" style="margin-top:0.5rem;display:none;background:var(--bg3);padding:0.5rem 1rem;border-radius:var(--radius);border-inline-start:4px solid var(--gold);"></div>
                 <div style="margin-top:0.5rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
-                    <button class="btn btn-sm btn-primary" id="travel-add-timer-btn" data-i18n="feature.travel-planner.addTimer">⏱️ Add Timer</button>
+                    <button class="btn btn-sm btn-primary" id="travel-add-timer-btn">⏱️ Add Leg Timers</button>
                     <button class="btn btn-sm btn-secondary" id="travel-copy-btn" data-i18n="feature.travel-planner.copySummary">📋 Copy Summary</button>
                     <button class="btn btn-sm btn-secondary" id="travel-export-btn" data-i18n="feature.travel-planner.export">📤 Export</button>
                     <button class="btn btn-sm btn-secondary" id="travel-import-btn" data-i18n="feature.travel-planner.import">📥 Import</button>
@@ -1551,30 +1566,20 @@ function handleAddTimer() {
         showToast(i18nText("feature.travel-planner.noJourneyToAddTimerFrom", null, "No journey to add timer from."), 'error');
         return;
     }
-    const timerName = `Travel: ${currentJourney.startRegion} → ${currentJourney.destRegion}`;
-    const segments = currentJourney.totalSegments || 6;
-    
-    import('@features/timers/index.js').then(module => {
-        if (module.openTimerEditor) {
-            module.openTimerEditor({
-                name: timerName,
-                segments: segments,
-                current: 0
-            });
-            showToast(i18nText("feature.travel-planner.openingTimerEditor", null, "⏱️ Opening Timer Editor..."), 'info');
-        } else {
-            const createdTimer = addTimer({ name: timerName, segments, current: 0 });
-            document.dispatchEvent(new CustomEvent('timer-added', { detail: { timer: createdTimer } }));
-            showToast(i18nText("feature.travel-planner.timerCreatedValueValueSegments", { value0: createdTimer.name, value1: segments }, "⏱️ Timer created: {{value0}} ({{value1}} segments)"), 'success');
-        }
-    }).catch(() => {
-        const createdTimer = addTimer({ name: timerName, segments, current: 0 });
-        document.dispatchEvent(new CustomEvent('timer-added', { detail: { timer: createdTimer } }));
-        showToast(i18nText("feature.travel-planner.timerCreatedValueValueSegments", { value0: createdTimer.name, value1: segments }, "⏱️ Timer created: {{value0}} ({{value1}} segments)"), 'success');
+    const created = currentJourney.legs.map((leg, index) => {
+        const label = leg.legLabel || `Leg ${index + 1}`;
+        const timer = addTimer({
+            name: `Travel ${index + 1}: ${label}`,
+            segments: leg.timerSegments,
+            current: 0
+        });
+        document.dispatchEvent(new CustomEvent('timer-added', { detail: { timer } }));
+        return timer;
     });
+    showToast(`⏱️ Created ${created.length} separate leg timer${created.length === 1 ? '' : 's'}.`, 'success');
 
     if (typeof logRecordingEvent === 'function') {
-        logRecordingEvent('travel_timer_created', `Timer created: ${timerName} (${segments} segments)`);
+        logRecordingEvent('travel_timers_created', created.map(timer => `${timer.name} (${timer.segments} segments)`).join('; '));
     }
 }
 
@@ -1718,7 +1723,7 @@ function displayJourney(journey) {
     if (meta) {
         meta.innerHTML = `
             <span>Legs: ${journey.numLegs}</span>
-            <span style="margin-inline-start:1rem;">Total Timer: ${journey.totalSegments} segments</span>
+            <span style="margin-inline-start:1rem;">Separate leg timers: ${journey.legs.map(leg => leg.timerSegments).join(' / ')} segments</span>
             <span style="margin-inline-start:1rem;">Highest Card: ${journey.highestCard}</span>
             ${journey.itineraryName ? '' : `
                 <span style="margin-inline-start:1rem;">♣ Pressure from: ${journey.policedRoute ? journey.destRegion + ' (policed)' : 'The Wilds'}</span>
@@ -1736,7 +1741,7 @@ function displayJourney(journey) {
             <div style="background:var(--bg2);border-radius:var(--radius);padding:0.8rem;margin-bottom:0.5rem;border-inline-start:4px solid ${hasAce ? 'var(--gold)' : 'var(--border)'};">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
                     <strong style="font-size:1rem;">${leg.legLabel ? `Leg ${idx+1}: ${leg.legLabel}` : `Leg ${idx+1}`}</strong>
-                    <span style="font-size:0.8rem;color:var(--text3);">Timer: ${leg.timerSegments} segments (${leg.timerCard})</span>
+                    <span style="font-size:0.8rem;color:var(--text3);">Travel Timer: Club ${getRankName(leg.cards.club.rank)} → ${leg.timerSegments} segments</span>
                 </div>
                 ${leg.legFlavor ? `<div style="font-size:0.8rem;font-style:italic;color:var(--text2);margin-top:0.15rem;">${leg.legFlavor}</div>` : ''}
                 ${hasAce ? `
@@ -1767,7 +1772,7 @@ function displayJourney(journey) {
                     </div>
                 </div>
                 <div style="margin-top:0.2rem;font-size:0.75rem;color:var(--text3);">
-                    Cards: ${getRankName(leg.cards.spade.rank)}♠ ${getRankName(leg.cards.heart.rank)}♥ ${getRankName(leg.cards.club.rank)}♣ ${getRankName(leg.cards.diamond.rank)}♦
+                    Cards: ${getRankName(leg.cards.spade.rank)}♠ ${getRankName(leg.cards.heart.rank)}♥ ${getRankName(leg.cards.club.rank)}♣ ${getRankName(leg.cards.diamond.rank)}♦ · Theme: ${leg.themeCard}
                 </div>
             </div>
         `}).join('');
@@ -1783,9 +1788,8 @@ function displayJourney(journey) {
         if (journey.totalSegments > 0) {
             timerResult.style.display = 'block';
             timerResult.innerHTML = `
-                <strong>⏱️ Suggested Travel Timer:</strong> ${journey.totalSegments} segments 
-                (based on the Club card from each leg, combined).
-                <span style="font-size:0.8rem;color:var(--text3);">Click "Add Timer" to create.</span>
+                <strong>⏱️ Suggested timers:</strong> one per leg (${journey.legs.map(leg => `${leg.timerSegments}`).join(' / ')} segments).
+                <span style="font-size:0.8rem;color:var(--text3);">Click "Add Leg Timers" to create them separately.</span>
             `;
         } else {
             timerResult.style.display = 'none';
@@ -1809,7 +1813,7 @@ function renderHistory() {
         <div style="padding:0.3rem 0;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:0.3rem;align-items:center;">
             <span style="color:var(--text3);font-size:0.7rem;">[${new Date(j.timestamp).toLocaleTimeString()}]</span>
             <span style="font-weight:500;">${j.startRegion} → ${j.destRegion}</span>
-            <span style="font-size:0.8rem;color:var(--text2);">(${j.numLegs} legs, ${j.totalSegments} segments)</span>
+            <span style="font-size:0.8rem;color:var(--text2);">(${j.numLegs} legs; timers ${j.legs.map(leg => leg.timerSegments).join('/')})</span>
             ${aceCount > 0 ? `<span style="color:var(--gold);font-size:0.8rem;">♠️ ${aceCount} Ace</span>` : ''}
             <button class="btn btn-xs btn-ghost" data-journey-index="${realIdx}" style="margin-inline-start:auto;">👁️ View</button>
         </div>
@@ -1839,7 +1843,7 @@ function generateJourneySummary(journey) {
         : `Journey from ${journey.startRegion} to ${journey.destRegion}`;
     let summary = `${headerLabel}\n`;
     summary += `Legs: ${journey.numLegs}\n`;
-    summary += `Total Timer: ${journey.totalSegments} segments\n`;
+    summary += `Separate leg timers: ${journey.legs.map(leg => leg.timerSegments).join(' / ')} segments\n`;
     if (journey.aceEffects && journey.aceEffects.length > 0) {
         summary += `♠️ Ace Effects (The Hollow's Attention):\n`;
         journey.aceEffects.forEach(e => summary += `  ${e.emoji || '🃏'} ${stripHtml(e.text || 'The Hollow takes notice.')}\n`);
