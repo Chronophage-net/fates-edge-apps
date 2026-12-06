@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-06T19:55:11.914Z",
+  "generated": "2026-12-06T20:16:52.008Z",
   "documents": [
     {
       "id": "srd",
@@ -242,6 +242,11 @@
           "file": "GM-_-Guide-_-App-_-K-_-Patron-_-Quick-_-Reference.html",
           "label": "Appendix K",
           "title": "Patron Quick Reference"
+        },
+        {
+          "file": "GM-_-Guide-_-App-_-L-_-Making-_-a-_-Region-_-Your-_-Campaign-_-Setting.html",
+          "label": "Appendix L",
+          "title": "Making a Region Your Campaign Setting"
         }
       ]
     },
