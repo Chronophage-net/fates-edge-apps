@@ -28,27 +28,27 @@
 <li><strong>Runekeeper (Rites):</strong> Structured magic through a Patron's Codex. Risk of Obligation.</li>
 <li><strong>Invoker (Symbols):</strong> Ritual magic through consecrated Symbols. Slow but safe; can be forced.</li>
 <li><strong>Cantor (Songs):</strong> Perform Low Rites as songs. Risk of Corruption.</li>
-<li><strong>Witchcraft (Hedge Magic):</strong> Subtle, low-cost magic through thresholds and knots. No resource tracking.</li>
+<li><strong>Witchcraft (Hedge Magic):</strong> Subtle, low-cost magic through thresholds and knots. No universal resource track; Full Rituals may set Promise Timers.</li>
 <li><strong>Summoning:</strong> Bind and command spirits. Risk of the Leash.</li>
 </ul>
 <section class="level2" id="six-paths-at-a-glance">
 <h3>The Six Paths at a Glance</h3>
+<p>Every path answers the same five questions: how you get it, what you do, how long it takes, what it costs, and what happens when the cost fills up.</p>
 <div class="table-wrap">
 <div class="table-scroll"><table>
 <thead>
-<tr><th>Path</th><th>Prerequisite</th><th>Roll Skill</th><th>Risk Track</th></tr>
+<tr><th>Path &amp; access</th><th>What you do</th><th>Time</th><th>Cost</th><th>When it fills</th></tr>
 </thead>
 <tbody>
-<tr><td><span class="badge badge-blue">Caster</span></td><td>Spellcraft (6 XP)</td><td>Arcana</td><td>Backlash (1s)</td></tr>
-<tr><td><span class="badge badge-gold">Runekeeper</span></td><td>Familiar + Codex</td><td>Lore</td><td>Obligation (per Rite)</td></tr>
-<tr><td><span class="badge badge-gold">Invoker</span></td><td>Patron's Symbol</td><td>Lore</td><td>Obligation + Symbol Compromise</td></tr>
-<tr><td><span class="badge badge-purple">Cantor</span></td><td>Cantor's Path (8 XP)</td><td>Performance + Lore</td><td>Corruption (Spirit-based track)</td></tr>
-<tr><td><span class="badge badge-green">Witchcraft</span></td><td>Craft of the Hedge (4 XP)</td><td>None (Gifts) / Wits+Lore (Workings)</td><td>None (Gifts); Promise Timers</td></tr>
-<tr><td><span class="badge badge-red">Summoning</span></td><td>Pact-Whisperer (2 XP)</td><td>Spirit + Lore</td><td>Leash (Spirit + TL)</td></tr>
+<tr><td><strong>Caster</strong><br/>Spellcraft (6 XP).</td><td>Weave tags into a spell; roll Attribute + Arcana vs 1 + tags (+2 per dangerous tag).</td><td>2 actions; a one-tag cantrip, 1.</td><td>Backlash on a Partial, a Miss, or a Hit showing two or more 1s.</td><td>No track: each Backlash resolves at once.</td></tr>
+<tr><td><strong>Runekeeper (cleric or warlock)</strong><br/>Familiar + Codex (6 XP), bound to one Patron. High Rites from Tier III.</td><td>Invoke a listed Rite; roll Attribute + Lore vs max(cost – Spirit, tier).</td><td>1 action.</td><td>The Rite's Obligation, tracked per Patron.</td><td>Over Capacity (Spirit + Presence): 1 Fatigue per segment over and no new Rites until back within it.</td></tr>
+<tr><td><strong>Invoker</strong><br/>A Patron's Symbol (4 XP each); carry several. High Rites from Tier III.</td><td>Display the Symbol and perform the ritual; roll Attribute + Lore.</td><td>Adjusted DV + 1 rounds. Crack the Seal: 1 action.</td><td>Obligation, –1 with the Symbol shown. Crack the Seal: double, and the Symbol is Compromised.</td><td>As Runekeeper.</td></tr>
+<tr><td><strong>Cantor</strong><br/>Cantor's Path (8 XP). Low Rites as Songs; Standard with High Cantor.</td><td>Sing the Rite; roll Lore + Performance.</td><td>Resolves at the start of your next turn; Push or High Cantor for now.</td><td>Corruption segments (timer size = Spirit) for Pushes, Resonant Rites, and occult SB.</td><td>Bloom: a boon and a burden from the last Patron sung; reset to max(0, Tier – 1).</td></tr>
+<tr><td><strong>Witchcraft</strong><br/>Craft of the Hedge (4 XP). No Patron needed.</td><td>Hedge Gifts with no roll; Quick Workings and Full Rituals with a roll.</td><td>Gifts and Workings: 1 action. Rituals: Significant Time.</td><td>Gifts: none. Workings: their stated consequences. Rituals: a named price, often a Promise Timer.</td><td>A full Promise Timer: the price comes due.</td></tr>
+<tr><td><strong>Summoning</strong><br/>Pact-Whisperer + a Pactwright (4 XP or more).</td><td>Call a spirit, Bind it (1 Boon or 1 Fatigue), and command it.</td><td>Call: 1 action. Quick Commands are free.</td><td>Leash ticks (size = Cap + Spirit) for Harm, unnatural orders, split focus, and wards.</td><td>The spirit acts once on its nature, then departs or turns hostile.</td></tr>
 </tbody>
 </table></div>
 </div>
-<p class="text-muted text-xs">The final two columns in the source table ("Roll Skill" and "Risk Track" for Invoker and Cantor) were partially truncated in the original layout; "Symbol Compromise" and "Corruption (Spirit-based track)" are reconstructed from the fuller rules text below rather than quoted verbatim.</p>
 </section>
 <section class="level2" id="caster-freeform">
 <h3>Caster (Freeform / Weave &amp; Cast)</h3>
@@ -66,7 +66,7 @@
 <li><strong>Weave (Action):</strong> Describe the spell and choose its tags.</li>
 <li><strong>Cast (Action):</strong> Roll Attribute (usually Wits or Spirit) + Arcana. The GM sets DV based on the tags.</li>
 </ol>
-<p><strong>Cantrip:</strong> A spell with a single tag can be cast as a Cantrip: one roll, standard action, no Weave phase. Cannot bypass wards or create large-scale effects.</p>
+<p><strong>Cantrip:</strong> A spell with a single tag can be cast as a Cantrip: one roll, 1 action, no Weave phase. Cannot bypass wards or create large-scale effects.</p>
 </section>
 <section class="level3" id="spell-dv">
 <h4>Spell DV</h4>
@@ -78,28 +78,47 @@
 <p>On a Partial or Miss, or on a Hit that shows two or more 1s, the GM applies backlash colored by the dominant element(s). See <a href="magic.html#backlash-free-casting">Backlash (Free Casting)</a> for details.</p>
 </section>
 </section>
+<section class="level2" id="backlash-free-casting">
+<h3>Backlash (Free Casting)</h3>
+<p>Backlash is the unpredictable fallout from shaping raw magic. It occurs on a Partial or Miss, or on a Hit that shows two or more 1s.</p>
+<section class="level3" id="backlash-menu">
+<h4>Backlash Menu (choose one on Partial, two on Miss)</h4>
+<div class="panel panel-red">
+<ul>
+<li><strong>Position Shift:</strong> Your Position worsens by one step for your current or next action.</li>
+<li><strong>Fleeting Harm/Condition:</strong> Minor injury (1 Fatigue or Harm 1) or a temporary Condition (Dazed, Singed, Disoriented).</li>
+<li><strong>Exposure/Noise:</strong> Draws unwanted attention — guards alerted, a door slams, a rival notices.</li>
+<li><strong>Resource Drain:</strong> Lose a component, a tool wears out, or mark 1 Fatigue.</li>
+<li><strong>Collateral Spark:</strong> A nearby ally, object, or environmental feature is threatened (GM describes).</li>
+</ul>
+</div>
+<p class="text-sm text-muted">All backlash is colored by the dominant element(s) used in the spell. See the Elemental Backlash table referenced elsewhere in the tags &amp; effects rules.</p>
+</section>
+</section>
 <section class="level2" id="runekeeper-rites">
 <h3>Runekeeper (Rites)</h3>
 <p>Runekeepers bind structured magic through a Codex and a Thiasos (familiar spirit). They specialize in reliable, thematic magic.</p>
+<p>Clerics and warlocks are both Runekeepers. The build is the same; only the relationship to the Patron differs: a cleric's bond is devotion through a faith, a warlock's is a pact on a scholar's terms.</p>
 <section class="level3" id="runekeeper-requirements">
 <h4>Requirements</h4>
 <ul>
 <li>Bond to a single Patron.</li>
 <li>Thiasos (Familiar talent, 2 XP): Enables Patron's Gift.</li>
 <li>Codex (4 XP): Grants access to the Patron's Rites and starts the Obligation ledger.</li>
+<li>High Rites require Tier III.</li>
 </ul>
 </section>
 <section class="level3" id="invoking-a-rite">
 <h4>Invoking a Rite</h4>
 <ol>
 <li>Declare the Rite (1 action).</li>
-<li>Mark the Rite's Obligation cost (listed in the rite description, e.g., <code>Obligation: 6 segments</code>).</li>
+<li>Mark the Rite's Obligation cost (listed in the rite description, e.g., <code>Mark +1 Obligation</code>).</li>
 <li>If the Rite calls for a roll, roll Attribute + Lore. The GM sets DV using the formula:
 <p><code>DV = max(Obligation Cost − Spirit, Rite Tier)</code></p>
 <p>where Rite Tier is 1 for Low, 2 for Standard, 3 for High/Epic.</p>
 </li>
 </ol>
-<p><strong>Push It:</strong> Mark +1 additional Obligation to increase duration, range, or potency.</p>
+<p><strong>Push It:</strong> Take the Rite's listed Push option and pay its cost. If a Rite lists none, mark +1 additional Obligation for +1 die or +1 Effect.</p>
 </section>
 <section class="level3" id="patrons-gift-imbuement">
 <h4>Patron's Gift (Imbuement)</h4>
@@ -119,10 +138,10 @@
 <section class="level3" id="ritual-invocation">
 <h4>Ritual Invocation</h4>
 <ol>
-<li>Display the Symbol (must be visible).</li>
-<li>Perform the Rite. Takes DV + 1 rounds (Significant Time), where DV is calculated as above.</li>
-<li>Mark the Rite's Obligation cost (listed).</li>
-<li>If the Symbol is displayed openly during the ritual, reduce DV by 1 (minimum 1) and the Obligation cost by 1 (minimum 0). Use the adjusted DV for ritual time.</li>
+<li><strong>Display the Symbol.</strong> It must be openly visible; without it, this procedure is unavailable.</li>
+<li><strong>Set the DV</strong> with the Rite formula above, then apply the Symbol benefit: DV –1 (minimum 1) and Obligation cost –1 (minimum 0).</li>
+<li><strong>Perform the ritual.</strong> It takes adjusted DV + 1 rounds (Significant Time). Roll Attribute + Lore against the adjusted DV.</li>
+<li><strong>Mark Obligation</strong> to that Patron: the Rite's listed cost, reduced by the Symbol benefit.</li>
 </ol>
 </section>
 <section class="level3" id="crack-the-seal-instant-cast">
@@ -130,7 +149,8 @@
 <ol>
 <li>Invoke the Rite as 1 action (instead of ritual time).</li>
 <li>Mark double the Rite's listed Obligation cost; if no cost is listed, mark 2 Obligation (3 for a High Rite).</li>
-<li>The Symbol becomes Compromised (inert). Restore it during downtime (Arcana or Lore test, DV 3) or pay 1 XP.</li>
+<li>The Symbol becomes Compromised (inert). The GM may immediately spend 1 SB on a thematic complication.</li>
+<li>Restore it during downtime (Wits + Arcana or Lore, DV 3) or pay 1 XP; see Restoring a Symbol in Rites and Invokers for the results.</li>
 </ol>
 </section>
 <section class="level3" id="borrowed-grace-invoker-talent">
@@ -157,6 +177,10 @@
 <li>On success, the Low Rite effect occurs. No Obligation cost.</li>
 <li>Mark Corruption accumulation (see below).</li>
 </ol>
+</section>
+<section class="level3" id="high-cantor-standard-songs">
+<h4>High Cantor and Standard Songs</h4>
+<p>The <strong>High Cantor</strong> Talent (18 XP) allows you to learn Standard Rites as Songs. A Standard Song resolves instantly; it does not wait until the start of your next turn. This changes its timing, not its access requirements or listed effect. When you sing a Standard Rite as a Song, you may also Push it for additional effect (such as +1 Effect), if the Rite permits. Pay the usual Push cost: mark 1 Fatigue and advance your Corruption Timer by 1 segment.</p>
 </section>
 <section class="level3" id="cantor-push-it">
 <h4>Push It</h4>
@@ -231,11 +255,11 @@
 <h3>Witchcraft (Hedge Magic)</h3>
 <p>Witchcraft is the magic of thresholds, knots, and small favors. It is subtle, low-cost, and accessible to any character who pays attention to the world's edges. Unlike other magical paths, hedge Witchcraft requires no Patron, no Codex, and no universal resource track—just a talent and a willingness to work at the boundaries. Optional Orders and self-altering workings may add their own prices; they do not impose those prices on the Hedge Gifts below.</p>
 <section class="level3" id="two-speeds-of-witchcraft">
-<h4>The Two Speeds of Witchcraft</h4>
-<p>Witchcraft operates at two speeds:</p>
+<h4>The Three Speeds of Witchcraft</h4>
+<p>Witchcraft operates at three speeds:</p>
 <ul>
 <li><strong>Hedge Gifts:</strong> No-roll, no-cost magical effects that work within a limited scope. These are the "short road" of Witchcraft.</li>
-<li><strong>Quick Workings:</strong> Single-action rolls that produce subtle, scene-limited effects. These are the "short road" with a bit more power.</li>
+<li><strong>Quick Workings:</strong> Single-action rolls that produce subtle, scene-limited effects. These are the middle road.</li>
 <li><strong>Full Rituals:</strong> Extended workings that require Significant Time, a threshold, and often a witness. These are the "long road" of Witchcraft.</li>
 </ul>
 </section>
@@ -353,16 +377,17 @@
 </section>
 <section class="level2" id="obligation-runekeepers-invokers">
 <h3>Obligation (Runekeepers and Invokers)</h3>
-<p>Obligation measures a Patron's claim on a character. Track it per Patron. The default Obligation capacity is:</p>
+<p>Obligation measures a Patron's claim on a character. Track it per Patron; Capacity applies to the total across all Patrons. The default Obligation capacity is:</p>
 <p><code>Capacity = Spirit + Presence</code></p>
 <section class="level3" id="marking-obligation">
 <h4>Marking Obligation</h4>
 <p>Obligation is marked according to the specific Rite or action:</p>
 <ul>
-<li>Invoking a Rite (Runekeeper or Invoker): mark the Rite's listed Obligation cost (e.g., <code>Obligation: 6</code>).</li>
-<li>Pushing a Rite: mark +1 additional Obligation (added to the Rite's base cost).</li>
+<li>Invoking a Rite (Runekeeper or Invoker): mark the Rite's listed Obligation cost (e.g., <code>Mark +1 Obligation</code>).</li>
+<li>Pushing a Rite: pay the Rite's listed Push cost, or +1 additional Obligation if none is listed.</li>
 <li>Crack the Seal: mark double the Rite's listed Obligation cost; if no cost is listed, mark 2 Obligation (3 for a High Rite).</li>
 <li>Using Rites from two different Patrons in the same scene: mark +1 Obligation to the second Patron.</li>
+<li>Invoker Symbol modifiers (a Neglected Symbol, carrying four or more Symbols, displaying a rival's Symbol): see Rites and Invokers.</li>
 </ul>
 </section>
 <section class="level3" id="obligation-overflow">
@@ -370,7 +395,7 @@
 <p>If your total Obligation (across all Patrons) exceeds your Capacity:</p>
 <ul>
 <li>Mark 1 Fatigue per segment over Capacity.</li>
-<li>You cannot invoke new Rites or perform Patron rituals until Obligation is reduced below Capacity.</li>
+<li>You cannot invoke new Rites or perform Patron rituals until the total is back within Capacity.</li>
 </ul>
 </section>
 <section class="level3" id="clearing-obligation">
@@ -380,29 +405,16 @@
 <li><strong>On-screen (Focused Devotion talent, 3–5 XP):</strong> Once per scene, spend 1 Boon to clear 1 segment (cannot clear segments accrued in the same scene).</li>
 </ul>
 </section>
-</section>
-<section class="level2" id="backlash-free-casting">
-<h3>Backlash (Free Casting)</h3>
-<p>Backlash is the unpredictable fallout from shaping raw magic. It occurs on a Partial or Miss, or on a Hit that shows two or more 1s.</p>
-<section class="level3" id="backlash-menu">
-<h4>Backlash Menu (choose one on Partial, two on Miss)</h4>
-<div class="panel panel-red">
-<ul>
-<li><strong>Position Shift:</strong> Your Position worsens by one step for your current or next action.</li>
-<li><strong>Fleeting Harm/Condition:</strong> Minor injury (1 Fatigue or Harm 1) or a temporary Condition (Dazed, Singed, Disoriented).</li>
-<li><strong>Exposure/Noise:</strong> Draws unwanted attention — guards alerted, a door slams, a rival notices.</li>
-<li><strong>Resource Drain:</strong> Lose a component, a tool wears out, or mark 1 Fatigue.</li>
-<li><strong>Collateral Spark:</strong> A nearby ally, object, or environmental feature is threatened (GM describes).</li>
-</ul>
-</div>
-<p class="text-sm text-muted">All backlash is colored by the dominant element(s) used in the spell. See the Elemental Backlash table referenced elsewhere in the tags &amp; effects rules.</p>
+<section class="level3" id="feeling-the-demand">
+<h4>Feeling the Demand</h4>
+<p>A Runekeeper or Invoker who owes a Patron feels what it wants of them. A Patron has will and intent but no agency: it does not scheme or decide, it wants, and the debt is how the wanting is felt. The more is owed, the more specific the demand. Under half of Capacity, it is a mood or a direction; at half or more, a kind of task; at or over Capacity, a particular act, place, or person, often with a deadline. An Act of Service that answers the felt demand clears Obligation as above.</p>
 </section>
 </section>
 <section class="level2" id="obligation-capacity-overflow-summary">
 <h3>Obligation Capacity and Overflow Summary</h3>
 <p><code>Capacity = Spirit + Presence</code></p>
 <ul>
-<li><strong>Exceeding Capacity:</strong> Mark 1 Fatigue per segment over. Cannot invoke new Rites or perform Patron rituals until reduced.</li>
+<li><strong>Exceeding Capacity:</strong> Mark 1 Fatigue per segment over. Cannot invoke new Rites or perform Patron rituals until the total is back within Capacity.</li>
 <li><strong>Clearing:</strong> Act of Service (off-screen, 1 segment) or Focused Devotion talent (on-screen, 1 Boon per segment).</li>
 </ul>
 </section>
