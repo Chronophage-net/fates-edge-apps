@@ -13,7 +13,7 @@
  * (used by Cantors), while remaining backward‑compatible with older tier
  * names (Basic, Advanced, Master, Epic, Cantrip).
  * 
- * NEW: Patron's Gifts (Imbuement) for Runekeepers with Familiar (Thiasos) only,
+ * NEW: Patron's Gifts (Imbuement) for Runekeepers with a Familiar (Thiasos) or a Codex,
  * and Borrowed Grace for Invokers carrying Symbols.
  *
  * ────────────────────────────────────────────────────────────────────────
@@ -303,7 +303,9 @@ function isRiteKnown(char, patronId, riteName) {
 function hasAccessToPatronGifts(char) {
     if (!char) return false;
     if (char.magicPath === 'runekeeper') {
-        return (char.learnedTalents || []).includes('familiar');
+        // A Familiar alone or a Codex alone grants the Patron's Gift.
+        const talents = char.learnedTalents || [];
+        return talents.includes('familiar') || talents.includes('codex');
     }
     if (char.magicPath === 'invoker') {
         return (char.symbols || []).length > 0;
@@ -314,7 +316,9 @@ function hasAccessToPatronGifts(char) {
 function hasAccessToRites(char) {
     if (!char) return false;
     if (char.magicPath === 'runekeeper') {
-        return (char.learnedTalents || []).includes('codex');
+        // Every Rite, Low included, needs both a Familiar and a Codex.
+        const talents = char.learnedTalents || [];
+        return talents.includes('familiar') && talents.includes('codex');
     }
     if (char.magicPath === 'invoker') {
         return (char.symbols || []).length > 0;
@@ -579,11 +583,6 @@ function renderPatronGiftsForSinglePatron(char, patronData, path, characterId) {
     const effect = safeString(gift.effect || '');
     const costDesc = safeString(gift.cost || '+1 Obligation');
 
-    const costOptionsHtml = `
-        <option value="boon" data-i18n="feature.spellcraft.components.rites.1Boon">1 Boon</option>
-        <option value="fatigue" data-i18n="feature.spellcraft.components.rites.1Fatigue">1 Fatigue</option>
-    `;
-
     const isCompromised = isInvoker && (char.compromisedSymbols || []).includes(patronId);
     const borrowedGraceUsed = !!(char.sceneFlags && char.sceneFlags.borrowedGrace);
 
@@ -608,17 +607,14 @@ function renderPatronGiftsForSinglePatron(char, patronData, path, characterId) {
                     ${isRunekeeper ? `
                         <button class="btn btn-xs btn-primary" onclick="window.usePatronGift('${patronId}', '${characterId}')" style="font-size:0.6rem;">Use Gift</button>
                     ` : `
-                        <select id="gift-${patronId}-cost" style="font-size:0.6rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.05rem 0.2rem;" ${borrowedGraceUsed ? 'disabled' : ''}>
-                            ${costOptionsHtml}
-                        </select>
-                        <button class="btn btn-xs ${borrowedGraceUsed ? 'btn-secondary' : 'btn-gold'}" ${borrowedGraceUsed ? 'disabled' : ''} onclick="window.useBorrowedGrace('${patronId}', document.getElementById('gift-${patronId}-cost').value, '${characterId}')" style="font-size:0.6rem;">
+                        <button class="btn btn-xs ${borrowedGraceUsed ? 'btn-secondary' : 'btn-gold'}" ${borrowedGraceUsed ? 'disabled' : ''} onclick="window.useBorrowedGrace('${patronId}', 'boon', '${characterId}')" style="font-size:0.6rem;">
                             ${borrowedGraceUsed ? '✓ Used this scene' : 'Invoke Borrowed Grace'}
                         </button>
                     `}
                 </div>
             </div>
             <div style="font-size:0.55rem;color:var(--text3);margin-top:0.1rem;">
-                ${isRunekeeper ? 'Patron\'s Gift is an Imbuement: once per scene, touch an item to gain +1 die to a thematic skill and a special benefit. Costs +1 Obligation.' : 'Borrowed Grace: once per scene, spend 1 Boon or 1 Fatigue, mark +1 Obligation, and gain the Symbol\'s Gift effect. Works at −1 die if the Symbol is Compromised. Use "🎬 New Scene" above to reset.'}
+                ${isRunekeeper ? 'Patron\'s Gift is an Imbuement: once per scene, touch an item to gain +1 die to a thematic skill and a special benefit. Needs a Familiar or a Codex. Costs +1 Obligation.' : 'Borrowed Grace: once per scene, spend 1 Boon, mark +1 Obligation, and gain the Symbol\'s Gift effect. Works at −1 die if the Symbol is Compromised. Use "🎬 New Scene" above to reset.'}
             </div>
         </div>
     `;
@@ -900,8 +896,8 @@ window.usePatronGift = async function(patronId, characterId) {
         showToast(i18nText("feature.spellcraft.components.rites.onlyRunekeepersCanUsePatronSGift", null, "Only Runekeepers can use Patron's Gift."), 'error');
         return;
     }
-    if (!(char.learnedTalents || []).includes('familiar')) {
-        showToast(i18nText("feature.spellcraft.components.rites.youNeedAFamiliarThiasosToUse", null, "You need a Familiar (Thiasos) to use Patron's Gift."), 'error');
+    if (!hasAccessToPatronGifts(char)) {
+        showToast(i18nText("feature.spellcraft.components.rites.youNeedAFamiliarThiasosToUse", null, "You need a Familiar (Thiasos) or a Codex to use Patron's Gift."), 'error');
         return;
     }
 
@@ -972,26 +968,15 @@ window.useBorrowedGrace = async function(patronId, costType, characterId = 'defa
 
     const isCompromised = (char.compromisedSymbols || []).includes(patronId);
 
-    // Deduct cost (Boon or Fatigue)
-    if (costType === 'boon') {
-        const boons = char.boons || 0;
-        if (boons < 1) {
-            showToast(i18nText("feature.spellcraft.components.rites.notEnoughBoonsNeed1Boon", null, "Not enough Boons! Need 1 Boon."), 'error');
-            return;
-        }
-        char.boons = boons - 1;
-    } else if (costType === 'fatigue') {
-        const fatigue = char.fatigue || 0;
-        const maxFatigue = char.attributes?.body || 1;
-        if (fatigue >= maxFatigue) {
-            showToast(i18nText("feature.spellcraft.components.rites.fatigueTrackIsFull", null, "Fatigue track is full!"), 'error');
-            return;
-        }
-        char.fatigue = fatigue + 1;
-    } else {
-        showToast(i18nText("feature.spellcraft.components.rites.invalidCostTypeChooseBoonOrFatigue", null, "Invalid cost type. Choose boon or fatigue."), 'error');
+    // Borrowed Grace costs 1 Boon to activate (and marks Obligation below).
+    // There is no Fatigue alternative; costType is kept for old callers.
+    costType = 'boon';
+    const boons = char.boons || 0;
+    if (boons < 1) {
+        showToast(i18nText("feature.spellcraft.components.rites.notEnoughBoonsNeed1Boon", null, "Not enough Boons! Need 1 Boon."), 'error');
         return;
     }
+    char.boons = boons - 1;
 
     // Apply Obligation (+1)
     const currentObligation = getPatronObligation(char.id, patronId);
@@ -1095,6 +1080,12 @@ window.learnRite = function(patronId, riteIndex, characterId = 'default-characte
     if (!char.rites) char.rites = [];
     if (isRiteKnown(char, patronId, riteName)) {
         showToast(i18nText("feature.spellcraft.components.rites.valueIsAlreadyKnown", { value0: riteName }, "\"{{value0}}\" is already known."), 'info');
+        return;
+    }
+
+    // Runekeepers need both a Familiar and a Codex for any Rite, Low included.
+    if (char.magicPath === 'runekeeper' && !hasAccessToRites(char)) {
+        showToast(i18nText("feature.spellcraft.components.rites.riteNeedsFamiliarAndCodex", null, "Rites need both a Familiar (Thiasos) and a Codex."), 'error');
         return;
     }
 
