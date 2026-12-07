@@ -68,7 +68,7 @@ const CROWN_POSITIONS = [
 
 const ACE_EFFECTS = {
     generic: [
-        { emoji: '👻', text: 'The Hollow takes notice. A pale figure watches from the corner of your eye.' },
+        { emoji: '👻', text: 'A pale figure watches from the corner of your eye; it is gone when you turn.' },
         { emoji: '🔔', text: 'A bell rings without being struck. The ninth chime is silent.' },
         { emoji: '🌫️', text: 'Mist rolls in, carrying whispers of a debt unpaid.' },
         { emoji: '🕯️', text: 'A candle gutters and relights itself, burning blue.' },
@@ -519,7 +519,7 @@ function drawCards(deck, count, regionName) {
     const aces = drawn.filter(c => c.rank === 'A' && !c.isJoker);
     if (aces.length > 0 && regionName) {
         aceEffect = getAceEffect(regionName, aces[0]);
-        synthesis += `\n\n♠️ **Ace Effect:** ${aceEffect.emoji} ${aceEffect.text}`;
+        synthesis += `\n\n**Ace omen:** ${aceEffect.emoji} ${aceEffect.text}`;
     }
 
     return { cards: drawn, synthesis, aceEffect, deckRemaining: deck.length };
@@ -559,7 +559,7 @@ function drawCrownSpread(deck, regionName) {
     const aces = mainCards.filter(c => c.rank === 'A' && !c.isJoker);
     if (aces.length > 0 && regionName) {
         aceEffect = getAceEffect(regionName, aces[0]);
-        result.synthesis += `\n\n♠️ **Ace Effect:** ${aceEffect.emoji} ${aceEffect.text}`;
+        result.synthesis += `\n\n**Ace omen:** ${aceEffect.emoji} ${aceEffect.text}`;
     }
 
     return {

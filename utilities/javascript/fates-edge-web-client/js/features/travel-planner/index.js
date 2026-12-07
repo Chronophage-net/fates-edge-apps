@@ -21,7 +21,8 @@
  *   The Club sets the leg's timer (2-5 -> 4 segments, 6-10 -> 6,
  *   J/Q/K -> 8, A -> 10 -- see "Rank and Severity"). The highest card
  *   sets the leg's theme.
- *   An Ace draws the Hollow's attention (+1 SB). A face card (J/Q/K) is a
+ *   Only the Ace of Clubs summons the Hollow (+1 SB), with regional suit
+ *   variants. Other Aces may introduce an uncanny regional omen. A face card
  *   person or personified force with agency, not just a high number (see
  *   "Card Faces: The Court as Character").
  *
@@ -480,7 +481,7 @@ const ACE_EFFECTS = {
         { emoji: '🕊️', text: 'A fae courier passes you without a word. They carry a message meant for you.' }
     ],
     aelaerem: [
-        { emoji: '🍎', text: 'The Hollow walks beside you. The ninth step is yours.' },
+        { emoji: '🍎', text: 'A path opens one step beyond the count; the grass closes behind you.' },
         { emoji: '🐦', text: 'The watch-geese are silent. Something is coming.' },
         { emoji: '🌾', text: 'A scarecrow stands in the middle of the road. It turns to face you.' }
     ],
@@ -576,8 +577,9 @@ function buildOverallSynthesis(headerLine, legs, aceEffects) {
     ];
     legs.forEach((leg, i) => {
         const label = leg.legLabel || `Leg ${i + 1}`;
+        const highCard = getLegThemeCard(leg);
         lines.push(`${label} — Travel Timer: Club ${getRankName(leg.cards.club.rank)} → ${leg.timerSegments} segments`);
-        lines.push(`  Cards: ${getRankName(leg.cards.spade.rank)}♠ ${getRankName(leg.cards.heart.rank)}♥ ${getRankName(leg.cards.club.rank)}♣ ${getRankName(leg.cards.diamond.rank)}♦; theme: ${leg.themeCard}`);
+        lines.push(`  Cards: ${getRankName(leg.cards.spade.rank)}♠ ${getRankName(leg.cards.heart.rank)}♥ ${getRankName(leg.cards.club.rank)}♣ ${getRankName(leg.cards.diamond.rank)}♦; theme: ${getSuitTheme(highCard.suit)} (highest card ${getSuitSymbol(highCard.suit)}${highCard.rank})`);
         lines.push(`  Source decks: Spade ${leg.spadeSource}; Heart ${leg.heartSource}; Club ${leg.clubSource}; Diamond ${leg.diamondSource}`);
         lines.push(`  Place: ${stripHtml(leg.place)}`);
         lines.push(`  Actor: ${stripHtml(leg.actor)}`);
@@ -588,8 +590,8 @@ function buildOverallSynthesis(headerLine, legs, aceEffects) {
         lines.push('');
     });
     if (aceEffects && aceEffects.length > 0) {
-        lines.push("The Hollow's Attention:");
-        aceEffects.forEach(e => lines.push(`  ${e.emoji || '🃏'} ${stripHtml(e.text || 'The Hollow takes notice.')}`));
+        lines.push('Regional Ace omens:');
+        aceEffects.forEach(e => lines.push(`  ${e.emoji || '🃏'} ${stripHtml(e.text || 'A regional omen appears.')}`));
     }
     return lines.join('\n').trimEnd();
 }
@@ -600,6 +602,20 @@ function getRankName(rank) {
 
 function getSuitName(suit) {
     return SUIT_NAMES[suit] || suit;
+}
+
+function getSuitTheme(suit) {
+    return { spades: 'Place', hearts: 'Actor', clubs: 'Pressure', diamonds: 'Leverage' }[suit] || 'Scene';
+}
+
+function getLegThemeCard(leg) {
+    if (leg.themeSuit && leg.themeRank) return { suit: leg.themeSuit, rank: leg.themeRank };
+    return Object.values(leg.cards).reduce((highest, card) => {
+        const rank = POKER_RANK[card.rank] || 0;
+        const highRank = POKER_RANK[highest.rank] || 0;
+        if (rank !== highRank) return rank > highRank ? card : highest;
+        return (SUIT_ORDER[card.suit] || 0) > (SUIT_ORDER[highest.suit] || 0) ? card : highest;
+    });
 }
 
 function getSuitSymbol(suit) {
@@ -838,16 +854,15 @@ function generateLeg(sources, legIndex) {
     const timerSegments = getTimerSizeFromRank(club.rank);
     const timerCard = `${getRankName(club.rank)} of Clubs`;
 
-    // "Aces and the Ninth: The Hollow's Attention" -- any Ace in the draw
-    // draws the Hollow's notice (GM gains 1 extra SB), separate from
-    // the region-flavored Ace omen already shown.
+    // Any Ace may add a regional omen. Only the Ace of Clubs invokes the
+    // Hollow, with the stated Theona and Ways Between suit variants.
     const allCards = [spade, heart, club, diamond];
     const aces = allCards.filter(c => c.rank === 'A');
     let aceEffect = null;
     if (aces.length > 0) {
         aceEffect = getAceEffect(sources.aceRegion || sources.spadeLabel, aces[0]);
         if (typeof logRecordingEvent === 'function') {
-            logRecordingEvent('travel_leg_ace', `♠️ Travel Ace Effect: ${aceEffect.emoji} ${aceEffect.text} (Leg ${legIndex + 1}, ${sources.spadeLabel})`);
+            logRecordingEvent('travel_leg_ace', `Travel Ace omen: ${aceEffect.emoji} ${aceEffect.text} (Leg ${legIndex + 1}, ${sources.spadeLabel})`);
         }
     }
 
@@ -862,9 +877,14 @@ function generateLeg(sources, legIndex) {
         timerSegments,
         timerCard,
         themeCard: `${getRankName(themeCard.rank)} of ${getSuitName(themeCard.suit)}`,
+        themeSuit: themeCard.suit,
+        themeRank: themeCard.rank,
         synthesis,
         aceEffect,
         aceCount: aces.length,
+        hollowSummons: aces.filter(card => card.suit === 'clubs'
+            || (card.suit === 'spades' && /theona/i.test(sources.aceRegion || sources.spadeLabel || ''))
+            || (card.suit === 'hearts' && /ways.?between/i.test(sources.aceRegion || sources.spadeLabel || ''))).length,
         legLabel: sources.legLabel || null,
         legFlavor: sources.legFlavor || null,
         spadeSource: sources.spadeLabel,
@@ -970,7 +990,7 @@ async function generateJourneyAsync(startRegion, destRegion, numLegs = 3) {
         logRecordingEvent('journey_generated', `🗺️ Journey: ${journey.startRegion} → ${journey.destRegion} (${journey.numLegs} legs; timers ${legs.map(leg => leg.timerSegments).join('/')}; ${journey.aceEffects.length} Ace effects)`);
         if (allAceEffects.length > 0) {
             const aceSummary = allAceEffects.map(e => `${e.emoji} ${e.text}`).join('; ');
-            logRecordingEvent('journey_ace_summary', `♠️ Ace effects: ${aceSummary}`);
+            logRecordingEvent('journey_ace_summary', `Regional Ace omens: ${aceSummary}`);
         }
         // Log each leg's details
         legs.forEach((leg, idx) => {
@@ -1133,6 +1153,10 @@ async function generateTravelersSpread(regionName) {
         region: regionName || null,
         cards,
         aceEffect,
+        hollowSummons: cards.filter(({ card }) => card.rank === 'A'
+            && (card.suit === 'clubs'
+                || (card.suit === 'spades' && /theona/i.test(regionName || ''))
+                || (card.suit === 'hearts' && /ways.?between/i.test(regionName || '')))).length,
         timestamp: new Date().toISOString()
     };
 
@@ -1236,8 +1260,7 @@ export async function render(el) {
                 <div style="margin-top:0.5rem;font-size:0.85rem;color:var(--text2);">
                     Each leg draws one card per suit — Place (♠) and Actor (♥) from the destination; Pressure (♣) from the Wilds' general hazards
                     unless the route is strongly policed (then the destination); Leverage (♦) from whichever authority actually gates the route.
-                    The Club's rank sets the suggested timer; the highest card sets the theme.
-                    <span style="color:var(--gold);">♠️ Aces draw the Hollow's attention (+1 SB)!</span>
+                    The Club's rank sets this leg's timer; the highest card sets its theme. Only the Ace of Clubs summons the Hollow (+1 SB); Theona's Ace of Spades and the Ways Between's Ace of Hearts are regional variants.
                 </div>
             </div>
 
@@ -1439,7 +1462,7 @@ async function handleGenerate() {
             addToHistory(journey);
             const aceCount = journey.aceEffects ? journey.aceEffects.length : 0;
             const aceNotice = aceCount > 0
-                ? i18nPlural('feature.travel-planner.aceEffectsTriggered', aceCount, null, '♠️ {{count}} Ace effects triggered!')
+                ? i18nPlural('feature.travel-planner.aceEffectsTriggered', aceCount, null, '{{count}} regional Ace omen(s)!')
                 : '';
             showToast(i18nPlural('feature.travel-planner.itineraryGenerated', journey.numLegs, {
                 name: itinerary.name,
@@ -1485,7 +1508,7 @@ async function handleGenerate() {
         addToHistory(journey);
         const aceCount = journey.aceEffects ? journey.aceEffects.length : 0;
         const aceNotice = aceCount > 0
-            ? i18nPlural('feature.travel-planner.aceEffectsTriggered', aceCount, null, '♠️ {{count}} Ace effects triggered!')
+            ? i18nPlural('feature.travel-planner.aceEffectsTriggered', aceCount, null, '{{count}} regional Ace omen(s)!')
             : '';
         showToast(i18nPlural('feature.travel-planner.journeyGenerated', numLegs, {
             start,
@@ -1532,7 +1555,8 @@ function displayTravelersSpread(reading) {
     display.innerHTML = `
         ${reading.aceEffect ? `
             <div style="margin-bottom:0.5rem;padding:0.3rem 0.6rem;background:var(--bg4);border-radius:var(--radius);border:1px solid var(--gold);color:var(--gold);font-size:0.85rem;">
-                ♠️ <strong>The Hollow's Attention:</strong> ${reading.aceEffect.emoji} ${reading.aceEffect.text} <em>(GM gains 1 SB)</em>
+                <strong>Regional Ace omen:</strong> ${reading.aceEffect.emoji} ${reading.aceEffect.text}
+                ${reading.hollowSummons ? `<div style="margin-top:0.15rem;">♣ <strong>The Hollow is summoned.</strong> The GM gains ${reading.hollowSummons} SB.</div>` : ''}
             </div>
         ` : ''}
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.5rem;">
@@ -1729,7 +1753,7 @@ function displayJourney(journey) {
                 <span style="margin-inline-start:1rem;">♣ Pressure from: ${journey.policedRoute ? journey.destRegion + ' (policed)' : 'The Wilds'}</span>
                 <span style="margin-inline-start:1rem;">♦ Gateway: ${journey.gatewayRegion}</span>
             `}
-            ${journey.aceEffects && journey.aceEffects.length > 0 ? `<span style="margin-inline-start:1rem;color:var(--gold);">♠️ ${journey.aceEffects.length} Ace effect(s) — the Hollow's Attention (GM +${journey.aceEffects.length} SB)</span>` : ''}
+            ${journey.aceEffects && journey.aceEffects.length > 0 ? `<span style="margin-inline-start:1rem;color:var(--gold);">${journey.aceEffects.length} regional Ace omen(s)</span>` : ''}
         `;
     }
     
@@ -1737,6 +1761,7 @@ function displayJourney(journey) {
     if (legsContainer) {
         legsContainer.innerHTML = journey.legs.map((leg, idx) => {
             const hasAce = !!leg.aceEffect;
+            const highCard = getLegThemeCard(leg);
             return `
             <div style="background:var(--bg2);border-radius:var(--radius);padding:0.8rem;margin-bottom:0.5rem;border-inline-start:4px solid ${hasAce ? 'var(--gold)' : 'var(--border)'};">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
@@ -1746,7 +1771,8 @@ function displayJourney(journey) {
                 ${leg.legFlavor ? `<div style="font-size:0.8rem;font-style:italic;color:var(--text2);margin-top:0.15rem;">${leg.legFlavor}</div>` : ''}
                 ${hasAce ? `
                     <div style="margin:0.3rem 0;padding:0.2rem 0.6rem;background:var(--bg4);border-radius:var(--radius);border:1px solid var(--gold);color:var(--gold);font-size:0.85rem;">
-                        ♠️ <strong>The Hollow's Attention:</strong> ${leg.aceEffect.emoji} ${leg.aceEffect.text} <em>(GM gains ${leg.aceCount} SB)</em>
+                        <strong>Regional Ace omen:</strong> ${leg.aceEffect.emoji} ${leg.aceEffect.text}
+                        ${leg.hollowSummons ? `<div style="margin-top:0.15rem;">♣ <strong>The Hollow is summoned.</strong> The GM gains ${leg.hollowSummons} SB.</div>` : ''}
                     </div>
                 ` : ''}
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.5rem;margin-top:0.3rem;">
@@ -1772,7 +1798,7 @@ function displayJourney(journey) {
                     </div>
                 </div>
                 <div style="margin-top:0.2rem;font-size:0.75rem;color:var(--text3);">
-                    Cards: ${getRankName(leg.cards.spade.rank)}♠ ${getRankName(leg.cards.heart.rank)}♥ ${getRankName(leg.cards.club.rank)}♣ ${getRankName(leg.cards.diamond.rank)}♦ · Theme: ${leg.themeCard}
+                    Cards: ${getRankName(leg.cards.spade.rank)}♠ ${getRankName(leg.cards.heart.rank)}♥ ${getRankName(leg.cards.club.rank)}♣ ${getRankName(leg.cards.diamond.rank)}♦ · Theme: ${getSuitTheme(highCard.suit)} (highest ${getSuitSymbol(highCard.suit)}${highCard.rank})
                 </div>
             </div>
         `}).join('');
@@ -1814,7 +1840,7 @@ function renderHistory() {
             <span style="color:var(--text3);font-size:0.7rem;">[${new Date(j.timestamp).toLocaleTimeString()}]</span>
             <span style="font-weight:500;">${j.startRegion} → ${j.destRegion}</span>
             <span style="font-size:0.8rem;color:var(--text2);">(${j.numLegs} legs; timers ${j.legs.map(leg => leg.timerSegments).join('/')})</span>
-            ${aceCount > 0 ? `<span style="color:var(--gold);font-size:0.8rem;">♠️ ${aceCount} Ace</span>` : ''}
+            ${aceCount > 0 ? `<span style="color:var(--gold);font-size:0.8rem;">${aceCount} Ace omen(s)</span>` : ''}
             <button class="btn btn-xs btn-ghost" data-journey-index="${realIdx}" style="margin-inline-start:auto;">👁️ View</button>
         </div>
     `}).join('');
@@ -1845,8 +1871,8 @@ function generateJourneySummary(journey) {
     summary += `Legs: ${journey.numLegs}\n`;
     summary += `Separate leg timers: ${journey.legs.map(leg => leg.timerSegments).join(' / ')} segments\n`;
     if (journey.aceEffects && journey.aceEffects.length > 0) {
-        summary += `♠️ Ace Effects (The Hollow's Attention):\n`;
-        journey.aceEffects.forEach(e => summary += `  ${e.emoji || '🃏'} ${stripHtml(e.text || 'The Hollow takes notice.')}\n`);
+        summary += `Regional Ace omens:\n`;
+        journey.aceEffects.forEach(e => summary += `  ${e.emoji || '🃏'} ${stripHtml(e.text || 'A regional omen appears.')}\n`);
     }
     summary += `\n`;
     journey.legs.forEach((leg, i) => {
@@ -1857,7 +1883,8 @@ function generateJourneySummary(journey) {
         summary += `  Leverage: ${stripHtml(leg.leverage)}\n`;
         summary += `  Timer: ${leg.timerSegments} segments (${leg.timerCard})\n`;
         if (leg.aceEffect) {
-            summary += `  ♠️ Ace Effect: ${leg.aceEffect.emoji || '🃏'} ${stripHtml(leg.aceEffect.text || 'The Hollow takes notice.')}\n`;
+            summary += `  Regional Ace omen: ${leg.aceEffect.emoji || '🃏'} ${stripHtml(leg.aceEffect.text || 'The omen leans closer.')}\n`;
+            if (leg.hollowSummons) summary += `  ♣ Hollow summoned; GM gains ${leg.hollowSummons} SB.\n`;
         }
         summary += `\n`;
     });

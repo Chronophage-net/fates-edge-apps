@@ -129,7 +129,7 @@ const CROWN_POSITIONS = [
 
 const ACE_EFFECTS = {
     generic: [
-        { emoji: '👻', text: 'The Hollow takes notice. A pale figure watches from the corner of your eye.' },
+        { emoji: '👻', text: 'A pale figure watches from the corner of your eye; it is gone when you turn.' },
         { emoji: '🔔', text: 'A bell rings without being struck. The ninth chime is silent.' },
         { emoji: '🌫️', text: 'Mist rolls in, carrying whispers of a debt unpaid.' },
         { emoji: '🕯️', text: 'A candle gutters and relights itself, burning blue.' },
@@ -198,7 +198,7 @@ const ACE_EFFECTS = {
         { emoji: '🕊️', text: 'A fae courtier offers a gift. Accepting may cost more than you know.' }
     ],
     aelaerem: [
-        { emoji: '🍎', text: 'The Hollow walks. The ninth cup is poured.' },
+        { emoji: '🍎', text: 'A ninth cup appears on the table, though no one remembers pouring it.' },
         { emoji: '🐦', text: 'The watch-geese fall silent. Someone is coming.' },
         { emoji: '🌾', text: 'The scarecrow turns to face you. It knows your name.' }
     ],
@@ -1322,11 +1322,11 @@ async function performConsequenceDraw() {
 
     let aceHtml = '';
     if (aceEffect) {
-        aceHtml = `\n\n♠️ **Ace Effect:** ${aceEffect.emoji} ${aceEffect.text}`;
+        aceHtml = `\n\n**Ace omen:** ${aceEffect.emoji} ${aceEffect.text}`;
         synthesis += aceHtml;
-        showToast(i18nText("feature.decks.aceEffectValue", { value0: aceEffect.text }, "♠️ Ace Effect: {{value0}}"), 'warning');
+        showToast(i18nText("feature.decks.aceEffectValue", { value0: aceEffect.text }, "Ace omen: {{value0}}"), 'warning');
         if (typeof logRecordingEvent === 'function') {
-            logRecordingEvent('deck_ace', `♠️ Ace Effect: ${aceEffect.emoji} ${aceEffect.text} (${selectedRegion})`);
+            logRecordingEvent('deck_ace', `Ace omen: ${aceEffect.emoji} ${aceEffect.text} (${selectedRegion})`);
         }
     }
 
@@ -1894,10 +1894,10 @@ export async function quickDraw(count = 1, regionName = null) {
     if (aces.length > 0) {
         const aceCard = aces[0];
         aceEffect = getAceEffect(selectedRegion, aceCard);
-        synthesisWithAce += `\n\n♠️ **Ace Effect:** ${aceEffect.emoji} ${aceEffect.text}`;
-        showToast(i18nText("feature.decks.aceEffectValue", { value0: aceEffect.text }, "♠️ Ace Effect: {{value0}}"), 'warning');
+        synthesisWithAce += `\n\n**Ace omen:** ${aceEffect.emoji} ${aceEffect.text}`;
+        showToast(i18nText("feature.decks.aceEffectValue", { value0: aceEffect.text }, "Ace omen: {{value0}}"), 'warning');
         if (typeof logRecordingEvent === 'function') {
-            logRecordingEvent('quick_draw_ace', `♠️ Ace Effect: ${aceEffect.emoji} ${aceEffect.text} (${selectedRegion})`);
+            logRecordingEvent('quick_draw_ace', `Ace omen: ${aceEffect.emoji} ${aceEffect.text} (${selectedRegion})`);
         }
     }
     deckHistory.push({
@@ -1952,10 +1952,10 @@ export async function quickCrownSpread(regionName = null) {
     if (aces.length > 0) {
         const aceCard = aces[0];
         aceEffect = getAceEffect(selectedRegion, aceCard);
-        synthesisWithAce += `\n\n♠️ **Ace Effect:** ${aceEffect.emoji} ${aceEffect.text}`;
-        showToast(i18nText("feature.decks.aceEffectValue", { value0: aceEffect.text }, "♠️ Ace Effect: {{value0}}"), 'warning');
+        synthesisWithAce += `\n\n**Ace omen:** ${aceEffect.emoji} ${aceEffect.text}`;
+        showToast(i18nText("feature.decks.aceEffectValue", { value0: aceEffect.text }, "Ace omen: {{value0}}"), 'warning');
         if (typeof logRecordingEvent === 'function') {
-            logRecordingEvent('crown_spread_ace', `♠️ Ace Effect: ${aceEffect.emoji} ${aceEffect.text} (${selectedRegion})`);
+            logRecordingEvent('crown_spread_ace', `Ace omen: ${aceEffect.emoji} ${aceEffect.text} (${selectedRegion})`);
         }
     }
     const cardNames = cards.map(c => isJokerCard(c) ? '🃏 Joker' : `${c.rankName} of ${c.suitName}`).join(', ');
