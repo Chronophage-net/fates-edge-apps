@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-07T16:00:11.489Z",
+  "generated": "2026-12-07T16:01:08.832Z",
   "documents": [
     {
       "id": "srd",
@@ -421,7 +421,7 @@
       "categoryLabel": "Adventures",
       "core": false,
       "active": true,
-      "description": "Tier III · 3–4 sessions. Descend to the City of Cinder and broker an infernal bargain that starves Mor’iraath of the deals he needs to grow."
+      "description": "Tier III (playable up to IV) · 3–4 sessions. Descend to the City of Cinder and broker an infernal bargain that starves Mor’iraath of the deals he needs to grow."
     },
     {
       "id": "assets_allies_and_adversaries",
@@ -1034,7 +1034,7 @@
       "categoryLabel": "Adventures",
       "core": false,
       "active": true,
-      "description": "Tier I · 1–2 sessions. Starter adventure: carry a cursed lantern from a blighted barrow to the stone circle that can break the curse."
+      "description": "Tier I only · 1–2 sessions. Starter adventure: carry a cursed lantern from a blighted barrow to the stone circle that can break the curse."
     },
     {
       "id": "linns_mists_and_iron",
@@ -1067,7 +1067,7 @@
       "categoryLabel": "Adventures",
       "core": false,
       "active": true,
-      "description": "Tier II · 3–4 sessions. Folk-horror investigation in the Mistlands, where something from the Ways Between is teaching the warning bells to lie."
+      "description": "Tier II (playable up to III) · 3–4 sessions. Folk-horror investigation in the Mistlands, where something from the Ways Between is teaching the warning bells to lie."
     },
     {
       "id": "modern_noir",
@@ -1670,7 +1670,7 @@
       "categoryLabel": "Adventures",
       "core": false,
       "active": true,
-      "description": "Tier III · 1–2 sessions. In Ecktoria, a possessed girl faces the Inquisition’s fire in three days; her father’s ledgers hide the demon’s name as a debt."
+      "description": "Tier III (playable up to IV) · 1–2 sessions. In Ecktoria, a possessed girl faces the Inquisition’s fire in three days; her father’s ledgers hide the demon’s name as a debt."
     },
     {
       "id": "the_complete_guide_to_monks",
@@ -1791,7 +1791,7 @@
       "categoryLabel": "Adventures",
       "core": false,
       "active": true,
-      "description": "Tier III · 2–3 sessions. Social intrigue: the Aelinnel elders’ court has frozen in silence, and whoever speaks first will pay a price."
+      "description": "Tier III (playable up to IV) · 2–3 sessions. Social intrigue: the Aelinnel elders’ court has frozen in silence, and whoever speaks first will pay a price."
     },
     {
       "id": "the_cursed_caravan",
@@ -1802,7 +1802,7 @@
       "categoryLabel": "Adventures",
       "core": false,
       "active": true,
-      "description": "Tier II · 3 sessions. Folk horror and survival: escort a cursed caravan across the Pale Causeway and uncover what feeds on its suffering."
+      "description": "Tier II (playable up to III) · 3 sessions. Folk horror and survival: escort a cursed caravan across the Pale Causeway and uncover what feeds on its suffering."
     },
     {
       "id": "the_daughter_of_ahakar",
@@ -2057,7 +2057,7 @@
       "categoryLabel": "Adventures",
       "core": false,
       "active": true,
-      "description": "Tier II · 1 session. Dungeon delve: retrieve the Keystone of Unmaking from a senile Aeler vault for a bitter old drunk who says it’s owed to him."
+      "description": "Tier II only · 1 session; stronger parties walk through the wards. Dungeon delve: retrieve the Keystone of Unmaking from a senile Aeler vault for a bitter old drunk who says it’s owed to him."
     },
     {
       "id": "the_grumbling_vault",
@@ -2448,7 +2448,7 @@
       "categoryLabel": "Adventures",
       "core": false,
       "active": true,
-      "description": "Tier II · 3 sessions. Comic sword and sorcery: not-very-sharp heroes stumble into a serpent cult in Midh Ahkaz."
+      "description": "Tier II only · 3 sessions; the joke needs heroes who can still fail. Comic sword and sorcery: not-very-sharp heroes stumble into a serpent cult in Midh Ahkaz."
     },
     {
       "id": "the_serpents_coil",
@@ -2548,7 +2548,7 @@
       "categoryLabel": "Adventures",
       "core": false,
       "active": true,
-      "description": "Tier III · 4–5 sessions. Court intrigue in Ecktoria: a popular pretender and a lawful heir contest the Mandate of Everflame, and the party decides who deserves the crown."
+      "description": "Tier III (playable up to IV) · 4–5 sessions. Court intrigue in Ecktoria: a popular pretender and a lawful heir contest the Mandate of Everflame, and the party decides who deserves the crown."
     },
     {
       "id": "the_velvet_touch",
@@ -2817,7 +2817,7 @@
       "categoryLabel": "Adventures",
       "core": false,
       "active": true,
-      "description": "No set tier · four linked modules. A legacy saga of House Fenwood across five centuries; Book Four also runs alone as a veteran campaign."
+      "description": "Recommended Tier II–IV · four linked modules. A legacy saga of House Fenwood across five centuries; Book Four also runs alone at Tier III–IV."
     }
   ],
   "total_count": 187,
