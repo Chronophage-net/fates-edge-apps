@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-07T02:50:48.809Z",
+  "generated": "2026-12-07T15:56:22.680Z",
   "documents": [
     {
       "id": "srd",
@@ -347,7 +347,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "A GM toolkit for long campaigns: a session-zero builder, threat and momentum tracking, Player Agency Points, and legacy workshops."
     },
     {
       "id": "adversary_resolution",
@@ -367,7 +368,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Maritime campaigns: ships and crews, voyages and heists, sea magic, harbor credit, and ready adventure outlines."
     },
     {
       "id": "fr_annexe_r_f_rence_rapide_fate_s_edge_guide_du_joueur_fran_ais",
@@ -407,7 +409,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Command, battle, and campaigns: choose a theater of war, rate units, resolve battles, and run sieges and supply with clocks."
     },
     {
       "id": "ashes_of_the_infernal_accord",
@@ -421,13 +424,14 @@
     },
     {
       "id": "assets_allies_and_adversaries",
-      "title": "Assets Allies and Adversaries",
+      "title": "Assets, Allies, and Adversaries",
       "file": "Fates_-_Edge_-_-Assets-_-Allies-_-and-_-Adversaries.html",
       "path": "/data/docs/expansions/",
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Holdings, companions, and organizations: asset sheets, worldly Patrons, upkeep and betrayal timers, and market shocks."
     },
     {
       "id": "between_knot_and_gate",
@@ -461,7 +465,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Mercenary companies: condotta contracts, loyalty and camp life, followers, and a war-table wargame extension."
     },
     {
       "id": "black_barrow_keep",
@@ -525,7 +530,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "The earlier collection of monk, pact-wright, witch, and artificer options, kept for reference."
     },
     {
       "id": "count_your_exits",
@@ -549,7 +555,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Thirty-five character builds drawn from the setting's peoples and cultures, with advice on making each one your own."
     },
     {
       "id": "daughters_of_the_unbroken_cord",
@@ -559,7 +566,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "A mendicant coven bound to the High Mother: Cord obligations, player options, rites, and a conspiracy that props up and culls dynasties."
     },
     {
       "id": "dragons_lair",
@@ -569,7 +577,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Lair, hoard, and allegiance generators, named elder dragons, dragon cults, draconic rites, and artifacts for Tier III–V play."
     },
     {
       "id": "epic_play",
@@ -974,7 +983,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Horror play with safety tools first: Dread, horror conditions, environmental pressure, campaign timers, and deck generators."
     },
     {
       "id": "into_the_direwood",
@@ -1024,7 +1034,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "A campaign companion for the Linn seafarers of the north: clan and ship sheets, a season wheel, raids, oath-law, and blood-silver."
     },
     {
       "id": "malachai_the_chained_angel",
@@ -1034,7 +1045,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "The Chained Angel and Mother of Monsters: the Worn, the first vampires, cursed lineages, follower options, rites, and the rivalry with the Daughters of the Cord."
     },
     {
       "id": "mist_walker",
@@ -1054,7 +1066,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "A modern-noir campaign frame: case clocks, networks and leverage, heat timers, magic in the city, and card generators."
     },
     {
       "id": "no_berth_for_thieves",
@@ -1126,43 +1139,47 @@
     },
     {
       "id": "peoples_and_cultures",
-      "title": "Peoples and Cultures",
+      "title": "Peoples and Cultures, Volume I",
       "file": "Fates_-_Edge_-_-Peoples-_-and-_-Cultures.html",
       "path": "/data/docs/expansions/",
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Stone, root, and threshold: the Aeler, the Lethai, the threshold folk, and beastfolk and dragonfolk, with customs, backgrounds, and rites."
     },
     {
       "id": "peoples_and_cultures_volume_ii",
-      "title": "Peoples and Cultures Volume II",
+      "title": "Peoples and Cultures, Volume II",
       "file": "Fates_-_Edge_-_-Peoples-_-and-_-Cultures-_-Volume-_-II.html",
       "path": "/data/docs/expansions/",
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Beyond the paved roads: the Ykrul of the Violet Steppe, the Vilikari road people, the Mistlands, and the Deep Roads."
     },
     {
       "id": "peoples_and_cultures_volume_iii",
-      "title": "Peoples and Cultures Volume III",
+      "title": "Peoples and Cultures, Volume III",
       "file": "Fates_-_Edge_-_-Peoples-_-and-_-Cultures-_-Volume-_-III.html",
       "path": "/data/docs/expansions/",
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Courts, cities, and coasts: Viterra, Thepyrgos, the Narethi of the deep desert, and Zakov and the Drowned Court."
     },
     {
       "id": "peoples_and_cultures_volume_iv",
-      "title": "Peoples and Cultures Volume IV",
+      "title": "Peoples and Cultures, Volume IV",
       "file": "Fates_-_Edge_-_-Peoples-_-and-_-Cultures-_-Volume-_-IV.html",
       "path": "/data/docs/expansions/",
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Twelve more cultures, from Ecktorians and Silkstranders to the Trow and Morag’s Ash Hags, each with an Affinity, a Limit, Gifts, and a String."
     },
     {
       "id": "player_sheets",
@@ -1193,7 +1210,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Factions, courts, and conspiracies: Favor, Leverage, and Exposure, running a noble household, and the adventure Blood on the Belworth."
     },
     {
       "id": "psionics",
@@ -1203,7 +1221,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "The Silent Art: a Psionics skill and Mental Strain, psionic Arts and talents, the silent orders, their history, and a psychic bestiary."
     },
     {
       "id": "quickstart",
@@ -1233,17 +1252,19 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "A catalog of rites for every Patron, each with its tier, XP cost, invocation cost, duration, and Obligation."
     },
     {
       "id": "roads_caravans_and_cities",
-      "title": "Roads Caravans and Cities",
+      "title": "Roads, Caravans, and Cities",
       "file": "Fates_-_Edge_-_-Roads-_-Caravans-_-and-_-Cities.html",
       "path": "/data/docs/expansions/",
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Three play modes: wilderness expeditions, desert caravans, and city play, with Moira’s journals of the wilds."
     },
     {
       "id": "saikou-compendium",
@@ -1307,7 +1328,8 @@
           "label": "Chapter 10",
           "title": "Adventure Seeds"
         }
-      ]
+      ],
+      "description": "Saikou Ira’s field investigation of the unquiet dead, the hungry, the cursed, and the bound, with stat blocks and adventure seeds."
     },
     {
       "id": "sample_playthrough_the_broken_caravan",
@@ -1321,13 +1343,14 @@
     },
     {
       "id": "sand_and_seal",
-      "title": "Sand and Seal",
+      "title": "Sand and Seal: Ashaan",
       "file": "Fates_-_Edge_-_-Sand-_-and-_-Seal.html",
       "path": "/data/docs/expansions/",
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Ashaan and the south: the fallen Ashaani Empire, its people and factions, the Kalrantha Amulet, fear as a resource, and a campaign frame."
     },
     {
       "id": "silk_and_velvet_the_crimson_masque",
@@ -1375,7 +1398,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "An optional grid overlay for combat: movement, zones of control, cover, flanking, weapon tags, and a cheat sheet."
     },
     {
       "id": "talents_and_special_abilities",
@@ -1385,7 +1409,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "A talent catalog from minor to epic, with synergies, build strategies, custom talents, and respecification."
     },
     {
       "id": "tales_of_the_threshold",
@@ -1479,7 +1504,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Designing, crafting, and playing wonders, argued by two brothers: workshops, components, project timers, flaws, and sample creations."
     },
     {
       "id": "the_bell_that_counts_to_nine",
@@ -1621,7 +1647,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Cards as scene generator and as witchcraft: suits, ranks, court cards, regional meanings, and GM tools for reading any draw."
     },
     {
       "id": "the_censor_s_daughter",
@@ -1641,7 +1668,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Brother Tarn’s guide to the still point: monk talents, monastic traditions, the psionic monk, the Three-Temples Monastery, and a sample adventure."
     },
     {
       "id": "complete-worldbook",
@@ -1956,7 +1984,7 @@
       "categoryLabel": "Expansions",
       "core": false,
       "active": true,
-      "description": "Romance, devotion, and dangerous promises: the Iron Rose, five practices, rival faiths, and a sanctuary adventure.",
+      "description": "Romance and devotion: the Iron Rose, Inaea’s four daughters and the contested fifth seat, practices, rival faiths, and a sanctuary adventure.",
       "author": "Nicholas A. Gasper"
     },
     {
@@ -2001,7 +2029,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "A traveler’s guide to the six magical roads: how peoples see magic, Patrons, free casting, summoning, invocation, witchcraft, and psionics."
     },
     {
       "id": "the_grumbling_vault",
@@ -2190,16 +2219,6 @@
       "order": 2
     },
     {
-      "id": "the_knaves_regret",
-      "title": "The Knaves Regret",
-      "file": "Fates_-_Edge_-_-The-_-Knaves-_-Regret.html",
-      "path": "/data/docs/expansions/",
-      "category": "expansions",
-      "categoryLabel": "Expansions",
-      "core": false,
-      "active": true
-    },
-    {
       "id": "the_lady_under_the_waves",
       "title": "The Lady Under the Waves",
       "file": "Fates_-_Edge_-_-The-_-Lady-_-Under-_-the-_-Waves.html",
@@ -2325,7 +2344,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Field notes on the empty place at the table: how different peoples name and keep the Ninth, and how to bring the taboo into play."
     },
     {
       "id": "the_paper_table",
@@ -2339,13 +2359,14 @@
     },
     {
       "id": "the_peoples_die",
-      "title": "The Peoples Die",
+      "title": "The People's Die",
       "file": "Fates_-_Edge_-_-The-_-Peoples-_-Die.html",
       "path": "/data/docs/expansions/",
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "A tongue-in-cheek community variant that converts the core rules to d6s, with its own economy, sample characters, and FAQ."
     },
     {
       "id": "the_recursive_garden",
@@ -2449,13 +2470,14 @@
     },
     {
       "id": "the_threadweavers_spellbook",
-      "title": "The Threadweavers Spellbook",
+      "title": "The Threadweaver's Spellbook",
       "file": "Fates_-_Edge_-_-The-_-Threadweavers-_-Spellbook.html",
       "path": "/data/docs/expansions/",
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Lysandra of the Amber Gate’s grammar of the raw Weave: cantrips, defensive and elemental arts, recoil, talents, builds, and tags."
     },
     {
       "id": "the_three_reckonings",
@@ -2465,7 +2487,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Calendars of the Amaranthine world: the Old Count, the Civil Count, and the Seven Wells, with a concordance and a guide to saying dates."
     },
     {
       "id": "the_toll_of_the_dead",
@@ -2489,7 +2512,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "The Everflame and the Temple of Light: their doctrines, the Chain-Lanterns, the Patrons they share, the quiet war between them, and campaign frames."
     },
     {
       "id": "the_usurper_s_gambit",
@@ -2509,7 +2533,19 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Heists, secrets, and the Velvet Court: thief talents, rogue builds, forgery, fences, rogue Cantors, and Court jobs and NPCs."
+    },
+    {
+      "id": "way_of_warrior",
+      "title": "The Way of the Warrior",
+      "file": "Fates_-_Edge_-_-Way-_-of-_-Warrior.html",
+      "path": "/data/docs/expansions/",
+      "category": "expansions",
+      "categoryLabel": "Expansions",
+      "core": false,
+      "active": true,
+      "description": "Master Tarian Ironhand’s notebooks: warrior talents, martial archetypes, cultural and runic warriors, encounter tactics, and arms and armor."
     },
     {
       "id": "the_weight_of_the_unpaid",
@@ -2645,7 +2681,8 @@
           "label": "Chapter 14",
           "title": "Appendix Tools & Tables"
         }
-      ]
+      ],
+      "description": "A hunter’s bestiary: mortal adversaries, the unquiet dead, beasts, fae, giants, dragons, demons, unique bosses, and adversary templates."
     },
     {
       "id": "toll_veil_the_definitive_guide",
@@ -2658,14 +2695,15 @@
       "active": true
     },
     {
-      "id": "way_of_warrior",
-      "title": "Way of Warrior",
-      "file": "Fates_-_Edge_-_-Way-_-of-_-Warrior.html",
+      "id": "the_knaves_regret",
+      "title": "Vhasia: The Knave's Regret",
+      "file": "Fates_-_Edge_-_-The-_-Knaves-_-Regret.html",
       "path": "/data/docs/expansions/",
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Vhasia’s fractured cantons: knights and factions, Patrons of the armored, chivalric talents, jousts and raids, and a political primer."
     },
     {
       "id": "what_the_mountain_keeps",
@@ -2741,7 +2779,8 @@
       "category": "expansions",
       "categoryLabel": "Expansions",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Hedge magic from the SRD, then expanded witchcraft with its three prices, Identity Strain, rites, witch orders, and familiars."
     },
     {
       "id": "within_the_demons_eye_saga",

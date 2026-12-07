@@ -74,14 +74,14 @@ const DOC_METADATA = {
   },
   // Display titles for possessives the filename cannot carry. Only `title`
   // changes; the id is still derived from the filename, so saved links hold.
-  'expansions/Fates_-_Edge_-_-The-_-Artificers-_-Codex.html': { title: "The Artificer's Codex" },
-  'expansions/Fates_-_Edge_-_-Gray-_-Wanderers-_-Grimoire.html': { title: "The Gray Wanderer's Grimoire" },
-  'expansions/Fates_-_Edge_-_-Dragons-_-Lair.html': { title: "Dragon's Lair" },
-  'expansions/Fates_-_Edge_-_-Linns-_-Mists-_-and-_-Iron.html': { title: 'Linn: Mists and Iron' },
-  'expansions/Fates_-_Edge_-_-The-_-Cartomancers-_-Compass.html': { title: "The Cartomancer's Compass" },
+  'expansions/Fates_-_Edge_-_-The-_-Artificers-_-Codex.html': { title: "The Artificer's Codex", description: "Designing, crafting, and playing wonders, argued by two brothers: workshops, components, project timers, flaws, and sample creations." },
+  'expansions/Fates_-_Edge_-_-Gray-_-Wanderers-_-Grimoire.html': { title: "The Gray Wanderer's Grimoire", description: "A traveler’s guide to the six magical roads: how peoples see magic, Patrons, free casting, summoning, invocation, witchcraft, and psionics." },
+  'expansions/Fates_-_Edge_-_-Dragons-_-Lair.html': { title: "Dragon's Lair", description: "Lair, hoard, and allegiance generators, named elder dragons, dragon cults, draconic rites, and artifacts for Tier III–V play." },
+  'expansions/Fates_-_Edge_-_-Linns-_-Mists-_-and-_-Iron.html': { title: 'Linn: Mists and Iron', description: "A campaign companion for the Linn seafarers of the north: clan and ship sheets, a season wheel, raids, oath-law, and blood-silver." },
+  'expansions/Fates_-_Edge_-_-The-_-Cartomancers-_-Compass.html': { title: "The Cartomancer's Compass", description: "Cards as scene generator and as witchcraft: suits, ranks, court cards, regional meanings, and GM tools for reading any draw." },
   'adventures/Fates_-_Edge_-_-Within-the-Demons-Eye-Saga.html': { title: "Within the Demon's Eye" },
   // Subtitles whose colon or comma the filename dropped, and Kon'reh's spelling.
-  'expansions/Fates_-_Edge_-_-Malachai-_-the-_-Chained-_-Angel.html': { title: 'Malachai, the Chained Angel' },
+  'expansions/Fates_-_Edge_-_-Malachai-_-the-_-Chained-_-Angel.html': { title: 'Malachai, the Chained Angel', description: "The Chained Angel and Mother of Monsters: the Worn, the first vampires, cursed lineages, follower options, rites, and the rivalry with the Daughters of the Cord." },
   'resources/Fates_-_Edge_-_-Sample_-_Playthrough_-_-The_-_Broken_-_Caravan.html': { title: 'Sample Playthrough: The Broken Caravan' },
   'tollveil/Toll-_-Veil-_-The-_-Definitive-_-Guide.html': { title: 'Toll & Veil: The Definitive Guide' },
   "konreh/Kon'reh-_-The-_-Definitive-_-Guide.html": { title: "Kon'reh: The Definitive Guide" },
@@ -96,9 +96,44 @@ const DOC_METADATA = {
   'Fates_-_Edge_-_-The-_-Invokers-_-Guide.html': { title: "The Invoker's Guide" },
   'expansions/Fates_-_Edge_-_-The-_-Five-_-Daughters-_-of-_-Inaea.html': {
     title: 'The Five Daughters of Inaea',
-    description: 'Romance, devotion, and dangerous promises: the Iron Rose, five practices, rival faiths, and a sanctuary adventure.',
+    description: "Romance and devotion: the Iron Rose, Inaea’s four daughters and the contested fifth seat, practices, rival faiths, and a sanctuary adventure.",
     author: 'Nicholas A. Gasper',
   },
+  // Shelf descriptions for the Expansions category. Titles here restore
+  // punctuation the filename cannot carry; ids still come from the filename.
+  'expansions/Fates_-_Edge_-_-Advanced-_-Campaigns.html': { description: "A GM toolkit for long campaigns: a session-zero builder, threat and momentum tracking, Player Agency Points, and legacy workshops." },
+  'expansions/Fates_-_Edge_-_-Amaranthine-_-Sea.html': { description: "Maritime campaigns: ships and crews, voyages and heists, sea magic, harbor credit, and ready adventure outlines." },
+  'expansions/Fates_-_Edge_-_-Art-_-of-_-War.html': { description: "Command, battle, and campaigns: choose a theater of war, rate units, resolve battles, and run sieges and supply with clocks." },
+  'expansions/Fates_-_Edge_-_-Assets-_-Allies-_-and-_-Adversaries.html': { title: "Assets, Allies, and Adversaries", description: "Holdings, companions, and organizations: asset sheets, worldly Patrons, upkeep and betrayal timers, and market shocks." },
+  'expansions/Fates_-_Edge_-_-Black-_-Banners.html': { description: "Mercenary companies: condotta contracts, loyalty and camp life, followers, and a war-table wargame extension." },
+  'expansions/Fates_-_Edge_-_-Character-_-Options-_-Compendium.html': { description: "The earlier collection of monk, pact-wright, witch, and artificer options, kept for reference." },
+  'expansions/Fates_-_Edge_-_-Cultural-_-Builds.html': { description: "Thirty-five character builds drawn from the setting's peoples and cultures, with advice on making each one your own." },
+  'expansions/Fates_-_Edge_-_-Daughters-_-of-_-the-_-Unbroken-_-Cord.html': { description: "A mendicant coven bound to the High Mother: Cord obligations, player options, rites, and a conspiracy that props up and culls dynasties." },
+  'expansions/Fates_-_Edge_-_-Horror-_-Campaigns.html': { description: "Horror play with safety tools first: Dread, horror conditions, environmental pressure, campaign timers, and deck generators." },
+  'expansions/Fates_-_Edge_-_-Modern-_-Noir.html': { description: "A modern-noir campaign frame: case clocks, networks and leverage, heat timers, magic in the city, and card generators." },
+  'expansions/Fates_-_Edge_-_-Peoples-_-and-_-Cultures.html': { title: "Peoples and Cultures, Volume I", description: "Stone, root, and threshold: the Aeler, the Lethai, the threshold folk, and beastfolk and dragonfolk, with customs, backgrounds, and rites." },
+  'expansions/Fates_-_Edge_-_-Peoples-_-and-_-Cultures-_-Volume-_-II.html': { title: "Peoples and Cultures, Volume II", description: "Beyond the paved roads: the Ykrul of the Violet Steppe, the Vilikari road people, the Mistlands, and the Deep Roads." },
+  'expansions/Fates_-_Edge_-_-Peoples-_-and-_-Cultures-_-Volume-_-III.html': { title: "Peoples and Cultures, Volume III", description: "Courts, cities, and coasts: Viterra, Thepyrgos, the Narethi of the deep desert, and Zakov and the Drowned Court." },
+  'expansions/Fates_-_Edge_-_-Peoples-_-and-_-Cultures-_-Volume-_-IV.html': { title: "Peoples and Cultures, Volume IV", description: "Twelve more cultures, from Ecktorians and Silkstranders to the Trow and Morag’s Ash Hags, each with an Affinity, a Limit, Gifts, and a String." },
+  'expansions/Fates_-_Edge_-_-Political-_-Intrigue.html': { description: "Factions, courts, and conspiracies: Favor, Leverage, and Exposure, running a noble household, and the adventure Blood on the Belworth." },
+  'expansions/Fates_-_Edge_-_-Psionics.html': { description: "The Silent Art: a Psionics skill and Mental Strain, psionic Arts and talents, the silent orders, their history, and a psychic bestiary." },
+  'expansions/Fates_-_Edge_-_-Rites-_-by-_-Patron.html': { description: "A catalog of rites for every Patron, each with its tier, XP cost, invocation cost, duration, and Obligation." },
+  'expansions/Fates_-_Edge_-_-Roads-_-Caravans-_-and-_-Cities.html': { title: "Roads, Caravans, and Cities", description: "Three play modes: wilderness expeditions, desert caravans, and city play, with Moira’s journals of the wilds." },
+  'expansions/Fates_-_Edge_-_-Sand-_-and-_-Seal.html': { title: "Sand and Seal: Ashaan", description: "Ashaan and the south: the fallen Ashaani Empire, its people and factions, the Kalrantha Amulet, fear as a resource, and a campaign frame." },
+  'expansions/Fates_-_Edge_-_-Tactical-_-Play.html': { description: "An optional grid overlay for combat: movement, zones of control, cover, flanking, weapon tags, and a cheat sheet." },
+  'expansions/Fates_-_Edge_-_-Talents-_-and-_-Special-_-Abilities.html': { description: "A talent catalog from minor to epic, with synergies, build strategies, custom talents, and respecification." },
+  'expansions/Fates_-_Edge_-_-The-_-Complete-_-Guide-_-to-_-Monks.html': { description: "Brother Tarn’s guide to the still point: monk talents, monastic traditions, the psionic monk, the Three-Temples Monastery, and a sample adventure." },
+  'expansions/Fates_-_Edge_-_-The-_-Knaves-_-Regret.html': { title: "Vhasia: The Knave's Regret", description: "Vhasia’s fractured cantons: knights and factions, Patrons of the armored, chivalric talents, jousts and raids, and a political primer." },
+  'expansions/Fates_-_Edge_-_-The-_-Ninth-_-Taboo.html': { description: "Field notes on the empty place at the table: how different peoples name and keep the Ninth, and how to bring the taboo into play." },
+  'expansions/Fates_-_Edge_-_-The-_-Peoples-_-Die.html': { title: "The People's Die", description: "A tongue-in-cheek community variant that converts the core rules to d6s, with its own economy, sample characters, and FAQ." },
+  'expansions/Fates_-_Edge_-_-The-_-Threadweavers-_-Spellbook.html': { title: "The Threadweaver's Spellbook", description: "Lysandra of the Amber Gate’s grammar of the raw Weave: cantrips, defensive and elemental arts, recoil, talents, builds, and tags." },
+  'expansions/Fates_-_Edge_-_-The-_-Three-_-Reckonings.html': { description: "Calendars of the Amaranthine world: the Old Count, the Civil Count, and the Seven Wells, with a concordance and a guide to saying dates." },
+  'expansions/Fates_-_Edge_-_-The-_-Two-_-Fires.html': { description: "The Everflame and the Temple of Light: their doctrines, the Chain-Lanterns, the Patrons they share, the quiet war between them, and campaign frames." },
+  'expansions/Fates_-_Edge_-_-The-_-Velvet-_-Touch.html': { description: "Heists, secrets, and the Velvet Court: thief talents, rogue builds, forgery, fences, rogue Cantors, and Court jobs and NPCs." },
+  'expansions/Fates_-_Edge_-_-Way-_-of-_-Warrior.html': { title: "The Way of the Warrior", description: "Master Tarian Ironhand’s notebooks: warrior talents, martial archetypes, cultural and runic warriors, encounter tactics, and arms and armor." },
+  'expansions/Fates_-_Edge_-_-Witchcraft.html': { description: "Hedge magic from the SRD, then expanded witchcraft with its three prices, Identity Strain, rites, witch orders, and familiars." },
+  'witnessed-prey/index.html': { description: "A hunter’s bestiary: mortal adversaries, the unquiet dead, beasts, fae, giants, dragons, demons, unique bosses, and adversary templates." },
+  'saikou-compendium/index.html': { description: "Saikou Ira’s field investigation of the unquiet dead, the hungry, the cursed, and the bound, with stat blocks and adventure seeds." },
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────
@@ -265,7 +300,7 @@ function generateDocsManifest(docsPath) {
     if (category.book) {
       const bookEntry = readBookManifestEntry(subPath, category);
       if (bookEntry) {
-        documents.push(bookEntry);
+        documents.push({ ...bookEntry, ...DOC_METADATA[`${subdir}/${bookEntry.file}`] });
         continue;
       }
       // else: no book.json found yet -- fall through and list chapters
