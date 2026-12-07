@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-07T16:01:08.832Z",
+  "generated": "2026-12-07T16:07:57.933Z",
   "documents": [
     {
       "id": "srd",
@@ -2540,6 +2540,17 @@
       "description": "The Everflame and the Temple of Light: their doctrines, the Chain-Lanterns, the Patrons they share, the quiet war between them, and campaign frames."
     },
     {
+      "id": "the_unbalanced_ledger",
+      "title": "The Unbalanced Ledger",
+      "file": "Fates_-_Edge_-_-The-_-Unbalanced-_-Ledger.html",
+      "path": "/data/docs/expansions/",
+      "category": "expansions",
+      "categoryLabel": "Expansions",
+      "core": false,
+      "active": true,
+      "description": "A campaign toolkit for trade as regional pressure: bargains, markets, caravan scores, regional Diamond suites, Zakov, and the City of Cinder."
+    },
+    {
       "id": "the_usurper_s_gambit",
       "title": "The Usurper's Gambit",
       "file": "Fates_-_Edge_-_-The-_-Usurper's-_-Gambit.html",
@@ -2820,7 +2831,7 @@
       "description": "Recommended Tier II–IV · four linked modules. A legacy saga of House Fenwood across five centuries; Book Four also runs alone at Tier III–IV."
     }
   ],
-  "total_count": 187,
-  "active_count": 187,
+  "total_count": 188,
+  "active_count": 188,
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }

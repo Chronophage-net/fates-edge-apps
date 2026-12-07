@@ -75,6 +75,7 @@ const DOC_METADATA = {
   // Display titles for possessives the filename cannot carry. Only `title`
   // changes; the id is still derived from the filename, so saved links hold.
   'expansions/Fates_-_Edge_-_-The-_-Artificers-_-Codex.html': { title: "The Artificer's Codex", description: "Designing, crafting, and playing wonders, argued by two brothers: workshops, components, project timers, flaws, and sample creations." },
+  'expansions/Fates_-_Edge_-_-The-_-Unbalanced-_-Ledger.html': { title: "The Unbalanced Ledger", description: "A campaign toolkit for trade as regional pressure: bargains, markets, caravan scores, regional Diamond suites, Zakov, and the City of Cinder." },
   'expansions/Fates_-_Edge_-_-Gray-_-Wanderers-_-Grimoire.html': { title: "The Gray Wanderer's Grimoire", description: "A traveler’s guide to the six magical roads: how peoples see magic, Patrons, free casting, summoning, invocation, witchcraft, and psionics." },
   'expansions/Fates_-_Edge_-_-Dragons-_-Lair.html': { title: "Dragon's Lair", description: "Lair, hoard, and allegiance generators, named elder dragons, dragon cults, draconic rites, and artifacts for Tier III–V play." },
   'expansions/Fates_-_Edge_-_-Linns-_-Mists-_-and-_-Iron.html': { title: 'Linn: Mists and Iron', description: "A campaign companion for the Linn seafarers of the north: clan and ship sheets, a season wheel, raids, oath-law, and blood-silver." },
