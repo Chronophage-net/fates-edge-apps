@@ -583,6 +583,11 @@ function renderPatronGiftsForSinglePatron(char, patronData, path, characterId) {
     const effect = safeString(gift.effect || '');
     const costDesc = safeString(gift.cost || '+1 Obligation');
 
+    const costOptionsHtml = `
+        <option value="boon" data-i18n="feature.spellcraft.components.rites.1Boon">1 Boon</option>
+        <option value="fatigue" data-i18n="feature.spellcraft.components.rites.1Fatigue">1 Fatigue</option>
+    `;
+
     const isCompromised = isInvoker && (char.compromisedSymbols || []).includes(patronId);
     const borrowedGraceUsed = !!(char.sceneFlags && char.sceneFlags.borrowedGrace);
 
@@ -607,14 +612,17 @@ function renderPatronGiftsForSinglePatron(char, patronData, path, characterId) {
                     ${isRunekeeper ? `
                         <button class="btn btn-xs btn-primary" onclick="window.usePatronGift('${patronId}', '${characterId}')" style="font-size:0.6rem;">Use Gift</button>
                     ` : `
-                        <button class="btn btn-xs ${borrowedGraceUsed ? 'btn-secondary' : 'btn-gold'}" ${borrowedGraceUsed ? 'disabled' : ''} onclick="window.useBorrowedGrace('${patronId}', 'boon', '${characterId}')" style="font-size:0.6rem;">
+                        <select id="gift-${patronId}-cost" style="font-size:0.6rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.05rem 0.2rem;" ${borrowedGraceUsed ? 'disabled' : ''}>
+                            ${costOptionsHtml}
+                        </select>
+                        <button class="btn btn-xs ${borrowedGraceUsed ? 'btn-secondary' : 'btn-gold'}" ${borrowedGraceUsed ? 'disabled' : ''} onclick="window.useBorrowedGrace('${patronId}', document.getElementById('gift-${patronId}-cost').value, '${characterId}')" style="font-size:0.6rem;">
                             ${borrowedGraceUsed ? '✓ Used this scene' : 'Invoke Borrowed Grace'}
                         </button>
                     `}
                 </div>
             </div>
             <div style="font-size:0.55rem;color:var(--text3);margin-top:0.1rem;">
-                ${isRunekeeper ? 'Patron\'s Gift is an Imbuement: once per scene, touch an item to gain +1 die to a thematic skill and a special benefit. Needs a Familiar or a Codex. Costs +1 Obligation.' : 'Borrowed Grace: once per scene, spend 1 Boon, mark +1 Obligation, and gain the Symbol\'s Gift effect. Works at −1 die if the Symbol is Compromised. Use "🎬 New Scene" above to reset.'}
+                ${isRunekeeper ? 'Patron\'s Gift is an Imbuement: once per scene, touch an item to gain +1 die to a thematic skill and a special benefit. Needs a Familiar or a Codex. Costs +1 Obligation.' : 'Borrowed Grace: once per scene, spend 1 Boon or 1 Fatigue, mark +1 Obligation, and gain the Symbol\'s Gift effect. Works at −1 die if the Symbol is Compromised. Use "🎬 New Scene" above to reset.'}
             </div>
         </div>
     `;
@@ -968,15 +976,27 @@ window.useBorrowedGrace = async function(patronId, costType, characterId = 'defa
 
     const isCompromised = (char.compromisedSymbols || []).includes(patronId);
 
-    // Borrowed Grace costs 1 Boon to activate (and marks Obligation below).
-    // There is no Fatigue alternative; costType is kept for old callers.
-    costType = 'boon';
-    const boons = char.boons || 0;
-    if (boons < 1) {
-        showToast(i18nText("feature.spellcraft.components.rites.notEnoughBoonsNeed1Boon", null, "Not enough Boons! Need 1 Boon."), 'error');
+    // Activation cost, like any talent: 1 Boon or 1 Fatigue. Borrowed Grace
+    // also marks +1 Obligation to the Symbol's Patron (below).
+    if (costType === 'boon') {
+        const boons = char.boons || 0;
+        if (boons < 1) {
+            showToast(i18nText("feature.spellcraft.components.rites.notEnoughBoonsNeed1Boon", null, "Not enough Boons! Need 1 Boon."), 'error');
+            return;
+        }
+        char.boons = boons - 1;
+    } else if (costType === 'fatigue') {
+        const fatigue = char.fatigue || 0;
+        const maxFatigue = char.attributes?.body || 1;
+        if (fatigue >= maxFatigue) {
+            showToast(i18nText("feature.spellcraft.components.rites.fatigueTrackIsFull", null, "Fatigue track is full!"), 'error');
+            return;
+        }
+        char.fatigue = fatigue + 1;
+    } else {
+        showToast(i18nText("feature.spellcraft.components.rites.invalidCostTypeChooseBoonOrFatigue", null, "Invalid cost type. Choose boon or fatigue."), 'error');
         return;
     }
-    char.boons = boons - 1;
 
     // Apply Obligation (+1)
     const currentObligation = getPatronObligation(char.id, patronId);
