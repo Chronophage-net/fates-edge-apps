@@ -246,10 +246,10 @@ function loadRegionDataSync(regionName) {
         console.log(`[Deck] Loaded region data for ${regionName}`);
         return data;
     } catch (e) {
+        // Not cached: the region file may still be arriving from the site
+        // (server/content-fetch.js runs in the background at startup).
         console.warn(`[Deck] Could not load ${regionName}, using fallback.`, e.message);
-        const fallback = createFallbackData(regionName);
-        regionCache.set(regionName, fallback);
-        return fallback;
+        return createFallbackData(regionName);
     }
 }
 

@@ -9,8 +9,9 @@ in the fates-edge-apps repo: personal, non-commercial use only). Bundling
 it into a package whose own metadata says "License :: MIT" made every
 installed copy of this client claim to be 100% MIT when it wasn't. As of
 v5.1.0 it isn't bundled anymore -- this module downloads it on request
-instead, straight from the same repo path it used to ship from, into a
-local cache directory outside the installed package (see
+instead, from the published site (fates-edge.com, built from the
+fates-edge-docs content repo; the apps repo no longer carries the region
+files), into a local cache directory outside the installed package (see
 config.REGION_DATA_DIR). Nothing calls this automatically; running without
 it just means `deck --draw` falls back to generic, non-region-specific
 card meanings (see deck.py's load_region_data()).
@@ -25,12 +26,9 @@ import requests
 
 from .config import REGION_DATA_DIR
 
-# Same relative path this data used to be bundled from -- see the removed
-# [tool.setuptools.package-data] entry in pyproject.toml.
-_RAW_BASE = (
-    "https://raw.githubusercontent.com/Chronophage-net/fates-edge-apps/"
-    "main/utilities/python/fates-edge-python-client/fates_edge_client/data/regions"
-)
+# The website serves the published region decks, with a manifest.json that
+# lists their slugs (the same files the web client's Decks tab reads).
+_RAW_BASE = "https://fates-edge.com/data/regions"
 
 LICENSE_NOTICE = (
     "This downloads Fate's Edge region lore -- Copyright (c) Nicholas A. Gasper,\n"

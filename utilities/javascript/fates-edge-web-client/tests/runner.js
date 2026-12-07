@@ -345,8 +345,20 @@ async function runCli() {
     const path = await import('node:path');
     const { fileURLToPath } = await import('node:url');
 
+    const { existsSync } = await import('node:fs');
     const testsDir = path.dirname(fileURLToPath(import.meta.url));
     const suiteDirs = ['unit', 'integration'];
+
+    // tests/content/ checks the published library (expansions, adventures,
+    // regions, the GM Guide...). This repo ships only the core set; the full
+    // library is laid over data/ by the fates-edge-docs site build, which
+    // runs this suite with it in place. Run them whenever it is present.
+    const fullLibrary = path.join(testsDir, '..', 'data', 'docs', 'gm-guide');
+    if (existsSync(fullLibrary)) {
+        suiteDirs.push('content');
+    } else {
+        console.log('Full content library not present: skipping tests/content/.');
+    }
 
     for (const dirName of suiteDirs) {
         const fullDir = path.join(testsDir, dirName);

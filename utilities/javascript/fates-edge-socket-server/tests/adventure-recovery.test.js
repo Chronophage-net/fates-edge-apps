@@ -60,7 +60,7 @@ test('invalid snapshots leave the entire live room untouched, including force at
 });
 test('manifest modules restore from the installed adventure directory; missing files fail', () => {
     const room = { room_id: 'manifest-room', data: {} };
-    adventure.loadAdventureModule(room, 'grumbling_vault');
+    adventure.loadAdventureModule(room, 'lantern_at_dusk');
     const snapshot = recovery.full(room); room.data = {};
     assert.equal(recovery.restore(room, snapshot).ok, true);
     const missing = copy(snapshot); missing.moduleSourceId = 'not_an_installed_adventure';

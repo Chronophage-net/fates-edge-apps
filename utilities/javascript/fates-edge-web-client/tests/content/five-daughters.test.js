@@ -20,27 +20,38 @@ describe('Five Daughters expansion', () => {
             { type: 'expansions', query: 'romance sanctuary' }, { saved: [], recent: [] });
         assertEqual(found.length, 1);
     });
+    // The reader edition numbers its section anchors (reader-section-N), so
+    // sections are found by heading text rather than by a slug.
+    const sectionAfter = heading => {
+        const at = html.search(new RegExp(`<h[1-4][^>]*>\\s*${heading}\\s*</h[1-4]>`));
+        assert(at >= 0, `Missing section: ${heading}`);
+        const rest = html.slice(at);
+        const next = rest.slice(1).search(/<h[1-4][\s>]/);
+        return rest.slice(0, next < 0 ? undefined : next + 1).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    };
     it('keeps unique anchors and working contents links for the complete book', () => {
         const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
         assertEqual(ids.length, new Set(ids).size);
         for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) {
             assert(ids.includes(target), `Missing contents target: ${target}`);
         }
-        for (const anchor of ['rules-compatibility', 'threads-at-the-table-optional-rules',
-            'mechanics-solaras-blessing', 'mechanics-venaras-blessing', 'mechanics-zephyrias-blessing',
-            'mechanics-gailas-blessing', 'mechanics-livaeas-blessing', 'a-playable-opening-five-seats-one-empty']) {
-            assert(ids.includes(anchor), `Missing section: ${anchor}`);
+        for (const heading of ['Rules compatibility', 'Threads at the Table: Optional Rules',
+            'What a Patron Is', 'Five Observances with a Price',
+            'Solara’s Practice', 'Venara’s Practice', 'Zephyria’s Practice', 'Gaila’s Practice',
+            'The Fifth Seat in Play', 'A Playable Opening: Five Seats, One Empty']) {
+            sectionAfter(heading);
         }
     });
-    it('keeps chapter recoveries consistent with the observance costs and limits', () => {
-        for (const [daughter, cost] of [['solara', 'Connection Weight'], ['venara', 'Connection Weight'], ['gaila', 'Spend 1 Boon']]) {
-            const section = html.split(`id="mechanics-${daughter}s-blessing"`)[1]?.split('</section>')[0];
-            assert(section?.includes('Once per session'), daughter);
-            assert(section?.includes(cost), daughter);
-            assert(section?.includes('not a second recovery'), daughter);
-            assert(section?.includes('shared recipient limit'), daughter);
+    it('gives each daughter a once-per-session practice and the fifth seat none', () => {
+        for (const daughter of ['Solara', 'Venara', 'Zephyria', 'Gaila']) {
+            const text = sectionAfter(`${daughter}’s Practice`);
+            assert(text.includes('Once per session'), `${daughter}: practice is once per session`);
+            assert(text.includes('gain 1 Boon'), `${daughter}: practice reward`);
+            assert(text.includes('Observance:'), `${daughter}: names her observance`);
         }
-        assert(html.includes('both participants may agree'));
+        const fifth = sectionAfter('The Fifth Seat in Play');
+        assert(fifth.includes('no practice'), 'the fifth seat has no practice reward');
+        assert(sectionAfter('Five Observances with a Price').includes('once per session'));
         assert(!html.includes('I have not seen him in six months'));
         assert(!html.includes('I watched him for weeks before he sang'));
         assert(html.includes('Six months have passed since I left the pit'));

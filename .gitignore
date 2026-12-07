@@ -124,3 +124,9 @@ utilities/javascript/fates-edge-socket-server/server/campaigns/room-directory.js
 # FUSE leftovers from the remote-device bridge
 .fuse_hidden*
 **/.fuse_hidden*
+
+# Socket server content fetched from fates-edge.com at startup
+# (server/content-fetch.js). Only the starter adventure is part of the repo.
+utilities/javascript/fates-edge-socket-server/data/regions/
+utilities/javascript/fates-edge-socket-server/data/adventures/*
+!utilities/javascript/fates-edge-socket-server/data/adventures/lantern_at_dusk.json

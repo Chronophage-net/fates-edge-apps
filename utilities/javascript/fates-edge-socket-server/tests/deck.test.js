@@ -3,10 +3,32 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 
-// deck.js resolves REGION_DIR from process.cwd() at module-load time, so
-// these tests must run with the socket-server package root as cwd
-// (true for `npm test` / `node --test tests/` invoked from this directory).
+const os = require('node:os');
+
+// deck.js resolves REGION_DIR from process.cwd() at module-load time. The
+// published region decks are not in this repo (they come from fates-edge.com,
+// see server/content-fetch.js), so load deck.js from a temporary directory
+// holding small synthetic region files named the way the real ones are.
+const FIXTURE_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'fe-deck-'));
+const REGION_FIXTURES = {
+    'black_banners.json': 'Black Banners',
+    'the_wilds.json': 'The Wilds',
+    'midh_ahkaz.json': 'Midh Ahkaz',
+    'the_ways_between.json': 'The Ways Between',
+};
+fs.mkdirSync(path.join(FIXTURE_ROOT, 'data', 'regions'), { recursive: true });
+for (const [file, title] of Object.entries(REGION_FIXTURES)) {
+    fs.writeFileSync(path.join(FIXTURE_ROOT, 'data', 'regions', file), JSON.stringify({
+        id: file.replace(/\.json$/, ''),
+        title,
+        places: [{ rank: 2, name: `${title} crossing`, description: 'A fixture place.' }],
+    }));
+}
+const ORIGINAL_CWD = process.cwd();
+process.chdir(FIXTURE_ROOT);
 const deck = require('../server/deck.js');
+process.chdir(ORIGINAL_CWD);
+process.on('exit', () => fs.rmSync(FIXTURE_ROOT, { recursive: true, force: true }));
 
 describe('deck.js region-slug resolution (loadRegionData)', () => {
     // THE highest-value regression test in this backlog: the hyphen-vs-
@@ -25,8 +47,8 @@ describe('deck.js region-slug resolution (loadRegionData)', () => {
 
     for (const [displayName, expectedFile] of cases) {
         test(`"${displayName}" resolves to ${expectedFile}, not the fallback`, () => {
-            // Sanity: the expected file actually exists in data/regions.
-            const filePath = path.join(__dirname, '..', 'data', 'regions', expectedFile);
+            // Sanity: the expected fixture exists in the temporary data/regions.
+            const filePath = path.join(FIXTURE_ROOT, 'data', 'regions', expectedFile);
             assert.equal(fs.existsSync(filePath), true, `fixture file ${expectedFile} must exist`);
 
             const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));

@@ -11,7 +11,6 @@ on:
 permissions:
   contents: write
   actions: read
-  pages: write
   id-token: write
   packages: write
 
@@ -124,13 +123,12 @@ jobs:
           echo "✅ data/docs/ is present"
           ls -la "$STAGING/data/docs/"
 
-          # Verify data/regions/ exists with content
-          if [ ! -d "$STAGING/data/regions" ]; then
-            echo "❌ data/regions/ subfolder missing from staging!"
+          # Verify the SRD (the core set this repo ships) is present
+          if [ ! -f "$STAGING/data/docs/srd/index.html" ]; then
+            echo "❌ data/docs/srd/ missing from staging!"
             exit 1
           fi
-          echo "✅ data/regions/ is present"
-          ls -la "$STAGING/data/regions/"
+          echo "✅ data/docs/srd/ is present"
 
           # Show full recursive tree of data/ for debugging
           echo "--- Full data/ tree ---"
@@ -156,11 +154,11 @@ jobs:
             echo "❌ data/docs/ not found in tarball!"
             exit 1
           fi
-          if ! tar -tzf web-client.tar.gz | grep -q 'data/regions'; then
-            echo "❌ data/regions/ not found in tarball!"
+          if ! tar -tzf web-client.tar.gz | grep -q 'data/docs/srd'; then
+            echo "❌ data/docs/srd/ not found in tarball!"
             exit 1
           fi
-          echo "✅ data/, data/docs/, and data/regions/ are all present in tarball"
+          echo "✅ data/, data/docs/, and data/docs/srd/ are all present in tarball"
 
       - name: Upload Web Client artifact
         uses: actions/upload-artifact@v4
@@ -439,126 +437,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # ─── Deploy to Pages ─────────────────────────────────────────────
-  deploy-pages:
-    name: Deploy Web Client to Pages
-    runs-on: ubuntu-latest
-    needs: build-components
-    if: github.ref == 'refs/heads/main'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Download web client artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: web-client-build
-          path: web-client
-
-      - name: Extract web client
-        run: |
-          mkdir -p web-client-deploy
-          tar -xzf web-client/web-client.tar.gz -C web-client-deploy/
-          touch web-client-deploy/.nojekyll
-
-      - name: Verify extracted contents
-        run: |
-          echo "--- Deploy directory top-level ---"
-          ls -la web-client-deploy/
-
-          # Verify data/
-          if [ ! -d "web-client-deploy/data" ]; then
-            echo "❌ data/ folder missing after extraction!"
-            exit 1
-          fi
-          echo "✅ data/ is present"
-          ls -la web-client-deploy/data/
-
-          # Verify data/docs/
-          if [ ! -d "web-client-deploy/data/docs" ]; then
-            echo "❌ data/docs/ subfolder missing after extraction!"
-            exit 1
-          fi
-          echo "✅ data/docs/ is present"
-          ls -la web-client-deploy/data/docs/
-
-          # Verify data/regions/
-          if [ ! -d "web-client-deploy/data/regions" ]; then
-            echo "❌ data/regions/ subfolder missing after extraction!"
-            exit 1
-          fi
-          echo "✅ data/regions/ is present"
-          ls -la web-client-deploy/data/regions/
-
-          # Full recursive listing for debugging
-          echo "--- Full data/ tree ---"
-          find web-client-deploy/data -type f | head -50
-          DIR_COUNT=$(find web-client-deploy/data -type d | wc -l)
-          FILE_COUNT=$(find web-client-deploy/data -type f | wc -l)
-          echo "data/ contains $DIR_COUNT directories and $FILE_COUNT files"
-
-          if [ ! -f "web-client-deploy/index.html" ]; then
-            echo "⚠️ index.html not found in deploy directory"
-          fi
-
-      # ─── Clean up duplicate artifacts before upload ────────────
-      - name: Clean up duplicate Pages artifacts
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const { data: artifacts } = await github.rest.actions.listWorkflowRunArtifacts({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              run_id: context.runId,
-            });
-            
-            const pagesArtifacts = artifacts.artifacts.filter(
-              artifact => artifact.name === 'github-pages'
-            );
-            
-            if (pagesArtifacts.length === 0) {
-              console.log('No "github-pages" artifacts found to clean up');
-              return;
-            }
-            
-            console.log(`Found ${pagesArtifacts.length} "github-pages" artifact(s)`);
-            
-            // If multiple exist, keep the oldest one and delete the rest
-            if (pagesArtifacts.length > 1) {
-              console.log('Multiple artifacts found, keeping the oldest and deleting duplicates...');
-              const sorted = pagesArtifacts.sort((a, b) => 
-                new Date(a.created_at) - new Date(b.created_at)
-              );
-              // Keep the oldest (first), delete the rest
-              for (let i = 1; i < sorted.length; i++) {
-                await github.rest.actions.deleteArtifact({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  artifact_id: sorted[i].id,
-                });
-                console.log(`Deleted duplicate artifact: ${sorted[i].name} (${sorted[i].id}) created at ${sorted[i].created_at}`);
-              }
-              console.log(`Kept artifact: ${sorted[0].name} (${sorted[0].id}) created at ${sorted[0].created_at}`);
-            } else {
-              // Only one artifact exists, delete it so we can upload a fresh one
-              console.log(`Deleting existing artifact: ${pagesArtifacts[0].name} (${pagesArtifacts[0].id})`);
-              await github.rest.actions.deleteArtifact({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                artifact_id: pagesArtifacts[0].id,
-              });
-              console.log('Artifact deleted successfully');
-            }
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          name: github-pages
-          path: web-client-deploy/
-
-      - name: Deploy to Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+  # The website (fates-edge.com) is not deployed from here. This repo carries
+  # only the core set; fates-edge-docs builds the site from this web client
+  # plus the full published library (.github/workflows/deploy-site.yml there).
 
   # ─── Deploy Socket Server to Render ─────────────────────────────
   deploy-socket-to-render:
