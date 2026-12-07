@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-07T16:07:57.933Z",
+  "generated": "2026-12-07T16:13:51.887Z",
   "documents": [
     {
       "id": "srd",
@@ -993,6 +993,17 @@
       "core": false,
       "active": true,
       "description": "Horror play with safety tools first: Dread, horror conditions, environmental pressure, campaign timers, and deck generators."
+    },
+    {
+      "id": "in_absentia",
+      "title": "In Absentia",
+      "file": "Fates_-_Edge_-_-In-_-Absentia.html",
+      "path": "/data/docs/adventures/",
+      "category": "adventures",
+      "categoryLabel": "Adventures",
+      "core": false,
+      "active": true,
+      "description": "Tier V · 3–4 sessions, or 1 as a one-shot. The heirs of the Covenant's first respondent appeal its founding verdict; until someone takes the empty seat, every Covenant oath is suspended."
     },
     {
       "id": "into_the_direwood",
@@ -2828,10 +2839,10 @@
       "categoryLabel": "Adventures",
       "core": false,
       "active": true,
-      "description": "Recommended Tier II–IV · four linked modules. A legacy saga of House Fenwood across five centuries; Book Four also runs alone at Tier III–IV."
+      "description": "Tier II–III · four linked modules. A legacy saga of House Fenwood across five centuries; Book Four also runs alone."
     }
   ],
-  "total_count": 188,
-  "active_count": 188,
+  "total_count": 189,
+  "active_count": 189,
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }

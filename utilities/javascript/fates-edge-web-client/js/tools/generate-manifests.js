@@ -80,7 +80,7 @@ const DOC_METADATA = {
   'expansions/Fates_-_Edge_-_-Dragons-_-Lair.html': { title: "Dragon's Lair", description: "Lair, hoard, and allegiance generators, named elder dragons, dragon cults, draconic rites, and artifacts for Tier III–V play." },
   'expansions/Fates_-_Edge_-_-Linns-_-Mists-_-and-_-Iron.html': { title: 'Linn: Mists and Iron', description: "A campaign companion for the Linn seafarers of the north: clan and ship sheets, a season wheel, raids, oath-law, and blood-silver." },
   'expansions/Fates_-_Edge_-_-The-_-Cartomancers-_-Compass.html': { title: "The Cartomancer's Compass", description: "Cards as scene generator and as witchcraft: suits, ranks, court cards, regional meanings, and GM tools for reading any draw." },
-  'adventures/Fates_-_Edge_-_-Within-the-Demons-Eye-Saga.html': { title: "Within the Demon's Eye", description: "Recommended Tier II–IV · four linked modules. A legacy saga of House Fenwood across five centuries; Book Four also runs alone at Tier III–IV." },
+  'adventures/Fates_-_Edge_-_-Within-the-Demons-Eye-Saga.html': { title: "Within the Demon's Eye", description: "Tier II–III · four linked modules. A legacy saga of House Fenwood across five centuries; Book Four also runs alone." },
   // Subtitles whose colon or comma the filename dropped, and Kon'reh's spelling.
   'expansions/Fates_-_Edge_-_-Malachai-_-the-_-Chained-_-Angel.html': { title: 'Malachai, the Chained Angel', description: "The Chained Angel and Mother of Monsters: the Worn, the first vampires, cursed lineages, follower options, rites, and the rivalry with the Daughters of the Cord." },
   'resources/Fates_-_Edge_-_-Sample_-_Playthrough_-_-The_-_Broken_-_Caravan.html': { title: 'Sample Playthrough: The Broken Caravan' },
@@ -138,6 +138,7 @@ const DOC_METADATA = {
   // Adventure shelf descriptions lead with the tier and length each adventure states.
   // "only" and "playable up to" are shelf recommendations where the book gives one tier;
   // "Recommended" marks a tier the book itself does not state.
+  'adventures/Fates_-_Edge_-_-In-_-Absentia.html': { description: "Tier V · 3–4 sessions, or 1 as a one-shot. The heirs of the Covenant's first respondent appeal its founding verdict; until someone takes the empty seat, every Covenant oath is suspended." },
   'adventures/Fates_-_Edge_-_-Ashes-_-of-_-the-_-Infernal-_-Accord.html': { description: "Tier III (playable up to IV) · 3–4 sessions. Descend to the City of Cinder and broker an infernal bargain that starves Mor’iraath of the deals he needs to grow." },
   'adventures/Fates_-_Edge_-_-Between-_-Knot-_-and-_-Gate.html': { description: "Tier II–III · 3–4 sessions. A duchy’s gate for the dead is failing; Morag and the Pale Shepherd offer rival orders, and the party decides what replaces the old one." },
   'adventures/Fates_-_Edge_-_-Black-_-Barrow-_-Keep.html': { description: "Tier IV–V · 4 sessions. Clockwork horror: King Lagan’s broken covenant let demons into his household, and the seals over the catacombs are failing." },
