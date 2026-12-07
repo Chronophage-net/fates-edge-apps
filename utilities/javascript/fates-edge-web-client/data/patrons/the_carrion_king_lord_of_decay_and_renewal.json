@@ -241,9 +241,9 @@
     "name": "The Way of the Rot-Fist",
     "description": "Monks of the Rot-Fist tradition embody the patient hunger of the Carrion King. They move with the inevitability of decay, strike with the certainty of rot, and teach that strength comes not from resisting the cycle but from flowing with it. They are undertakers and gardeners, warriors and philosophers, who understand that the fist that strikes is also the hand that plants. In monasteries of the Carrion King, they tend the dead and the dying with the same reverence they bring to the living, knowing that all things return to the earth and that from the earth all things grow.",
     "color": "#6b4c3a",
-    "prerequisites": "Body 3+, Spirit 2+, Rite of the Earthen Bed or Cantor of the Carrion King.",
+    "prerequisites": "Monastic Resonance for this Patron; Body 3+, Spirit 2+.",
     "quote": "You fear the rot. I have made peace with it. The body feeds the root; the root feeds the leaf; the leaf feeds the deer; the deer feeds the wolf; the wolf feeds the earth. You are not an ending. You are a beginning.",
-    "debt_resistant_frame": "The Carrion King does not collect debts—he composts them. Rot-Fist monks gain +1 die to resist any magical debt or obligation that would compel them to preserve what should decay (a life past its time, a secret that should be buried, a relationship that has soured). If they succeed, the debt transforms—it is not forgotten, merely recycled into something new.",
+    "resonance": "The Carrion King does not preserve; he composts. Rot-Fist monks gain +1 die to resist any magic that would compel them to preserve what should decay (a life past its time, a secret that should be buried, a bond that has soured). On a success the compulsion rots down into something new.",
     "techniques": {
       "basic": {
         "name": "Rot's Touch",
@@ -262,7 +262,7 @@
       "master": {
         "name": "Avatar of the Cycle",
         "xp": 12,
-        "description": "Once per session, become the living embodiment of decay and renewal for one scene. You ignore all poison and disease, and any creature you touch (including a successful unarmed strike) must test Endurance (DV 4) or suffer 1 Fatigue as the energy of the grave flows through them. After the scene, you gain a permanent Debt Scar—a patch of skin that is always slightly cool to the touch, like grave-soil. You may ignore one obligation that would compel you to preserve what should decay—the Carrion King has already claimed it.",
+        "description": "Once per session, become the living embodiment of decay and renewal for one scene. You ignore all poison and disease, and any creature you touch (including with a successful unarmed strike) must test Endurance (DV 4) or suffer 1 Fatigue as the energy of the grave flows through them. After the scene, a patch of your skin stays slightly cool to the touch, like grave-soil.",
         "cost": "2 Fatigue and +1 Obligation to the Carrion King",
         "prereq": "Tier III, Spirit 4+"
       }

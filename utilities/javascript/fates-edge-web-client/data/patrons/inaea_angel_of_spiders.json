@@ -259,11 +259,11 @@
   },
   "monastic_tradition": {
     "name": "The Way of the Silk-Spinner",
-    "description": "The thread that comforts is the same that binds. Silk-Spinners learn to see the invisible threads that connect all things—debts, promises, loyalties, and loves—and to weave them into patterns of strength and sanctuary. They are diplomats, matchmakers, and guardians of the hearth, understanding that every bond is a leash and every promise a snare, yet choosing to wield that power with patience and care.",
+    "description": "The thread that comforts is the same that binds. Silk-Spinners learn to see the invisible threads that connect all things—kinships, promises, loyalties, and loves—and to weave them into patterns of strength and sanctuary. They are diplomats, matchmakers, and guardians of the hearth, understanding that every bond is a leash and every promise a snare, yet choosing to wield that power with patience and care.",
     "color": "#d4af37",
-    "prerequisites": "Presence 3+, Spirit 2+, Hearth-Thread Knot or Cantor of Inaea.",
+    "prerequisites": "Monastic Resonance for this Patron; Presence 3+, Spirit 2+.",
     "quote": "The thread that comforts is the same that binds. The knot that saves is also the snare.",
-    "debt_resistant_frame": "The web remembers, but it does not demand. Monks of the Silk-Spinner gain +1 die to resist any magical debt, geas, or contract that would sever their ties to others or force them to break a promise. If they succeed, the creditor's thread goes slack—the bond still exists, but the urgency fades.",
+    "resonance": "The web remembers, but it does not drag. Monks of the Silk-Spinner gain +1 die to resist any curse, geas, or compulsion that would sever their ties to others or force them to break a promise. On a success the pulling thread goes slack: the bond still holds, but the compulsion fades.",
     "techniques": {
       "basic": {
         "name": "Thread-Knot Strike",
@@ -282,8 +282,8 @@
       "master": {
         "name": "Weaver's Dominion",
         "xp": 12,
-        "effect": "Once per session, declare all ties in a scene bend toward you for one scene; gain +2 dice on social manipulation. You may also sever one active Promise Timer (yours or another's) as if you had used Merciful Severing.",
-        "cost": "After the scene, you gain a permanent Debt Scar (a thin, pale scar across your palm that looks like a thread) and may ignore one obligation that would require you to betray a bond.",
+        "effect": "Once per session, declare that all ties in a scene bend toward you for that scene; gain +2 dice on social manipulation. You may also sever one active Promise Timer (yours or another's) as if you had used Merciful Severing. After the scene, a thin, pale scar like a thread crosses your palm.",
+        "cost": "2 Fatigue and +1 Obligation to Inaea",
         "prereq": "Tier III"
       }
     },

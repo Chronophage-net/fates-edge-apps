@@ -224,9 +224,9 @@
     "name": "The Way of the Unfinished Note",
     "description": "Monks of the Unfinished Note live by the principle that perfection is the enemy of art. They train their bodies to be instruments of expression, their silence to be a performance, and their presence to be a stage. They move through the world as unfinished symphonies — always becoming, never complete. In theaters and monasteries alike, they teach that the search for the perfect note is the note itself, and that to be truly free is to embrace the encore that never ends.",
     "color": "#b84a8a",
-    "prerequisites": "Presence 3+, Spirit 2+, Rite of the Single True Note or Cantor of Palinode.",
+    "prerequisites": "Monastic Resonance for this Patron; Presence 3+, Spirit 2+.",
     "quote": "The art that is never finished is the art that never dies.",
-    "debt_resistant_frame": "The unfinished cannot be bound. Monks of the Unfinished Note gain +1 die to resist any magical debt, geas, or contract that would force them to complete a work before it is ready or to perform a lie. If they succeed, the creditor finds only an empty stage — the monk has already moved to the next act.",
+    "resonance": "The unfinished cannot be bound. Monks of the Unfinished Note gain +1 die to resist any geas or compulsion that would force them to finish a work before it is ready or to perform a lie. On a success it finds only an empty stage; the monk has already moved to the next act.",
     "techniques": {
       "basic": {
         "name": "Captivating Presence",

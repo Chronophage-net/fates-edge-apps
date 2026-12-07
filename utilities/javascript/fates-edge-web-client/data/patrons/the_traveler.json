@@ -220,9 +220,9 @@
     "name": "The Way of the Way-Walker",
     "description": "Monks of the Way-Walker embody the open road. They are never still, never settled, and never bound. They move through the world like water, finding the path of least resistance and following it to the horizon. Their philosophy is simple: the road is a teacher, the journey is a prayer, and the destination is an illusion. In the quiet of the monastery, they practice the art of being untethered, learning that freedom is not the absence of chains but the ability to walk away from them.",
     "color": "#6b8a5a",
-    "prerequisites": "Wits 3+, Spirit 2+, Rite of Road-Sense or Cantor of The Traveler.",
+    "prerequisites": "Monastic Resonance for this Patron; Wits 3+, Spirit 2+.",
     "quote": "One foot in a promise, and the road will meet you halfway. But break your word to the way, and the way will break you.",
-    "debt_resistant_frame": "The road does not hold grudges; it simply turns. Monks of the Way-Walker tradition gain +1 die to resist any magical debt or obligation that would bind them to a single place or force them to stay still. If they succeed, the creditor's chains find only empty air — the monk is already a mile down the road.",
+    "resonance": "The road does not hold grudges; it simply turns. Monks of the Way-Walker tradition gain +1 die to resist any magic that would bind them to a single place or force them to stay still. On a success the chains close on empty air; the monk is already a mile down the road.",
     "techniques": {
       "basic": {
         "name": "Way-Step",
@@ -241,7 +241,7 @@
       "master": {
         "name": "Master of All Ways",
         "xp": 12,
-        "description": "Once per session, become one with the road network for one scene. Teleport between any two known waypoints (places you have visited and marked with a personal token — a pebble, a scratch on a door) within the same journey. You may also grant one ally the same teleport. After the scene, you gain a permanent Debt Scar (your footprints face the wrong direction) — but you may ignore one debt or obligation that would force you to stay; the road simply does not remember you were ever there.",
+        "description": "Once per session, become one with the road network for one scene. Teleport between any two known waypoints (places you have visited and marked with a personal token, such as a pebble or a scratch on a door) within the same journey. You may also grant one ally the same teleport. After the scene, your footprints face the wrong direction.",
         "cost": "2 Fatigue and +1 Obligation to the Traveler",
         "prereq": "Tier III, Wits 4+"
       }

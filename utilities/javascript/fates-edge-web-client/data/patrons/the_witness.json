@@ -241,9 +241,9 @@
     "name": "The Way of the Unmasked Fist",
     "description": "I will show you what you would rather forget. Unmasked Fists understand that truth is a weapon—and that the truth teller is never loved. They are archivists of the uncomfortable, witnesses to the truths that others would kill to keep hidden. To walk this path is to accept that some truths are weapons, and that the weight of memory is a burden that only grows heavier.",
     "color": "#2d2d2d",
-    "prerequisites": "Spirit 3+, Wits 2+, Rite of the Lingering Trace or Cantor of The Witness.",
+    "prerequisites": "Monastic Resonance for this Patron; Spirit 3+, Wits 2+.",
     "quote": "I will show you what you would rather forget.",
-    "debt_resistant_frame": "The Witness records, but does not collect. Monks of the Unmasked Fist gain +1 die to resist any magical debt or obligation that would force them to conceal the truth or perjure themselves. If they succeed, the creditor's ledger will show a blank where their name should be.",
+    "resonance": "The Witness records truly. Monks of the Unmasked Fist gain +1 die to resist any magic that would force them to conceal the truth or perjure themselves. On a success the compulsion leaves no mark; the record shows only what happened.",
     "techniques": {
       "basic": {
         "name": "Lingering Trace",
@@ -262,8 +262,8 @@
       "master": {
         "name": "Absolute Witness",
         "xp": 12,
-        "effect": "Once per session, become living truth for one scene: all deceptions within Near range automatically fail. You may demand a single truthful answer to one question from any creature, and they cannot refuse (no resistance roll) as long as the question pertains to the current scene or the target's immediate knowledge.",
-        "cost": "After the scene, you gain a permanent Debt Scar (your eyes reflect light like a brass mirror) and may ignore one debt or obligation that would require you to lie—the creditor sees only the truth of your refusal.",
+        "effect": "Once per session, become living truth for one scene: all deceptions within Near range automatically fail. You may demand a single truthful answer to one question from any creature, and they cannot refuse (no resistance roll) as long as the question concerns the current scene or the target's immediate knowledge. After the scene, your eyes reflect light like a brass mirror.",
+        "cost": "2 Fatigue and +1 Obligation to the Witness",
         "prereq": "Tier III"
       }
     },

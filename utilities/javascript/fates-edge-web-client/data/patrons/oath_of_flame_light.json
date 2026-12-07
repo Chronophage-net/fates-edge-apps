@@ -217,9 +217,9 @@
     "name": "The Way of the Unquenched Flame",
     "description": "Monks of the Unquenched Flame live by the vow and the dawn. They are paladins and scribes, healers and judges, and they take the last of those most seriously. Their bodies are the temple, their word is the fire, and their fists come down like a verdict already read aloud. They keep the same vigils as their witch brethren in the same abbeys, and the two orders argue constantly about everything except what they got up for.",
     "color": "#e8a838",
-    "prerequisites": "Spirit 3+, Body 2+, Rite of Kindle Vow or Cantor of the Oath.",
+    "prerequisites": "Monastic Resonance for this Patron; Spirit 3+, Body 2+.",
     "quote": "Say it where they can hear you. After that it is not yours to soften.",
-    "debt_resistant_frame": "The Oath does not forget, but it does hold with those who keep the flame. Monks of the Unquenched Flame gain +1 die to resist any binding, geas, or compulsion that would force them to break a sworn oath or take shelter in a lie. On a success the compulsion burns off like mist and the vow stands where it was, in the open, where everyone can see it did not move.",
+    "resonance": "The Oath does not forget, but it does hold with those who keep the flame. Monks of the Unquenched Flame gain +1 die to resist any binding, geas, or compulsion that would force them to break a sworn oath or take shelter in a lie. On a success the compulsion burns off like mist and the vow stands where it was, in the open, where everyone can see it did not move.",
     "techniques": {
       "basic": {
         "name": "Sworn Defender",
@@ -238,7 +238,7 @@
       "master": {
         "name": "Avatar of the Oath",
         "xp": 12,
-        "description": "Once per session, you may become a living covenant for one scene. You gain +2 dice to all protection, justice, and oath-keeping actions. Additionally, any creature that breaks a sworn oath in your presence suffers 2 SB (Hearts/Spades) and Harm 1 (Burn) as the flame demands account.",
+        "description": "Once per session, you may become a living covenant for one scene. You gain +2 dice to all protection, justice, and oath-keeping actions. Additionally, any creature that breaks a sworn oath in your presence suffers 2 SB (Hearts/Spades) and Harm 1 (Burn) as the flame answers the broken word.",
         "cost": "2 Fatigue and +1 Obligation to the Oath",
         "prereq": "Tier III, Spirit 4+"
       }

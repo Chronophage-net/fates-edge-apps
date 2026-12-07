@@ -26,7 +26,7 @@
  *   - rites: [{ name, tier, xp, action, range, resist, tags, materials, effect, push_it, cost, requires, invoke, duration, timer, integrity_timer }]
  *   - cantors_and_cults: { cantors: { name, description }, cult: { name, description } }
  *   - witchcraft: { name, description, color, lore, signature_rite, quote, tools: { ... }, hedge_gifts: [{ name, xp, description }] }
- *   - monastic_tradition: { name, description, color, quote, prerequisites, debt_resistant_frame, techniques: { basic, advanced, master }, corruption: [] }
+ *   - monastic_tradition: { name, description, color, quote, prerequisites, resonance, techniques: { basic, advanced, master }, corruption: [] }
  *   - corruption: [{ tier, benefit, cost }]
  *   - playstyle_notes: { description, emphasizes: [] }
  *   - sample_adventure: { title, description, quote }
@@ -1095,7 +1095,7 @@ function buildPatronSections(patron) {
                 ${mt.description ? `<p style="margin:0.2rem 0;">${formatText(mt.description)}</p>` : ''}
                 ${mt.quote ? `<blockquote style="margin:0.2rem 0;padding:0.3rem 0.8rem;background:var(--bg3);border-radius:var(--radius);border-inline-start:3px solid ${mtColor};font-size:0.85rem;">${formatText(mt.quote)}</blockquote>` : ''}
                 ${mt.prerequisites ? `<p style="margin:0.2rem 0;"><strong>Prerequisites:</strong> ${escHtml(mt.prerequisites)}</p>` : ''}
-                ${mt.debt_resistant_frame ? `<p style="margin:0.2rem 0;color:var(--text2);">${formatText(mt.debt_resistant_frame)}</p>` : ''}
+                ${(mt.resonance || mt.debt_resistant_frame) ? `<p style="margin:0.2rem 0;color:var(--text2);"><strong>Resonance:</strong> ${formatText(mt.resonance || mt.debt_resistant_frame)}</p>` : ''}
                 ${mt.techniques ? `
                     <div style="margin:0.3rem 0;"><strong>Techniques:</strong></div>
                     ${['basic', 'advanced', 'master'].filter(l => mt.techniques[l]).map(level => {

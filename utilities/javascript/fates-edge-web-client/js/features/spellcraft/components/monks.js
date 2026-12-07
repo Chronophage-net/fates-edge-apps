@@ -838,7 +838,7 @@ function renderTraditionDisplay(traditionData, char) {
                 ${traditionData.religion ? `<span style="font-size:0.6rem;color:var(--text3);">⛪ ${escHtml(traditionData.religion)}</span>` : ''}
             </div>
             <div style="font-size:0.8rem;color:var(--text2);margin:0.15rem 0;">${formatText(tradition.description)}</div>
-            ${tradition.debt_resistant_frame ? `<div style="font-size:0.7rem;color:var(--text3);margin-bottom:0.1rem;"><strong>🕸️ Debt Resistance:</strong> ${formatText(tradition.debt_resistant_frame)}</div>` : ''}
+            ${(tradition.resonance || tradition.debt_resistant_frame) ? `<div style="font-size:0.7rem;color:var(--text3);margin-bottom:0.1rem;"><strong>🎐 Resonance:</strong> ${formatText(tradition.resonance || tradition.debt_resistant_frame)}</div>` : ''}
             <div style="display:flex;gap:0.3rem;font-size:0.65rem;color:var(--text3);">
                 <span style="color:${hasBasic ? 'var(--green)' : 'var(--text3)'};">${hasBasic ? '✅' : '⬜'} Basic</span>
                 <span style="color:${hasAdvanced ? 'var(--green)' : 'var(--text3)'};">${hasAdvanced ? '✅' : '⬜'} Advanced</span>
