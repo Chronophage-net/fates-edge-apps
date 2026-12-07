@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-06T21:03:24.373Z",
+  "generated": "2026-12-07T02:50:48.809Z",
   "documents": [
     {
       "id": "srd",
@@ -309,8 +309,8 @@
         },
         {
           "file": "Players-_-Guide-_-19-_-Appendix-_-Quick-_-Reference.html",
-          "label": "Appendix",
-          "title": "Appendices"
+          "label": "Appendix A",
+          "title": "At-a-Glance Reference"
         }
       ]
     },
