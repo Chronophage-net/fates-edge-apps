@@ -173,7 +173,7 @@
   "cantors_and_cults": {
     "cantors": {
       "name": "The Cantor's Song",
-      "description": "A Cantor of the Traveler sings in verses of the open road — melodies that rise and fall like hills, harmonies that echo the creak of wagon wheels. Their voice is used to mark a crossroads with a sung sign, to calm a spooked pack animal, or to call a lost wanderer back to the path. The Traveler's Cantors are often found in caravan camps, at pilgrimage shrines, and walking the roads alone, humming to keep the miles company."
+      "description": "The Traveler's Cantors sing road songs that rise and fall like hills, with the creak of wagon wheels underneath. They mark a crossroads with a sung sign, calm a spooked pack animal, or call a lost wanderer back to the path. You find them in caravan camps, at pilgrim shrines, and walking the roads alone, humming to keep the miles company."
     },
     "cult": {
       "name": "The Cult of the Unbroken Way",
@@ -182,7 +182,7 @@
   },
   "witchcraft": {
     "name": "The Art of the Open Road",
-    "description": "A witch who walks with the Traveler is a map-scribe or waystone-carver — one who crafts the physical markers of the road: a compass that always points to a chosen destination, a map that shows routes that appear only when needed, or a staff that never causes the bearer to trip. Their magic works through the materials of travel: a quill that draws paths that become real by morning, a chisel that carves a symbol into a stone so that travelers who touch it feel rested, or a needle that sews a patch into a cloak that keeps the wind from shifting direction. These witches are often found in caravan camps, at crossroads, and in the quiet spaces where travelers gather to share stories of the road.",
+    "description": "The Traveler's witches draw maps and carve waystones; they make the road's markers. A compass points to a chosen destination; a map shows routes that appear only when needed; a staff never lets its bearer trip. Their quills draw paths that are real by morning, their chisels cut symbols that rest the travelers who touch them, and their needles patch cloaks so the wind holds steady. You find them in caravan camps, at crossroads, and wherever travelers stop to trade stories of the road.",
     "color": "#6b8a5a",
     "lore": "The map-scribe's path is the art of the journey. They learn that every road is a story, every crossroads a choice, and every traveler a pilgrim seeking something just over the horizon. The Traveler teaches that the journey is the destination, and that the road itself is a living thing that remembers those who walk it. These witches are the keepers of the way, the ones who ensure that the paths remain open and that the lost find their way home.",
     "signature_rite": "Rite of Road-Sense",

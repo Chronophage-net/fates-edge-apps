@@ -173,7 +173,7 @@
   "cantors_and_cults": {
     "cantors": {
       "name": "The Cantor's Song",
-      "description": "A Cantor of Grimmir sings the drone of green things—a low, humming chant that mimics the vibration of leaves in wind or the deep thrum of growing roots. Their voice is used to coax reluctant seeds, to calm wounded animals, and to mark the turning of the seasons in rituals that entire villages attend. A Grimmir Cantor does not seek an audience; they sing to the land itself, and the land answers in fruit, rain, or silence."
+      "description": "Grimmir's Cantors hum the drone of green things, a low chant like leaves in wind or roots growing. They coax reluctant seeds, calm wounded animals, and mark the turn of the seasons in rites the whole village attends. They do not sing for an audience; they sing to the land, and the land answers in fruit, rain, or silence."
     },
     "cult": {
       "name": "The Cult of the Root-Moot",
@@ -182,7 +182,7 @@
   },
   "witchcraft": {
     "name": "The Root and the Thorn",
-    "description": "A witch who walks with Grimmir is a hedgewright or path-keeper—a crafter of living boundaries. Their work may be invisible: weaving a branch to guide deer away from a village, carving a marker that tells the frost when to end, or building a root bridge that only becomes passable at low tide. This craft can look like 'infrastructure'—an Aeler True-Mason might carve a stone that remembers the boundary between a mine and a sacred spring, or a Linn shipwright might season a keel with a prayer for the right wind. But the witch's tools are never hammers; they are twine, moss, and the quiet patience of waiting for the land to answer.",
+    "description": "Grimmir's witches are hedgewrights who tend living boundaries. Much of their work goes unseen: a branch woven to turn deer away from a village, a marker that tells the frost when to end, a root bridge that opens only at low tide. An Aeler True-Mason might carve a stone to mark where a mine must stop; Grimmir's witch uses twine and moss instead, and waits for the land to answer.",
     "color": "#2d7d46",
     "lore": "The hedgewright's path is the oldest magic—older than temples, older than covenants. It is the memory of the land itself, shaped by patient hands and whispered prayers. To walk with Grimmir is to learn that the boundary is sacred, and that the wild must be respected, not tamed.",
     "signature_rite": "Rite of the Twisted Path",

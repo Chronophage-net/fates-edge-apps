@@ -199,7 +199,7 @@
   "cantors_and_cults": {
     "cantors": {
       "name": "The Cantor's Song",
-      "description": "A Cantor of the Witness sings in truth-tolling—clear, piercing melodies that cut through evasion, harmonies that make the hidden surface. Their voice is used to compel a confession, to sound an alarm that a secret is about to be spoken, or to sing a historical record into being, each note a word that will not come unsaid. The Witness's Cantors are often found in courtrooms, in archive vaults, and at the bedsides of the dying, singing the last truth."
+      "description": "The Witness's Cantors sing clear, piercing notes that cut through evasion and bring the hidden to the surface. They compel a confession, sound the alarm when a secret is about to be spoken, or sing a record into being, each note a word that cannot be unsaid. You find them in courtrooms, archive vaults, and at the bedsides of the dying, singing the last truth."
     },
     "cult": {
       "name": "The Congregation of the Unmasking",
@@ -208,7 +208,7 @@
   },
   "witchcraft": {
     "name": "The Art of the Record",
-    "description": "A witch who walks with the Witness is a ledger-scribe or seal-breaker—one who crafts the tools of permanent record: a book that cannot be altered once written, a quill that writes in ink that fades only when the truth it records is fulfilled, or a press that stamps each page with a sigil of authenticity. Their magic works through the materials of documentation: a chisel that carves a truth into stone so that it cannot be erased, a needle that sews a confession into a garment so that the wearer cannot deny it, or a forge that tempers a door that can only be opened by someone who has never told a lie.",
+    "description": "The Witness's witches keep the permanent record. Their book cannot be altered once written; their ink fades only when the truth it records comes to pass; their press stamps each page with a sigil of authenticity. Their chisels cut a truth into stone that cannot be erased, their needles sew a confession into a garment so the wearer cannot deny it, and their forges temper a door that opens only for someone who has never lied.",
     "color": "#2d2d2d",
     "lore": "The ledger-scribe's path is the art of memory. They learn that every truth is a weight and every lie is a stain. To serve the Witness is to accept that you will never be loved—but you will never be deceived.",
     "signature_rite": "Rite of the Lingering Trace",

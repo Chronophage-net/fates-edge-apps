@@ -177,7 +177,7 @@
   "cantors_and_cults": {
     "cantors": {
       "name": "The Cantor's Song",
-      "description": "A Cantor of Palinode sings in unfinished cadences — melodies that never quite resolve, leaving the listener yearning for the next note. Their voice is used to keep a crowd enthralled, to make a performance unforgettable, or to bind a troupe together with a shared, unreachable ideal. Palinode's Cantors are often found in touring companies, their songs changing slightly each night — because the perfect version is always just out of reach."
+      "description": "Palinode's Cantors sing cadences that never resolve, leaving the listener leaning toward the next note. They hold a crowd spellbound, make a performance unforgettable, or bind a troupe to a shared ideal no one can reach. Most travel with touring companies, and their songs change a little every night, because the perfect version is always just out of reach."
     },
     "cult": {
       "name": "The Cult of the Gasping Chorus",
@@ -186,7 +186,7 @@
   },
   "witchcraft": {
     "name": "The Art of Unfinished Song",
-    "description": "A witch who walks with Palinode is an instrument-smith or stage-weaver — one who crafts the physical vessels of rapture: a violin that plays notes the player has not yet learned, a mask that shows the audience what they most desire to see, or a stage that remembers every performance and adds its echo to the next. Their tools are never hammers; they work with tuning forks, silk cords, and scraps of unfinished sheet music. In Aeler, a True-Mason might carve an acoustic keystone, but a hedge-witch of Palinode might tune a theater's resonance by humming a specific interval into its cornerstone until the stone hums back.",
+    "description": "Palinode's witches build the vessels of rapture: a violin that plays notes its player has not yet learned, a mask that shows an audience what it most wants to see, a stage that remembers each performance and adds its echo to the next. They work with tuning forks, silk cords, and scraps of unfinished sheet music. Where an Aeler True-Mason carves an acoustic keystone, Palinode's witch tunes a theater by humming one interval into its cornerstone until the stone hums back.",
     "color": "#b84a8a",
     "lore": "The stage-weaver's path is the art of the unfinished. They learn that the most powerful performance is the one that leaves the audience wanting more — the breath held, the note unresolved, the story that never quite ends. Palinode teaches that art is not a destination but a promise, and that the truest magic is the longing that lingers after the curtain falls.",
     "signature_rite": "Rite of the Hooked Chorus",

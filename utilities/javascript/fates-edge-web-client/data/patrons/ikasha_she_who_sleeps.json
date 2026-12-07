@@ -154,7 +154,7 @@
   "cantors_and_cults": {
     "cantors": {
       "name": "The Cantor's Song",
-      "description": "A Cantor of Ikasha sings in whispers – melodies that are felt rather than heard, harmonies that slip beneath the threshold of attention. Their voice is used to hide a crowd's escape, to make a guard forget why they entered a room, or to pass a message through enemy lines without a single word being spoken aloud. Ikasha's Cantors are rarely recognized; they are the ones who hum absently while others plan rebellion."
+      "description": "Ikasha's Cantors sing in whispers, felt more than heard, slipping beneath notice. The song hides a crowd's escape, makes a guard forget why they came into a room, or carries a message through enemy lines without a word said aloud. They are rarely recognized: they are the ones humming absently while others plan the rebellion."
     },
     "cult": {
       "name": "The Cult of the Unlit Candle",
@@ -163,7 +163,7 @@
   },
   "witchcraft": {
     "name": "The Way of Shadow",
-    "description": "A witch who walks with Ikasha is a threshold-keeper or shadow-weaver – one who knows that a door left unlatched is not an invitation to theft, but to liberation. Their magic works in the gaps: the crack under a door, the moment between heartbeats, the pause between a guard's patrol. This craft can be invisible – a bent lock, a misplaced key, a shadow that moves of its own accord – or as grand as erasing a name from a pursuer's memory.",
+    "description": "Ikasha's witches keep thresholds and shadows, and they hold that a door left unlatched invites liberation, not theft. Their magic lives in the gaps: the crack under a door, the moment between heartbeats, the pause between a guard's rounds. It can be as small as a bent lock or a misplaced key, or as large as erasing a name from a pursuer's memory.",
     "color": "#2c3e50",
     "lore": "The shadow-weaver's path is the art of the unseen. They learn that the most powerful spell is the one that leaves no trace – a door that opens silently, a guard that forgets, a secret that was never spoken. Ikasha teaches that power is not in the act, but in the space between acts.",
     "signature_rite": "Rite of the Unlit Candle",

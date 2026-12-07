@@ -219,7 +219,7 @@
   "cantors_and_cults": {
     "cantors": {
       "name": "The Cantor's Song",
-      "description": "A Cantor of Inaea sings in knots—melodies that loop back on themselves, harmonies that tie two voices into one. Their voice is used to heal quarrels, to bind a community together after a tragedy, or to weave a subtle compulsion into a seemingly innocent lullaby. Inaea's Cantors are beloved at weddings, feared at treaty signings, and always watched by those who understand that a pretty tune can be a leash."
+      "description": "Inaea's Cantors sing in knots: phrases that loop back on themselves and tie two voices into one. They heal quarrels, bind a community together after a tragedy, or weave a quiet compulsion into an innocent lullaby. They are beloved at weddings, feared at treaty signings, and watched by anyone who knows that a pretty tune can be a leash."
     },
     "cult": {
       "name": "The Cult of the Woven Circle",
@@ -228,7 +228,7 @@
   },
   "witchcraft": {
     "name": "The Art of the Web",
-    "description": "A witch who walks with Inaea is a web-weaver or knot-smith—one who understands that every threshold (a door, a marriage, a treaty) is held together by invisible threads. Their magic works with domestic tools: a spinning wheel that twists fate, a loom that weaves obligations into cloth, or a pair of shears that cuts a single strand to end a feud. This craft can be as humble as tying a red thread around a child's wrist for protection, or as grand as weaving a tapestry that records an entire bloodline's debts.",
+    "description": "Inaea's witches see the threads that hold a threshold together, whether it is a door, a marriage, or a treaty. They work with household tools: a spinning wheel that twists fate, a loom that weaves promises into cloth, shears that cut a single strand to end a feud. The work can be as humble as a red thread tied around a child's wrist, or as grand as a tapestry recording a whole bloodline's oaths.",
     "color": "#d4af37",
     "lore": "The web-weaver's path is the art of connection. They learn that every bond is a thread, and every thread can be pulled. Inaea teaches that mercy is not weakness—it is a line cast into the dark, waiting to be reeled in when the time is right.",
     "signature_rite": "Hearth-Thread Knot",
