@@ -67,7 +67,7 @@
       "effect": "Touch a small object (size of a lock or smaller) and cause it to decay. A rope snaps, a lock rusts, a leather strap weakens. The target must be mundane (not enchanted). The decay is immediate and permanent. On a miss, the object resists—the GM gains 1 SB as the decay spreads to your own gear.",
       "push_it": "The decay also weakens a metal weapon, imposing –1 die on its next attack. Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar.",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Instant."
     },
@@ -87,7 +87,7 @@
       "effect": "You or a touched ally may rest for an hour as if they had rested a full day. They clear 2 Fatigue and remove one minor Condition (Fatigue, Shaken, or a minor poison). The rest is deep and dreamless; the sleeper wakes with dirt under their nails and a faint taste of earth.",
       "push_it": "The rest also removes one level of Harm (minimum 0). Mark +1 Obligation.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar.",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene (the rest takes one hour in-game)."
     },

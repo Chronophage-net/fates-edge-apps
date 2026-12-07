@@ -63,7 +63,7 @@
       "effect": "Unerringly pick the fastest safe route in Near/Far. Gain +1 die to avoid ambushes or delays. Create a 4-segment Path Memory timer to ignore difficult terrain once.",
       "push_it": "Spot one hidden bypass, but generate 1 SB (Clubs). Cost: Mark +1 Obligation (total +1) or Mark +1 Fatigue.",
       "cost": "Mark +0 Obligation.",
-      "requires": "Familiar.",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
     },
@@ -83,7 +83,7 @@
       "effect": "Ignore one level of difficult terrain or bureaucratic delay; +1 Effect to travel or escape checks. If shared, create a 2-segment Shared Journey bond with an ally.",
       "push_it": "Extend to one more ally; mark 1 SB (Diamonds). Cost: Mark +1 Obligation (total +1) or Mark +1 Fatigue.",
       "cost": "Mark +0 Obligation.",
-      "requires": "Familiar.",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
     },

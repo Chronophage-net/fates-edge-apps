@@ -69,7 +69,7 @@
       "effect": "You follow a hidden thread. Gain +1 die to investigate or notice something directly related to the trace within the current scene. Additionally, you may ask the GM one yes/no question about whether the trace is connected to a specific person, event, or object.",
       "push_it": "Gain +2 dice instead, but mark 1 segment on a Memory Strain Timer [4]. If the timer fills, you gain Fatigue 1 and suffer –1 die on Insight rolls until the end of the next scene (the Witness taxes your mind). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar.",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
     },
@@ -89,7 +89,7 @@
       "effect": "You force a moment of raw honesty. Ask one question of a target within the zone. They may either answer truthfully (the GM must give a true answer, though it may be cryptic) or mark 1 Fatigue and gain a Guilty Tell Condition (–1 die to all social rolls until they confess the truth to someone).",
       "push_it": "The target must also reveal a surface emotion or a forgotten detail (GM's choice). Mark 1 SB (Hearts) as the Witness records the strain. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar.",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
     },

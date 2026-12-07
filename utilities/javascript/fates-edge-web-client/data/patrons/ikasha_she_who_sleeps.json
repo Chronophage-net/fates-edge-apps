@@ -63,7 +63,7 @@
       "effect": "You step into the space between notices. Gain +1 die to a single Stealth or Deception roll, and if you succeed, you may also declare one minor detail 'forgotten' by any observer (e.g., 'they don't remember my face,' 'they left the key in the lock').",
       "push_it": "Extend the effect to one ally within Near, but your shadow lingers independently for a moment – the GM gains 1 SB (Diamonds) as evidence remains. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar.",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Instant."
     },
@@ -83,7 +83,7 @@
       "effect": "A raven appears, visible only to you and your allies. It offers an omen: you may reroll one failed navigation, pursuit, or escape roll this scene, or force one enemy to hesitate (lose their next minor action).",
       "push_it": "The raven whispers a true secret about the current situation (the GM must answer one yes/no question truthfully). In return, it demands a secret from you – the GM gains 1 SB (Hearts) to spend later as a complication involving that secret. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar.",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
     },

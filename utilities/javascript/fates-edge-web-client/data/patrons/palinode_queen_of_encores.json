@@ -67,7 +67,7 @@
       "effect": "Begin a hymn or chant. Allies in Near gain +2 dice to resist Fear this scene. On a 10, they may ignore Fear entirely for one round.",
       "push_it": "Allies who benefit also clear 1 Fatigue or 1 Complication point; you gain 1 Fatigue at the scene's end. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar.",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
     },
@@ -87,7 +87,7 @@
       "effect": "For one scene you cannot produce an imperfect sound: all Performance rolls +2 dice. All other rolls –1 die from intrusive perfection.",
       "push_it": "Extend to one ally; both mark 1 SB (Diamonds). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar.",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
     },

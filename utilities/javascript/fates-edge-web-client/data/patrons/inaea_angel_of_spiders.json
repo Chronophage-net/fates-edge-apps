@@ -68,7 +68,7 @@
       "effect": "Bind yourself and one willing target (ally or neutral) with a sympathetic thread. Both gain +1 die to Aid each other this scene. Additionally, if either takes Harm, the other may reduce it by 1 (to a minimum of 0) by suffering that same Harm instead. This transfer is voluntary for an ally; for an unwilling target, you must succeed on a Spirit + Endurance test (DV 3) to force the link.",
       "push_it": "Extend to two allies; mark 1 SB (Hearts) as your own lifeline strains. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar.",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
     },
@@ -88,7 +88,7 @@
       "effect": "Lay an invisible snare in a lane, doorway, or narrow passage. The first hostile creature to cross suffers –2 dice on their next action and must succeed on a Spirit + Endurance test (DV 2) or lose their movement for that turn (tangled). The snare lasts for the scene or until triggered.",
       "push_it": "Lay a second snare elsewhere, but allies risk entanglement if they forget its location; mark 1 SB (Spades) as the web spreads thin. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar.",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
     },

@@ -63,7 +63,7 @@
       "effect": "The forest accepts your offering. For the remainder of the scene, you gain +1 die to all Insight and Stealth rolls in natural terrain. Additionally, you may ask the GM one yes/no question about a threat hidden in the wilderness (e.g., 'Is there a predator watching us?').",
       "push_it": "The offering is accepted with hunger—you gain +2 dice instead, but you must leave a visible token (a hair, a scrap of clothing) on the ground. That token can be used by the GM later as a sympathetic link (spend 1 SB to have an animal or spirit track you). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar.",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
     },
@@ -82,7 +82,7 @@
       "effect": "You listen to the memory of the land. Gain +2 dice to Insight or Lore when seeking to understand what happened in a natural place—a death, a ritual, a violation of the wild. The GM must give you a truthful but cryptic answer.",
       "push_it": "The roots speak too clearly. You see a vision of the event, but it leaves you shaken: mark Fatigue 1 and the GM gains 1 SB. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar.",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
     },
