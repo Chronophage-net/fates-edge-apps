@@ -101,6 +101,12 @@ describe('decks: getRegionSlug', () => {
         assertEqual(getRegionSlug('ALREADY_LOWER'), 'already_lower');
         assertEqual(getRegionSlug('Multiple   Spaces'), 'multiple___spaces');
     });
+
+    it('maps hyphenated region names to their underscore files (Lethai-al -> lethai_al)', () => {
+        assertEqual(getRegionSlug('Lethai-al'), 'lethai_al');
+        // discovery.js displays the stem lethai_al as "Lethai Al"
+        assertEqual(getRegionSlug('Lethai Al'), 'lethai_al');
+    });
 });
 
 describe('Decks: GM guidance on esoteric draws', () => {

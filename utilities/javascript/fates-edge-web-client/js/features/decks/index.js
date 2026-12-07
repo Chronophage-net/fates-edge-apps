@@ -519,7 +519,7 @@ function renderSynthesisHtml(text) {
 // ============================================================
 
 export function getRegionSlug(name) {
-    return name.toLowerCase().replace(/ /g, '_').replace(/[^a-z0-9_]/g, '');
+    return name.toLowerCase().replace(/[\s-]/g, '_').replace(/[^a-z0-9_]/g, '');
 }
 
 function transformRegionData(raw) {
