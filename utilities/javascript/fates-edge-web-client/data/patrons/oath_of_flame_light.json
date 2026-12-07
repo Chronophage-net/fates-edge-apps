@@ -66,7 +66,7 @@
       "effect": "Declare a short vow for this scene (e.g., 'protect the villagers,' 'speak only truth'). The bearer gains +1 die to actions fulfilling it.",
       "push_it": "The first hesitation forces 1 SB (Hearts) on the bearer. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar (Invoke: 1 Boon).",
+      "requires": "Familiar.",
       "invoke": "1 action.",
       "duration": "Scene."
     },
@@ -86,7 +86,7 @@
       "effect": "Cleanse an affliction, downgrade Harm by 1, or remove 1 Fatigue. For curses or poisons, test Spirit+Endurance (DV set by fiction).",
       "push_it": "The target gains +1 die to their next Resist roll this scene; you mark Exposure +1. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar (Invoke: 1 Boon).",
+      "requires": "Familiar.",
       "invoke": "1 action.",
       "duration": "Instant."
     },
@@ -106,7 +106,7 @@
       "effect": "Establish terms in open light. Honest persuasion gains +1 die; deceit suffers –1 die. Create a 6-segment Parley Accord timer.",
       "push_it": "Demand one public answer; evasion forces 1 SB (Hearts) on the evader. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar + Codex (Invoke: 1 Boon).",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
     },
@@ -126,7 +126,7 @@
       "effect": "Your next melee strike flares with dawnfire. Upgrade Effect by one step, add +1 Burn Harm, or impose –1 die on the target's next roll. Against undead, oath-breakers, or outsiders: oath-breakers suffer +1 Harm and –1 die; outsiders gain +1 leash ticks.",
       "push_it": "The attack ignores the target's armor entirely (no armor conversion applies to this strike; the target marks direct Harm). Additionally, the burst drives back enemies in Close (worse Position). Mark +1 additional Obligation (total +3). Cost: Mark +1 Obligation (total +3) or Mark +1 Fatigue.",
       "cost": "Mark +2 Obligation.",
-      "requires": "Familiar + Codex (Invoke: 1 Boon).",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Instant."
     },
@@ -146,7 +146,7 @@
       "effect": "Reveal illusions and suppress one ongoing glamour or curse in Near range. Creates a 4-segment Purity's Light timer.",
       "push_it": "Brand the source with a visible tell for this arc; mark 1 SB (Diamonds). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar + Codex (Invoke: 1 Boon).",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Instant."
     },
@@ -167,7 +167,7 @@
       "effect": "The sworn within are haloed: they gain +1 die to keep their oath; aggressors suffer –1 die if violating the terms. Oath-breakers suffer 2 SB (Hearts/Spades) and Harm 1 (Burn).",
       "push_it": "Sanctify a threshold with one beat of [WARD] against oath-breakers; mark +2 Obligation. Cost: Mark +2 Obligation (total +4) or Mark +1 Fatigue.",
       "cost": "Mark +2 Obligation.",
-      "requires": "Familiar + Codex + Tier III (Invoke: 2 Boons).",
+      "requires": "Familiar + Codex + Tier III.",
       "invoke": "1 action.",
       "duration": "Scene."
     }

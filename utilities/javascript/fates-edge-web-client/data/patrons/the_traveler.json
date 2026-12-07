@@ -63,7 +63,7 @@
       "effect": "Unerringly pick the fastest safe route in Near/Far. Gain +1 die to avoid ambushes or delays. Create a 4-segment Path Memory timer to ignore difficult terrain once.",
       "push_it": "Spot one hidden bypass, but generate 1 SB (Clubs). Cost: Mark +1 Obligation (total +1) or Mark +1 Fatigue.",
       "cost": "Mark +0 Obligation.",
-      "requires": "Familiar (Invoke: 1 Boon).",
+      "requires": "Familiar.",
       "invoke": "1 action.",
       "duration": "Scene."
     },
@@ -83,7 +83,7 @@
       "effect": "Ignore one level of difficult terrain or bureaucratic delay; +1 Effect to travel or escape checks. If shared, create a 2-segment Shared Journey bond with an ally.",
       "push_it": "Extend to one more ally; mark 1 SB (Diamonds). Cost: Mark +1 Obligation (total +1) or Mark +1 Fatigue.",
       "cost": "Mark +0 Obligation.",
-      "requires": "Familiar (Invoke: 1 Boon).",
+      "requires": "Familiar.",
       "invoke": "1 action.",
       "duration": "Scene."
     },
@@ -103,7 +103,7 @@
       "effect": "Declare a lane as permitted or easy. Allies gain improved Position/Effect or ignore one obstacle. Create a 6-segment Marked Path timer.",
       "push_it": "The lane persists between scenes; the first enemy to exploit it forces 1 SB (Spades). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar + Codex (Invoke: 1 Boon).",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
     },
@@ -123,7 +123,7 @@
       "effect": "Relocate a willing target within Far along a visible or named route. Unwilling targets may resist (Body+Endurance DV 3). Create a 4-segment Pathway Established timer.",
       "push_it": "Carry one extra ally or bundle; arrivals are off-balance. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar + Codex (Invoke: 1 Boon).",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Instant."
     },
@@ -144,7 +144,7 @@
       "effect": "Call the Road: allies gain +1 die to move or evade; pursuers suffer –1 die. Once, declare 'the long way is short' to finish a travel timer segment for free. Enemies must test (Wits+Sway DV 4) or suffer –1 die to movement.",
       "push_it": "Seal a hostile route briefly; generate 2 SB (Clubs/Diamonds). Cost: Mark +1 Obligation (total +3) or Mark +1 Fatigue.",
       "cost": "Mark +2 Obligation.",
-      "requires": "Familiar + Codex + Tier III (Invoke: 2 Boons).",
+      "requires": "Familiar + Codex + Tier III.",
       "invoke": "1 action.",
       "duration": "Scene."
     },
@@ -165,7 +165,7 @@
       "effect": "Bind present parties to safe passage. While honored: +2 Effect on travel, reroll one failed travel roll per scene. Breaking the oath inflicts Harm 1 (Fatigue) and marks the breaker as Oathbreaker of the Road (–2 dice to travel rolls).",
       "push_it": "Breaking the covenant inflicts Harm 2 (Stress) and attracts hostile Wayward spirits. Cost: Mark +1 Obligation (total +3) or Mark +1 Fatigue.",
       "cost": "Mark +2 Obligation.",
-      "requires": "Familiar + Codex + Tier III (Invoke: 2 Boons).",
+      "requires": "Familiar + Codex + Tier III.",
       "invoke": "Extended action.",
       "duration": "Campaign (while honored)."
     }

@@ -63,7 +63,7 @@
       "effect": "You step into the space between notices. Gain +1 die to a single Stealth or Deception roll, and if you succeed, you may also declare one minor detail 'forgotten' by any observer (e.g., 'they don't remember my face,' 'they left the key in the lock').",
       "push_it": "Extend the effect to one ally within Near, but your shadow lingers independently for a moment – the GM gains 1 SB (Diamonds) as evidence remains. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar (Invoke: 1 Boon).",
+      "requires": "Familiar.",
       "invoke": "1 action.",
       "duration": "Instant."
     },
@@ -83,7 +83,7 @@
       "effect": "A raven appears, visible only to you and your allies. It offers an omen: you may reroll one failed navigation, pursuit, or escape roll this scene, or force one enemy to hesitate (lose their next minor action).",
       "push_it": "The raven whispers a true secret about the current situation (the GM must answer one yes/no question truthfully). In return, it demands a secret from you – the GM gains 1 SB (Hearts) to spend later as a complication involving that secret. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar (Invoke: 1 Boon).",
+      "requires": "Familiar.",
       "invoke": "1 action.",
       "duration": "Scene."
     },
@@ -103,7 +103,7 @@
       "effect": "Draw on deep reserves of patience and shadow. Choose one: Gain +2 dice on your next Stealth, Deception, or Spirit + Endurance test; Clear 1 Fatigue from yourself or a touched ally; Gain one free success on an attempt to escape restraint or pursuit (no roll needed).",
       "push_it": "Apply two benefits instead of one, but you mark +1 Obligation and the GM gains 1 SB (Clubs) as the shadow's debt comes due. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar + Codex (Invoke: 1 Boon).",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Instant."
     },
@@ -124,7 +124,7 @@
       "effect": "Choose one: Unlatched Door: Persuade a mundane threshold to open. One lock, seal, or barrier (door, chain, shutter, even a pursuer's grip) opens or loosens as if never secured. Does not work on magical wards. Secret Keeper: Compel a truthful answer to one direct question about a secret the target knows. They resist with Spirit + Endurance (DV 4). On failure, they answer truthfully (cryptically permitted). On success, they suffer 1 Fatigue from concealment.",
       "push_it": "If you chose Unlatched Door, you may also silence any noise the opening makes, but the threshold 'remembers' you – the GM gains 1 SB (Spades) for a later complication. If you chose Secret Keeper, you also learn a hidden emotion or related secret (GM's choice), but the target learns one of your secrets – the GM gains 1 SB (Hearts) to reveal it later. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
-      "requires": "Familiar + Codex (Invoke: 1 Boon).",
+      "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Instant."
     },
@@ -146,7 +146,7 @@
       "effect": "You become a living shadow or reach into latent potential. Choose one: Shadow Form: For the scene, you are intangible to mundane harm, can pass through small gaps and thresholds, gain +2 dice to all Stealth rolls, and automatically succeed on one escape attempt. You cannot manipulate objects normally, and you cannot carry items through shadows or bring objects with you when you become intangible. Any items you are carrying fall to the ground (or to the surface you were on) when you assume this form; you may retrieve them after the effect ends. Whisper of Possibility: Once before the next dawn, reroll any single roll after seeing the result (before outcome is declared). The GM gains 1 SB as fate wavers. Hidden Path: You and allies bypass one major obstacle (guarded gate, collapsed bridge, social dead end) as if a secret way had always been there – the GM gains 1 SB as the world adjusts. Unspoken Name: Learn the true name of one creature or place (GM discretion). That name can be used for future rites or bargains.",
       "push_it": "Apply two benefits instead of one. If you chose Shadow Form, you may also interact once with a locked or warded object while intangible, but your next defense roll is Desperate. In all cases, the GM gains 2 SB (the dream's echoes attract attention). Cost: Mark +1 Obligation (total +3) or Mark +1 Fatigue.",
       "cost": "Mark +2 Obligation.",
-      "requires": "Familiar + Codex + Tier III (Invoke: 2 Boons).",
+      "requires": "Familiar + Codex + Tier III.",
       "invoke": "Extended action.",
       "duration": "Scene (or as specified)."
     }
