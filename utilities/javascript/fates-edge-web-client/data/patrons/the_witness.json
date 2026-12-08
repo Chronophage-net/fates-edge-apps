@@ -146,7 +146,7 @@
         "READ"
       ],
       "materials": "A written secret (yours or another's) and a candle.",
-      "effect": "You transfer the weight of a truth. Choose one: you may remove a Guilty Tell, Haunted, or similar psychological Condition from yourself and give it to a willing or unwilling target (they resist with Spirit + Endurance DV 4). Alternatively, you may share a secret with an ally; both of you clear 1 Fatigue as the burden is halved.",
+      "effect": "You transfer the burden of a truth. Choose one: you may remove a Guilty Tell, Haunted, or similar psychological Condition from yourself and give it to a willing or unwilling target (they resist with Spirit + Endurance DV 4). Alternatively, you may share a secret with an ally; both of you clear 1 Fatigue as the burden is halved.",
       "push_it": "Transfer a Condition without the target's consent (they automatically resist, but on failure they gain it). Mark 1 SB (Spades) as the secret stains them. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
       "requires": "Familiar + Codex.",
@@ -203,7 +203,7 @@
     },
     "cult": {
       "name": "The Congregation of the Unmasking",
-      "description": "The most feared of the Witness's cults, the Congregation of the Unmasking believes that the world will end when the last hidden truth is finally revealed—and that this ending is not a catastrophe but a liberation. They seek to expose every lie, every buried crime, every forgotten promise, no matter the cost. A ritual of the Congregation involves each member speaking aloud a truth they have kept secret, then burning a representation of the lie that concealed it. Their creed is painted on a scroll that is never fully unrolled: 'When all that is hidden is seen, the world will either break or be free. We will be there to witness which.' Outsiders are not welcome; they are potential sources of truth—or obstacles to be unmasked. The Congregation has been known to destroy families, topple governments, and start wars in their pursuit of total revelation. They are loved by none and feared by all, but even their enemies cannot deny that they are right: some secrets truly are worth dying to expose."
+      "description": "The most feared of the Witness's cults, the Congregation of the Unmasking believes that the world will end when the last hidden truth is finally revealed—and that this ending is not a catastrophe but a liberation. They seek to expose every lie, every buried crime, every forgotten promise, no matter the cost. A ritual of the Congregation involves each member speaking aloud a truth they have kept secret, then burning a representation of the lie that concealed it. Their creed is painted on a scroll that is never fully unrolled: 'When all that is hidden is seen, the world will either break or be free. We will be there to witness which.' Outsiders are potential sources of truth or obstacles to be unmasked. The Congregation has been known to destroy families, topple governments, and start wars in their pursuit of total revelation. They are loved by none and feared by all, but even their enemies cannot deny that they are right: some secrets truly are worth dying to expose."
     }
   },
   "witchcraft": {
@@ -293,7 +293,7 @@
     {
       "tier": 5,
       "benefit": "Omniscient Gaze: Once/session, see through all deceptions and lies for one exchange, gaining +3 dice to related actions.",
-      "cost": "Paranoia: –1 die to rolls involving personal peace or rest; the weight of all truths witnessed creates constant mental strain."
+      "cost": "Paranoia: –1 die to rolls involving personal peace or rest; every truth witnessed adds to a constant mental strain."
     },
     {
       "tier": "6+",

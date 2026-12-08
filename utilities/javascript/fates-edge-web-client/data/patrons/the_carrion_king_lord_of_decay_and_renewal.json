@@ -16,7 +16,7 @@
   ],
   "lore": {
     "description": "The Carrion King does not rule. He waits. He is the patience of the forest floor, the hunger of the root, the slow, inevitable turning of flesh to soil. He is not evil—he is necessary. Without decay, there is no growth. Without rot, no renewal. Without the carrion, no feast for the living.",
-    "followers": "His followers are undertakers, plague doctors, mushroom farmers, and those who tend to the dying. They understand that death is not an ending but a transformation. The body returns to the earth; the earth feeds the root; the root feeds the tree; the tree shelters the living. The Carrion King is the hinge of this great cycle, and his servants are its keepers.",
+    "followers": "His followers are undertakers, plague doctors, mushroom farmers, and those who tend to the dying. They understand death as a transformation. The body returns to the earth; the earth feeds the root; the root feeds the tree; the tree shelters the living. The Carrion King is the hinge of this great cycle, and his servants are its keepers.",
     "names_across_regions": {
       "mistlands": "The Fog-Mother's Consort, the cold breath that follows the bell-line's failure",
       "aeler": "The Deep Mold, the fungus that grows in the dark galleries where miners do not return",
@@ -208,7 +208,7 @@
   },
   "witchcraft": {
     "name": "The Art of the Compost",
-    "description": "The Carrion King's witches are undertakers and composters. Their shovels turn soil into a blessing, their bone needles stitch wounds that never fester, their mortars grind bone into fertilizer, and their spore-dusted cloths keep a body for a season. Where an Aeler True-Mason carves a death-keystone into a crypt, the Carrion King's witch plants a mushroom cap in the mortar, so the stone remembers the weight of the dead it holds. They tend the dead so that the living may thrive, and they count the compost heap the most sacred garden of all.",
+    "description": "The Carrion King's witches are undertakers and composters. Their shovels turn soil into a blessing, their bone needles stitch wounds that never fester, their mortars grind bone into fertilizer, and their spore-dusted cloths keep a body for a season. Where an Aeler True-Mason carves a death-keystone into a crypt, the Carrion King's witch plants a mushroom cap in the mortar, so the stone remembers the dead it holds. They tend the dead so that the living may thrive, and they count the compost heap the most sacred garden of all.",
     "color": "#6b4c3a",
     "lore": "The compost-witch's path is the art of transformation through decay. They learn that death is not an ending but a turning—a moment when one form becomes another, when the body feeds the root and the root feeds the leaf. The Carrion King teaches that nothing is wasted, that every ending is a beginning, and that the patient work of decay is the most sacred duty of all. These witches are gardeners of the cycle, and their garden is the world itself.",
     "signature_rite": "Rite of the Earthen Bed",
