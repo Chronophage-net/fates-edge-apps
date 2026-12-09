@@ -313,6 +313,12 @@
     ],
     "prerequisites": "Monastic Resonance for this Patron; Wits 3+, Stealth 2+."
   },
+  "greater_rites": [
+    {
+      "rite": "The Unnaming",
+      "concord_with": null
+    }
+  ],
   "corruption": [
     {
       "tier": 1,

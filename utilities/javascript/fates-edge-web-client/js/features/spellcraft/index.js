@@ -34,6 +34,7 @@ import { renderWitchcraft } from './components/witchcraft.js';
 import { renderMonks } from './components/monks.js';
 import { renderCantor } from './components/cantor.js';
 import { renderPsion } from './components/psionics.js';
+import { renderGreaterRites } from './components/greater-rites.js';
 import { openPathWizard } from './components/path-wizard.js';
 import { checkPath, requirementSummary, hasTalent } from './path-requirements.js';
 
@@ -649,7 +650,8 @@ const TAB_HELP = {
     cantor: 'Choose your songs and review the costs of giving them voice.',
     psionics: 'Work with disciplines and keep an eye on Mental Strain.',
     summoning: 'Manage summoned spirits, terms, and the Leash.',
-    monks: 'Choose a tradition and practice its techniques and meditation.'
+    monks: 'Choose a tradition and practice its techniques and meditation.',
+    'greater-rites': 'Keep the tally of a Greater Rite: its stages, its Unraveling, and the Resonances the circle lends.'
 };
 
 // ============================================================
@@ -1257,6 +1259,10 @@ export function getAvailableTabs(char) {
         tabs.push({ id: 'monks', label: 'Monks', icon: '🧘' });
     }
 
+    // A Greater Rite's Celebrant must walk one of the roads (free casting
+    // counts); the rest of the circle needs no path to stand in it.
+    tabs.push({ id: 'greater-rites', label: 'Greater Rite', icon: '🕯️' });
+
     return tabs;
 }
 
@@ -1303,6 +1309,9 @@ export async function renderActiveTabContent() {
                 break;
             case 'monks':
                 await renderMonks(wrapper);
+                break;
+            case 'greater-rites':
+                await renderGreaterRites(wrapper);
                 break;
             case 'witchcraft':
                 await renderWitchcraft(wrapper, { fullMode: true });

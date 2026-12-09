@@ -55,6 +55,12 @@ describe('Spellcraft tool access', () => {
             assert(ids.includes(tool),path);
         }
     });
+    it('offers the Greater Rite tracker on every road, but not without one', () => {
+        for (const path of ['free-caster','runekeeper','invoker','cantor','witch','psion','summoner','monk']) {
+            assert(available({magicPath:path}).some(tab=>tab.id==='greater-rites'),path);
+        }
+        assert(!available({magicPath:'none'}).some(tab=>tab.id==='greater-rites'));
+    });
     it('does not open Witchcraft on the Witch path without Craft of the Hedge', () => {
         assert(!available({magicPath:'witch'}).some(tab=>tab.id==='witchcraft'));
     });

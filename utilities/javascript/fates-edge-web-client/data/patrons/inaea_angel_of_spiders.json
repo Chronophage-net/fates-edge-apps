@@ -290,6 +290,12 @@
     },
     "corruption_note": "Monks follow the patron's general Corruption track; the monastic path does not add a second one. Where a tradition needs its own, it must differ from the general track in kind, not degree."
   },
+  "greater_rites": [
+    {
+      "rite": "The Great Summons",
+      "concord_with": null
+    }
+  ],
   "corruption": [
     {
       "tier": 1,

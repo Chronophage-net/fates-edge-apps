@@ -313,6 +313,12 @@
     ],
     "prerequisites": "Monastic Resonance for this Patron; Body 3+, Spirit 2+."
   },
+  "greater_rites": [
+    {
+      "rite": "Wedding the Land",
+      "concord_with": "The Carrion King"
+    }
+  ],
   "corruption": [
     {
       "tier": 1,
