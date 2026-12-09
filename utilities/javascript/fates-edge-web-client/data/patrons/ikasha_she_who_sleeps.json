@@ -252,14 +252,15 @@
   },
   "monastic_tradition": {
     "name": "The Way of the Unstruck Bell",
+    "role": "Utility (infiltrator)",
     "description": "The Unstruck Bell tradition teaches that the greatest defense is to not be where the strike lands. Followers of this path learn to read the gaps in perception, to become forgettable, and to move through shadows as if the shadows themselves had parted for them.",
     "color": "#6b4c9a",
     "quote": "The shadow remembers your passing.",
     "techniques": {
       "basic": {
         "name": "Shadow Meld",
-        "xp": 6,
-        "description": "Once per session as an action, step into any shadow larger than yourself and emerge from another shadow within Near range. You cannot be targeted while moving between shadows.",
+        "xp": 5,
+        "description": "Once per scene as an action, step into any shadow larger than yourself and emerge from another shadow within Near. You cannot be targeted while moving between shadows.",
         "cost": "1 Fatigue",
         "prereq": "Stealth 2+"
       },
@@ -309,7 +310,8 @@
         "benefit": "Once per session, become intangible to mundane harm for one scene.",
         "cost": "Shadow's Price: Mark +2 Obligation to Ikasha. Your reflection no longer appears in mirrors."
       }
-    ]
+    ],
+    "prerequisites": "Monastic Resonance for this Patron; Wits 3+, Stealth 2+."
   },
   "corruption": [
     {

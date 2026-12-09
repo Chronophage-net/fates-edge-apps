@@ -254,6 +254,7 @@
   },
   "monastic_tradition": {
     "name": "The Way of the Unquenched Flame",
+    "role": "Tank / Support",
     "description": "Monks of the Unquenched Flame live by the vow and the dawn. They are paladins and scribes, healers and judges, and they take the last of those most seriously. Their bodies are the temple, their word is the fire, and their fists come down like a verdict already read aloud. They keep the same vigils as their witch brethren in the same abbeys, and the two orders argue constantly about everything except what they got up for.",
     "color": "#e8a838",
     "prerequisites": "Monastic Resonance for this Patron; Spirit 3+, Body 2+.",
@@ -261,10 +262,10 @@
     "resonance": "The Oath does not forget, but it does hold with those who keep the flame. Monks of the Unquenched Flame gain +1 die to resist any binding, geas, or compulsion that would force them to break a sworn oath or take shelter in a lie. On a success the compulsion burns off like mist and the vow stands where it was, in the open, where everyone can see it did not move.",
     "techniques": {
       "basic": {
-        "name": "Sworn Defender",
-        "xp": 6,
-        "description": "When you take the Defend action, you may also grant an adjacent ally +1 Armor until your next turn. The flame protects those who stand beside you.",
-        "cost": "Passive",
+        "name": "Kindled Guard",
+        "xp": 5,
+        "description": "Once per scene, when an ally within Near is hit, interpose and take the Harm instead, reducing it by 1. The attacker is lit by your flame and suffers –1 die to their next attack.",
+        "cost": "1 Fatigue",
         "prereq": "Body 3+, Spirit 2+"
       },
       "advanced": {

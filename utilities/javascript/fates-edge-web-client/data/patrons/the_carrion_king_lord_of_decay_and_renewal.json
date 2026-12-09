@@ -258,6 +258,7 @@
   },
   "monastic_tradition": {
     "name": "The Way of the Rot-Fist",
+    "role": "Controller / Support",
     "description": "Monks of the Rot-Fist tradition embody the patient hunger of the Carrion King. They move with the inevitability of decay, strike with the certainty of rot, and teach that strength comes not from resisting the cycle but from flowing with it. They are undertakers and gardeners, warriors and philosophers, who understand that the fist that strikes is also the hand that plants. In monasteries of the Carrion King, they tend the dead and the dying with the same reverence they bring to the living, knowing that all things return to the earth and that from the earth all things grow.",
     "color": "#6b4c3a",
     "prerequisites": "Monastic Resonance for this Patron; Body 3+, Spirit 2+.",
@@ -266,7 +267,7 @@
     "techniques": {
       "basic": {
         "name": "Rot's Touch",
-        "xp": 4,
+        "xp": 5,
         "description": "When you touch a creature or object, you may cause it to decay slightly. A rope snaps, a lock rusts, a creature suffers –1 die to its next action.",
         "cost": "1 Boon",
         "prereq": "Spirit 2+"

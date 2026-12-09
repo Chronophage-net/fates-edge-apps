@@ -252,13 +252,14 @@
   },
   "monastic_tradition": {
     "name": "The Way of the Root and Stone",
+    "role": "Tank",
     "description": "Monks of the Root and Stone tradition learn to move with the seasons and stand as immovable as the ancient oaks. They are guardians of the boundary between the civilized and the wild, and they know that the strongest defense is to be where the blow is not.",
     "color": "#2d7d46",
     "quote": "The root does not break. It bends, and it waits. So too must you.",
     "techniques": {
       "basic": {
         "name": "Rooted Stance",
-        "xp": 6,
+        "xp": 5,
         "description": "When you do not move during your turn, you gain +1 Armor until your next turn. The earth holds you steady.",
         "cost": "Passive",
         "prereq": "Body 3+"
@@ -273,8 +274,8 @@
       "master": {
         "name": "The Unmoving Oak",
         "xp": 12,
-        "description": "Once per session, you may become immovable for one exchange. You cannot be knocked prone, pushed, or moved against your will. Additionally, you gain +2 Armor and may make a free counter-attack against any creature that attacks you in melee.",
-        "cost": "2 Fatigue",
+        "description": "Once per session, for one scene, you become the old oak. You cannot be knocked prone, pushed, or moved against your will, you gain +2 Armor, and you may make a free counter-attack against any creature that attacks you or an ally within Close in melee.",
+        "cost": "2 Fatigue and +1 Obligation to Grimmir",
         "prereq": "Tier III, Body 4+"
       }
     },
@@ -309,7 +310,8 @@
         "benefit": "Once per session, you may become the forest itself—your body dissolves into leaves and roots, gaining immunity to physical damage for one scene.",
         "cost": "Mark +3 Obligation. You can no longer eat cultivated food—only what you hunt or gather yourself. Your skin takes on a bark-like texture."
       }
-    ]
+    ],
+    "prerequisites": "Monastic Resonance for this Patron; Body 3+, Spirit 2+."
   },
   "corruption": [
     {

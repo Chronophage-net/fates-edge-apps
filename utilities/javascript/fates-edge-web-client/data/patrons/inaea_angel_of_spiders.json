@@ -259,6 +259,7 @@
   },
   "monastic_tradition": {
     "name": "The Way of the Silk-Spinner",
+    "role": "Controller / Support",
     "description": "The thread that comforts is the same that binds. Silk-Spinners learn to see the invisible threads that connect all things—kinships, promises, loyalties, and loves—and to weave them into patterns of strength and sanctuary. They are diplomats, matchmakers, and guardians of the hearth, understanding that every bond is a leash and every promise a snare, yet choosing to wield that power with patience and care.",
     "color": "#d4af37",
     "prerequisites": "Monastic Resonance for this Patron; Presence 3+, Spirit 2+.",
@@ -275,7 +276,7 @@
       "advanced": {
         "name": "Strand of Inevitability",
         "xp": 8,
-        "effect": "Link two actors; for the rest of the scene, whenever one acts, the other is dragged into consequence. Trigger once to force 1 SB or gain +2 dice on a Setup roll.",
+        "effect": "Link two actors for the rest of the scene: whenever one acts, the other is dragged into consequence. Once, trigger the link to force 1 SB on one of them after a significant action, or to gain +2 dice on a roll that exploits it.",
         "cost": "1 Boon",
         "prereq": "Tier II"
       },

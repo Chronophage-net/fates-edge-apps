@@ -256,6 +256,7 @@
   },
   "monastic_tradition": {
     "name": "The Way of the Way-Walker",
+    "role": "Utility (mobility)",
     "description": "Monks of the Way-Walker embody the open road. They are never still, never settled, and never bound. They move through the world like water, finding the path of least resistance and following it to the horizon. Their philosophy is simple: the road is a teacher, the journey is a prayer, and the destination is an illusion. In the quiet of the monastery, they practice the art of being untethered, learning that freedom is not the absence of chains but the ability to walk away from them.",
     "color": "#6b8a5a",
     "prerequisites": "Monastic Resonance for this Patron; Wits 3+, Spirit 2+.",
@@ -271,10 +272,10 @@
       },
       "advanced": {
         "name": "Crown of Crossings",
-        "xp": 9,
+        "xp": 8,
         "description": "For one scene, allies gain +1 die to move or evade; pursuers suffer –1 die. Once, declare 'the long way is short' to finish a travel timer segment for free. The road favors those who walk it with purpose.",
         "cost": "1 Fatigue",
-        "prereq": "Tier III"
+        "prereq": "Tier II"
       },
       "master": {
         "name": "Master of All Ways",

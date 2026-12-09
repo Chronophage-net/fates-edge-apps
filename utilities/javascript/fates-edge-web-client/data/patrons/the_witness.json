@@ -258,6 +258,7 @@
   },
   "monastic_tradition": {
     "name": "The Way of the Unmasked Fist",
+    "role": "Utility (investigator)",
     "description": "I will show you what you would rather forget. Unmasked Fists understand that truth is a weapon—and that the truth teller is never loved. They are archivists of the uncomfortable, witnesses to the truths that others would kill to keep hidden. To walk this path is to accept that some truths are weapons, and that the weight of memory is a burden that only grows heavier.",
     "color": "#2d2d2d",
     "prerequisites": "Monastic Resonance for this Patron; Spirit 3+, Wits 2+.",
@@ -266,14 +267,14 @@
     "techniques": {
       "basic": {
         "name": "Lingering Trace",
-        "xp": 4,
-        "effect": "Follow a hidden thread. Gain +1 die to investigate a specific trace within the current scene.",
+        "xp": 5,
+        "effect": "Follow a hidden thread. Gain +2 dice to investigate a specific trace for the scene, and ask the GM one yes/no question about where it leads.",
         "cost": "1 Fatigue",
         "prereq": "Wits 2+"
       },
       "advanced": {
         "name": "Shared Burden",
-        "xp": 9,
+        "xp": 8,
         "effect": "Transfer a psychological Condition (Guilty, Haunted) from yourself to a target (Resist DV 4) or share a secret with an ally to clear 1 Fatigue each.",
         "cost": "1 Boon",
         "prereq": "Spirit 3+"

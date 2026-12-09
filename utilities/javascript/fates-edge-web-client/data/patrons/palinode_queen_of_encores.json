@@ -261,6 +261,7 @@
   },
   "monastic_tradition": {
     "name": "The Way of the Unfinished Note",
+    "role": "Support (performer)",
     "description": "Monks of the Unfinished Note live by the principle that perfection is the enemy of art. They train their bodies to be instruments of expression, their silence to be a performance, and their presence to be a stage. They move through the world as unfinished symphonies — always becoming, never complete. In theaters and monasteries alike, they teach that the search for the perfect note is the note itself, and that to be truly free is to embrace the encore that never ends.",
     "color": "#b84a8a",
     "prerequisites": "Monastic Resonance for this Patron; Presence 3+, Spirit 2+.",
@@ -269,7 +270,7 @@
     "techniques": {
       "basic": {
         "name": "Captivating Presence",
-        "xp": 6,
+        "xp": 5,
         "description": "When you engage in a Performance or Sway roll, you may treat the first failure as a Partial Success instead (the audience is intrigued, not disappointed). Once per scene.",
         "cost": "1 Fatigue",
         "prereq": "Presence 3+"
