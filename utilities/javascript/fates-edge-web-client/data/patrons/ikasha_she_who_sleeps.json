@@ -239,7 +239,7 @@
       {
         "tier": 4,
         "benefit": "Once per session, become Hidden in plain sight (no roll required) in a crowd.",
-        "cost": "Hollow Attention: The Hollow begins to notice your erasures. GM gains 1 SB to spend on a pursuit complication."
+        "cost": "Gap in Memory: An erased trail leaves clues in what witnesses recall or records omit. The GM gains 1 SB to spend on a pursuit complication."
       },
       {
         "tier": 5,
@@ -334,7 +334,7 @@
     "summary": "Some prayers ask that Ikasha remain undisturbed; others that she hear without waking. The difference has produced arguments among people who have received answers neither can explain. Temple compilers have tried to turn these fragments into a continuous divine biography. Her keepers preserve the fragments, including incompatible ones, and generally decline to endorse the finished account.",
     "the_migration": "Night workers, travelers, and households concealing a persecuted guest carried the Unlit Candle's observances across borders. The object is small enough to hide and ordinary enough to explain. Along Zakov's crossings, waiting for a boat gave the Sleeper a maritime title. In Ashaan, people facing the removal of names found a listener who did not demand that a public office first recognize the speaker. That is a reason for the cult's appeal, not an immunity to erasure.",
     "why_it_took": "Keeping a secret can shelter someone or preserve a wrong. The Unlit Candle's houses disagree about when testimony must be brought into daylight. Some have saved people whose names they never recorded; others have enabled a protector to control every account of what happened inside. A listener who never asks whether the speaker may leave has made silence serve a different purpose.",
-    "note": "Preserve the boundary around Ikasha's deeper history. These local beliefs do not disclose a hidden cosmological identity, resolve the origin of her sleep, or make every raven, shadow, or absent name her deliberate intervention."
+    "note": "Her public cults preserve incompatible accounts of the Sleeper. None establishes why she sleeps or proves that every raven, shadow, or absent name comes from her."
   },
   "philosophy": {
     "name": "A Place to Speak Quietly",
