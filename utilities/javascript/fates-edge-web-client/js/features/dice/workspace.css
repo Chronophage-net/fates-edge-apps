@@ -29,3 +29,24 @@
 .dice-workspace .dice-result-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1rem;font-size:.85rem;color:var(--text2)}
 .dice-workspace .dice-result-sb{color:var(--gold)}
 .dice-workspace .dice-result-note{font-size:.78rem;color:var(--text3);margin-top:.3rem}
+.dice-workspace .dice-calculator{padding:0;margin:1rem 0;background:var(--bg2);overflow:hidden}
+.dice-workspace .dice-calculator>summary{padding:1rem 1.1rem;list-style:none;font-size:1rem}
+.dice-workspace .dice-calculator>summary::-webkit-details-marker{display:none}
+.dice-workspace .calculator-body{padding:0 1rem 1rem}
+.dice-workspace .calculator-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr);gap:1rem;align-items:start}
+.dice-workspace .calculator-form,.dice-workspace .calculator-syntax,.dice-workspace .calculator-output{padding:1rem;background:var(--bg3);border:1px solid var(--border);border-radius:8px}
+.dice-workspace .calculator-form{display:grid;gap:.65rem}
+.dice-workspace .calculator-form input{width:100%;min-height:42px}
+.dice-workspace .calculator-form .btn{justify-self:start;min-width:130px}
+.dice-workspace .calculator-note,.dice-workspace .calculator-syntax p{margin:.15rem 0;font-size:.82rem;color:var(--text2)}
+.dice-workspace .calculator-syntax h3,.dice-workspace .calculator-output h3{margin:0 0 .6rem;font-size:1rem}
+.dice-workspace .calculator-syntax code{color:var(--gold);white-space:nowrap}
+.dice-workspace .calculator-output{margin-top:1rem}
+.dice-workspace .calculator-summary{margin:0 0 .8rem;font-weight:600;color:var(--text2)}
+.dice-workspace .calculator-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.dice-workspace .calculator-table th,.dice-workspace .calculator-table td{padding:.32rem .5rem;border-bottom:1px solid var(--border);text-align:start}
+.dice-workspace .calculator-table thead th{position:sticky;top:0;background:var(--bg3);z-index:1}
+.dice-workspace .calculator-table td:last-child{width:45%}
+.dice-workspace .calculator-bar{display:block;min-width:2px;height:10px;border-radius:5px;background:var(--gold)}
+.dice-workspace .calculator-error{margin:0;color:var(--red)}
+@media(max-width:700px){.dice-workspace .calculator-top{grid-template-columns:1fr}.dice-workspace .calculator-table td:last-child{width:30%}}

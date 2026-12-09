@@ -1,5 +1,6 @@
 import { t as i18nText } from '@core/i18n.js';
 import { rollPlan, rollOdds } from './odds.js';
+import { addDiceCalculator } from './calculator.js';
 
 // Localised labels (keys under feature.dice.workspace.*).
 const L = (key, fallback, params = null) => i18nText(`feature.dice.workspace.${key}`, params, fallback);
@@ -70,4 +71,5 @@ export function arrangeDiceWorkspace(root, values, onChange) {
     const layout=document.createElement('div'); layout.className='dice-play-layout'; setup.before(layout);
     const resultColumn=document.createElement('div'); resultColumn.className='dice-results';
     layout.append(setup,resultColumn); resultColumn.append(result,history);
+    addDiceCalculator(root);
 }
