@@ -68,6 +68,25 @@
       "duration": "Scene."
     },
     {
+      "name": "Rite of the Midwinter Hearth",
+      "tier": "Low",
+      "xp": 4,
+      "action": "Scene",
+      "range": "Zone",
+      "resist": "No",
+      "tags": [
+        "SANCTUARY",
+        "NATURE"
+      ],
+      "materials": "The first portion of the meal, left at the edge of the firelight.",
+      "effect": "Make camp in the wild and offer the first of the meal to the dark. Until dawn, wild beasts will not approach the camp, the fire stays lit and smokeless, and everyone who sleeps there clears 1 Fatigue as if they had slept indoors.",
+      "push_it": "Something from the wood stands guard over the camp. It wants a gift at dawn, and the GM gains 1 SB (Hearts) if it is not paid. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "cost": "Mark +1 Obligation.",
+      "requires": "Familiar + Codex.",
+      "invoke": "1 action.",
+      "duration": "Scene."
+    },
+    {
       "name": "Rite of the Speaking Roots",
       "tier": "Low",
       "xp": 5,
@@ -107,6 +126,26 @@
       "duration": "Scene."
     },
     {
+      "name": "Rite of the Antlered Hunt",
+      "tier": "Standard",
+      "xp": 8,
+      "action": "Scene",
+      "range": "Self and Allies",
+      "resist": "No",
+      "tags": [
+        "MARK",
+        "NATURE",
+        "BOOST"
+      ],
+      "materials": "A tine of shed antler, rubbed with the quarry's spoor.",
+      "effect": "Name a quarry whose trail you have found. For the scene you and your allies move through wild terrain without penalty and gain +2 dice to track and run it down, and the quarry cannot hide from you in the wild by mundane means.",
+      "push_it": "The wood joins the hunt: the quarry's path closes behind it, and it ends the scene cornered. The GM gains 1 SB (Spades). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "cost": "Mark +1 Obligation.",
+      "requires": "Familiar + Codex.",
+      "invoke": "1 action.",
+      "duration": "Scene."
+    },
+    {
       "name": "Rite of the Heart's Meal",
       "tier": "Standard",
       "xp": 9,
@@ -120,7 +159,7 @@
         "FEAR"
       ],
       "materials": "The fresh heart of an animal (or a sentient creature, if you dare), still warm.",
-      "effect": "You consume the heart raw. Gain one of the following: Heal 1 Harm (the heart's vitality transfers to you); Gain a +2 die bonus on your next physical action (the heart's strength); Learn a secret the creature knew in life (GM discretion; the heart whispers as you eat). After the rite, you are marked—animals within Near range are nervous around you (disadvantage on animal handling) for one scene.",
+      "effect": "You consume the heart raw. Gain one of the following: Heal 1 Harm (the heart's vitality transfers to you); Gain a +2 die bonus on your next physical action (the heart's strength); Learn a secret the creature knew in life (GM discretion; the heart whispers as you eat). After the rite, you are marked—animals within Near range are nervous around you (–1 die to handle animals) for one scene.",
       "push_it": "Eat the heart of a thinking creature. The benefit is doubled, but you gain a Hunger Condition (must eat another heart within a month or suffer 1 Fatigue per week). The GM gains 2 SB. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
       "requires": "Familiar + Codex.",

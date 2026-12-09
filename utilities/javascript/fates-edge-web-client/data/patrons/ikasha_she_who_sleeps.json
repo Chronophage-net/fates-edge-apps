@@ -48,24 +48,23 @@
   },
   "rites": [
     {
-      "name": "Rite of the Unlit Candle",
+      "name": "Rite of the Hushed Room",
       "tier": "Low",
-      "xp": 6,
-      "action": "Action",
-      "range": "Self",
-      "resist": "Yes (Stealth)",
+      "xp": 4,
+      "action": "Scene",
+      "range": "Zone",
+      "resist": "No",
       "tags": [
-        "STEALTH",
-        "DECEPTION",
-        "SHADOW"
+        "SILENCE",
+        "STEALTH"
       ],
-      "materials": "A candle snuffed with a whisper.",
-      "effect": "You step into the space between notices. Gain +1 die to a single Stealth or Deception roll, and if you succeed, you may also declare one minor detail 'forgotten' by any observer (e.g., 'they don't remember my face,' 'they left the key in the lock').",
-      "push_it": "Extend the effect to one ally within Near, but your shadow lingers independently for a moment – the GM gains 1 SB (Diamonds) as evidence remains. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "materials": "A cloth laid over a bell, a cup, or a mouth.",
+      "effect": "For the scene, no sound leaves the zone you stand in: not a scream, an alarm bell, or a breaking door. Inside, voices carry normally.",
+      "push_it": "No sound enters either: no alarm from outside, no order shouted in. The GM gains 1 SB (Diamonds). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
       "requires": "Familiar + Codex.",
       "invoke": "1 action.",
-      "duration": "Instant."
+      "duration": "Scene."
     },
     {
       "name": "Rite of the Crossroads Raven",
@@ -88,6 +87,26 @@
       "duration": "Scene."
     },
     {
+      "name": "Rite of the Unlit Candle",
+      "tier": "Low",
+      "xp": 6,
+      "action": "Action",
+      "range": "Self",
+      "resist": "Yes (Stealth)",
+      "tags": [
+        "STEALTH",
+        "DECEPTION",
+        "SHADOW"
+      ],
+      "materials": "A candle snuffed with a whisper.",
+      "effect": "You step into the space between notices. Gain +1 die to a single Stealth or Deception roll, and if you succeed, you may also declare one minor detail 'forgotten' by any observer (e.g., 'they don't remember my face,' 'they left the key in the lock').",
+      "push_it": "Extend the effect to one ally within Near, but your shadow lingers independently for a moment – the GM gains 1 SB (Diamonds) as evidence remains. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "cost": "Mark +1 Obligation.",
+      "requires": "Familiar + Codex.",
+      "invoke": "1 action.",
+      "duration": "Instant."
+    },
+    {
       "name": "Rite of the Umbral Reservoir",
       "tier": "Standard",
       "xp": 8,
@@ -102,6 +121,25 @@
       "materials": "Water gathered on a moonless night, held in a black vessel.",
       "effect": "Draw on deep reserves of patience and shadow. Choose one: Gain +2 dice on your next Stealth, Deception, or Spirit + Endurance test; Clear 1 Fatigue from yourself or a touched ally; Gain one free success on an attempt to escape restraint or pursuit (no roll needed).",
       "push_it": "Apply two benefits instead of one, but you mark +1 Obligation and the GM gains 1 SB (Clubs) as the shadow's debt comes due. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "cost": "Mark +1 Obligation.",
+      "requires": "Familiar + Codex.",
+      "invoke": "1 action.",
+      "duration": "Instant."
+    },
+    {
+      "name": "Rite of the Sleeper's Mercy",
+      "tier": "Standard",
+      "xp": 8,
+      "action": "Instant",
+      "range": "Near",
+      "resist": "Yes",
+      "tags": [
+        "DREAM",
+        "BIND"
+      ],
+      "materials": "A lullaby hummed under the breath.",
+      "effect": "A target within Near tests Spirit + Endurance (DV 3). On a failure it falls into a deep sleep until it is harmed or the scene ends, and dreams of something it has forgotten.",
+      "push_it": "Choose two targets, or raise the DV to 4. The GM gains 1 SB (Hearts). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
       "requires": "Familiar + Codex.",
       "invoke": "1 action.",
@@ -127,6 +165,26 @@
       "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Instant."
+    },
+    {
+      "name": "Rite of the Unwitnessed Hour",
+      "tier": "High",
+      "xp": 13,
+      "action": "Extended",
+      "range": "Zone",
+      "resist": "No",
+      "tags": [
+        "ERASURE",
+        "SILENCE",
+        "FATE"
+      ],
+      "materials": "An unlit candle, kept unlit for the full hour.",
+      "effect": "For one hour, what happens in a zone is not remembered by anyone who was not part of the rite. Guards recall a quiet watch, records show nothing, a crowd remembers going home. Physical evidence remains; memory does not.",
+      "push_it": "The hour stretches to a day. The GM gains 3 SB (Spades). Cost: Mark +1 Obligation (total +3) or Mark +1 Fatigue.",
+      "cost": "Mark +2 Obligation.",
+      "requires": "Familiar + Codex + Tier III.",
+      "invoke": "Extended action.",
+      "duration": "Scene."
     },
     {
       "name": "Rite of the Umbral Dream",

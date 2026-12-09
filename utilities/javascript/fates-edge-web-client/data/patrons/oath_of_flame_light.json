@@ -63,7 +63,7 @@
         "RADIANT"
       ],
       "materials": "A glass ampoule of consecrated flame, broken in the open where people are watching.",
-      "effect": "Declare a short vow for this scene (e.g., 'protect the villagers,' 'speak only truth'). The bearer gains +1 die to actions fulfilling it.",
+      "effect": "Declare a short vow for this scene (e.g., 'protect the villagers,' 'speak only truth'). The bearer gains +2 dice to actions fulfilling it. If they knowingly break it, they take 1 Harm (Stress).",
       "push_it": "The first hesitation forces 1 SB (Hearts) on the bearer. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
       "requires": "Familiar + Codex.",
@@ -89,6 +89,26 @@
       "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Instant."
+    },
+    {
+      "name": "Rite of the Dawn Watch",
+      "tier": "Low",
+      "xp": 5,
+      "action": "Scene",
+      "range": "Zone",
+      "resist": "No",
+      "tags": [
+        "PROTECT",
+        "RADIANT",
+        "SANCTUARY"
+      ],
+      "materials": "A lamp lit at dusk and trimmed through the night.",
+      "effect": "Keep vigil over a camp, room, or doorway until dawn. Nothing hostile approaches it unseen, undead and creatures of shadow must test Spirit + Endurance (DV 3) to come within Near, and you wake rested even if you stood watch all night.",
+      "push_it": "The light holds until the next dusk as well. The GM gains 1 SB (Diamonds). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "cost": "Mark +1 Obligation.",
+      "requires": "Familiar + Codex.",
+      "invoke": "1 action.",
+      "duration": "Scene."
     },
     {
       "name": "Rite of Sunlit Parley",
@@ -123,8 +143,8 @@
         "RADIANT"
       ],
       "materials": "A consecrated spark set into a weapon or a badge of office.",
-      "effect": "Your next melee strike flares with dawnfire. Upgrade Effect by one step, add +1 Burn Harm, or impose –1 die on the target's next roll. Against undead, oath-breakers, or outsiders: oath-breakers suffer +1 Harm and –1 die; outsiders gain +1 leash ticks.",
-      "push_it": "The attack ignores the target's armor entirely (no armor conversion applies to this strike; the target marks direct Harm). Additionally, the burst drives back enemies in Close (worse Position). Mark +1 additional Obligation (total +3). Cost: Mark +1 Obligation (total +3) or Mark +1 Fatigue.",
+      "effect": "Your next melee strike flares with dawnfire. Choose one: upgrade its Effect by one step, add 1 Harm (Burn), or impose –1 die on the target's next roll. Against undead, oath-breakers, or creatures from beyond the world, choose two.",
+      "push_it": "The strike ignores the target's armor entirely, and the burst drives back every enemy within Near, worsening their Position. Cost: Mark +1 Obligation (total +3) or Mark +1 Fatigue.",
       "cost": "Mark +2 Obligation.",
       "requires": "Familiar + Codex.",
       "invoke": "1 action.",
@@ -165,11 +185,30 @@
       ],
       "materials": "A brazier lit while three names are spoken by three separate voices.",
       "effect": "The sworn within are haloed: they gain +1 die to keep their oath; aggressors suffer –1 die if violating the terms. Oath-breakers suffer 2 SB (Hearts/Spades) and Harm 1 (Burn).",
-      "push_it": "Sanctify a threshold with one beat of [WARD] against oath-breakers; mark +2 Obligation. Cost: Mark +2 Obligation (total +4) or Mark +1 Fatigue.",
+      "push_it": "Sanctify a threshold as a [WARD] against oath-breakers until the next dawn. Cost: Mark +1 Obligation (total +3) or Mark +1 Fatigue.",
       "cost": "Mark +2 Obligation.",
       "requires": "Familiar + Codex + Tier III.",
       "invoke": "1 action.",
       "duration": "Scene."
+    },
+    {
+      "name": "Rite of the Second Dawn",
+      "tier": "High",
+      "xp": 14,
+      "action": "Instant",
+      "range": "Touch",
+      "resist": "No",
+      "tags": [
+        "HEAL",
+        "RADIANT"
+      ],
+      "materials": "Your hands on the fallen, and the first light of any fire or sun.",
+      "effect": "Once per session, raise an ally Incapacitated this scene. They stand at once with their Harm reduced to Harm 1, and clear any Fear Condition.",
+      "push_it": "Every ally within Near also clears 1 Fatigue in the light. The GM gains 2 SB (Diamonds): something in the dark has seen the dawn come early. Cost: Mark +1 Obligation (total +3) or Mark +1 Fatigue.",
+      "cost": "Mark +2 Obligation.",
+      "requires": "Familiar + Codex + Tier III.",
+      "invoke": "1 action.",
+      "duration": "Instant."
     }
   ],
   "cantors_and_cults": {

@@ -60,9 +60,9 @@
         "AWARENESS"
       ],
       "materials": "A road-nail or waystone pebble.",
-      "effect": "Unerringly pick the fastest safe route in Near/Far. Gain +1 die to avoid ambushes or delays. Create a 4-segment Path Memory timer to ignore difficult terrain once.",
-      "push_it": "Spot one hidden bypass, but generate 1 SB (Clubs). Cost: Mark +1 Obligation (total +1) or Mark +1 Fatigue.",
-      "cost": "Mark +0 Obligation.",
+      "effect": "Unerringly pick the fastest safe route within Far. For the scene, gain +2 dice to avoid ambushes or delays, and ignore difficult terrain once.",
+      "push_it": "Spot one hidden bypass, but generate 1 SB (Clubs). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "cost": "Mark +1 Obligation.",
       "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
@@ -80,32 +80,31 @@
         "HASTE"
       ],
       "materials": "Thread tied at the wrist.",
-      "effect": "Ignore one level of difficult terrain or bureaucratic delay; +1 Effect to travel or escape checks. If shared, create a 2-segment Shared Journey bond with an ally.",
-      "push_it": "Extend to one more ally; mark 1 SB (Diamonds). Cost: Mark +1 Obligation (total +1) or Mark +1 Fatigue.",
-      "cost": "Mark +0 Obligation.",
+      "effect": "For the scene, you and one ally ignore one level of difficult terrain or bureaucratic delay and gain +1 Effect on travel or escape rolls.",
+      "push_it": "Extend to one more ally; mark 1 SB (Diamonds). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "cost": "Mark +1 Obligation.",
       "requires": "Familiar + Codex.",
       "invoke": "1 action.",
       "duration": "Scene."
     },
     {
-      "name": "Rite of the Waymark",
-      "tier": "Standard",
-      "xp": 8,
-      "action": "Scene",
+      "name": "Rite of the Light Pack",
+      "tier": "Low",
+      "xp": 5,
+      "action": "Session",
       "range": "Near",
       "resist": "No",
       "tags": [
-        "MARK",
-        "GUIDANCE",
-        "PASSAGE"
+        "MOVEMENT",
+        "PROTECT"
       ],
-      "materials": "A chalk mark or small cairn.",
-      "effect": "Declare a lane as permitted or easy. Allies gain improved Position/Effect or ignore one obstacle. Create a 6-segment Marked Path timer.",
-      "push_it": "The lane persists between scenes; the first enemy to exploit it forces 1 SB (Spades). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "materials": "A pinch of road dust in every pack.",
+      "effect": "For a day's journey, your party's loads weigh nothing and the road does not wear on you: no one marks Fatigue from travel, weather, or forced march.",
+      "push_it": "Your mounts and beasts of burden benefit too, and travel at double pace. The GM gains 1 SB (Clubs). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
       "requires": "Familiar + Codex.",
       "invoke": "1 action.",
-      "duration": "Scene."
+      "duration": "One day."
     },
     {
       "name": "Rite of the Bridge Between",
@@ -128,6 +127,45 @@
       "duration": "Instant."
     },
     {
+      "name": "Rite of the Waymark",
+      "tier": "Standard",
+      "xp": 8,
+      "action": "Scene",
+      "range": "Near",
+      "resist": "No",
+      "tags": [
+        "MARK",
+        "GUIDANCE",
+        "PASSAGE"
+      ],
+      "materials": "A chalk mark or small cairn.",
+      "effect": "Declare a lane as permitted or easy. Allies gain improved Position/Effect or ignore one obstacle. Create a 6-segment Marked Path timer.",
+      "push_it": "The lane persists between scenes; the first enemy to exploit it forces 1 SB (Spades). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "cost": "Mark +1 Obligation.",
+      "requires": "Familiar + Codex.",
+      "invoke": "1 action.",
+      "duration": "Scene."
+    },
+    {
+      "name": "Rite of the Stranger's Welcome",
+      "tier": "Standard",
+      "xp": 8,
+      "action": "Session",
+      "range": "Self",
+      "resist": "No",
+      "tags": [
+        "SOCIAL",
+        "SANCTUARY"
+      ],
+      "materials": "Dust from the last road, shaken off at the gate.",
+      "effect": "In any settlement you enter as a traveler, someone offers you hospitality: a bed, a meal, and the local news. For the session, gain +2 dice to Sway with the locals, and no one will harm you under your host's roof without first testing Spirit + Endurance (DV 3).",
+      "push_it": "The welcome extends to your whole party. The GM gains 1 SB (Hearts): your host will one day travel to you. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "cost": "Mark +1 Obligation.",
+      "requires": "Familiar + Codex.",
+      "invoke": "1 action.",
+      "duration": "Session."
+    },
+    {
       "name": "Rite of the Crown of Crossings",
       "tier": "High",
       "xp": 13,
@@ -141,7 +179,7 @@
         "FEAR"
       ],
       "materials": "A brass compass missing its needle.",
-      "effect": "Call the Road: allies gain +1 die to move or evade; pursuers suffer –1 die. Once, declare 'the long way is short' to finish a travel timer segment for free. Enemies must test (Wits+Sway DV 4) or suffer –1 die to movement.",
+      "effect": "Call the Road. For the scene, allies gain +1 die to move or evade, and pursuers suffer –1 die. Once, declare 'the long way is short' to finish a segment of a travel timer for free. Enemies who try to block your way test Spirit + Endurance (DV 4) or suffer –1 die to movement.",
       "push_it": "Seal a hostile route briefly; generate 2 SB (Clubs/Diamonds). Cost: Mark +1 Obligation (total +3) or Mark +1 Fatigue.",
       "cost": "Mark +2 Obligation.",
       "requires": "Familiar + Codex + Tier III.",

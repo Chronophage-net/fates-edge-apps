@@ -94,6 +94,26 @@
       "duration": "Scene."
     },
     {
+      "name": "Rite of the Immutable Record",
+      "tier": "Standard",
+      "xp": 7,
+      "action": "Scene",
+      "range": "Near",
+      "resist": "No",
+      "tags": [
+        "VOW",
+        "BOND",
+        "TRUTH"
+      ],
+      "materials": "A document signed by all parties within the zone, or a spoken pact witnessed by the caster.",
+      "effect": "Bind the agreement. Any party who knowingly breaches it suffers 1 SB (Hearts) immediately and gains a persistent Oathbreaker's Mark Condition (–1 die on social rolls involving honor, trust, or oaths until amends are made or a significant act redeems them).",
+      "push_it": "The bond becomes magically enforced for one specific, crucial clause: violation automatically inflicts Harm 1 (Stress) on the breaker in addition to the SB and Mark. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "cost": "Mark +1 Obligation.",
+      "requires": "Familiar + Codex.",
+      "invoke": "1 action.",
+      "duration": "Campaign (once)."
+    },
+    {
       "name": "Rite of the Echoing Truth",
       "tier": "Standard",
       "xp": 8,
@@ -114,24 +134,23 @@
       "duration": "Scene."
     },
     {
-      "name": "Rite of the Immutable Record",
+      "name": "Rite of the Witnessed Scene",
       "tier": "Standard",
-      "xp": 7,
+      "xp": 8,
       "action": "Scene",
-      "range": "Near",
+      "range": "Self",
       "resist": "No",
       "tags": [
-        "VOW",
-        "BOND",
-        "TRUTH"
+        "TRUTH",
+        "READ"
       ],
-      "materials": "A document signed by all parties within the zone, or a spoken pact witnessed by the caster.",
-      "effect": "Bind the agreement. Any party who knowingly breaches it suffers 1 SB (Hearts) immediately and gains a persistent Oathbreaker's Mark Condition (–1 die on social rolls involving honor, trust, or oaths until amends are made or a significant act redeems them).",
-      "push_it": "The bond becomes magically enforced for one specific, crucial clause: violation automatically inflicts Harm 1 (Stress) on the breaker in addition to the SB and Mark. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "materials": "Your eyes open, unblinking, for the space of a held breath.",
+      "effect": "Everything you perceive this scene is recorded perfectly. Later, you can replay it in exact detail to anyone you touch, and honest listeners cannot doubt your testimony about it. You also gain +1 die to Insight for the scene, as nothing escapes you.",
+      "push_it": "Replay the scene to a whole room at once. The GM gains 1 SB (Hearts): someone in it will not forgive you. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
       "requires": "Familiar + Codex.",
       "invoke": "1 action.",
-      "duration": "Campaign (once)."
+      "duration": "Scene."
     },
     {
       "name": "Rite of the Shared Burden",

@@ -64,7 +64,7 @@
         "RADIANT"
       ],
       "materials": "A lit taper or a bell.",
-      "effect": "Begin a hymn or chant. Allies in Near gain +2 dice to resist Fear this scene. On a 10, they may ignore Fear entirely for one round.",
+      "effect": "Begin a hymn or chant. Allies in Near gain +2 dice to resist Fear this scene. Once this scene, an ally who would become Frightened may ignore it entirely while the hymn continues.",
       "push_it": "Allies who benefit also clear 1 Fatigue or 1 Complication point; you gain 1 Fatigue at the scene's end. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
       "requires": "Familiar + Codex.",
@@ -75,7 +75,7 @@
       "name": "Rite of the Single True Note",
       "tier": "Low",
       "xp": 5,
-      "action": "Instant",
+      "action": "Scene",
       "range": "Self",
       "resist": "No",
       "tags": [
@@ -92,6 +92,25 @@
       "duration": "Scene."
     },
     {
+      "name": "Rite of the Standing Ovation",
+      "tier": "Low",
+      "xp": 5,
+      "action": "Session",
+      "range": "Near",
+      "resist": "No",
+      "tags": [
+        "SOCIAL",
+        "PERFORMANCE"
+      ],
+      "materials": "A performance of any kind, finished with a bow.",
+      "effect": "Everyone who watched your last performance loves you for the session. You gain +2 dice to Sway with them, they will repeat your name to others, and at least one will offer you a favor without being asked.",
+      "push_it": "Word of the performance reaches the next town before you do. The GM gains 1 SB (Hearts): someone there expects a repeat. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "cost": "Mark +1 Obligation.",
+      "requires": "Familiar + Codex.",
+      "invoke": "1 action.",
+      "duration": "Session."
+    },
+    {
       "name": "Rite of the Hooked Chorus",
       "tier": "Standard",
       "xp": 7,
@@ -104,8 +123,8 @@
         "FEAR"
       ],
       "materials": "A melody braided from the listener's secret want.",
-      "effect": "Presence + Sway vs. Spirit + Endurance (DV 3). Success: target joins in. Partial: they resist but suffer –1 die to social rolls this scene. Failure: they follow entranced.",
-      "push_it": "Affects all in Near; start Compelled Audience [6] timer. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "effect": "Sing a hook at a target within Near. They test Spirit + Endurance (DV 3). On a failure they join in: for the scene they follow your lead, match your tempo and mood, and will not act against you unless harmed. On a success the tune still sticks, and they suffer –1 die to social rolls this scene.",
+      "push_it": "Sing to everyone within Near. Start a 6-segment Compelled Audience timer; while it runs, those who failed keep humming the tune and seek you out. Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
       "requires": "Familiar + Codex.",
       "invoke": "1 action.",
@@ -126,6 +145,26 @@
       "materials": "Your hair woven into your instrument or tool.",
       "effect": "Enter ruthless focus: creative rolls +2 dice; ignore first 2 Fatigue from exertion. You are [BIND] to the piece until completion or ruin.",
       "push_it": "One ally is also bound; both mark 1 SB (Diamonds). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
+      "cost": "Mark +1 Obligation.",
+      "requires": "Familiar + Codex.",
+      "invoke": "1 action.",
+      "duration": "Scene."
+    },
+    {
+      "name": "Rite of the Encore",
+      "tier": "Standard",
+      "xp": 8,
+      "action": "Scene",
+      "range": "Near",
+      "resist": "No",
+      "tags": [
+        "FATE",
+        "PERFORMANCE",
+        "BOOST"
+      ],
+      "materials": "Applause, from you or anyone else.",
+      "effect": "Once this scene, when an ally within Near fails a roll, call for an encore. They perform the action again with +1 die, and everyone who watched remembers only the second attempt.",
+      "push_it": "Call for a second encore this scene. The GM gains 1 SB (Diamonds). Cost: Mark +1 Obligation (total +2) or Mark +1 Fatigue.",
       "cost": "Mark +1 Obligation.",
       "requires": "Familiar + Codex.",
       "invoke": "1 action.",
