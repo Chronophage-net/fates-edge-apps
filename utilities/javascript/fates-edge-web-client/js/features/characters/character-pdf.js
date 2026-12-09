@@ -13,6 +13,7 @@ import { autoTable } from 'jspdf-autotable';
 import { ALL_SKILLS, HERITAGES, getTierFromXp } from './editor.js';
 import { showToast } from '@components/Toast.js';
 import { t as i18nText } from '@core/i18n.js';
+import { getCharacterSheetLayouts } from './sheet-layouts.js';
 
 const PAGE = { width: 792, height: 612, left: 30, right: 762, top: 34, bottom: 580 }; // rtl-physical: PDF page coordinates
 const COLORS = {
@@ -483,8 +484,61 @@ export function getPrintablePractice(magicPath) {
     return meta ? (meta.canonical || magicPath) : null;
 }
 
+function addCustomSheetPage(doc, c, layout, pageNumber, pageCount) {
+    pageTitle(doc, c.name || 'Character', `${layout.name} character sheet`);
+    const values = c.sheetData?.[layout.id] || {};
+    const entries = layout.sections.flatMap(section => [
+        { heading: section.title },
+        ...section.fields.map(field => ({ label: field.label, value: values[field.key], type: field.type }))
+    ]);
+    const perPage = 32;
+    const pageEntries = entries.slice(pageNumber * perPage, (pageNumber + 1) * perPage);
+    const columnSize = Math.ceil(pageEntries.length / 2);
+    for (let index = 0; index < pageEntries.length; index += 1) {
+        const column = index < columnSize ? 0 : 1;
+        const localIndex = column === 0 ? index : index - columnSize;
+        const x = column === 0 ? PAGE.left : 402;
+        const width = column === 0 ? 350 : 360;
+        const y = 96 + localIndex * 29;
+        const entry = pageEntries[index];
+        if (entry.heading) {
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+            doc.setTextColor(...COLORS.red);
+            doc.text(text(entry.heading), x, y + 9);
+            line(doc, x, y + 14, x + width, y + 14, COLORS.line, 0.4);
+        } else {
+            const value = entry.type === 'checkbox'
+                ? (entry.value ? 'Yes' : 'No')
+                : text(entry.value);
+            labeledLine(doc, text(entry.label), value, x, y, width, { labelWidth: 112 });
+        }
+    }
+    drawPageChrome(doc, pageNumber + 1, pageCount);
+}
+
+function buildCustomSheetPDF(c, layout) {
+    const doc = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'landscape', compress: true });
+    const entries = layout.sections.reduce((count, section) => count + 1 + section.fields.length, 0);
+    const pageCount = Math.max(1, Math.ceil(entries / 32));
+    for (let page = 0; page < pageCount; page += 1) {
+        if (page > 0) doc.addPage('letter', 'landscape');
+        addCustomSheetPage(doc, c, layout, page, pageCount);
+    }
+    doc.setProperties({
+        title: `${c.name || 'Character'} - ${layout.name} Character Sheet`,
+        author: 'Nicholas A. Gasper',
+        subject: `${layout.name} character sheet`
+    });
+    return doc;
+}
+
 export function buildCharacterPDF(c) {
     if (!c) return null;
+    if (c.sheetMode && c.sheetMode !== 'fates-edge') {
+        const layout = getCharacterSheetLayouts().find(item => item.id === c.sheetMode);
+        if (layout?.kind === 'custom') return buildCustomSheetPDF(c, layout);
+    }
     const doc = new jsPDF({ unit: 'pt', format: 'letter', orientation: 'landscape', compress: true });
     addCorePage(doc, c);
     if (hasCompanyPage(c)) addCompanyPage(doc, c);
@@ -504,7 +558,8 @@ export function buildCharacterPDF(c) {
 
 function safeFilename(c) {
     const name = (c?.name || 'character').replace(/[^a-z0-9\-_ ]/gi, '').trim() || 'character';
-    return `${name} - Fates Edge.pdf`;
+    const mode = c?.sheetMode && c.sheetMode !== 'fates-edge' ? c.sheetMode.split(':').pop() : "Fate's Edge";
+    return `${name} - ${mode.replace(/[^a-z0-9\-_ ]/gi, '').trim() || 'Character'} sheet.pdf`;
 }
 
 export function exportCharacterPDF(c) {

@@ -51,6 +51,7 @@ import { createCharacterCard } from '@components/CharacterCard.js';
 import { showToast } from '@components/Toast.js';
 import { matchesCatalogQuery } from './catalog-utils.js';
 import { loadTalentCatalog } from '@core/talent-loader.js';
+import { getCharacterSheetLayouts } from './sheet-layouts.js';
 
 // ============================================================
 // GAME DATA CONSTANTS (from Player's Guide)
@@ -556,6 +557,26 @@ export function renderCharList() {
 }
 
 function createCharacterSummary(char) {
+    const sheetLayout = getCharacterSheetLayouts().find(layout => layout.id === (char.sheetMode || 'fates-edge'));
+    if (sheetLayout?.kind === 'custom') {
+        const values = char.sheetData?.[sheetLayout.id] || {};
+        const parts = sheetLayout.id === 'd20'
+            ? [
+                values.class ? `Level ${values.level ?? 1} ${values.class}` : `Level ${values.level ?? 1}`,
+                `STR ${values.strength ?? 10} · DEX ${values.dexterity ?? 10} · CON ${values.constitution ?? 10}`,
+                `INT ${values.intelligence ?? 10} · WIS ${values.wisdom ?? 10} · CHA ${values.charisma ?? 10}`,
+                `HP ${values.hitPoints ?? 1} · AC ${values.armorClass ?? 10}`
+            ]
+            : sheetLayout.sections.flatMap(section => section.fields)
+                .filter(field => field.type !== 'textarea' && values[field.key] !== undefined && values[field.key] !== '')
+                .slice(0, 6)
+                .map(field => `${field.label}: ${values[field.key]}`);
+        const div = document.createElement('div');
+        div.className = 'char-summary';
+        div.style.cssText = 'padding:0.4rem 0.6rem;font-size:0.75rem;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;background:var(--bg1);';
+        div.innerHTML = `<strong style="color:var(--gold);">${escHtml(sheetLayout.name)} sheet</strong>${parts.map(part => `<span style="color:var(--text2);">${escHtml(String(part))}</span>`).join('')}`;
+        return div;
+    }
     const tier = getTierFromXp(char.totalXp || 32);
     const harm = char.harm || 0;
     const fatigue = char.fatigue || 0;

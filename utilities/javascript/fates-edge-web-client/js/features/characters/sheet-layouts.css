@@ -1,0 +1,23 @@
+#char-editor-content .ce-sheet-mode-picker{max-width:340px;margin:0 0 .75rem}
+#char-editor-content .ce-sheet-mode-picker select{width:100%;min-height:42px}
+#char-editor-content .ce-sheet-common{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(180px,1fr);gap:.6rem;align-items:center;padding:.75rem;background:var(--bg3);border:1px solid var(--border);border-radius:8px}
+#char-editor-content .ce-common-avatar{align-items:center!important;min-width:0}
+#char-editor-content .ce-common-avatar>div:last-child{min-width:0;flex:1}
+#char-editor-content .ce-common-avatar input,#char-editor-content .ce-common-name input{width:100%;min-height:40px}
+#char-editor-content .ce-common-name{min-width:0}
+#char-editor-content .ce-fates-edge-layout[hidden],#char-editor-content .ce-custom-sheet-layout[hidden]{display:none!important}
+#char-editor-content .ce-custom-sheet-layout{display:grid;gap:.75rem}
+#char-editor-content .ce-sheet-description{margin:0;color:var(--text2);font-size:.85rem}
+#char-editor-content .ce-sheet-section{padding:.8rem;background:var(--bg2);border:1px solid var(--border);border-radius:8px}
+#char-editor-content .ce-sheet-section h3{margin:0 0 .65rem;color:var(--gold);font-size:1rem}
+#char-editor-content .ce-sheet-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.65rem}
+#char-editor-content .ce-sheet-field{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+#char-editor-content .ce-sheet-field label{font-size:.82rem;font-weight:600}
+#char-editor-content .ce-sheet-field input,#char-editor-content .ce-sheet-field select,#char-editor-content .ce-sheet-field textarea{width:100%;min-height:40px;box-sizing:border-box}
+#char-editor-content .ce-sheet-field textarea{resize:vertical}
+#char-editor-content .ce-sheet-field small{color:var(--text3);font-size:.72rem}
+#char-editor-content .ce-sheet-field.is-wide{grid-column:1/-1}
+#char-editor-content .ce-sheet-field.is-checkbox{flex-direction:row;align-items:center;gap:.5rem}
+#char-editor-content .ce-sheet-field.is-checkbox input{width:auto;min-height:0}
+#char-editor-content .ce-sheet-actions{position:sticky;bottom:0;z-index:2;padding:.65rem;background:var(--bg1);border-top:1px solid var(--border)}
+@media(max-width:600px){#char-editor-content .ce-sheet-common{grid-template-columns:1fr}}

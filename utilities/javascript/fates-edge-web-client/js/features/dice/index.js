@@ -1,5 +1,6 @@
 import { arrangeDiceWorkspace, setPlanCap } from './workspace.js';
 import { OUTCOME_MEANING } from './odds.js';
+import { getDiceModes } from './modes.js';
 /**
  * Dice feature - Roll dice and view history
  * UI for the Fate's Edge resolution system
@@ -239,7 +240,7 @@ export function render(el) {
     `;
     
     setPlanCap(tierCap(rosterChar()));
-    arrangeDiceWorkspace(container, rollSetup);
+    arrangeDiceWorkspace(container, rollSetup, null, getDiceModes());
     attachEvents();
     attachRollFor();
     if (lastResult) displayResult(lastResult);
@@ -425,8 +426,98 @@ function applyPreset(preset) {
 // ROLL HANDLING
 // ============================================================
 
+function handleStandardModeRoll(mode, settings) {
+    for (const field of mode.fields || []) {
+        const rawValue = settings[field.key];
+        if (field.key === 'target' && rawValue === '') continue;
+        const value = Number(rawValue);
+        if (!Number.isSafeInteger(value)) throw new Error(`${field.label} must be a whole number.`);
+        if (field.type === 'select' && !field.options.includes(value)) throw new Error(`Choose a valid ${field.label.toLowerCase()}.`);
+        if (field.type === 'number' && (value < field.min || value > field.max)) throw new Error(`${field.label} must be between ${field.min} and ${field.max}.`);
+    }
+    const count = Number(settings.count ?? mode.dice?.count ?? 1);
+    const sides = Number(settings.sides ?? mode.dice?.sides ?? 20);
+    const modifier = Number(settings.modifier ?? 0);
+    const target = settings.target === undefined || settings.target === null || settings.target === '' ? null : Number(settings.target);
+    if (!Number.isSafeInteger(count) || count < 1 || count > 100) throw new Error('Dice count must be a whole number from 1 to 100.');
+    if (!Number.isSafeInteger(sides) || sides < 2 || sides > 1000) throw new Error('Die sides must be a whole number from 2 to 1,000.');
+    if (!Number.isSafeInteger(modifier) || Math.abs(modifier) > 1000) throw new Error('Modifier must be a whole number from -1,000 to 1,000.');
+    if (target !== null && (!Number.isSafeInteger(target) || Math.abs(target) > 10000)) throw new Error('Target must be a whole number from -10,000 to 10,000.');
+
+    const dice = Array.from({ length: count }, () => getRandomIntInclusive(1, sides));
+    const total = dice.reduce((sum, face) => sum + face, 0) + modifier;
+    const success = target === null ? null : total >= target;
+    const outcome = success === null ? 'Total' : success ? 'Success' : 'Miss';
+    const outcomeClass = success === null ? 'standard-roll' : success ? 'clean-success' : 'miss';
+    const targetLabel = mode.fields?.find(field => field.key === 'target')?.label || 'Target';
+    const result = {
+        modeId: mode.id,
+        modeName: mode.name,
+        dice,
+        pool: count,
+        sides,
+        modifier,
+        total,
+        target,
+        targetLabel,
+        successes: success ? 1 : 0,
+        storyBeats: 0,
+        outcome,
+        outcomeClass,
+        resultText: target === null ? `${outcome}: ${total}` : `${outcome}: ${total} vs ${target}`,
+        deterministic: !!getSeed(),
+        seed: getSeed()
+    };
+    const char = rosterChar();
+    result.sender = char?.name || '';
+    lastResult = result;
+
+    const rollData = {
+        id: Date.now().toString(),
+        timestamp: new Date().toISOString(),
+        modeId: mode.id,
+        modeName: mode.name,
+        count,
+        sides,
+        modifier,
+        target,
+        targetLabel,
+        pool: count,
+        dice,
+        total,
+        successes: result.successes,
+        storyBeats: 0,
+        outcome,
+        outcomeClass,
+        resultText: result.resultText,
+        deterministic: result.deterministic,
+        seed: result.seed,
+        sender: char?.name || 'You'
+    };
+    addRoll(rollData);
+    logRecordingEvent('roll', `${mode.name}: ${dice.join(', ')}${modifier ? ` ${modifier > 0 ? '+' : '−'} ${Math.abs(modifier)}` : ''} = ${total}${target === null ? '' : ` vs ${target}`} — ${outcome}`);
+    try {
+        logToSession(`🎲 ${mode.name}: ${result.resultText}`, 'info');
+        addVTTEvent('dice_roll', { ...rollData, mode: mode.id });
+    } catch { /* session/VTT logging is optional */ }
+
+    displayResult(result);
+    announce(result.resultText);
+    renderHistory();
+    updateStats();
+    if (isConnectedToServer()) {
+        try { sendWSMessage('roll-result', rollData); }
+        catch (error) { console.warn('[Dice] Could not broadcast roll:', error); }
+    }
+}
+
 function handleRoll() {
     try {
+        const standardMode = container?.getDiceModeValues?.();
+        if (standardMode) {
+            handleStandardModeRoll(standardMode.mode, standardMode.values);
+            return;
+        }
         const attrEl = document.getElementById('roll-attr');
         const skillEl = document.getElementById('roll-skill');
         const dvEl = document.getElementById('roll-dv');
@@ -574,6 +665,22 @@ function showError(message) {
 function displayResult(result) {
     const resultEl = document.getElementById('roll-result');
     if (!resultEl) return;
+
+    if (result.modeId) {
+        const faces = Array.isArray(result.dice) ? result.dice : [];
+        const dice = faces.map(value => `<span class="dice-chip">${Number(value)}</span>`).join('');
+        const modifierText = result.modifier ? ` ${result.modifier > 0 ? '+' : '−'} ${Math.abs(result.modifier)}` : '';
+        const targetText = result.target === null || result.target === undefined ? '' : ` vs ${escHtml(result.targetLabel || 'Target')} ${Number(result.target)}`;
+        resultEl.style.display = 'block';
+        resultEl.innerHTML = `
+            <div class="dice-result">
+                ${result.sender ? `<div class="dice-result-who">${escHtml(result.sender)}</div>` : ''}
+                <div class="dice-result-outcome" style="color:${result.outcomeClass === 'clean-success' ? 'var(--green)' : result.outcomeClass === 'miss' ? 'var(--red)' : 'var(--text)'};">${escHtml(result.outcome || 'Total')}: ${Number(result.total)}</div>
+                <div class="dice-chips" aria-label="Dice">${dice}</div>
+                <div class="dice-result-meta"><span>${escHtml(result.modeName || 'Dice')} · ${faces.length}d${Number(result.sides)}${modifierText}${targetText}</span></div>
+            </div>`;
+        return;
+    }
     
     const outcomeColors = {
         'clean-success': 'var(--green)',
@@ -673,6 +780,24 @@ function renderHistory() {
                 const posIcon = posIcons[roll.position] || '';
                 const detIndicator = roll.deterministic ? '🎲' : '🔀';
                 const sender = roll.remote ? `🌐 ${roll.sender || 'Remote'}` : (roll.sender && roll.sender !== 'You' ? roll.sender : detIndicator);
+
+                if (roll.modeId) {
+                    const modifier = roll.modifier ? ` ${roll.modifier > 0 ? '+' : '−'} ${Math.abs(roll.modifier)}` : '';
+                    const target = roll.target === null || roll.target === undefined ? '' : ` vs ${escHtml(roll.targetLabel || 'Target')} ${Number(roll.target)}`;
+                    return `
+                        <div class="history-item" style="display:flex;justify-content:space-between;align-items:center;padding:0.3rem 0;border-bottom:1px solid var(--border);font-size:0.85rem;gap:0.5rem;">
+                            <div style="display:flex;flex-wrap:wrap;gap:0.3rem;align-items:center;">
+                                <span style="font-size:0.7rem;color:var(--text3);">${escHtml(sender)}</span>
+                                <span style="font-weight:500;">${escHtml(roll.modeName || 'Dice')}: ${Number(roll.total)}</span>
+                                <span class="text-muted" style="font-size:0.75rem;">${roll.count || roll.pool || 1}d${roll.sides}${modifier}${target}</span>
+                                <span style="color:${outcomeColor};font-weight:500;">${escHtml(String(roll.outcome || 'Roll'))}</span>
+                            </div>
+                            <div style="font-size:0.7rem;color:var(--text3);text-align:end;flex-shrink:0;">
+                                <span style="background:var(--bg3);padding:0.05rem 0.4rem;border-radius:8px;">[${escHtml(diceDisplay)}]</span>
+                                <span class="text-muted" style="margin-inline-start:0.3rem;">${time}</span>
+                            </div>
+                        </div>`;
+                }
                 
                 return `
                     <div class="history-item" style="display:flex;justify-content:space-between;align-items:center;padding:0.3rem 0;border-bottom:1px solid var(--border);font-size:0.85rem;gap:0.5rem;">

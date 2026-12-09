@@ -3742,7 +3742,9 @@
     "dice.calculator.syntax4d6": "rolls four six-sided dice.",
     "dice.calculator.syntaxSum": "adds dice and a flat bonus.",
     "dice.calculator.syntaxMinus": "subtracts a flat penalty. Use the target field for the chance of meeting or beating a total.",
-    "dice.calculator.output": "Output"
+    "dice.calculator.output": "Output",
+    "dice.workspace.rollMode": "Roll mode",
+    "characters.sheetLayouts.sheetMode": "Sheet mode"
   },
   "paperImport": {
     "title": "Import from Paper",

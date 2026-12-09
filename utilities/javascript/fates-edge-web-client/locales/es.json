@@ -3742,7 +3742,9 @@
     "dice.calculator.syntax4d6": "tira cuatro dados de seis caras.",
     "dice.calculator.syntaxSum": "suma dados y un bono fijo.",
     "dice.calculator.syntaxMinus": "resta una penalización fija. Usa el campo de objetivo para ver la probabilidad de igualar o superar un total.",
-    "dice.calculator.output": "Resultado"
+    "dice.calculator.output": "Resultado",
+    "dice.workspace.rollMode": "Modo de tirada",
+    "characters.sheetLayouts.sheetMode": "Modo de hoja"
   },
   "paperImport": {
     "title": "Importar desde papel",

@@ -7,6 +7,7 @@ const L = (key, fallback, params = null) => i18nText(`feature.dice.workspace.${k
 
 // The pool cap in force (10, or a Tier I-II character's lower cap).
 const planContext = { maxPool: 10 };
+let selectedModeId = 'fates-edge';
 export function setPlanCap(maxPool) { planContext.maxPool = Number(maxPool) || 10; }
 
 export function planFor(values) {
@@ -35,7 +36,40 @@ export function oddsHtml(values) {
         <p class="dice-odds-text">${L('oddsLine', 'Success {{value0}} (clean {{value1}}) · Partial {{value2}} · Miss {{value3}} · at least one 1: {{value4}}', { value0: pct(odds.success), value1: pct(odds.clean), value2: pct(odds.partial), value3: pct(odds.miss), value4: pct(odds.anyBeat) })}</p>`;
 }
 
-export function arrangeDiceWorkspace(root, values, onChange) {
+function createModeField(field, mode, currentValues, onChange) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'field small';
+    const id = `dice-mode-${mode.id.replace(/[^a-z0-9_-]/gi, '-')}-${field.key}`;
+    const label = document.createElement('label');
+    label.htmlFor = id;
+    label.textContent = field.label;
+    const control = document.createElement(field.type === 'select' ? 'select' : 'input');
+    control.id = id;
+    control.dataset.diceModeField = field.key;
+    if (field.type === 'select') {
+        for (const value of field.options) {
+            const option = document.createElement('option');
+            option.value = String(value);
+            option.textContent = String(value);
+            control.append(option);
+        }
+    } else {
+        control.type = 'number';
+        control.min = String(field.min);
+        control.max = String(field.max);
+        control.step = '1';
+    }
+    const value = currentValues[mode.id]?.[field.key] ?? field.value ?? mode.dice?.[field.key] ?? 0;
+    control.value = String(value);
+    control.addEventListener('change', () => {
+        currentValues[mode.id] = { ...currentValues[mode.id], [field.key]: control.value };
+        onChange?.();
+    });
+    wrapper.append(label, control);
+    return wrapper;
+}
+
+export function arrangeDiceWorkspace(root, values, onChange, modes = []) {
     root._diceEvents?.abort();
     root._diceEvents=new AbortController();
     root.classList.add('dice-workspace');
@@ -43,10 +77,48 @@ export function arrangeDiceWorkspace(root, values, onChange) {
     const eyebrow=document.createElement('p'); eyebrow.className='play-eyebrow'; eyebrow.textContent=i18nText("feature.dice.workspace.fateSEDGETAKEACHANCE", null, "FATE’S EDGE / TAKE A CHANCE"); title.before(eyebrow);
     const setup=root.querySelector('#roll-attr').closest('.panel'); setup.classList.add('dice-setup');
     const heading=document.createElement('h2'); heading.textContent=i18nText("feature.dice.workspace.buildYourRoll", null, "Build your roll"); setup.prepend(heading);
+    const modeValues = {};
+    const modeField = document.createElement('div'); modeField.className = 'field dice-mode-picker';
+    const modeLabel = document.createElement('label'); modeLabel.htmlFor = 'dice-mode-select'; modeLabel.textContent = i18nText('feature.dice.workspace.rollMode', null, 'Roll mode');
+    const modeSelect = document.createElement('select'); modeSelect.id = 'dice-mode-select';
+    for (const mode of modes) {
+        const option = document.createElement('option'); option.value = mode.id; option.textContent = mode.name; modeSelect.append(option);
+    }
+    if (!modes.some(mode => mode.id === selectedModeId)) selectedModeId = modes[0]?.id || 'fates-edge';
+    modeSelect.value = selectedModeId;
+    modeField.append(modeLabel, modeSelect);
+    heading.after(modeField);
+    const modeHost = document.createElement('div'); modeHost.className = 'dice-mode-fields form-row';
+    modeField.after(modeHost);
+    const legacyFields = root.querySelector('.form-row:not(.dice-mode-fields)');
     const summary=document.createElement('p'); summary.id='dice-pool-preview'; summary.setAttribute('role','status');
     const odds=document.createElement('div'); odds.id='dice-odds'; odds.className='dice-odds';
-    setup.querySelector('.form-row').after(summary); summary.after(odds);
+    legacyFields.after(summary); summary.after(odds);
     const update=()=>{for(const key of Object.keys(values)) values[key]=root.querySelector('#roll-'+key).value;summary.textContent=poolSummary(values);odds.innerHTML=oddsHtml(values);onChange?.();};
+    const presets = root.querySelector('.preset-rolls');
+    const renderMode = modeId => {
+        selectedModeId = modeId;
+        const mode = modes.find(item => item.id === modeId) || modes[0];
+        const isFatesEdge = mode?.kind === 'fates-edge';
+        legacyFields.hidden = !isFatesEdge;
+        presets.hidden = !isFatesEdge;
+        if (presets.closest('details')) presets.closest('details').hidden = !isFatesEdge;
+        modeHost.hidden = isFatesEdge;
+        summary.hidden = !isFatesEdge;
+        odds.hidden = !isFatesEdge;
+        modeHost.replaceChildren();
+        if (!isFatesEdge && mode) {
+            if (mode.description) {
+                const description = document.createElement('p');
+                description.className = 'dice-mode-description';
+                description.textContent = mode.description;
+                modeHost.append(description);
+            }
+            for (const field of mode.fields || []) modeHost.append(createModeField(field, mode, modeValues, onChange));
+        }
+        onChange?.();
+    };
+    modeSelect.addEventListener('change', () => renderMode(modeSelect.value));
     for(const key of Object.keys(values)) {
         const field=root.querySelector('#roll-'+key); field.value=values[key];
         field.previousElementSibling?.setAttribute('for',field.id);
@@ -54,7 +126,6 @@ export function arrangeDiceWorkspace(root, values, onChange) {
     }
     root.addEventListener('dice-preset-change',update,{signal:root._diceEvents.signal});
     update();
-    const presets=root.querySelector('.preset-rolls');
     const disclosure=document.createElement('details'); disclosure.className='dice-presets';
     disclosure.innerHTML='<summary>Example setups</summary><p>Presets fill the controls. Review them, then press Roll.</p>';
     presets.before(disclosure); disclosure.append(presets);
@@ -71,5 +142,16 @@ export function arrangeDiceWorkspace(root, values, onChange) {
     const layout=document.createElement('div'); layout.className='dice-play-layout'; setup.before(layout);
     const resultColumn=document.createElement('div'); resultColumn.className='dice-results';
     layout.append(setup,resultColumn); resultColumn.append(result,history);
+    renderMode(selectedModeId);
+    root.getDiceModeValues = () => {
+        const mode = modes.find(item => item.id === modeSelect.value) || modes[0];
+        if (!mode || mode.kind === 'fates-edge') return null;
+        const result = { ...(mode.dice || { count: 1, sides: 20 }) };
+        for (const control of modeHost.querySelectorAll('[data-dice-mode-field]')) {
+            result[control.dataset.diceModeField] = control.dataset.diceModeField === 'target' && control.value === '' ? '' : Number(control.value);
+        }
+        return { mode, values: result };
+    };
+    root.getSelectedDiceMode = () => modeSelect.value;
     addDiceCalculator(root);
 }

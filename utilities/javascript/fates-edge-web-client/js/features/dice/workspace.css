@@ -49,4 +49,10 @@
 .dice-workspace .calculator-table td:last-child{width:45%}
 .dice-workspace .calculator-bar{display:block;min-width:2px;height:10px;border-radius:5px;background:var(--gold)}
 .dice-workspace .calculator-error{margin:0;color:var(--red)}
+.dice-workspace .dice-mode-picker{max-width:320px;margin:.3rem 0 .8rem}
+.dice-workspace .dice-mode-picker select{width:100%;min-height:44px}
+.dice-workspace .dice-mode-fields{margin:.5rem 0 .8rem}
+.dice-workspace .dice-mode-fields[hidden],.dice-workspace .dice-mode-picker[hidden]{display:none}
+.dice-workspace .dice-mode-description{grid-column:1/-1;margin:0;color:var(--text2);font-size:.85rem}
+.dice-workspace .dice-setup .form-row[hidden],.dice-workspace .preset-rolls[hidden],.dice-workspace #dice-pool-preview[hidden],.dice-workspace #dice-odds[hidden]{display:none}
 @media(max-width:700px){.dice-workspace .calculator-top{grid-template-columns:1fr}.dice-workspace .calculator-table td:last-child{width:30%}}

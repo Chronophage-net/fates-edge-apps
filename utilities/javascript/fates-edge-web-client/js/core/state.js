@@ -261,6 +261,9 @@ export function getStableClientId() {
 export function ensureCharacterDefaults(char) {
     if (!char) return null;
 
+    if (typeof char.sheetMode !== 'string') char.sheetMode = 'fates-edge';
+    if (!char.sheetData || typeof char.sheetData !== 'object' || Array.isArray(char.sheetData)) char.sheetData = {};
+
     // ---- Attributes ----
     // CANONICAL SCHEMA: flat char.body / char.wits / char.spirit / char.presence.
     // This is what the character editor (editor.js), the dice roller (roller.js),

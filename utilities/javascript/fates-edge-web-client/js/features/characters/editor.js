@@ -43,6 +43,7 @@ import { ensureTalentEffects } from '@core/talent-effects.js';
 import { loadTalentCatalog, collectTalentTags } from '@core/talent-loader.js';
 import { TALENT_CATEGORIES } from './talent-editor.js';
 import { exportCharacterPDF, printCharacterPDF } from './character-pdf.js';
+import { mountCharacterSheetLayouts } from './sheet-layouts.js';
 import { checkPath, planPath } from '@features/spellcraft/path-requirements.js';
 
 console.log('[Editor] Module loaded');
@@ -245,7 +246,8 @@ const editorState = {
     hiddenSiblings: null,
     escListener: null,
     saveListener: null,
-    cancelListeners: []
+    cancelListeners: [],
+    sheetLayoutController: null
 };
 
 // Talent catalog filter — search text + category + tag, all AND-ed together.
@@ -1167,6 +1169,8 @@ function createNewCharacter() {
         leashCapacity: 4,
         mentalStrain: 0,
         mentalStrainMax: 0,
+        sheetMode: 'fates-edge',
+        sheetData: {},
         vtt: false,
         armorType: 'none',
         shieldType: 'none',
@@ -1313,14 +1317,14 @@ function buildEditorHTML(c) {
     const isMonk = c.magicPath === 'monk';
 
     return `
-        <div style="display:flex;flex-direction:column;gap:0.8rem;">
+        <div class="ce-fates-edge-layout" style="display:flex;flex-direction:column;gap:0.8rem;">
             <!-- XP Budget Bar -->
             <div class="ce-xp-bar xp-budget-bar xp-budget-ok">
                 <strong>XP:</strong> ${c.totalXp || 32} available − 0 spent = <span style="color:var(--green);font-weight:bold;">${c.totalXp || 32} remaining</span>
             </div>
 
             <!-- Identity -->
-            <div style="display:flex;gap:0.8rem;align-items:flex-start;">
+            <div class="ce-common-avatar" style="display:flex;gap:0.8rem;align-items:flex-start;">
                 <div style="flex-shrink:0;text-align:center;">
                     <img id="ce-avatar-preview" src="${escHtml(c.avatar || '')}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid var(--border);background:var(--bg3);display:${c.avatar ? 'block' : 'none'};" onerror="this.style.display='none'" />
                     <div style="font-size:0.65rem;color:var(--text3);margin-top:0.2rem;">Portrait</div>
@@ -1333,7 +1337,7 @@ function buildEditorHTML(c) {
 
             <!-- Identity -->
             <div class="ce-fixed-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
-                <div>
+                <div class="ce-common-name">
                     <label data-i18n="feature.characters.editor.name">Name *</label>
                     <input id="ce-name" value="${escHtml(c.name)}" placeholder="Character name" />
                 </div>
@@ -1554,7 +1558,7 @@ function buildEditorHTML(c) {
             </div>
 
             <!-- Buttons -->
-            <div style="display:flex;gap:0.5rem;margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid var(--border);flex-wrap:wrap;">
+            <div class="ce-sheet-actions" style="display:flex;gap:0.5rem;margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid var(--border);flex-wrap:wrap;">
                 <button class="btn btn-gold" id="ce-save-btn" data-i18n="feature.characters.editor.save">💾 Save</button>
                 <button class="btn btn-secondary" id="ce-cancel-btn" data-i18n="feature.characters.editor.cancel">Cancel</button>
                 <!-- Print / PDF: character data is the player's own, so unlike
@@ -1643,6 +1647,7 @@ export async function openEditor(id) {
         return;
     }
     content.innerHTML = html;
+    editorState.sheetLayoutController = mountCharacterSheetLayouts(content, c);
     modal.style.display = 'block';
     hostContainer.scrollTop = 0;
     window.scrollTo({ top: 0 });
@@ -1700,6 +1705,7 @@ export function closeEditor() {
     editorState.isNew = false;
     editorState.saved = false;
     editorState.modalElement = null;
+    editorState.sheetLayoutController = null;
 }
 
 // ============================================================
@@ -1731,6 +1737,17 @@ export function saveEditor() {
     const prevPath = c.magicPath || 'none';
 
     try {
+        const sheetDraft = editorState.sheetLayoutController?.getDraft();
+        if (sheetDraft?.error) {
+            showToast(sheetDraft.error, 'error');
+            return;
+        }
+        if (sheetDraft?.mode) {
+            c.sheetMode = sheetDraft.mode.id;
+            c.sheetData = c.sheetData && typeof c.sheetData === 'object' ? c.sheetData : {};
+            if (sheetDraft.mode.kind !== 'fates-edge') c.sheetData[sheetDraft.mode.id] = sheetDraft.values;
+        }
+
         c.name = name.trim();
         c.avatar = v('#ce-avatar').trim();
         c.heritage = v('#ce-heritage') || 'human';

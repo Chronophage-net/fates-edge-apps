@@ -23,7 +23,7 @@ import { registerTheme, unregisterTheme } from './theme-manager.js';
 
 const PACK_STORAGE_KEY = 'fates-edge-packs';
 const ALLOWED_MODULE_PATHS = ['features/', 'core/', 'components/'];
-const ALLOWED_DATA_PATHS = ['data/', 'regions/', 'factions/', 'talents/'];
+const ALLOWED_DATA_PATHS = ['data/', 'regions/', 'factions/', 'talents/', 'dice-modes/', 'character-sheets/'];
 
 // ============================================================
 // STATE
@@ -147,6 +147,30 @@ export function validatePack(manifest) {
                 errors.push(`Module ${idx + 1} missing route`);
             }
         });
+    }
+
+    if (manifest.data?.diceModes !== undefined) {
+        if (!Array.isArray(manifest.data.diceModes)) {
+            errors.push('data.diceModes must be an array of JSON file paths');
+        } else {
+            manifest.data.diceModes.forEach((dataPath, idx) => {
+                if (typeof dataPath !== 'string' || !/^(?:data\/)?dice-modes\/[a-z0-9_.-]+\.json$/i.test(dataPath) || dataPath.includes('..')) {
+                    errors.push(`Dice mode data path ${idx + 1} must point to a JSON file under dice-modes/`);
+                }
+            });
+        }
+    }
+
+    if (manifest.data?.characterSheetLayouts !== undefined) {
+        if (!Array.isArray(manifest.data.characterSheetLayouts)) {
+            errors.push('data.characterSheetLayouts must be an array of JSON file paths');
+        } else {
+            manifest.data.characterSheetLayouts.forEach((dataPath, idx) => {
+                if (typeof dataPath !== 'string' || !/^(?:data\/)?character-sheets\/[a-z0-9_.-]+\.json$/i.test(dataPath) || dataPath.includes('..')) {
+                    errors.push(`Character sheet data path ${idx + 1} must point to a JSON file under character-sheets/`);
+                }
+            });
+        }
     }
     
     // Document validation
@@ -304,8 +328,8 @@ export async function installPack(file) {
                         }
                     }
                     
-                    // Process data files (patrons, factions, regions, talents)
-                    const installedData = { patrons: [], factions: [], regions: [], talents: [] };
+                    // Process data files (patrons, factions, regions, talents, dice modes, character sheets)
+                    const installedData = { patrons: [], factions: [], regions: [], talents: [], diceModes: [], characterSheetLayouts: [] };
                     if (manifest.data) {
                         // Process patrons
                         if (manifest.data.patrons) {
@@ -356,6 +380,37 @@ export async function installPack(file) {
                                     await mergeTalentData(data);
                                     installedData.talents.push(data);
                                 }
+                            }
+                        }
+
+                        // Dice mode data is declarative JSON: packs can add
+                        // modes and choose which controls appear in the roller,
+                        // but cannot supply executable roller code.
+                        if (manifest.data.diceModes) {
+                            for (const dataPath of manifest.data.diceModes) {
+                                const dataFile = zip.file(dataPath);
+                                if (!dataFile) {
+                                    reject(new Error(`Dice mode data file not found: ${dataPath}`));
+                                    return;
+                                }
+                                const dataContent = await dataFile.async('text');
+                                const data = JSON.parse(dataContent);
+                                installedData.diceModes.push(data);
+                            }
+                        }
+
+                        // Character sheet layouts are declarative JSON. The
+                        // character editor validates every field before it is
+                        // rendered and stores values in a namespaced data bag.
+                        if (manifest.data.characterSheetLayouts) {
+                            for (const dataPath of manifest.data.characterSheetLayouts) {
+                                const dataFile = zip.file(dataPath);
+                                if (!dataFile) {
+                                    reject(new Error(`Character sheet layout file not found: ${dataPath}`));
+                                    return;
+                                }
+                                const dataContent = await dataFile.async('text');
+                                installedData.characterSheetLayouts.push(JSON.parse(dataContent));
                             }
                         }
                     }
