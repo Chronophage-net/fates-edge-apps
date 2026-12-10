@@ -40,7 +40,7 @@
       "care": "Beyond its ordinary care, this Thiasos must be allowed to consume something dead—a fallen leaf, a dead insect, a scrap of hide—each day. If that need goes unmet, the Thiasos becomes Compromised: its shell cracks and its scent turns sweet, imposing –1 die on Craft and Endurance rolls involving decay or death until it is fed a proper corpse."
     },
     "codex": {
-      "description": "A Codex sworn to the Carrion King is never a clean book. It may be a grave-soil register with entries written in mushroom-ink, a bundle of pressed fungi whose spores form the Rites when disturbed, a skull whose teeth are etched with runes that can only be read by candlelight, or a roll of cured leather that smells of the tannery.",
+      "description": "The Codex may be a grave-soil register with entries written in mushroom-ink, a bundle of pressed fungi whose spores form the Rites when disturbed, a skull whose teeth are etched with runes that can only be read by candlelight, or a roll of cured leather that smells of the tannery.",
       "upkeep": "Because decay resists being fixed in writing, the Codex requires upkeep: the Runekeeper must spend an hour each week burying it in fresh soil (or allowing it to rest on a corpse) to refresh its memory, or the Rites stored there become faint (treat as Compromised until re-interred)."
     }
   },
@@ -313,7 +313,7 @@
     },
     {
       "tier": 4,
-      "benefit": "The Harvest's Gift: Once/session, automatically succeed on a Craft roll to stabilise a dying creature.",
+      "benefit": "The Harvest's Gift: Once/session, automatically succeed on a Craft roll to stabilize a dying creature.",
       "cost": "The Hunger of the Root: You must be near death or decay each day, or suffer 1 Fatigue."
     },
     {
