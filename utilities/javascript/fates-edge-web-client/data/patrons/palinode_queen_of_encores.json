@@ -289,8 +289,7 @@
         "cost": "2 Fatigue and +1 Obligation to Palinode",
         "prereq": "Tier III, Presence 4+"
       }
-    },
-    "corruption_note": "Monks follow the patron's general Corruption track; the monastic path does not add a second one. Where a tradition needs its own, it must differ from the general track in kind, not degree."
+    }
   },
   "corruption": [
     {
@@ -327,10 +326,6 @@
   "playstyle_notes": {
     "description": "Palinode's gifts gather attention and carry a performance beyond ordinary endurance. Let the work matter to a specific audience: mourners, striking workers, or towns that will no longer speak to each other. Corruption makes it harder to leave a phrase unfinished or surrender the stage. An intrusion can demand an encore when staying would cost the performer something outside the song.",
     "emphasizes": [
-      "Ecstatic Performance: music, dance, theater, and the rapture of creation",
-      "Unfinished Art: the power of the incomplete, the encore that never ends",
-      "Audience Binding: captivating crowds, turning spectators into participants",
-      "Inspired Craft: works that transcend their maker's intention",
       "The Voice as Vessel: the performer becomes the performance"
     ]
   },

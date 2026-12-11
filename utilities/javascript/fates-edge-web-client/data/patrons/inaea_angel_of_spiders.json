@@ -287,8 +287,7 @@
         "cost": "2 Fatigue and +1 Obligation to Inaea",
         "prereq": "Tier III"
       }
-    },
-    "corruption_note": "Monks follow the patron's general Corruption track; the monastic path does not add a second one. Where a tradition needs its own, it must differ from the general track in kind, not degree."
+    }
   },
   "greater_rites": [
     {
@@ -333,8 +332,7 @@
     "emphasizes": [
       "Patient Predation: setting threads and waiting for the right moment",
       "Webs of Obligation: debts, promises, and favors as both comfort and leash",
-      "Unseen Connections: sensing hidden relationships and leverage",
-      "Mercy as Control: healing and aid that leave lasting threads"
+      "Unseen Connections: sensing hidden relationships and leverage"
     ]
   },
   "sample_adventure": {

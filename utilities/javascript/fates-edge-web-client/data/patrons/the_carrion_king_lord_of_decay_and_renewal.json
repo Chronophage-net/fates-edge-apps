@@ -286,8 +286,7 @@
         "cost": "2 Fatigue and +1 Obligation to the Carrion King",
         "prereq": "Tier III, Spirit 4+"
       }
-    },
-    "corruption_note": "Monks follow the patron's general Corruption track; the monastic path does not add a second one. Where a tradition needs its own, it must differ from the general track in kind, not degree."
+    }
   },
   "greater_rites": [
     {
@@ -332,7 +331,6 @@
     "emphasizes": [
       "Decay and Renewal: death as a necessary part of life",
       "Carrion as Resource: using what others discard",
-      "The Patient Hunger: slow, inevitable consumption that nurtures rather than destroys",
       "Ecological Balance: understanding that preservation without decay is stagnation",
       "The Quiet Dignity of Death: tending the dying and the dead with respect"
     ]

@@ -279,38 +279,6 @@
         "prereq": "Tier III, Spirit 3+"
       }
     },
-    "corruption": [
-      {
-        "tier": 1,
-        "benefit": "+1 die to Stealth in dim light or darkness.",
-        "cost": "Light Sensitivity: -1 die to Stealth in direct sunlight."
-      },
-      {
-        "tier": 2,
-        "benefit": "Once per scene, treat a failed Stealth roll as a success.",
-        "cost": "The Watching Raven: A raven appears to watch your next crime. If you fail that roll, the raven reports to a rival."
-      },
-      {
-        "tier": 3,
-        "benefit": "+2 dice to resist being tracked or identified.",
-        "cost": "Shadow Lag: Your shadow moves half a second behind you. Those who notice suffer -1 die to social rolls with you."
-      },
-      {
-        "tier": 4,
-        "benefit": "Once per session, become Hidden in plain sight (no roll required) in a crowd.",
-        "cost": "Gap in Memory: An erased trail leaves clues in what witnesses recall or records omit. The GM gains 1 SB to spend on a pursuit complication."
-      },
-      {
-        "tier": 5,
-        "benefit": "Immune to mundane forms of surveillance (scrying, tracking dogs, witnesses).",
-        "cost": "Forgetful: You occasionally forget minor details of your own past. Mark 1 Fatigue when this happens."
-      },
-      {
-        "tier": "6+",
-        "benefit": "Once per session, become intangible to mundane harm for one scene.",
-        "cost": "Shadow's Price: Mark +2 Obligation to Ikasha. Your reflection no longer appears in mirrors."
-      }
-    ],
     "prerequisites": "Monastic Resonance for this Patron; Wits 3+, Stealth 2+."
   },
   "greater_rites": [
@@ -354,10 +322,7 @@
   "playstyle_notes": {
     "description": "Ikasha supports infiltration, escape, and patient preparation. Her followers open a door or place a secret, then let others decide whether to use it. Bring her attention through a recurring dream, a raven at an inconvenient window, or a forgotten confidence resurfacing. Her withdrawal feels like an opportunity closing: the guard stays at the door, or the expected shadow is gone.",
     "emphasizes": [
-      "Latent Potential: power as possibility, not force",
-      "Shadow as Shelter: concealment, secrets, and the spaces between notice",
-      "Thresholds of Change: doors, crossroads, dreams, and the boundaries of sleep",
-      "Raven's Witness: omens, messages, and the weight of secrets shared"
+      "Latent Potential: power as possibility, not force"
     ]
   },
   "sample_adventure": {

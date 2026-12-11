@@ -279,38 +279,6 @@
         "prereq": "Tier III, Body 4+"
       }
     },
-    "corruption": [
-      {
-        "tier": 1,
-        "benefit": "+1 die to Insight and Lore rolls in forested terrain.",
-        "cost": "You feel uncomfortable in open spaces without trees; -1 die to rolls in plains or deserts."
-      },
-      {
-        "tier": 2,
-        "benefit": "Once per scene, you may speak with plants and trees as if they were people.",
-        "cost": "You begin to prefer the company of trees to people; -1 die to social rolls in cities."
-      },
-      {
-        "tier": 3,
-        "benefit": "+2 dice to resist fear or intimidation when in natural terrain.",
-        "cost": "You cannot sleep indoors without suffering 1 Fatigue the next day."
-      },
-      {
-        "tier": 4,
-        "benefit": "Once per session, you may command a single plant or tree to move or attack as if it were an ally (Cap 3).",
-        "cost": "You are compelled to defend any wild place you encounter; hesitation costs 1 SB."
-      },
-      {
-        "tier": 5,
-        "benefit": "You can sense the health and mood of any forest or grove within a mile.",
-        "cost": "You feel pain when the forest is wounded; when a tree is cut within a mile, mark 1 Fatigue."
-      },
-      {
-        "tier": "6+",
-        "benefit": "Once per session, you may become the forest itself—your body dissolves into leaves and roots, gaining immunity to physical damage for one scene.",
-        "cost": "Mark +3 Obligation. You can no longer eat cultivated food—only what you hunt or gather yourself. Your skin takes on a bark-like texture."
-      }
-    ],
     "prerequisites": "Monastic Resonance for this Patron; Body 3+, Spirit 2+."
   },
   "greater_rites": [
