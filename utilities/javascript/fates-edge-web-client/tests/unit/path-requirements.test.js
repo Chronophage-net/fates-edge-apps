@@ -1,6 +1,5 @@
 import { describe, it, assert, assertEqual } from '../runner.js';
 import { checkPath, canFreeCast, hasTalent, planPath, xpSpent, PATH_REQUIREMENTS } from '../../js/features/spellcraft/path-requirements.js';
-import fs from 'node:fs';
 
 const base = { body: 2, wits: 3, spirit: 2, presence: 2, totalXp: 36, skills: { arcana: 2, lore: 1 }, talents: [] };
 
@@ -40,10 +39,7 @@ describe('magic paths: requirements', () => {
     it('every path the app offers has requirements defined', () => {
         for (const id of ['free-caster', 'runekeeper', 'familiar-only', 'invoker', 'cantor', 'witch', 'hedge-gifts', 'summoner', 'psion', 'monk']) assert(PATH_REQUIREMENTS[id], id);
     });
-    it('the starter characters meet their own paths', () => {
-        const pregens = JSON.parse(fs.readFileSync(new URL('../../data/pre-gens.json', import.meta.url)));
-        for (const p of pregens) assert(checkPath(p, p.magicPath || 'none').ok, `${p.name} ${p.magicPath}`);
-    });
+
 });
 
 describe('magic paths: learning a path', () => {

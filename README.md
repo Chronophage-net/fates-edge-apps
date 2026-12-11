@@ -38,7 +38,7 @@ It's a monorepo — one Git repository holding several related projects side by 
 Two more pieces round out the ecosystem without living in this repo:
 
 - **[`fates-edge-ai-gm-bot`](https://github.com/Chronophage-net/fates-edge-ai-gm-bot)** — an AI Game Master that connects to the socket server as an ordinary client (optionally holding the `assistant-gm` role) and narrates using a pluggable AI backend (OpenAI, DeepSeek, or a local Ollama model). It used to live inside this monorepo; it's now developed separately and cloned as a sibling directory when you want it. See its own README for setup, and the AI GM Voice/Reactive Soundscape section below for how it layers onto this toolkit.
-- The Fate's Edge SRD, Essentials guide, and GM Screen — the rules content the web client's Document Viewer renders, bundled under `utilities/javascript/fates-edge-web-client/data/docs/`.
+- The web client bundles the SRD, its translations, and SRD talent data. The Docs deployment adds the published library, starter adventure, and pre-generated characters to [fates-edge.com](https://fates-edge.com).
 
 ## Architecture
 

@@ -43,7 +43,7 @@ function buildHTML() {
           <p>“Eight is the world. Nobody sensible counts past it.”</p>
         </div>
         <div class="hero-actions">
-          <button class="btn btn-primary btn-large" data-action="quick-start" data-i18n="feature.home.beginTheLanternAtDusk">Begin — The Lantern at Dusk</button>
+          ${import.meta.env.HAS_STARTER ? `<button class="btn btn-primary btn-large" data-action="quick-start" data-i18n="feature.home.beginTheLanternAtDusk">Begin — The Lantern at Dusk</button>` : ``}
           <a href="#slide-party" class="btn btn-secondary" data-action="party-link" data-i18n="feature.home.meetTheCharacters">Meet the characters</a>
           <a href="#" class="btn btn-secondary" data-action="create-char" data-i18n="feature.home.makeSomeone">Make someone</a>
           <a href="#slide-rules" class="btn btn-ghost" data-action="rules-link" data-i18n="feature.home.readTheRules">Read the rules</a>
@@ -866,21 +866,21 @@ function showWelcomeOverlay() {
     <div class="welcome-card">
       <span style="font-size:2.6rem;color:var(--gold-dark);" aria-hidden="true">&#10022;</span>
       <h1 data-i18n="feature.home.welcomeToFateSEdge">Welcome to Fate's Edge</h1>
-      <p style="color:var(--text2);font-size:1.05rem;margin:0;" data-i18n="feature.home.welcomeIntro">Try a starter adventure, join your group, or explore the rules.</p>
+      ${import.meta.env.HAS_STARTER ? `<p style="color:var(--text2);font-size:1.05rem;margin:0;" data-i18n="feature.home.welcomeIntro">Try a starter adventure, join your group, or explore the rules.</p>` : `<p>Join your group or explore the rules.</p>`}
 
       <div class="welcome-docs">
         <p style="margin:0;font-weight:500;" data-i18n="feature.home.shortWaysIn">The short ways in:</p>
         <ul>
-          <li><a href="/data/docs/resources/Reading-Guide.html" target="_blank" rel="noopener noreferrer" data-i18n="feature.home.linkReadingGuide">Reading guide</a> <span data-i18n="feature.home.linkReadingGuideDesc">— where to find rules, setting, and table aids</span></li>
+          ${import.meta.env.HAS_STARTER ? `<li><a href="/data/docs/resources/Reading-Guide.html" target="_blank" rel="noopener noreferrer" data-i18n="feature.home.linkReadingGuide">Reading guide</a> <span data-i18n="feature.home.linkReadingGuideDesc">— where to find rules, setting, and table aids</span></li>
           <li><a href="/data/docs/resources/Fates_-_Edge_-_-Essentials.html" target="_blank" rel="noopener noreferrer" data-i18n="feature.home.linkEssentials">Essentials</a> <span data-i18n="feature.home.linkEssentialsDesc">— enough rules to begin</span></li>
           <li><a href="/data/docs/resources/Fates_-_Edge_-_-Playing-_-and-_-Running-_-Fate's-_-Edge.html" target="_blank" rel="noopener noreferrer" data-i18n="feature.home.linkPlayingRunning">Playing &amp; Running Fate's Edge</a> <span data-i18n="feature.home.linkPlayingRunningDesc">— the complete rules</span></li>
           <li><a href="${CAMPFIRE_DOC_URL}" target="_blank" rel="noopener noreferrer" data-i18n="feature.home.linkCampfire">Campfire Mode</a> <span data-i18n="feature.home.linkCampfireDesc">— a short version to print and pass around</span></li>
-        </ul>
+        ` : `<li><a href="/data/docs/srd/index.html">System Reference Document</a></li>`}</ul>
       </div>
 
       <div class="welcome-actions">
-        <button class="btn btn-gold btn-lg" data-action="quick-start" data-i18n="feature.home.startTheLantern">Start The Lantern at Dusk</button>
-        <p class="welcome-subtext" data-i18n="feature.home.startTheLanternHelp">Adds the starter adventure and the full ready-made character roster to this browser. Existing starter characters are kept. No account is needed to try it.</p>
+        ${import.meta.env.HAS_STARTER ? `<button class="btn btn-gold btn-lg" data-action="quick-start" data-i18n="feature.home.startTheLantern">Start The Lantern at Dusk</button>
+        <p class="welcome-subtext" data-i18n="feature.home.startTheLanternHelp">Adds the starter adventure and the full ready-made character roster to this browser. Existing starter characters are kept. No account is needed to try it.</p>` : ``}
         <button class="btn btn-secondary" data-action="join-session" data-i18n="feature.home.joinASession">Join a session</button>
         <p class="welcome-subtext" data-i18n="feature.home.joinASessionHelp">Have your host’s server address and room details ready. Choose server and campaign details, or paste a managed-room connection.</p>
         <button class="btn btn-secondary" data-action="dismiss-welcome" data-i18n="feature.home.takeMeToTheToolkit">Take me to the toolkit</button>
@@ -1257,6 +1257,13 @@ async function renderParty() {
       ${roster.length > shown.length ? `<span class="text-muted">${escHtml(i18nText('feature.home.cards.moreCharacters', { value0: roster.length - shown.length }, '+{{value0}} more on the Characters page'))}</span>` : ''}
       <button class="btn btn-secondary" data-action="create-char">${escHtml(i18nText('feature.home.cards.manageCharacters', null, 'All characters'))}</button>
       <button class="btn btn-ghost" data-action="new-char">${escHtml(i18nText('feature.home.cards.newCharacter', null, '+ New character'))}</button>`;
+    return;
+  }
+  if (!import.meta.env.HAS_STARTER) {
+    container.querySelector('#home-party-title').textContent = 'Your party';
+    container.querySelector('#home-party-lead').textContent = 'Create a character to get started.';
+    grid.innerHTML = '<button class="btn btn-primary" data-action="new-char">New character</button>';
+    footer.replaceChildren();
     return;
   }
   try {

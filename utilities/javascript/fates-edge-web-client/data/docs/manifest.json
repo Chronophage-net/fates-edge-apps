@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-07T16:59:59.114Z",
+  "generated": "2026-12-11T22:15:53.151Z",
   "documents": [
     {
       "id": "srd",
@@ -113,82 +113,12 @@
       "description": "The whole Systems Reference Document on one page, for searching and printing. The chaptered reader edition is the easier read."
     },
     {
-      "id": "essentials",
-      "title": "Essentials",
-      "file": "Fates_-_Edge_-_-Essentials.html",
-      "path": "/data/docs/resources/",
-      "category": "resources",
-      "categoryLabel": "Resources",
-      "core": false,
-      "active": true
-    },
-    {
-      "id": "fr_fate_s_edge_d_marrage_rapide_fran_ais",
-      "title": "Fate's Edge — Démarrage rapide (Français)",
-      "file": "Demarrage-rapide.html",
-      "path": "/data/docs/fr/",
-      "category": "fr",
-      "categoryLabel": "Français",
-      "core": false,
-      "active": true
-    },
-    {
       "id": "fate_s_edge_documento_de_referencia_del_sistema_espa_ol",
       "title": "Fate's Edge — Documento de referencia del sistema (Español)",
       "file": "Documento-de-referencia-del-sistema.html",
       "path": "/data/docs/es/",
       "category": "es",
       "categoryLabel": "Español",
-      "core": false,
-      "active": true
-    },
-    {
-      "id": "fate_s_edge_gu_a_esencial_espa_ol",
-      "title": "Fate's Edge — Guía esencial (Español)",
-      "file": "Guia-esencial.html",
-      "path": "/data/docs/es/",
-      "category": "es",
-      "categoryLabel": "Español",
-      "core": false,
-      "active": true
-    },
-    {
-      "id": "fr_fate_s_edge_guide_essentiel_fran_ais",
-      "title": "Fate's Edge — Guide essentiel (Français)",
-      "file": "Guide-essentiel.html",
-      "path": "/data/docs/fr/",
-      "category": "fr",
-      "categoryLabel": "Français",
-      "core": false,
-      "active": true
-    },
-    {
-      "id": "fate_s_edge_inicio_r_pido_espa_ol",
-      "title": "Fate's Edge — Inicio rápido (Español)",
-      "file": "Inicio-rapido.html",
-      "path": "/data/docs/es/",
-      "category": "es",
-      "categoryLabel": "Español",
-      "core": false,
-      "active": true
-    },
-    {
-      "id": "de_fate_s_edge_schnellstart_deutsch",
-      "title": "Fate's Edge — Schnellstart (Deutsch)",
-      "file": "Schnellstart.html",
-      "path": "/data/docs/de/",
-      "category": "de",
-      "categoryLabel": "Deutsch",
-      "core": false,
-      "active": true
-    },
-    {
-      "id": "de_fate_s_edge_wesentliche_regeln_deutsch",
-      "title": "Fate's Edge — Wesentliche Regeln (Deutsch)",
-      "file": "Wesentliche-Regeln.html",
-      "path": "/data/docs/de/",
-      "category": "de",
-      "categoryLabel": "Deutsch",
       "core": false,
       "active": true
     },
@@ -203,79 +133,6 @@
       "active": true
     },
     {
-      "id": "first_play_kit",
-      "title": "First Play Kit",
-      "file": "Fates_-_Edge_-_-First-_-Play-_-Kit.pdf",
-      "path": "/data/docs/resources/",
-      "category": "resources",
-      "categoryLabel": "Resources",
-      "core": false,
-      "active": true,
-      "isPDF": true
-    },
-    {
-      "id": "game_master_screen",
-      "title": "Game Master Screen",
-      "file": "Fates_-_Edge_-_-Game_-_Master_-_Screen.html",
-      "path": "/data/docs/resources/",
-      "category": "resources",
-      "categoryLabel": "Resources",
-      "core": false,
-      "active": true
-    },
-    {
-      "id": "lantern_at_dusk",
-      "title": "Lantern at Dusk",
-      "file": "Fates_-_Edge_-_-Lantern-_-at-_-Dusk.html",
-      "path": "/data/docs/adventures/",
-      "category": "adventures",
-      "categoryLabel": "Adventures",
-      "core": false,
-      "active": true,
-      "description": "Tier I only · 1–2 sessions. Starter adventure: carry a cursed lantern from a blighted barrow to the stone circle that can break the curse."
-    },
-    {
-      "id": "paper_import_reference",
-      "title": "Paper Import Reference",
-      "file": "Paper-Import-Reference.html",
-      "path": "/data/docs/resources/",
-      "category": "resources",
-      "categoryLabel": "Resources",
-      "core": false,
-      "active": true
-    },
-    {
-      "id": "player_sheets",
-      "title": "Player Sheets",
-      "file": "Fates_-_Edge_-_-Player-_-Sheets.pdf",
-      "path": "/data/docs/resources/",
-      "category": "resources",
-      "categoryLabel": "Resources",
-      "core": false,
-      "active": true,
-      "isPDF": true
-    },
-    {
-      "id": "playing_and_running_fate_s_edge",
-      "title": "Playing and Running Fate's Edge",
-      "file": "Fates_-_Edge_-_-Playing-_-and-_-Running-_-Fate's-_-Edge.html",
-      "path": "/data/docs/resources/",
-      "category": "resources",
-      "categoryLabel": "Resources",
-      "core": false,
-      "active": true
-    },
-    {
-      "id": "quickstart",
-      "title": "Quickstart",
-      "file": "Fates_-_Edge_-_-Quickstart.html",
-      "path": "/data/docs/quickstart/",
-      "category": "quickstart",
-      "categoryLabel": "Quickstart",
-      "core": false,
-      "active": true
-    },
-    {
       "id": "fr_srd_de_fate_s_edge_commencer_ici_la_m_canique_centrale_fran_ais",
       "title": "SRD de Fate's Edge — Commencer ici : la mécanique centrale (Français)",
       "file": "Document-de-reference-du-systeme.html",
@@ -284,19 +141,9 @@
       "categoryLabel": "Français",
       "core": false,
       "active": true
-    },
-    {
-      "id": "the_paper_table",
-      "title": "The Paper Table",
-      "file": "Fates_-_Edge_-_-The-_-Paper-_-Table.html",
-      "path": "/data/docs/resources/",
-      "category": "resources",
-      "categoryLabel": "Resources",
-      "core": false,
-      "active": true
     }
   ],
-  "total_count": 20,
-  "active_count": 20,
+  "total_count": 5,
+  "active_count": 5,
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }

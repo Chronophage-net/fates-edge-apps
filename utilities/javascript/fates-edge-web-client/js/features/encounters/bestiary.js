@@ -341,14 +341,10 @@ async function loadBestiaryFromPaths() {
             const response = await fetch(url, { cache: 'no-cache' });
             if (response.ok) {
                 const data = await response.json();
-                if (parseBestiary(data).length > 0) {
-                    const flattened = parseBestiary(data);
-                    if (flattened.length > 0) {
-                        console.log(`[Bestiary] Loaded from ${path} (${flattened.length} entries)`);
-                        return flattened.map(normalizeCreature);
-                    }
-                    console.warn(`[Bestiary] ${path} returned ${data.length} entries but none had a resolvable name after flattening.`);
-                }
+                // An SRD-only installation ships an intentionally empty catalog.
+                if (Array.isArray(data?.data) && data.data.length === 0) return [];
+                const flattened = parseBestiary(data);
+                if (flattened.length) return flattened.map(normalizeCreature);
             }
         } catch (_) { /* ignore */ }
     }
@@ -391,7 +387,7 @@ export async function loadBestiaryData({ refresh = false } = {}) {
         const cached = sessionStorage.getItem(CACHE_KEY);
         if (cached) {
             const data = JSON.parse(cached);
-            if (Array.isArray(data) && data.length > 0) {
+            if (Array.isArray(data)) {
                 console.log(`[Bestiary] Loaded ${data.length} entries from cache`);
                 bestiaryData = parseBestiary(data).map(normalizeCreature).filter(Boolean);
                 return bestiaryData;

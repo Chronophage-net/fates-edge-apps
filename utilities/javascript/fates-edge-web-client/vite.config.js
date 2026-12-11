@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { existsSync } from 'node:fs';
 import { resolve } from 'path';
 import { staticDataPlugin } from './js/tools/static-data-plugin.js';
 
@@ -19,7 +20,12 @@ const devJsonImports = () => ({
     },
 });
 
+// Docs overlays the published library before the website build.
+const hasStarter = ['data/pre-gens.json', 'data/adventures/lantern_at_dusk.json']
+    .every(file => existsSync(resolve(import.meta.dirname, file)));
+
 export default defineConfig({
+    define: { 'import.meta.env.HAS_STARTER': JSON.stringify(hasStarter) },
     base: '/',
     server: {
         port: 5173,

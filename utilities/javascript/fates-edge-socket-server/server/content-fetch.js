@@ -1,8 +1,7 @@
 /**
  * Fetch published game content from the website into data/.
  *
- * This repo ships only the core set (the SRD, the quickstart and the starter
- * adventure). The full published library -- every region deck and adventure
+ * The app ships only SRD content. The full published library -- every region deck and adventure
  * module -- lives on fates-edge.com, built from the fates-edge-docs content
  * repo. The server reads two content folders, data/regions (Deck of
  * Consequences draws) and data/adventures (adventure modules), so on start

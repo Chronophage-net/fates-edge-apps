@@ -265,6 +265,7 @@ async function init() {
 // ============================================================
 
 async function autoLoadStarterAdventure(state) {
+    if (!import.meta.env.HAS_STARTER) return;
     // Ensure state.adventures exists
     if (!state.adventures) {
         state.adventures = [];

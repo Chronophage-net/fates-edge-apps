@@ -58,9 +58,17 @@ test('invalid snapshots leave the entire live room untouched, including force at
         assert.deepEqual(room.data, before);
     }
 });
-test('manifest modules restore from the installed adventure directory; missing files fail', () => {
+test('manifest modules restore from the installed adventure directory; missing files fail', t => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const id = 'recovery_' + require('node:crypto').randomUUID();
+    const dir = path.resolve('data', 'adventures');
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, id + '.json');
+    fs.writeFileSync(file, JSON.stringify({ ...content, id }), { flag: 'wx' });
+    t.after(() => fs.unlinkSync(file));
     const room = { room_id: 'manifest-room', data: {} };
-    adventure.loadAdventureModule(room, 'lantern_at_dusk');
+    adventure.loadAdventureModule(room, id);
     const snapshot = recovery.full(room); room.data = {};
     assert.equal(recovery.restore(room, snapshot).ok, true);
     const missing = copy(snapshot); missing.moduleSourceId = 'not_an_installed_adventure';
