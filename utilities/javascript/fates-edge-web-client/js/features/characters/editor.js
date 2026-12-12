@@ -1,3 +1,4 @@
+import { renderChains } from './talent-chains.js';
 /**
  * Editor – Full character editor with dynamic patron loading
  * 
@@ -479,7 +480,18 @@ function renderTalentFilterBar(allAvailable) {
     });
 }
 
+function renderEditorChains() {
+    const character = editorState.currentId ? getCharacter(editorState.currentId) : null;
+    const xp = safeParseInt(document.getElementById('ce-total-xp')?.value, 32);
+    renderChains(document.getElementById('ce-talent-chains'), getState().talents, name => {
+        Object.assign(talentFilterState, { search: name, category: '', tag: '' });
+        talentFilterBarSignature = null;
+        renderTalentCatalog();
+    }, character?.talents || [], getAvailableTalentsForTier(xp));
+}
+
 function renderTalentCatalog() {
+    renderEditorChains();
     const totalXp = safeParseInt(document.getElementById('ce-total-xp')?.value, 32);
     const tierAvailable = getAvailableTalentsForTier(totalXp);
     renderTalentFilterBar(tierAvailable);
@@ -634,6 +646,7 @@ function addTalentFromCatalog(talent) {
  * instead of from ad-hoc DOM rows that only ever captured {name, cost}.
  */
 function renderCETalentList() {
+    renderEditorChains();
     const listEl = document.getElementById('ce-talent-list');
     if (!listEl || !editorState.currentId) return;
     const c = getCharacter(editorState.currentId);
@@ -1495,6 +1508,7 @@ function buildEditorHTML(c) {
             <!-- Talents -->
             <div>
                 <h4 style="margin:0.3rem 0;" data-i18n="feature.characters.editor.talents">🧠 Talents</h4>
+                <div id="ce-talent-chains" style="margin:0.4rem 0;font-size:0.8rem;"></div>
                 <div id="ce-talent-filter-bar" style="display:flex;gap:0.3rem;flex-wrap:wrap;margin-bottom:0.3rem;"></div>
                 <div id="ce-talent-catalog" class="talent-catalog" style="max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:4px;background:var(--bg3);margin-bottom:0.3rem;"></div>
                 <div id="ce-talent-list"></div>

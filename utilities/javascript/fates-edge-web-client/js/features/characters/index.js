@@ -1,3 +1,4 @@
+import { renderChains } from './talent-chains.js';
 /**
  * Characters feature module
  * Manages character creation, editing, and talent catalogue
@@ -381,6 +382,7 @@ export function render(el) {
                 </div>
             </div>
             
+            <div id="talent-chains" style="margin:0.5rem 0;font-size:0.85rem;"></div>
             <label class="catalog-search">Find a talent<input type="search" id="talent-search" placeholder="Name, effect, or prerequisite" data-i18n-attr="placeholder:feature.characters.nameEffectOrPrerequisite"></label>
             <p class="text-muted">Built-in talents load from the local JSON catalog. Importing adds a separate editable copy of a Wiki-only talent; it does not add it to a character.</p>
             <!-- Talent Tier Filter -->
@@ -740,6 +742,11 @@ export function renderTalentList() {
     const state = getState();
     const localTalents = state.talents || [];
     const wikiEntries = state.wikiEntries || [];
+    renderChains(document.getElementById('talent-chains'), localTalents, name => {
+        document.getElementById('talent-search').value = name;
+        if (!talentPanelVisible) toggleTalentPanel();
+        setTalentFilter('all');
+    });
     const localNames = new Set(localTalents.map(t => normalizeTalentName(t.name)).filter(Boolean));
     // Wiki entries remain available as an explicit import source, but built-in
     // talents come from the dedicated JSON catalog and must never be duplicated
