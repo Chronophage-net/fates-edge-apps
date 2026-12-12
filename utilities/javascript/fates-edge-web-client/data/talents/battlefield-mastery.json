@@ -9,7 +9,7 @@
     "passive",
     "melee",
     "combat",
-    "prestige",
+    "major",
     "surrounded"
   ],
   "useLimit": "passive",
