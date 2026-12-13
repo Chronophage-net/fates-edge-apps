@@ -536,7 +536,12 @@ function rankTalentsForDisplay(talents, { remainingXp, showStarterPicks }) {
 // on every keystroke in the search box without stealing input focus.
 function renderTalentList(tierAvailableArg) {
     const catalogEl = document.getElementById('ce-talent-catalog');
-    if (!catalogEl) return;
+    const detailEl = document.getElementById('ce-talent-detail');
+    if (!catalogEl || !detailEl) return;
+    const selectedKey = detailEl.dataset.talentKey;
+    detailEl.hidden = true;
+    detailEl.replaceChildren();
+    delete detailEl.dataset.talentKey;
     const totalXp = safeParseInt(document.getElementById('ce-total-xp')?.value, 32);
     const tierAvailable = tierAvailableArg || getAvailableTalentsForTier(totalXp);
     const filtered = applyTalentFilters(tierAvailable);
@@ -557,6 +562,23 @@ function renderTalentList(tierAvailableArg) {
     const showStarterPicks = !character || !(character.talents && character.talents.length);
     const available = rankTalentsForDisplay(filtered, { remainingXp, showStarterPicks });
 
+    const talentKey = talent => String(talent.id ?? talent.name);
+    const showTalentDetail = (talent) => {
+        detailEl.dataset.talentKey = talentKey(talent);
+        detailEl.hidden = false;
+        const effect = talent.effect || talent.description;
+        const description = talent.effect && talent.description !== talent.effect ? talent.description : '';
+        detailEl.innerHTML = `
+            <h4 style="margin:0;">${escHtml(talent.name)}</h4>
+            <p style="margin:0.25rem 0;color:var(--gold);">${safeParseInt(talent.cost, 0)} XP</p>
+            ${effect ? `<p style="margin:0.25rem 0;white-space:pre-wrap;">${escHtml(effect)}</p>` : ''}
+            ${description ? `<p style="margin:0.25rem 0;white-space:pre-wrap;">${escHtml(description)}</p>` : ''}
+            ${talent.prerequisites ? `<p style="margin:0.25rem 0;color:var(--text2);">${escHtml(i18nText("feature.characters.editor.talentDetailRequires", { value0: talent.prerequisites }, "Requires: {{value0}}"))}</p>` : ''}
+        `;
+    };
+    const selected = available.find(talent => talentKey(talent) === selectedKey);
+    if (selected) showTalentDetail(selected);
+
     let printedRecommendedHeader = false;
     catalogEl.innerHTML = available.map((t, i) => {
         const cost = safeParseInt(t.cost, 0);
@@ -575,12 +597,10 @@ function renderTalentList(tierAvailableArg) {
             <div class="talent-catalog-item" style="display:flex;align-items:center;padding:0.3rem 0.5rem;font-size:0.8rem;border-bottom:1px solid var(--border);${t._affordable ? '' : 'opacity:0.55;'}">
                 <div class="talent-info" style="flex:1;">
                     ${t._recommended ? '<span title="Common starting talent" style="margin-inline-end:0.2rem;">⭐</span>' : ''}
-                    <span style="font-weight:500;">${escHtml(t.name)}</span>
+                    <button type="button" class="btn btn-xs ce-catalog-detail-btn" data-index="${i}" aria-controls="ce-talent-detail" aria-pressed="${t === selected}">${escHtml(t.name)}</button>
                     <span style="color:var(--gold); margin-inline-start:0.3rem;">${cost} XP</span>
                     <span style="color:var(--text3); font-size:0.75rem; margin-inline-start:0.3rem;">(${tierLabel})</span>
                     ${!t._affordable ? `<span style="color:var(--text3); font-size:0.7rem; margin-inline-start:0.3rem;">— need ${cost - (remainingXp || 0)} more XP</span>` : ''}
-                    ${t.description ? `<div style="color:var(--text2); font-size:0.7rem;">${escHtml(t.description)}</div>` : ''}
-                    ${t.prerequisites ? `<div style="color:var(--text3); font-size:0.65rem;">Requires: ${escHtml(t.prerequisites)}</div>` : ''}
                     ${Array.isArray(t.tags) && t.tags.length ? `<div style="margin-top:0.15rem;">${t.tags.map(tg =>
                         `<span class="ce-talent-tag-chip" data-tag="${escHtml(tg)}" style="display:inline-block;font-size:0.6rem;color:var(--text3);background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:0.02rem 0.35rem;margin:0.1rem 0.15rem 0 0;cursor:pointer;">${escHtml(tg)}</span>`
                     ).join('')}</div>` : ''}
@@ -589,6 +609,15 @@ function renderTalentList(tierAvailableArg) {
             </div>
         `;
     }).join('');
+
+    const detailButtons = catalogEl.querySelectorAll('.ce-catalog-detail-btn');
+    detailButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const talent = available[Number(button.dataset.index)];
+            showTalentDetail(talent);
+            detailButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        });
+    });
 
     catalogEl.querySelectorAll('.ce-catalog-add-btn').forEach(btn => {
         btn.addEventListener('click', function(e) {
@@ -1511,6 +1540,7 @@ function buildEditorHTML(c) {
                 <div id="ce-talent-chains" style="margin:0.4rem 0;font-size:0.8rem;"></div>
                 <div id="ce-talent-filter-bar" style="display:flex;gap:0.3rem;flex-wrap:wrap;margin-bottom:0.3rem;"></div>
                 <div id="ce-talent-catalog" class="talent-catalog" style="max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:4px;background:var(--bg3);margin-bottom:0.3rem;"></div>
+                <div id="ce-talent-detail" aria-live="polite" hidden style="padding:0.5rem;margin-bottom:0.5rem;border:1px solid var(--border);border-radius:4px;background:var(--bg3);font-size:0.8rem;overflow-wrap:anywhere;"></div>
                 <div id="ce-talent-list"></div>
                 <button type="button" class="btn btn-sm btn-secondary" id="ce-add-custom-talent" data-i18n="feature.characters.editor.addCustomTalent">+ Add Custom Talent</button>
             </div>
