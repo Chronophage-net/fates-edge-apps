@@ -534,6 +534,7 @@
     "characters.editor.signatureContact": "Signature Contact",
     "characters.editor.skills": "Skills",
     "characters.editor.symbolAlreadyAdded": "Symbol already added.",
+    "characters.editor.talentDetailRequires": "Requires: {{value0}}",
     "characters.editor.talents": "🧠 Talents",
     "characters.editor.thiasosFamiliar": "Thiasos (Familiar)",
     "characters.editor.thisCharacterIsValueXPOverBudget": "This character is {{value0}} XP over budget ({{value1}} spent, {{value2}} available). Save anyway?",

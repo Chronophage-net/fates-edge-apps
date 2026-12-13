@@ -534,6 +534,7 @@
     "characters.editor.signatureContact": "Contacto distintivo",
     "characters.editor.skills": "Habilidades",
     "characters.editor.symbolAlreadyAdded": "Símbolo ya añadido.",
+    "characters.editor.talentDetailRequires": "Requisitos: {{value0}}",
     "characters.editor.talents": "🧠 Talentos",
     "characters.editor.thiasosFamiliar": "Tiasos (familiar)",
     "characters.editor.thisCharacterIsValueXPOverBudget": "Este personaje es {{value0}} XP por encima del presupuesto ({{value1}} gastado, {{value2}} disponible).",
