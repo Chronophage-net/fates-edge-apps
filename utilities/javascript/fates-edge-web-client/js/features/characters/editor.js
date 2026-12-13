@@ -41,7 +41,7 @@ import { showToast } from '@components/Toast.js';
 import { loadPatronData } from '@features/patrons/index.js';
 import { openTalentEditor } from './talent-editor.js';
 import { ensureTalentEffects } from '@core/talent-effects.js';
-import { loadTalentCatalog, collectTalentTags } from '@core/talent-loader.js';
+import { loadTalentCatalog, collectTalentTags, getTalentFlavor } from '@core/talent-loader.js';
 import { TALENT_CATEGORIES } from './talent-editor.js';
 import { exportCharacterPDF, printCharacterPDF } from './character-pdf.js';
 import { mountCharacterSheetLayouts } from './sheet-layouts.js';
@@ -566,6 +566,7 @@ function renderTalentList(tierAvailableArg) {
     const showTalentDetail = (talent) => {
         detailEl.dataset.talentKey = talentKey(talent);
         detailEl.hidden = false;
+        const flavor = getTalentFlavor(talent);
         const effect = talent.effect || talent.description;
         const description = talent.effect && talent.description !== talent.effect ? talent.description : '';
         detailEl.innerHTML = `
@@ -574,6 +575,7 @@ function renderTalentList(tierAvailableArg) {
             ${effect ? `<p style="margin:0.25rem 0;white-space:pre-wrap;">${escHtml(effect)}</p>` : ''}
             ${description ? `<p style="margin:0.25rem 0;white-space:pre-wrap;">${escHtml(description)}</p>` : ''}
             ${talent.prerequisites ? `<p style="margin:0.25rem 0;color:var(--text2);">${escHtml(i18nText("feature.characters.editor.talentDetailRequires", { value0: talent.prerequisites }, "Requires: {{value0}}"))}</p>` : ''}
+            ${flavor ? `<p style="margin:0.5rem 0 0;padding-top:0.35rem;border-top:1px solid var(--border);color:var(--text2);"><em>${escHtml(flavor)}</em></p>` : ''}
         `;
     };
     const selected = available.find(talent => talentKey(talent) === selectedKey);
