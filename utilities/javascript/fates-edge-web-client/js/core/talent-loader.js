@@ -20,6 +20,11 @@ const TALENTS_BASE_PATH = '/data/talents/';
 
 let loaded = false;
 let loadingPromise = null;
+let talentFlavor = {};
+
+export function getTalentFlavor(talent) {
+    return talent.flavorText || Object.getOwnPropertyDescriptor(talentFlavor, talent.clonedFrom ?? talent.id)?.value || '';
+}
 
 async function fetchJSON(path) {
     try {
@@ -42,7 +47,13 @@ export async function loadTalentCatalog(force = false) {
     if (loadingPromise) return loadingPromise;
 
     loadingPromise = (async () => {
-        const manifest = await fetchJSON(MANIFEST_PATH);
+        const [manifest, flavor] = await Promise.all([
+            fetchJSON(MANIFEST_PATH),
+            fetchJSON('/data/talent-flavor.json'),
+        ]);
+        if (flavor && typeof flavor === 'object' && !Array.isArray(flavor)) {
+            talentFlavor = flavor;
+        }
         const slugs = packagedEntries(manifest);
         // A missing or malformed manifest is a failed load, not an empty
         // catalog. Leave `loaded` false so opening the editor again can retry.
