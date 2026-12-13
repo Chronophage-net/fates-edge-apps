@@ -527,7 +527,7 @@ number instead of describing the swing.</p>
 <li><strong>Harm:</strong> A creature that triggers the ward suffers Harm equal to max(0, Base DV – 2).</li>
 <li><strong>Spirit Leash:</strong> A spirit (including summoned creatures) attempting to cross the ward suffers Leash ticks equal to the ward’s Base DV.</li>
 </ul>
-<p><strong>Crossing a Ward.</strong> A creature cannot teleport, shadow-walk, or use any effect that bypasses intervening space to cross a ward without first overcoming it. To cross, the creature must succeed on a test of the appropriate attribute (usually Wits or Presence) + Spirit against the ward’s Base DV. On a failure, the crossing fails and the creature suffers the ward’s Harm (if any). On a success, the creature crosses but may still suffer other consequences (e.g., alerting the ward’s creator).</p>
+<p><strong>Crossing a Ward.</strong> A creature cannot teleport, shadow-walk, or use any effect that bypasses intervening space to cross a ward without first overcoming it. The GM can pay the resistance cost for an adversary to cross (1 SB at Base DV 3 or less, 2 at DV 4, 3 at DV 5 or higher for unranked wards). A PC must succeed on a test of the appropriate attribute (usually Wits or Presence) + Spirit against the ward’s Base DV. On a failure, the crossing fails and the creature suffers the ward’s Harm (if any). On a success, the creature crosses but may still suffer other consequences (e.g., alerting the ward’s creator).</p>
 <p><strong>Disabling a Ward.</strong> A character may attempt to disable a ward with a Wits + Arcana test against the ward’s Base DV. Success renders the ward inert for one scene (or permanently, at the GM’s discretion for non-recurring wards). Alternatively, a spell with the <code>[DISPEL]</code> or <code>[FATE]</code> tags may suppress or destroy the ward as described in the spell’s effect.</p>
 </section>
 <section class="level3" id="traps-mundane-or-magical">
@@ -567,7 +567,7 @@ number instead of describing the swing.</p>
 </section>
 <section class="level3" id="step-2-attributes">
 <h4>Step 2: Attributes</h4>
-<p>Attributes begin at 1. Each increase costs the new rating &times; 3 XP. Going from 1 to 3 costs 15 XP. The normal Tier I cap is 3, with Prodigy as the exception.</p>
+<p>Attributes begin at 1. Each increase costs the new rating × 3 XP. Going from 1 to 3 costs 15 XP. The normal Tier I cap is 3, with Prodigy as the exception.</p>
 <div class="table-wrap">
 <div class="table-scroll"><table>
 <thead><tr><th>Attribute</th><th>Description</th></tr></thead>
@@ -582,7 +582,7 @@ number instead of describing the swing.</p>
 </section>
 <section class="level3" id="step-3-skills">
 <h4>Step 3: Skills</h4>
-<p>Skills begin at 0. Each increase costs the new level &times; 2 XP. Going from 0 to 2 costs 6 XP. The Tier I cap is 2.</p>
+<p>Skills begin at 0. Each increase costs the new level × 2 XP. Going from 0 to 2 costs 6 XP. The Tier I cap is 2.</p>
 <p>Core skills include:</p>
 <div class="grid-2">
 <ul>
@@ -1771,7 +1771,7 @@ number instead of describing the swing.</p>
 <h4 id="encounters-heading-13">Summoning and Spirits</h4>
 <ul>
 <li><strong>Leash Capacity:</strong> Cap + Spirit segments.</li>
-<li><strong>Ticks:</strong> Spirit takes Harm (1 per Harm level); acts against its nature (1); crosses a ward without dispelling (ticks = ward's DV); split focus (1).</li>
+<li><strong>Ticks:</strong> Spirit takes Harm (1 per Harm level); acts against its nature (1); crosses a ward without dispelling (ticks = ward's DV); split focus (1 per acting spirit), both spirits act (+1 each). These focus and dual ticks are mandatory.</li>
 <li><strong>Leash fills:</strong> Spirit acts once to its nature (potentially hostile) then departs.</li>
 <li><strong>Boon Finesse:</strong> Summoner may spend 1 Boon to clear 1 tick (once per round).</li>
 </ul>
@@ -2033,39 +2033,10 @@ number instead of describing the swing.</p>
 <p>This section provides ready-to-use templates for non-player characters, from common guards to supernatural spirits. Each template includes a Threat Level (capability tier), Harm output, typical dice pools, and special abilities. GMs may adjust values up or down by one step to suit the fiction.</p>
 <section class="level2" id="npc-resistance-procedure">
 <h3 id="npc-resistance-without-attributes">NPC Resistance Without Attributes</h3>
-<p>When an ability says that its target must test an Attribute + Skill against a printed DV, a PC target uses that test as written. An NPC target does not need invented attributes or a saving roll. Instead, the acting player rolls the Attribute + Skill appropriate to the ability against the target’s resistance DV:</p>
-<div class="center">
-<div class="table-scroll"><table>
-<tbody>
-<tr>
-<td style="text-align: left;"><strong>Target Threat Level</strong></td>
-<td style="text-align: left;"><strong>Resistance DV</strong></td>
-</tr>
-<tr>
-<td style="text-align: left;">1–2</td>
-<td style="text-align: left;">2</td>
-</tr>
-<tr>
-<td style="text-align: left;">3–4</td>
-<td style="text-align: left;">3</td>
-</tr>
-<tr>
-<td style="text-align: left;">5–6</td>
-<td style="text-align: left;">4</td>
-</tr>
-<tr>
-<td style="text-align: left;">7–10</td>
-<td style="text-align: left;">5</td>
-</tr>
-</tbody>
-</table></div>
-</div>
-<p>Use a pool explicitly specified by the ability; otherwise agree on an Attribute + Skill that expresses its method before rolling. This table replaces the NPC’s resistance test, not the ability’s cost, range, activation requirements, or stated immunities. The printed resistance DV still applies to PC targets; do not add it to the table’s DV. TL does not override fictional impossibility: a mindless construct cannot be frightened merely by rolling well. State relevant strengths or vulnerabilities before rolling, using Position or the available Effect rather than inventing a second NPC pool.</p>
-<p>If the player is already rolling to apply this same effect, use that roll for resistance too: announce both applicable thresholds beforehand, and require the higher DV for full success. Do not roll again just because the text is phrased as a target’s test. If no applicable roll has occurred, make one when the ability triggers. A Success imposes the stated effect; a Partial grants a lesser effect agreed before rolling, such as a shorter duration or a momentary opening; a Miss fails to impose it. Preserve separately resolved damage or other results. This is not an extra resistance roll against ordinary weapon Harm, nor permission to cancel an effect that explicitly grants no resistance.</p>
-<h5 id="specific-resistance-outcomes">Specific resistance outcomes</h5>
-<p>Read “the target fails” as the acting player’s Success against NPC resistance, and “the target succeeds” as the acting player’s Miss. Preserve a printed lesser effect on successful resistance: if lightning deals Harm 2 on failed resistance and Harm 1 even on successful resistance, an activated lightning effect still deals Harm 1 on the player’s resistance Miss. A Partial uses an agreed result between the printed outcomes. A reused roll that fails to activate the ability does not release that lesser effect. Keep any distinct consequence for the user when the target resists, and keep repeated escape attempts at their stated action cost. No-resistance effects gain no new test. A mandatory test that explicitly mitigates Harm is available without Defend; do not add an elective defense roll against the same consequence.</p>
-<h5 id="example-rattled">Example: Rattled</h5>
-<p>“A target must test Spirit + Endurance (DV 3) or be Rattled (–1 die on their next action).” Against a PC, keep that test. Against a TL 4 NPC, the player rolls the ability’s appropriate pool against DV 3; against a TL 6 NPC, DV 4. On Success the NPC is Rattled. Since adversaries do not roll, translate its –1 die into +1 die for the player-facing roll opposing the NPC’s next action. Clear Rattled after that action, whether or not a roll was needed; it does not grant a defense roll to an unprepared character. Other NPC dice penalties or bonuses likewise become equal opposite modifiers on the affected player-facing roll, once, rather than imaginary NPC rolls. Use a condition’s more specific rule if it has one.</p>
+<p>Adversaries never roll. When a talent or ability allows a target to resist, escape or otherwise pass a test, the GM may spend Story Beats for each affected adversary at the printed test window. Price the power being resisted, regardless of Threat Level. Minor, Basic or Low costs 1 SB, Major, Advanced or Standard costs 2 SB, and Prestige, Master or High costs 3 SB. Use a listed subpower's rank first. For an unranked effect use 1 SB at DV 3 or less, 2 at DV 4, 3 at DV 5 or higher, or 1 if no DV is given. Specific printed SB costs take precedence.</p>
+<p>Resolve the user's normal action, costs and activation first. Only an effect that would land offers a spend. Payment gives the printed successful test result. Without payment apply the failed test result. Keep lesser effects on resistance, consequences for the user, independent hit damage, immunities and action costs. Each later escape requires its own opportunity. Do not add a player resistance roll, a second activation threshold or a refund. The spend generates no dice or SB. Automatic effects and effects without resistance grant no spend. PCs keep the printed test, even without Defend for a mandatory save. Never add a second defense against the same consequence.</p>
+<p>Example. A Major talent hits and threatens Rattled. Spend 2 SB to prevent Rattled alone. Otherwise its one-die penalty gives the opposing player +1 die on a permitted roll against the next action, then expires even if no roll occurs. Apply other NPC dice modifiers once in reverse to the opposing player roll. This grants no new defense.</p>
+<p>Where a PC still needs a DV against an NPC caster with no printed difficulty, use DV 2 for TL 1 to 2, DV 3 for TL 3 to 4, DV 4 for TL 5 to 6 and DV 5 for TL 7 to 10. This sets only the PC test.</p>
 <p>For NPC against NPC effects without a player-facing roll, resolve from the established fiction and relative TL, or use a clock when the outcome deserves uncertainty over time. Do not make the players roll for an unrelated off-screen contest.</p>
 </section>
 <section class="level2" id="npc-template-format">
@@ -2519,10 +2490,10 @@ number instead of describing the swing.</p>
 <tbody>
 <tr><td>Lesser Pactwright <span class="badge badge-gold">2 XP</span></td><td>Call spirits of TL 1.</td></tr>
 <tr><td>Greater Pactwright <span class="badge badge-gold">4 XP</span></td><td>Call spirits of TL 3.</td></tr>
-<tr><td>Dual Pactwright <span class="badge badge-gold">6 XP</span></td><td>May maintain one spirit of each TL simultaneously.</td></tr>
+<tr><td>Dual Pactwright <span class="badge badge-gold">6 XP</span></td><td>Maintain one Cap 1 and one Cap 3 spirit together. When both take significant actions in an exchange, mark 1 mandatory tick on each Leash.</td></tr>
 <tr><td>Spirit Synergy <span class="badge badge-gold">4 XP</span></td><td>When maintaining two spirits simultaneously, reduce each spirit’s Leash ticking by 1 (min 1).</td></tr>
 <tr><td>Bonded Summoner <span class="badge badge-gold">3 XP</span></td><td>Favored spirits (Spirit Bond Timer completed) gain an additional –1 tick per command (stacks with other reductions).</td></tr>
-<tr><td>Spirit Link <span class="badge badge-gold">10 XP</span></td><td>Commands are free actions; spirits act on your turn; reduce Leash ticking for natural behaviors by 1.</td></tr>
+<tr><td>Spirit Link <span class="badge badge-gold">10 XP</span></td><td>Spirits act on your turn. Replace your free Quick Command with one free command per bound spirit per round, simple or complex. Reduce ticks for natural behavior by 1 (minimum zero), excluding mandatory ticks.</td></tr>
 <tr><td>True Name Keeper <span class="badge badge-gold">15 XP</span></td><td>Call any previously met spirit by its true name; reduce Leash Capacity by 2 (min equal to Spirit) for that summoning.</td></tr>
 <tr><td>Legion Master <span class="badge badge-gold">18 XP</span></td><td>May maintain a number of spirits simultaneously equal to your Presence (minimum 2). Each spirit tracked separately.</td></tr>
 </tbody>
@@ -2594,7 +2565,7 @@ number instead of describing the swing.</p>
 <tr><td><strong>Invoker</strong><br/>A Patron's Symbol (4 XP each); carry several. High Rites from Tier III.</td><td>Display the Symbol and perform the ritual; roll Attribute + Lore.</td><td>Adjusted DV + 1 rounds. Crack the Seal: 1 action.</td><td>Obligation, –1 with the Symbol shown. Crack the Seal: double, and the Symbol is Compromised.</td><td>As Runekeeper.</td></tr>
 <tr><td><strong>Cantor</strong><br/>Cantor's Path (8 XP). Low Rites as Songs; Standard with High Cantor.</td><td>Sing the Rite; roll Presence + Performance.</td><td>Resolves at the start of your next turn; Push or High Cantor for now.</td><td>Corruption segments (timer size = Spirit) for Pushes, Resonant Rites, and occult SB.</td><td>Bloom: a boon and a burden from the last Patron sung; reset to max(0, Tier – 1).</td></tr>
 <tr><td><strong>Witchcraft</strong><br/>Craft of the Hedge (4 XP). No Patron needed.</td><td>Hedge Gifts with no roll; Quick Workings and Full Rituals with a roll.</td><td>Gifts and Workings: 1 action. Rituals: Significant Time.</td><td>Gifts: none. Workings: their stated consequences. Rituals: a named price, often a Promise Timer.</td><td>A full Promise Timer: the price comes due.</td></tr>
-<tr><td><strong>Summoning</strong><br/>Pact-Whisperer + a Pactwright (4 XP or more).</td><td>Call a spirit, Bind it (1 Boon or 1 Fatigue), and command it.</td><td>Call: 1 action. Quick Commands are free.</td><td>Leash ticks (size = Cap + Spirit) for Harm, unnatural orders, split focus, and wards.</td><td>The spirit acts once on its nature, then departs or turns hostile.</td></tr>
+<tr><td><strong>Summoning</strong><br/>Pact-Whisperer + a Pactwright (4 XP or more).</td><td>Call a spirit, Bind it (1 Boon or 1 Fatigue), and command it.</td><td>Call: 1 action. One free Quick Command per round.</td><td>Leash ticks (size = Cap + Spirit) for Harm, unnatural orders, split focus, and wards.</td><td>The spirit acts once on its nature, then departs or turns hostile.</td></tr>
 </tbody>
 </table></div>
 </div>
@@ -3820,7 +3791,7 @@ number instead of describing the swing.</p>
 <li><strong>Pact-Whisperer (2 XP):</strong> Base access to summoning.</li>
 <li><strong>Lesser Pactwright (2 XP):</strong> Call spirits of TL 1.</li>
 <li><strong>Greater Pactwright (4 XP):</strong> Call spirits of TL 3.</li>
-<li><strong>Spirit Link (10 XP):</strong> Spirits act on your turn; all commands are free actions; reduce Leash ticking for natural behaviors by 1.</li>
+<li><strong>Spirit Link (10 XP):</strong> Spirits act on your turn. Replace your free Quick Command with one free command per bound spirit per round, simple or complex. Reduce ticks for natural behavior by 1 (minimum zero), excluding mandatory ticks.</li>
 </ul>
 </section>
 </section>
@@ -3845,7 +3816,7 @@ number instead of describing the swing.</p>
 <ul>
 <li>The spirit takes Harm (1 segment per level of Harm).</li>
 <li>You command the spirit to act against its nature (1 segment).</li>
-<li>You split focus — take another significant action while the spirit is acting (1 segment).</li>
+<li>Each spirit has one significant action per exchange, including interposing. Extra commands grant no extra actions. Spirits assisting in combat share the Follower limits with other helpers (one helper per roll, normally +3 dice total). If you take a significant action in the same exchange, mark 1 mandatory split-focus tick on each acting spirit, in either order. Calling another spirit counts. Giving the order itself does not. Apply each charge once as soon as its trigger is met. Dual Pactwright and split focus stack. No reduction, including Favored or Spirit Link, prevents mandatory ticks. Resolve a full Leash immediately. Dual Pactwright (6 XP). Maintain one Cap 1 and one Cap 3 spirit together. When both take significant actions in an exchange, mark 1 mandatory tick on each Leash.</li>
 <li>The spirit crosses a <code>[WARD]</code> without dispelling it (DV = its TL; tick segments equal to the ward's DV).</li>
 <li>(Optional narrative trigger) A rival contests control, or the spirit moves too far from you.</li>
 </ul>
@@ -3864,7 +3835,7 @@ number instead of describing the swing.</p>
 <ul>
 <li><strong>Quick Command:</strong> Simple orders (“attack that enemy”, “move there”, “defend me”, “retrieve that object”) do not consume your Action. You may issue one Quick Command per round as a free action.</li>
 <li><strong>Complex Command:</strong> If the order requires interpretation, multiple steps, or finesse (“guard this door and alert me if anyone passes”, “search the room for a hidden key”), it uses your Action for the turn.</li>
-<li><strong>Spirit Link (Major Talent):</strong> Spirits act on your turn; all commands are free actions; reduce Leash ticking for natural behaviors by 1.</li>
+<li><strong>Spirit Link (Major Talent):</strong> Spirits act on your turn. Replace your free Quick Command with one free command per bound spirit per round, simple or complex. Reduce ticks for natural behavior by 1 (minimum zero), excluding mandatory ticks.</li>
 </ul>
 </section>
 <section class="level2" id="spirit-bond-progression">
@@ -3887,7 +3858,7 @@ number instead of describing the swing.</p>
 <ul>
 <li><strong>Shade:</strong> Stealthy scout; can pass through cracks; Harm 1, Leash = 1+Spirit.</li>
 <li><strong>Emberling:</strong> Small fire elemental; deals 1 Harm (fire) on touch; can ignite objects.</li>
-<li><strong>Tangle-root:</strong> Plant spirit; can entangle one target (Entangled condition, Athletics DV 3 to break).</li>
+<li><strong>Tangle-root:</strong> Plant spirit; can entangle one target (Entangled. A PC tests Athletics DV 3 to escape. The GM spends 1 SB for an adversary to escape or uses a named move that breaks the restraint at its listed cost).</li>
 </ul>
 </div>
 </section>
@@ -3909,7 +3880,7 @@ number instead of describing the swing.</p>
 <h3>Specializations (for recurring spirits)</h3>
 <p>Choose one specialization when a spirit becomes Favored:</p>
 <ul>
-<li><strong>Combat Specialist:</strong> +1 Harm on attacks; ignores first Harm 1 per scene.</li>
+<li><strong>Combat Specialist:</strong> Add 1 Harm to one target per attack, even in an area. Ignore the first Harm 1 per scene.</li>
 <li><strong>Scout Form:</strong> Stealthy; a TL 1 spirit can carry 2 kg, a TL 3 spirit 10 kg; +2 dice to Stealth.</li>
 <li><strong>Utility Spirit:</strong> Can perform simple tasks (opening unlocked doors, carrying light objects, fetching items).</li>
 <li><strong>Shield Guardian:</strong> Once per round, interpose and convert an ally’s Harm 1 into Fatigue on the spirit.</li>
@@ -4793,7 +4764,7 @@ number instead of describing the swing.</p>
 <ul>
 <li>Spirit takes Harm: 1 tick per Harm level.</li>
 <li>Command against nature: 1 tick.</li>
-<li>Split focus: 1 tick.</li>
+<li>Split focus costs 1 tick per acting spirit. Both spirits acting costs another 1 each. Neither can be reduced.</li>
 <li>Crosses a ward without dispelling: ticks = ward's DV.</li>
 </ul>
 </li>
@@ -5222,8 +5193,7 @@ number instead of describing the swing.</p>
 </tbody>
 </table></div>
 <p>Neri starts with light armor, a light blade, and travel gear. The Follower is a lookout and the Asset is a waystation. Record 0 Fatigue, Harm and Boons. Unlisted Skills are 0. Wits plus Stealth gives 5 dice at Tier I and 7 at Tier II before modifiers.</p>
-</section>
-<section class="level1" id="example-characters">
+</section><section class="level1" id="example-characters">
 <h2>Example Characters</h2>
 <p>These earlier character sketches illustrate playstyles and story hooks. Use the Character Creation Appendix for budget-checked starting sheets.</p>
 <section class="level2" id="ellis-aeler-initiate">
