@@ -5,24 +5,16 @@
   "tier": "major",
   "activation": "active",
   "category": "rogue-thief",
-  "useLimit": "once-scene",
+  "useLimit": "once-exchange",
   "prerequisites": "Stealth 2+, Melee 2+, light weapon",
-  "effect": "When you attack an Unaware or Engaged foe from Stealth, deal +1 Harm and ignore 1 point of their Armor. On a miss, you are Exposed (Desperate Position or mark 1 Harm).",
-  "effects": [
-    {
-      "type": "die_bonus",
-      "scope": "skill",
-      "key": "melee",
-      "amount": 1
-    },
-    {
-      "type": "die_bonus",
-      "scope": "skill",
-      "key": "unarmed",
-      "amount": 1
-    }
-  ],
-  "description": "When you attack an Unaware or Engaged foe from Stealth, deal +1 Harm and ignore 1 point of their Armor. On a miss, you are Exposed (Desperate Position or mark 1 Harm).From the Book of Talents (Talents and Special Abilities).",
-  "source": "builds-archetypes-and-talents",
-  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+  "effect": "Before rolling a light melee attack from Hidden against an Unaware foe or one Engaged with an ally, declare Backstab. Unaware means the foe has not noticed you or your hostile intent. Engaged means it is attacking or casting at someone else. Unaware means the foe has not noticed you or your hostile intent. Engaged means it is attacking or casting at someone else. On a hit, deal +1 Harm and ignore 1 Armor for this attack. On a Miss, become Exposed. Choose Desperate Position or mark 1 Harm. Attacking reveals you even if you miss. Engagement alone does not make you Hidden.",
+  "effects": [],
+  "description": "Before rolling a light melee attack from Hidden against an Unaware foe or one Engaged with an ally, declare Backstab. Unaware means the foe has not noticed you or your hostile intent. Engaged means it is attacking or casting at someone else. Unaware means the foe has not noticed you or your hostile intent. Engaged means it is attacking or casting at someone else. On a hit, deal +1 Harm and ignore 1 Armor for this attack. On a Miss, become Exposed. Choose Desperate Position or mark 1 Harm. Attacking reveals you even if you miss. Engagement alone does not make you Hidden.",
+  "source": "players-guide-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved.",
+  "tags": [
+    "active",
+    "stealth",
+    "strike"
+  ]
 }

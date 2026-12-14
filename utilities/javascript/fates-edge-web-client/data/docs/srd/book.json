@@ -16,19 +16,19 @@
       "title": "Character creation and advancement"
     },
     {
+      "file": "talents.html",
+      "label": "Reference",
+      "title": "Talent reference"
+    },
+    {
       "file": "combat.html",
       "label": "Reference",
       "title": "Equipment, combat, and recovery"
     },
     {
-      "file": "running-the-game.html",
+      "file": "crafting.html",
       "label": "Reference",
-      "title": "Running the game"
-    },
-    {
-      "file": "talents.html",
-      "label": "Reference",
-      "title": "Talent reference"
+      "title": "Crafting: projects and upkeep"
     },
     {
       "file": "magic.html",
@@ -46,11 +46,6 @@
       "title": "Rites, invokers, and summoning"
     },
     {
-      "file": "crafting.html",
-      "label": "Reference",
-      "title": "Crafting: projects and upkeep"
-    },
-    {
       "file": "followers-and-assets.html",
       "label": "Reference",
       "title": "Followers and assets"
@@ -61,19 +56,24 @@
       "title": "Travel framework"
     },
     {
+      "file": "running-the-game.html",
+      "label": "Reference",
+      "title": "Running the game"
+    },
+    {
       "file": "optional-tools.html",
       "label": "Reference",
       "title": "Optional campaign tools"
     },
     {
+      "file": "examples.html",
+      "label": "Reference",
+      "title": "Character builds and spell examples"
+    },
+    {
       "file": "quick-reference.html",
       "label": "Reference",
       "title": "Tables for use during play"
-    },
-    {
-      "file": "examples.html",
-      "label": "Reference",
-      "title": "Example spells and characters"
     },
     {
       "file": "legacy-references.html",
