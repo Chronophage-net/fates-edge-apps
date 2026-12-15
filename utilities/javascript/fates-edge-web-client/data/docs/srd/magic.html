@@ -14,12 +14,14 @@
 .srd-book table { border-collapse: collapse; width: 100%; font-size: .95rem; }
 .srd-book th, .srd-book td { border: 1px solid var(--border, #c7bca4); padding: .5rem; text-align: start; }
 .srd-book .table-scroll { overflow-x: auto; margin: 1.5rem 0; }
+.srd-book #complexity-guide { background: rgba(201,158,65,.12); padding: .8rem 1.2rem; border-inline-start: .35rem solid var(--gold, #997623); }
+.srd-book #complexity-guide p:first-child strong { display:block; font-size:1.35em; }
 .srd-book blockquote { border-inline-start: 3px solid var(--gold, #997623); padding-inline-start: 1rem; margin: 1.5rem 0; }
 .srd-book :target { scroll-margin-top: 2rem; }
 .srd-book .chapter-label { font-family: system-ui, sans-serif; letter-spacing: .06em; color: var(--text2, #6b5c3e); }
 @media (max-width: 600px) { .srd-book { padding: 1rem; } .srd-book h1 { font-size: 1.8rem; } }
 @media print { .srd-book { max-width: none; --text: #000; --text2: #333; --bg: #fff; --bg2: #fff; --gold: #000; --border: #777; color: black; background: white; } .srd-book nav { display: none; } .srd-book h2 { break-after: avoid; } }
-</style></head><body><main class="srd-book" id="main-content"><p class="chapter-label">FATE’S EDGE · SYSTEM REFERENCE DOCUMENT</p><h1>Magic: choosing and using a path</h1><p>Read the overview first, then the path your character actually uses. You do not need to learn every tradition before playing one. Follow the links to the tag library, rites, summoning, and worked examples when your chosen path calls for them. All printed costs, prerequisites, and consequences still apply.</p><nav aria-label="SRD chapters"><a href="index.html">Start here: the core mechanic</a><a href="characters.html">Character creation and advancement</a><a href="talents.html">Talent reference</a><a href="combat.html">Equipment, combat, and recovery</a><a href="crafting.html">Crafting: projects and upkeep</a><a href="magic.html">Magic: choosing and using a path</a><a href="tags.html">Magic tags and effects</a><a href="rites-and-summoning.html">Rites, invokers, and summoning</a><a href="followers-and-assets.html">Followers and assets</a><a href="travel.html">Travel framework</a><a href="running-the-game.html">Running the game</a><a href="optional-tools.html">Optional campaign tools</a><a href="examples.html">Character builds and spell examples</a><a href="quick-reference.html">Tables for use during play</a><a href="legacy-references.html">Earlier section numbers</a><a href="license.html">License</a><a href="complete.html">Complete reference</a></nav><nav aria-label="On this page"><strong>On this page</strong><br><a href="#magic-system">Magic System</a><a href="#six-paths-at-a-glance">The Six Paths at a Glance</a><a href="#caster-freeform">Caster (Freeform / Weave &amp; Cast)</a><a href="#backlash-free-casting">Backlash (Free Casting)</a><a href="#runekeeper-rites">Runekeeper (Rites)</a><a href="#invoker-symbols">Invoker (Symbols)</a><a href="#cantor-songs">Cantor (Songs)</a><a href="#witchcraft-hedge-magic">Witchcraft (Hedge Magic)</a><a href="#obligation-runekeepers-invokers">Obligation (Runekeepers and Invokers)</a><a href="#obligation-capacity-overflow-summary">Obligation Capacity and Overflow Summary</a><a href="#corruption-timer-summary">Corruption Timer Summary (Cantor)</a></nav><div data-srd-rules><section class="level1" id="magic-system">
+</style></head><body><main class="srd-book" id="main-content"><span id="borrowed-grace-invoker-talent"></span><span id="cantor-corruption-examples"></span><span id="crack-the-seal-instant-cast"></span><span id="ritual-invocation"></span><span id="talents-of-the-hedge"></span><span id="threshold-magic-and-household-disposition"></span><span id="witches-and-the-patrons-gift"></span><p class="chapter-label">FATE’S EDGE · SYSTEM REFERENCE DOCUMENT</p><h1>Magic: choosing and using a path</h1><p>Read the overview first, then the path your character actually uses. You do not need to learn every tradition before playing one. Follow the links to the tag library, rites, summoning, and worked examples when your chosen path calls for them. All printed costs, prerequisites, and consequences still apply.</p><nav aria-label="SRD chapters"><a href="index.html">Start here: the core mechanic</a><a href="characters.html">Character creation and advancement</a><a href="talents.html">Talent reference</a><a href="combat.html">Equipment, combat, and recovery</a><a href="magic.html">Magic: choosing and using a path</a><a href="tags.html">Magic tags and effects</a><a href="rites-and-summoning.html">Rites, invokers, and summoning</a><a href="followers-and-assets.html">Followers and assets</a><a href="travel.html">Travel framework</a><a href="running-the-game.html">Running the game</a><a href="examples.html">Character builds and spell examples</a><a href="quick-reference.html">Tables for use during play</a><a href="legacy-references.html">Earlier section numbers</a><a href="license.html">License</a><a href="complete.html">Complete reference</a></nav><nav aria-label="On this page"><strong>On this page</strong><br><a href="#magic-system">Magic System</a><a href="#six-paths-at-a-glance">The Six Paths at a Glance</a><a href="#caster-freeform">Caster (Freeform / Weave &amp; Cast)</a><a href="#backlash-free-casting">Backlash (Free Casting)</a><a href="#runekeeper-rites">Runekeeper (Rites)</a><a href="#invoker-symbols">Invoker (Symbols)</a><a href="#cantor-songs">Cantor (Songs)</a><a href="#witchcraft-hedge-magic">Witchcraft (Hedge Magic)</a><a href="#obligation-runekeepers-invokers">Obligation (Runekeepers and Invokers)</a><a href="#obligation-capacity-overflow-summary">Obligation Capacity and Overflow Summary</a><a href="#corruption-timer-summary">Corruption Timer Summary (Cantor)</a></nav><div data-srd-rules><section class="level1" id="magic-system">
 <h2>Magic System</h2>
 <p>Magic in Fate's Edge is expressed through six interconnected paths. Each uses the same core resolution engine (Position, DV, Boons, SB) but manages risk differently.</p>
 <p>These rules describe what characters can attempt and what it costs, not a complete account of reality. Practitioners can reproduce a working while disagreeing about its cause. Elements, Echoes, and thresholds are useful models; a successful ward or reading does not prove every part of its maker's theory.</p>
@@ -128,7 +130,7 @@
 </section>
 <section class="level2" id="invoker-symbols">
 <h3>Invoker (Symbols)</h3>
-<p>Invokers channel power through consecrated Symbols. Rituals are slow but safe; Crack the Seal offers desperate speed.</p>
+<p>Invokers channel power through consecrated Symbols. Rituals are slow but safe; Crack the Seal offers desperate speed. Each Symbol is a consecrated formula, and each Rite a work of stages that must be completed in order.</p>
 <section class="level3" id="invoker-requirements">
 <h4>Requirements</h4>
 <ul>
@@ -136,29 +138,7 @@
 <li>High Rites require Tier III. An Invoker below Tier III can perform a Patron's Low and Standard Rites only.</li>
 </ul>
 </section>
-<section class="level3" id="ritual-invocation">
-<h4>Ritual Invocation</h4>
-<ol>
-<li><strong>Display the Symbol.</strong> It must be openly visible; without it, this procedure is unavailable.</li>
-<li><strong>Set the DV</strong> with the Rite formula above, then apply the Symbol benefit: DV –1 (minimum 1) and Obligation cost –1 (minimum 0).</li>
-<li><strong>Perform the ritual.</strong> It takes adjusted DV + 1 rounds (Significant Time). Roll Attribute + Lore against the adjusted DV.</li>
-<li><strong>Mark Obligation</strong> to that Patron: the Rite's listed cost, reduced by the Symbol benefit.</li>
-</ol>
-</section>
-<section class="level3" id="crack-the-seal-instant-cast">
-<h4>Crack the Seal (Instant Cast)</h4>
-<ol>
-<li>Invoke the Rite as 1 action (instead of ritual time).</li>
-<li>Mark double the Rite's listed Obligation cost; if no cost is listed, mark 2 Obligation (3 for a High Rite).</li>
-<li>The Symbol becomes Compromised (inert). The GM may immediately spend 1 SB on a thematic complication.</li>
-<li>Restore it during downtime (Wits + Arcana or Lore, DV 3) or pay 1 XP; see Restoring a Symbol in Rites and Invokers for the results.</li>
-</ol>
-</section>
-<section class="level3" id="borrowed-grace-invoker-talent">
-<h4>Borrowed Grace (Invoker Talent)</h4>
-<p><strong>Cost:</strong> 3 XP (minor talent).</p>
-<p>Once per scene, spend 1 Boon or 1 Fatigue (1 action) to gain +1 die on a combat action, or +1 Effect on a social or stealth action, and mark +1 Obligation to the Symbol's Patron. Requires visibly displaying your Patron's Symbol. If the Symbol is Compromised, Borrowed Grace works at –1 die.</p>
-</section>
+<p><strong>Procedure.</strong> Display the Symbol, perform the ritual over the adjusted DV + 1 rounds, roll Attribute + Lore, and mark the Rite's Obligation less the Symbol's discount. Ritual Invocation, Crack the Seal, Restoring a Symbol and Borrowed Grace are given in full in <a href="rites-and-summoning.html#rites-invokers">Rites and Invokers</a>.</p>
 </section>
 <section class="level2" id="cantor-songs">
 <h3>Cantor (Songs)</h3>
@@ -201,56 +181,8 @@
 <h4>Resonant Rites and Choruses</h4>
 <p>A <strong>Resonant Rite</strong> is a Song performed with dramatic intent before at least 10 attentive witnesses and dedicated to a specific Patron. The GM decides whether a performance qualifies. It marks 1 Corruption segment, and a Cantor who performs one may found a <strong>Chorus</strong>: a minor follower benefit, paid for by marking 1 Obligation to that Patron each session the Chorus is used.</p>
 </section>
-<section class="level3" id="cantor-corruption-examples">
-<h4>Cantor Corruption Examples (The Eight Core Patrons)</h4>
-<p>When a Cantor's Corruption Timer fills, they immediately gain a thematic boon (benefit) and burden (drawback) from the last Patron whose Rite they performed. The timer resets to max(0, Tier − 1), but the mark of Corruption remains—a permanent change to the character's voice, manner, or soul. The examples below are for the eight patrons recommended for first characters. The GM and player should collaborate to create blooms that fit the fiction.</p>
-<div class="grid-2">
-<div class="panel panel-purple">
-<p><span class="badge badge-purple">Oath of Flame &amp; Light (Dawn &amp; Vows)</span></p>
-<p><strong>Boon — Beacon's Gaze:</strong> Your eyes gleam with dawnlight. Once per session, you may force a single creature to speak truthfully to one question (Resist DV 4).</p>
-<p><strong>Burden — Unquenchable:</strong> You cannot knowingly tell a lie. Attempting to do so costs 1 Fatigue and the words burn in your throat.</p>
-</div>
-<div class="panel panel-purple">
-<p><span class="badge badge-purple">The Traveler (Ways &amp; Journeys)</span></p>
-<p><strong>Boon — Road's Memory:</strong> You can never be lost on a path you have walked before. +1 die to Navigation rolls on familiar routes.</p>
-<p><strong>Burden — Restless Feet:</strong> You cannot stay in one settlement for more than a week without marking 1 Fatigue. The road calls, and you must answer.</p>
-</div>
-<div class="panel panel-purple">
-<p><span class="badge badge-purple">Inaea (Angel of the Spider)</span></p>
-<p><strong>Boon — Thread-Sight:</strong> You can perceive the emotional bonds between any two people within Near range (hostility, loyalty, love, debt). The GM describes what you see.</p>
-<p><strong>Burden — Tangled:</strong> You cannot ignore a plea for help from someone you have previously aided. Refusing costs 1 Fatigue and haunts your dreams.</p>
-</div>
-<div class="panel panel-purple">
-<p><span class="badge badge-purple">The Witness (Truth &amp; Revelation)</span></p>
-<p><strong>Boon — Unblinking:</strong> You instantly recognize when someone is lying to you. No roll required.</p>
-<p><strong>Burden — Cannot Look Away:</strong> You must correct any falsehood you hear, even if doing so is dangerous or socially ruinous. Remaining silent costs 1 Fatigue.</p>
-</div>
-<div class="panel panel-purple">
-<p><span class="badge badge-purple">Carrion King (Decay &amp; Renewal)</span></p>
-<p><strong>Boon — Rot's Harvest:</strong> You can sense organic matter in decay within Near range. +1 die to Endurance rolls involving scavenging or foraging.</p>
-<p><strong>Burden — Compost-Stained:</strong> A faint scent of turned earth follows you. Animals are nervous around you (–1 die to Sway or Insight with animals), and you cannot enter consecrated ground without marking 1 Fatigue.</p>
-</div>
-<div class="panel panel-purple">
-<p><span class="badge badge-purple">Ikasha (She Who Sleeps)</span></p>
-<p><strong>Boon — Shadow's Daughter:</strong> In dim light or darkness, you may reroll one failed Stealth roll per scene.</p>
-<p><strong>Burden — Unseen, Unheard:</strong> Your voice is barely above a whisper. Anyone trying to hear you outside of Close range suffers –1 die to Insight checks involving sound.</p>
-</div>
-<div class="panel panel-purple">
-<p><span class="badge badge-purple">Grimmir (The Old Man of the Forest)</span></p>
-<p><strong>Boon — Season's Tongue:</strong> You instinctively know the weather for the next 24 hours and gain +1 die to all Insight rolls in natural terrain.</p>
-<p><strong>Burden — Bark-Skinned:</strong> Your skin grows rough and moss-flecked. –1 die to social rolls in civilized settings; you are visibly wild.</p>
-</div>
-<div class="panel panel-purple">
-<p><span class="badge badge-purple">Palinode (Queen of Encores)</span></p>
-<p><strong>Boon — Perfect Phrase:</strong> Once per session, you may reroll any failed Performance or Sway roll. The second result stands.</p>
-<p><strong>Burden — Unfinished:</strong> You cannot leave a performance incomplete. If you begin singing, playing, or speaking in public, you must finish or mark 1 Fatigue.</p>
-</div>
-</div>
-<p class="text-xs text-muted">Source note: this table was flattened by text extraction (patron names were grouped separately from their boon/burden text). The pairings above were reconstructed by matching the order of patron headers to the order of subsequent boon/burden blocks; the Ikasha ↔ Shadow's Daughter pairing in particular is inferred from positional order rather than an explicit label.</p>
-<div class="panel panel-gold">
-<p><strong>Designer's Note:</strong> These blooms are intended to be dramatic, not punishing. A Corruption bloom should feel like a power surge with an interesting complication—not a penalty that discourages play. When a Cantor's timer fills, celebrate the transformation. The burden is a story hook, not a tax.</p>
-</div>
-</section>
+<h3>Corruption by Patron</h3>
+<p>The Player's Guide (Magic) gives a boon and burden for each of the eight core patrons; use those, or agree on a pair that fits the patron.</p>
 <section class="level3" id="inspire-chorus">
 <h4>Inspire Chorus</h4>
 <p>Once per scene, while actively singing a Song, all allies within Near range shift Position +1 for one exchange (cannot exceed Controlled).</p>
@@ -275,30 +207,7 @@
 <li>Optional: A witch mark (tattoo, scar, or birthmark) for flavor.</li>
 </ul>
 </section>
-<section class="level3" id="witches-and-the-patrons-gift">
-<h4>Witches and the Patron's Gift</h4>
-<p>Witchcraft needs no Patron, but many witches keep a Thiasos (Familiar talent, 2 XP) for the Patron's Gift it grants. A witch's tools are held items (a knife, a spindle, a mortar, a knotted cord), so the Gift suits the craft: imbue the tool, and its +1 die applies to every working it touches, wherever the Gift's own conditions hold. Quick Workings roll Wits + Lore, Spirit + Insight, or Presence + Sway, so a Gift that names one of those skills helps most often; Craft helps with the objects a Full Ritual leaves behind.</p>
-<p>The price is the Gift's usual +1 Obligation after the scene, and the Patron's leanings come with it: the more a witch owes, the more plainly they feel what the Patron wants. A Thiasos alone grants no Rites; those need a Codex as well. A witch who comes to rely on the Gift can build on the same Thiasos with Hedge Gift of the Patron (6 XP).</p>
-<p>Patrons whose Gifts serve more than one kind of witch:</p>
-<div class="table-wrap"><div class="table-scroll"><table>
-<thead>
-<tr><th>Patron</th><th>The Gift helps</th><th>Witches who take it</th></tr>
-</thead>
-<tbody>
-<tr><td>The Traveler</td><td>Insight or Lore, any roll</td><td>Hedge witches, road witches, scribe witches: any witch who works on Wits + Lore or Spirit + Insight</td></tr>
-<tr><td>The Witness</td><td>Insight, any roll</td><td>Seers, record-keepers, hearth witches who want to catch a lie at the door</td></tr>
-<tr><td>The Clockwork Monad</td><td>Craft, any roll; a 1 on a crafting roll may be rerolled</td><td>Charm-makers, net-menders, toy-makers: any witch whose ritual ends in an object</td></tr>
-<tr><td>Inaea</td><td>Sway or Insight with promises, debts, or relationships</td><td>Knot witches, hearth-mothers, marriage-binders, oath-crafters</td></tr>
-<tr><td>Morag</td><td>Sway or Insight when negotiating</td><td>Bargain witches, market witches, writers of contracts</td></tr>
-<tr><td>The Pale Shepherd</td><td>Insight or Craft with the dying, the grieving, or anyone undergoing great change</td><td>Midwives and deathbed sitters alike; birth and death are both thresholds</td></tr>
-<tr><td>Vorthak</td><td>Insight or Craft with organic or consumable materials</td><td>Herbalists, brewers, kitchen witches, poisoners</td></tr>
-<tr><td>The Carrion King</td><td>Craft or Endurance involving decay, poison, or death</td><td>Grave witches, poisoners, gardeners who tend the compost heap</td></tr>
-<tr><td>The Sacred Geometry</td><td>Craft or Insight involving structures, patterns, or measurements</td><td>Door-and-lintel witches, weavers, witches who work beside builders</td></tr>
-<tr><td>Kuva</td><td>Lore outdoors</td><td>Weather witches, hedge witches, sea witches on an open deck</td></tr>
-<tr><td>Varnek Karn</td><td>Lore or Insight involving death, ancestry, or inheritance; one question of a fresh corpse</td><td>Grave witches, and house witches who keep a family's line</td></tr>
-</tbody>
-</table></div></div>
-</section>
+<p>A witch may keep a Thiasos (Familiar, 2 XP) for the Patron's Gift; it needs no Codex and grants no Rites. The Player's Guide (Magic) lists which Patrons suit which witches.</p>
 <section class="level3" id="hedge-gifts">
 <h4>Hedge Gifts</h4>
 <p>Hedge Gifts are simple, reliable effects that require no roll. A character with Craft of the Hedge learns two Hedge Gifts of their choice. Additional Hedge Gifts cost 2 XP each.</p>
@@ -376,33 +285,8 @@
 <li>Examples: sharing grief, tending a grave, protecting a hearth, reconciling rivals.</li>
 </ul>
 </section>
-<section class="level3" id="talents-of-the-hedge">
-<h4>Talents of the Hedge</h4>
-<ul>
-<li><strong>Craft of the Hedge (4 XP):</strong> Requires Lore 1+ or Insight 1+. You learn two Hedge Gifts; you may perform Quick Workings; once per session, when you fail a Quick Working roll, you may convert the Miss into a Partial Success by marking 1 Fatigue.</li>
-<li><strong>Hedge Gift of the Patron (6 XP):</strong> Requires Craft of the Hedge and a Thiasos. Once per session, when you would use a Hedge Gift, you may instead invoke your Patron's Imbuement. Gain +1 die to all actions tied to your Patron's domain for the scene, but mark +1 Obligation immediately. No action required.</li>
-</ul>
-</section>
-<section class="level3" id="threshold-magic-and-household-disposition">
-<h4>Threshold Magic and Household Disposition</h4>
-<p>Communities and dwellings possess a temperament. When entering a new settlement or threshold site, the GM may choose or roll for its disposition:</p>
-<div class="table-wrap">
-<div class="table-scroll"><table>
-<thead>
-<tr><th>Disposition</th><th>Effect</th></tr>
-</thead>
-<tbody>
-<tr><td><strong>Hungry</strong></td><td>Demands offerings; first working costs +1 Fatigue.</td></tr>
-<tr><td><strong>Grieving</strong></td><td>Magic requires memory or loss narrative.</td></tr>
-<tr><td><strong>Fearful</strong></td><td>First rite is Desperate Position.</td></tr>
-<tr><td><strong>Watching</strong></td><td>+1 Effect if the house is fed or soothed.</td></tr>
-<tr><td><strong>Young</strong></td><td>Chaotic outcomes on partials.</td></tr>
-<tr><td><strong>Old</strong></td><td>Weak boons but harsh backlash.</td></tr>
-</tbody>
-</table></div>
-</div>
-<p class="text-sm text-muted">Household temperament can change through care, ritual, or story.</p>
-</section>
+<h3>More Hedge Craft</h3>
+<p>Talents of the hedge and threshold magic (household disposition) are in the Player's Guide (Magic).</p>
 </section>
 <section class="level2" id="obligation-runekeepers-invokers">
 <h3>Obligation (Runekeepers and Invokers)</h3>

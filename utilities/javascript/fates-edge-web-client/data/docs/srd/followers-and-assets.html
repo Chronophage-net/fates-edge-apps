@@ -14,12 +14,14 @@
 .srd-book table { border-collapse: collapse; width: 100%; font-size: .95rem; }
 .srd-book th, .srd-book td { border: 1px solid var(--border, #c7bca4); padding: .5rem; text-align: start; }
 .srd-book .table-scroll { overflow-x: auto; margin: 1.5rem 0; }
+.srd-book #complexity-guide { background: rgba(201,158,65,.12); padding: .8rem 1.2rem; border-inline-start: .35rem solid var(--gold, #997623); }
+.srd-book #complexity-guide p:first-child strong { display:block; font-size:1.35em; }
 .srd-book blockquote { border-inline-start: 3px solid var(--gold, #997623); padding-inline-start: 1rem; margin: 1.5rem 0; }
 .srd-book :target { scroll-margin-top: 2rem; }
 .srd-book .chapter-label { font-family: system-ui, sans-serif; letter-spacing: .06em; color: var(--text2, #6b5c3e); }
 @media (max-width: 600px) { .srd-book { padding: 1rem; } .srd-book h1 { font-size: 1.8rem; } }
 @media print { .srd-book { max-width: none; --text: #000; --text2: #333; --bg: #fff; --bg2: #fff; --gold: #000; --border: #777; color: black; background: white; } .srd-book nav { display: none; } .srd-book h2 { break-after: avoid; } }
-</style></head><body><main class="srd-book" id="main-content"><p class="chapter-label">FATE’S EDGE · SYSTEM REFERENCE DOCUMENT</p><h1>Followers and assets</h1><p>Use this chapter when a character acquires, activates, or manages support beyond their own immediate actions. Read the distinction between a follower and an asset before selecting options; keep the core resource rules nearby.</p><nav aria-label="SRD chapters"><a href="index.html">Start here: the core mechanic</a><a href="characters.html">Character creation and advancement</a><a href="talents.html">Talent reference</a><a href="combat.html">Equipment, combat, and recovery</a><a href="crafting.html">Crafting: projects and upkeep</a><a href="magic.html">Magic: choosing and using a path</a><a href="tags.html">Magic tags and effects</a><a href="rites-and-summoning.html">Rites, invokers, and summoning</a><a href="followers-and-assets.html">Followers and assets</a><a href="travel.html">Travel framework</a><a href="running-the-game.html">Running the game</a><a href="optional-tools.html">Optional campaign tools</a><a href="examples.html">Character builds and spell examples</a><a href="quick-reference.html">Tables for use during play</a><a href="legacy-references.html">Earlier section numbers</a><a href="license.html">License</a><a href="complete.html">Complete reference</a></nav><nav aria-label="On this page"><strong>On this page</strong><br><a href="#followers-assets">Followers and Assets</a><a href="#followers">Followers</a><a href="#assets">Assets</a><a href="#followers-assets-upkeep">Upkeep</a><a href="#terrestrial-patrons">Terrestrial Patrons</a><a href="#player-trusts">Player Trusts</a><a href="#followers-vs-assets-vs-patrons-vs-trusts">Followers vs. Assets vs. Patrons vs. Trusts</a><a href="#high-tier-play-followers-assets">High-Tier Play</a></nav><div data-srd-rules><section class="level1" id="followers-assets">
+</style></head><body><main class="srd-book" id="main-content"><span id="benefits-of-terrestrial-patrons"></span><span id="dissolving-a-trust"></span><span id="followers-assets-clearing-obligation"></span><span id="followers-assets-heading-11"></span><span id="followers-assets-heading-12"></span><span id="followers-assets-heading-13"></span><span id="followers-assets-heading-14"></span><span id="followers-assets-heading-15"></span><span id="followers-assets-heading-16"></span><span id="followers-assets-heading-17"></span><span id="followers-assets-heading-18"></span><span id="followers-assets-heading-19"></span><span id="followers-assets-heading-21"></span><span id="forming-a-trust"></span><span id="high-tier-play-followers-assets"></span><span id="how-terrestrial-patrons-work"></span><span id="player-trusts"></span><span id="terrestrial-patrons"></span><span id="upkeep-and-delegation"></span><span id="what-a-trust-can-buy"></span><p class="chapter-label">FATE’S EDGE · SYSTEM REFERENCE DOCUMENT</p><h1>Followers and assets</h1><p>Use this chapter when a character acquires, activates, or manages support beyond their own immediate actions. Read the distinction between a follower and an asset before selecting options; keep the core resource rules nearby.</p><nav aria-label="SRD chapters"><a href="index.html">Start here: the core mechanic</a><a href="characters.html">Character creation and advancement</a><a href="talents.html">Talent reference</a><a href="combat.html">Equipment, combat, and recovery</a><a href="magic.html">Magic: choosing and using a path</a><a href="tags.html">Magic tags and effects</a><a href="rites-and-summoning.html">Rites, invokers, and summoning</a><a href="followers-and-assets.html">Followers and assets</a><a href="travel.html">Travel framework</a><a href="running-the-game.html">Running the game</a><a href="examples.html">Character builds and spell examples</a><a href="quick-reference.html">Tables for use during play</a><a href="legacy-references.html">Earlier section numbers</a><a href="license.html">License</a><a href="complete.html">Complete reference</a></nav><nav aria-label="On this page"><strong>On this page</strong><br><a href="#followers-assets">Followers and Assets</a><a href="#followers">Followers</a><a href="#assets">Assets</a><a href="#followers-assets-upkeep">Upkeep</a><a href="#followers-vs-assets-vs-patrons-vs-trusts">Followers vs. Assets vs. Patrons vs. Trusts</a></nav><div data-srd-rules><section class="level1" id="followers-assets">
 <h2>Followers and Assets</h2>
 <p>Followers and Assets represent the lasting impact of your character's actions on the world. They are not abstractions or passive bonuses — they are people, resources, and structures that exist in the fiction and can act independently of your character.</p>
 <p>Together, Followers and Assets allow characters to project influence beyond a single roll or scene, shaping the world through relationships, preparation, and legacy.</p>
@@ -43,6 +45,15 @@
 <li><strong>Bond Activation:</strong> Spending a Boon to draw on trust, loyalty, or shared history for insight or support.</li>
 <li><strong>Offscreen Action:</strong> Handling tasks that would otherwise demand the PC's time or attention.</li>
 </ul>
+</section>
+<section class="level3" id="guardian-training"><h4>Guardian training (2 XP)</h4>
+<p>Spend 2 XP to train one Cap 2+ Follower with suitable protective equipment. Record its Armor Step. Guardian is paid training, separate from the free Cap 3+ Shieldbearer specialty and the PC talent Shield Bearer. The Follower keeps its specialty slot.</p>
+<p>Once per exchange, before anyone rolls against a physical hit, direct this willing Follower to intercept for one nearby ally it can reach. It must be Ready and able to act. This uses its entire contribution for the exchange. It cannot also Assist, use a specialty or act independently, even earlier in that exchange. Guardian counts as Protect and leaves the shared independent action available to another Follower.</p>
+<p>The controlling player rolls Cap + 1 dice against DV equal to incoming Harm. This is an explicit exception to the usual Cap. Apply Position and count every 1 for Story Beats, including rerolls. The ally is safe from that hit. No second defense roll is allowed. On a Success, negate the hit. On a Partial, the Guardian takes the hit at 1 less Harm. On a Miss, it takes the full hit.</p>
+<p>For 2 additional XP the Guardian may learn Stand Firm. Cap 2+ satisfies Body 2+ for this purchase only. Apply it on a Miss before Armor. Only a successful Protect can trigger Exploit Opening through this defense. If the rogue already acted, the opening lasts through the end of their next turn in this scene.</p>
+<p>At zero Harm stop. Otherwise use normal Armor conversion with Fatigue capacity equal to Cap. Each point of penetrating Harm worsens Fitness one step from Ready to Hurt to Down. Clear old Fatigue on penetration before marking converted Fatigue. At capacity worsen Fitness one step, clear Fatigue and discard excess. Check once per hit. Stop at Down. Use Fitness in place of Resilience or a PC Harm track.</p>
+<p>A Hurt Guardian can still Assist at one die less but cannot intercept. A Down Guardian contributes nothing. Rescue and medical care bring a Down Guardian to Hurt. A safe rest clears Fatigue. A downtime period with rest and care restores a Hurt Guardian to Ready.</p>
+<p>Example. A Cap 2 Guardian in Step 2 Armor rolls three dice against Harm 3 and Misses. Stand Firm reduces the hit to Harm 2. Armor converts it to 1 Fatigue. If the Guardian already had 1 Fatigue it becomes Hurt and clears the track. The rogue gets no opening from that Miss.</p>
 </section>
 <section class="level3" id="follower-states">
 <h4 id="followers-assets-heading-4">Follower States</h4>
@@ -156,76 +167,8 @@
 </ul>
 <p>Two consecutive downtimes without upkeep collapses the Asset or loses the Follower entirely.</p>
 </section>
-<section class="level2" id="terrestrial-patrons">
-<h3 id="followers-assets-heading-11">Terrestrial Patrons</h3>
-<p>Not all power comes from cosmic entities. Terrestrial Patrons are mortal factions or individuals — nobles, guildmasters, crime lords, generals, merchant princes — who offer tangible aid in exchange for obligation.</p>
-<section class="level3" id="how-terrestrial-patrons-work">
-<h4 id="followers-assets-heading-12">How Terrestrial Patrons Work</h4>
-<p>When you accept a favor from a Terrestrial Patron (access, resources, protection, an Asset), you mark +1 Obligation to that patron. Your Obligation Capacity (Spirit + Presence) applies normally, and exceeding it causes Fatigue exactly as with cosmic Patrons (see the Magic System rules).</p>
-<p>Favors are typically Diamonds — leverage, rewards, or Assets that would otherwise cost XP.</p>
-<p><strong>Examples:</strong></p>
-<ul>
-<li>A noble grants you a safehouse (Minor Asset) in exchange for a future service.</li>
-<li>A guildmaster provides legal immunity (String) for one heist.</li>
-<li>A crime lord lends you enforcers (Cap 2 followers) for a single mission.</li>
-</ul>
-</section>
-<section class="level3" id="followers-assets-clearing-obligation">
-<h4 id="followers-assets-heading-13">Clearing Obligation</h4>
-<p>Unlike supernatural Patrons, terrestrial obligations are cleared by performing tasks for the patron. The GM sets the scope:</p>
-<ul>
-<li><strong>Minor task</strong> (deliver a message, pay a bribe): clears 1 Obligation.</li>
-<li><strong>Significant task</strong> (escort a caravan, break a siege): clears 2 Obligation.</li>
-<li><strong>Major task</strong> (assassinate a rival, broker a treaty): clears 3+ Obligation.</li>
-</ul>
-<p>Each task becomes a story hook. Refusing a task when Obligation is full may turn the patron into a rival or enemy.</p>
-</section>
-<section class="level3" id="benefits-of-terrestrial-patrons">
-<h4 id="followers-assets-heading-14">Benefits of Terrestrial Patrons</h4>
-<ul>
-<li>No XP cost for favors — only Obligation.</li>
-<li>Access to Assets, Strings, and Followers you could not otherwise afford.</li>
-<li>Patrons escalate with your tier: a Tier I patron offers local favors; a Tier III patron offers regional power.</li>
-</ul>
-</section>
-</section>
-<section class="level2" id="player-trusts">
-<h3 id="followers-assets-heading-15">Player Trusts</h3>
-<p>A Trust is a shared pool of XP that players contribute to, used to acquire and maintain party-owned Assets and Followers. Trusts represent a collective enterprise — a mercenary company, a trading guild, a spy network, a religious order.</p>
-<section class="level3" id="forming-a-trust">
-<h4 id="followers-assets-heading-16">Forming a Trust</h4>
-<p>Any player may contribute XP to the Trust pool. Contributions are voluntary and cannot be withdrawn. The Trust has no individual owner; spending from the pool requires majority agreement.</p>
-</section>
-<section class="level3" id="what-a-trust-can-buy">
-<h4 id="followers-assets-heading-17">What a Trust Can Buy</h4>
-<div class="table-wrap">
-<div class="table-scroll"><table>
-<thead>
-<tr><th>Cost</th><th>Benefit</th></tr>
-</thead>
-<tbody>
-<tr><td><span class="badge badge-gold">4 XP</span></td><td>Minor Asset (shared safehouse, workshop, contact network).</td></tr>
-<tr><td><span class="badge badge-gold">8 XP</span></td><td>Standard Asset (guild charter, spy ring, fortress lease).</td></tr>
-<tr><td><span class="badge badge-gold">9 XP</span></td><td>Follower (Cap 3, loyal to the Trust, not any single PC).</td></tr>
-</tbody>
-</table></div>
-</div>
-<p>Assets and Followers acquired through a Trust belong to the party as a whole. Any member may activate them (spending their own Boons).</p>
-</section>
-<section class="level3" id="upkeep-and-delegation">
-<h4 id="followers-assets-heading-18">Upkeep and Delegation</h4>
-<p>Each downtime, the Trust must pay upkeep for its Assets and Followers using the standard rules — Efficient upkeep of max(1, cost ÷ 3) in XP, or 1 XP and a scene, per asset or follower). Alternatively, the Trust may delegate upkeep to a Cap 5 Follower:</p>
-<ul>
-<li>The Cap 5 follower can manage up to 4 Assets (or any combination of Assets and Followers totaling 4 slots).</li>
-<li>The follower's own upkeep covers the delegated Assets — no separate XP cost.</li>
-<li>Risk: If the follower becomes Compromised (disloyal, captured, or killed), all delegated Assets become Neglected or are lost until the follower is restored.</li>
-</ul>
-</section>
-<section class="level3" id="dissolving-a-trust">
-<h4 id="followers-assets-heading-19">Dissolving a Trust</h4>
-<p>If the party disbands, remaining XP in the pool is lost. Assets may be transferred to individual characters who pay the XP cost (or accept Obligation to a Terrestrial Patron to cover the difference).</p>
-</section>
-</section>
+<h3>Terrestrial Patrons and Player Trusts</h3>
+<p>Worldly patrons (who grant favors for Obligation) and Player Trusts (shared group holdings) are in the Player's Guide (Assets and Followers).</p>
 <section class="level2" id="followers-vs-assets-vs-patrons-vs-trusts">
 <h3 id="followers-assets-heading-20">Followers vs. Assets vs. Patrons vs. Trusts</h3>
 <div class="table-wrap">
@@ -243,11 +186,5 @@
 </table></div>
 </div>
 <p class="text-sm text-muted">Note: in the source PDF this comparison is a four-column table whose rows were flattened and hyphen-wrapped by text extraction (e.g., "Personal sup-port," "Emotional, nar-rative"). The table above reconstructs the original row/column structure from those fragments.</p>
-</section>
-<section class="level2" id="high-tier-play-followers-assets">
-<h3 id="followers-assets-heading-21">High-Tier Play</h3>
-<p>As characters advance, Followers, Assets, Patrons, and Trusts become increasingly important. Higher-tier Talents and Assets consume Boons, forcing players to choose between immediate success and long-term influence.</p>
-<p>At Tier III and above, your personal dice pool may be maxed, but a Cap 3 Follower adds +3 to assist rolls, and a Major Asset can shift the outcome of a scene without a roll.</p>
-<blockquote>Victory is no longer just surviving the roll. It is choosing which parts of the world move when you do.</blockquote>
 </section>
 </section></div><p>Continue: <a href="travel.html">Travel framework</a></p></main></body></html>

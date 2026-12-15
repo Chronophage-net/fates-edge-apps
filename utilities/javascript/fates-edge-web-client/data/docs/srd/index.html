@@ -14,12 +14,19 @@
 .srd-book table { border-collapse: collapse; width: 100%; font-size: .95rem; }
 .srd-book th, .srd-book td { border: 1px solid var(--border, #c7bca4); padding: .5rem; text-align: start; }
 .srd-book .table-scroll { overflow-x: auto; margin: 1.5rem 0; }
+.srd-book #complexity-guide { background: rgba(201,158,65,.12); padding: .8rem 1.2rem; border-inline-start: .35rem solid var(--gold, #997623); }
+.srd-book #complexity-guide p:first-child strong { display:block; font-size:1.35em; }
 .srd-book blockquote { border-inline-start: 3px solid var(--gold, #997623); padding-inline-start: 1rem; margin: 1.5rem 0; }
 .srd-book :target { scroll-margin-top: 2rem; }
 .srd-book .chapter-label { font-family: system-ui, sans-serif; letter-spacing: .06em; color: var(--text2, #6b5c3e); }
 @media (max-width: 600px) { .srd-book { padding: 1rem; } .srd-book h1 { font-size: 1.8rem; } }
 @media print { .srd-book { max-width: none; --text: #000; --text2: #333; --bg: #fff; --bg2: #fff; --gold: #000; --border: #777; color: black; background: white; } .srd-book nav { display: none; } .srd-book h2 { break-after: avoid; } }
-</style></head><body><main class="srd-book" id="main-content"><p class="chapter-label">FATE’S EDGE · SYSTEM REFERENCE DOCUMENT</p><h1>Start here: the core mechanic</h1><p>Fate’s Edge is a tabletop roleplaying game about what people attempt, what they achieve, and what their actions set in motion. One person acts as Game Master (GM), presenting the world and its responses; the other players describe their characters’ intentions and approaches. Start with the quickstart below, then read the full resolution procedure. The same procedure supports a fight, a negotiation, a journey, or a magical working.</p><aside class="reading-guide"><h2>How to read this book</h2><p>You do not need to memorize this reference. Learn the core loop, create a character, and look up a subsystem when it enters play. Difficulty Value (DV), Position, Boons, and Story Beats (SB) recur throughout the book; the quickstart introduces them below.</p><ol><li><strong>Everyone:</strong> read this opening chapter and its example of play.</li><li><strong>Players:</strong> continue to <a href="characters.html">Character Creation</a>, then <a href="combat.html">equipment and combat</a>. Consult <a href="talents.html">talents</a> and <a href="magic.html">magic</a> for your chosen character.</li><li><strong>Game Masters:</strong> read <a href="running-the-game.html">Running the Game</a>. Keep the <a href="quick-reference.html">table reference</a> nearby during play.</li><li><strong>When needed:</strong> open <a href="crafting.html">crafting</a>, <a href="followers-and-assets.html">followers and assets</a>, or <a href="travel.html">travel</a>. Read <a href="optional-tools.html">optional campaign tools</a> before using them.</li></ol><p><strong>What changed in this edition?</strong> Organization, navigation, and explanatory introductions. The rule text, costs, limits, examples, and tables are preserved. A separate reference page is not a waiver of a rule: use each subsystem’s own applicability and requirements. The <a href="license.html">existing licensing notices</a> still apply.</p><p>Headings use descriptive names consistently. For citations to numbered sections in an earlier edition, use the <a href="legacy-references.html">section-number concordance</a>.</p></aside><nav aria-label="SRD chapters"><a href="index.html">Start here: the core mechanic</a><a href="characters.html">Character creation and advancement</a><a href="talents.html">Talent reference</a><a href="combat.html">Equipment, combat, and recovery</a><a href="crafting.html">Crafting: projects and upkeep</a><a href="magic.html">Magic: choosing and using a path</a><a href="tags.html">Magic tags and effects</a><a href="rites-and-summoning.html">Rites, invokers, and summoning</a><a href="followers-and-assets.html">Followers and assets</a><a href="travel.html">Travel framework</a><a href="running-the-game.html">Running the game</a><a href="optional-tools.html">Optional campaign tools</a><a href="examples.html">Character builds and spell examples</a><a href="quick-reference.html">Tables for use during play</a><a href="legacy-references.html">Earlier section numbers</a><a href="license.html">License</a><a href="complete.html">Complete reference</a></nav><nav aria-label="On this page"><strong>On this page</strong><br><a href="#quickstart">Quickstart</a><a href="#core-principles">Core Principles</a><a href="#core-mechanic">Core Mechanic</a><a href="#the-resolution-loop">The Resolution Loop</a><a href="#difficulty-values-dv">Difficulty Values (DV)</a><a href="#core-mechanic-position-and-effect">Position &amp; Effect</a><a href="#assistance">Assistance</a><a href="#maximum-dice-pool">Maximum Dice Pool</a><a href="#critical-success">Critical Success</a><a href="#core-mechanic-outcome-matrix">Outcome Matrix</a><a href="#core-mechanic-boons-player-resource">Boons (Player Resource)</a><a href="#core-mechanic-story-beats-gm-resource">Story Beats (GM Resource)</a><a href="#npcs-and-resources">NPCs and Resources</a><a href="#npc-special-abilities-as-sb-spends">NPC Special Abilities as SB Spends</a><a href="#core-mechanic-fatigue-and-harm">Fatigue and Harm</a><a href="#wards-and-traps">Wards and Traps</a></nav><div data-srd-rules><section class="level1 unnumbered" id="quickstart">
+</style></head><body><main class="srd-book" id="main-content"><span id="common-traps"></span><span id="five-checks-before-spending"></span><span id="gm-guidelines-for-timers-and-sb"></span><span id="player-managed-modules"></span><span id="price-by-weight"></span><span id="story-beat-spend-guidance"></span><span id="when-to-spend-and-when-to-bank"></span><span id="who-marks-what"></span><span id="worked-example-the-bell-at-the-floodgate"></span><p class="chapter-label">FATE’S EDGE · SYSTEM REFERENCE DOCUMENT</p><h1>Start here: the core mechanic</h1><p>Fate’s Edge is a tabletop roleplaying game about what people attempt, what they achieve, and what their actions set in motion. One person acts as Game Master (GM), presenting the world and its responses; the other players describe their characters’ intentions and approaches. Start with the quickstart below, then read the full resolution procedure. The same procedure supports a fight, a negotiation, a journey, or a magical working.</p><blockquote id="complexity-guide"><p><strong>Choose your complexity.</strong> The same party can include a child playing a fighter and an experienced player running an Invoker-Summoner. Choose how many decisions you enjoy. Any of these characters can grow into a veteran.</p>
+<p><strong>1. Fighter, first game.</strong> “I stand between my friend and the bear.” Ask, “Do you want to hit the bear or guard your friend?” Start with the 32 XP fighter. For a basic strike, hand them five dice (Body 3 + Melee 2) before modifiers. Count 6 to 9 as one success and 10 as two. Point out every 1 to the GM. A helper can read the Armor table while the player marks Fatigue.</p>
+<p><strong>2. Team player.</strong> A protector watches one ally. A rogue watches for the opening a successful Protect creates. Write that trigger on a card.</p>
+<p><strong>3. One extra system.</strong> Try a Cantor tracking repeated Songs and Corruption, an Invoker watching a Symbol and Obligation, or a Summoner directing one spirit and marking Leash.</p>
+<p><strong>4. Invoker-Summoner.</strong> Keep a Patron card and a spirit card. “Can my spirit hold the gate while I perform a Rite?” Check the command, the spirit’s limits and the time the Rite needs. Track the Symbol and Obligation separately from binding, commands and Leash. Both paths share your normal actions. Start with a Patron’s Symbol, Pact-Whisperer and Lesser Pactwright (8 XP total for access).</p>
+</blockquote><aside class="reading-guide"><h2>How to read this book</h2><p>You do not need to memorize this reference. Learn the core loop, create a character, and look up a subsystem when it enters play. Difficulty Value (DV), Position, Boons, and Story Beats (SB) recur throughout the book; the quickstart introduces them below.</p><ol><li><strong>Everyone:</strong> read this opening chapter and its example of play.</li><li><strong>Players:</strong> continue to <a href="characters.html">Character Creation</a>, then <a href="combat.html">equipment and combat</a>. Consult <a href="talents.html">talents</a> and <a href="magic.html">magic</a> for your chosen character.</li><li><strong>Game Masters:</strong> read <a href="running-the-game.html">Running the Game</a>. Keep the <a href="quick-reference.html">table reference</a> nearby during play.</li><li><strong>When needed:</strong> open <a href="followers-and-assets.html">followers and assets</a>, or <a href="travel.html">travel</a>. Crafting and the optional campaign tools (the Deck of Consequences, the Crown Spread) are in the <a href="../players-guide/Players-_-Guide-_-18a-_-Gear-_-Magic-_-Items-_-and-_-Crafting.html">Player&rsquo;s Guide</a> and <a href="../gm-guide/GM-_-Guide-_-12-_-Advanced-_-GM-_-Techniques.html">GM Guide</a>.</li></ol><p><strong>What changed in this edition?</strong> This edition clarifies adversary Fatigue, Shove and Story Beat attacks. The Talents chapter includes core options grouped by character concept. A separate reference page is not a waiver of a rule: use each subsystem’s own applicability and requirements. The <a href="license.html">existing licensing notices</a> still apply.</p><p>Headings use descriptive names consistently. For citations to numbered sections in an earlier edition, use the <a href="legacy-references.html">section-number concordance</a>.</p></aside><nav aria-label="SRD chapters"><a href="index.html">Start here: the core mechanic</a><a href="characters.html">Character creation and advancement</a><a href="talents.html">Talent reference</a><a href="combat.html">Equipment, combat, and recovery</a><a href="magic.html">Magic: choosing and using a path</a><a href="tags.html">Magic tags and effects</a><a href="rites-and-summoning.html">Rites, invokers, and summoning</a><a href="followers-and-assets.html">Followers and assets</a><a href="travel.html">Travel framework</a><a href="running-the-game.html">Running the game</a><a href="examples.html">Character builds and spell examples</a><a href="quick-reference.html">Tables for use during play</a><a href="legacy-references.html">Earlier section numbers</a><a href="license.html">License</a><a href="complete.html">Complete reference</a></nav><nav aria-label="On this page"><strong>On this page</strong><br><a href="#quickstart">Quickstart</a><a href="#core-principles">Core Principles</a><a href="#core-mechanic">Core Mechanic</a><a href="#the-resolution-loop">The Resolution Loop</a><a href="#difficulty-values-dv">Difficulty Values (DV)</a><a href="#core-mechanic-position-and-effect">Position &amp; Effect</a><a href="#assistance">Assistance</a><a href="#maximum-dice-pool">Maximum Dice Pool</a><a href="#critical-success">Critical Success</a><a href="#core-mechanic-outcome-matrix">Outcome Matrix</a><a href="#core-mechanic-boons-player-resource">Boons (Player Resource)</a><a href="#core-mechanic-story-beats-gm-resource">Story Beats (GM Resource)</a><a href="#npcs-and-resources">NPCs and Resources</a><a href="#npc-special-abilities-as-sb-spends">NPC Special Abilities as SB Spends</a><a href="#core-mechanic-fatigue-and-harm">Fatigue and Harm</a><a href="#wards-and-traps">Wards and Traps</a></nav><div data-srd-rules><section class="level1 unnumbered" id="quickstart">
 <h2 class="unnumbered">Quickstart</h2>
 <section class="level2 unnumbered" id="the-core-loop-in-brief">
 <h3 class="unnumbered">The Core Loop in Brief</h3>
@@ -142,20 +149,6 @@ hide.”</p></li>
 <p><strong>Lines.</strong> A Line is a hard boundary: content that will not appear in the game at all. Examples: “No sexual violence,” “No harm to children,” “No body horror.” Before the campaign or a session, players name their Lines. The GM and group honor them completely.</p>
 <p><strong>Veils.</strong> A Veil is a soft boundary: content that can happen off screen or fade to black. The event is acknowledged but not described in detail. Example: “A romantic scene can happen, but fade to black before it becomes explicit.” Veils allow the story to acknowledge mature themes without forcing players to roleplay through them.</p>
 </section>
-<section class="level2" id="player-managed-modules">
-<h3>Player-Managed Modules</h3>
-<p>Players track their character-facing resources to reduce GM overhead and keep play flowing:</p>
-<ul>
-<li>Obligation (per Patron, marked when Rites are invoked/pushed).</li>
-<li>Corruption Timer (for Cantors, marked when pushing Songs or GM spends SB on occult actions).</li>
-<li>Leash (for Summoners, marked when spirits take harm, act against nature, split focus, or cross wards).</li>
-<li>Asset States (Symbol/Item condition: Maintained, Neglected, or Compromised).</li>
-</ul>
-<p>GMs retain all world-facing elements: Timers, NPCs, faction moves, Patron intrusions, and narrative consequences. Why this matters: when players manage their own modules, the GM spends less time bookkeeping and more time driving the story. Always verify player tracking at scene start/end.</p>
-<div class="panel panel-purple">
-<p><strong>Design Note.</strong> This rule prevents “GM as auditor” syndrome. If a player forgets to track a module, the GM does not correct it mid-scene — instead, note it for downtime resolution. Trust fosters faster play.</p>
-</div>
-</section>
 <section class="level2" id="what-is-fates-edge">
 <h3>What Is Fate’s Edge?</h3>
 <p>Fate’s Edge is a narrative-first tabletop roleplaying system in which failure feeds the story as surely as success does. The dice decide whether you get what you wanted, and every 1 they show hands the GM something to spend.</p>
@@ -236,15 +229,6 @@ hide.”</p></li>
 <li>Repetition rule: the same action with the same stakes in the same scene cannot award another Boon.</li>
 </ul>
 </section>
-<section class="level2" id="gm-guidelines-for-timers-and-sb">
-<h3>GM Guidelines for Timers and SB</h3>
-<p>To keep the game flowing and avoid overwhelming the table:</p>
-<ul>
-<li><strong>Timer Load (recommendation):</strong> As a table-speed recommendation, keep no more than three timers active in the shared play space at a time. Between scenes or encounters, swap which timers are active; keep unresolved timers in your notes and bring them back when relevant. Do not advance an inactive timer unless an established event calls for it. Advanced options may use more when simultaneous timers create meaningful choices.</li>
-<li><strong>SB Banking:</strong> At scene end aim to carry at most 2 SB at Tier I, 3 at Tier II and 4 at Tier III or higher. The GM may carry over up to 4 SB total. See <a href="index.html#story-beat-spend-guidance">Story Beat Spend Guidance</a>.</li>
-<li><strong>Terminology:</strong> Call this outcome “Success with SB”, not a success with a penalty — the name emphasizes the narrative opportunity the SB creates.</li>
-</ul>
-</section>
 <section class="level2" id="fail-forward-every-roll-matters">
 <h3>Fail Forward: Every Roll Matters</h3>
 <ul>
@@ -264,8 +248,8 @@ hide.”</p></li>
 </section>
 <section class="level2" id="can-i-roll-fewer-dice-no">
 <h3>Can I Roll Fewer Dice? No!</h3>
-<p>Never reduce a player’s dice pool. A player who asks to roll fewer dice to avoid Story Beats misunderstands the system. In Fate’s Edge, a 1 is narrative fuel, not a failure. Reducing dice pools breaks the math: Boons become scarce, SB dry up, and the player’s investment is undermined.</p>
-<p>If you want tension, use Position, DV, Timers, and SB — never reduce the player’s dice pool. They earned those dice. Let them roll them.</p>
+<p>A player never chooses to roll fewer dice. A player who asks to roll fewer dice to avoid Story Beats misunderstands the system. In Fate’s Edge, a 1 is narrative fuel, not a failure. Shrinking a pool to dodge 1s breaks the math: Boons become scarce, SB dry up, and the player’s investment is undermined.</p>
+<p>This rule governs what a player may choose; it does not apply to penalties. Fatigue, conditions, and stated costs that take dice away apply normally. If you want tension, use Position, DV, Timers, and SB. They earned those dice. Let them roll them.</p>
 </section>
 </section><section class="level1" id="core-mechanic">
 <h2>Core Mechanic</h2>
@@ -427,56 +411,8 @@ number instead of describing the swing.</p>
 <section class="level2" id="core-mechanic-story-beats-gm-resource">
 <h3>Story Beats (GM Resource)</h3>
 <p>Every 1 on a player’s dice gives the GM 1 Story Beat (SB). Count the original 1 even if rerolled. A new 1 counts again. Set these SB aside until the roll and its immediate resistance decisions are resolved. Then add them to the available pool. For simultaneous responses, finish the whole group first and apply the restrictions under <a href="running-the-game.html#npc-resistance-procedure">Area pressure</a> in NPC Templates.</p>
-<section class="level3" id="story-beat-spend-guidance">
-<h4>Story Beat Spend Guidance</h4>
-<p>Start with the decision the players face. The thief opens the gate and rolls a 1. The gate opens. A dog picks up the thief’s scent on the latch. Who will lead it away while the others cross?</p>
-<p>A Success with SB keeps the full intent achieved. If the intent was to cross unseen, let everyone cross unseen. The dog can find a trail later. Leave a Clean Success alone. On a Partial, give the agreed progress, apply the stated cost and award the usual Boon subject to its limits. If the cost was a raised alarm, the alarm has already sounded. Bank any SB for a different consequence.</p>
-<section class="level4" id="who-marks-what">
-<h5>Who marks what?</h5>
-<p><strong>The GM</strong> runs world Timers, including an enemy ritual, a frightened crowd, a parley or a journey. Show the trigger and what happens when the Timer fills. Count an event once. A scripted bell that advances the ritual needs no SB. A player Progress Timer advances by its own rules.</p>
-<p><strong>Players</strong> track Obligation, Corruption, Leash, Mental Strain and Identity Strain when those modules apply. The GM describes the pressure. The player chooses how to respond and records any required cost. A spend triggers a mark directly only where a rule says so. Resolve mandatory effects at their stated time. Check the sheets together at scene boundaries. Note overlooked entries for downtime rather than interrupting play to audit them.</p>
-<p><strong>Asset owners</strong> record the state the fiction and rules establish. Use Maintained, Neglected or Compromised for the items described in <a href="index.html#player-managed-modules">Player-Managed Modules</a>. Holdings use the separate <a href="followers-and-assets.html#asset-status">Asset Status</a> track in Followers and Assets. A trace leading to a safe house gives its owner a reason to act. It does not by itself change the house’s Status. For threats to established interests, see <a href="index.html#the-weight-of-power">The Weight of Power</a> below.</p>
-</section>
-<section class="level4" id="price-by-weight">
-<h5>Price by weight.</h5>
-<p>Choose one effect from the <a href="running-the-game.html#sb-spend-menu">SB Spend Menu</a> in Complications and Timers. Use a printed move’s own price, targets, timing and defenses when available. The examples on each line are alternatives.</p>
-<ul>
-<li><p><strong>1 SB, minor pressure.</strong> Leave a trace, advance a relevant four- or six-segment Timer by one, or worsen Position by one step for an upcoming test.</p></li>
-<li><p><strong>2 SB, moderate setback.</strong> Raise the alarm, take away cover, briefly separate allies or introduce a lesser foe.</p></li>
-<li><p><strong>3 SB, serious trouble.</strong> Bring reinforcements, disable key gear temporarily or advance an established campaign Timer.</p></li>
-<li><p><strong>4+ SB, major turn.</strong> Spring a prepared trap, bring in an authority or transform the scene. A rising tide can put every low route underwater. Any additional Timer tick needs its own trigger or spend.</p></li>
-</ul>
-</section>
-<section class="level4" id="when-to-spend-and-when-to-bank">
-<h5>When to spend and when to bank.</h5>
-<p>Let the party breathe while they have control. As pressure builds, spend 1 or 2 SB to show a threat taking shape. At the climax, spend 3 or 4 when that threat can act. A trace can lead a patrol to the gate. If the party erases the trail, honor that work. Find another opening or keep the Beats.</p>
-<p>The base scene budget is 4 plus the highest character Tier. The maximum is 12 SB in a standard scene and 16 in a climax. At scene end, aim to carry at most 2 SB at Tier I, 3 at Tier II and 4 at Tier III or higher. These are pacing targets. The GM may carry over up to 4 SB total, including any committed Beats. See <a href="running-the-game.html#limits-on-sb-per-scene">Limits on SB per Scene</a>.</p>
-</section>
-<section class="level4" id="five-checks-before-spending">
-<h5>Five checks before spending.</h5>
-<ol>
-<li><p><strong>What did they win?</strong> Say it aloud. Keep the result, Position, DV and damage of a resolved roll intact.</p></li>
-<li><p><strong>Has this already been paid for?</strong> Check the declared stakes, the Partial’s cost and any automatic trigger before charging SB.</p></li>
-<li><p><strong>How can they respond?</strong> Show danger and allow intervention before serious or irreversible loss unless they knowingly accepted that risk. A spend alone cannot declare a character dead or erase a purchased interest.</p></li>
-<li><p><strong>What matters now?</strong> If the ritual is the danger, show the next verse beginning. Shift pressure among exposed characters and interests as the fiction allows.</p></li>
-<li><p><strong>What can happen next?</strong> Name a choice this spend opens or a threat it brings closer. If nothing changes, bank the Beats.</p></li>
-</ol>
-</section>
-<section class="level4" id="common-traps">
-<h5>Common traps.</h5>
-<p>Saving every Beat for the finale gives the players little warning. Repeatedly singling out one character can leave that player with no useful choices. Show the first sign early and let another character intervene. When Harm fits, use the attack or hazard procedure, including any defense and armor. Four SB cannot simply be exchanged for four Harm. See <a href="running-the-game.html#adversary-attacks">Adversary Attacks and Player Defenses</a>.</p>
-</section>
-</section>
-<section class="level3" id="worked-example-the-bell-at-the-floodgate">
-<h4>Worked Example: The Bell at the Floodgate</h4>
-<p>The cult’s ritual stands at 3/6. At six the floodgate opens. The GM has 0 SB left. The party must free the captives and stop the chant. Everyone knows the watch captain is on her way and that the next bell advances the ritual once.</p>
-<p><strong>The ward.</strong> The Runekeeper seals the side door against the cultists with a Clean Success. It stays sealed. The GM gains and spends nothing.</p>
-<p><strong>The crowd.</strong> The summoner frees the captives on a Success with SB. Two dice show 1. After resolution the GM gains 2 SB and spends 1 on a trace. Wet footprints lead from the cells to the quay. The captives are free. The GM has 1 SB left.</p>
-<p><strong>The choice.</strong> A watch scout follows the prints. The summoner could escort the crowd personally. Instead, in the next exchange, the summoner uses a Quick Command to send a willing spirit ahead as a guide while the summoner works the winch. Both take significant actions. The player marks one mandatory split-focus tick on the Leash as soon as both have acted. The trace itself cost no Leash. See <a href="rites-and-summoning.html#ticking-the-leash">Ticking the Leash</a> in Summoning.</p>
-<p><strong>The bell.</strong> The bell sounds. Its announced trigger advances the ritual to 4/6. Across two resolved actions the players roll three more 1s in total. The bank rises from 1 to 4. The GM spends 1 to advance the chant to 5/6 as the chorus takes up the refrain. The remaining 3 bring the captain’s reinforcements to the quay. The bank is empty.</p>
-<p><strong>The next decision.</strong> The door holds and the captives are out. With one verse left, who will interrupt the chorus while the others keep the watch talking? Had the GM spent all 4 SB on the captain taking command of the entire harbor instead, the ritual would still stand at 4/6.</p>
-<p><strong>End-of-scene check.</strong> What changed on the Timers, and what can the players do now? If only Harm changed, look for a promise, a route or a witness that could matter next. A quiet scene can end with the clocks untouched.</p>
-</section>
+<p>Spend menus by scene type, with guidance on pacing Story Beats, are in the GM Guide (Managing Resources).</p>
+<p><strong>Buying an attack.</strong> Use the printed move first. For new attacks use 1 SB for a routine Harm 1 or 2 hit, 2 SB for a heavy Harm 3 hit and 3 SB for a warned Harm 4 hit. Reserve 4 or 5 SB for a single defining Signature on a TL 5+ foe, such as a major area threat. A shove, lost route or disarm can be worth more than another hit. Set one price for the move and state its defense before anyone rolls.</p>
 <section class="level3 unnumbered" id="the-weight-of-power">
 <h4>The Weight of Power (Optional)</h4>
 <p>At Tiers I and II, use ordinary Story Beat consequences. At Tier III, the group may introduce assignment for holdings and local alliances. At Tiers IV and V, use it for institutions, networks, and legacies as their reach grows. Tier changes who can be affected. The usual SB prices and limits still apply.</p>
@@ -487,12 +423,8 @@ number instead of describing the swing.</p>
 </section>
 <section class="level2" id="npcs-and-resources">
 <h3>NPCs and Resources</h3>
-<p>Non-player characters do not track Fatigue or Boons. If an ability would cause an NPC to lose these resources, convert it into a narrative consequence:</p>
-<ul>
-<li>Instead of “loses 1 Boon” → “hesitates – loses next action”.</li>
-<li>Instead of “marks 1 Fatigue” → “staggers – next attack at Desperate Position”.</li>
-<li>Instead of “loses 1 Boon and marks 1 Fatigue” → “drops weapon (disarmed) and stumbles back one range band”.</li>
-</ul>
+<p>The GM tracks adversary Fatigue and Resilience. Use the listed Fatigue capacity, otherwise the governing Attribute or Threat Level band. Adversaries have no Boons or player Harm track. If an effect removes a Boon, describe a fitting setback such as a moment of hesitation. If it also inflicts Fatigue, mark that Fatigue normally. See <a href="running-the-game.html#npc-fatigue-procedure">adversary damage and overflow</a>.</p>
+<p><strong>Which rule applies?</strong> Use the SRD for shared procedures and the full Player's Guide entry for a talent's trigger, cost and limits. The GM Guide explains how to run those procedures. A specific creature entry overrides its Threat Level defaults. A selected expansion overrides a general rule only within its stated scope. Use the catalog for options omitted from the books. When a summary or data field conflicts with a full rule, follow the full rule. An example build records a choice, not a restriction on other builds.</p>
 </section>
 <section class="level2" id="npc-special-abilities-as-sb-spends">
 <h3>NPC Special Abilities as SB Spends</h3>

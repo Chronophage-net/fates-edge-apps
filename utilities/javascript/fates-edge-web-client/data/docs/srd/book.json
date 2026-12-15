@@ -26,11 +26,6 @@
       "title": "Equipment, combat, and recovery"
     },
     {
-      "file": "crafting.html",
-      "label": "Reference",
-      "title": "Crafting: projects and upkeep"
-    },
-    {
       "file": "magic.html",
       "label": "Reference",
       "title": "Magic: choosing and using a path"
@@ -61,11 +56,6 @@
       "title": "Running the game"
     },
     {
-      "file": "optional-tools.html",
-      "label": "Reference",
-      "title": "Optional campaign tools"
-    },
-    {
       "file": "examples.html",
       "label": "Reference",
       "title": "Character builds and spell examples"
@@ -89,6 +79,16 @@
       "file": "complete.html",
       "label": "Appendix",
       "title": "Complete reference"
+    },
+    {
+      "file": "crafting.html",
+      "label": "Moved",
+      "title": "Crafting (moved to the Player’s Guide)"
+    },
+    {
+      "file": "optional-tools.html",
+      "label": "Moved",
+      "title": "Optional campaign tools (moved to the GM Guide)"
     }
   ]
 }

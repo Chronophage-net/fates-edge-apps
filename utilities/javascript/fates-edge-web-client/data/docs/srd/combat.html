@@ -14,12 +14,14 @@
 .srd-book table { border-collapse: collapse; width: 100%; font-size: .95rem; }
 .srd-book th, .srd-book td { border: 1px solid var(--border, #c7bca4); padding: .5rem; text-align: start; }
 .srd-book .table-scroll { overflow-x: auto; margin: 1.5rem 0; }
+.srd-book #complexity-guide { background: rgba(201,158,65,.12); padding: .8rem 1.2rem; border-inline-start: .35rem solid var(--gold, #997623); }
+.srd-book #complexity-guide p:first-child strong { display:block; font-size:1.35em; }
 .srd-book blockquote { border-inline-start: 3px solid var(--gold, #997623); padding-inline-start: 1rem; margin: 1.5rem 0; }
 .srd-book :target { scroll-margin-top: 2rem; }
 .srd-book .chapter-label { font-family: system-ui, sans-serif; letter-spacing: .06em; color: var(--text2, #6b5c3e); }
 @media (max-width: 600px) { .srd-book { padding: 1rem; } .srd-book h1 { font-size: 1.8rem; } }
 @media print { .srd-book { max-width: none; --text: #000; --text2: #333; --bg: #fff; --bg2: #fff; --gold: #000; --border: #777; color: black; background: white; } .srd-book nav { display: none; } .srd-book h2 { break-after: avoid; } }
-</style></head><body><main class="srd-book" id="main-content"><p class="chapter-label">FATE’S EDGE · SYSTEM REFERENCE DOCUMENT</p><h1>Equipment, combat, and recovery</h1><p>Combat applies the core mechanic to immediate danger. Equipment tells you what your character brings; Action Economy explains a turn; Combat handles the situation around that turn; Health, Fatigue, and Harm explains its consequences. Detailed crafting projects have their own reference.</p><nav aria-label="SRD chapters"><a href="index.html">Start here: the core mechanic</a><a href="characters.html">Character creation and advancement</a><a href="talents.html">Talent reference</a><a href="combat.html">Equipment, combat, and recovery</a><a href="crafting.html">Crafting: projects and upkeep</a><a href="magic.html">Magic: choosing and using a path</a><a href="tags.html">Magic tags and effects</a><a href="rites-and-summoning.html">Rites, invokers, and summoning</a><a href="followers-and-assets.html">Followers and assets</a><a href="travel.html">Travel framework</a><a href="running-the-game.html">Running the game</a><a href="optional-tools.html">Optional campaign tools</a><a href="examples.html">Character builds and spell examples</a><a href="quick-reference.html">Tables for use during play</a><a href="legacy-references.html">Earlier section numbers</a><a href="license.html">License</a><a href="complete.html">Complete reference</a></nav><nav aria-label="On this page"><strong>On this page</strong><br><a href="#equipment">Equipment</a><a href="#action-economy">Action Economy</a><a href="#combat">Combat</a><a href="#health-fatigue-harm">Health, Fatigue, and Harm</a></nav><div data-srd-rules><section class="level1" id="equipment">
+</style></head><body><main class="srd-book" id="main-content"><span id="enchantment-limits"></span><span id="equipment-condition"></span><span id="equipment-heading-11"></span><span id="equipment-heading-12"></span><span id="equipment-heading-13"></span><span id="equipment-heading-14"></span><span id="equipment-heading-15"></span><span id="equipment-heading-16"></span><span id="equipment-heading-17"></span><span id="magical-items-enchantments"></span><span id="removing-an-enchantment"></span><span id="repair"></span><span id="sample-enchantments"></span><span id="weapon-and-armor-acquisition"></span><p class="chapter-label">FATE’S EDGE · SYSTEM REFERENCE DOCUMENT</p><h1>Equipment, combat, and recovery</h1><p>Combat applies the core mechanic to immediate danger. Equipment tells you what your character brings; Action Economy explains a turn; Combat handles the situation around that turn; Health, Fatigue, and Harm explains its consequences. Crafting projects are in the Player&#x27;s Guide.</p><nav aria-label="SRD chapters"><a href="index.html">Start here: the core mechanic</a><a href="characters.html">Character creation and advancement</a><a href="talents.html">Talent reference</a><a href="combat.html">Equipment, combat, and recovery</a><a href="magic.html">Magic: choosing and using a path</a><a href="tags.html">Magic tags and effects</a><a href="rites-and-summoning.html">Rites, invokers, and summoning</a><a href="followers-and-assets.html">Followers and assets</a><a href="travel.html">Travel framework</a><a href="running-the-game.html">Running the game</a><a href="examples.html">Character builds and spell examples</a><a href="quick-reference.html">Tables for use during play</a><a href="legacy-references.html">Earlier section numbers</a><a href="license.html">License</a><a href="complete.html">Complete reference</a></nav><nav aria-label="On this page"><strong>On this page</strong><br><a href="#equipment">Equipment</a><a href="#action-economy">Action Economy</a><a href="#combat">Combat</a><a href="#health-fatigue-harm">Health, Fatigue, and Harm</a></nav><div data-srd-rules><section class="level1" id="equipment">
 <h2>Equipment</h2>
 <section class="level2" id="weapons-by-weight-class">
 <h3 id="equipment-heading-1">Weapons by Weight Class</h3>
@@ -166,59 +168,8 @@
 <li><strong>Empty (4 segments, the timer is full):</strong> the party has run out of a critical resource (GM chooses), and each character takes Harm 1 per day from starvation, thirst or exposure until it is resolved.</li>
 </ul>
 </section>
-<section class="level2" id="equipment-condition">
-<h3 id="equipment-heading-11">Equipment Condition</h3>
-<p>All gear can become Neglected or Compromised.</p>
-<ul>
-<li><strong>Neglected:</strong> Weapons suffer –1 die on attack rolls; armor conversion worsens by one step (e.g., Light behaves as None). Neglected gear is usable but unreliable.</li>
-<li><strong>Compromised:</strong> Weapons suffer –2 dice on attack rolls; armor provides no conversion (all Harm applies directly). Compromised gear is barely functional.</li>
-</ul>
-<section class="level3" id="repair">
-<h4 id="equipment-heading-12">Repair</h4>
-<ul>
-<li>Neglected → Functional: Requires a short rest (1 hour) and access to basic tools.</li>
-<li>Compromised → Neglected: Requires a scene of dedicated work (Craft test, DV 3) or a visit to a smith.</li>
-<li>Compromised → Functional: Requires significant downtime (a full day) and a successful Craft test (DV 4) or a professional smith.</li>
-<li>Enchanted items require the same repairs; enchantments are inactive while the item is Compromised.</li>
-</ul>
-</section>
-</section>
-<section class="level2" id="magical-items-enchantments">
-<h3 id="equipment-heading-13">Magical Items (Enchantments)</h3>
-<p>An enchantment is a <strong>Wonder</strong> laid into an item you already own: it is priced, made and maintained exactly like any other Wonder (see 6.9.5 and 6.9.6) — XP and Obligation when it is made, a place among your three attunements, and upkeep each downtime. Because the item already exists, the Project Timer is [4] or [6] rather than [6]–[10]. Each enchantment counts toward the item's enchantment limit.</p>
-<section class="level3" id="enchantment-limits">
-<h4 id="equipment-heading-14">Enchantment Limits</h4>
-<ul>
-<li>Light item: maximum 1 enchantment.</li>
-<li>Medium item: maximum 2 enchantments.</li>
-<li>Heavy item: maximum 3 enchantments.</li>
-</ul>
-</section>
-<section class="level3" id="sample-enchantments">
-<h4 id="equipment-heading-15">Sample Enchantments</h4>
-<ul>
-<li><strong>Keen Edge (2 XP):</strong> +1 die when attacking armored targets.</li>
-<li><strong>Flaming Blade (4 XP):</strong> +1 Harm against creatures vulnerable to fire; +1 Effect against cold-based foes.</li>
-<li><strong>Soulfire Weapon (6 XP):</strong> Treat the target's armor Step as 1 lower, and ignore one point of any resistance it has.</li>
-<li><strong>Shadowweave Armor (2 XP):</strong> +1 die to Stealth rolls while moving.</li>
-<li><strong>Runed Plate (4 XP):</strong> Once per scene, when your own magic brings Backlash, ignore one of its consequences.</li>
-<li><strong>Boots of Sure Step (2 XP):</strong> Ignore difficult terrain penalties.</li>
-</ul>
-</section>
-<section class="level3" id="removing-an-enchantment">
-<h4 id="equipment-heading-16">Removing an Enchantment</h4>
-<p>An enchantment can be removed with a ritual (Wits + Arcana, DV 4) costing 1 XP. The item is not damaged. The XP spent on the enchantment is not returned, and the Obligation marked when it was made stays marked.</p>
-</section>
-</section>
-<section class="level2" id="weapon-and-armor-acquisition">
-<h3 id="equipment-heading-17">Weapon and Armor Acquisition</h3>
-<ul>
-<li>A character begins play with one Light or Medium weapon and one set of Light or Medium armor appropriate to their background, at no XP cost.</li>
-<li>At character creation only, a character may instead start with heavier kit by paying XP: a <strong>Heavy weapon (4 XP)</strong>, <strong>Heavy armor (4 XP)</strong>, or a <strong>shield (2 XP)</strong>. Superior and Mythic armor are never available at creation.</li>
-<li>In play, mundane weapons, armor and shields of any weight are acquired through the fiction (found, looted, bought, or made) at no XP cost.</li>
-<li>Masterwork gear is a <strong>Work</strong> (6.9): made at the bench or earned in play, never bought with XP. Enchanted gear is a <strong>Wonder</strong> and costs XP and Obligation (6.9.5).</li>
-</ul>
-</section>
+<h3>Crafting, Enchantment and Upkeep</h3>
+<p>Crafting (the Bench and the Codex), magical items and enchantments, equipment condition, and acquiring weapons and armor are in the Player's Guide (Gear, Magic Items, and Crafting).</p>
 </section><section class="level1" id="action-economy">
 <h2>Action Economy</h2>
 <section class="level2" id="turn-structure">
@@ -312,7 +263,7 @@
 </section>
 <section class="level2" id="shove-action-economy">
 <h3 id="action-economy-heading-18">Shove</h3>
-<p>Action. Opposed Body + Athletics vs. target's Body + Athletics. On success, push the target back one range band (Close → Near). The target suffers –1 Position on their next action.</p>
+<p>Action. Roll Body + Athletics against the announced DV for an NPC or opposed Body + Athletics for another PC. On success push the target back one range band. On its next action, worsen a PC target's Position one step or improve the Position of a player responding to an NPC one step. This grants no extra roll or die.</p>
 </section>
 <section class="level2" id="grapple-action-economy">
 <h3 id="action-economy-heading-19">Grapple</h3>
@@ -493,7 +444,7 @@
 <h3 id="combat-heading-17">Combat Action Options</h3>
 <p>In addition to standard actions (Attack, Disengage, Dash), characters may take:</p>
 <ul>
-<li><strong>Shove (Action):</strong> Opposed Body + Athletics vs. target's Body + Athletics. On success, push the target back one range band (Close → Near). The target suffers –1 Position on their next action.</li>
+<li><strong>Shove (Action):</strong> Roll Body + Athletics against the announced DV for an NPC or opposed Body + Athletics for another PC. On success push the target back one range band. On its next action, worsen a PC target's Position one step or improve the Position of a player responding to an NPC one step. This grants no extra roll or die.</li>
 <li><strong>Grapple (Action):</strong> Opposed Body + Melee vs. target's Body + Athletics. On success, both characters are engaged (cannot move apart). The grappled target suffers –1 die on all actions. Breaking free requires a new opposed roll as an action.</li>
 <li><strong>Protect (Action):</strong> Adopt a guarding stance. Choose a nearby ally; until your next turn you may intercept one hit on them and roll to resist it. On success, reduce or negate Harm; you take any fallout the GM assigns.</li>
 <li><strong>Setup (Action):</strong> Create advantage for an ally. On a success (appropriate roll, DV set by GM), grant their next action +1 Position or step up Effect.</li>
@@ -615,6 +566,7 @@
 <li>Activating an Asset (GM discretion; delicate assets may not be usable while exhausted).</li>
 <li>Improving Position by one step before a roll.</li>
 <li>Powering a Rite or ability that explicitly requires a Boon.</li>
+<li>Boon Finesse: clearing 1 tick from a bound spirit’s Leash.</li>
 </ul>
 <p>This substitution cannot be used for:</p>
 <ul>
@@ -656,4 +608,4 @@
 <p>If a character at Harm 3 takes additional Harm, they die immediately. Resurrection or miraculous recovery is possible only through major rituals, Patron intervention, or narrative circumstances (GM discretion).</p>
 </section>
 </section>
-</section></div><p>Continue: <a href="crafting.html">Crafting: projects and upkeep</a></p></main></body></html>
+</section></div><p>Continue: <a href="magic.html">Magic: choosing and using a path</a></p></main></body></html>

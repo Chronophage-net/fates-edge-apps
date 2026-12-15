@@ -14,12 +14,14 @@
 .srd-book table { border-collapse: collapse; width: 100%; font-size: .95rem; }
 .srd-book th, .srd-book td { border: 1px solid var(--border, #c7bca4); padding: .5rem; text-align: start; }
 .srd-book .table-scroll { overflow-x: auto; margin: 1.5rem 0; }
+.srd-book #complexity-guide { background: rgba(201,158,65,.12); padding: .8rem 1.2rem; border-inline-start: .35rem solid var(--gold, #997623); }
+.srd-book #complexity-guide p:first-child strong { display:block; font-size:1.35em; }
 .srd-book blockquote { border-inline-start: 3px solid var(--gold, #997623); padding-inline-start: 1rem; margin: 1.5rem 0; }
 .srd-book :target { scroll-margin-top: 2rem; }
 .srd-book .chapter-label { font-family: system-ui, sans-serif; letter-spacing: .06em; color: var(--text2, #6b5c3e); }
 @media (max-width: 600px) { .srd-book { padding: 1rem; } .srd-book h1 { font-size: 1.8rem; } }
 @media print { .srd-book { max-width: none; --text: #000; --text2: #333; --bg: #fff; --bg2: #fff; --gold: #000; --border: #777; color: black; background: white; } .srd-book nav { display: none; } .srd-book h2 { break-after: avoid; } }
-</style></head><body><main class="srd-book" id="main-content"><p class="chapter-label">FATE’S EDGE · SYSTEM REFERENCE DOCUMENT</p><h1>Rites, invokers, and summoning</h1><p>These are detailed procedures for the characters and situations that use them. Read the relevant section in order rather than treating its tables as a substitute for the procedure. Moving this material out of the opening chapter changes neither its availability nor its rules.</p><nav aria-label="SRD chapters"><a href="index.html">Start here: the core mechanic</a><a href="characters.html">Character creation and advancement</a><a href="talents.html">Talent reference</a><a href="combat.html">Equipment, combat, and recovery</a><a href="crafting.html">Crafting: projects and upkeep</a><a href="magic.html">Magic: choosing and using a path</a><a href="tags.html">Magic tags and effects</a><a href="rites-and-summoning.html">Rites, invokers, and summoning</a><a href="followers-and-assets.html">Followers and assets</a><a href="travel.html">Travel framework</a><a href="running-the-game.html">Running the game</a><a href="optional-tools.html">Optional campaign tools</a><a href="examples.html">Character builds and spell examples</a><a href="quick-reference.html">Tables for use during play</a><a href="legacy-references.html">Earlier section numbers</a><a href="license.html">License</a><a href="complete.html">Complete reference</a></nav><nav aria-label="On this page"><strong>On this page</strong><br><a href="#rites-invokers">Rites and Invokers</a><a href="#summoning">Summoning</a></nav><div data-srd-rules><section class="level1" id="rites-invokers">
+</style></head><body><main class="srd-book" id="main-content"><span id="gm-guidelines-summoning"></span><span id="hazards-of-greater-summoning"></span><span id="ikasha-rites"></span><span id="npc-summoners"></span><span id="oath-of-flame-and-light-rites"></span><span id="plot-level-summonings"></span><span id="raeyn-rites"></span><span id="ritual-structure-greater-summonings"></span><span id="sample-rites-by-patron"></span><span id="summoning-for-narrative"></span><span id="summoning-heading-9"></span><span id="the-sealed-gate-rites"></span><span id="the-traveler"></span><span id="traveler-low-rites"></span><span id="traveler-standard-rite"></span><p class="chapter-label">FATE’S EDGE · SYSTEM REFERENCE DOCUMENT</p><h1>Rites, invokers, and summoning</h1><p>These are detailed procedures for the characters and situations that use them. Read the relevant section in order rather than treating its tables as a substitute for the procedure. Moving this material out of the opening chapter changes neither its availability nor its rules.</p><nav aria-label="SRD chapters"><a href="index.html">Start here: the core mechanic</a><a href="characters.html">Character creation and advancement</a><a href="talents.html">Talent reference</a><a href="combat.html">Equipment, combat, and recovery</a><a href="magic.html">Magic: choosing and using a path</a><a href="tags.html">Magic tags and effects</a><a href="rites-and-summoning.html">Rites, invokers, and summoning</a><a href="followers-and-assets.html">Followers and assets</a><a href="travel.html">Travel framework</a><a href="running-the-game.html">Running the game</a><a href="examples.html">Character builds and spell examples</a><a href="quick-reference.html">Tables for use during play</a><a href="legacy-references.html">Earlier section numbers</a><a href="license.html">License</a><a href="complete.html">Complete reference</a></nav><nav aria-label="On this page"><strong>On this page</strong><br><a href="#rites-invokers">Rites and Invokers</a><a href="#summoning">Summoning</a></nav><div data-srd-rules><section class="level1" id="rites-invokers">
 <h2>Rites and Invokers</h2>
 <p>This chapter covers universal rituals (available to any character with time and components) and the Invoker path (characters who channel Patrons through consecrated Symbols).</p>
 <section class="level2" id="universal-rituals">
@@ -124,89 +126,8 @@
 <p>Requires visibly displaying your Patron’s Symbol. If the Symbol is Compromised, Borrowed Grace works at –1 die.</p>
 </div>
 </section>
-<section class="level2" id="the-traveler">
-<h3>The Traveler (Ways &amp; Journeys)</h3>
-<p>The Traveler grants rites of safe passage, wayfinding, and road covenants. All rites below are available to Runekeepers bound to The Traveler and to Invokers carrying its Symbol.</p>
-<section class="level3" id="traveler-low-rites">
-<h4>Low Rites</h4>
-<div class="panel panel-blue">
-<p><span class="badge badge-blue">Low</span> <strong>Rite of Road-Sense</strong> <span class="text-sm text-muted">(Obligation: 0)</span></p>
-<p class="text-sm text-muted">Scene; Self; No.</p>
-<p><code>[NAVIGATION]</code> <code>[AWARENESS]</code></p>
-<p><strong>Effect:</strong> You unerringly pick the fastest safe route in Near/Far range. Gain +1 die to avoid ambushes or delays. Create a 4-segment Path Memory timer to ignore one instance of difficult terrain.</p>
-<p><strong>Push It:</strong> Spot one hidden bypass, but generate 1 SB (Clubs). Cost: +1 Obligation or +1 Fatigue.</p>
-<p class="text-sm text-muted"><strong>DV:</strong> 1 (Low).</p>
-</div>
-<div class="panel panel-blue">
-<p><span class="badge badge-blue">Low</span> <strong>Rite of Traveler’s Boon</strong> <span class="text-sm text-muted">(Obligation: 0)</span></p>
-<p class="text-sm text-muted">Scene; Self/Ally; No.</p>
-<p><code>[MOVEMENT]</code> <code>[BOND]</code> <code>[HASTE]</code></p>
-<p><strong>Effect:</strong> Ignore one level of difficult terrain or bureaucratic delay. +1 Effect to travel or escape checks. If shared, create a 2-segment Shared Journey bond with an ally.</p>
-<p><strong>Push It:</strong> Extend to one more ally; mark 1 SB (Diamonds). Cost: +1 Obligation or +1 Fatigue.</p>
-<p class="text-sm text-muted"><strong>DV:</strong> 1 (Low).</p>
-</div>
-</section>
-<section class="level3" id="traveler-standard-rite">
-<h4>Standard Rite</h4>
-<div class="panel panel-blue">
-<p><span class="badge badge-blue">Standard</span> <strong>Rite of the Waymark</strong> <span class="text-sm text-muted">(Obligation: 1)</span></p>
-<p class="text-sm text-muted">Scene; Near; No.</p>
-<p><code>[MARK]</code> <code>[GUIDANCE]</code> <code>[PASSAGE]</code></p>
-<p><strong>Effect:</strong> Declare a lane as permitted or easy. Allies gain improved Position/Effect or ignore one obstacle. Create a 6-segment Marked Path timer.</p>
-<p><strong>Push It:</strong> The lane persists between scenes; the first enemy to exploit it forces 1 SB (Spades). Cost: +1 Obligation or +1 Fatigue.</p>
-<p class="text-sm text-muted"><strong>DV:</strong> 2 (Standard).</p>
-</div>
-<p class="text-sm text-muted">Note: Every Rite’s DV is max(Obligation Cost – Spirit, Rite Tier), where Rite Tier is 1 for Low, 2 for Standard, 3 for High. With costs this low, DV equals the tier; Spirit matters for costlier Rites, and always for how much Obligation a character can carry.</p>
-</section>
-</section>
-<section class="level2" id="sample-rites-by-patron">
-<h3>Additional Sample Rites by Patron</h3>
-<p>These Rites are examples. See the full Player’s Guide for complete lists.</p>
-<section class="level3" id="oath-of-flame-and-light-rites">
-<h4>Oath of Flame &amp; Light (Dawn, Vows)</h4>
-<div class="panel panel-gold">
-<p><span class="badge badge-gold">Oath of Flame &amp; Light</span></p>
-<ul>
-<li><strong>Rite of Kindle Vow</strong> <span class="text-sm text-muted">(Low)</span>: Bind a scene-long vow; bearer gains +1 die when fulfilling it.</li>
-<li><strong>Rite of Lay on Hands</strong> <span class="text-sm text-muted">(Low)</span>: Cleanse affliction, reduce Harm by 1, or remove 1 Fatigue.</li>
-<li><strong>Rite of Radiant Smite</strong> <span class="text-sm text-muted">(Standard)</span>: Your next melee strike flares with dawnfire. Upgrade Effect by one step, add +1 Burn Harm, or –1 die to their next roll. Against undead, oathbreakers, or outsiders: oath-breakers suffer +1 Harm and –1 die, outsiders gain +1 leash ticks.</li>
-</ul>
-</div>
-</section>
-<section class="level3" id="the-sealed-gate-rites">
-<h4>The Sealed Gate (Thresholds, Wards)</h4>
-<div class="panel panel-blue">
-<p><span class="badge badge-blue">The Sealed Gate</span></p>
-<ul>
-<li><strong>Rite of Sealed Threshold</strong> <span class="text-sm text-muted">(Low)</span>: Mark a doorway; unauthorized crossing requires Endurance test (DV 3).</li>
-<li><strong>Rite of Circle of Denial</strong> <span class="text-sm text-muted">(Standard)</span>: Protective circle; spirits/outsiders must resist (Resolve vs DV 4) to enter.</li>
-<li><strong>Rite of Banishment Knot</strong> <span class="text-sm text-muted">(High)</span>: Cast out a supernatural entity; test against its TL.</li>
-</ul>
-</div>
-</section>
-<section class="level3" id="raeyn-rites">
-<h4>Raéyn, Mistress of the Sea (Tides, Storms)</h4>
-<div class="panel panel-blue">
-<p><span class="badge badge-blue">Raéyn</span></p>
-<ul>
-<li><strong>Rite of Tidemark’s Blessing</strong> <span class="text-sm text-muted">(Low)</span>: Steady footing on wet surfaces; +1 die to balance/climb.</li>
-<li><strong>Rite of Whispering Currents</strong> <span class="text-sm text-muted">(Low)</span>: Learn safest route on water; +1 die to navigation.</li>
-<li><strong>Rite of Wave-Road Blessing</strong> <span class="text-sm text-muted">(Standard)</span>: Consecrate a sea lane; +2 dice to travel or evasion.</li>
-</ul>
-</div>
-</section>
-<section class="level3" id="ikasha-rites">
-<h4>Ikasha, She Who Sleeps (Shadow, Secrets)</h4>
-<div class="panel panel-purple">
-<p><span class="badge badge-purple">Ikasha</span></p>
-<ul>
-<li><strong>Touch the Umbral Veil</strong> <span class="text-sm text-muted">(Low)</span>: +1 die to one Stealth roll; soften a noise.</li>
-<li><strong>Rite of Crossroads Raven</strong> <span class="text-sm text-muted">(Low)</span>: Omen-raven gives +1 die to navigation or forces enemy hesitation.</li>
-<li><strong>Become the Shadow at the Crossroads</strong> <span class="text-sm text-muted">(High)</span>: Intangible to mundane harm; pass through gaps; +2 dice Stealth.</li>
-</ul>
-</div>
-</section>
-</section>
+<h3>More Rites</h3>
+<p>Full rite lists for the Traveler and further sample rites by patron are in the Player's Guide (Magic).</p>
 <section class="level2" id="obligation-and-invokers">
 <h3>Obligation and Invokers</h3>
 <p>Invokers track Obligation per Patron. Each ritual invocation marks the Rite's listed cost, reduced by 1 for openly displaying the Symbol (minimum 0). Crack the Seal marks double the Rite's listed Obligation cost; if no cost is listed, mark 2 Obligation (3 for a High Rite). Obligation Capacity = Spirit + Presence. Exceeding capacity causes Fatigue.</p>
@@ -226,22 +147,8 @@
 <h3>Who Can Summon?</h3>
 <p>Any character may attempt a summoning ritual, but only those with the Pact-Whisperer talent can reliably bind and command spirits in combat time. NPCs and plot events use the same principles: a summoner prepares a circle, pays a cost, and risks backlash.</p>
 </section>
-<section class="level2" id="summoning-for-narrative">
-<h3>Summoning for Narrative (Greater Powers)</h3>
-<p>Not all summonings are tactical. Sometimes the story demands calling a greater power — a patron-level entity, a forgotten god, or a primordial force. These rituals are not resolved with a single roll; they are extended challenges that drive the plot.</p>
-<section class="level3" id="ritual-structure-greater-summonings">
-<h4>Ritual Structure for Greater Summonings</h4>
-<ul>
-<li><strong>Preparation Timer [6–12]:</strong> The summoner gathers rare components, secures a threshold, and learns the entity’s true name (or equivalent).</li>
-<li><strong>The Calling:</strong> A dramatic scene where the summoner rolls Spirit + Lore vs. DV (set by the entity’s power). Failure may summon something else.</li>
-<li><strong>The Bargain:</strong> Greater powers do not serve for free. They demand a price — a memory, a firstborn, a deed, or an ongoing Obligation (tracked as a campaign front).</li>
-<li><strong>Consequences:</strong> On success, the entity manifests (briefly) and may grant a boon, answer a question, or perform a single impossible task. On failure, the entity corrupts, attacks, or curses the summoner.</li>
-</ul>
-<div class="panel panel-purple">
-<p><strong>Example: Summoning the Pale Shepherd’s Herald.</strong> A village elder attempts to summon a death-herald to save a dying child. Preparation timer [8]: gather grave-ash, a silver bell, and the child’s true name. Calling roll: Spirit 2 + Lore 3 = 5 dice vs DV 5 → Partial. The herald appears but demands a year of the elder’s remaining life. The elder accepts; the child lives.</p>
-</div>
-</section>
-</section>
+<h3>Greater Summonings</h3>
+<p>Calling a greater power as a plot event (a ritual, not a combat action) is run by the GM; see the GM Guide (Magic and Backlash) for its ritual structure and hazards.</p>
 <section class="level2" id="pc-summoner">
 <h3>PC Summoner (Pact-Whisperer)</h3>
 <p>Player characters who specialize in summoning take the Pact-Whisperer talent (2 XP), plus a Pactwright talent for the spirits they can call: Lesser Pactwright for Cap 1, Greater Pactwright for Cap 3. Together these let them call and bind spirits for temporary aid in scenes.</p>
@@ -250,8 +157,9 @@
 <p>The essential summoning talents are:</p>
 <ul>
 <li><strong>Pact-Whisperer (2 XP):</strong> Base access to summoning.</li>
-<li><strong>Lesser Pactwright (2 XP):</strong> Call spirits of TL 1.</li>
-<li><strong>Greater Pactwright (4 XP):</strong> Call spirits of TL 3.</li>
+<li><strong>Lesser Pactwright (2 XP):</strong> Call a TL 1–2 spirit as a Cap 1 follower.</li>
+<li><strong>Greater Pactwright (4 XP):</strong> Call a TL 5–6 spirit as a Cap 3 follower.</li>
+<li><strong>Patient Binder (4 XP):</strong> Requires Pact-Whisperer. Once per scene, Reaffirm the Pact clears 2 ticks instead of 1; a Favored spirit can be reaffirmed as a free action.</li>
 <li><strong>Spirit Link (10 XP):</strong> Spirits act on your turn. Replace your free Quick Command with one free command per bound spirit per round, simple or complex. Reduce ticks for natural behavior by 1 (minimum zero), excluding mandatory ticks.</li>
 </ul>
 </section>
@@ -260,16 +168,16 @@
 <h3>Core Mechanics – Call, Bind, and the Leash</h3>
 <p>Summoning a spirit follows three steps: Call, Bind, and Leash management.</p>
 <section class="level3" id="call-action">
-<h4 id="summoning-heading-7">Call (1 Action)</h4>
+<h4 id="summoning-heading-6">Call (1 Action)</h4>
 <p>The spirit manifests at Near range. Choose a spirit template (see sample templates below).</p>
 </section>
 <section class="level3" id="bind-action">
-<h4 id="summoning-heading-8">Bind (1 Boon or 1 Fatigue)</h4>
+<h4 id="summoning-heading-7">Bind (1 Boon or 1 Fatigue)</h4>
 <p>Spend 1 Boon or mark 1 Fatigue to establish control. The spirit is now bound and will follow simple commands.</p>
 </section>
 <section class="level3" id="leash-capacity">
-<h4 id="summoning-heading-9">Leash Capacity</h4>
-<p>The spirit has a Leash — a track of segments equal to your Spirit + the spirit's TL. TL is 1 for a Lesser spirit, 3 for a Greater. The Leash represents the strain of keeping the spirit in the mortal world.</p>
+<h4 id="summoning-heading-8">Leash Capacity</h4>
+<p>The spirit has a Leash — a track of segments equal to your Spirit + the spirit's Cap. A spirit is rated by Threat Level (TL) in the bestiary; once bound, it serves as a Follower and is rated by Cap. <strong>To convert, halve the TL and round up</strong>: TL 1–2 is Cap 1, TL 3–4 is Cap 2, TL 5–6 is Cap 3, TL 7–8 is Cap 4, TL 9–10 is Cap 5. A Lesser spirit is bound as a Cap 1 follower, a Greater spirit as Cap 3. The Leash represents the strain of keeping the spirit in the mortal world.</p>
 </section>
 <section class="level3" id="ticking-the-leash">
 <h4>Ticking the Leash</h4>
@@ -288,7 +196,13 @@
 </section>
 <section class="level3" id="boon-finesse">
 <h4>Boon Finesse</h4>
-<p>Once per round, you may spend 1 Boon to clear 1 tick from the current spirit’s Leash (cannot be used after the Leash has already filled). This represents appeasing the spirit, reaffirming control, or offering a small token.</p>
+<p>Once per round, before a bound spirit’s Leash fills, spend <strong>1 Boon</strong> or mark <strong>1 Fatigue</strong> to clear 1 tick from that spirit’s Leash. This represents appeasing the spirit, reaffirming control, or offering a small token. It is an active, in-the-moment effect, so Fatigue may always pay for it.</p>
+<p>Resolve the Fatigue, and any overflow, immediately. Boon Finesse cannot interrupt a Leash break that has already triggered. Mandatory ticks must be marked in full before they can be cleared.</p>
+</section>
+<section class="level3" id="reaffirm-the-pact">
+<h4>Reaffirm the Pact</h4>
+<p>Spend your <strong>Action</strong> attending to one bound spirit. Describe how you acknowledge its nature, satisfy a need, or renew the terms of its service: a hearth spirit may need its flame tended, an ancestral shade its name spoken, a river spirit the return of something carried away.</p>
+<p>Clear 1 tick from that spirit’s Leash. The spirit cannot take a significant action during that exchange. Once per spirit per scene. Reaffirming is not a significant action: it does not trigger split focus. Like Boon Finesse, this cannot rescue a Leash that has already filled.</p>
 </section>
 </section>
 <section class="level2" id="commanding-spirits">
@@ -307,6 +221,15 @@
 <li><strong>At 2 segments:</strong> Gain +1 die to communicate with this spirit type.</li>
 <li><strong>At 4 segments:</strong> The spirit becomes Favored. Choose one: Leash Capacity +1, or –1 tick per command (minimum 0). Additionally, the spirit grants you +1 Boon when it departs naturally (not destroyed or forced out).</li>
 </ul>
+</section>
+<section class="level2" id="keeping-the-leash">
+<h3>Keeping the Leash</h3>
+<p>A skilled summoner may earn fewer Boons from failure precisely because their commands succeed. Watch your reserves before committing a spirit.</p>
+<p>Spend Fatigue when you can afford worse Position. Spend Boons when exhaustion threatens your next action. When neither is affordable, give the spirit your attention through Reaffirm the Pact.</p>
+<p>A wound clears existing Fatigue before new Armor conversion Fatigue is applied. This may restore room for a later expenditure, although the wound carries its own penalties.</p>
+<p>Fatigue penalties and other stated costs that take dice away apply normally. What the rules forbid is choosing to roll fewer dice to avoid generating Story Beats (see <em>Can I Roll Fewer Dice? No!</em>).</p>
+<p>What stays dangerous: mandatory ticks (split focus and Dual Pactwright) cannot be prevented; wards, spirit injuries and commands against a spirit’s nature still tick the Leash; a filled Leash cannot be rescued after the fact; and Fatigue overflow remains a legitimate consequence of magical overextension. A summoner can always choose what to surrender — currency, endurance, tempo, or the spirit itself.</p>
+<p>A spirit need not act every exchange to justify its presence. Sometimes the wisest command is <em>wait</em>.</p>
 </section>
 <section class="level2" id="sample-spirit-templates">
 <h3>Sample Spirit Templates</h3>
@@ -346,32 +269,5 @@
 <li><strong>Utility Spirit:</strong> Can perform simple tasks (opening unlocked doors, carrying light objects, fetching items).</li>
 <li><strong>Shield Guardian:</strong> Once per round, interpose and convert an ally’s Harm 1 into Fatigue on the spirit.</li>
 </ul>
-</section>
-<section class="level2" id="gm-guidelines-summoning">
-<h3>GM Guidelines for Summoning</h3>
-<section class="level3" id="npc-summoners">
-<h4>NPC Summoners</h4>
-<p>Treat enemy summoners as having the same limitations: they must Call (action) and Bind (Boon or Fatigue). Their spirits have a Leash timer. The GM may choose not to track Leash for minor NPCs if the fiction does not demand it, but for major antagonists, use the same mechanics — this creates tactical choices (e.g., attack the summoner to break control, or force the spirit to cross a ward).</p>
-</section>
-<section class="level3" id="plot-level-summonings">
-<h4>Plot-Level Summonings</h4>
-<ul>
-<li>Create a Ritual Timer [6–12] that the party can disrupt.</li>
-<li>Each segment represents a component (blood sacrifice, alignment of stars, chanting cultists).</li>
-<li>The party can sabotage components, kill cultists, or break the circle to halt the summoning.</li>
-<li>If the timer fills, the entity arrives — now the party must bargain, fight, or flee.</li>
-</ul>
-</section>
-<section class="level3" id="hazards-of-greater-summoning">
-<h4>Hazards of Greater Summoning</h4>
-<ul>
-<li><strong>Uncontrolled Manifestation:</strong> The entity may be hostile to everyone, including the summoner.</li>
-<li><strong>Collateral Damage:</strong> Reality warps, wards fail, the dead rise, or the environment becomes a hazard.</li>
-<li><strong>Debt:</strong> Even if bound, the entity extracts a price — an Obligation timer that ticks per scene, demanding sacrifice or service.</li>
-</ul>
-<div class="panel panel-red">
-<p><strong>Example: The Cult of the Ninth Bell.</strong> Cultists attempt to summon a fragment of the Ninth (void entity). A 6-segment timer: collect nine souls (segment 1), ring the forbidden bell (segment 2), etc. The party can interrupt at any segment. If the timer fills, the Ninth Rim appears — treat as a Tier IV hazard with a Bargain (offer a memory) or a Catastrophe (reality starts erasing the town).</p>
-</div>
-</section>
 </section>
 </section></div><p>Continue: <a href="followers-and-assets.html">Followers and assets</a></p></main></body></html>

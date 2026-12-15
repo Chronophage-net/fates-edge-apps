@@ -14,12 +14,14 @@
 .srd-book table { border-collapse: collapse; width: 100%; font-size: .95rem; }
 .srd-book th, .srd-book td { border: 1px solid var(--border, #c7bca4); padding: .5rem; text-align: start; }
 .srd-book .table-scroll { overflow-x: auto; margin: 1.5rem 0; }
+.srd-book #complexity-guide { background: rgba(201,158,65,.12); padding: .8rem 1.2rem; border-inline-start: .35rem solid var(--gold, #997623); }
+.srd-book #complexity-guide p:first-child strong { display:block; font-size:1.35em; }
 .srd-book blockquote { border-inline-start: 3px solid var(--gold, #997623); padding-inline-start: 1rem; margin: 1.5rem 0; }
 .srd-book :target { scroll-margin-top: 2rem; }
 .srd-book .chapter-label { font-family: system-ui, sans-serif; letter-spacing: .06em; color: var(--text2, #6b5c3e); }
 @media (max-width: 600px) { .srd-book { padding: 1rem; } .srd-book h1 { font-size: 1.8rem; } }
 @media print { .srd-book { max-width: none; --text: #000; --text2: #333; --bg: #fff; --bg2: #fff; --gold: #000; --border: #777; color: black; background: white; } .srd-book nav { display: none; } .srd-book h2 { break-after: avoid; } }
-</style></head><body><main class="srd-book" id="main-content"><p class="chapter-label">FATE’S EDGE · SYSTEM REFERENCE DOCUMENT</p><h1>Running the game</h1><p>Frame the encounter and decide what a timer measures. For opposition, choose a Threat Level, check how attacks and resistance work, then choose a template. Use the boss rules for activation limits and phase changes.</p><nav aria-label="SRD chapters"><a href="index.html">Start here: the core mechanic</a><a href="characters.html">Character creation and advancement</a><a href="talents.html">Talent reference</a><a href="combat.html">Equipment, combat, and recovery</a><a href="crafting.html">Crafting: projects and upkeep</a><a href="magic.html">Magic: choosing and using a path</a><a href="tags.html">Magic tags and effects</a><a href="rites-and-summoning.html">Rites, invokers, and summoning</a><a href="followers-and-assets.html">Followers and assets</a><a href="travel.html">Travel framework</a><a href="running-the-game.html">Running the game</a><a href="optional-tools.html">Optional campaign tools</a><a href="examples.html">Character builds and spell examples</a><a href="quick-reference.html">Tables for use during play</a><a href="legacy-references.html">Earlier section numbers</a><a href="license.html">License</a><a href="complete.html">Complete reference</a></nav><nav aria-label="On this page"><strong>On this page</strong><br><a href="#encounters">Encounters</a><a href="#complications-timers">Complications &amp; Timers</a><a href="#npc-templates">NPC Templates</a><a href="#npc-template-format">Rating an Adversary: Threat Level</a><a href="#adversary-attacks">Adversary Attacks and Player Defenses</a><a href="#npc-resistance-procedure">NPC Resistance Without Attributes</a><a href="#adversary-damage">Resolving an Adversary</a><a href="#boss-activations">Boss Activations and Phase Changes</a><a href="#military-units-and-humanoids">Rating a Military Unit: Capability and Scale</a><a href="#supernatural-npcs">Supernatural NPCs</a><a href="#animal-npcs">Animal NPCs</a><a href="#building-custom-npcs">Building Custom NPCs</a><a href="#npc-quick-reference-table">NPC Quick Reference Table</a></nav><div data-srd-rules><section class="level1" id="encounters">
+</style></head><body><main class="srd-book" id="main-content"><span id="adjudicating-spells-in-combat"></span><span id="animal-npcs"></span><span id="complications-timers-heading-15"></span><span id="complications-timers-heading-17"></span><span id="complications-timers-heading-18"></span><span id="complications-timers-heading-19"></span><span id="complications-timers-heading-20"></span><span id="complications-timers-heading-21"></span><span id="complications-timers-heading-22"></span><span id="deck-of-consequences-optional-preview"></span><span id="deck-structure-preview"></span><span id="dire-bear"></span><span id="encounters-heading-10"></span><span id="encounters-heading-14"></span><span id="encounters-heading-15"></span><span id="encounters-heading-16"></span><span id="example-complication-in-action"></span><span id="magical-encounters"></span><span id="military-units-and-humanoids"></span><span id="procedure-preview"></span><span id="rank-severity-preview"></span><span id="shortcut-table-for-synthesis-preview"></span><span id="srd-unit-cap"></span><span id="srd-unit-rating"></span><span id="srd-unit-scale"></span><span id="summoning-and-spirits"></span><span id="traps-and-wards"></span><span id="when-to-draw-preview"></span><span id="wolf"></span><p class="chapter-label">FATE’S EDGE · SYSTEM REFERENCE DOCUMENT</p><h1>Running the game</h1><p>Frame the encounter and decide what a timer measures. For opposition, choose a Threat Level, check how attacks and resistance work, then choose a template. Use the boss rules for activation limits and phase changes.</p><nav aria-label="SRD chapters"><a href="index.html">Start here: the core mechanic</a><a href="characters.html">Character creation and advancement</a><a href="talents.html">Talent reference</a><a href="combat.html">Equipment, combat, and recovery</a><a href="magic.html">Magic: choosing and using a path</a><a href="tags.html">Magic tags and effects</a><a href="rites-and-summoning.html">Rites, invokers, and summoning</a><a href="followers-and-assets.html">Followers and assets</a><a href="travel.html">Travel framework</a><a href="running-the-game.html">Running the game</a><a href="examples.html">Character builds and spell examples</a><a href="quick-reference.html">Tables for use during play</a><a href="legacy-references.html">Earlier section numbers</a><a href="license.html">License</a><a href="complete.html">Complete reference</a></nav><nav aria-label="On this page"><strong>On this page</strong><br><a href="#encounters">Encounters</a><a href="#complications-timers">Complications &amp; Timers</a><a href="#npc-templates">NPC Templates</a><a href="#npc-template-format">Rating an Adversary: Threat Level</a><a href="#adversary-attacks">Adversary Attacks and Player Defenses</a><a href="#npc-resistance-procedure">NPC Resistance Without Attributes</a><a href="#adversary-damage">Resolving an Adversary</a><a href="#boss-activations">Boss Activations and Phase Changes</a><a href="#humanoid-npcs">Humanoid NPCs</a><a href="#supernatural-npcs">Supernatural NPCs</a><a href="#building-custom-npcs">Building Custom NPCs</a><a href="#npc-quick-reference-table">NPC Quick Reference Table</a></nav><div data-srd-rules><section class="level1" id="encounters">
 <h2>Encounters</h2>
 <p>All encounters — combat, social, environmental, magical — use the same core engine: Position, Effect, DV, Boons, and Story Beats (SB). Timers track progress toward resolution or the escalation of threats.</p>
 <section class="level2" id="common-framework">
@@ -99,42 +101,14 @@
 <p class="text-sm text-muted">Example: Collapsing Bridge [6] — ticks on each Partial or Miss. At 3 segments, footing becomes Desperate; at 6, the bridge falls.</p>
 </section>
 </section>
-<section class="level2" id="magical-encounters">
-<h3 id="encounters-heading-10">Magical Encounters</h3>
-<section class="level3" id="adjudicating-spells-in-combat">
-<h4 id="encounters-heading-11">Adjudicating Spells in Combat</h4>
-<ul>
-<li><strong>Free Caster (Spellcraft):</strong> Weave then Cast (2 actions). Push (mark Fatigue) to compress to 1 action. Casting while Engaged worsens Position by one step unless the spell has <code>[TOUCH]</code> or <code>[WARD]</code>.</li>
-<li><strong>Runekeeper (Rites):</strong> Invoke a Rite as 1 action; mark Obligation. Push It (+1 Obligation) for increased effect.</li>
-<li><strong>Invoker (Symbols):</strong> Ritual takes DV+1 rounds. Crack the Seal (instant) marks double the Rite's listed Obligation cost; if no cost is listed, mark 2 Obligation (3 for a High Rite); Symbol becomes Compromised.</li>
-<li><strong>Cantor (Songs):</strong> Sing a Song (1 action, resolves at start of next turn). Push to resolve immediately (mark Fatigue + advance Corruption).</li>
-</ul>
-</section>
-<section class="level3" id="traps-and-wards">
-<h4 id="encounters-heading-12">Traps and Wards</h4>
-<ul>
-<li><strong>Discover:</strong> Wits + Insight vs DV 4–5.</li>
-<li><strong>Disable:</strong> Contested roll vs trap's tick. Clean Success = neutralized; Partial = disable but generate SB; Miss = trap activates.</li>
-<li><strong>Activation:</strong> GM spends SB to trigger trap (damage, condition, timer advance).</li>
-<li><strong>Wards:</strong> Magical barriers with a DV (3–6). Crossing without dispelling triggers the effect and ticks any relevant Leash by the ward's DV.</li>
-</ul>
-</section>
-<section class="level3" id="summoning-and-spirits">
-<h4 id="encounters-heading-13">Summoning and Spirits</h4>
-<ul>
-<li><strong>Leash Capacity:</strong> Cap + Spirit segments.</li>
-<li><strong>Ticks:</strong> Spirit takes Harm (1 per Harm level); acts against its nature (1); crosses a ward without dispelling (ticks = ward's DV); split focus (1 per acting spirit), both spirits act (+1 each). These focus and dual ticks are mandatory.</li>
-<li><strong>Leash fills:</strong> Spirit acts once to its nature (potentially hostile) then departs.</li>
-<li><strong>Boon Finesse:</strong> Summoner may spend 1 Boon to clear 1 tick (once per round).</li>
-</ul>
-</section>
-</section>
+<h3>Magical Encounters</h3>
+<p>Wards, rituals under pressure, and rival casters are run with the same framework; the GM Guide (Running Scenarios) gives full procedures.</p>
 <section class="level2" id="extended-rituals-and-downtime-encounters">
-<h3 id="encounters-heading-14">Extended Rituals and Downtime Encounters</h3>
+<h3 id="encounters-heading-11">Extended Rituals and Downtime Encounters</h3>
 <p>Use a Progress Timer (4–12 segments). Each segment represents a scene or a block of time. Players describe their approach and roll an appropriate skill; success advances the timer. Complications (GM SB) may add segments, require rare components, or draw unwanted attention.</p>
 </section>
 <section class="level2" id="quick-reference-table">
-<h3 id="encounters-heading-15">Quick Reference Table</h3>
+<h3 id="encounters-heading-12">Quick Reference Table</h3>
 <div class="table-wrap">
 <div class="table-scroll"><table>
 <thead>
@@ -150,7 +124,7 @@
 </div>
 </section>
 <section class="level2" id="gm-reminders-encounters">
-<h3 id="encounters-heading-16">GM Reminders</h3>
+<h3 id="encounters-heading-13">GM Reminders</h3>
 <ul>
 <li>Let non-specialists contribute — use Setup and Assist actions, and allow creative skill use.</li>
 <li>Spend SB to escalate, not punish. A well-spent SB changes the situation, creating new choices.</li>
@@ -166,7 +140,7 @@
 <p>Story Beats are the GM's currency for introducing complications. Each die result of 1 generates 1 SB. Re-rolling a 1 does not erase its SB; if the re-rolled die also shows 1, it generates additional SB.</p>
 <section class="level3" id="sb-spend-menu">
 <h4 id="complications-timers-heading-2">SB Spend Menu</h4>
-<p>For timing, player ownership and a worked example, see <a href="index.html#story-beat-spend-guidance">Story Beat Spend Guidance</a>.</p>
+<p>For timing, player ownership and a worked example, see Story Beat Spend Guidance.</p>
 <div class="table-wrap">
 <div class="table-scroll"><table>
 <thead>
@@ -294,92 +268,98 @@
 </ul>
 </section>
 </section>
-<section class="level2" id="deck-of-consequences-optional-preview">
-<h3 id="complications-timers-heading-15">The Deck of Consequences (Optional)</h3>
-<p>The Deck of Consequences is a narrative tool that turns Story Beats into thematic, unpredictable complications. It replaces or supplements GM fiat with randomized twists.</p>
-<section class="level3" id="deck-structure-preview">
-<h4 id="complications-timers-heading-16">Deck Structure</h4>
-<p>Use a standard 52-card deck (jokers optional). Suits map to complication themes:</p>
-<div class="table-wrap">
-<div class="table-scroll"><table>
-<thead>
-<tr><th>Suit</th><th>Theme</th></tr>
-</thead>
-<tbody>
-<tr><td>Hearts</td><td>Social / Emotional</td></tr>
-<tr><td>Spades</td><td>Physical / Harm</td></tr>
-<tr><td>Clubs</td><td>Material / Cost</td></tr>
-<tr><td>Diamonds</td><td>Magical / Spiritual</td></tr>
-</tbody>
-</table></div>
-</div>
-</section>
-<section class="level3" id="rank-severity-preview">
-<h4 id="complications-timers-heading-17">Rank Severity</h4>
-<ul>
-<li><strong>2–5:</strong> Minor inconvenience (noise, Fatigue 1, small delay).</li>
-<li><strong>6–10:</strong> Moderate setback (alarm raised, gear broken, Position worsened).</li>
-<li><strong>J, Q, K:</strong> Major consequence (reinforcements, key gear destroyed, front timer advanced).</li>
-<li><strong>A:</strong> Severe twist (trap springs, authority arrives, scene shifts).</li>
-</ul>
-</section>
-<section class="level3" id="when-to-draw-preview">
-<h4 id="complications-timers-heading-18">When to Draw</h4>
-<p>The GM may draw from the deck when:</p>
-<ul>
-<li>A roll shows two or more 1s.</li>
-<li>The GM spends 2+ Story Beats at once.</li>
-<li>A major timer fills (scene or campaign timer).</li>
-<li>During travel to generate an unexpected encounter.</li>
-</ul>
-<p class="text-muted text-sm">Aim for 1–2 draws per session; more if the tone skews chaotic.</p>
-</section>
-<section class="level3" id="procedure-preview">
-<h4 id="complications-timers-heading-19">Procedure</h4>
-<ol>
-<li>Note the number of SB spent (or generated).</li>
-<li>Draw a number of cards equal to the SB spent (minimum 1, maximum 3).</li>
-<li>Synthesize a single narrative complication from the combination of suits and the highest rank.</li>
-<li>Do not reshuffle until the deck runs out or the session ends – this creates a natural "fate budget."</li>
-</ol>
-</section>
-<section class="level3" id="shortcut-table-for-synthesis-preview">
-<h4 id="complications-timers-heading-20">Shortcut Table for Synthesis</h4>
-<div class="table-wrap">
-<div class="table-scroll"><table>
-<thead>
-<tr><th>Suit</th><th>Low (2–5)</th><th>High (J–A)</th></tr>
-</thead>
-<tbody>
-<tr><td>Hearts</td><td>Awkward social moment</td><td>Betrayal, scandal, broken trust</td></tr>
-<tr><td>Spades</td><td>Bruise, small stumble</td><td>Serious injury, structural collapse</td></tr>
-<tr><td>Clubs</td><td>Minor loss (rations, coins)</td><td>Major asset destroyed, debt called</td></tr>
-<tr><td>Diamonds</td><td>Omen, eerie noise</td><td>Patron demand, reality bends</td></tr>
-</tbody>
-</table></div>
-</div>
-</section>
-</section>
+<h3>Optional Tools</h3>
+<p>The <em>Deck of Consequences</em> (drawing complications from playing cards), the <em>Crown Spread</em> (a campaign-scale card reading) and the guidance on <em>player archetypes at the table</em> are optional GM tools; their full rules are in the GM Guide (Advanced GM Techniques, Campaigns, and Player Archetypes).</p>
 <section class="level2" id="integrating-complications-with-sb-and-boons">
-<h3 id="complications-timers-heading-21">Integrating Complications with SB and Boons</h3>
+<h3 id="complications-timers-heading-16">Integrating Complications with SB and Boons</h3>
 <ul>
 <li>SB and Boons create a push-pull: SB gives the GM tools to escalate; Boons give players tools to recover or resist.</li>
 <li>A well-spent SB should change the situation, not just punish. Offer the player a Devil's Bargain: <blockquote>"I will spend 2 SB to have the guard turn around – but you will owe a favor."</blockquote></li>
 <li>Timers make threat visible; when a timer ticks, describe what changes in the fiction.</li>
 </ul>
 </section>
-<section class="level2" id="example-complication-in-action">
-<h3 id="complications-timers-heading-22">Example: Complication in Action</h3>
+<section class="level2" id="scene-example-the-bridge-at-dusk">
+<h3>Scene Example: The Bridge at Dusk</h3>
+<p>This example shows the core resolution loop in practice across multiple player actions.</p>
+<section class="level3" id="setup-bridge">
+<h4>Setup</h4>
+<p>The party—Lyra (rogue), Thane (fighter), and Sera (caster)—is on a narrow stone bridge overlooking a ravine. Cultists are chanting on the far side, completing a ritual that will summon a demon. The GM has already established a Ritual Completion [6] timer with 3 segments filled.</p>
+<blockquote><span class="attribution">GM</span>: "You're on the bridge. The cultists are 40 feet away, their chant rising. You have 3 segments left on the Ritual Completion timer. What do you do?"</blockquote>
+</section>
+<section class="level3" id="player-action-1-lyra-scouts-ahead">
+<h4>Player Action 1: Lyra Scouts Ahead</h4>
 <div class="panel panel-blue">
-<p>Lyra misses a stealth roll (0 successes) while sneaking past a guard post. She gains 2 Boons. The GM spends 1 SB:</p>
-<blockquote>"Your foot scrapes a loose stone – the guard looks up."</blockquote>
-<p class="text-sm text-muted">(Tick Guards Alert [4] +1.)</p>
-<p>Later, the GM spends another 2 SB:</p>
-<blockquote>"The guard sounds the alarm. The patrol is six streets away."</blockquote>
-<p>The GM puts Reinforcements [6] in view at 0/6. Each round the patrol closes one street. The 2 SB bought the alarm. Nobody has arrived yet. Four rounds later, Lyra spends 1 Boon to reroll one failed die on her Athletics test and clears the wall at 4/6. Had the GM bought the immediate arrival of reinforcements instead, that would have cost 3 SB.</p>
-<p>Another scene: Lyra rolls three 1s on a critical casting. The GM draws three cards from the Deck of Consequences: Knave of Hearts, 7 of Clubs, Ace of Spades. Synthesis:</p>
-<blockquote>"You slip past the first guard, but your cloak catches on a rusty nail (resource drain). Worse, the second guard recognizes your face from a wanted poster – she is your cousin (social betrayal). She hesitates, then shouts 'Traitor!' As she draws her blade, a hidden portcullis drops behind you (scene shift). You are trapped in the courtyard."</blockquote>
+<blockquote><span class="attribution">Lyra</span>: "I creep forward, keeping to the shadow of the bridge's railing, trying to see how many cultists there are and what they're doing."</blockquote>
+<blockquote><span class="attribution">GM</span>: "Controlled, DV 3. On a Miss, you dislodge a stone and they notice you."</blockquote>
+<p>Lyra rolls (Wits 4 + Stealth 2 = 6 dice): <code>9, 7, 4, 3, 2, 1</code>.</p>
+<ul>
+<li>Successes: 2 (9, 7) vs DV 3 → <span class="badge badge-orange">Partial</span></li>
+<li>SB: The 1 gives the GM 1 Story Beat.</li>
+<li>Boons: Lyra gains 1 Boon.</li>
+</ul>
+<blockquote><span class="attribution">GM</span>: "You get a good look. There are six cultists—four chanting around a stone altar, two watching the bridge. You count the segments: the ritual is at 4 of 6. They're close. But your foot scrapes a loose stone. The watch cultists are looking your way."</blockquote>
+<blockquote><span class="attribution">Lyra</span>: "I freeze."</blockquote>
+<blockquote><span class="attribution">GM</span>: "They don't see you. But they're alert now. What does everyone else do?"</blockquote>
 </div>
+</section>
+<section class="level3" id="player-action-2-thane-charges">
+<h4>Player Action 2: Thane Charges</h4>
+<div class="panel panel-blue">
+<blockquote><span class="attribution">Thane</span>: "I charge the watch cultists while they're distracted. I want to take them out before they raise the alarm."</blockquote>
+<blockquote><span class="attribution">GM</span>: "Charge is a Full Turn Action. Move two bands and attack. Costs 1 Fatigue. Your next defense is Desperate. The bridge is narrow—open ground, so no penalty."</blockquote>
+<blockquote><span class="attribution">GM</span>: "Controlled, DV 3. On a Miss, you stumble and the cultists get a free shot."</blockquote>
+<p>Thane rolls (Body 3 + Melee 3 = 6 dice): <code>10, 8, 6, 5, 4, 2</code>.</p>
+<ul>
+<li>Successes: 4 (10 counts as 2, 8, 6) vs DV 3 → <span class="badge badge-green">Clean Success</span></li>
+<li>SB: None.</li>
+<li>Boons: None.</li>
+</ul>
+<blockquote><span class="attribution">GM</span>: "You barrel into the first cultist—he goes down hard (Harm 2 from your medium weapon). The second cultist stumbles back. The bridge shakes. I'll tick Collapse [4] +1—you're at 1 of 4. The ritual's chant falters, but doesn't stop."</blockquote>
+<blockquote><span class="attribution">Thane</span>: "I'm in the middle of them now. Desperate defense?"</blockquote>
+<blockquote><span class="attribution">GM</span>: "Yes. Your next defense is Desperate."</blockquote>
+</div>
+</section>
+<section class="level3" id="player-action-3-sera-casts-a-spell">
+<h4>Player Action 3: Sera Casts a Spell</h4>
+<div class="panel panel-blue">
+<blockquote><span class="attribution">Sera</span>: "I cast a <code>[FIRE][AREA]</code> burst to scatter the remaining cultists and disrupt the ritual. I want to hit the altar."</blockquote>
+<blockquote><span class="attribution">GM</span>: "That's two tags—DV 4 (1 + 2 tags). It's a two-action spell (Weave then Cast). You're not in melee, so Controlled Position. On a Miss, backlash."</blockquote>
+<blockquote><span class="attribution">Sera</span>: "I weave." <span class="text-muted text-sm">(Action 1)</span></blockquote>
+<blockquote><span class="attribution">GM</span>: "The fire gathers in your palm. The cultists see you. The chant quickens. Roll to cast."</blockquote>
+<p>Sera rolls (Wits 4 + Arcana 2 = 6 dice): <code>1, 1, 8, 7, 6, 3</code>.</p>
+<ul>
+<li>Successes: 3 (8, 7, 6) vs DV 4 → <span class="badge badge-orange">Partial</span></li>
+<li>SB: Two 1s → GM gains 2 Story Beats.</li>
+<li>Boons: Sera gains 1 Boon.</li>
+</ul>
+<blockquote><span class="attribution">GM</span>: "The fire bursts outward. Two cultists are thrown back (Harm 1 each). The altar cracks—the ritual chant stutters. But the backlash: fire licks back at you. Mark 1 Fatigue, and the bridge timbers catch fire. I'll tick Collapse [4] +1—you're at 2 of 4. Also, I'll spend 1 SB: the lead cultist survives and screams, 'The Ninth will rise!'"</blockquote>
+</div>
+</section>
+<section class="level3" id="spending-story-beats">
+<h4>Spending Story Beats</h4>
+<div class="panel panel-blue">
+<p>The GM now has 3 SB total (1 from Lyra, 2 from Sera). The GM spends 2 SB:</p>
+<blockquote><span class="attribution">GM</span>: "I spend 2 SB. The lead cultist's scream echoes—and the bridge groans. You feel the stone shift. Tick Collapse [4] +1 (now 3 of 4). And a new timer: Reinforcements [6] starts ticking—something is coming from the far side of the ravine."</blockquote>
+</div>
+</section>
+<section class="level3" id="resolution">
+<h4>Resolution</h4>
+<div class="panel panel-blue">
+<p>The party has 1 segment left on the Ritual Completion timer, 1 segment before the bridge collapses, and a new threat incoming. The scene escalates.</p>
+<blockquote><span class="attribution">GM</span>: "The bridge groans. The fire is spreading. The lead cultist is reaching for a bell. What do you do?"</blockquote>
+</div>
+</section>
+<section class="level3" id="what-this-example-teaches">
+<h4>What This Example Teaches</h4>
+<ul>
+<li>Position and DV are set based on fiction—not arbitrary numbers.</li>
+<li>Partials give Boons and progress, but with costs.</li>
+<li>1s give SB even on successful rolls.</li>
+<li>SB are spent to escalate tension, not punish.</li>
+<li>Timers are visible and ticked openly.</li>
+<li>Fail forward: Even Partials and Misses change the situation—the story never stalls.</li>
+</ul>
+</section>
 </section>
 </section><section class="level1" id="npc-templates">
 <h2>NPC Templates</h2>
@@ -390,7 +370,7 @@
 <p>Three words that look like ratings are <em>not</em> ratings, and never appear on an adversary:</p>
 <ul>
 <li><strong>Tier</strong> means a <em>player character's</em> progression band by XP (Tier I Novice through Tier V Mythic). A creature does not have a Tier.</li>
-<li><strong>Cap</strong> means a <em>Follower's</em> Capability, 1–5, bought at Cap² XP. A creature does not have a Cap. A Follower who fights is rated by Cap because you paid for them; an adversary is rated by TL because you did not.</li>
+<li><strong>Cap</strong> means a <em>Follower's</em> Capability, 1–5, bought at Cap² XP. A creature does not have a Cap. A Follower who fights is rated by Cap because you paid for them; an adversary is rated by TL because you did not. The one crossover is a bound spirit: it keeps its TL in the bestiary and, once bound, serves as a Follower of Cap equal to its TL halved, rounded up (see Summoning).</li>
 <li><strong>Class</strong>, where it appears in older material, is a taxonomy (Class I spirits, Class IV spirits), not a difficulty. It is a name for a kind of thing, not a number.</li>
 </ul>
 <div class="table-wrap">
@@ -450,7 +430,7 @@
 <tr><td><strong>SB Moves</strong></td><td>Two to five things the GM can buy with Story Beats, priced 1–3.</td></tr>
 <tr><td><strong>Timer</strong></td><td>Optional. A named clock of 4, 6, 8 or 10 segments, and what happens when it fills.</td></tr>
 <tr><td><strong>Resolution</strong></td><td>How this ends, if not by Harm. <em>Required</em> when Resilience is None.</td></tr>
-<tr><td><strong>Leash</strong></td><td>Spirits only, when bound by a Summoner: Leash = the binder's Spirit + the spirit's TL, in segments.</td></tr>
+<tr><td><strong>Leash</strong></td><td>Spirits only, when bound by a Summoner: Leash = the binder's Spirit + the spirit's Cap (its TL halved, rounded up), in segments.</td></tr>
 </tbody>
 </table></div>
 </div>
@@ -460,7 +440,7 @@
 <p>You have <strong>1 Reaction between the starts of your turns</strong>, for abilities that explicitly use it. Spend <strong>1 Boon</strong> to gain an additional Reaction immediately. Having a Reaction does not by itself let you roll against incoming Harm: first take Defend, or use an ability that explicitly permits an unprepared defense. Passive defenses and expressly free reactions use only their printed costs; other reaction abilities spend a Reaction.</p>
 <p><strong>Player-facing opposition.</strong> Adversaries have no separate initiative turn and never roll a competing pool. When an adversary threatens Harm, announce the hit and its Harm. A PC who already took Defend may roll to oppose it until the start of their next turn; an explicit talent or ability may allow an unprepared reaction defense. Otherwise apply the Harm through the PC's armor and damage rules. An NPC's printed pool is a competence reference, not a second roll. References to opposed tests against NPCs use player-facing resolution.</p>
 <p><strong>Resolve the response.</strong> Roll an appropriate Attribute + Skill against <strong>DV = incoming Harm</strong>. State the protection available on a Partial before rolling. A <strong>Success</strong> repels the hit, taking no Harm from it. A <strong>Partial</strong> mitigates it: normally halve Harm, rounded up, or agree to another lesser result such as converting the threatened Harm to Fatigue. A <strong>Miss</strong> takes all incoming Harm. Apply any remaining Harm through the target's normal armor and damage rules; do not apply the same Harm again when it has been converted to Fatigue. Without a declared defense or an explicit exception, take the hit through armor without a defense roll. A successful defense does not retaliate unless an explicit ability grants it. Resolve generated SB normally; never charge damage twice for one consequence.</p>
-<p><strong>When the GM spends SB.</strong> A threat, warning, or demand is free to describe. Harm from a previously announced failed response is the consequence of that response, not a free extra NPC attack. To introduce a new attack or special complication independently, spend SB: use the creature's listed move, or 1 SB for an ordinary attack that prompts a player-facing response. Pay a named move's printed cost and respect its trigger; Poisoned Cut's 1 SB buys the poison after a hit, not a second attack. An expressly free opportunity attack remains free and prompts the same response procedure. A paid move does not bypass a defense or automatically inflict Harm unless it expressly says so.</p>
+<p><strong>When the GM spends SB.</strong> A threat, warning, or demand is free to describe. Harm from a previously announced failed response is the consequence of that response, not a free extra NPC attack. To introduce a new attack or special complication independently, spend SB: use the creature's listed move, or 1 SB for an ordinary attack that prompts a player-facing response (at TL 6+ cap this ordinary hit at Harm 2). Pay a named move's printed cost and respect its trigger; Poisoned Cut's 1 SB buys the poison after a hit, not a second attack. An expressly free opportunity attack remains free and prompts the same response procedure. A paid move does not bypass a defense or automatically inflict Harm unless it expressly says so.</p>
 <p><strong>Lock stakes before rolling.</strong> Position, DV, Effect, and the announced consequence are fixed when the roll is framed. Resolve that roll before spending its newly generated SB. Those SB can change the next action or subsequent fallout, not retroactively change the roll's Position, DV, success, or damage. Earlier SB may shape a new test only before its stakes are locked.</p>
 </section>
 <section class="level2" id="npc-resistance-procedure">
@@ -477,10 +457,10 @@
 </section>
 <section class="level2" id="adversary-damage">
 <h3>Resolving an Adversary</h3>
-<p><strong>Adversary damage and Fatigue.</strong> Adversaries track their listed Fatigue and Resilience, but never player Boons or a player Harm-level track. Harm printed on an adversary is damage it deals. Its Fatigue track uses the listed capacity (or the listed governing Attribute).</p>
+<p id="npc-fatigue-procedure"><strong>Adversary damage and Fatigue.</strong> Adversaries track their listed Fatigue and Resilience, but never player Boons or a player Harm-level track. Harm printed on an adversary is damage it deals. Its Fatigue track uses the listed capacity (or the listed governing Attribute).</p>
 <p><strong>Resolve a damaging hit.</strong> Before rolling, state the attack's Harm, Position, DV, Effect, and consequences. On a successful damaging hit, start with weapon or ability Harm and apply explicit Harm bonuses. Effect describes what the action accomplishes; it does not secretly multiply Harm. Any change to damage from Effect must be stated before the roll. A Partial grants the stated lesser progress, not automatically full weapon damage.</p>
 <p><strong>Armor, then Resilience.</strong> Compare incoming Harm (H) to the adversary's Armor Step (S). If <strong>H ≤ S</strong>, the hit is absorbed: it deals no Resilience loss, and the adversary marks max(1, H-1) Fatigue. If <strong>H &gt; S</strong>, the hit gets through: the adversary marks max(1, S-1) Fatigue <em>and</em> takes H - S Resilience loss. (At Step 0, H &gt; S is always true, so an unarmored adversary always marks 1 Fatigue from the formula and takes the full H as Resilience loss.) Ignoring a point of Armor for a hit lowers its effective Step by 1 for that resolution only, to a minimum of 0. An ability that ignores Armor entirely uses Step 0. Clear existing Fatigue before adding newly converted Fatigue if any Resilience is lost on the same hit. Do not also subtract one Resilience merely because the attack hit.</p>
-<p><strong>NPC Fatigue overflow.</strong> When Fatigue reaches or exceeds its capacity, subtract 1 Resilience, clear Fatigue, and discard excess Fatigue. Check once per resolved hit or separate Fatigue event; do not loop over discarded excess. Fatigue never increases the adversary's outgoing Harm. In a player-facing test, each marked NPC Fatigue improves the opposing player's Position by one step, capped at Dominant; excess improvement adds no dice and does not lower DV. Apply the player's own penalties as usual.</p>
+<p><strong>NPC Fatigue overflow.</strong> When Fatigue reaches or exceeds its capacity, subtract 1 Resilience, clear Fatigue, and discard excess Fatigue. Check once per resolved hit or separate Fatigue event; do not loop over discarded excess. Fatigue never increases the adversary's outgoing Harm. With Resilience None, clear the track and reveal an opening toward the listed Resolution. Only that Resolution can defeat the adversary. Each marked adversary Fatigue improves the opposing player's Position one step on tests directly involving that adversary. Cancel opposing Fatigue points first, then apply the remainder. Improvement stops at Dominant without extra dice or a DV change. Apply the usual player penalties beyond Desperate. For example, a Controlled PC with 1 Fatigue facing a guard with 2 Fatigue acts at Dominant.</p>
 <p><strong>Worked hits.</strong> The Silken Blade has Resilience 8, Fatigue capacity 3, and Armor Step 1. A Harm 1 hit (H ≤ S): fully absorbed, max(1,0)=1 Fatigue, no Resilience lost. A Harm 2 hit (H &gt; S): max(1,0)=1 Fatigue and 2-1=1 Resilience lost — Resilience 7, Fatigue 1 (clearing any old Fatigue first). Three separate Harm 1 hits each add 1 Fatigue with no Resilience loss; the third fills the 3-capacity track, clears it, and (per <em>NPC Fatigue overflow</em>, above) removes 1 Resilience on its own. Against her Step 1 Armor, a Harm 3 Backstab that ignores Armor entirely (effective Step 0) removes all 3 Resilience and clears existing Fatigue.</p>
 <p><strong>Poison example.</strong> Start each case with Resilience 8, Armor Step 1 and Fatigue 0 of 3. A Harm 2 hit normally leaves Resilience 7 and Fatigue 1. Venom increases the loss to 2 Resilience and leaves Fatigue 1. Exhausting instead fills the track, leaving Resilience 6 and Fatigue 0. The next player facing that adversary loses the Position benefit from its cleared Fatigue. Enfeebling and Disorienting leave the original hit at Resilience 7 and Fatigue 1 and change a later move. A Harm 1 hit against the same Armor marks 1 Fatigue but triggers no poison without an explicit exception.</p>
 <p><strong>Ending the opposition.</strong> Defeat follows the fiction. A puzzle adversary with no Resilience still requires its stated Resolution. Bargains, escape, surrender and decisive fictional solutions can end opposition without attrition.</p>
@@ -492,58 +472,18 @@
 <p><strong>Relentless Assault (2 SB).</strong> Once per exchange while eligible, immediately after resolving a named special move as its first offensive activation, the boss may spend 2 SB total for one ordinary attack. Choose a legal target outside the original move’s target list. Even a character who successfully resisted that move was a target. If everyone was targeted, there is no follow-up. Apply normal defenses. This attack uses the second activation and cannot trigger another activation.</p>
 <p><strong>Changing phase.</strong> At zero Resilience, end the current phase. Discard excess damage unless the encounter says otherwise. Start the next phase at its listed Resilience with Fatigue cleared. Keep existing Conditions unless the transition explicitly removes them. Show a change in behavior, terrain, vulnerability or objective. The transition grants no free attack, SB or reset of the activation count. At the end of the last phase the boss is defeated.</p>
 <p><strong>Example at the frozen bell.</strong> The wyrm starts its final phase with 4 SB and spends 3 on Hoarfrost. Four heroes resist and generate 3 SB. The Monk was outside the cone and is within Close. The GM now has 4 SB but only 1 can fund the wyrm’s follow-up. It cannot strike the Monk. Had the wyrm started with 5 SB, it could spend its remaining 2 original SB on Relentless Assault.</p>
+<p><strong>Ordinary boss attacks.</strong> For TL 6+ foes, the Harm rating describes their dangerous potential. An unlisted ordinary attack costs 1 SB and deals at most Harm 2, including an ordinary hit bought through Relentless Assault at its own 2 SB price. Give heavier hits a name, a price and a visible response. Keep the listed effects of specific moves. A rating of 5 or more never grants a cheap hit of that size.</p>
+<p><strong>Openings.</strong> Show a change the players can use. Name its trigger, benefit and end. Resolve the triggering hit completely before the opening begins. Never change a roll already framed. A phase change ends a phase-specific opening. With Resilience None, reveal a way to pursue the stated Resolution instead of allowing damage to end the encounter.</p>
+<p><strong>Vessk the Drowned Captain.</strong> TL 6 mini-boss. Resilience 8, Armor Step 2, Fatigue 4, Harm 4. Attacks against him start at DV 3. One offensive activation per exchange. He wants the ferry cast loose. Show the wet leather straps beneath his breastplate.</p>
+<p><strong>Cutlass and Crushing Hook.</strong> Spend 1 SB for Cutlass at Close, Harm 2, or 2 SB for Crushing Hook against one target within Near, Harm 3. Use the normal defense procedure. Choose one.</p>
+<p><strong>Disarm (2 SB).</strong> A weapon user within Near rolls Body + Melee or Wits + Ranged as appropriate, DV 3. On a Success keep the weapon. On a Partial it falls at your feet. On a Miss it skids one band toward the water. Spend an action within reach to recover it, or switch tactics. No Harm.</p>
+<p><strong>Drowned Captain's Wrath (3 SB).</strong> Name a target within Near as Vessk draws the chain taut. The party has until the same point next exchange to respond. Then threaten Harm 4 if that target is still in range and the chain is intact. Allow Defend, Protect or Guardian as usual. The warning and the release each occupy that exchange's activation. Pay only on the warning.</p>
+<p><strong>Undertow (4 SB, Signature).</strong> Once per scene, when the deck floods, everyone standing in the wash within Near rolls Body + Athletics against DV 3. Success avoids the surge, Partial deals Harm 1 and Miss deals Harm 3. Apply Armor. Resolve the group before banking its SB. This is an area test, not a series of interceptable hits.</p>
+<p><strong>Drowned Plate.</strong> When Vessk's Fatigue overflows, resolve the normal Resilience loss and clear Fatigue. His straps slip. Armor becomes Step 1 through the end of the following exchange. Only the first subsequent attack against him during that window uses base DV 2, even if it misses. Later attacks return to base DV 3. A fresh overflow refreshes both benefits without stacking. Restore Step 2 when the window closes.</p>
 </section>
-<section class="level2" id="military-units-and-humanoids">
-<h3 id="srd-unit-rating">Rating a Military Unit: Capability and Scale</h3>
-<p>Threat Level rates a <em>creature</em>. It does not rate an <em>army</em>. A body of troops is not a big monster; it is a <strong>Follower</strong> that happens to be several hundred people, and it is rated on two axes that answer two different questions.</p>
-<div class="table-wrap">
-<div class="table-scroll"><table>
-<thead><tr><th>Axis</th><th>Question</th><th>Range</th></tr></thead>
-<tbody>
-<tr><td><strong>Capability (Cap)</strong></td><td>How good are they?</td><td>1–5</td></tr>
-<tr><td><strong>Scale</strong></td><td>How many of them are there?</td><td>I–IV</td></tr>
-</tbody>
-</table></div>
-</div>
-<h4 id="srd-unit-cap">Capability — quality</h4>
-<p>Cap is the ordinary Follower Capability rating, applied to a formation — the same <strong>1–5</strong> scale bought at Cap² XP, not a parallel ladder. It behaves exactly as it does for any other Follower: the unit assists at <strong>min(Cap, the relevant Skill)</strong>, and no roll takes more than <strong>+3 dice</strong> from all sources combined. There is no Cap 0: a formation too poor to help is Cap 1 that the GM declines to let assist, which is a fiction call rather than a sixth rung.</p>
-<div class="table-wrap">
-<div class="table-scroll"><table>
-<thead><tr><th>Cap</th><th>Troops</th><th>What that means in play</th></tr></thead>
-<tbody>
-<tr><td><strong>1</strong></td><td>Levy</td><td>Armed, not trained. They will break, and they know it.</td></tr>
-<tr><td><strong>2</strong></td><td>Trained</td><td>Militia and town watch. They hold if nothing surprising happens.</td></tr>
-<tr><td><strong>3</strong></td><td>Veteran</td><td>They have done this before and expect to again.</td></tr>
-<tr><td><strong>4</strong></td><td>Elite</td><td>Guard and Chosen. A hold's whole military budget, standing in one place.</td></tr>
-<tr><td><strong>5</strong></td><td>Legend</td><td>Named formations that outlive their commanders.</td></tr>
-</tbody>
-</table></div>
-</div>
-<h4 id="srd-unit-scale">Scale — size</h4>
-<p>Scale is <em>only</em> size, and therefore only reach: how much ground a unit covers and how much of the field one order moves. It is never quality — a Scale IV levy is a large bad army, and the two facts are recorded separately because they matter separately.</p>
-<div class="table-wrap">
-<div class="table-scroll"><table>
-<thead><tr><th>Scale</th><th>Formation</th><th>The scene it belongs to</th></tr></thead>
-<tbody>
-<tr><td><strong>I</strong></td><td>Squad or team</td><td>A skirmish. Individual characters still matter most.</td></tr>
-<tr><td><strong>II</strong></td><td>Platoon or company</td><td>A raid. The party commands and also fights.</td></tr>
-<tr><td><strong>III</strong></td><td>Wing or battalion</td><td>A battle. The party commands; fighting personally is a choice with a cost.</td></tr>
-<tr><td><strong>IV</strong></td><td>Host or army</td><td>A campaign. The party decides; someone else swings the swords.</td></tr>
-</tbody>
-</table></div>
-</div>
-<p><strong>Scale mismatch.</strong> When formations of different Scale meet, the difference changes <strong>Effect</strong>, never the DV and never the dice:</p>
-<ul>
-<li>One step larger: <strong>+1 Effect</strong> on anything that covers ground — volleys, charges, encirclement.</li>
-<li>One step smaller: <strong>−1 Effect</strong>, unless the action is precise rather than broad. A squad cannot rout a host, but it can absolutely kill the host's commander.</li>
-<li>Two or more steps apart: the smaller formation cannot engage the larger head-on at all. It can raid, scout, assassinate, sabotage or delay — and those are the interesting options anyway.</li>
-</ul>
-<div class="panel panel-gold">
-<p><strong>Units still use timers, not hit points.</strong> A formation tracks <strong>Supply</strong> and <strong>Morale</strong> as ordinary named clocks of 4, 6, 8 or 10 segments — Supply starts full and empties through use, Morale starts empty and fills through loss, and a unit whose Morale fills routs. Objectives are clocks too. Nothing about warfare needs a second resolution engine; it needs bigger clocks and someone willing to spend them.</p>
-</div>
-<div class="panel panel-blue">
-<p><strong>Where this is used.</strong> <em>The Art of War</em> and <em>Black Banners</em> are the two supplements that field armies, and both now read Cap and Scale from here rather than defining their own. <em>The Forge of Souls</em> runs its whole campaign layer on the same two axes plus <em>GM Guide Appendix B</em>. If you are rating a single creature, however large, you want <strong>Threat Level</strong> above, not Scale — a dragon is TL 9, not an army of one.</p>
-</div>
+<h3>Military Units</h3>
+<p>Rules for rating a military unit by Capability and Scale (used by <em>The Art of War</em> and <em>Black Banners</em>) are in the GM Guide (Advanced GM Techniques).</p>
+<section class="level2" id="humanoid-npcs">
 <h3>Humanoid NPCs</h3>
 <div class="grid-2">
 <section class="level3" id="bandit">
@@ -610,7 +550,7 @@
 <p><strong>Resilience:</strong> 3 (standard)</p>
 <p><strong>Dice:</strong> Stealth 5d (Wits 3 + Stealth 2), Arcana 4d (Spirit 3 + Arcana 1)</p>
 <p><strong>Armor:</strong> None (incorporeal — half physical Harm, rounded down)</p>
-<p><strong>Leash:</strong> your Spirit + 2 (the spirit's TL).</p>
+<p><strong>Leash:</strong> your Spirit + 1 (TL 2 converts to Cap 1).</p>
 <p><strong>Special:</strong> Incorporeal Movement — passes through small gaps and obstacles. Sunlight Sensitivity — while in direct sunlight, all actions are Desperate.</p>
 </div>
 </section>
@@ -621,7 +561,7 @@
 <p><strong>Resilience:</strong> 8 (advanced)</p>
 <p><strong>Dice:</strong> 7d in primary domain (e.g., Body + Melee for Guardian, Spirit + Arcana for Elemental)</p>
 <p><strong>Armor:</strong> Stone Guardian — Heavy (Harm 3 → Fatigue 2); Flame Elemental — Light (Harm 1 → Fatigue 1) + immunity to fire.</p>
-<p><strong>Leash:</strong> your Spirit + 5 (the spirit's TL).</p>
+<p><strong>Leash:</strong> your Spirit + 3 (TL 5 converts to Cap 3).</p>
 <p><strong>Special:</strong> Elemental Aura — creatures in Close range suffer 1 Fatigue per round. Immutable — cannot be poisoned or diseased.</p>
 </div>
 </section>
@@ -632,32 +572,7 @@
 <p><strong>Resilience:</strong> 8 (advanced)</p>
 <p><strong>Dice:</strong> Stealth 6d (Wits 3 + Stealth 3), Spirit + Endurance 6d (Spirit 3 + Endurance 3)</p>
 <p><strong>Armor:</strong> None (incorporeal — half physical Harm).</p>
-<p><strong>Special:</strong> Life Drain — on a successful touch attack, the target marks 1 Fatigue and the wraith clears 1 Fatigue.</p>
-</div>
-</section>
-</div>
-</section>
-<section class="level2" id="animal-npcs">
-<h3>Animal NPCs</h3>
-<div class="grid-2">
-<section class="level3" id="wolf">
-<h4>Wolf</h4>
-<div class="panel panel-green">
-<p><span class="badge">TL 2–3</span></p>
-<p><strong>Resilience:</strong> 3 (standard)</p>
-<p><strong>Dice:</strong> Melee 5d (Body 3 + Melee 2), Athletics 5d (Body 3 + Athletics 2)</p>
-<p><strong>Armor:</strong> None (hide).</p>
-<p><strong>Special:</strong> Pack Tactics — when two or more wolves attack the same target, each gains +1 die. Blood Scent — +2 dice to track wounded prey.</p>
-</div>
-</section>
-<section class="level3" id="dire-bear">
-<h4>Dire Bear</h4>
-<div class="panel panel-green">
-<p><span class="badge">TL 6</span></p>
-<p><strong>Resilience:</strong> 8 (advanced)</p>
-<p><strong>Dice:</strong> Melee 8d (Body 4 + Melee 4), Endurance 8d (Body 4 + Endurance 4)</p>
-<p><strong>Armor:</strong> Medium (thick hide) — Harm 2 → Fatigue 1.</p>
-<p><strong>Special:</strong> Terrifying Roar — all creatures in Near range must test Spirit + Endurance (DV 4) or become Shaken. Maul — the GM may spend 2 SB after a successful attack to knock the target prone; the target must spend an action to stand.</p>
+<p><strong>Special:</strong> Life Drain (1 SB after a touch hit) — the target marks 1 Fatigue and the wraith clears 1 Fatigue. Resolve the attack separately.</p>
 </div>
 </section>
 </div>
@@ -700,7 +615,7 @@
 </section>
 <section class="level3" id="step-5-set-leash">
 <h4>Step 5: Set Leash (spirits only)</h4>
-<p>Leash = your Spirit + the spirit's TL, in segments.</p>
+<p>Leash = your Spirit + the spirit's Cap (TL halved, rounded up), in segments.</p>
 </section>
 </section>
 <section class="level2" id="npc-quick-reference-table">
@@ -719,9 +634,9 @@
 <tr><td>Greater Spirit</td><td>3</td><td>3</td><td>3 (or 1 + immunity)</td><td>Elemental Aura</td></tr>
 <tr><td>Wraith</td><td>2–3</td><td>2 + Fatigue</td><td>0 (incorporeal)</td><td>Life Drain</td></tr>
 <tr><td>Wolf</td><td>1–2</td><td>2</td><td>0</td><td>Pack Tactics</td></tr>
-<tr><td>Dire Bear</td><td>4</td><td>4</td><td>2</td><td>Terrifying Roar, Maul</td></tr>
+<tr><td>Dire Bear</td><td>4</td><td>4</td><td>2</td><td>Claw, Rearing Charge, Terrifying Roar, Maul</td></tr>
 </tbody>
 </table></div>
 </div>
 </section>
-</section></div><p>Continue: <a href="optional-tools.html">Optional campaign tools</a></p></main></body></html>
+</section></div><p>Continue: <a href="examples.html">Character builds and spell examples</a></p></main></body></html>

@@ -14,12 +14,14 @@
 .srd-book table { border-collapse: collapse; width: 100%; font-size: .95rem; }
 .srd-book th, .srd-book td { border: 1px solid var(--border, #c7bca4); padding: .5rem; text-align: start; }
 .srd-book .table-scroll { overflow-x: auto; margin: 1.5rem 0; }
+.srd-book #complexity-guide { background: rgba(201,158,65,.12); padding: .8rem 1.2rem; border-inline-start: .35rem solid var(--gold, #997623); }
+.srd-book #complexity-guide p:first-child strong { display:block; font-size:1.35em; }
 .srd-book blockquote { border-inline-start: 3px solid var(--gold, #997623); padding-inline-start: 1rem; margin: 1.5rem 0; }
 .srd-book :target { scroll-margin-top: 2rem; }
 .srd-book .chapter-label { font-family: system-ui, sans-serif; letter-spacing: .06em; color: var(--text2, #6b5c3e); }
 @media (max-width: 600px) { .srd-book { padding: 1rem; } .srd-book h1 { font-size: 1.8rem; } }
 @media print { .srd-book { max-width: none; --text: #000; --text2: #333; --bg: #fff; --bg2: #fff; --gold: #000; --border: #777; color: black; background: white; } .srd-book nav { display: none; } .srd-book h2 { break-after: avoid; } }
-</style></head><body><main class="srd-book" id="main-content"><p class="chapter-label">FATE’S EDGE · SYSTEM REFERENCE DOCUMENT</p><h1>Travel framework</h1><p>Use this reference when a journey needs the travel framework. It brings the roles, legs, supply, and travel timers together on one page. Follow the framework’s own instructions about when and how it applies.</p><nav aria-label="SRD chapters"><a href="index.html">Start here: the core mechanic</a><a href="characters.html">Character creation and advancement</a><a href="talents.html">Talent reference</a><a href="combat.html">Equipment, combat, and recovery</a><a href="crafting.html">Crafting: projects and upkeep</a><a href="magic.html">Magic: choosing and using a path</a><a href="tags.html">Magic tags and effects</a><a href="rites-and-summoning.html">Rites, invokers, and summoning</a><a href="followers-and-assets.html">Followers and assets</a><a href="travel.html">Travel framework</a><a href="running-the-game.html">Running the game</a><a href="optional-tools.html">Optional campaign tools</a><a href="examples.html">Character builds and spell examples</a><a href="quick-reference.html">Tables for use during play</a><a href="legacy-references.html">Earlier section numbers</a><a href="license.html">License</a><a href="complete.html">Complete reference</a></nav><nav aria-label="On this page"><strong>On this page</strong><br><a href="#travel-framework">Travel Framework</a><a href="#legs-and-travel-timers">Legs and Travel Timers</a><a href="#roles-on-the-road">Roles on the Road</a><a href="#travel-encounters-and-events">Encounters and Events</a><a href="#supply-and-depletion">Supply and Depletion</a><a href="#regional-travel-decks">Optional: Regional Travel Decks</a><a href="#weather-and-terrain-modifiers">Weather and Terrain Modifiers</a><a href="#foraging-and-subsistence">Foraging and Subsistence</a><a href="#gm-quick-cues-travel">GM Quick Cues</a></nav><div data-srd-rules><section class="level1" id="travel-framework">
+</style></head><body><main class="srd-book" id="main-content"><span id="foraging-and-subsistence"></span><span id="gm-quick-cues-travel"></span><span id="regional-travel-decks"></span><span id="travel-framework-heading-5"></span><span id="travel-framework-heading-6"></span><span id="travel-framework-heading-7"></span><span id="travel-framework-heading-8"></span><span id="weather-and-terrain-modifiers"></span><p class="chapter-label">FATE’S EDGE · SYSTEM REFERENCE DOCUMENT</p><h1>Travel framework</h1><p>Use this reference when a journey needs the travel framework. It brings the roles, legs, supply, and travel timers together on one page. Follow the framework’s own instructions about when and how it applies.</p><nav aria-label="SRD chapters"><a href="index.html">Start here: the core mechanic</a><a href="characters.html">Character creation and advancement</a><a href="talents.html">Talent reference</a><a href="combat.html">Equipment, combat, and recovery</a><a href="magic.html">Magic: choosing and using a path</a><a href="tags.html">Magic tags and effects</a><a href="rites-and-summoning.html">Rites, invokers, and summoning</a><a href="followers-and-assets.html">Followers and assets</a><a href="travel.html">Travel framework</a><a href="running-the-game.html">Running the game</a><a href="examples.html">Character builds and spell examples</a><a href="quick-reference.html">Tables for use during play</a><a href="legacy-references.html">Earlier section numbers</a><a href="license.html">License</a><a href="complete.html">Complete reference</a></nav><nav aria-label="On this page"><strong>On this page</strong><br><a href="#travel-framework">Travel Framework</a><a href="#legs-and-travel-timers">Legs and Travel Timers</a><a href="#roles-on-the-road">Roles on the Road</a><a href="#travel-encounters-and-events">Encounters and Events</a><a href="#supply-and-depletion">Supply and Depletion</a></nav><div data-srd-rules><section class="level1" id="travel-framework">
 <h2>Travel Framework</h2>
 <p>Journeys are more than distance; they are sequences of pressure, discovery, and consequence. The travel framework turns long roads into a series of dramatic legs without micromanaging miles.</p>
 <section class="level2" id="legs-and-travel-timers">
@@ -76,58 +78,6 @@
 <li>Resupply at settlements, through successful foraging, or by spending a Cache token (see Asset rules).</li>
 </ul>
 </section>
-<section class="level2" id="regional-travel-decks">
-<h3 id="travel-framework-heading-5">Optional: Regional Travel Decks</h3>
-<p>If using the optional Regional Decks, draw a card from the destination's deck when the Travel Timer ticks. Suits suggest the nature of the encounter:</p>
-<div class="table-wrap">
-<div class="table-scroll"><table>
-<thead>
-<tr><th>Suit</th><th>Theme</th></tr>
-</thead>
-<tbody>
-<tr><td>Spades</td><td>Place – a landmark, ruin, or terrain feature.</td></tr>
-<tr><td>Hearts</td><td>Actor – a traveler, patrol, or local guide.</td></tr>
-<tr><td>Clubs</td><td>Pressure – weather, injury, resource loss.</td></tr>
-<tr><td>Diamonds</td><td>Leverage – a shortcut, a cache, or a friendly face.</td></tr>
-</tbody>
-</table></div>
-</div>
-<p>The Club’s rank may set the Travel Timer size (4 for 2–5, 6 for 6–10, 8 for Jack–King, 10 for Ace); no Club, no timer. Name the highest card’s suit as the leg’s theme (Place, Actor, Pressure, or Leverage), and show its rank.</p>
-<p>When presenting a generated journey, show each leg’s Club and timer size separately; do not combine leg timers into a journey timer. Keep a route-wide theme through recurring details while varying the people and kinds of pressure encountered. For named tracks, include the starting value, tick trigger, next effect, and a precise reference to the full rules.</p>
-</section>
-<section class="level2" id="weather-and-terrain-modifiers">
-<h3 id="travel-framework-heading-6">Weather and Terrain Modifiers</h3>
-<p>The GM may apply modifiers based on conditions:</p>
-<div class="table-wrap">
-<div class="table-scroll"><table>
-<thead>
-<tr><th>Condition</th><th>Effect</th></tr>
-</thead>
-<tbody>
-<tr><td>Difficult Terrain</td><td>Movement costs double; Charge/Skirmish require open ground</td></tr>
-<tr><td>Extreme Weather (rain, snow, heat)</td><td>First travel roll each leg is Desperate.</td></tr>
-<tr><td>Hazardous Weather (storm, blizzard, sandstorm)</td><td>Travel Timer ticks +1 at leg start; navigation DV +1.</td></tr>
-<tr><td>Favorable Weather</td><td>First travel roll each leg gains +1 Position.</td></tr>
-</tbody>
-</table></div>
-</div>
-</section>
-<section class="level2" id="foraging-and-subsistence">
-<h3 id="travel-framework-heading-7">Foraging and Subsistence</h3>
-<p>A character may forage during a leg instead of taking a role action. Roll Wits + Lore (DV by terrain, typical 3–4).</p>
-<ul>
-<li><strong>Clean Success:</strong> Gain 1 Supply.</li>
-<li><strong>Partial:</strong> Gain 1 Supply but mark 1 Fatigue (time or exposure).</li>
-<li><strong>Miss:</strong> No Supply; GM gains 1 SB (scarce resources, dangerous plant, predator sign).</li>
-</ul>
-</section>
-<section class="level2" id="gm-quick-cues-travel">
-<h3 id="travel-framework-heading-8">GM Quick Cues</h3>
-<ul>
-<li>Travel should advance story stakes, not pause them. Use legs to foreshadow threats, deepen bonds, or reveal Patron omens.</li>
-<li>Let players showcase talents in their chosen roles.</li>
-<li>Mix discovery and hardship to keep legs tense but rewarding.</li>
-<li>A failed travel roll should never result in "nothing happens." Use SB to introduce an encounter or tick a hazard timer.</li>
-</ul>
-</section>
+<h3>More Travel Tools</h3>
+<p>Weather and terrain modifiers, foraging, and regional travel decks are in the GM Guide (Travel Framework).</p>
 </section></div><p>Continue: <a href="running-the-game.html">Running the game</a></p></main></body></html>
