@@ -529,12 +529,11 @@
 <li>Increase your Harm level by the number of Harm points remaining.</li>
 </ul>
 </li>
-<li><strong>Add Fatigue.</strong> Add the Fatigue from step 1 to your Fatigue track.</li>
-<li><strong>Check for Overflow.</strong> If your Fatigue total equals or exceeds your Body (track size):
+<li><strong>Add Fatigue.</strong> Add the Fatigue from step 1. Fatigue can never exceed your Body; if the total would, it <strong>overflows</strong>:
 <ul>
 <li>Increase Harm by one level.</li>
-<li>Clear all Fatigue.</li>
-<li>Any excess Fatigue beyond the track size is lost.</li>
+<li>Clear all Fatigue, then mark the excess.</li>
+<li>If the excess passes Body again, repeat.</li>
 </ul>
 </li>
 </ol>
@@ -590,9 +589,9 @@
 <ol>
 <li><strong>Convert:</strong> Harm 3 → Fatigue 2 (from table).</li>
 <li><strong>Apply remaining Harm:</strong> 0 remaining (all converted). No Harm applied, no Fatigue cleared.</li>
-<li><strong>Add Fatigue:</strong> 1 (current) + 2 = 3. Track size is 2 → overflow.</li>
-<li><strong>Overflow:</strong> Harm 0 → 1. Clear all Fatigue. Excess lost.</li>
-<li><strong>Result:</strong> Harm 1, Fatigue 0.</li>
+<li><strong>Add Fatigue:</strong> 1 (current) + 2 = 3, one past the track size of 2.</li>
+<li><strong>Overflow:</strong> Harm 0 → 1, clear the track, then mark the excess 1.</li>
+<li><strong>Result:</strong> Harm 1, Fatigue 1.</li>
 </ol>
 </div>
 </section>

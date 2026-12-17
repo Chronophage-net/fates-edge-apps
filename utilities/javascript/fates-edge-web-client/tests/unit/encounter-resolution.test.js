@@ -39,9 +39,16 @@ describe('encounters: Resolving an Adversary (the Silken Blade)', () => {
         const b = blade(); b.fatigue = 2; hitAdversary(b, 2);
         assertEqual(b.resilience, 7); assertEqual(b.fatigue, 1);
     });
-    it('loses 1 Resilience when three Harm 1 hits fill the Fatigue track', () => {
+    it('holds a full track, then loses 1 Resilience when a fourth Harm 1 hit passes it', () => {
         const b = blade(); hitAdversary(b, 1); hitAdversary(b, 1); hitAdversary(b, 1);
-        assertEqual(b.resilience, 7); assertEqual(b.fatigue, 0);
+        assertEqual(b.resilience, 8); assertEqual(b.fatigue, 3);
+        hitAdversary(b, 1);
+        assertEqual(b.resilience, 7); assertEqual(b.fatigue, 1);
+    });
+    it('marks the excess of a large Fatigue lump on the cleared track', () => {
+        const b = blade(); b.fatigue = 2;
+        fatigueAdversary(b, 5); // 2 + 5 = 7: overflow, excess 4; overflow again, excess 1
+        assertEqual(b.resilience, 6); assertEqual(b.fatigue, 1);
     });
     it('ignores armor entirely when told to', () => {
         const b = blade(); hitAdversary(b, 3, { ignoreArmor: true });
@@ -74,7 +81,15 @@ describe('encounters: a PC takes Harm (SRD 9)', () => {
         hitCharacter(pc, 3);
         assertEqual(pc.harmLevel, 2); assertEqual(pc.fatigue, 1);
         hitCharacter(pc, 1);
-        assertEqual(pc.harmLevel, 3); assertEqual(pc.status, 'defeated');
+        assertEqual(pc.harmLevel, 2); assertEqual(pc.fatigue, 2); // a full track holds
+        hitCharacter(pc, 1);
+        assertEqual(pc.harmLevel, 3); assertEqual(pc.fatigue, 1); assertEqual(pc.status, 'defeated');
+    });
+    it('never lets Fatigue exceed Body: overflow, clear, then mark the excess', () => {
+        const pc = Object.assign(characterTrack({ body: 3, armor: 5 }), { status: 'active' });
+        pc.fatigue = 1;
+        hitCharacter(pc, 4); // H <= S: 3 Fatigue, 0 Harm
+        assertEqual(pc.harmLevel, 1); assertEqual(pc.fatigue, 1);
     });
 });
 

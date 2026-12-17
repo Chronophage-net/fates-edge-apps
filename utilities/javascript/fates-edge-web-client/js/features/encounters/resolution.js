@@ -97,12 +97,19 @@ function loseResilience(adv, amount, notes) {
     }
 }
 
+// Fatigue never exceeds capacity. When it would, −1 Resilience, clear the
+// track, then mark the excess. A phase change or defeat discards the rest.
 function addAdversaryFatigue(adv, amount, notes) {
-    adv.fatigue = (adv.fatigue || 0) + amount;
-    if (adv.fatigue >= adv.fatigueMax) {
-        adv.fatigue = 0;
-        notes.push('Fatigue track full: −1 Resilience, Fatigue clears.');
-        loseResilience(adv, 1, notes);
+    adv.fatigue = adv.fatigue || 0;
+    for (let i = 0; i < amount; i++) {
+        if (adv.fatigue >= adv.fatigueMax) {
+            adv.fatigue = 0;
+            notes.push('Fatigue overflows: −1 Resilience, the track clears.');
+            const phase = adv.phase;
+            loseResilience(adv, 1, notes);
+            if (adv.status === 'defeated' || adv.phase !== phase) return;
+        }
+        adv.fatigue += 1;
     }
 }
 
@@ -163,11 +170,16 @@ export function hitCharacter(pc, harm) {
     } else {
         notes.push('Absorbed by armor.');
     }
-    pc.fatigue = (pc.fatigue || 0) + hit.fatigue;
-    if (pc.fatigue >= pc.fatigueMax) {
-        pc.fatigue = 0;
-        pc.harmLevel = Math.min(3, (pc.harmLevel || 0) + 1);
-        notes.push(`Fatigue track full: Harm +1 (now Harm ${pc.harmLevel}), Fatigue clears.`);
+    // Fatigue can never exceed Body. When it would, Harm +1, clear the track,
+    // then mark the excess (repeating if the excess passes Body again).
+    pc.fatigue = pc.fatigue || 0;
+    for (let i = 0; i < hit.fatigue; i++) {
+        if (pc.fatigue >= pc.fatigueMax) {
+            pc.harmLevel = Math.min(3, (pc.harmLevel || 0) + 1);
+            pc.fatigue = 0;
+            notes.push(`Fatigue overflows: Harm +1 (now Harm ${pc.harmLevel}), the track clears.`);
+        }
+        pc.fatigue += 1;
     }
     if (pc.harmLevel >= 3) { pc.status = 'defeated'; notes.push('Harm 3: incapacitated or dying — needs stabilizing.'); }
     return { ...hit, notes };
