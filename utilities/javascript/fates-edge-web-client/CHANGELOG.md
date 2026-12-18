@@ -2,6 +2,10 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-18 — Solo Play on the Docs shelf
+
+- The new expansion Solo Play (playing alone or without a GM) has a shelf description in `js/tools/doc-descriptions.js`. Its page arrives with the full Docs library.
+
 ## 2026-12-18 — Quick Generate fixed
 
 - Fixed: GM Tools' ⚡ Quick Generate showed "Motivation: undefined / Complication: undefined" for NPCs, and Location and Rumor failed with "Error generating …". It read the region's cards as a list, but Decks stores them by suit and rank. A shared lookup (`cardEntryFromRegion`) now reads them the Decks way, strips markup, and falls back for a Joker or a blank rank.
