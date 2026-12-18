@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-15T02:09:04.048Z",
+  "generated": "2026-12-18T22:23:41.518Z",
   "documents": [
     {
       "id": "srd",
@@ -99,7 +99,8 @@
           "label": "Moved",
           "title": "Optional campaign tools (moved to the GM Guide)"
         }
-      ]
+      ],
+      "description": "The core rules, chapter by chapter: the resolution loop, character creation, combat, magic, followers, travel, and running adversaries. Free under CC BY-NC-SA 4.0."
     },
     {
       "id": "systems_reference_document",
@@ -120,7 +121,8 @@
       "category": "es",
       "categoryLabel": "Español",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "La entrada al SRD: inicio rápido, principios básicos y mecánica básica, con enlaces a los capítulos de la edición inglesa."
     },
     {
       "id": "de_fate_s_edge_systemreferenzdokument_srd_einstieg_der_kernmechanismus_deutsch",
@@ -130,7 +132,8 @@
       "category": "de",
       "categoryLabel": "Deutsch",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "Der Einstieg ins SRD: Schnellstart, Kernprinzipien und Kernmechanik, mit Links zu den Kapiteln der englischen Ausgabe."
     },
     {
       "id": "fr_srd_de_fate_s_edge_commencer_ici_la_m_canique_centrale_fran_ais",
@@ -140,7 +143,8 @@
       "category": "fr",
       "categoryLabel": "Français",
       "core": false,
-      "active": true
+      "active": true,
+      "description": "L’entrée du SRD : démarrage rapide, principes fondamentaux et mécanique centrale, avec des liens vers les chapitres de l’édition anglaise."
     }
   ],
   "total_count": 5,

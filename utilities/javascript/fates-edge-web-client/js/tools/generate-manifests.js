@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { DOC_DESCRIPTIONS } from './doc-descriptions.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
@@ -166,6 +167,12 @@ const DOC_METADATA = {
   "adventures/Fates_-_Edge_-_-The-_-Usurper's-_-Gambit.html": { description: "Tier III (playable up to IV) · 4–5 sessions. Court intrigue in Ecktoria: a popular pretender and a lawful heir contest the Mandate of Everflame, and the party decides who deserves the crown." },
   'adventures/Fates_-_Edge_-_-Whispers-_-in-_-the-_-Tunnels.html': { description: "Tier II–III · 3 sessions. Cosmic horror beneath Thepyrgos: trapped in the flooded tunnels as the Deep Drake stirs and the whispers multiply." },
 };
+
+// Shelf descriptions live in doc-descriptions.js. Merge them under any
+// curated entry above so a title or description set here still wins.
+for (const [key, description] of Object.entries(DOC_DESCRIPTIONS)) {
+  DOC_METADATA[key] = { description, ...DOC_METADATA[key] };
+}
 
 // ─── Helpers ──────────────────────────────────────────────────────
 /**
