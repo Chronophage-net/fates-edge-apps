@@ -523,7 +523,7 @@ export function getRegionSlug(name) {
     return name.toLowerCase().replace(/[\s-]/g, '_').replace(/[^a-z0-9_]/g, '');
 }
 
-function transformRegionData(raw) {
+export function transformRegionData(raw) {
     if (!raw) return null;
 
     if (raw.hearts && raw.spades && raw.clubs && raw.diamonds && typeof raw.hearts === 'object') {

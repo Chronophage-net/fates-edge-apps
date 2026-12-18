@@ -2,6 +2,20 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-18 — Quick Generate fixed
+
+- Fixed: GM Tools' ⚡ Quick Generate showed "Motivation: undefined / Complication: undefined" for NPCs, and Location and Rumor failed with "Error generating …". It read the region's cards as a list, but Decks stores them by suit and rank. A shared lookup (`cardEntryFromRegion`) now reads them the Decks way, strips markup, and falls back for a Joker or a blank rank.
+- Locations take their name from the card's title (e.g. "The Pale Causeway").
+- The NPC, Location and Rumor cards escape their text; a failed generator logs its error to the console.
+- New unit test (`tests/unit/gm-tools-quick-generate.test.js`) runs a raw region through the Decks transform and reads it back. All 697 tests pass.
+
+## 2026-12-18 — A description for every document in the library
+
+- Every document on the Docs shelf now has a one-line description: the core books, the three setting books, all 53 novels and novellas, the anthologies, resources, quickstarts and other games, and the Spanish, German and French translations (described in their own language). The full Docs library had 122 documents without one.
+- Novel descriptions follow the Longform Reader's Guide and name each book's series and place in it.
+- Descriptions live in `js/tools/doc-descriptions.js`; `generate-manifests.js` merges them under `DOC_METADATA`, whose curated titles and descriptions still win.
+- New content test (`tests/content/doc-descriptions.test.js`): when the full library is present, as in the Docs site build, every manifest entry must have a description.
+
 ## 2026-12-18 — Encounter builder, NPC wizard, one shared bestiary
 
 - New: **Build an encounter**, a tab in Encounters. Pick adversaries from the bestiary with search, TL, category and source filters, set how many of each, and read what the roster puts on the table: top TL and its role, total Resilience across phases, puzzles, the hardest hit, and the SRD's notes on boss tempo and Signature moves. It reports rather than scores, since the SRD rates adversaries, not encounters. Save the roster as a new draft encounter or add it to an existing draft. Duplicates are numbered (Bandit 1, Bandit 2) and each carries its whole stat block into the tracker. The roster survives switching tabs for the browser session.

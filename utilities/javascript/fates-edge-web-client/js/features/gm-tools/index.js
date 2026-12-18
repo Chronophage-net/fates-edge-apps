@@ -390,16 +390,24 @@ function generateRandomName(region) {
     };
 }
 
-function getCardMeaningFromRegion(suit, rank, regionData) {
-    const arr = regionData[suit];
-    if (!arr || arr.length === 0) return `A complication of ${suit} arises.`;
-    const seed = suit + rank;
-    let hash = 0;
-    for (let i = 0; i < seed.length; i++) {
-        hash = ((hash << 5) - hash) + seed.charCodeAt(i);
-        hash = hash & hash;
-    }
-    return arr[Math.abs(hash) % arr.length];
+/**
+ * A drawn card's entry in the loaded region deck, as plain text.
+ *
+ * The Decks feature loads each region through transformRegionData, which keys
+ * every suit by rank: { spades: { '7': 'Title: text [Leverage: …] <em>flavor</em>' } }.
+ * The entry is markup-bearing display text; strip it to plain text here and
+ * let the renderers escape it. Returns null for a Joker or a rank the region
+ * leaves blank, so each generator can use its own fallback.
+ * @returns {{title: string, text: string, full: string}|null}
+ */
+export function cardEntryFromRegion(card, regionData) {
+    const entry = card && regionData?.[card.suit]?.[card.rank];
+    if (typeof entry !== 'string') return null;
+    const full = entry.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    if (!full) return null;
+    const cut = full.indexOf(': ');
+    const title = cut > 0 && cut <= 80 ? full.slice(0, cut) : '';
+    return { title, text: title ? full.slice(cut + 2) : full, full };
 }
 
 async function generateQuickNPC() {
@@ -411,8 +419,8 @@ async function generateQuickNPC() {
         const result = await quickDraw(2);
         if (!result) return;
         const cards = result.cards;
-        const motivation = cards[0] ? getCardMeaningFromRegion(cards[0].suit, cards[0].rank, data) : 'A matter of loyalty arises.';
-        const complication = cards[1] ? getCardMeaningFromRegion(cards[1].suit, cards[1].rank, data) : 'No complication.';
+        const motivation = cardEntryFromRegion(cards[0], data)?.full || 'A matter of loyalty arises.';
+        const complication = cardEntryFromRegion(cards[1], data)?.full || 'No complication.';
         const names = generateRandomName(region);
         lastQuickGenResult = {
             type: 'npc',
@@ -425,6 +433,7 @@ async function generateQuickNPC() {
         displayQuickGenResult(renderNPC({ ...names, motivation, complication }));
         logToSession(`👤 Generated NPC: ${names.name} "${names.epithet}"`, 'success');
     } catch (err) {
+        console.error('[GM Tools] Quick Generate npc failed:', err);
         showToast(i18nText("feature.gm-tools.errorGeneratingNPC", null, "Error generating NPC."), 'error');
     }
 }
@@ -438,9 +447,10 @@ async function generateQuickLocation() {
         const result = await quickDraw(2);
         if (!result) return;
         const cards = result.cards;
-        const place = cards[0] ? getCardMeaningFromRegion(cards[0].suit, cards[0].rank, data) : 'A place of significance.';
-        const leverage = cards[1] ? getCardMeaningFromRegion(cards[1].suit, cards[1].rank, data) : 'A hidden opportunity.';
-        const name = place.length > 30 ? place.substring(0, 30) + '...' : place;
+        const placeEntry = cardEntryFromRegion(cards[0], data);
+        const place = placeEntry?.full || 'A place of significance.';
+        const leverage = cardEntryFromRegion(cards[1], data)?.full || 'A hidden opportunity.';
+        const name = placeEntry?.title || (place.length > 30 ? place.substring(0, 30) + '…' : place);
         lastQuickGenResult = {
             type: 'location',
             data: {
@@ -451,6 +461,7 @@ async function generateQuickLocation() {
         displayQuickGenResult(renderLocation({ name, place, leverage, region }));
         logToSession(`📍 Generated Location: ${name}`, 'success');
     } catch (err) {
+        console.error('[GM Tools] Quick Generate location failed:', err);
         showToast(i18nText("feature.gm-tools.errorGeneratingLocation", null, "Error generating location."), 'error');
     }
 }
@@ -464,7 +475,7 @@ async function generateQuickRumor() {
         const result = await quickDraw(1);
         if (!result) return;
         const card = result.cards[0];
-        const meaning = card ? getCardMeaningFromRegion(card.suit, card.rank, data) : 'A rumor is circulating.';
+        const meaning = cardEntryFromRegion(card, data)?.full || 'A rumor is circulating.';
         lastQuickGenResult = {
             type: 'rumor',
             data: { text: meaning, region }
@@ -472,6 +483,7 @@ async function generateQuickRumor() {
         displayQuickGenResult(renderRumor({ text: meaning, region }));
         logToSession(`📜 Generated Rumor: ${meaning.substring(0, 50)}...`, 'info');
     } catch (err) {
+        console.error('[GM Tools] Quick Generate rumor failed:', err);
         showToast(i18nText("feature.gm-tools.errorGeneratingRumor", null, "Error generating rumor."), 'error');
     }
 }
@@ -479,10 +491,10 @@ async function generateQuickRumor() {
 function renderNPC(npc) {
     return `
         <div class="flex flex-col gap-1">
-            <strong class="text-gold">${npc.name} ${npc.surname}</strong>
-            <em class="text-muted">“${npc.epithet}”</em>
-            <div class="text-sm mt-1"><span class="text-muted" data-i18n="feature.gm-tools.motivation">🎯 Motivation:</span> ${npc.motivation}</div>
-            <div class="text-sm"><span class="text-muted" data-i18n="feature.gm-tools.complication">⚡ Complication:</span> ${npc.complication}</div>
+            <strong class="text-gold">${escHtml(`${npc.name} ${npc.surname}`.trim())}</strong>
+            ${npc.epithet ? `<em class="text-muted">“${escHtml(npc.epithet)}”</em>` : ''}
+            <div class="text-sm mt-1"><span class="text-muted" data-i18n="feature.gm-tools.motivation">🎯 Motivation:</span> ${escHtml(npc.motivation)}</div>
+            <div class="text-sm"><span class="text-muted" data-i18n="feature.gm-tools.complication">⚡ Complication:</span> ${escHtml(npc.complication)}</div>
             <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" onclick="window.gmSaveQuickGenToAdventure()" data-i18n="feature.gm-tools.saveToAdventure">📌 Save to Adventure</button>
         </div>
     `;
@@ -491,10 +503,10 @@ function renderNPC(npc) {
 function renderLocation(loc) {
     return `
         <div class="flex flex-col gap-1">
-            <strong class="text-gold">📍 ${loc.name}</strong>
-            <div class="text-sm text-muted">Region: ${loc.region}</div>
-            <div class="text-sm mt-1"><span class="text-muted" data-i18n="feature.gm-tools.place">Place:</span> ${loc.place}</div>
-            <div class="text-sm"><span class="text-muted" data-i18n="feature.gm-tools.leverage">Leverage:</span> ${loc.leverage}</div>
+            <strong class="text-gold">📍 ${escHtml(loc.name)}</strong>
+            <div class="text-sm text-muted">Region: ${escHtml(loc.region)}</div>
+            <div class="text-sm mt-1"><span class="text-muted" data-i18n="feature.gm-tools.place">Place:</span> ${escHtml(loc.place)}</div>
+            <div class="text-sm"><span class="text-muted" data-i18n="feature.gm-tools.leverage">Leverage:</span> ${escHtml(loc.leverage)}</div>
             <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" onclick="window.gmSaveQuickGenToAdventure()" data-i18n="feature.gm-tools.saveToAdventure">📌 Save to Adventure</button>
         </div>
     `;
@@ -503,8 +515,8 @@ function renderLocation(loc) {
 function renderRumor(rumor) {
     return `
         <div class="flex flex-col gap-1">
-            <div class="text-sm italic">“${rumor.text}”</div>
-            <div class="text-xs text-muted">Region: ${rumor.region}</div>
+            <div class="text-sm italic">“${escHtml(rumor.text)}”</div>
+            <div class="text-xs text-muted">Region: ${escHtml(rumor.region)}</div>
             <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" onclick="window.gmSaveQuickGenToAdventure()" data-i18n="feature.gm-tools.saveToAdventureNotes">📌 Save to Adventure Notes</button>
         </div>
     `;
