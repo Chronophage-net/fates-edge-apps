@@ -49,6 +49,7 @@ import { getState, saveState } from '@core/state.js';
 import { logRecordingEvent } from '@core/media.js';
 import { parseRegionDescription } from './region-parser.js';
 import { renderDeckWorkspace, renderJournal } from './workspace.js';
+import { npcDraftFromHeartsCard } from '@features/encounters/npc-rules.js';
 // ─── Use shared discovery ────────────────────────────────────
 import { initializeRegions } from '@core/discovery.js';
 // ─── Role-based access ──────────────────────────────────────
@@ -545,6 +546,9 @@ function transformRegionData(raw) {
         // is often several paragraphs. Authored in the docs repo
         // (reference/generators/data/esoteric-entries.json).
         gmNotes: { spades: {}, hearts: {}, clubs: {}, diamonds: {} },
+        // The whole Hearts record for each rank, for the NPC wizard: the
+        // meaning string above flattens what they want, carry and owe.
+        heartsCards: {},
         tags: [],
         metadata: { source_file: raw.id || 'unknown' }
     };
@@ -616,6 +620,7 @@ function transformRegionData(raw) {
             if (card.curse_cost) meaning += ` [Cost: ${card.curse_cost}]`;
             if (card.gm_note) transformed.gmNotes[suit][rankKey] = card.gm_note;
             transformed[suit][rankKey] = meaning;
+            if (suit === 'hearts') transformed.heartsCards[rankKey] = { ...card, rank: rankKey };
 
             const tags = [];
             if (card.subtitle) tags.push(card.subtitle);
@@ -1334,7 +1339,8 @@ async function performConsequenceDraw() {
     if (synthesisEl) {
         const notesHtml = drawnGmNotes.map(({ label, note }) =>
             renderGmNote(note, { heading: label })).join('');
-        synthesisEl.innerHTML = `<strong>Consequence:</strong>${renderSynthesisHtml(synthesis)}${notesHtml}`;
+        synthesisEl.innerHTML = `<strong>Consequence:</strong>${renderSynthesisHtml(synthesis)}${notesHtml}${renderNpcOffers(cards)}`;
+        bindNpcOffers(synthesisEl, cards, data, drawRegion);
     }
 
     const detailsEl = document.getElementById('crown-spread-details');
@@ -1748,6 +1754,8 @@ export function openCrownSpread() {
                     </div>
                 ` : ''}
 
+                ${renderNpcOffers(cards)}
+
                 <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
                     <button class="btn btn-gold" onclick="window.closeCrownSpread(); setTimeout(window.openCrownSpread, 100);" data-i18n="feature.decks.newSpread">🔄 New Spread</button>
                     <button class="btn btn-secondary" onclick="window.closeCrownSpread();" data-i18n="feature.decks.close">Close</button>
@@ -1755,6 +1763,7 @@ export function openCrownSpread() {
             </div>
         `;
 
+        bindNpcOffers(crownSpreadModal, cards, data, regionName);
         const hostContainer = document.getElementById('app-content') || document.body;
         crownSpreadHiddenSiblings = Array.from(hostContainer.children);
         crownSpreadHiddenSiblings.forEach(ch => { ch.style.display = 'none'; });
@@ -1827,6 +1836,46 @@ export function getCardMeaning(suit, rank) {
     }
     return getCardMeaningFromRegion(suit, rank, regionData);
 }
+/**
+ * A starting NPC draft for a Hearts card in the current region, for the NPC
+ * wizard. Uses the region's whole record for that rank when it has one, and
+ * the card's meaning text otherwise. Returns null for any other suit.
+ */
+export function npcDraftForCard(card, data = regionData, region = selectedRegion) {
+    if (!card || isJokerCard(card) || String(card.suit).toLowerCase() !== 'hearts') return null;
+    const rank = String(card.rank).toUpperCase();
+    const record = data?.heartsCards?.[rank];
+    const fallback = { rank, meaning: data?.hearts?.[rank] || '' };
+    return npcDraftFromHeartsCard(record || fallback, { region: region || data?.name || '' });
+}
+
+/** Buttons offering the NPC wizard for every Heart in a reading. */
+function renderNpcOffers(cards) {
+    const hearts = cards.filter(c => c && !isJokerCard(c) && c.suit === 'hearts');
+    if (!hearts.length) return '';
+    return `<div class="deck-npc-offers"><span class="deck-help">An Actor came up.</span>${hearts.map(c =>
+        `<button type="button" class="btn btn-sm btn-secondary" data-deck-npc="${escHtmlLocal(c.rank)}">👤 Make an NPC from the ${escHtmlLocal(RANK_NAMES[c.rank] || c.rank)} of Hearts</button>`).join('')}</div>`;
+}
+
+async function openNpcWizardForCard(card, data, region) {
+    const draft = npcDraftForCard(card, data, region);
+    if (!draft) return;
+    try {
+        const { openNpcWizard } = await import('@features/encounters/npc-wizard.js');
+        openNpcWizard({ draft, heading: 'NPC from the deck' });
+    } catch (error) {
+        console.warn('[Decks] NPC wizard unavailable', error);
+        showToast('The NPC wizard could not open.', 'error');
+    }
+}
+
+function bindNpcOffers(root, cards, data, region) {
+    root?.querySelectorAll('[data-deck-npc]').forEach(button => {
+        const card = cards.find(c => c && c.suit === 'hearts' && String(c.rank) === button.dataset.deckNpc);
+        button.addEventListener('click', () => openNpcWizardForCard(card, data, region));
+    });
+}
+
 export function registerRegionChange(callback) {
     if (typeof callback === 'function') {
         // De-duplicated on purpose. GM Tools subscribes from
@@ -2019,5 +2068,6 @@ export default {
     onRegionChange,
     quickDraw,
     quickCrownSpread,
-    getDeckHistory
+    getDeckHistory,
+    npcDraftForCard
 };

@@ -16,6 +16,7 @@ import { showToast } from '@components/Toast.js';
 import { registerRoute } from '@js/router.js';
 import { moduleLoader } from '@js/module-loader.js';
 import { registerTheme, unregisterTheme } from './theme-manager.js';
+import { parseBestiary } from '../features/encounters/bestiary-schema.js';
 
 // ============================================================
 // CONSTANTS
@@ -329,7 +330,7 @@ export async function installPack(file) {
                     }
                     
                     // Process data files (patrons, factions, regions, talents, dice modes, character sheets)
-                    const installedData = { patrons: [], factions: [], regions: [], talents: [], diceModes: [], characterSheetLayouts: [] };
+                    const installedData = { patrons: [], factions: [], regions: [], talents: [], diceModes: [], characterSheetLayouts: [], bestiary: [] };
                     if (manifest.data) {
                         // Process patrons
                         if (manifest.data.patrons) {
@@ -380,6 +381,22 @@ export async function installPack(file) {
                                     await mergeTalentData(data);
                                     installedData.talents.push(data);
                                 }
+                            }
+                        }
+
+                        // Bestiary files: a list (bare or in a licensed
+                        // envelope) of stat blocks. Kept with the pack, so the
+                        // shared bestiary (encounters/bestiary-registry.js)
+                        // picks them up and uninstalling takes them away.
+                        if (manifest.data.bestiary) {
+                            for (const dataPath of manifest.data.bestiary) {
+                                const dataFile = zip.file(dataPath);
+                                if (!dataFile) {
+                                    reject(new Error(`Bestiary data file not found: ${dataPath}`));
+                                    return;
+                                }
+                                const entries = parseBestiary(JSON.parse(await dataFile.async('text')));
+                                installedData.bestiary.push(...entries);
                             }
                         }
 

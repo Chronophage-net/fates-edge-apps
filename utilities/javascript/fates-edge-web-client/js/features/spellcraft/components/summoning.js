@@ -26,6 +26,7 @@
  * ────────────────────────────────────────────────────────────────────────
  */
 
+import { loadBestiary as loadSharedBestiary } from '../../encounters/bestiary-registry.js';
 import { BIND_COSTS, LEASH_TICKS, leashCapacity, classForTl, boonFinesse, spiritsFromBestiary } from '../summoning-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacterData, saveCharacter } from '@features/spellcraft/index.js';
@@ -37,7 +38,6 @@ import { getState } from '@core/state.js';
 // CONSTANTS
 // ============================================================
 
-const BESTIARY_PATH = './data/bestiary.json';
 
 // ─── Spirit Class Metadata ───────────────────────────────────
 
@@ -248,13 +248,12 @@ let bestiaryCache = null;
 async function loadBestiary() {
     if (bestiaryCache) return bestiaryCache;
 
+    // The shared bestiary: published library, adventures, packs, the GM's
+    // own creatures, or the SRD templates when nothing else is loaded.
     try {
-        const response = await fetch(BESTIARY_PATH);
-        if (response.ok) {
-            bestiaryCache = spiritsFromBestiary(await response.json());
-            if (!bestiaryCache.length) throw new Error('no creatures in bestiary.json');
-            return bestiaryCache;
-        }
+        bestiaryCache = spiritsFromBestiary(await loadSharedBestiary());
+        if (!bestiaryCache.length) throw new Error('no summonable creatures in the bestiary');
+        return bestiaryCache;
     } catch (e) {
         console.warn('Could not load bestiary, using built-in spirits.');
     }

@@ -8,11 +8,17 @@ import { loadBestiaryData, loadWikiData, getCreatureDescription, showCreatureDet
 import { openTracker, closeTracker } from './combat.js';
 import { closeEditor } from './editor.js';
 import { renderShell, renderLibrary, renderScene, renderCreatures, cloneEncounter, filterCreatures, listCreatureCategories, categoryLabel } from './workspace.js';
+import { BESTIARY_CHANGED_EVENT, findByKey, deleteCustomCreature } from './bestiary-registry.js';
+import { adversaryFromCreature, rosterToAdversaries, rosterReading, draftFromCreature } from './npc-rules.js';
+import { loadBuilder, saveBuilder, emptyBuilder, addToRoster, changeCount, filterBySource, bestiarySourceLine, renderSourceFilter, renderBuilderShell, renderBuilderList, renderRoster, renderReading } from './builder.js';
 
 let container = null;
 let bestiaryData = [];
 let loadVersion = 0;
-const ui = { view: 'library', selectedId: null, search: '', status: 'all', bestiarySearch: '', tl: 'all', category: 'all', categories: [], targetId: '', drafts: {} };
+const ui = { view: 'library', selectedId: null, search: '', status: 'all', bestiarySearch: '', tl: 'all', category: 'all', source: 'all', categories: [], targetId: '', drafts: {} };
+let builder = loadBuilder();
+const lookup = key => findByKey(bestiaryData, key);
+const persistBuilder = () => saveBuilder(builder);
 const isGM = () => canActAsGM();
 const encounters = () => getState().encounters || [];
 const findEncounter = id => encounters().find(e => String(e.id) === String(id));
@@ -21,13 +27,21 @@ export async function render(el) {
     container = el;
     const version = ++loadVersion;
     draw();
+    document.removeEventListener(BESTIARY_CHANGED_EVENT, onBestiaryChanged);
+    document.addEventListener(BESTIARY_CHANGED_EVENT, onBestiaryChanged);
+    await reloadBestiary(version);
+    try { await loadWikiData(); } catch (error) { console.warn('[Encounters] Wiki unavailable', error); }
+}
+
+async function reloadBestiary(version = loadVersion, { refresh = false } = {}) {
     try {
-        bestiaryData = await loadBestiaryData();
+        bestiaryData = await loadBestiaryData({ refresh });
         ui.categories = listCreatureCategories(bestiaryData);
-        await loadWikiData();
-        if (version === loadVersion && container && ui.view === 'bestiary') renderBestiary();
+        if (version === loadVersion && container) { renderBestiary(); renderBuilder(); }
     } catch (error) { console.warn('[Encounters] Bestiary unavailable', error); }
 }
+
+function onBestiaryChanged() { if (container) reloadBestiary(); }
 
 function draw() {
     if (!container) return;
@@ -35,8 +49,60 @@ function draw() {
     container.innerHTML = selected
         ? renderScene({ ...selected, aftermath: ui.drafts[selected.id] ?? selected.aftermath }, isGM(), getState().timers || [])
         : renderShell(encounters(), ui, isGM());
-    if (!selected) { renderList(); renderBestiary(); }
+    if (!selected) { renderList(); renderBestiary(); renderBuilder(); }
     attachEvents();
+}
+
+function fillCategorySelect(select, value) {
+    if (!select || select.options.length > 1 || !ui.categories.length) return;
+    for (const category of ui.categories) select.add(new Option(categoryLabel(category), category, false, category === value));
+}
+
+function renderBuilder() {
+    const host = container?.querySelector('#builder-host');
+    if (!host) return;
+    if (!host.dataset.ready) {
+        host.innerHTML = renderBuilderShell(builder, encounters(), isGM());
+        host.dataset.ready = 'true';
+        if (!isGM()) return;
+        const categoryWrap = host.querySelector('#builder-category-wrap');
+        if (categoryWrap) categoryWrap.innerHTML = `<label class="enc-field"><span>Category</span><select id="builder-category"><option value="all">All</option></select></label>`;
+    }
+    if (!isGM()) return;
+    fillCategorySelect(host.querySelector('#builder-category'), builder.category);
+    const sourceWrap = host.querySelector('#builder-source-wrap');
+    if (sourceWrap) sourceWrap.innerHTML = renderSourceFilter('builder-source', bestiaryData, builder.source);
+    const line = host.querySelector('#builder-source-line');
+    if (line) line.textContent = bestiarySourceLine(bestiaryData);
+    renderBuilderPicks();
+    renderBuilderRoster();
+}
+function renderBuilderPicks() {
+    const list = container?.querySelector('#builder-list');
+    if (list) list.innerHTML = renderBuilderList(bestiaryData, builder);
+}
+function renderBuilderRoster() {
+    const roster = container?.querySelector('#builder-roster');
+    if (roster) roster.innerHTML = renderRoster(builder, lookup);
+    const reading = container?.querySelector('#builder-reading');
+    if (reading) reading.innerHTML = renderReading(builder, lookup);
+}
+
+function encounterFromBuilder() {
+    const adversaries = rosterToAdversaries(builder.roster, lookup);
+    const reading = rosterReading(builder.roster.map(r => lookup(r.key)).filter(Boolean));
+    return {
+        id: `enc_${generateId(20)}`,
+        title: builder.title.trim() || (adversaries.length ? `${adversaries[0].name.replace(/ \d+$/, '')}${adversaries.length > 1 ? ' and others' : ''}` : 'New encounter'),
+        body: '', stakes: builder.stakes.trim(), location: builder.location.trim(),
+        difficulty: reading.top || 3, status: 'draft', type: builder.type || 'combat',
+        adversaries, created: Date.now(),
+    };
+}
+
+async function openWizard(options) {
+    const { openNpcWizard } = await import('./npc-wizard.js');
+    return openNpcWizard(options);
 }
 
 // Called by the editor and tracker when returning to this workspace.
@@ -49,12 +115,13 @@ function renderBestiary() {
     const list = container?.querySelector('#bestiary-list');
     if (!list) return;
     // The category list arrives with the data, after the shell first draws.
-    const categorySelect = container.querySelector('#bestiary-filter-category');
-    if (categorySelect && categorySelect.options.length <= 1 && ui.categories.length) {
-        for (const category of ui.categories) categorySelect.add(new Option(categoryLabel(category), category, false, category === ui.category));
-    }
+    fillCategorySelect(container.querySelector('#bestiary-filter-category'), ui.category);
+    const sourceWrap = container.querySelector('#bestiary-source-wrap');
+    if (sourceWrap) sourceWrap.innerHTML = renderSourceFilter('bestiary-filter-source', bestiaryData, ui.source);
+    const line = container.querySelector('#bestiary-source-line');
+    if (line) line.textContent = bestiarySourceLine(bestiaryData);
     const described = bestiaryData.map(e => ({ ...e, description: getCreatureDescription(e) }));
-    const visible = filterCreatures(described, { query: ui.bestiarySearch, tl: ui.tl, category: ui.category });
+    const visible = filterBySource(filterCreatures(described, { query: ui.bestiarySearch, tl: ui.tl, category: ui.category }), ui.source);
     const target = findEncounter(ui.targetId);
     list.innerHTML = renderCreatures(visible, isGM(), !!target && !target.archived && !target.trackerSession && target.status !== 'resolved');
 }
@@ -81,12 +148,24 @@ export function attachEvents() {
         if (event.target.id === 'encounter-search') { ui.search = event.target.value; renderList(); }
         if (event.target.id === 'bestiary-search') { ui.bestiarySearch = event.target.value; renderBestiary(); }
         if (event.target.name === 'aftermath') ui.drafts[event.target.closest('form').dataset.id] = event.target.value;
+        const builderFields = { 'builder-title': 'title', 'builder-location': 'location', 'builder-stakes': 'stakes', 'builder-search': 'search' };
+        if (builderFields[event.target.id]) {
+            builder[builderFields[event.target.id]] = event.target.value; persistBuilder();
+            if (event.target.id === 'builder-search') renderBuilderPicks();
+        }
+        if (event.target.id === 'builder-party') { builder.partySize = Math.max(1, Math.min(12, Number(event.target.value) || 1)); persistBuilder(); renderBuilderRoster(); }
     });
     root.addEventListener('change', event => {
         if (event.target.id === 'encounter-status') { ui.status = event.target.value; renderList(); }
         if (event.target.id === 'bestiary-filter-tl') { ui.tl = event.target.value; renderBestiary(); }
         if (event.target.id === 'bestiary-filter-category') { ui.category = event.target.value; renderBestiary(); }
         if (event.target.id === 'encounter-target') { ui.targetId = event.target.value; renderBestiary(); }
+        if (event.target.id === 'bestiary-filter-source') { ui.source = event.target.value; renderBestiary(); }
+        const builderSelects = { 'builder-tl': 'tl', 'builder-category': 'category', 'builder-source': 'source', 'builder-type': 'type', 'builder-target': 'targetId' };
+        if (builderSelects[event.target.id]) {
+            builder[builderSelects[event.target.id]] = event.target.value; persistBuilder();
+            if (['tl', 'category', 'source'].includes(builderSelects[event.target.id])) renderBuilderPicks();
+        }
     });
     root.addEventListener('submit', event => {
         if (event.target.id !== 'enc-aftermath') return;
@@ -115,8 +194,8 @@ export function attachEvents() {
             return;
         }
         if (action === 'creature') {
-            const creature = bestiaryData.find(e => e.name === id);
-            if (creature) showCreatureDetail(creature, { readOnly: true });
+            const creature = lookup(id);
+            if (creature) showCreatureDetail(creature, { readOnly: true, gm: isGM() });
             return;
         }
         // Recheck permissions at action time, not just while rendering controls.
@@ -125,11 +204,37 @@ export function attachEvents() {
         if (action === 'edit') return openEncounterEditor(id);
         if (action === 'track') return openCombatTracker(id);
         if (action === 'add-creature') {
-            const target = findEncounter(ui.targetId), creature = bestiaryData.find(e => e.name === id);
+            const target = findEncounter(ui.targetId), creature = lookup(id);
             if (!target || !creature || target.archived || target.trackerSession || target.status === 'resolved') return showToast(i18nText("feature.encounters.chooseADraftTargetRunningEncountersAccept", null, "Choose a draft target. Running encounters accept imports in their tracker."), 'warning');
-            (target.adversaries ||= []).push({ ...JSON.parse(JSON.stringify(creature)), body: getCreatureDescription(creature) });
+            (target.adversaries ||= []).push({ ...adversaryFromCreature(creature), body: getCreatureDescription(creature) });
             saveState(); showToast(i18nText("feature.encounters.valueAddedToValue", { value0: creature.name, value1: target.title }, "{{value0}} added to {{value1}}."), 'success'); return;
         }
+        if (action === 'new-npc') {
+            openWizard({ onSaved: record => {
+                if (ui.view !== 'build') return;
+                // The registry reloads on its change event; add by the key it will carry.
+                addToRoster(builder, `custom:${record.id}`); persistBuilder();
+            } });
+            return;
+        }
+        if (action === 'edit-creature') {
+            const creature = lookup(id);
+            if (!creature) return;
+            const custom = creature.source?.kind === 'custom';
+            const draft = draftFromCreature(creature);
+            if (!custom) { delete draft.id; draft.origin = { kind: 'copy', from: creature.name, source: creature.source?.label }; }
+            openWizard({ draft, editing: custom, heading: custom ? 'Edit creature' : `Copy ${creature.name}` });
+            return;
+        }
+        if (action === 'delete-creature') {
+            const creature = lookup(id);
+            if (!creature || creature.source?.kind !== 'custom') return;
+            if (!confirm(`Delete ${creature.name} from your bestiary? Encounters that already use it keep their copy.`)) return;
+            deleteCustomCreature(creature.id);
+            showToast(`${creature.name} deleted.`, 'info');
+            return;
+        }
+        if (action.startsWith('builder-')) return builderAction(action, id);
         const encounter = findEncounter(id); if (!encounter) return;
         if (action === 'clone') {
             const copy = cloneEncounter(encounter, `enc_${generateId(20)}`);
@@ -141,7 +246,54 @@ export function attachEvents() {
     });
 }
 
-export function destroy() { container = null; loadVersion++; closeEditor(); closeTracker(); }
+function builderAction(action, key) {
+    if (action === 'builder-add') {
+        const creature = lookup(key);
+        if (!creature) return;
+        addToRoster(builder, creature.key || key); persistBuilder();
+        if (ui.view === 'build') { renderBuilderPicks(); renderBuilderRoster(); }
+        else showToast(`${creature.name} added to the encounter builder.`, 'success');
+        return;
+    }
+    if (action === 'builder-inc') changeCount(builder, key, 1);
+    if (action === 'builder-dec') changeCount(builder, key, -1);
+    if (action === 'builder-remove') builder.roster = builder.roster.filter(r => r.key !== key);
+    if (action === 'builder-clear') {
+        if (builder.roster.length && !confirm('Clear the roster and the encounter details?')) return;
+        builder = { ...emptyBuilder(), search: builder.search, tl: builder.tl, category: builder.category, source: builder.source };
+        persistBuilder();
+        const host = container?.querySelector('#builder-host');
+        if (host) delete host.dataset.ready;
+        renderBuilder();
+        return;
+    }
+    if (action === 'builder-save-new' || action === 'builder-add-to') {
+        const adversaries = rosterToAdversaries(builder.roster, lookup);
+        if (!adversaries.length) return showToast('Add at least one adversary first.', 'warning');
+        if (action === 'builder-save-new') {
+            const encounter = encounterFromBuilder();
+            (getState().encounters ||= []).push(encounter);
+            saveState();
+            showToast(`Encounter “${encounter.title}” saved as a draft.`, 'success');
+            builder = { ...emptyBuilder(), search: builder.search, tl: builder.tl, category: builder.category, source: builder.source };
+            persistBuilder();
+            ui.selectedId = encounter.id; ui.view = 'library';
+            draw();
+            return;
+        }
+        const target = findEncounter(builder.targetId);
+        if (!target || target.archived || target.trackerSession || target.status === 'resolved') return showToast('Choose a draft encounter to add the roster to.', 'warning');
+        (target.adversaries ||= []).push(...adversaries);
+        saveState();
+        showToast(`${adversaries.length} adversar${adversaries.length === 1 ? 'y' : 'ies'} added to ${target.title}.`, 'success');
+        return;
+    }
+    persistBuilder();
+    renderBuilderPicks();
+    renderBuilderRoster();
+}
+
+export function destroy() { document.removeEventListener(BESTIARY_CHANGED_EVENT, onBestiaryChanged); container = null; loadVersion++; closeEditor(); closeTracker(); }
 export function onActivate() {
     for (const [key, open] of [['fe-pending-combat-tracker',openCombatTracker],['fe-pending-encounter-editor',openEncounterEditor]]) {
         const id = sessionStorage.getItem(key);

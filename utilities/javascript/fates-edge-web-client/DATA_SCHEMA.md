@@ -47,7 +47,7 @@ Content will still show up as long as its slug is already in the hardcoded fallb
 | Religions | `data/religions/` | `discoverPatrons('religion', ...)` | Uses the same loader as patrons; religions share the "patron" content shape (see below). |
 | Regions | `data/regions/` | `discoverRegions()` | See the region-generator caveat below. |
 | Talents | `data/talents/` | (loaded via `data/talents-manifest.json`, a slightly different convention — see the talents feature module) | |
-| Bestiary | `data/bestiary.json` | `discoverBestiary()` assumes one-file-per-creature under `data/bestiary/`, but the shipped data is actually a single `data/bestiary.json` dictionary keyed by creature name. If you're adding creatures today, add an entry to that dictionary rather than a new file — `discoverBestiary()` reflects an intended-but-unused per-file layout. | |
+| Bestiary | `data/bestiary.json` (or one file per creature under `data/bestiary/`) | `js/features/encounters/bestiary-registry.js` | Empty in the app repo; the Docs site build lays the published library over it. The registry merges it with loaded adventures' bestiaries, installed packs' `data.bestiary` files and the GM's own creatures (`state.bestiary`). When the published file, adventures and packs add nothing, the SRD templates in `js/features/encounters/srd-bestiary.js` stand in. |
 | Adventures | `data/adventures/` | loaded via the Adventure Engine / `/api/modules`, not the discovery.js pattern — see [MODULES.md](../fates-edge-socket-server/MODULES.md) in the socket server for the adventure/module format. | |
 | Wiki | `data/wiki.json` | fetched whole by `js/features/wiki/index.js`; also indexed by `js/core/search-index.js` | A single flat array. See §3 below for the entry shape. |
 
@@ -166,19 +166,29 @@ patron bodies from `data/patrons/`, and marks empty entries as stubs.
 `tests/unit/wiki-card.test.js` fails if any of that damage reaches the shipped
 file.
 
-### Bestiary entry (`data/bestiary.json`, add a key)
+### Bestiary entry (`data/bestiary.json`, add to the `data` list)
 
 ```json
 {
-  "My New Monster": {
-    "tier": "I",
-    "description": "...",
-    "stats": { "...": "..." }
-  }
+  "id": "toll-keeper",
+  "name": "Toll-keeper",
+  "category": "npc",
+  "summary": "One sentence, read aloud if needed.",
+  "tl": 3,
+  "key_attribute": "Presence",
+  "harm": 2,
+  "fatigue": 2,
+  "armor": 1,
+  "resilience": "3 (standard)",
+  "sb_spends": [{ "cost": 1, "name": "[SOCIAL] Raise the toll", "effect": "..." }]
 }
 ```
 
-(See existing entries in `data/bestiary.json` for the full stat-block shape — it varies somewhat by creature complexity.)
+`tl` is the only rating. `resilience` is one of `3 (standard)`, `8 (advanced)`, `8 per phase`; a puzzle leaves it out and states a `resolution` instead. A Signature move (`cost` 4–5, `"signature": true`) needs TL 5+. `js/features/encounters/npc-rules.js` (`validateCreature`) checks these rules, and the NPC wizard writes this shape. Optional: `lore`, `locations`, `connections`, `dice`, `specials` (`[{ name, text }]`), `leash`, `secret` (GM only), `wants`, `carries`, `debt`, `price`, `timer`.
+
+An expansion pack adds creatures by listing bestiary files under `data.bestiary` in its `pack.json`; each file holds a list in the same shape (bare or in a licensed envelope).
+
+When two sources carry the same name, the nearer one wins: the GM's own creatures, then adventures, then packs, then the published library, then the SRD.
 
 ---
 

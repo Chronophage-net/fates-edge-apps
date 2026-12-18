@@ -1328,7 +1328,7 @@ function promptWeaponClass(defaultClass) {
 function addCombatant() {
     const name = prompt(i18nText("feature.encounters.combat.enterAdversaryName", null, "Enter adversary name:"));
     if (!name) return;
-    const tl = Math.max(1, Math.min(10, parseInt(prompt(i18nText("feature.encounters.combat.threatLevel110SetsResilience3", null, "Threat Level 1–10 (sets Resilience: 3 at TL 1–4, 8 at TL 5–6, 8 per phase at TL 7–9):"), '3'), 10) || 3));
+    const tl = Math.max(1, Math.min(10, parseInt(prompt(i18nText("feature.encounters.combat.threatLevel110SetsResilience3", null, "Threat Level 1–10 (sets Resilience: 3 at TL 1–3, 8 at TL 4–6, 8 per phase at TL 7–9):"), '3'), 10) || 3));
     const step = armorStep(prompt(i18nText("feature.encounters.combat.armorNoneLightMediumHeavySuperiorMythic", null, "Armor: none, light, medium, heavy, superior, mythic — or a Step 0–5:"), 'none') || 'none');
     const dealt = parseInt(prompt(i18nText("feature.encounters.combat.harmItDealsOnAHit", null, "Harm it deals on a hit:"), String([1, 1, 2, 2, 3, 3, 4, 5, 6, 8][tl - 1])), 10) || 2;
     const weaponClass = promptWeaponClass('medium');

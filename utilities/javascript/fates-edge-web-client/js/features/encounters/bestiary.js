@@ -14,13 +14,12 @@
  * - Combat Tracker integration uses tl for default difficulty/HP
  */
 
-import { BESTIARY_CACHE_KEY, parseBestiary, normalizeBestiaryRecord } from './bestiary-schema.js';
+import { loadBestiary, SOURCE_LABELS } from './bestiary-registry.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState } from '@core/state.js';
 import { escHtml } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 import { logToSession, addVTTEvent } from '@features/gm-tools/index.js';
-import { discoverBestiary } from '@core/discovery.js';
 import { openTracker } from './combat.js'; // 👈 Integration import
 import { TL_ROLES, ARMOR_STEPS, categoryLabel } from './workspace.js';
 
@@ -34,7 +33,7 @@ import { TL_ROLES, ARMOR_STEPS, categoryLabel } from './workspace.js';
 // still called Harm.
 export function resilienceForTl(tl) {
     const n = parseInt(tl, 10) || 1;
-    if (n <= 4) return '3 (standard)';
+    if (n <= 3) return '3 (standard)';
     if (n <= 6) return '8 (advanced)';
     if (n <= 9) return '8 per phase';
     return 'None (puzzle)';
@@ -175,29 +174,6 @@ function spendStoryBeats(cost, label) {
 }
 
 // ============================================================
-// CONSTANTS – Multiple possible paths for bestiary.json
-// ============================================================
-
-const BESTIARY_PATHS = [
-    '/data/bestiary.json',
-    '/data/bestiary/bestiary.json',
-    'data/bestiary.json',
-    'data/bestiary/bestiary.json',
-    './data/bestiary.json',
-    './data/bestiary/bestiary.json'
-];
-
-const BESTIARY_INDIVIDUAL_PATH = './data/bestiary/';
-const CACHE_KEY = BESTIARY_CACHE_KEY;
-
-// Hardcoded fallback entries (if everything else fails)
-const FALLBACK_ENTRIES = [
-    { id: 'goblin-scavenger', name: 'Goblin Scavenger', category: 'humanoid', tl: 1, resilience: '3 (standard)', harmLevels: '3 (standard)', description: 'A small, green-skinned creature with sharp teeth and a greedy glint.' },
-    { id: 'skeleton-knight', name: 'Skeleton Knight', category: 'undead', tl: 2, resilience: '3 (standard)', harmLevels: '3 (standard)', description: 'An animated suit of armor with hollow eye sockets glowing with pale blue light.' },
-    { id: 'thorn-dryad', name: 'Thorn Dryad', category: 'fey', tl: 3, resilience: '3 (standard)', harmLevels: '3 (standard)', description: 'A fey creature with bark-like skin and thorny vines for hair.' }
-];
-
-// ============================================================
 // HELPERS
 // ============================================================
 
@@ -214,66 +190,6 @@ function safeString(val) {
         try { return JSON.stringify(val); } catch (e) { return '[object]'; }
     }
     return String(val);
-}
-
-// ─── flatten wrapped { "Creature Name": {...fields} } entries ───
-function flattenWrappedEntry(raw) {
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
-    if (raw.name) return raw;
-    const keys = Object.keys(raw);
-    if (keys.length === 1 && raw[keys[0]] && typeof raw[keys[0]] === 'object') {
-        const name = keys[0];
-        const inner = raw[keys[0]];
-        return {
-            name,
-            // prefer summary or lore for description, but keep all fields
-            description: inner.summary || inner.lore || inner.description || '',
-            summary: inner.summary || '',
-            lore: inner.lore || '',
-            locations: inner.locations || [],
-            connections: inner.connections || [],
-            page: inner.page || '',
-            // new fields
-            tl: inner.tl,
-            resilience: resilienceOf(inner),
-            nature: inner.nature,
-            services: inner.services || [],
-            price: inner.price,
-            signs: inner.signs || [],
-            sb_spends: inner.sb_spends || null,
-            // preserve any other fields
-            ...inner
-        };
-    }
-    return raw;
-}
-
-function normalizeCreature(c) {
-    if (!c) return c;
-    let result = normalizeBestiaryRecord(flattenWrappedEntry(c));
-    if (!result) return null;
-    result = { ...result };
-    if (!result.name && result.title) result.name = result.title;
-    if (result.description && typeof result.description === 'object') {
-        if (result.description.description) {
-            result._rawDescription = result.description;
-            result.description = result.description.description;
-        } else if (result.lore && result.lore.description) {
-            result._rawDescription = result.description;
-            result.description = result.lore.description;
-        }
-    }
-    // Ensure numeric tl
-    if (result.tl !== undefined && result.tl !== null) {
-        result.tl = parseInt(result.tl, 10);
-    }
-    return result;
-}
-
-function sortByName(a, b) {
-    const nameA = (a.name || a.title || '').toLowerCase();
-    const nameB = (b.name || b.title || '').toLowerCase();
-    return nameA.localeCompare(nameB);
 }
 
 function formatText(text) {
@@ -333,86 +249,13 @@ function formatSBMove(move) {
 // DATA LOADING – Multi‑path discovery + shared discoverBestiary
 // ============================================================
 
-async function loadBestiaryFromPaths() {
-    for (const path of BESTIARY_PATHS) {
-        try {
-            // Add cache-busting timestamp
-            const url = path + (path.includes('?') ? '&' : '?') + 't=' + Date.now();
-            const response = await fetch(url, { cache: 'no-cache' });
-            if (response.ok) {
-                const data = await response.json();
-                // An SRD-only installation ships an intentionally empty catalog.
-                if (Array.isArray(data?.data) && data.data.length === 0) return [];
-                const flattened = parseBestiary(data);
-                if (flattened.length) return flattened.map(normalizeCreature);
-            }
-        } catch (_) { /* ignore */ }
-    }
-    return null;
-}
-
-async function loadBestiaryFromIndividualFiles() {
-    const slugs = await discoverBestiary(BESTIARY_INDIVIDUAL_PATH);
-    if (slugs.length === 0) return null;
-    const creatures = [];
-    for (const slug of slugs) {
-        try {
-            const fileRes = await fetch(`${BESTIARY_INDIVIDUAL_PATH}${slug}.json?t=${Date.now()}`, { cache: 'no-cache' });
-            if (fileRes.ok) {
-                const data = await fileRes.json();
-                const flat = flattenWrappedEntry(data);
-                if (!flat.id) flat.id = slug;
-                creatures.push(normalizeCreature(flat));
-            }
-        } catch (_) {}
-    }
-    if (creatures.length > 0) {
-        console.log(`[Bestiary] Loaded ${creatures.length} creatures from individual files via discovery`);
-        return creatures.sort(sortByName);
-    }
-    return null;
-}
-
-async function loadFallbackBestiary() {
-    console.log('[Bestiary] Using hardcoded fallback entries');
-    return FALLBACK_ENTRIES.map(normalizeCreature);
-}
-
+/**
+ * The shared bestiary: published library, loaded adventures, installed packs
+ * and the GM's own creatures, with the SRD templates standing in when nothing
+ * else is loaded. See bestiary-registry.js.
+ */
 export async function loadBestiaryData({ refresh = false } = {}) {
-    if (refresh) {
-        try { sessionStorage.removeItem(CACHE_KEY); } catch (_) {}
-    }
-    // Try cache first (but only if not too old? we'll use it but still refresh)
-    try {
-        const cached = sessionStorage.getItem(CACHE_KEY);
-        if (cached) {
-            const data = JSON.parse(cached);
-            if (Array.isArray(data)) {
-                console.log(`[Bestiary] Loaded ${data.length} entries from cache`);
-                bestiaryData = parseBestiary(data).map(normalizeCreature).filter(Boolean);
-                return bestiaryData;
-            }
-        }
-    } catch (_) {}
-
-    // Fetch fresh
-    let data = await loadBestiaryFromPaths();
-    if (data) {
-        bestiaryData = data;
-        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (_) {}
-        return bestiaryData;
-    }
-
-    data = await loadBestiaryFromIndividualFiles();
-    if (data) {
-        bestiaryData = data;
-        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (_) {}
-        return bestiaryData;
-    }
-
-    data = await loadFallbackBestiary();
-    bestiaryData = data;
-    try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (_) {}
+    bestiaryData = await loadBestiary({ refresh });
     return bestiaryData;
 }
 
@@ -764,7 +607,7 @@ function renderCategories() {
 // DETAIL VIEW (modal) – now shows all new fields + SB moves
 // ============================================================
 
-export function showCreatureDetail(entry, { readOnly = false } = {}) {
+export function showCreatureDetail(entry, { readOnly = false, gm = !readOnly } = {}) {
     const name = entry.name || 'Unnamed';
     const wikiEntry = wikiData[name] || wikiData[name.toLowerCase()] || null;
     const wikiLink = wikiEntry ? `<div style="margin-top:0.5rem;"><strong>Wiki:</strong> <a href="#" onclick="window.openWiki('${encodeURIComponent(name)}')">${escHtml(name)}</a></div>` : '';
@@ -788,7 +631,21 @@ export function showCreatureDetail(entry, { readOnly = false } = {}) {
         ? `<dl class="creature-stats">${statRows.map(([label, value]) => `<dt>${escHtml(label)}</dt><dd>${escHtml(String(value))}</dd>`).join('')}</dl>`
         : '';
 
+    if (entry.dice) statRows.push(['Dice', entry.dice]);
+    if (entry.tl_range) statRows.push(['Template range', `TL ${entry.tl_range}`]);
     let extraHtml = entry.resolution ? `<p><strong>Resolution:</strong> ${escHtml(entry.resolution)}</p>` : '';
+    if (entry.tempo) extraHtml += `<p><strong>Tempo:</strong> ${escHtml(entry.tempo)}</p>`;
+    if (entry.gear) extraHtml += `<p><strong>Gear:</strong> ${escHtml(entry.gear)}</p>`;
+    if (entry.leash) extraHtml += `<p><strong>Leash:</strong> ${escHtml(entry.leash)}</p>`;
+    if (Array.isArray(entry.specials) && entry.specials.length) {
+        extraHtml += `<div style="margin-top:0.5rem;"><strong>Special:</strong><ul style="margin:0.2rem 0 0;padding-inline-start:1.1rem;">${entry.specials.map(sp => `<li><strong>${escHtml(sp.name || '')}</strong>${sp.text ? ` — ${escHtml(sp.text)}` : ''}</li>`).join('')}</ul></div>`;
+    }
+    for (const [key, label] of [['wants', 'Wants'], ['carries', 'Carries'], ['debt', 'Bound by'], ['timer', 'Timer']]) {
+        if (entry[key]) extraHtml += `<p><strong>${label}:</strong> ${escHtml(entry[key])}</p>`;
+    }
+    if (typeof entry.price === 'string' && entry.price && !entry.nature) extraHtml += `<p><strong>Price:</strong> ${escHtml(entry.price)}</p>`;
+    if (entry.secret && gm) extraHtml += `<p style="border-inline-start:3px solid var(--red);padding-inline-start:0.5rem;"><strong>GM secret:</strong> ${formatText(entry.secret)}</p>`;
+    if (entry.source?.label) extraHtml += `<p style="font-size:0.75rem;color:var(--text3);">Source: ${escHtml(SOURCE_LABELS[entry.source.kind] === entry.source.label ? entry.source.label : `${SOURCE_LABELS[entry.source.kind] || ''} · ${entry.source.label}`)}${entry.origin?.card ? ` · drawn from the ${escHtml(entry.origin.card)}${entry.origin.region ? ` (${escHtml(entry.origin.region)})` : ''}` : ''}</p>`;
     if (entry.locations && entry.locations.length > 0) {
         extraHtml += `<div style="margin-top:0.5rem;"><strong>Locations:</strong> ${entry.locations.map(l => escHtml(l)).join(', ')}</div>`;
     }
@@ -1040,8 +897,7 @@ function attachEvents() {
     const refresh = document.getElementById('bestiary-refresh');
     if (refresh) {
         refresh.addEventListener('click', async () => {
-            sessionStorage.removeItem(CACHE_KEY);
-            await loadBestiaryData();
+            await loadBestiaryData({ refresh: true });
             await loadWikiData();
             populateFilterOptions();
             renderBestiaryList();

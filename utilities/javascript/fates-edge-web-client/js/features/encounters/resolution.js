@@ -3,7 +3,7 @@
  * Taking Harm and Fatigue), kept pure so the tracker and the tests share one
  * reading of the rules.
  *
- * Adversaries have no Hit Points. They have Resilience — 3 (TL 1-4), 8 (TL 5-6),
+ * Adversaries have no Hit Points. They have Resilience — 3 (TL 1-3), 8 (TL 4-6),
  * 8 per phase (TL 7-9: two phases at TL 7, three at 8-9), or none (a puzzle
  * with a stated Resolution) — plus a Fatigue track and an Armor Step.
  *
@@ -52,7 +52,7 @@ export function resilienceProfile(tl, resilience) {
     }
     if (Number(resilience) > 0) return { pool: Number(resilience), phases: 1, puzzle: false };
     if (level === 10) return { pool: 0, phases: 0, puzzle: true };
-    return { pool: level <= 4 ? 3 : 8, phases: phasesFor, puzzle: false };
+    return { pool: level <= 3 ? 3 : 8, phases: phasesFor, puzzle: false };
 }
 
 /** Armor conversion for one hit. */

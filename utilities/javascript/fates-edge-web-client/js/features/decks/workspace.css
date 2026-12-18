@@ -32,3 +32,5 @@
 .deck-journal-entry p { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.65; }
 @media(max-width:900px) { .deck-workspace-layout { grid-template-columns:minmax(0,1fr); } .deck-reference-column { display:grid; grid-template-columns:1fr 1fr; } .deck-reference-column > :first-child { grid-column:1/-1; } }
 @media(max-width:550px) { .deck-setup-fields,.deck-reference-column { grid-template-columns:minmax(0,1fr); } .deck-workspace .panel { padding:1rem; } .deck-workspace button { min-height:44px; } }
+.deck-npc-offers { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-block-start:.9rem; padding-block-start:.7rem; border-block-start:1px solid var(--border); }
+.deck-npc-offers .btn { border-color:#c0392b; }

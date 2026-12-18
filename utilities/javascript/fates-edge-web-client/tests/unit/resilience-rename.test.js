@@ -60,7 +60,8 @@ describe('Resilience rename: back-compatibility', () => {
 
     it('derives Resilience from Threat Level on the SRD ladder', () => {
         assertEqual(resilienceForTl(1), '3 (standard)');
-        assertEqual(resilienceForTl(4), '3 (standard)');
+        assertEqual(resilienceForTl(3), '3 (standard)');
+        assertEqual(resilienceForTl(4), '8 (advanced)');
         assertEqual(resilienceForTl(5), '8 (advanced)');
         assertEqual(resilienceForTl(6), '8 (advanced)');
         assertEqual(resilienceForTl(7), '8 per phase');
