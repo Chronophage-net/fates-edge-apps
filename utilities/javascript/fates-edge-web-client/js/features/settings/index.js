@@ -692,6 +692,7 @@ export function render(el) {
                 <div class="panel-header">
                     <h3 data-i18n="feature.settings.websocketConnection">🔗 WebSocket Connection</h3>
                     <span class="badge ${wsConnected ? 'connected' : 'disconnected'}">${wsConnected ? '🟢 Connected' : '🔴 Disconnected'}</span>
+                    <a class="btn btn-sm btn-ghost" href="#system-status" title="See which connections and services are working" data-i18n-attr="title:feature.settings.openSystemStatusTitle" data-i18n="feature.settings.openSystemStatus">🩺 System status →</a>
                 </div>
                 <p class="text-muted small">Configure the WebSocket server for real-time VTT features. Default: <strong>${DEFAULT_WS_URL}</strong></p>
                 

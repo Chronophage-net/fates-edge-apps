@@ -34,7 +34,8 @@
       "core": "Core",
       "world": "World",
       "table": "Table",
-      "system": "System"
+      "system": "System",
+      "games": "Games"
     },
     "home": {
       "label": "Home",
@@ -101,8 +102,8 @@
       "title": "Adventure Manager"
     },
     "konReh": {
-      "label": "Kon'reh",
-      "title": "Kon'reh Strategy Game"
+      "label": "Kon'reh · Toll & Veil",
+      "title": "Kon'reh and Toll & Veil"
     },
     "search": {
       "label": "Search",
@@ -121,7 +122,15 @@
       "title": "System Status"
     },
     "openMobile": "Open navigation",
-    "closeMobile": "Close navigation"
+    "closeMobile": "Close navigation",
+    "kanban": {
+      "label": "Campaign Board",
+      "title": "Campaign Board — plans, clocks and timeline"
+    },
+    "travelPlanner": {
+      "label": "Travel",
+      "title": "Travel Planner — journeys drawn from the decks"
+    }
   },
   "footer": {
     "saved": "Saved",
@@ -4179,7 +4188,18 @@
     "characters.talent-chains.findTitle": "Find in talent list",
     "characters.talent-chains.owned": "✓ Owned",
     "characters.talent-chains.laterTier": "Later tier",
-    "characters.talent-chains.help": "Select a talent to find it below. Buy each separately. Prerequisites and tier limits apply. Mix roles freely or stop after one pick."
+    "characters.talent-chains.help": "Select a talent to find it below. Buy each separately. Prerequisites and tier limits apply. Mix roles freely or stop after one pick.",
+    "settings.openSystemStatus": "🩺 System status →",
+    "settings.openSystemStatusTitle": "See which connections and services are working",
+    "gm-tools.runTheCurrentScene": "Run the current scene: Story Beats, consequences, campaign threats and the session log.",
+    "gm-tools.relatedPages": "Related pages",
+    "gm-tools.sections": "GM Tools sections",
+    "gm-tools.link.timers": "⏱️ Timers",
+    "gm-tools.link.decks": "🃏 Decks",
+    "gm-tools.link.kanban": "📋 Campaign Board",
+    "gm-tools.link.travel": "🗺️ Travel Planner",
+    "gm-tools.link.whiteboard": "✏️ Whiteboard",
+    "gm-tools.link.adventures": "🤺 Adventure Manager"
   },
   "paperImport": {
     "title": "Import from Paper",

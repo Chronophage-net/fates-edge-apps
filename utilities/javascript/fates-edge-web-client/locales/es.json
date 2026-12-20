@@ -34,7 +34,8 @@
       "core": "Básico",
       "world": "Mundo",
       "table": "Mesa",
-      "system": "Sistema"
+      "system": "Sistema",
+      "games": "Juegos"
     },
     "home": {
       "label": "Inicio",
@@ -101,8 +102,8 @@
       "title": "Gestor de aventuras"
     },
     "konReh": {
-      "label": "Kon'reh",
-      "title": "Juego de estrategia Kon'reh"
+      "label": "Kon'reh · Toll & Veil",
+      "title": "Kon'reh y Toll & Veil"
     },
     "search": {
       "label": "Buscar",
@@ -121,7 +122,15 @@
       "title": "Estado del sistema"
     },
     "openMobile": "Abrir navegación",
-    "closeMobile": "Cerrar navegación"
+    "closeMobile": "Cerrar navegación",
+    "kanban": {
+      "label": "Tablero de campaña",
+      "title": "Tablero de campaña: planes, relojes y cronología"
+    },
+    "travelPlanner": {
+      "label": "Viajes",
+      "title": "Planificador de viajes: trayectos sacados de los mazos"
+    }
   },
   "footer": {
     "saved": "Guardado",
@@ -4179,7 +4188,18 @@
     "characters.talent-chains.findTitle": "Buscar en la lista de talentos",
     "characters.talent-chains.owned": "✓ Adquirido",
     "characters.talent-chains.laterTier": "Nivel posterior",
-    "characters.talent-chains.help": "Elige un talento para encontrarlo abajo. Cómpralos por separado. Se aplican los requisitos y los límites de nivel. Mezcla papeles libremente o detente tras una elección."
+    "characters.talent-chains.help": "Elige un talento para encontrarlo abajo. Cómpralos por separado. Se aplican los requisitos y los límites de nivel. Mezcla papeles libremente o detente tras una elección.",
+    "settings.openSystemStatus": "🩺 Estado del sistema →",
+    "settings.openSystemStatusTitle": "Comprueba qué conexiones y servicios funcionan",
+    "gm-tools.runTheCurrentScene": "Dirige la escena actual: Puntos narrativos, consecuencias, amenazas de campaña y registro de sesión.",
+    "gm-tools.relatedPages": "Páginas relacionadas",
+    "gm-tools.sections": "Secciones de las herramientas del DJ",
+    "gm-tools.link.timers": "⏱️ Temporizadores",
+    "gm-tools.link.decks": "🃏 Mazos",
+    "gm-tools.link.kanban": "📋 Tablero de campaña",
+    "gm-tools.link.travel": "🗺️ Planificador de viajes",
+    "gm-tools.link.whiteboard": "✏️ Pizarra",
+    "gm-tools.link.adventures": "🤺 Gestor de aventuras"
   },
   "paperImport": {
     "title": "Importar desde papel",

@@ -274,17 +274,27 @@
                     <button class="nav-item" data-tab="gm-tools" title="GM Tools" data-i18n-attr="title:nav.gmTools.title" role="tab" id="nav-gm-tools" aria-selected="false" aria-controls="tab-gm-tools">
                         <span class="nav-icon">🎯</span> <span class="nav-label" data-i18n="nav.gmTools.label">GM Tools</span>
                     </button>
-                    <button class="nav-item" data-tab="decks" title="Decks" data-i18n-attr="title:nav.decks.title" role="tab" aria-selected="false" aria-controls="tab-decks">
+                    <button class="nav-item nav-subitem" data-tab="decks" title="Decks" data-i18n-attr="title:nav.decks.title" role="tab" aria-selected="false" aria-controls="tab-decks">
                         <span class="nav-icon">🃏</span> <span class="nav-label" data-i18n="nav.decks.label">Decks</span>
                     </button>
-                    <button class="nav-item" data-tab="whiteboard" title="Whiteboard" data-i18n-attr="title:nav.whiteboard.title" role="tab" aria-selected="false" aria-controls="tab-whiteboard">
-                        <span class="nav-icon">✏️</span> <span class="nav-label" data-i18n="nav.whiteboard.label">Whiteboard</span>
+                    <button class="nav-item nav-subitem" data-tab="kanban" title="Campaign Board — plans, clocks and timeline" data-i18n-attr="title:nav.kanban.title" role="tab" aria-selected="false" aria-controls="tab-kanban">
+                        <span class="nav-icon">📋</span> <span class="nav-label" data-i18n="nav.kanban.label">Campaign Board</span>
+                    </button>
+                    <button class="nav-item nav-subitem" data-tab="travel-planner" title="Travel Planner — journeys drawn from the decks" data-i18n-attr="title:nav.travelPlanner.title" role="tab" aria-selected="false" aria-controls="tab-travel-planner">
+                        <span class="nav-icon">🗺️</span> <span class="nav-label" data-i18n="nav.travelPlanner.label">Travel</span>
                     </button>
                     <button class="nav-item" data-tab="adventure-manager" title="Adventure Manager" data-i18n-attr="title:nav.adventureManager.title" role="tab" id="nav-adventure-manager" aria-selected="false" aria-controls="tab-adventure-manager">
                         <span class="nav-icon">🤺</span> <span class="nav-label" data-i18n="nav.adventureManager.label">Adventure Manager</span>
                     </button>
-                    <button class="nav-item" data-tab="kon-reh" title="Kon'reh Strategy Game" data-i18n-attr="title:nav.konReh.title" role="tab" aria-selected="false" aria-controls="tab-kon-reh">
-                        <span class="nav-icon">⚪</span> <span class="nav-label" data-i18n="nav.konReh.label">Kon'reh</span>
+                    <button class="nav-item" data-tab="whiteboard" title="Whiteboard" data-i18n-attr="title:nav.whiteboard.title" role="tab" aria-selected="false" aria-controls="tab-whiteboard">
+                        <span class="nav-icon">✏️</span> <span class="nav-label" data-i18n="nav.whiteboard.label">Whiteboard</span>
+                    </button>
+                </div>
+
+                <div class="nav-group">
+                    <span class="nav-group-title" data-i18n="nav.groups.games">Games</span>
+                    <button class="nav-item" data-tab="kon-reh" title="Kon'reh and Toll &amp; Veil" data-i18n-attr="title:nav.konReh.title" role="tab" aria-selected="false" aria-controls="tab-kon-reh">
+                        <span class="nav-icon">⚪</span> <span class="nav-label" data-i18n="nav.konReh.label">Kon'reh · Toll &amp; Veil</span>
                     </button>
                 </div>
 
@@ -298,9 +308,6 @@
                     </button>
                     <button class="nav-item" data-tab="settings" title="Settings" data-i18n-attr="title:nav.settings.title" role="tab" aria-selected="false" aria-controls="tab-settings">
                         <span class="nav-icon">⚙️</span> <span class="nav-label" data-i18n="nav.settings.label">Settings</span>
-                    </button>
-                    <button class="nav-item" data-tab="system-status" title="System Status" data-i18n-attr="title:nav.systemStatus.title" role="tab" aria-selected="false" aria-controls="tab-system-status">
-                        <span class="nav-icon">🩺</span> <span class="nav-label" data-i18n="nav.systemStatus.label">Status</span>
                     </button>
                 </div>
             </nav>
@@ -348,6 +355,8 @@
             <div id="tab-timers" class="tab-content" role="tabpanel"></div>
             <div id="tab-decks" class="tab-content" role="tabpanel"></div>
             <div id="tab-whiteboard" class="tab-content" role="tabpanel"></div>
+            <div id="tab-kanban" class="tab-content" role="tabpanel"></div>
+            <div id="tab-travel-planner" class="tab-content" role="tabpanel"></div>
             <!-- 👇 NEW: kon'reh content container -->
             <div id="tab-kon-reh" class="tab-content" role="tabpanel"></div>
             
