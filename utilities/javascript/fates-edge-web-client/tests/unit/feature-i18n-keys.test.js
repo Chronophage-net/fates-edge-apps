@@ -8,6 +8,7 @@ import { describe, it, assert, assertEqual } from '../runner.js';
 import { readFileSync } from 'node:fs';
 
 const FILES = {
+    'about/index.js': 'about',
     'encounters/workspace.js': 'encounters.workspace',
     'encounters/builder.js': 'encounters.builder',
     'encounters/index.js': 'encounters.builder',

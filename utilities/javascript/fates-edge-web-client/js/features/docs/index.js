@@ -486,7 +486,8 @@ export function render(el) {
         <h1 class="page-title" data-i18n="feature.docs.documentLibrary">📄 Document Library</h1>
         <p class="page-sub" data-i18n="feature.docs.browseUploadAndManageYourFateS">Browse, upload, and manage your Fate's Edge documents.</p>
 
-        <p><button class="btn btn-primary" id="doc-reading-guide" data-i18n="feature.docs.readingGuide">🧭 Reading guide — where to start</button></p>
+        <p><button class="btn btn-primary" id="doc-reading-guide" data-i18n="feature.docs.readingGuide">🧭 Reading guide — where to start</button>
+            <a class="btn btn-ghost" href="#about" data-i18n="feature.docs.aboutLink">ℹ️ About Fate's Edge</a></p>
         <!-- Toolbar -->
         <div class="docs-toolbar" style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;padding:0.6rem 0.8rem;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:1rem;">
             <button class="btn btn-sm btn-primary" id="doc-upload-btn" data-i18n="feature.docs.uploadDoc">📤 Upload Doc</button>

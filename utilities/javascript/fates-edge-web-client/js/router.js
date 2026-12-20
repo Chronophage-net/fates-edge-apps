@@ -61,6 +61,7 @@ const ROUTE_IMPORTS = {
     factions:    () => import('./features/factions/index.js'),
     patrons:     () => import('./features/patrons/index.js'),
     docs:        () => import('./features/docs/index.js'),
+    about:       () => import('./features/about/index.js'),
     search:      () => import('./features/search/index.js'),
     settings:    () => import('./features/settings/index.js'),
     'system-status': () => import('./features/system-status/index.js'),
