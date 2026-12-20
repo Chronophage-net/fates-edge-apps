@@ -82,9 +82,6 @@
     <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js" defer
             integrity="sha384-PCSoOZTpbkikBEtd/+uV3WNdc676i9KUf01KOA8CnJotvlx8rRrETbDuwdjqTYvt"
             crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.2/dist/socket.io.min.js" defer
-            integrity="sha384-mZLF4UVrpi/QTWPA7BjNPEnkIfRFn4ZEO3Qt/HFklTJBj/gBOV8G3HcKn4NfQblz"
-            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <!-- JSZip: used as a bare `JSZip` global by core/pack-manager.js's
          installPack() (JSZip.loadAsync(...)) to read .pack.zip files
          selected via Settings -> Pack Management. Was referenced there
@@ -106,10 +103,8 @@
         window.addEventListener('load', function () {
             var expected = [
                 ['DOMPurify', 'DOMPurify', 'HTML sanitising falls back to a weaker filter'],
-                ['jspdf', 'jspdf', 'PDF export'],
                 ['marked', 'marked', 'Markdown rendering'],
                 ['Fuse', 'Fuse', 'search'],
-                ['io', 'socket.io-client', 'multiplayer / VTT sync'],
                 ['JSZip', 'JSZip', 'module import & export']
             ];
             var missing = expected.filter(function (e) { return typeof window[e[0]] === 'undefined'; });

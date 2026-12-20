@@ -94,7 +94,12 @@ describe('SRD bestiary', () => {
 describe('NPC rules', () => {
     const base = { name: 'Toll-keeper', tl: 3, harm: 2, fatigue: 2, armor: 1, sb_spends: [{ cost: 1, name: 'Raise the toll' }, { cost: 2, name: 'Call the watch' }] };
     it('accepts a stat block that keeps to the band', () => {
-        assertDeepEqual(validateCreature(base), { errors: [], warnings: [] });
+        assertDeepEqual(validateCreature(base), { errors: [], warnings: [], nameMissing: false });
+    });
+    it('flags a missing name first, so the wizard can hold it back mid-step', () => {
+        const result = validateCreature({ ...base, name: '  ' });
+        assertTrue(result.nameMissing);
+        assertTrue(/name/.test(result.errors[0]));
     });
     it('enforces Signature moves, puzzles and Armor Steps', () => {
         assertTrue(validateCreature({ ...base, sb_spends: [{ cost: 4, name: 'Big' }] }).errors.some(e => /TL 5/.test(e)));

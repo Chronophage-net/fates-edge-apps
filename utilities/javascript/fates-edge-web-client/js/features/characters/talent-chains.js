@@ -1,4 +1,9 @@
 // Role suggestions live in Docs. An SRD-only build has an empty list.
+import { t as i18nText } from '@core/i18n.js';
+
+// Interface text (feature.characters.talent-chains.*); chain and talent names are data.
+const L = (key, fallback, params = null) => i18nText(`feature.characters.talent-chains.${key}`, params, fallback);
+
 let request;
 
 export function availableChains(chains, catalog) {
@@ -30,14 +35,15 @@ export function renderChains(host, catalog, find, owned = [], eligible = catalog
             return child;
         };
         host.replaceChildren();
-        const label = node(host, 'label', 'Talent chains ');
+        const label = node(host, 'label', L('label', 'Talent chains') + ' ');
         const select = node(label, 'select');
         select.style.maxWidth = '100%';
-        node(select, 'option', 'Choose a role…').value = '';
+        node(select, 'option', L('chooseRole', 'Choose a role…')).value = '';
         for (const chain of chains) {
             const progress = chain.picks.slice(0, 2).filter(has).length;
-            const option = node(select, 'option', chain.name + ' · ' + chain.cost + ' XP' +
-                (progress ? ' · ' + progress + '/2 owned' : ''));
+            const option = node(select, 'option', progress
+                ? L('optionOwned', '{{value0}} · {{value1}} XP · {{value2}}/2 owned', { value0: chain.name, value1: chain.cost, value2: progress })
+                : L('option', '{{value0}} · {{value1}} XP', { value0: chain.name, value1: chain.cost }));
             option.value = chain.name;
             option.selected = previous === chain.name;
         }
@@ -49,24 +55,24 @@ export function renderChains(host, catalog, find, owned = [], eligible = catalog
             if (!chain) return;
             node(detail, 'p', chain.play);
             const due = chain.picks.slice(0, 2).reduce((n,t) => n + (has(t) ? 0 : Number(t.cost)), 0);
-            node(detail, 'strong', 'Core pair · ' + due + ' XP remaining');
+            node(detail, 'strong', L('corePair', 'Core pair · {{value0}} XP remaining', { value0: due }));
             chain.picks.forEach((t,i) => {
-                if (i === 2) node(detail, 'strong', 'Optional directions');
+                if (i === 2) node(detail, 'strong', L('optional', 'Optional directions'));
                 const row = node(detail, 'div');
                 row.style.margin = '0.35rem 0';
                 if (i >= 2) node(row, 'span', chain.branches[i-2] + ' · ');
-                const button = node(row, 'button', t.name + ' · ' + t.cost + ' XP');
+                const button = node(row, 'button', L('talentCost', '{{value0}} · {{value1}} XP', { value0: t.name, value1: t.cost }));
                 button.type = 'button';
                 button.className = 'btn btn-xs btn-ghost';
-                button.title = 'Find in talent list';
+                button.title = L('findTitle', 'Find in talent list');
                 const locked = !eligible.some(e => e.id === t.id);
                 button.disabled = locked || has(t);
                 button.addEventListener('click', () => find(t.name));
-                if (has(t)) node(row, 'span', ' ✓ Owned');
-                else if (locked) node(row, 'span', ' · Later tier');
+                if (has(t)) node(row, 'span', ' ' + L('owned', '✓ Owned'));
+                else if (locked) node(row, 'span', ' · ' + L('laterTier', 'Later tier'));
                 if (t.prerequisites) node(row, 'small', ' · ' + t.prerequisites.replace(/^Requires:\s*/i,''));
             });
-            node(detail, 'small', 'Select a talent to find it below. Buy each separately. Prerequisites and tier limits apply. Mix roles freely or stop after one pick.');
+            node(detail, 'small', L('help', 'Select a talent to find it below. Buy each separately. Prerequisites and tier limits apply. Mix roles freely or stop after one pick.'));
         }
         select.addEventListener('change', display);
         display();

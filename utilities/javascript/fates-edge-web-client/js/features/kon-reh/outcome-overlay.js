@@ -1,3 +1,7 @@
+import { t as i18nText } from '@core/i18n.js';
+
+// Overlay text (feature.kon-reh.outcome-overlay.*). Callers pass their own titles and stats.
+const L = (key, fallback, params = null) => i18nText(`feature.kon-reh.outcome-overlay.${key}`, params, fallback);
 // ============================================================
 // Shared end-of-game overlay for Kon'reh and Toll & Veil.
 //
@@ -17,10 +21,10 @@ const STYLE_ID = 'fe-outcome-style';
 let restoreModal = null;
 
 const THEMES = {
-    win:     { icon: '🏆', accent: '#d4af37', glow: 'rgba(212,175,55,0.35)', label: 'Victory' },
-    lose:    { icon: '🥀', accent: '#c0566a', glow: 'rgba(192,86,106,0.28)', label: 'Defeat' },
-    draw:    { icon: '🤝', accent: '#8fa8c8', glow: 'rgba(143,168,200,0.28)', label: 'Draw' },
-    neutral: { icon: '🏆', accent: '#d4af37', glow: 'rgba(212,175,55,0.3)',  label: 'Game Over' },
+    win:     { icon: '🏆', accent: '#d4af37', glow: 'rgba(212,175,55,0.35)', label: () => L('victory', 'Victory') },
+    lose:    { icon: '🥀', accent: '#c0566a', glow: 'rgba(192,86,106,0.28)', label: () => L('defeat', 'Defeat') },
+    draw:    { icon: '🤝', accent: '#8fa8c8', glow: 'rgba(143,168,200,0.28)', label: () => L('draw', 'Draw') },
+    neutral: { icon: '🏆', accent: '#d4af37', glow: 'rgba(212,175,55,0.3)',  label: () => L('gameOver', 'Game Over') },
 };
 
 function esc(s) {
@@ -112,7 +116,7 @@ export function hideOutcomeOverlay() {
     restoreModal = null;
 }
 
-export function showOutcomeOverlay({ result = 'neutral', title, subtitle = '', details = '', buttons = [], sound = true, game = 'Table games', stats = [], story = '' } = {}) {
+export function showOutcomeOverlay({ result = 'neutral', title, subtitle = '', details = '', buttons = [], sound = true, game = L('tableGames', 'Table games'), stats = [], story = '' } = {}) {
     injectStyle();
     hideOutcomeOverlay();
     const theme = THEMES[result] || THEMES.neutral;
@@ -123,19 +127,19 @@ export function showOutcomeOverlay({ result = 'neutral', title, subtitle = '', d
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-labelledby', 'fe-oc-title');
-    overlay.setAttribute('aria-label', title || theme.label);
+    overlay.setAttribute('aria-label', title || theme.label());
     overlay.style.setProperty('--fe-oc-accent', theme.accent);
     overlay.style.setProperty('--fe-oc-glow', theme.glow);
 
     overlay.innerHTML = `
         <div class="fe-oc-card">
-            <div class="fe-oc-eyebrow">${esc(game)} · Match complete</div>
+            <div class="fe-oc-eyebrow">${esc(L('eyebrow', '{{value0}} · Match complete', { value0: game }))}</div>
             <div class="fe-oc-icon" aria-hidden="true">${theme.icon}</div>
-            <h2 id="fe-oc-title" class="fe-oc-title">${esc(title || theme.label)}</h2>
+            <h2 id="fe-oc-title" class="fe-oc-title">${esc(title || theme.label())}</h2>
             ${subtitle ? `<div class="fe-oc-sub">${esc(subtitle)}</div>` : ''}
             ${stats.length ? `<div class="fe-oc-stats">${stats.map(s => `<div class="fe-oc-stat"><strong>${esc(s.value)}</strong><span>${esc(s.label)}</span></div>`).join('')}</div>` : ''}
             ${details ? `<div class="fe-oc-details">${esc(details)}</div>` : ''}
-            ${story ? `<div class="fe-oc-story"><b>After the table</b>\n${esc(story)}</div>` : ''}
+            ${story ? `<div class="fe-oc-story"><b>${esc(L('afterTable', 'After the table'))}</b>\n${esc(story)}</div>` : ''}
             <div class="fe-oc-btns"></div>
         </div>
     `;
@@ -155,7 +159,7 @@ export function showOutcomeOverlay({ result = 'neutral', title, subtitle = '', d
     }
 
     const btnRow = overlay.querySelector('.fe-oc-btns');
-    const allButtons = [...buttons, { label: 'Review table', onClick: null }];
+    const allButtons = [...buttons, { label: L('reviewTable', 'Review table'), onClick: null }];
     allButtons.forEach((b, i) => {
         const btn = document.createElement('button');
         btn.className = 'fe-oc-btn' + (b.primary ? ' primary' : '');

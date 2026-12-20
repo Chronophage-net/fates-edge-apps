@@ -16,19 +16,22 @@ import { showToast } from '@components/Toast.js';
 import { canActAsGM } from '@core/feature-toggles.js';
 import {
     TL_BANDS, ATTRIBUTES, ARMOR_NAMES, CATEGORIES, FUNCTION_TAGS,
-    bandDefaults, resilienceLabel, phasesForTl, spiritCap, maxMoves,
+    bandDefaults, phasesForTl, spiritCap, maxMoves,
     validateCreature, creatureFromDraft, clampTl, adversaryFromCreature,
 } from './npc-rules.js';
 import { saveCustomCreature } from './bestiary-registry.js';
-import { categoryLabel } from './workspace.js';
+import { translator, categoryLabel, roleLabel, tlWhatLabel, armorStepLabel, attributeLabel } from './labels.js';
+
+const L = translator('wizard');
 
 const STEPS = [
-    { id: 'concept', label: 'Concept' },
-    { id: 'threat', label: 'Threat Level' },
-    { id: 'numbers', label: 'Numbers' },
-    { id: 'moves', label: 'Abilities & moves' },
-    { id: 'review', label: 'Review & save' },
+    { id: 'concept', label: () => L('step.concept', 'Concept') },
+    { id: 'threat', label: () => L('step.threat', 'Threat Level') },
+    { id: 'numbers', label: () => L('step.numbers', 'Numbers') },
+    { id: 'moves', label: () => L('step.moves', 'Abilities & moves') },
+    { id: 'review', label: () => L('step.review', 'Review & save') },
 ];
+const gmOnly = () => L('gmOnly', 'Only the GM can add to the bestiary.');
 
 let open = null; // { dialog, draft, step, editing, dirty, onSaved }
 
@@ -51,7 +54,7 @@ function blankDraft(tl = 3) {
  * @param {(record:object)=>void} [options.onSaved]
  */
 export function openNpcWizard({ draft = {}, editing = false, heading, onSaved } = {}) {
-    if (!canActAsGM()) { showToast('Only the GM can add to the bestiary.', 'error'); return null; }
+    if (!canActAsGM()) { showToast(gmOnly(), 'error'); return null; }
     closeNpcWizard();
     const base = blankDraft(clampTl(draft.tl ?? 3));
     const merged = { ...base, ...Object.fromEntries(Object.entries(draft).filter(([, v]) => v !== undefined && v !== null)) };
@@ -64,7 +67,7 @@ export function openNpcWizard({ draft = {}, editing = false, heading, onSaved } 
     dialog.className = 'modal npc-wizard';
     dialog.setAttribute('aria-labelledby', 'npc-wizard-title');
     document.body.appendChild(dialog);
-    open = { dialog, draft: merged, step: 0, editing, dirty: false, onSaved, heading: heading || (editing ? 'Edit creature' : 'New NPC') };
+    open = { dialog, draft: merged, step: 0, editing, dirty: false, onSaved, heading: heading || (editing ? L('editHeading', 'Edit creature') : L('newHeading', 'New NPC')) };
     render();
     dialog.addEventListener('cancel', event => { if (!confirmDiscard()) event.preventDefault(); });
     dialog.addEventListener('close', () => { dialog.remove(); if (open?.dialog === dialog) open = null; }, { once: true });
@@ -83,7 +86,7 @@ export function closeNpcWizard() {
 }
 
 function confirmDiscard() {
-    return !open?.dirty || confirm('Discard this NPC? Nothing has been saved.');
+    return !open?.dirty || confirm(L('discard', 'Discard this NPC? Nothing has been saved.'));
 }
 
 // ─── Rendering ──────────────────────────────────────────────────────────────
@@ -93,35 +96,47 @@ const text = (name, value, attrs = '') => `<input type="text" data-field="${name
 const area = (name, value, rows = 3, attrs = '') => `<textarea data-field="${name}" rows="${rows}" ${attrs}>${esc(value ?? '')}</textarea>`;
 const num = (name, value, min, max) => `<input type="number" data-field="${name}" value="${esc(value)}" min="${min}" ${max != null ? `max="${max}"` : ''} step="1" inputmode="numeric">`;
 const range = ([lo, hi], plus = false) => `${lo === hi ? lo : `${lo}–${hi}`}${plus ? '+' : ''}`;
+const titleText = () => open.draft.name ? L('headingNamed', '{{value0}}: {{value1}}', { value0: open.heading, value1: open.draft.name }) : open.heading;
+
+// "3 (standard)" and friends, plus phases: the band's Resilience, as words.
+function resilienceText(tl, phases) {
+    const n = clampTl(tl);
+    const base = n <= 3 ? L('resStandard', '3 (standard)') : n <= 6 ? L('resAdvanced', '8 (advanced)') : L('resPerPhase', '8 per phase');
+    return phases > 1 ? L('resPhases', '{{value0}}, {{value1}} phases', { value0: base, value1: phases }) : base;
+}
 
 function render() {
     const { dialog, step } = open;
     const scroll = dialog.querySelector('.npc-wizard-body')?.scrollTop || 0;
-    const { errors, warnings } = validateCreature(open.draft);
+    const { errors, warnings, nameMissing } = validateCreature(open.draft);
     dialog.innerHTML = `
         <header class="npc-wizard-head">
-            <div><p class="enc-kicker">Bestiary</p><h2 id="npc-wizard-title">${esc(open.heading)}${open.draft.name ? `: ${esc(open.draft.name)}` : ''}</h2></div>
-            <button type="button" class="btn btn-ghost" data-wiz="close" aria-label="Close">✕</button>
+            <div><p class="enc-kicker">${esc(L('kicker', 'Bestiary'))}</p><h2 id="npc-wizard-title">${esc(titleText())}</h2></div>
+            <button type="button" class="btn btn-ghost" data-wiz="close" aria-label="${esc(L('close', 'Close'))}">✕</button>
         </header>
-        <ol class="npc-wizard-steps">${STEPS.map((s, i) => `<li><button type="button" class="btn ${i === step ? 'btn-gold' : 'btn-ghost'}" data-wiz="goto" data-step="${i}" ${i === step ? 'aria-current="step"' : ''}>${i + 1}. ${s.label}</button></li>`).join('')}</ol>
-        ${open.draft.origin?.card ? `<p class="npc-wizard-origin">Drawn from the <strong>${esc(open.draft.origin.card)}</strong>${open.draft.origin.region ? ` in ${esc(open.draft.origin.region)}` : ''}. The card fills a starting point; change anything.</p>` : ''}
+        <ol class="npc-wizard-steps">${STEPS.map((s, i) => `<li><button type="button" class="btn ${i === step ? 'btn-gold' : 'btn-ghost'}" data-wiz="goto" data-step="${i}" ${i === step ? 'aria-current="step"' : ''}>${i + 1}. ${esc(s.label())}</button></li>`).join('')}</ol>
+        ${open.draft.origin?.card ? `<p class="npc-wizard-origin">${open.draft.origin.region
+            ? L('originRegion', 'Drawn from the {{value0}} in {{value1}}. The card fills a starting point; change anything.', { value0: `<strong>${esc(open.draft.origin.card)}</strong>`, value1: esc(open.draft.origin.region) })
+            : L('origin', 'Drawn from the {{value0}}. The card fills a starting point; change anything.', { value0: `<strong>${esc(open.draft.origin.card)}</strong>` })}</p>` : ''}
         <div class="npc-wizard-body">${renderStep(STEPS[step].id)}</div>
-        <div class="npc-wizard-checks" aria-live="polite">${renderChecks(errors, warnings, step === STEPS.length - 1)}</div>
+        <div class="npc-wizard-checks" aria-live="polite">${renderChecks(errors, warnings, step === STEPS.length - 1, nameMissing)}</div>
         <footer class="npc-wizard-foot">
-            <button type="button" class="btn btn-secondary" data-wiz="back" ${step === 0 ? 'disabled' : ''}>← Back</button>
-            <span class="enc-muted">Step ${step + 1} of ${STEPS.length}</span>
+            <button type="button" class="btn btn-secondary" data-wiz="back" ${step === 0 ? 'disabled' : ''}>${esc(L('back', '← Back'))}</button>
+            <span class="enc-muted">${esc(L('stepOf', 'Step {{value0}} of {{value1}}', { value0: step + 1, value1: STEPS.length }))}</span>
             ${step < STEPS.length - 1
-                ? `<button type="button" class="btn btn-gold" data-wiz="next">Next →</button>`
-                : `<button type="button" class="btn btn-gold" data-wiz="save" ${errors.length ? 'disabled' : ''}>${open.editing ? 'Save changes' : 'Add to bestiary'}</button>`}
+                ? `<button type="button" class="btn btn-gold" data-wiz="next">${esc(L('next', 'Next →'))}</button>`
+                : `<button type="button" class="btn btn-gold" data-wiz="save" ${errors.length ? 'disabled' : ''}>${esc(open.editing ? L('saveChanges', 'Save changes') : L('addToBestiary', 'Add to bestiary'))}</button>`}
         </footer>`;
     const body = dialog.querySelector('.npc-wizard-body');
     if (body) body.scrollTop = scroll;
 }
 
-function renderChecks(errors, warnings, full) {
-    if (!errors.length && !warnings.length) return full ? '<p class="npc-ok">✓ Ready: this stat block meets the SRD’s rules.</p>' : '';
+function renderChecks(errors, warnings, full, nameMissing = false) {
+    if (!errors.length && !warnings.length) return full ? `<p class="npc-ok">${esc(L('ready', '✓ Ready: this stat block meets the SRD’s rules.'))}</p>` : '';
     // Mid-wizard, flag only what the current step can fix; the review shows all.
-    const shown = full ? [...errors, ...warnings] : errors.filter(e => !/^Give it a name/.test(e) || (open.step === 0 && open.dirty)).slice(0, 2);
+    // validateCreature puts the missing-name error first.
+    const holdName = nameMissing && !(open.step === 0 && open.dirty);
+    const shown = full ? [...errors, ...warnings] : errors.filter((e, i) => !(holdName && i === 0)).slice(0, 2);
     if (!shown.length) return '';
     return `<ul>${errors.filter(e => shown.includes(e)).map(e => `<li class="npc-error">✕ ${esc(e)}</li>`).join('')}${full ? warnings.map(w => `<li class="npc-warn">⚠ ${esc(w)}</li>`).join('') : ''}</ul>`;
 }
@@ -132,72 +147,75 @@ function renderStep(id) {
     const band = TL_BANDS[tl];
     if (id === 'concept') {
         const categories = CATEGORIES.includes(d.category) ? CATEGORIES : [...CATEGORIES, d.category];
-        return `<p class="enc-muted">Name what it is and what part of the world it stands for. Only the name is required.</p>
+        return `<p class="enc-muted">${esc(L('conceptIntro', 'Name what it is and what part of the world it stands for. Only the name is required.'))}</p>
             <div class="npc-grid">
-                ${field('Name *', text('name', d.name, 'maxlength="80" required'))}
-                ${field('Category', `<select data-field="category">${categories.map(c => `<option value="${esc(c)}" ${c === d.category ? 'selected' : ''}>${esc(categoryLabel(c))}</option>`).join('')}</select>`)}
+                ${field(esc(L('nameRequired', 'Name *')), text('name', d.name, 'maxlength="80" required'))}
+                ${field(esc(L('category', 'Category')), `<select data-field="category">${categories.map(c => `<option value="${esc(c)}" ${c === d.category ? 'selected' : ''}>${esc(categoryLabel(c))}</option>`).join('')}</select>`)}
             </div>
-            ${field('At a glance', text('summary', d.summary, 'maxlength="200"'), 'One sentence you could read aloud.')}
-            ${field('Lore', area('lore', d.lore, 3))}
+            ${field(esc(L('summary', 'At a glance')), text('summary', d.summary, 'maxlength="200"'), esc(L('summaryHint', 'One sentence you could read aloud.')))}
+            ${field(esc(L('lore', 'Lore')), area('lore', d.lore, 3))}
             <div class="npc-grid">
-                ${field('Wants', area('wants', d.wants, 2))}
-                ${field('Carries', area('carries', d.carries, 2))}
-                ${field('Bound by', area('debt', d.debt, 2))}
-                ${field('Price', area('price', d.price, 2), 'What it costs to deal with them.')}
-                ${field('Locations', text('locations', d.locations), 'Comma-separated.')}
-                ${field('Connections', text('connections', d.connections), 'Factions, patrons, people. Comma-separated.')}
+                ${field(esc(L('wants', 'Wants')), area('wants', d.wants, 2))}
+                ${field(esc(L('carries', 'Carries')), area('carries', d.carries, 2))}
+                ${field(esc(L('boundBy', 'Bound by')), area('debt', d.debt, 2))}
+                ${field(esc(L('price', 'Price')), area('price', d.price, 2), esc(L('priceHint', 'What it costs to deal with them.')))}
+                ${field(esc(L('locations', 'Locations')), text('locations', d.locations), esc(L('commaSeparated', 'Comma-separated.')))}
+                ${field(esc(L('connections', 'Connections')), text('connections', d.connections), esc(L('connectionsHint', 'Factions, patrons, people. Comma-separated.')))}
             </div>
-            ${field('Tags', text('tags', (d.tags || []).join(', ')), 'From the card’s subtitle, or your own. Comma-separated.')}
-            ${field('GM secret', area('secret', d.secret, 2), 'Shown only to the GM.')}`;
+            ${field(esc(L('tags', 'Tags')), text('tags', (d.tags || []).join(', ')), esc(L('tagsHint', 'From the card’s subtitle, or your own. Comma-separated.')))}
+            ${field(esc(L('secret', 'GM secret')), area('secret', d.secret, 2), esc(L('secretHint', 'Shown only to the GM.')))}`;
     }
     if (id === 'threat') {
         const phases = phasesForTl(tl);
-        const resilience = d.puzzle || tl === 10 ? 'None (puzzle)' : `${resilienceLabel(tl)}${phases > 1 ? `, ${phases} phases` : ''}`;
-        return `<p class="enc-muted">Threat Level is the whole rating. It sets how hard the thing hits, how big its pools are, and how much it absorbs.</p>
-            ${field('Threat Level', `<select data-field="tl">${Object.entries(TL_BANDS).map(([n, b]) => `<option value="${n}" ${Number(n) === tl ? 'selected' : ''}>TL ${n} · ${b.role}: ${b.what}</option>`).join('')}</select>`)}
+        const resilience = d.puzzle || tl === 10 ? L('nonePuzzle', 'None (puzzle)') : resilienceText(tl, phases);
+        const tempo = tl === 7 ? L('tempo7', 'One offensive activation per exchange; Relentless Assault in the final phase.')
+            : tl === 8 ? L('tempo8', 'One offensive activation per exchange; Relentless Assault on a visible trigger you announce.')
+            : L('tempo', 'One offensive activation per exchange.');
+        return `<p class="enc-muted">${esc(L('threatIntro', 'Threat Level is the whole rating. It sets how hard the thing hits, how big its pools are, and how much it absorbs.'))}</p>
+            ${field(esc(L('threatLevel', 'Threat Level')), `<select data-field="tl">${Object.keys(TL_BANDS).map(n => `<option value="${n}" ${Number(n) === tl ? 'selected' : ''}>${esc(L('tlOption', 'TL {{value0}} · {{value1}}: {{value2}}', { value0: n, value1: roleLabel(Number(n)), value2: tlWhatLabel(Number(n)) }))}</option>`).join('')}</select>`)}
             <dl class="npc-band">
-                <dt>Role</dt><dd>${esc(band.role)}</dd>
-                <dt>Key Attributes</dt><dd>${range(band.attribute, tl === 10)}</dd>
-                <dt>Harm it deals</dt><dd>${range(band.harm, tl === 10)}</dd>
-                <dt>Dice pools</dt><dd>${range(band.pool)}</dd>
-                <dt>Resilience</dt><dd>${esc(resilience)}</dd>
-                ${tl >= 7 ? `<dt>Tempo</dt><dd>One offensive activation per exchange${tl === 7 ? '; Relentless Assault in the final phase' : tl === 8 ? '; Relentless Assault on a visible trigger you announce' : ''}.</dd>` : ''}
-                ${d.category === 'spirit' ? `<dt>Leash</dt><dd>Binder’s Spirit + ${spiritCap(tl)} (Cap ${spiritCap(tl)})</dd>` : ''}
+                <dt>${esc(L('role', 'Role'))}</dt><dd>${esc(roleLabel(tl))}</dd>
+                <dt>${esc(L('keyAttributes', 'Key Attributes'))}</dt><dd>${range(band.attribute, tl === 10)}</dd>
+                <dt>${esc(L('harmDeals', 'Harm it deals'))}</dt><dd>${range(band.harm, tl === 10)}</dd>
+                <dt>${esc(L('dicePools', 'Dice pools'))}</dt><dd>${range(band.pool)}</dd>
+                <dt>${esc(L('resilience', 'Resilience'))}</dt><dd>${esc(resilience)}</dd>
+                ${tl >= 7 ? `<dt>${esc(L('tempoLabel', 'Tempo'))}</dt><dd>${esc(tempo)}</dd>` : ''}
+                ${d.category === 'spirit' ? `<dt>${esc(L('leash', 'Leash'))}</dt><dd>${esc(L('leashValue', 'Binder’s Spirit + {{value0}} (Cap {{value0}})', { value0: spiritCap(tl) }))}</dd>` : ''}
             </dl>
-            <label class="npc-check"><input type="checkbox" data-field="puzzle" ${d.puzzle || tl === 10 ? 'checked' : ''} ${tl === 10 ? 'disabled' : ''}> <span><strong>A puzzle, not a fight.</strong> No Resilience: Harm cannot end it. ${tl === 10 ? 'Every TL 10 Avatar or Power is one.' : 'Available at any TL.'}</span></label>
-            ${d.puzzle || tl === 10 ? field('Resolution *', area('resolution', d.resolution, 3), 'A bargain, a true name, a witness, a debt paid: how this ends.') : ''}
-            ${field('Timer (optional)', text('timer', d.timer), 'A named clock of 4, 6, 8 or 10 segments, and what happens when it fills.')}`;
+            <label class="npc-check"><input type="checkbox" data-field="puzzle" ${d.puzzle || tl === 10 ? 'checked' : ''} ${tl === 10 ? 'disabled' : ''}> <span><strong>${esc(L('puzzleTitle', 'A puzzle, not a fight.'))}</strong> ${esc(L('puzzleBody', 'No Resilience: Harm cannot end it.'))} ${esc(tl === 10 ? L('puzzleTl10', 'Every TL 10 Avatar or Power is one.') : L('puzzleAnyTl', 'Available at any TL.'))}</span></label>
+            ${d.puzzle || tl === 10 ? field(esc(L('resolutionRequired', 'Resolution *')), area('resolution', d.resolution, 3), esc(L('resolutionHint', 'A bargain, a true name, a witness, a debt paid: how this ends.'))) : ''}
+            ${field(esc(L('timer', 'Timer (optional)')), text('timer', d.timer), esc(L('timerHint', 'A named clock of 4, 6, 8 or 10 segments, and what happens when it fills.')))}`;
     }
     if (id === 'numbers') {
         const defaults = bandDefaults(tl);
-        return `<p class="enc-muted">Starting points read off TL ${tl}. Move any of them when the fiction wants it; Resilience follows the TL.</p>
+        return `<p class="enc-muted">${esc(L('numbersIntro', 'Starting points read off TL {{value0}}. Move any of them when the fiction wants it; Resilience follows the TL.', { value0: tl }))}</p>
             <div class="npc-grid">
-                ${field('Key Attribute', `<select data-field="key_attribute">${ATTRIBUTES.map(a => `<option ${a === d.key_attribute ? 'selected' : ''}>${a}</option>`).join('')}</select>`)}
-                ${field('Harm it deals', num('harm', d.harm, 0, 12), `TL ${tl} band: ${range(band.harm, tl === 10)}. Light weapon 1–2, standard 2–3, heavy 3–4.`)}
-                ${field('Armor Step', `<select data-field="armor">${ARMOR_NAMES.map((name, i) => `<option value="${i}" ${i === Number(d.armor) ? 'selected' : ''}>${i} · ${name}${i >= 4 ? ' (Tier III / Guide+)' : ''}</option>`).join('')}</select>`, 'Light: leather. Medium: chain. Heavy: plate or thick hide.')}
-                ${field('Fatigue track', num('fatigue', d.fatigue, 1, 12), `The key Attribute’s rating; TL ${tl} default ${defaults.fatigue}.`)}
+                ${field(esc(L('keyAttribute', 'Key Attribute')), `<select data-field="key_attribute">${ATTRIBUTES.map(a => `<option value="${a}" ${a === d.key_attribute ? 'selected' : ''}>${esc(attributeLabel(a))}</option>`).join('')}</select>`)}
+                ${field(esc(L('harmDeals', 'Harm it deals')), num('harm', d.harm, 0, 12), esc(L('harmHint', 'TL {{value0}} band: {{value1}}. Light weapon 1–2, standard 2–3, heavy 3–4.', { value0: tl, value1: range(band.harm, tl === 10) })))}
+                ${field(esc(L('armorStep', 'Armor Step')), `<select data-field="armor">${ARMOR_NAMES.map((name, i) => `<option value="${i}" ${i === Number(d.armor) ? 'selected' : ''}>${i} · ${esc(armorStepLabel(i))}${i >= 4 ? ` ${esc(L('armorRare', '(Tier III / Guide+)'))}` : ''}</option>`).join('')}</select>`, esc(L('armorHint', 'Light: leather. Medium: chain. Heavy: plate or thick hide.')))}
+                ${field(esc(L('fatigueTrack', 'Fatigue track')), num('fatigue', d.fatigue, 1, 12), esc(L('fatigueHint', 'The key Attribute’s rating; TL {{value0}} default {{value1}}.', { value0: tl, value1: defaults.fatigue })))}
             </div>
-            ${field('Dice', text('dice', d.dice, 'placeholder="Melee 4d (Body 3 + Melee 1)"'), 'Only list what will actually be rolled. A printed pool is a competence reference; adversaries never roll against players.')}`;
+            ${field(esc(L('dice', 'Dice')), text('dice', d.dice, `placeholder="${esc(L('dicePlaceholder', 'Melee 4d (Body 3 + Melee 1)'))}"`), esc(L('diceHint', 'Only list what will actually be rolled. A printed pool is a competence reference; adversaries never roll against players.')))}`;
     }
     if (id === 'moves') {
         const signatureOk = tl >= 5;
-        return `<h3 class="npc-sub">Special abilities</h3>
-            <p class="enc-muted">One or two. Charge, Poison, Fear Aura, Regeneration, Spellcasting (Low Rite)…</p>
+        return `<h3 class="npc-sub">${esc(L('specials', 'Special abilities'))}</h3>
+            <p class="enc-muted">${esc(L('specialsHint', 'One or two. Charge, Poison, Fear Aura, Regeneration, Spellcasting (Low Rite)…'))}</p>
             ${(d.specials || []).map((s, i) => `<div class="npc-row" data-list="specials" data-index="${i}">
-                ${field('Name', `<input type="text" data-item="name" value="${esc(s.name)}">`)}
-                ${field('What it does', `<textarea data-item="text" rows="2">${esc(s.text)}</textarea>`)}
-                <button type="button" class="btn btn-ghost" data-wiz="remove" aria-label="Remove ability">✕</button></div>`).join('')}
-            <button type="button" class="btn btn-secondary" data-wiz="add" data-list="specials">+ Special ability</button>
-            <h3 class="npc-sub">Story Beat moves</h3>
-            <p class="enc-muted">The creature’s personality in mechanical form: write moves only this thing would make. Two to ${maxMoves(tl)}; 1 SB is a jab, 2 turns the scene, 3 changes the situation.${signatureOk ? ' One Signature move may cost 4 or 5.' : ' Signature moves (4–5 SB) open at TL 5.'}</p>
+                ${field(esc(L('name', 'Name')), `<input type="text" data-item="name" value="${esc(s.name)}">`)}
+                ${field(esc(L('whatItDoes', 'What it does')), `<textarea data-item="text" rows="2">${esc(s.text)}</textarea>`)}
+                <button type="button" class="btn btn-ghost" data-wiz="remove" aria-label="${esc(L('removeAbility', 'Remove ability'))}">✕</button></div>`).join('')}
+            <button type="button" class="btn btn-secondary" data-wiz="add" data-list="specials">${esc(L('addSpecial', '+ Special ability'))}</button>
+            <h3 class="npc-sub">${esc(L('sbMoves', 'Story Beat moves'))}</h3>
+            <p class="enc-muted">${esc(L('sbMovesHint', 'The creature’s personality in mechanical form: write moves only this thing would make. Two to {{value0}}; 1 SB is a jab, 2 turns the scene, 3 changes the situation.', { value0: maxMoves(tl) }))} ${esc(signatureOk ? L('signatureOpen', 'One Signature move may cost 4 or 5.') : L('signatureLocked', 'Signature moves (4–5 SB) open at TL 5.'))}</p>
             <datalist id="npc-move-tags">${FUNCTION_TAGS.map(t => `<option value="${t}">`).join('')}</datalist>
             ${(d.sb_spends || []).map((m, i) => `<div class="npc-row npc-move" data-list="sb_spends" data-index="${i}">
-                ${field('Cost', `<select data-item="cost">${[1, 2, 3, 4, 5].map(c => `<option value="${c}" ${Number(m.cost) === c ? 'selected' : ''} ${c >= 4 && !signatureOk ? 'disabled' : ''}>${c} SB${c >= 4 ? ' · Signature' : ''}</option>`).join('')}</select>`)}
-                ${field('Tag', `<input type="text" data-item="tag" list="npc-move-tags" value="${esc(m.tag || '')}" placeholder="TACTICS">`)}
-                ${field('Name', `<input type="text" data-item="name" value="${esc(m.name)}">`)}
-                ${field('Effect', `<textarea data-item="effect" rows="2">${esc(m.effect)}</textarea>`)}
-                <button type="button" class="btn btn-ghost" data-wiz="remove" aria-label="Remove move">✕</button></div>`).join('')}
-            <button type="button" class="btn btn-secondary" data-wiz="add" data-list="sb_spends">+ SB move</button>`;
+                ${field(esc(L('cost', 'Cost')), `<select data-item="cost">${[1, 2, 3, 4, 5].map(c => `<option value="${c}" ${Number(m.cost) === c ? 'selected' : ''} ${c >= 4 && !signatureOk ? 'disabled' : ''}>${c} SB${c >= 4 ? ` · ${esc(L('signature', 'Signature'))}` : ''}</option>`).join('')}</select>`)}
+                ${field(esc(L('tag', 'Tag')), `<input type="text" data-item="tag" list="npc-move-tags" value="${esc(m.tag || '')}" placeholder="TACTICS">`)}
+                ${field(esc(L('name', 'Name')), `<input type="text" data-item="name" value="${esc(m.name)}">`)}
+                ${field(esc(L('effect', 'Effect')), `<textarea data-item="effect" rows="2">${esc(m.effect)}</textarea>`)}
+                <button type="button" class="btn btn-ghost" data-wiz="remove" aria-label="${esc(L('removeMove', 'Remove move'))}">✕</button></div>`).join('')}
+            <button type="button" class="btn btn-secondary" data-wiz="add" data-list="sb_spends">${esc(L('addMove', '+ SB move'))}</button>`;
     }
     return renderReview();
 }
@@ -206,27 +224,27 @@ function renderReview() {
     const d = open.draft;
     const record = creatureFromDraft(d, { id: d.id || 'preview', now: d.created || 0 });
     const lines = [
-        ['TL', `${record.tl} · ${TL_BANDS[record.tl].role}`],
-        ['Attributes', [record.key_attribute, record.dice].filter(Boolean).join(' · ')],
-        ['Harm', record.harm],
-        ['Fatigue', record.fatigue],
-        ['Resilience', record.resolution !== undefined ? 'None (puzzle)' : `${record.resilience}${phasesForTl(record.tl) > 1 ? `, ${phasesForTl(record.tl)} phases` : ''}`],
-        ['Armor', `${ARMOR_NAMES[record.armor]} (Step ${record.armor})`],
-        ['Timer', record.timer],
-        ['Resolution', record.resolution],
-        ['Leash', record.leash],
+        ['TL', `${record.tl} · ${roleLabel(record.tl)}`],
+        [L('attributes', 'Attributes'), [attributeLabel(record.key_attribute), record.dice].filter(Boolean).join(' · ')],
+        [L('harm', 'Harm'), record.harm],
+        [L('fatigue', 'Fatigue'), record.fatigue],
+        [L('resilience', 'Resilience'), record.resolution !== undefined ? L('nonePuzzle', 'None (puzzle)') : resilienceText(record.tl, phasesForTl(record.tl))],
+        [L('armor', 'Armor'), L('armorValue', '{{value0}} (Step {{value1}})', { value0: armorStepLabel(record.armor), value1: record.armor })],
+        [L('timerLabel', 'Timer'), record.timer],
+        [L('resolution', 'Resolution'), record.resolution],
+        [L('leash', 'Leash'), record.leash === undefined ? undefined : L('leashReview', 'Your Spirit + {{value0}} (TL {{value1}} converts to Cap {{value0}}).', { value0: spiritCap(record.tl), value1: record.tl })],
     ].filter(([, v]) => v !== undefined && v !== '');
     const encounters = (getState().encounters || []).filter(e => !e.archived && !e.trackerSession && e.status !== 'resolved');
     return `<article class="npc-statblock">
             <p class="enc-kicker">${esc(categoryLabel(record.category))}</p>
-            <h3>${esc(record.name || 'Unnamed')}</h3>
+            <h3>${esc(record.name || L('unnamed', 'Unnamed'))}</h3>
             ${record.summary ? `<p><em>${esc(record.summary)}</em></p>` : ''}
-            <dl class="npc-band">${lines.map(([k, v]) => `<dt>${k}</dt><dd>${esc(String(v))}</dd>`).join('')}</dl>
-            ${record.specials.length ? `<h4>Special</h4><ul>${record.specials.map(s => `<li><strong>${esc(s.name)}</strong>${s.text ? ` — ${esc(s.text)}` : ''}</li>`).join('')}</ul>` : ''}
-            ${record.sb_spends.length ? `<h4>SB moves</h4><ul>${record.sb_spends.map(m => `<li><strong>${m.cost} SB${m.signature ? ' · Signature' : ''}</strong> ${esc(m.name)}${m.effect ? ` — ${esc(m.effect)}` : ''}</li>`).join('')}</ul>` : ''}
+            <dl class="npc-band">${lines.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(String(v))}</dd>`).join('')}</dl>
+            ${record.specials.length ? `<h4>${esc(L('special', 'Special'))}</h4><ul>${record.specials.map(s => `<li><strong>${esc(s.name)}</strong>${s.text ? ` — ${esc(s.text)}` : ''}</li>`).join('')}</ul>` : ''}
+            ${record.sb_spends.length ? `<h4>${esc(L('sbMovesShort', 'SB moves'))}</h4><ul>${record.sb_spends.map(m => `<li><strong>${m.cost} SB${m.signature ? ` · ${esc(L('signature', 'Signature'))}` : ''}</strong> ${esc(m.name)}${m.effect ? ` — ${esc(m.effect)}` : ''}</li>`).join('')}</ul>` : ''}
         </article>
-        ${encounters.length ? field('Also add to an encounter', `<select data-field="_encounter"><option value="">Bestiary only</option>${encounters.map(e => `<option value="${esc(e.id)}" ${String(e.id) === String(d._encounter || '') ? 'selected' : ''}>${esc(e.title || 'Untitled encounter')}</option>`).join('')}</select>`, 'Draft encounters only; a running encounter takes new creatures in its tracker.') : ''}
-        <p class="enc-muted">${open.editing ? 'Saving replaces this creature in your bestiary. Encounters that already use it keep their copy.' : 'Saved creatures join the shared bestiary under “Your creatures”, for the encounter builder, the editor, the tracker and adventures.'}</p>`;
+        ${encounters.length ? field(esc(L('alsoAdd', 'Also add to an encounter')), `<select data-field="_encounter"><option value="">${esc(L('bestiaryOnly', 'Bestiary only'))}</option>${encounters.map(e => `<option value="${esc(e.id)}" ${String(e.id) === String(d._encounter || '') ? 'selected' : ''}>${esc(e.title || L('untitledEncounter', 'Untitled encounter'))}</option>`).join('')}</select>`, esc(L('alsoAddHint', 'Draft encounters only; a running encounter takes new creatures in its tracker.'))) : ''}
+        <p class="enc-muted">${esc(open.editing ? L('saveReplaces', 'Saving replaces this creature in your bestiary. Encounters that already use it keep their copy.') : L('saveJoins', 'Saved creatures join the shared bestiary under “Your creatures”, for the encounter builder, the editor, the tracker and adventures.'))}</p>`;
 }
 
 // ─── Events ─────────────────────────────────────────────────────────────────
@@ -263,16 +281,16 @@ function onInput(event) {
     if (name === 'tags') d.tags = target.value.split(',').map(t => t.trim()).filter(Boolean);
     else if (['harm', 'fatigue', 'armor'].includes(name)) d[name] = target.value === '' ? '' : Number(target.value);
     else d[name] = target.value;
-    if (name === 'name') { const title = open.dialog.querySelector('#npc-wizard-title'); if (title) title.textContent = `${open.heading}${d.name ? `: ${d.name}` : ''}`; }
+    if (name === 'name') { const title = open.dialog.querySelector('#npc-wizard-title'); if (title) title.textContent = titleText(); }
     if (name === 'category' && event.type === 'change') render();
     else if (event.type === 'change') refreshChecks();
 }
 
 function refreshChecks() {
-    const { errors, warnings } = validateCreature(open.draft);
+    const { errors, warnings, nameMissing } = validateCreature(open.draft);
     const last = open.step === STEPS.length - 1;
     const box = open.dialog.querySelector('.npc-wizard-checks');
-    if (box) box.innerHTML = renderChecks(errors, warnings, last);
+    if (box) box.innerHTML = renderChecks(errors, warnings, last, nameMissing);
     const save = open.dialog.querySelector('[data-wiz="save"]');
     if (save) save.disabled = errors.length > 0;
 }
@@ -311,7 +329,7 @@ function onClick(event) {
 }
 
 function save() {
-    if (!canActAsGM()) return showToast('Only the GM can add to the bestiary.', 'error');
+    if (!canActAsGM()) return showToast(gmOnly(), 'error');
     const d = open.draft;
     const { errors } = validateCreature(d);
     if (errors.length) { refreshChecks(); return; }
@@ -328,7 +346,9 @@ function save() {
     const onSaved = open.onSaved;
     open.dirty = false;
     closeNpcWizard();
-    showToast(addedTo ? `${record.name} saved to the bestiary and added to ${addedTo}.` : `${record.name} saved to the bestiary.`, 'success');
+    showToast(addedTo
+        ? L('savedAndAdded', '{{value0}} saved to the bestiary and added to {{value1}}.', { value0: record.name, value1: addedTo })
+        : L('saved', '{{value0}} saved to the bestiary.', { value0: record.name }), 'success');
     try { onSaved?.(record); } catch (error) { console.warn('[NPC wizard] onSaved failed', error); }
 }
 
