@@ -19,6 +19,7 @@ import { t as i18nText } from '@core/i18n.js';
 import { escHtml } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 import { printWithChromeHidden } from '@core/print.js';
+import { callArgs } from '@core/inline-actions.js';
 
 // Docs that get a "Print" button (browser native print-to-PDF covers the
 // "download as PDF" case for these -- see js/features/characters/
@@ -1710,8 +1711,8 @@ export function loadDocument(docPath, preserveTheme = false, anchor = '') {
                         <span class="badge badge-blue" data-i18n="feature.docs.pdf">PDF</span>
                     </div>
                     <div style="display:flex;gap:0.3rem;">
-                        <button class="btn btn-sm btn-primary" onclick="window.open('${escHtml(pdfUrl)}', '_blank')">📤 Open in New Tab</button>
-                        <button class="btn btn-sm btn-secondary" onclick="window.location.href='${escHtml(pdfUrl)}'">💾 Download</button>
+                        <button class="btn btn-sm btn-primary" data-call="open" data-args="${callArgs(String(pdfUrl), '_blank')}">📤 Open in New Tab</button>
+                        <button class="btn btn-sm btn-secondary" data-call="$go" data-args="${callArgs(String(pdfUrl))}">💾 Download</button>
                     </div>
                 </div>
                 <div style="flex:1;min-height:450px;background:var(--bg3);border-radius:var(--radius);overflow:hidden;">
@@ -1750,7 +1751,7 @@ export function loadDocument(docPath, preserveTheme = false, anchor = '') {
                     <p>Could not load document.</p>
                     <p class="text-muted" style="font-size:0.85rem;" data-i18n="feature.docs.theCachedContentAppearsToBeThe">The cached content appears to be the application page, not a document.</p>
                     <p class="text-muted" style="font-size:0.75rem;">Document: ${escHtml(doc.title)}</p>
-                    <button class="btn btn-sm btn-primary" onclick="window.location.reload()" style="margin-top:0.5rem;" data-i18n="feature.docs.reload">🔄 Reload</button>
+                    <button class="btn btn-sm btn-primary" data-call="$reload" style="margin-top:0.5rem;" data-i18n="feature.docs.reload">🔄 Reload</button>
                 </div>
             `;
             titleEl.textContent = i18nText("feature.docs.error", null, "Error");
@@ -1803,7 +1804,7 @@ export function loadDocument(docPath, preserveTheme = false, anchor = '') {
                         <p class="text-muted" style="font-size:0.85rem;" data-i18n="feature.docs.theServerReturnedTheApplicationPageInstead">The server returned the application page instead of the document.</p>
                         <p class="text-muted" style="font-size:0.75rem;">Path: ${escHtml(fetchPath)}</p>
                         <p class="text-muted" style="font-size:0.75rem;" data-i18n="feature.docs.makeSureTheFileExistsInData">Make sure the file exists in /data/docs/ and is accessible.</p>
-                        <button class="btn btn-sm btn-primary" onclick="window.location.reload()" style="margin-top:0.5rem;" data-i18n="feature.docs.reload">🔄 Reload</button>
+                        <button class="btn btn-sm btn-primary" data-call="$reload" style="margin-top:0.5rem;" data-i18n="feature.docs.reload">🔄 Reload</button>
                     </div>
                 `;
                 titleEl.textContent = i18nText("feature.docs.error", null, "Error");
@@ -1836,7 +1837,7 @@ export function loadDocument(docPath, preserveTheme = false, anchor = '') {
                     <p>Could not load document.</p>
                     <p class="text-muted" style="font-size:0.85rem;">${escHtml(err.message)}</p>
                     <p class="text-muted" style="font-size:0.75rem;">Path: ${escHtml(fetchPath)}</p>
-                    <button class="btn btn-sm btn-primary" onclick="location.reload()" style="margin-top:0.5rem;" data-i18n="feature.docs.reload">🔄 Reload</button>
+                    <button class="btn btn-sm btn-primary" data-call="$reload" style="margin-top:0.5rem;" data-i18n="feature.docs.reload">🔄 Reload</button>
                 </div>
             `;
             titleEl.textContent = i18nText("feature.docs.error", null, "Error");

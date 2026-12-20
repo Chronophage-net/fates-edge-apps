@@ -4474,3 +4474,6 @@ button.vt-seat { background:none; border:0; padding:0; font:inherit; color:inher
 .chat-emote { padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--border); color: var(--vtt-text2, var(--text2)); }
 .chat-emote em { color: var(--text); }
 .chat-emote-time { font-size: 0.8rem; margin-inline-end: 0.5rem; color: var(--text3); }
+
+/* VTT follower buttons: hover colours (were inline onmouseover/onmouseout). */
+.vtt-follower-btn:hover, .vtt-follower-btn:focus-visible { background: var(--gold) !important; color: #1a1400 !important; }

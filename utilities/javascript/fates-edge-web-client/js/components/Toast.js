@@ -1,4 +1,5 @@
 import { escHtml } from '@core/utils.js';
+import { callArgs } from '@core/inline-actions.js';
 
 let container = null;
 
@@ -34,7 +35,7 @@ export function showToast(msg, type = 'info', duration = 4000) {
     };
     t.style.borderLeft = `4px solid ${colors[type] || colors.info}`;
     
-    t.innerHTML = `<span>${escHtml(msg)}</span><button onclick="this.parentElement.remove()">✕</button>`;
+    t.innerHTML = `<span>${escHtml(msg)}</span><button type="button" data-call="$removeParent" data-args="${callArgs('button')}" aria-label="Dismiss">✕</button>`;
     c.appendChild(t);
     
     setTimeout(() => {

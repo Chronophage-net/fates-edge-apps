@@ -55,6 +55,7 @@ import { initializeRegions } from '@core/discovery.js';
 // ─── Role-based access ──────────────────────────────────────
 import { getFeatureAccess } from '@core/feature-toggles.js';
 import { Xorshift128 } from '@core/dice.js';
+import { callArgs } from '@core/inline-actions.js';
 
 // ============================================================
 // CONSTANTS
@@ -1672,7 +1673,7 @@ export function openCrownSpread() {
             <div style="background:var(--bg2);padding:2rem;border-radius:16px;max-width:800px;width:100%;max-height:90vh;overflow-y:auto;border:1px solid var(--border);">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
                     <h2 style="color:var(--gold);margin:0;" data-i18n="feature.decks.crownSpread">👑 Crown Spread</h2>
-                    <button onclick="window.closeCrownSpread()"
+                    <button data-call="closeCrownSpread"
                             style="background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:1.5rem;cursor:pointer;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all 0.2s ease;">
                         ✕
                     </button>
@@ -1720,15 +1721,15 @@ export function openCrownSpread() {
                 ${result.timer ? `
                     <div style="margin-top:1rem;background:var(--bg3);border-radius:var(--radius);padding:0.5rem 1rem;border-inline-start:4px solid var(--gold);">
                         <strong>⏱️ Suggested Timer:</strong> ${result.timer.segments} segments (from Club: ${result.timer.card})
-                        <button class="btn btn-sm btn-primary" onclick="window.createTimerFromCard('${result.timer.card}', ${result.timer.segments})" style="margin-inline-start:0.5rem;">➕ Add Timer</button>
+                        <button class="btn btn-sm btn-primary" data-call="createTimerFromCard" data-args="${callArgs(String(result.timer.card), (result.timer.segments))}" style="margin-inline-start:0.5rem;">➕ Add Timer</button>
                     </div>
                 ` : ''}
 
                 ${renderNpcOffers(cards)}
 
                 <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
-                    <button class="btn btn-gold" onclick="window.closeCrownSpread(); setTimeout(window.openCrownSpread, 100);" data-i18n="feature.decks.newSpread">🔄 New Spread</button>
-                    <button class="btn btn-secondary" onclick="window.closeCrownSpread();" data-i18n="feature.decks.close">Close</button>
+                    <button class="btn btn-gold" data-call="newCrownSpread" data-i18n="feature.decks.newSpread">🔄 New Spread</button>
+                    <button class="btn btn-secondary" data-call="closeCrownSpread" data-i18n="feature.decks.close">Close</button>
                 </div>
             </div>
         `;
@@ -2000,6 +2001,11 @@ export async function quickCrownSpread(regionName = null) {
 // ============================================================
 
 window.openCrownSpread = openCrownSpread;
+// "New Spread": close this reading and draw a fresh one once the modal has gone.
+window.newCrownSpread = function() {
+    window.closeCrownSpread();
+    setTimeout(openCrownSpread, 100);
+};
 window.createTimerFromCard = createTimerFromCard;
 window.drawConsequence = drawConsequence;
 window.resetDeck = resetDeck;

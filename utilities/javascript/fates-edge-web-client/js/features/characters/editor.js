@@ -1381,7 +1381,7 @@ function buildEditorHTML(c) {
             <!-- Identity -->
             <div class="ce-common-avatar" style="display:flex;gap:0.8rem;align-items:flex-start;">
                 <div style="flex-shrink:0;text-align:center;">
-                    <img id="ce-avatar-preview" src="${escHtml(c.avatar || '')}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid var(--border);background:var(--bg3);display:${c.avatar ? 'block' : 'none'};" onerror="this.style.display='none'" />
+                    <img id="ce-avatar-preview" src="${escHtml(c.avatar || '')}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid var(--border);background:var(--bg3);display:${c.avatar ? 'block' : 'none'};" data-fallback="" />
                     <div style="font-size:0.65rem;color:var(--text3);margin-top:0.2rem;">Portrait</div>
                 </div>
                 <div style="flex:1;">

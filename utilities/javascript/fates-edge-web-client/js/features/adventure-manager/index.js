@@ -77,6 +77,7 @@ import { canActAsGM } from '@core/feature-toggles.js';
 import { openInlineScreen, closeInlineScreen, inlineScreenShell } from '@components/InlineScreen.js';
 import { renderShelf, renderSession, sceneSummary } from './workspace.js';
 import './workspace.css';
+import { callArgs } from '@core/inline-actions.js';
 
 // ============================================================
 // CONSTANTS
@@ -201,9 +202,9 @@ function renderAdhocTimersPanel() {
                 </div>
                 <span class="text-xs text-muted">${Number(t.current) || 0}/${Number(t.segments) || 0}${t.full ? ' 🔔' : ''}</span>
                 ${canEdit ? `
-                    ${shelved ? '' : `<button class="btn btn-xs btn-primary" onclick="window.adhocTimerTick(${i})">+1</button>`}
-                    <button class="btn btn-xs btn-ghost" onclick="window.adhocTimerShelve(${i}, ${shelved ? 'false' : 'true'})" title="${escHtml(shelved ? i18nText('feature.adventure-manager.timerBringBack', null, 'Bring back into play') : i18nText('feature.adventure-manager.timerShelve', null, 'Shelve until it matters again'))}">${shelved ? '▶' : '⏸'}</button>
-                    <button class="btn btn-xs btn-danger" onclick="window.adhocTimerRemove(${i})">✕</button>
+                    ${shelved ? '' : `<button class="btn btn-xs btn-primary" data-call="adhocTimerTick" data-args="${callArgs((i))}">+1</button>`}
+                    <button class="btn btn-xs btn-ghost" data-call="adhocTimerShelve" data-args="${callArgs(i, !shelved)}" title="${escHtml(shelved ? i18nText('feature.adventure-manager.timerBringBack', null, 'Bring back into play') : i18nText('feature.adventure-manager.timerShelve', null, 'Shelve until it matters again'))}">${shelved ? '▶' : '⏸'}</button>
+                    <button class="btn btn-xs btn-danger" data-call="adhocTimerRemove" data-args="${callArgs((i))}">✕</button>
                 ` : ''}
             </div>`;
     };
@@ -219,7 +220,7 @@ function renderAdhocTimersPanel() {
             <div class="flex gap-1 flex-center" style="margin-bottom:0.3rem;">
                 <strong style="font-size:0.85rem;">⏱️ Ad-Hoc Timers</strong>
                 <span style="font-size:0.65rem;color:var(--text3);">GM/AI-improvised, independent of any loaded adventure</span>
-                ${canEdit ? `<button class="btn btn-xs btn-secondary" style="margin-inline-start:auto;" onclick="window.adhocTimerAdd()" data-i18n="feature.adventure-manager.newTimer">+ New Timer</button>` : ''}
+                ${canEdit ? `<button class="btn btn-xs btn-secondary" style="margin-inline-start:auto;" data-call="adhocTimerAdd" data-i18n="feature.adventure-manager.newTimer">+ New Timer</button>` : ''}
             </div>
             ${rows}
         </div>
@@ -1898,7 +1899,7 @@ function buildAdventureDetailHtml(adventure) {
                 <div style="width:${(t.current / t.segments) * 100}%;height:100%;background:${(t.current / t.segments) > 0.8 ? 'var(--red)' : 'var(--gold)'};"></div>
             </div>
             <span class="text-xs text-muted">${t.current}/${t.segments}</span>
-            ${canEdit ? `<button class="btn btn-xs btn-primary" onclick="window.adventureAdvanceTimer('${adventure.id}', ${idx})">+1</button>` : ''}
+            ${canEdit ? `<button class="btn btn-xs btn-primary" data-call="adventureAdvanceTimer" data-args="${callArgs(String(adventure.id), (idx))}">+1</button>` : ''}
         </div>
     `).join('') || '<span class="text-muted text-sm">No campaign timers.</span>';
 
@@ -1913,12 +1914,12 @@ function buildAdventureDetailHtml(adventure) {
             const timerControls = scene.timers?.map((t, timerIdx) => `
                 <span style="font-size:0.55rem;color:var(--text3);display:inline-flex;align-items:center;gap:0.15rem;">
                     ${escHtml(t.name)} ${t.current}/${t.segments}
-                    ${isCurrent && canEdit ? `<button class="btn btn-xs btn-ghost" style="padding:0 0.2rem;font-size:0.55rem;" onclick="window.adventureAdvanceSceneTimer('${adventure.id}', ${actIdx}, ${sceneIdx}, ${timerIdx})" title="Tick +1">+1</button>` : ''}
+                    ${isCurrent && canEdit ? `<button class="btn btn-xs btn-ghost" style="padding:0 0.2rem;font-size:0.55rem;" data-call="adventureAdvanceSceneTimer" data-args="${callArgs(String(adventure.id), (actIdx), (sceneIdx), (timerIdx))}" title="Tick +1">+1</button>` : ''}
                 </span>
             `).join('') || '';
 
             const startEncBtn = isCurrent && canEdit
-                ? `<button class="btn btn-xs btn-danger" onclick="window.adventureStartEncounter('${adventure.id}', ${actIdx}, ${sceneIdx})" title="${scene.encounterId ? 'Reopen the Combat Tracker for this scene' : 'Create an Encounter from this scene and open the Combat Tracker'}">⚔️ ${scene.encounterId ? 'Resume' : 'Start'} Encounter</button>`
+                ? `<button class="btn btn-xs btn-danger" data-call="adventureStartEncounter" data-args="${callArgs(String(adventure.id), (actIdx), (sceneIdx))}" title="${scene.encounterId ? 'Reopen the Combat Tracker for this scene' : 'Create an Encounter from this scene and open the Combat Tracker'}">⚔️ ${scene.encounterId ? 'Resume' : 'Start'} Encounter</button>`
                 : '';
 
             const creatureCount = (scene.encounters || []).length;
@@ -1927,7 +1928,7 @@ function buildAdventureDetailHtml(adventure) {
                 : '';
 
             const completeBtn = !isCompleted && isCurrent && canEdit
-                ? `<button class="btn btn-xs btn-primary" onclick="window.adventureCompleteScene('${adventure.id}', ${actIdx}, ${sceneIdx})">✓ Complete</button>`
+                ? `<button class="btn btn-xs btn-primary" data-call="adventureCompleteScene" data-args="${callArgs(String(adventure.id), (actIdx), (sceneIdx))}">✓ Complete</button>`
                 : '';
 
             return `
@@ -1938,7 +1939,7 @@ function buildAdventureDetailHtml(adventure) {
                             <span style="font-size:0.75rem;${isCurrent ? 'font-weight:600;color:var(--gold);' : ''}${isCompleted ? 'text-decoration:line-through;color:var(--text3);' : ''}">${escHtml(scene.title)}</span>
                             <span style="font-size:0.65rem;color:var(--text3);" title="${escHtml(getObjectiveType(scene.type).description)}">${getObjectiveType(scene.type).icon} ${escHtml(getObjectiveType(scene.type).label)}</span>
                             ${creaturePreview}
-                            ${scene.description ? `<button class="btn btn-xs btn-ghost" onclick="window.adventureToggleSceneDesc('${descId}')" title="Show/hide scene description" style="padding:0 0.3rem;font-size:0.7rem;">📖</button>` : ''}
+                            ${scene.description ? `<button class="btn btn-xs btn-ghost" data-call="adventureToggleSceneDesc" data-args="${callArgs(String(descId))}" title="Show/hide scene description" style="padding:0 0.3rem;font-size:0.7rem;">📖</button>` : ''}
                         </div>
                         <div style="display:flex;gap:0.2rem;align-items:center;">
                             ${timerControls}
@@ -2001,7 +2002,7 @@ function buildAdventureDetailHtml(adventure) {
                 ${creature.category ? `<span style="font-size:0.6rem;color:var(--text3);">${escHtml(creature.category)}</span>` : ''}
                 ${creature.description ? `<div style="font-size:0.65rem;color:var(--text2);">${escHtml(creature.description.slice(0,60))}${creature.description.length>60?'…':''}</div>` : ''}
             </div>
-            ${canEdit ? `<button class="btn btn-xs btn-danger" onclick="window.adventureRemoveBestiaryCreature('${adventure.id}','${creature.id}')">✕</button>` : ''}
+            ${canEdit ? `<button class="btn btn-xs btn-danger" data-call="adventureRemoveBestiaryCreature" data-args="${callArgs(String(adventure.id), String(creature.id))}">✕</button>` : ''}
         </div>
     `).join('') || '<span class="text-muted text-sm">No creatures in adventure bestiary. Add some to use in encounters.</span>';
 
@@ -2017,7 +2018,7 @@ function buildAdventureDetailHtml(adventure) {
         <div class="panel" style="border-inline-start:2px solid var(--gold);">
             <div style="display:flex;justify-content:space-between;align-items:center;">
                 <h4 style="margin:0;font-size:0.9rem;" data-i18n="feature.adventure-manager.gmHints">🧭 GM Hints</h4>
-                <button class="btn btn-xs btn-secondary" onclick="window.adventureOpenGmHints('${adventure.id}')">Expand ↗</button>
+                <button class="btn btn-xs btn-secondary" data-call="adventureOpenGmHints" data-args="${callArgs(String(adventure.id))}">Expand ↗</button>
             </div>
             ${gmHintsPreview ? `<div style="font-size:0.7rem;color:var(--text2);margin-top:0.2rem;">${escHtml(gmHintsPreview)}</div>` : `<div style="font-size:0.7rem;color:var(--text3);margin-top:0.2rem;">Pacing notes available — click Expand to view.</div>`}
         </div>
@@ -2026,16 +2027,16 @@ function buildAdventureDetailHtml(adventure) {
     // ─── Notes ────────────────────────────────────────────────────
     const notesEditor = canEdit
         ? `<textarea id="adv-notes" data-adventure-id="${escHtml(adventure.id)}" aria-label="Session notes" rows="12" style="width:100%;font-size:0.75rem;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:0.3rem;">${escHtml(noteDrafts.get(adventure.id) ?? adventure.notes ?? '')}</textarea>
-           <button class="btn btn-xs btn-primary mt-1" onclick="window.adventureSaveNotes('${adventure.id}')">💾 Save Notes</button>`
+           <button class="btn btn-xs btn-primary mt-1" data-call="adventureSaveNotes" data-args="${callArgs(String(adventure.id))}">💾 Save Notes</button>`
         : `<div style="font-size:0.75rem;color:var(--text2);white-space:pre-wrap;">${escHtml(adventure.notes || '')}</div>`;
 
     // ─── Action buttons ───────────────────────────────────────────
     const actionButtons = canEdit ? `
-        ${!isActive && adventure.status !== 'completed' ? `<button class="btn btn-sm btn-gold" onclick="window.adventureStart('${adventure.id}')">▶️ Start</button>` : ''}
-        ${isActive ? `<button class="btn btn-sm btn-utility" onclick="window.adventureReset('${adventure.id}')">🔄 Reset</button>` : ''}
-        <button class="btn btn-sm btn-secondary" onclick="window.adventureExport('${adventure.id}')">📤 Export</button>
-        <button class="btn btn-sm btn-secondary" onclick="window.adventureDuplicate('${adventure.id}')">📋 Duplicate</button>
-        <button class="btn btn-sm btn-danger" onclick="window.adventureDelete('${adventure.id}')">🗑️ Delete</button>
+        ${!isActive && adventure.status !== 'completed' ? `<button class="btn btn-sm btn-gold" data-call="adventureStart" data-args="${callArgs(String(adventure.id))}">▶️ Start</button>` : ''}
+        ${isActive ? `<button class="btn btn-sm btn-utility" data-call="adventureReset" data-args="${callArgs(String(adventure.id))}">🔄 Reset</button>` : ''}
+        <button class="btn btn-sm btn-secondary" data-call="adventureExport" data-args="${callArgs(String(adventure.id))}">📤 Export</button>
+        <button class="btn btn-sm btn-secondary" data-call="adventureDuplicate" data-args="${callArgs(String(adventure.id))}">📋 Duplicate</button>
+        <button class="btn btn-sm btn-danger" data-call="adventureDelete" data-args="${callArgs(String(adventure.id))}">🗑️ Delete</button>
     ` : `
         <span style="font-size:0.75rem;color:var(--text3);">🔒 Read‑only – only the GM can manage this adventure.</span>
     `;
@@ -2047,7 +2048,7 @@ function buildAdventureDetailHtml(adventure) {
 function renderAdventureDetail(adventureId) {
     const adventure = getAdventure(adventureId);
     if (!adventure) {
-        return `<div class="panel"><p class="text-muted" data-i18n="feature.adventure-manager.adventureNotFound">Adventure not found.</p><button class="btn btn-sm btn-secondary" onclick="window.adventureBackToList()" data-i18n="feature.adventure-manager.back">← Back</button></div>`;
+        return `<div class="panel"><p class="text-muted" data-i18n="feature.adventure-manager.adventureNotFound">Adventure not found.</p><button class="btn btn-sm btn-secondary" data-call="adventureBackToList" data-i18n="feature.adventure-manager.back">← Back</button></div>`;
     }
     try {
         return buildAdventureDetailHtml(adventure);
@@ -2057,13 +2058,13 @@ function renderAdventureDetail(adventureId) {
         return `
             <div class="panel">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
-                    <button class="btn btn-sm btn-secondary" onclick="window.adventureBackToList()" data-i18n="feature.adventure-manager.back">← Back</button>
+                    <button class="btn btn-sm btn-secondary" data-call="adventureBackToList" data-i18n="feature.adventure-manager.back">← Back</button>
                 </div>
                 <p style="color:var(--red);font-weight:600;">⚠️ This adventure failed to render: ${escHtml(e.message)}</p>
                 <p class="text-muted" style="font-size:0.75rem;" data-i18n="feature.adventure-manager.checkTheBrowserConsoleForTheFull">Check the browser console for the full error. The underlying data is still there — Export to inspect the raw JSON, or Delete to remove it.</p>
                 <div style="display:flex;gap:0.5rem;">
-                    ${canEdit ? `<button class="btn btn-sm btn-secondary" onclick="window.adventureExport('${adventureId}')">📤 Export</button>` : ''}
-                    ${canEdit ? `<button class="btn btn-sm btn-danger" onclick="window.adventureDelete('${adventureId}')">🗑️ Delete</button>` : ''}
+                    ${canEdit ? `<button class="btn btn-sm btn-secondary" data-call="adventureExport" data-args="${callArgs(String(adventureId))}">📤 Export</button>` : ''}
+                    ${canEdit ? `<button class="btn btn-sm btn-danger" data-call="adventureDelete" data-args="${callArgs(String(adventureId))}">🗑️ Delete</button>` : ''}
                 </div>
             </div>
         `;
@@ -2077,7 +2078,7 @@ function renderCreateAdventure() {
             <div class="adv-hero"><div><p class="adv-eyebrow">ADVENTURE BUILDER</p><h1 data-i18n="feature.adventure-manager.giveTheStoryAShape">Give the story a shape.</h1><p>Start with the premise, add an act and its scenes, then bring in people, places, and clocks. Optional sections can stay empty.</p></div></div>
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.3rem;border-bottom:2px solid var(--border);padding-bottom:0.3rem;">
                 <h2 style="margin:0;font-size:1.1rem;color:var(--gold);" data-i18n="feature.adventure-manager.createNewAdventure">✨ Create New Adventure</h2>
-                <button class="btn btn-sm btn-secondary" onclick="window.adventureBackToList()" data-i18n="feature.adventure-manager.back">← Back</button>
+                <button class="btn btn-sm btn-secondary" data-call="adventureBackToList" data-i18n="feature.adventure-manager.back">← Back</button>
             </div>
 
             <div class="panel">
@@ -2140,7 +2141,7 @@ function renderCreateAdventure() {
 
             <div class="flex gap-1">
                 <button class="btn btn-gold" id="adv-create-save-btn" data-i18n="feature.adventure-manager.createAdventure">💾 Create Adventure</button>
-                <button class="btn btn-secondary" onclick="window.adventureBackToList()" data-i18n="feature.adventure-manager.cancel">Cancel</button>
+                <button class="btn btn-secondary" data-call="adventureBackToList" data-i18n="feature.adventure-manager.cancel">Cancel</button>
             </div>
         </div>
     `;

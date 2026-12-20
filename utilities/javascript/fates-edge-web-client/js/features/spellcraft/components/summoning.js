@@ -33,6 +33,7 @@ import { getCharacterData, saveCharacter } from '@features/spellcraft/index.js';
 import { escHtml, generateId, safeParseInt } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 import { getState } from '@core/state.js';
+import { callArgs } from '@core/inline-actions.js';
 
 // ============================================================
 // CONSTANTS
@@ -391,8 +392,8 @@ export async function renderSummoning(el) {
                     <select id="summoner-bind-cost-select" style="font-size:0.65rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.1rem 0.3rem;">
                         ${costOptionsHtml}
                     </select>
-                    <button class="btn btn-sm btn-gold" onclick="window.summonerBindRitualFromSelect()" data-i18n="feature.spellcraft.components.summoning.bindSpirit">🔮 Bind Spirit</button>
-                    <button class="btn btn-sm btn-utility" onclick="window.summonerRefresh()" data-i18n="feature.spellcraft.components.summoning.refresh">🔄 Refresh</button>
+                    <button class="btn btn-sm btn-gold" data-call="summonerBindRitualFromSelect" data-i18n="feature.spellcraft.components.summoning.bindSpirit">🔮 Bind Spirit</button>
+                    <button class="btn btn-sm btn-utility" data-call="summonerRefresh" data-i18n="feature.spellcraft.components.summoning.refresh">🔄 Refresh</button>
                 </div>
             </div>
 
@@ -405,10 +406,10 @@ export async function renderSummoning(el) {
                         <span style="color:var(--text3);">🔗 ${leash}/${leashMax}</span>
                     </div>
                     <div style="display:flex;gap:0.2rem;align-items:center;">
-                        <button class="btn btn-xs btn-secondary" onclick="window.summonerTickLeash(1)">+1</button>
-                        <button class="btn btn-xs btn-secondary" onclick="window.summonerTickLeash(-1)">−1</button>
-                        <button class="btn btn-xs btn-gold" onclick="window.summonerNegotiateFromSelect()" style="font-size:0.6rem;" title="Once per round: spend 1 Boon to clear 1 tick" ${leash > 0 && leash < leashMax && (char.boons || 0) > 0 ? '' : 'disabled'}>🪙 Boon Finesse</button>
-                        <button class="btn btn-xs btn-ghost" onclick="window.summonerClearLeash()" style="color:var(--red);">✕</button>
+                        <button class="btn btn-xs btn-secondary" data-call="summonerTickLeash" data-args="${callArgs(1)}">+1</button>
+                        <button class="btn btn-xs btn-secondary" data-call="summonerTickLeash" data-args="${callArgs(-1)}">−1</button>
+                        <button class="btn btn-xs btn-gold" data-call="summonerNegotiateFromSelect" style="font-size:0.6rem;" title="Once per round: spend 1 Boon to clear 1 tick" ${leash > 0 && leash < leashMax && (char.boons || 0) > 0 ? '' : 'disabled'}>🪙 Boon Finesse</button>
+                        <button class="btn btn-xs btn-ghost" data-call="summonerClearLeash" style="color:var(--red);">✕</button>
                     </div>
                 </div>
                 <div style="width:100%;height:8px;background:var(--bg4);border-radius:4px;overflow:hidden;margin-top:0.1rem;">
@@ -464,7 +465,7 @@ export async function renderSummoning(el) {
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.2rem;">
                     <span style="font-size:0.85rem;font-weight:600;color:var(--gold);">🔗 Bound Spirits (${spirits.length})</span>
                     <div style="display:flex;gap:0.2rem;">
-                        <button class="btn btn-xs btn-secondary" onclick="window.summonerReleaseAll()" style="color:var(--red);" data-i18n="feature.spellcraft.components.summoning.releaseAll">Release All</button>
+                        <button class="btn btn-xs btn-secondary" data-call="summonerReleaseAll" style="color:var(--red);" data-i18n="feature.spellcraft.components.summoning.releaseAll">Release All</button>
                     </div>
                 </div>
                 ${spirits.length === 0 ? `
@@ -1001,7 +1002,7 @@ function showToastWithHTML(html, type = 'info') {
         box-shadow: 0 8px 32px rgba(0,0,0,0.5);
         max-height: 60vh; overflow-y: auto;
     `;
-    inner.innerHTML = html + `<br><button class="btn btn-sm btn-secondary" onclick="this.closest('.custom-toast-modal').remove()" data-i18n="feature.spellcraft.components.summoning.close">Close</button>`;
+    inner.innerHTML = html + `<br><button class="btn btn-sm btn-secondary" data-call="$remove" data-args="${callArgs('.custom-toast-modal')}" data-i18n="feature.spellcraft.components.summoning.close">Close</button>`;
     modal.appendChild(inner);
     document.body.appendChild(modal);
 

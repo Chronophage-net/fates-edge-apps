@@ -19,6 +19,7 @@ import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
 import { escHtml } from '@core/utils.js';
+import { EVENT, callArgs } from '@core/inline-actions.js';
 
 // ============================================================
 // CONSTANTS
@@ -590,8 +591,8 @@ function renderFactions() {
             <div class="factions-empty">
                 <div style="font-size:3rem;">🏛️</div>
                 <div>No factions tracked yet.</div>
-                <button class="btn btn-primary" onclick="window.addFaction()" data-i18n="feature.factions.addFaction">➕ Add Faction</button>
-                <button class="btn btn-utility" onclick="window.loadDefaultFactions()" data-i18n="feature.factions.loadDefaults">📥 Load Defaults</button>
+                <button class="btn btn-primary" data-call="addFaction" data-i18n="feature.factions.addFaction">➕ Add Faction</button>
+                <button class="btn btn-utility" data-call="loadDefaultFactions" data-i18n="feature.factions.loadDefaults">📥 Load Defaults</button>
             </div>
         `;
     }
@@ -631,7 +632,7 @@ function renderFactions() {
             ${state.factions.map(f => {
                 const standing = FACTION_STANDINGS[String(f.standing)] || FACTION_STANDINGS['0'];
                 return `
-                    <div class="faction-card" onclick="window.viewFaction('${f.id}')" style="border-top:3px solid ${f.color || 'var(--gold)'};">
+                    <div class="faction-card" data-call="viewFaction" data-args="${callArgs(String(f.id))}" style="border-top:3px solid ${f.color || 'var(--gold)'};">
                         <div class="faction-card-header">
                             <span class="faction-icon">${f.icon || '🏛️'}</span>
                             <span class="faction-name">${escHtml(f.name)}</span>
@@ -662,10 +663,10 @@ function renderFactions() {
         </div>
 
         <div class="factions-actions">
-            <button class="btn btn-primary" onclick="window.addFaction()" data-i18n="feature.factions.addFaction">➕ Add Faction</button>
-            <button class="btn btn-secondary" onclick="window.factionTurn()" title="Advances faction agendas/standing AND fires a downtime-tick other features (e.g. Crafting's magic item upkeep) listen for — see Player's Guide ch. 11 Downtime, 'the world may advance timers while you rest'." data-i18n="feature.factions.gmDowntimeFactionTurn">🔄 GM Downtime (Faction Turn)</button>
-            <button class="btn btn-utility" onclick="window.refreshFactions()" data-i18n="feature.factions.refresh">🔄 Refresh</button>
-            <button class="btn btn-utility" onclick="window.loadDefaultFactions()" data-i18n="feature.factions.loadDefaults">📥 Load Defaults</button>
+            <button class="btn btn-primary" data-call="addFaction" data-i18n="feature.factions.addFaction">➕ Add Faction</button>
+            <button class="btn btn-secondary" data-call="factionTurn" title="Advances faction agendas/standing AND fires a downtime-tick other features (e.g. Crafting's magic item upkeep) listen for — see Player's Guide ch. 11 Downtime, 'the world may advance timers while you rest'." data-i18n="feature.factions.gmDowntimeFactionTurn">🔄 GM Downtime (Faction Turn)</button>
+            <button class="btn btn-utility" data-call="refreshFactions" data-i18n="feature.factions.refresh">🔄 Refresh</button>
+            <button class="btn btn-utility" data-call="loadDefaultFactions" data-i18n="feature.factions.loadDefaults">📥 Load Defaults</button>
         </div>
     `;
 }
@@ -680,8 +681,8 @@ function renderAssets() {
             <div class="factions-empty">
                 <div style="font-size:3rem;">📦</div>
                 <div>No assets tracked yet.</div>
-                <button class="btn btn-primary" onclick="window.addAsset()" data-i18n="feature.factions.addAsset">➕ Add Asset</button>
-                <button class="btn btn-utility" onclick="window.loadDefaultFactions()" data-i18n="feature.factions.loadDefaults">📥 Load Defaults</button>
+                <button class="btn btn-primary" data-call="addAsset" data-i18n="feature.factions.addAsset">➕ Add Asset</button>
+                <button class="btn btn-utility" data-call="loadDefaultFactions" data-i18n="feature.factions.loadDefaults">📥 Load Defaults</button>
             </div>
         `;
     }
@@ -691,7 +692,7 @@ function renderAssets() {
             ${state.assets.map(a => {
                 const status = ASSET_STATUS[a.status || 'maintained'];
                 return `
-                    <div class="asset-card" onclick="window.viewAsset('${a.id}')">
+                    <div class="asset-card" data-call="viewAsset" data-args="${callArgs(String(a.id))}">
                         <div class="asset-card-tier">${a.tier || 'Minor'}</div>
                         <div class="asset-card-name">${escHtml(a.name)}</div>
                         <div class="asset-card-type">${escHtml(a.type || 'asset')}</div>
@@ -704,8 +705,8 @@ function renderAssets() {
         </div>
 
         <div class="factions-actions">
-            <button class="btn btn-primary" onclick="window.addAsset()" data-i18n="feature.factions.addAsset">➕ Add Asset</button>
-            <button class="btn btn-utility" onclick="window.refreshFactions()" data-i18n="feature.factions.refresh">🔄 Refresh</button>
+            <button class="btn btn-primary" data-call="addAsset" data-i18n="feature.factions.addAsset">➕ Add Asset</button>
+            <button class="btn btn-utility" data-call="refreshFactions" data-i18n="feature.factions.refresh">🔄 Refresh</button>
         </div>
     `;
 }
@@ -720,8 +721,8 @@ function renderFollowers() {
             <div class="factions-empty">
                 <div style="font-size:3rem;">👤</div>
                 <div>No followers tracked yet.</div>
-                <button class="btn btn-primary" onclick="window.addFollower()" data-i18n="feature.factions.addFollower">➕ Add Follower</button>
-                <button class="btn btn-utility" onclick="window.loadDefaultFactions()" data-i18n="feature.factions.loadDefaults">📥 Load Defaults</button>
+                <button class="btn btn-primary" data-call="addFollower" data-i18n="feature.factions.addFollower">➕ Add Follower</button>
+                <button class="btn btn-utility" data-call="loadDefaultFactions" data-i18n="feature.factions.loadDefaults">📥 Load Defaults</button>
             </div>
         `;
     }
@@ -732,7 +733,7 @@ function renderFollowers() {
                 const loyalty = FOLLOWER_STATES.loyalty[f.loyalty || 'faithful'];
                 const fitness = FOLLOWER_STATES.fitness[f.fitness || 'ready'];
                 return `
-                    <div class="follower-card" onclick="window.viewFollower('${f.id}')">
+                    <div class="follower-card" data-call="viewFollower" data-args="${callArgs(String(f.id))}">
                         <div class="follower-card-header">
                             <span class="follower-name">${escHtml(f.name)}</span>
                             <span class="follower-cap">Cap ${f.cap || 1}</span>
@@ -750,8 +751,8 @@ function renderFollowers() {
         </div>
 
         <div class="factions-actions">
-            <button class="btn btn-primary" onclick="window.addFollower()" data-i18n="feature.factions.addFollower">➕ Add Follower</button>
-            <button class="btn btn-utility" onclick="window.refreshFactions()" data-i18n="feature.factions.refresh">🔄 Refresh</button>
+            <button class="btn btn-primary" data-call="addFollower" data-i18n="feature.factions.addFollower">➕ Add Follower</button>
+            <button class="btn btn-utility" data-call="refreshFactions" data-i18n="feature.factions.refresh">🔄 Refresh</button>
         </div>
     `;
 }
@@ -766,8 +767,8 @@ function renderTrusts() {
             <div class="factions-empty">
                 <div style="font-size:3rem;">🤝</div>
                 <div>No trusts created yet.</div>
-                <button class="btn btn-primary" onclick="window.addTrust()" data-i18n="feature.factions.createTrust">➕ Create Trust</button>
-                <button class="btn btn-utility" onclick="window.loadDefaultFactions()" data-i18n="feature.factions.loadDefaults">📥 Load Defaults</button>
+                <button class="btn btn-primary" data-call="addTrust" data-i18n="feature.factions.createTrust">➕ Create Trust</button>
+                <button class="btn btn-utility" data-call="loadDefaultFactions" data-i18n="feature.factions.loadDefaults">📥 Load Defaults</button>
             </div>
         `;
     }
@@ -775,7 +776,7 @@ function renderTrusts() {
     return `
         <div class="trusts-grid">
             ${state.trusts.map(t => `
-                <div class="trust-card" onclick="window.viewTrust('${t.id}')">
+                <div class="trust-card" data-call="viewTrust" data-args="${callArgs(String(t.id))}">
                     <div class="trust-card-icon">${t.icon || '🤝'}</div>
                     <div class="trust-card-name">${escHtml(t.name)}</div>
                     <div class="trust-card-tier">Tier ${t.tier || 'I'}</div>
@@ -790,8 +791,8 @@ function renderTrusts() {
         </div>
 
         <div class="factions-actions">
-            <button class="btn btn-primary" onclick="window.addTrust()" data-i18n="feature.factions.createTrust">➕ Create Trust</button>
-            <button class="btn btn-utility" onclick="window.refreshFactions()" data-i18n="feature.factions.refresh">🔄 Refresh</button>
+            <button class="btn btn-primary" data-call="addTrust" data-i18n="feature.factions.createTrust">➕ Create Trust</button>
+            <button class="btn btn-utility" data-call="refreshFactions" data-i18n="feature.factions.refresh">🔄 Refresh</button>
         </div>
     `;
 }
@@ -801,7 +802,7 @@ function renderTrusts() {
 // ============================================================
 
 function backButton(kind) {
-    return `<button class="btn btn-secondary editor-back" onclick="window.closeFactionScreen('${kind}')">← Back</button>`;
+    return `<button class="btn btn-secondary editor-back" data-call="closeFactionScreen" data-args="${callArgs(String(kind))}">← Back</button>`;
 }
 
 function renderDetailScreen(kind, id) {
@@ -850,9 +851,9 @@ function renderFactionDetail(factionId) {
                         </div>
                     </div>
                     <div class="timer-controls">
-                        <button class="btn btn-sm btn-primary" onclick="window.tickFactionTimer('${faction.id}')">⏱️ Tick +1</button>
-                        <button class="btn btn-sm btn-secondary" onclick="window.retreatFactionTimer('${faction.id}')">↩️ Retreat -1</button>
-                        <button class="btn btn-sm btn-warning" onclick="window.resetFactionTimer('${faction.id}')">⟳ Reset</button>
+                        <button class="btn btn-sm btn-primary" data-call="tickFactionTimer" data-args="${callArgs(String(faction.id))}">⏱️ Tick +1</button>
+                        <button class="btn btn-sm btn-secondary" data-call="retreatFactionTimer" data-args="${callArgs(String(faction.id))}">↩️ Retreat -1</button>
+                        <button class="btn btn-sm btn-warning" data-call="resetFactionTimer" data-args="${callArgs(String(faction.id))}">⟳ Reset</button>
                     </div>
                 </div>
 
@@ -875,7 +876,7 @@ function renderFactionDetail(factionId) {
                         ${(faction.hooks || []).map(h => `<li>🔗 ${escHtml(h)}</li>`).join('')}
                         ${(faction.hooks || []).length === 0 ? '<li class="text-muted">No hooks yet.</li>' : ''}
                     </ul>
-                    <form class="inline-add-form" onsubmit="window.addFactionHook(event, '${faction.id}')">
+                    <form class="inline-add-form" data-call-submit="addFactionHook" data-args-submit="${callArgs(EVENT, String(faction.id))}">
                         <input type="text" name="hook" placeholder="New hook..." required / data-i18n-attr="placeholder:feature.factions.newHook">
                         <button type="submit" class="btn btn-sm btn-primary" data-i18n="feature.factions.addHook">➕ Add Hook</button>
                     </form>
@@ -884,16 +885,16 @@ function renderFactionDetail(factionId) {
                 <div class="faction-detail-section">
                     <h3 data-i18n="feature.factions.standing">📊 Standing</h3>
                     <div class="standing-controls">
-                        <button class="btn btn-sm btn-secondary" onclick="window.changeFactionStanding('${faction.id}', -1)">➖</button>
+                        <button class="btn btn-sm btn-secondary" data-call="changeFactionStanding" data-args="${callArgs(String(faction.id), -1)}">➖</button>
                         <span style="font-weight:600;color:${standing.color};">${standing.icon} ${standing.label}</span>
-                        <button class="btn btn-sm btn-secondary" onclick="window.changeFactionStanding('${faction.id}', 1)">➕</button>
+                        <button class="btn btn-sm btn-secondary" data-call="changeFactionStanding" data-args="${callArgs(String(faction.id), 1)}">➕</button>
                     </div>
                 </div>
             </div>
 
             <div class="faction-detail-actions">
-                <button class="btn btn-primary" onclick="window.editFaction('${faction.id}')">✏️ Edit</button>
-                <button class="btn btn-danger" onclick="window.deleteFaction('${faction.id}')">🗑️ Delete</button>
+                <button class="btn btn-primary" data-call="editFaction" data-args="${callArgs(String(faction.id))}">✏️ Edit</button>
+                <button class="btn btn-danger" data-call="deleteFaction" data-args="${callArgs(String(faction.id))}">🗑️ Delete</button>
                 ${backButton('faction')}
             </div>
         </div>
@@ -934,9 +935,9 @@ function renderAssetDetail(assetId) {
                     <h3 data-i18n="feature.factions.status">📊 Status</h3>
                     <p class="asset-status" style="color:${status.color};">${status.icon} ${status.label}</p>
                     <div class="status-controls">
-                        <button class="btn btn-sm btn-secondary" onclick="window.changeAssetStatus('${asset.id}', 'maintained')">✅ Maintained</button>
-                        <button class="btn btn-sm btn-secondary" onclick="window.changeAssetStatus('${asset.id}', 'neglected')">⚠️ Neglected</button>
-                        <button class="btn btn-sm btn-secondary" onclick="window.changeAssetStatus('${asset.id}', 'compromised')">❌ Compromised</button>
+                        <button class="btn btn-sm btn-secondary" data-call="changeAssetStatus" data-args="${callArgs(String(asset.id), 'maintained')}">✅ Maintained</button>
+                        <button class="btn btn-sm btn-secondary" data-call="changeAssetStatus" data-args="${callArgs(String(asset.id), 'neglected')}">⚠️ Neglected</button>
+                        <button class="btn btn-sm btn-secondary" data-call="changeAssetStatus" data-args="${callArgs(String(asset.id), 'compromised')}">❌ Compromised</button>
                     </div>
                 </div>
 
@@ -958,8 +959,8 @@ function renderAssetDetail(assetId) {
             </div>
 
             <div class="asset-detail-actions">
-                <button class="btn btn-primary" onclick="window.editAsset('${asset.id}')">✏️ Edit</button>
-                <button class="btn btn-danger" onclick="window.deleteAsset('${asset.id}')">🗑️ Delete</button>
+                <button class="btn btn-primary" data-call="editAsset" data-args="${callArgs(String(asset.id))}">✏️ Edit</button>
+                <button class="btn btn-danger" data-call="deleteAsset" data-args="${callArgs(String(asset.id))}">🗑️ Delete</button>
                 ${backButton('asset')}
             </div>
         </div>
@@ -1006,8 +1007,8 @@ function renderFollowerDetail(followerId) {
                         </div>
                     </div>
                     <div class="state-controls">
-                        <button class="btn btn-sm btn-primary" onclick="window.changeFollowerState('${follower.id}', 'loyalty')">Change Loyalty</button>
-                        <button class="btn btn-sm btn-secondary" onclick="window.changeFollowerState('${follower.id}', 'fitness')">Change Fitness</button>
+                        <button class="btn btn-sm btn-primary" data-call="changeFollowerState" data-args="${callArgs(String(follower.id), 'loyalty')}">Change Loyalty</button>
+                        <button class="btn btn-sm btn-secondary" data-call="changeFollowerState" data-args="${callArgs(String(follower.id), 'fitness')}">Change Fitness</button>
                     </div>
                 </div>
 
@@ -1015,8 +1016,8 @@ function renderFollowerDetail(followerId) {
             </div>
 
             <div class="follower-detail-actions">
-                <button class="btn btn-primary" onclick="window.editFollower('${follower.id}')">✏️ Edit</button>
-                <button class="btn btn-danger" onclick="window.deleteFollower('${follower.id}')">🗑️ Delete</button>
+                <button class="btn btn-primary" data-call="editFollower" data-args="${callArgs(String(follower.id))}">✏️ Edit</button>
+                <button class="btn btn-danger" data-call="deleteFollower" data-args="${callArgs(String(follower.id))}">🗑️ Delete</button>
                 ${backButton('follower')}
             </div>
         </div>
@@ -1079,7 +1080,7 @@ function renderTrustDetail(trustId) {
                         </ul>
                     ` : '<p class="text-muted">No assets.</p>'}
                     ${availableAssets.length > 0 ? `
-                        <form class="inline-add-form" onsubmit="window.addTrustAsset(event, '${trust.id}')">
+                        <form class="inline-add-form" data-call-submit="addTrustAsset" data-args-submit="${callArgs(EVENT, String(trust.id))}">
                             <select name="assetId" required>
                                 <option value="" disabled selected data-i18n="feature.factions.selectAnAsset">Select an asset…</option>
                                 ${availableAssets.map(a => `<option value="${a.id}">${escHtml(a.name)} (${escHtml(a.tier || 'Minor')})</option>`).join('')}
@@ -1100,7 +1101,7 @@ function renderTrustDetail(trustId) {
                         </ul>
                     ` : '<p class="text-muted">No followers.</p>'}
                     ${availableFollowers.length > 0 ? `
-                        <form class="inline-add-form" onsubmit="window.addTrustFollower(event, '${trust.id}')">
+                        <form class="inline-add-form" data-call-submit="addTrustFollower" data-args-submit="${callArgs(EVENT, String(trust.id))}">
                             <select name="followerId" required>
                                 <option value="" disabled selected data-i18n="feature.factions.selectAFollower">Select a follower…</option>
                                 ${availableFollowers.map(f => `<option value="${f.id}">${escHtml(f.name)} (Cap ${f.cap})</option>`).join('')}
@@ -1114,8 +1115,8 @@ function renderTrustDetail(trustId) {
             </div>
 
             <div class="trust-detail-actions">
-                <button class="btn btn-primary" onclick="window.editTrust('${trust.id}')">✏️ Edit</button>
-                <button class="btn btn-danger" onclick="window.deleteTrust('${trust.id}')">🗑️ Delete</button>
+                <button class="btn btn-primary" data-call="editTrust" data-args="${callArgs(String(trust.id))}">✏️ Edit</button>
+                <button class="btn btn-danger" data-call="deleteTrust" data-args="${callArgs(String(trust.id))}">🗑️ Delete</button>
                 ${backButton('trust')}
             </div>
         </div>
@@ -1145,7 +1146,7 @@ function renderFactionForm(id) {
         <div class="editor-screen faction-form">
             ${backButton('faction')}
             <h2>${isEdit ? '✏️ Edit Faction' : '➕ New Faction'}</h2>
-            <form class="fe-form" onsubmit="window.submitFactionForm(event, ${isEdit ? `'${id}'` : 'null'})">
+            <form class="fe-form" data-call-submit="submitFactionForm" data-args-submit="${callArgs(EVENT, isEdit ? id : null)}">
                 <label>Name
                     <input type="text" name="name" value="${escHtml(f.name)}" required />
                 </label>
@@ -1169,7 +1170,7 @@ function renderFactionForm(id) {
                 </label>
                 <div class="fe-form-actions">
                     <button type="submit" class="btn btn-primary" data-i18n="feature.factions.save">💾 Save</button>
-                    <button type="button" class="btn btn-secondary" onclick="window.closeFactionScreen('faction')" data-i18n="feature.factions.cancel">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-call="closeFactionScreen" data-args="${callArgs('faction')}" data-i18n="feature.factions.cancel">Cancel</button>
                 </div>
             </form>
         </div>
@@ -1185,7 +1186,7 @@ function renderAssetForm(id) {
         <div class="editor-screen asset-form">
             ${backButton('asset')}
             <h2>${isEdit ? '✏️ Edit Asset' : '➕ New Asset'}</h2>
-            <form class="fe-form" onsubmit="window.submitAssetForm(event, ${isEdit ? `'${id}'` : 'null'})">
+            <form class="fe-form" data-call-submit="submitAssetForm" data-args-submit="${callArgs(EVENT, isEdit ? id : null)}">
                 <label>Name
                     <input type="text" name="name" value="${escHtml(a.name)}" required />
                 </label>
@@ -1209,7 +1210,7 @@ function renderAssetForm(id) {
                 </label>
                 <div class="fe-form-actions">
                     <button type="submit" class="btn btn-primary" data-i18n="feature.factions.save">💾 Save</button>
-                    <button type="button" class="btn btn-secondary" onclick="window.closeFactionScreen('asset')" data-i18n="feature.factions.cancel">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-call="closeFactionScreen" data-args="${callArgs('asset')}" data-i18n="feature.factions.cancel">Cancel</button>
                 </div>
             </form>
         </div>
@@ -1225,7 +1226,7 @@ function renderFollowerForm(id) {
         <div class="editor-screen follower-form">
             ${backButton('follower')}
             <h2>${isEdit ? '✏️ Edit Follower' : '➕ New Follower'}</h2>
-            <form class="fe-form" onsubmit="window.submitFollowerForm(event, ${isEdit ? `'${id}'` : 'null'})">
+            <form class="fe-form" data-call-submit="submitFollowerForm" data-args-submit="${callArgs(EVENT, isEdit ? id : null)}">
                 <label>Name
                     <input type="text" name="name" value="${escHtml(f.name)}" required />
                 </label>
@@ -1250,7 +1251,7 @@ function renderFollowerForm(id) {
                 </label>
                 <div class="fe-form-actions">
                     <button type="submit" class="btn btn-primary" data-i18n="feature.factions.save">💾 Save</button>
-                    <button type="button" class="btn btn-secondary" onclick="window.closeFactionScreen('follower')" data-i18n="feature.factions.cancel">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-call="closeFactionScreen" data-args="${callArgs('follower')}" data-i18n="feature.factions.cancel">Cancel</button>
                 </div>
             </form>
         </div>
@@ -1266,7 +1267,7 @@ function renderTrustForm(id) {
         <div class="editor-screen trust-form">
             ${backButton('trust')}
             <h2>${isEdit ? '✏️ Edit Trust' : '➕ New Trust'}</h2>
-            <form class="fe-form" onsubmit="window.submitTrustForm(event, ${isEdit ? `'${id}'` : 'null'})">
+            <form class="fe-form" data-call-submit="submitTrustForm" data-args-submit="${callArgs(EVENT, isEdit ? id : null)}">
                 <label>Name
                     <input type="text" name="name" value="${escHtml(t.name)}" required />
                 </label>
@@ -1290,7 +1291,7 @@ function renderTrustForm(id) {
                 </label>
                 <div class="fe-form-actions">
                     <button type="submit" class="btn btn-primary" data-i18n="feature.factions.save">💾 Save</button>
-                    <button type="button" class="btn btn-secondary" onclick="window.closeFactionScreen('trust')" data-i18n="feature.factions.cancel">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-call="closeFactionScreen" data-args="${callArgs('trust')}" data-i18n="feature.factions.cancel">Cancel</button>
                 </div>
             </form>
         </div>

@@ -180,7 +180,7 @@ function renderCurrentAdventurePanel() {
             <div class="panel">
                 <h3 class="panel-title" data-i18n="feature.gm-tools.currentAdventure">📖 Current Adventure</h3>
                 <p class="text-muted mt-1" data-i18n="feature.gm-tools.noAdventureIsCurrentlyActiveStartOne">No adventure is currently active. Start one from Adventure Manager.</p>
-                <button class="btn btn-sm btn-secondary mt-1" onclick="window.openAdventureManager()" data-i18n="feature.gm-tools.openAdventureManager">📖 Open Adventure Manager</button>
+                <button class="btn btn-sm btn-secondary mt-1" data-call="openAdventureManager" data-i18n="feature.gm-tools.openAdventureManager">📖 Open Adventure Manager</button>
             </div>
         `;
     }
@@ -200,13 +200,13 @@ function renderCurrentAdventurePanel() {
                 <div class="text-sm mt-1"><span class="text-muted" data-i18n="feature.gm-tools.act">Act:</span> ${escHtml(act.title)}</div>
                 <div class="text-sm"><span class="text-muted" data-i18n="feature.gm-tools.scene">Scene:</span> ${escHtml(scene.title)}</div>
                 <div class="flex gap-1 mt-2 flex-wrap">
-                    <button class="btn btn-sm btn-danger" onclick="window.gmStartSceneEncounter()">⚔️ ${scene.encounterId ? 'Resume' : 'Start'} Encounter</button>
-                    ${!scene.completed ? `<button class="btn btn-sm btn-primary" onclick="window.gmCompleteScene()" data-i18n="feature.gm-tools.completeScene">✓ Complete Scene</button>` : `<span class="badge badge-gold" data-i18n="feature.gm-tools.sceneComplete">✅ Scene Complete</span>`}
-                    <button class="btn btn-sm btn-secondary" onclick="window.openAdventureManager()" data-i18n="feature.gm-tools.fullDetails">📖 Full Details</button>
+                    <button class="btn btn-sm btn-danger" data-call="gmStartSceneEncounter">⚔️ ${scene.encounterId ? 'Resume' : 'Start'} Encounter</button>
+                    ${!scene.completed ? `<button class="btn btn-sm btn-primary" data-call="gmCompleteScene" data-i18n="feature.gm-tools.completeScene">✓ Complete Scene</button>` : `<span class="badge badge-gold" data-i18n="feature.gm-tools.sceneComplete">✅ Scene Complete</span>`}
+                    <button class="btn btn-sm btn-secondary" data-call="openAdventureManager" data-i18n="feature.gm-tools.fullDetails">📖 Full Details</button>
                 </div>
             ` : `
                 <p class="text-muted mt-1" data-i18n="feature.gm-tools.thisAdventureHasNoScenesDefinedYet">This adventure has no scenes defined yet.</p>
-                <button class="btn btn-sm btn-secondary mt-1" onclick="window.openAdventureManager()" data-i18n="feature.gm-tools.openAdventureManager">📖 Open Adventure Manager</button>
+                <button class="btn btn-sm btn-secondary mt-1" data-call="openAdventureManager" data-i18n="feature.gm-tools.openAdventureManager">📖 Open Adventure Manager</button>
             `}
         </div>
     `;
@@ -233,7 +233,7 @@ function renderAdventureIntelPanel(adventure) {
                     <div style="font-size:0.7rem;padding:0.25rem 0;border-bottom:1px solid var(--border);">
                         <div class="flex-between">
                             <span style="color:var(--gold);font-weight:600;">${escHtml(k.subject || 'Unknown')}</span>
-                            <span class="${k.revealed ? 'badge badge-green' : 'badge'}" style="cursor:pointer;font-size:0.6rem;" onclick="window.gmToggleKnowledgeRevealed('${escHtml(k.id || '')}')" title="Click to mark ${k.revealed ? 'hidden' : 'revealed'}">${k.revealed ? '👁️ Revealed' : '🙈 Hidden'}</span>
+                            <span class="${k.revealed ? 'badge badge-green' : 'badge'}" style="cursor:pointer;font-size:0.6rem;" data-call="gmToggleKnowledgeRevealed" data-args="${callArgs(String(k.id || ''))}" title="Click to mark ${k.revealed ? 'hidden' : 'revealed'}">${k.revealed ? '👁️ Revealed' : '🙈 Hidden'}</span>
                         </div>
                         <div style="color:var(--text2);font-size:0.68rem;margin-top:0.1rem;">${escHtml(k.gm || '')}</div>
                         ${k.revealCondition ? `<div style="color:var(--text3);font-size:0.62rem;margin-top:0.1rem;">⤷ Reveals when: ${escHtml(k.revealCondition)}</div>` : ''}
@@ -477,7 +477,7 @@ function renderNPC(npc) {
             ${npc.epithet ? `<em class="text-muted">“${escHtml(npc.epithet)}”</em>` : ''}
             <div class="text-sm mt-1"><span class="text-muted" data-i18n="feature.gm-tools.motivation">🎯 Motivation:</span> ${escHtml(npc.motivation)}</div>
             <div class="text-sm"><span class="text-muted" data-i18n="feature.gm-tools.complication">⚡ Complication:</span> ${escHtml(npc.complication)}</div>
-            <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" onclick="window.gmSaveQuickGenToAdventure()" data-i18n="feature.gm-tools.saveToAdventure">📌 Save to Adventure</button>
+            <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" data-call="gmSaveQuickGenToAdventure" data-i18n="feature.gm-tools.saveToAdventure">📌 Save to Adventure</button>
         </div>
     `;
 }
@@ -489,7 +489,7 @@ function renderLocation(loc) {
             <div class="text-sm text-muted">Region: ${escHtml(loc.region)}</div>
             <div class="text-sm mt-1"><span class="text-muted" data-i18n="feature.gm-tools.place">Place:</span> ${escHtml(loc.place)}</div>
             <div class="text-sm"><span class="text-muted" data-i18n="feature.gm-tools.leverage">Leverage:</span> ${escHtml(loc.leverage)}</div>
-            <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" onclick="window.gmSaveQuickGenToAdventure()" data-i18n="feature.gm-tools.saveToAdventure">📌 Save to Adventure</button>
+            <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" data-call="gmSaveQuickGenToAdventure" data-i18n="feature.gm-tools.saveToAdventure">📌 Save to Adventure</button>
         </div>
     `;
 }
@@ -499,7 +499,7 @@ function renderRumor(rumor) {
         <div class="flex flex-col gap-1">
             <div class="text-sm italic">“${escHtml(rumor.text)}”</div>
             <div class="text-xs text-muted">Region: ${escHtml(rumor.region)}</div>
-            <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" onclick="window.gmSaveQuickGenToAdventure()" data-i18n="feature.gm-tools.saveToAdventureNotes">📌 Save to Adventure Notes</button>
+            <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" data-call="gmSaveQuickGenToAdventure" data-i18n="feature.gm-tools.saveToAdventureNotes">📌 Save to Adventure Notes</button>
         </div>
     `;
 }
@@ -934,10 +934,10 @@ function renderSceneView() {
                 <h3 class="panel-title" data-i18n="feature.gm-tools.quickActions">⚡ Quick Actions</h3>
                 <div class="grid-2 mt-1">
                     <button class="btn btn-secondary" data-gm-action="end-scene" title="${escHtml(LS('endSceneTitle', 'Boons down to 2, once-per-scene talents back, up to 4 SB carried over'))}" ${isViewOnly ? 'disabled' : ''}>${escHtml(LS('endScene', '🎬 End the scene'))}</button>
-                    <button class="btn btn-utility" onclick="window.resetAllTimers()" ${isViewOnly ? 'disabled' : ''}>⏱️ Reset Timers</button>
-                    <button class="btn btn-secondary" onclick="window.newSession()" ${isViewOnly ? 'disabled' : ''}>📦 New Session</button>
-                    <button class="btn btn-secondary" onclick="window.openCombatTracker()" ${isViewOnly ? 'disabled' : ''}>⚔️ Combat Tracker</button>
-                    <button class="btn btn-secondary" onclick="window.openCrownSpread()" data-i18n="feature.gm-tools.crownSpread">👑 Crown Spread</button>
+                    <button class="btn btn-utility" data-call="resetAllTimers" ${isViewOnly ? 'disabled' : ''}>⏱️ Reset Timers</button>
+                    <button class="btn btn-secondary" data-call="newSession" ${isViewOnly ? 'disabled' : ''}>📦 New Session</button>
+                    <button class="btn btn-secondary" data-call="openCombatTracker" ${isViewOnly ? 'disabled' : ''}>⚔️ Combat Tracker</button>
+                    <button class="btn btn-secondary" data-call="openCrownSpread" data-i18n="feature.gm-tools.crownSpread">👑 Crown Spread</button>
                 </div>
             </div>
 
@@ -1044,7 +1044,7 @@ function renderSceneTimersPanel(isViewOnly) {
         <div class="panel">
             <div class="flex-between">
                 <h3 class="panel-title">${escHtml(LS('clocks', '⏱️ Clocks in play'))}</h3>
-                <button class="btn btn-sm btn-primary" onclick="window.addTimerFromScene()" ${dis}>${escHtml(LS('addTimer', '+ Add Timer'))}</button>
+                <button class="btn btn-sm btn-primary" data-call="addTimerFromScene" ${dis}>${escHtml(LS('addTimer', '+ Add Timer'))}</button>
             </div>
             ${clocks.length > TIMER_LOAD ? `<p class="text-xs" style="color:var(--orange);">⚠️ ${escHtml(LS('tooMany', 'More than {{value0}} clocks in play. Shelve the ones not in this scene.', { value0: TIMER_LOAD }))}</p>` : ''}
             ${clocks.length === 0 ? `<p class="text-muted mt-1">${escHtml(LS('noClocks', 'No clocks in play.'))}</p>` : `
@@ -1079,7 +1079,7 @@ function renderSceneEncountersPanel(isViewOnly) {
         <div class="panel">
             <div class="flex-between">
                 <h3 class="panel-title">${escHtml(LS('encounters', '⚔️ Encounters in play'))}</h3>
-                <button class="btn btn-sm btn-primary" onclick="window.addEncounterFromScene()" ${dis}>${escHtml(LS('addEncounter', '+ Add Encounter'))}</button>
+                <button class="btn btn-sm btn-primary" data-call="addEncounterFromScene" ${dis}>${escHtml(LS('addEncounter', '+ Add Encounter'))}</button>
             </div>
             ${list.length === 0 ? `<p class="text-muted mt-1">${escHtml(LS('noEncounters', 'Nothing in play.'))}</p>` : `
                 <div class="flex flex-col gap-1 mt-1">
@@ -1243,7 +1243,7 @@ function renderCampaignView() {
             <div class="panel">
                 <h3 class="panel-title" data-i18n="feature.gm-tools.campaignNotes">📝 Campaign Notes</h3>
                 <textarea id="campaign-notes" rows="4" class="mt-1" aria-label="${escHtml(LC('notesLabel', 'Campaign notes'))}">${escHtml(campaign.notes || '')}</textarea>
-                <button class="btn btn-sm btn-primary mt-1" onclick="window.saveCampaignNotes()" data-i18n="feature.gm-tools.saveNotes">💾 Save Notes</button>
+                <button class="btn btn-sm btn-primary mt-1" data-call="saveCampaignNotes" data-i18n="feature.gm-tools.saveNotes">💾 Save Notes</button>
             </div>
 
             <div class="grid-2">
@@ -1291,8 +1291,8 @@ function renderCampaignView() {
                 <div class="flex-between">
                     <h3 class="panel-title" data-i18n="feature.gm-tools.sessionLog">📋 Session Log</h3>
                     <div class="flex gap-1">
-                        <button class="btn btn-sm btn-secondary" onclick="window.copySessionLog()" data-i18n="feature.gm-tools.copy">📋 Copy</button>
-                        <button class="btn btn-sm btn-danger" onclick="window.clearSessionLog()" data-i18n="feature.gm-tools.clear">🗑️ Clear</button>
+                        <button class="btn btn-sm btn-secondary" data-call="copySessionLog" data-i18n="feature.gm-tools.copy">📋 Copy</button>
+                        <button class="btn btn-sm btn-danger" data-call="clearSessionLog" data-i18n="feature.gm-tools.clear">🗑️ Clear</button>
                     </div>
                 </div>
                 <div id="session-log-container" class="mt-1 panel" style="max-height:250px; overflow-y:auto; background:var(--bg2); padding: 0.5rem; font-family: var(--font-code); font-size: 0.85rem;">
@@ -1411,7 +1411,7 @@ function deckResultHtml() {
                     ${d.clocksMade
                         ? `<span class="text-sm text-muted">${escHtml(LQ('clocksMade', '⏱ Foreshadow Timers made. They are on the Campaign tab.'))}</span>`
                         : `<button type="button" class="btn btn-sm btn-primary" data-gm-action="deck-foreshadow">⏱ ${escHtml(LQ('makeForeshadow', 'Make Foreshadow Timers ({{value0}} × 4) and the Campaign Timer (8)', { value0: (d.foreshadow || []).length }))}</button>`}
-                    <button type="button" class="btn btn-sm btn-gold" onclick="window.gmBuildAdventureFromCrownSpread()" data-i18n="feature.gm-tools.buildAdventureFromThisReading">📖 Build Adventure from this Reading</button>
+                    <button type="button" class="btn btn-sm btn-gold" data-call="gmBuildAdventureFromCrownSpread" data-i18n="feature.gm-tools.buildAdventureFromThisReading">📖 Build Adventure from this Reading</button>
                 </div>` : ''}
         </div>`;
 }

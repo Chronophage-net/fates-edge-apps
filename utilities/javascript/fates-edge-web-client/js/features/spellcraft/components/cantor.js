@@ -54,6 +54,7 @@ import { performRoll } from '@core/dice.js';
 import { songDv, songPool, corruptionSize, markCorruption } from '../cantor-rules.js';
 import { castingOdds } from '../casting.js';
 import patrons from '@features/patrons/index.js';
+import { THIS, callArgs } from '@core/inline-actions.js';
 const { loadPatronData, getPatronObligation, savePatronData } = patrons;
 
 // ============================================================
@@ -535,7 +536,7 @@ export async function renderCantor(el) {
                     </div>
                 </div>
                 <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
-                    <button class="btn btn-xs btn-utility" onclick="window.cantorRefresh()" title="Reloads patron data from disk, bypassing any cached copy" data-i18n-attr="title:feature.spellcraft.components.cantor.reloadsPatronDataFromDiskBypassingAny" data-i18n="feature.spellcraft.components.cantor.refresh">🔄 Refresh</button>
+                    <button class="btn btn-xs btn-utility" data-call="cantorRefresh" title="Reloads patron data from disk, bypassing any cached copy" data-i18n-attr="title:feature.spellcraft.components.cantor.reloadsPatronDataFromDiskBypassingAny" data-i18n="feature.spellcraft.components.cantor.refresh">🔄 Refresh</button>
                 </div>
             </div>
 
@@ -549,9 +550,9 @@ export async function renderCantor(el) {
                     </div>
                     <div style="display:flex;gap:0.2rem;align-items:center;">
                         ${isBound ? `<span style="font-size:0.65rem;color:var(--text3);">Tier ${unlockedTier}/${corruptionTable.length}</span>` : `<span style="font-size:0.65rem;color:var(--text3);">Unfocused</span>`}
-                        <button class="btn btn-xs btn-secondary" onclick="window.cantorAdvanceCorruption(1)" title="Advance corruption" data-i18n-attr="title:feature.spellcraft.components.cantor.advanceCorruption">+</button>
-                        <button class="btn btn-xs btn-secondary" onclick="window.cantorAdvanceCorruption(-1)" title="Reduce corruption" data-i18n-attr="title:feature.spellcraft.components.cantor.reduceCorruption">−</button>
-                        <button class="btn btn-xs btn-ghost" onclick="window.cantorSimulatePush()" style="color:var(--gold);font-size:0.6rem;" title="Preview odds for a normal (un-Pushed) Performance roll" data-i18n-attr="title:feature.spellcraft.components.cantor.previewOddsForANormalUnPushed" data-i18n="feature.spellcraft.components.cantor.simulateRoll">⚡ Simulate Roll</button>
+                        <button class="btn btn-xs btn-secondary" data-call="cantorAdvanceCorruption" data-args="${callArgs(1)}" title="Advance corruption" data-i18n-attr="title:feature.spellcraft.components.cantor.advanceCorruption">+</button>
+                        <button class="btn btn-xs btn-secondary" data-call="cantorAdvanceCorruption" data-args="${callArgs(-1)}" title="Reduce corruption" data-i18n-attr="title:feature.spellcraft.components.cantor.reduceCorruption">−</button>
+                        <button class="btn btn-xs btn-ghost" data-call="cantorSimulatePush" style="color:var(--gold);font-size:0.6rem;" title="Preview odds for a normal (un-Pushed) Performance roll" data-i18n-attr="title:feature.spellcraft.components.cantor.previewOddsForANormalUnPushed" data-i18n="feature.spellcraft.components.cantor.simulateRoll">⚡ Simulate Roll</button>
                     </div>
                 </div>
                 <div style="width:100%;height:8px;background:var(--bg4);border-radius:4px;overflow:hidden;margin-top:0.2rem;">
@@ -567,7 +568,7 @@ export async function renderCantor(el) {
                         <span style="font-size:0.65rem;color:${fugalSelfControlLost ? 'var(--red)' : 'var(--text3)'};" title="Grimoire §7.6.4: each morning, test Spirit + Endurance (DV 3) or Corruption controls your body for the first scene of the day.">
                             🌅 Morning Control: ${fugalSelfControlLost ? '⚠️ Corruption is in control this scene' : '✅ You are in control'}
                         </span>
-                        <button class="btn btn-xs btn-secondary" onclick="window.cantorToggleFugalControl()" title="Log the result of today's Spirit + Endurance (DV 3) test">
+                        <button class="btn btn-xs btn-secondary" data-call="cantorToggleFugalControl" title="Log the result of today's Spirit + Endurance (DV 3) test">
                             Log Morning Test
                         </button>
                     </div>
@@ -616,8 +617,8 @@ export async function renderCantor(el) {
                     <span style="font-size:0.85rem;font-weight:600;color:var(--gold);">🎶 Songs (Rites)</span>
                     <span style="font-size:0.6rem;color:var(--text3);">${rites.length} songs${isBound ? '' : ` (${tierLabel})`}${isHighCantor ? ' · ✨ Standard included' : ''}</span>
                     <div style="display:flex;gap:0.2rem;">
-                        <button class="btn btn-xs btn-secondary" onclick="window.cantorMarkResonant()" data-i18n="feature.spellcraft.components.cantor.resonantRite">🔮 Resonant Rite</button>
-                        <button class="btn btn-xs btn-utility" onclick="window.cantorResetCorruption()" style="color:var(--red);" data-i18n="feature.spellcraft.components.cantor.reset">✕ Reset</button>
+                        <button class="btn btn-xs btn-secondary" data-call="cantorMarkResonant" data-i18n="feature.spellcraft.components.cantor.resonantRite">🔮 Resonant Rite</button>
+                        <button class="btn btn-xs btn-utility" data-call="cantorResetCorruption" style="color:var(--red);" data-i18n="feature.spellcraft.components.cantor.reset">✕ Reset</button>
                     </div>
                 </div>
                 <div id="cantor-rites-container" style="display:flex;flex-direction:column;gap:0.3rem;"></div>
@@ -665,7 +666,7 @@ export async function renderCantor(el) {
                                 </div>
                                 <div style="display:flex;align-items:center;gap:0.2rem;flex-shrink:0;margin-inline-start:0.3rem;">
                                     <span style="font-size:0.65rem;color:var(--gold);">${cost} XP</span>
-                                    <button class="btn btn-xs ${isLearned ? 'btn-secondary' : 'btn-primary'}" onclick="window.cantorToggleTalent('${escHtml(t.id || name)}')" style="font-size:0.55rem;padding:0.05rem 0.3rem;">
+                                    <button class="btn btn-xs ${isLearned ? 'btn-secondary' : 'btn-primary'}" data-call="cantorToggleTalent" data-args="${callArgs(String(t.id || name))}" style="font-size:0.55rem;padding:0.05rem 0.3rem;">
                                         ${isLearned ? '✕ Unlearn' : '✓ Learn'}
                                     </button>
                                 </div>
@@ -812,20 +813,20 @@ function renderRiteItem(rite, char) {
                 <div style="display:flex;gap:0.2rem;flex-wrap:wrap;">
                     ${cost ? `<span style="font-size:0.6rem;color:var(--text3);">${escHtml(cost)}</span>` : ''}
                     ${isKnown ? `
-                        <button class="btn btn-xs btn-gold" onclick="window.cantorSingRite('${escHtml(name)}')" title="Sing (1 action): Lore + Performance vs DV ${songDv(tier)}; the Song resolves at the start of your next turn">
+                        <button class="btn btn-xs btn-gold" data-call="cantorSingRite" data-args="${callArgs(String(name))}" title="Sing (1 action): Lore + Performance vs DV ${songDv(tier)}; the Song resolves at the start of your next turn">
                             🎵 Sing
                         </button>
-                        <button class="btn btn-xs btn-primary push-btn" data-rite-name="${escHtml(name)}" onclick="window.cantorPushRite('${escHtml(name)}', this)" title="Push It: roll and resolve now. Mark 1 Fatigue and 1 Corruption.">
+                        <button class="btn btn-xs btn-primary push-btn" data-rite-name="${escHtml(name)}" data-call="cantorPushRite" data-args="${callArgs(String(name), THIS)}" title="Push It: roll and resolve now. Mark 1 Fatigue and 1 Corruption.">
                             ⚡ Push
                         </button>
                         <button class="btn btn-xs ${isResonant ? 'btn-secondary' : 'btn-ghost'}" 
-                                onclick="window.cantorToggleResonantRite('${escHtml(name)}')" 
+                                data-call="cantorToggleResonantRite" data-args="${callArgs(String(name))}" 
                                 style="${isResonant ? '' : 'color:var(--text3);'}"
                                 title="${isResonant ? 'Unmark as Resonant' : 'Mark as Resonant Rite (advances Corruption)'}">
                             ${isResonant ? '🔮✕' : '🔮'}
                         </button>
                     ` : `
-                        <button class="btn btn-xs btn-gold" onclick="window.cantorLearnSong('${escHtml(name)}', ${xpCost})" title="Add this Song to your Repertoire for ${xpCost} XP">
+                        <button class="btn btn-xs btn-gold" data-call="cantorLearnSong" data-args="${callArgs(String(name), (xpCost))}" title="Add this Song to your Repertoire for ${xpCost} XP">
                             📖 Learn (${xpCost} XP)
                         </button>
                     `}
@@ -1205,7 +1206,7 @@ function showToastWithHTML(html, type = 'info') {
         box-shadow: 0 8px 32px rgba(0,0,0,0.5);
         max-height: 60vh; overflow-y: auto;
     `;
-    inner.innerHTML = html + `<br><button class="btn btn-xs btn-secondary" onclick="this.closest('div').parentElement.remove()" data-i18n="feature.spellcraft.components.cantor.close">Close</button>`;
+    inner.innerHTML = html + `<br><button class="btn btn-xs btn-secondary" data-call="$removeParent" data-args="${callArgs('div')}" data-i18n="feature.spellcraft.components.cantor.close">Close</button>`;
     modal.appendChild(inner);
     document.body.appendChild(modal);
 

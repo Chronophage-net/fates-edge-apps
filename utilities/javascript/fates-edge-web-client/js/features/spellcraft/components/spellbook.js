@@ -109,6 +109,7 @@ import { getState } from '@core/state.js';
 import patronsModule from '@features/patrons/index.js';
 import { sendEvent, sendRoll, isConnectedToServer } from '@core/websocket.js';
 import { canFreeCast } from '../path-requirements.js';
+import { VALUE, callArgs } from '@core/inline-actions.js';
 
 // ============================================================
 // CONSTANTS
@@ -446,7 +447,7 @@ function renderSpiritRelationshipsSection(char) {
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.2rem;">
                 <span style="font-weight:600;color:#8e44ad;">👁️ Spirit Relationships</span>
                 ${hasTrueNameKeeper
-                    ? `<button class="btn btn-xs btn-primary" onclick="window.grimoireAddSpiritRelationship()" data-i18n="feature.spellcraft.components.spellbook.recordSpirit">+ Record Spirit</button>`
+                    ? `<button class="btn btn-xs btn-primary" data-call="grimoireAddSpiritRelationship" data-i18n="feature.spellcraft.components.spellbook.recordSpirit">+ Record Spirit</button>`
                     : `<span style="font-size:0.6rem;color:var(--text3);">Unlocks with True Name Keeper (15 XP)</span>`}
             </div>
 
@@ -473,7 +474,7 @@ function renderSpiritRelationshipsSection(char) {
                             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.3rem;">
                                 <span style="font-weight:600;">${escHtml(r.name)}</span>
                                 ${r.trueName ? `<span style="color:var(--gold);font-size:0.65rem;font-style:italic;">"${escHtml(r.trueName)}"</span>` : ''}
-                                <select onchange="window.grimoireSetSpiritDisposition('${r.id}', this.value)" style="font-size:0.6rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;">
+                                <select data-call-change="grimoireSetSpiritDisposition" data-args-change="${callArgs(String(r.id), VALUE)}" style="font-size:0.6rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;">
                                     ${SPIRIT_DISPOSITIONS.map(d => `<option value="${d}" ${r.disposition === d ? 'selected' : ''}>${d}</option>`).join('')}
                                 </select>
                             </div>
@@ -481,9 +482,9 @@ function renderSpiritRelationshipsSection(char) {
                             ${r.notes ? `<div style="color:var(--text3);font-size:0.65rem;font-style:italic;">${escHtml(r.notes)}</div>` : ''}
                             <div style="font-size:0.6rem;color:var(--text3);">Called ${r.timesBound || 0} time${(r.timesBound || 0) === 1 ? '' : 's'}</div>
                             <div style="display:flex;gap:0.2rem;margin-top:0.15rem;">
-                                <button class="btn btn-xs btn-gold" onclick="window.grimoireRecallSpirit('${r.id}')" title="Call by true name — Leash Capacity −2 for this binding, per True Name Keeper">👁️ Call by True Name</button>
-                                <button class="btn btn-xs btn-ghost" onclick="window.grimoireEditSpiritRelationship('${r.id}')" title="Edit">✏️</button>
-                                <button class="btn btn-xs btn-ghost" onclick="window.grimoireDeleteSpiritRelationship('${r.id}')" style="color:var(--red);" title="Remove">✕</button>
+                                <button class="btn btn-xs btn-gold" data-call="grimoireRecallSpirit" data-args="${callArgs(String(r.id))}" title="Call by true name — Leash Capacity −2 for this binding, per True Name Keeper">👁️ Call by True Name</button>
+                                <button class="btn btn-xs btn-ghost" data-call="grimoireEditSpiritRelationship" data-args="${callArgs(String(r.id))}" title="Edit">✏️</button>
+                                <button class="btn btn-xs btn-ghost" data-call="grimoireDeleteSpiritRelationship" data-args="${callArgs(String(r.id))}" style="color:var(--red);" title="Remove">✕</button>
                             </div>
                         </div>
                     `).join('')}
@@ -758,12 +759,12 @@ export async function renderSpellbook(el) {
                 <div style="display:flex;gap:0.3rem;flex-wrap:wrap;align-items:center;">
                     <span style="font-size:0.65rem;color:var(--text3);">⭐ ${signatureCount} sig.</span>
                     ${totalCasts > 0 ? `<span style="font-size:0.65rem;color:var(--text3);">🎯 ${successRate}%</span>` : ''}
-                    <button class="btn btn-sm btn-primary" onclick="window.spellbookAddSpell()" data-i18n="feature.spellcraft.components.spellbook.add">➕ Add</button>
-                    ${isFreeCaster ? `<button class="btn btn-sm btn-gold" onclick="window.spellbookFromTags()" data-i18n="feature.spellcraft.components.spellbook.fromTags">🔮 From Tags</button>` : ''}
-                    <button class="btn btn-sm btn-secondary" onclick="window.spellbookTemplates()" data-i18n="feature.spellcraft.components.spellbook.templates">📋 Templates</button>
-                    <button class="btn btn-sm btn-secondary" onclick="window.spellbookImport()" data-i18n="feature.spellcraft.components.spellbook.import">📥 Import</button>
-                    <button class="btn btn-sm btn-secondary" onclick="window.spellbookExport()" data-i18n="feature.spellcraft.components.spellbook.export">📤 Export</button>
-                    <button class="btn btn-sm btn-ghost" onclick="window.spellbookClearAll()" style="color:var(--red);" title="Clear all spells" data-i18n-attr="title:feature.spellcraft.components.spellbook.clearAllSpells">🗑️</button>
+                    <button class="btn btn-sm btn-primary" data-call="spellbookAddSpell" data-i18n="feature.spellcraft.components.spellbook.add">➕ Add</button>
+                    ${isFreeCaster ? `<button class="btn btn-sm btn-gold" data-call="spellbookFromTags" data-i18n="feature.spellcraft.components.spellbook.fromTags">🔮 From Tags</button>` : ''}
+                    <button class="btn btn-sm btn-secondary" data-call="spellbookTemplates" data-i18n="feature.spellcraft.components.spellbook.templates">📋 Templates</button>
+                    <button class="btn btn-sm btn-secondary" data-call="spellbookImport" data-i18n="feature.spellcraft.components.spellbook.import">📥 Import</button>
+                    <button class="btn btn-sm btn-secondary" data-call="spellbookExport" data-i18n="feature.spellcraft.components.spellbook.export">📤 Export</button>
+                    <button class="btn btn-sm btn-ghost" data-call="spellbookClearAll" style="color:var(--red);" title="Clear all spells" data-i18n-attr="title:feature.spellcraft.components.spellbook.clearAllSpells">🗑️</button>
                 </div>
             </div>
 
@@ -802,7 +803,7 @@ export async function renderSpellbook(el) {
 
                 <input type="text" id="spellbook-filter-text" value="${escHtml(filterText)}" placeholder="Search..." style="background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:0.1rem 0.3rem;font-size:0.7rem;flex:1;min-width:100px;" />
 
-                <button class="btn btn-xs btn-ghost" onclick="window.spellbookClearFilters()" style="color:var(--text3);font-size:0.6rem;" data-i18n="feature.spellcraft.components.spellbook.clear">✕ Clear</button>
+                <button class="btn btn-xs btn-ghost" data-call="spellbookClearFilters" style="color:var(--text3);font-size:0.6rem;" data-i18n="feature.spellcraft.components.spellbook.clear">✕ Clear</button>
             </div>
 
             <!-- ─── Spell List ──────────────────────────────────── -->
@@ -818,8 +819,8 @@ export async function renderSpellbook(el) {
                 <p style="font-size:0.75rem;color:var(--text3);font-style:italic;">"The Weave does not reward empty pages." – Lysandra</p>
                 ${spells.length === 0 ? `
                     <div style="display:flex;gap:0.3rem;justify-content:center;margin-top:0.3rem;flex-wrap:wrap;">
-                        <button class="btn btn-sm btn-primary" onclick="window.spellbookAddSpell()" data-i18n="feature.spellcraft.components.spellbook.addSpell">➕ Add Spell</button>
-                        <button class="btn btn-sm btn-gold" onclick="window.spellbookTemplates()" data-i18n="feature.spellcraft.components.spellbook.loadTemplate">📋 Load Template</button>
+                        <button class="btn btn-sm btn-primary" data-call="spellbookAddSpell" data-i18n="feature.spellcraft.components.spellbook.addSpell">➕ Add Spell</button>
+                        <button class="btn btn-sm btn-gold" data-call="spellbookTemplates" data-i18n="feature.spellcraft.components.spellbook.loadTemplate">📋 Load Template</button>
                     </div>
                 ` : ''}
             </div>
@@ -844,7 +845,7 @@ export async function renderSpellbook(el) {
                 <select id="spellbook-template-select" style="background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:0.1rem 0.3rem;font-size:0.75rem;">
                     ${templateOptionsHtml}
                 </select>
-                <button class="btn btn-xs btn-gold" onclick="window.spellbookLoadTemplateFromSelect()" data-i18n="feature.spellcraft.components.spellbook.load">Load</button>
+                <button class="btn btn-xs btn-gold" data-call="spellbookLoadTemplateFromSelect" data-i18n="feature.spellcraft.components.spellbook.load">Load</button>
             </div>
 
             <!-- ─── Hidden category selector for forms ────────── -->
@@ -890,7 +891,7 @@ export async function renderSpellbook(el) {
                     <p style="font-size:0.75rem;color:var(--text3);font-style:italic;">
                         If you cannot repeat it, you have discovered an incident, not a spell. — Lysandra
                     </p>
-                    <button class="btn btn-sm btn-secondary" onclick="this.closest('.custom-toast-modal').remove(); localStorage.setItem('fates-edge-spellbook-tutorial-shown', 'true');" data-i18n="feature.spellcraft.components.spellbook.gotIt">Got it!</button>
+                    <button class="btn btn-sm btn-secondary" data-call="$remove;$remember" data-args="${callArgs(['.custom-toast-modal'], ['fates-edge-spellbook-tutorial-shown', 'true'])}" data-i18n="feature.spellcraft.components.spellbook.gotIt">Got it!</button>
                 </div>
             `, 'info');
         }, 500);
@@ -950,12 +951,12 @@ function renderSpellItem(spell, index) {
                 <div style="display:flex;gap:0.2rem;align-items:center;flex-wrap:wrap;">
                     ${usage > 0 ? `<span style="font-size:0.6rem;color:var(--text2);">cast ${usage}x ${rate > 0 ? `· ${rate}%` : ''}</span>` : ''}
                     ${costDisplay ? `<span style="font-size:0.55rem;color:var(--text3);">${escHtml(costDisplay)}</span>` : ''}
-                    <button class="btn btn-xs btn-gold" onclick="window.spellbookUse('${escHtml(id)}')" title="Cast this spell" style="font-size:0.6rem;padding:0.05rem 0.3rem;">🔮 Cast</button>
-                    <button class="btn btn-xs btn-ghost" onclick="window.spellbookSendToVTT('${escHtml(id)}')" title="Send a formatted Spell Card to the connected VTT" style="font-size:0.6rem;">📡</button>
-                    <button class="btn btn-xs btn-ghost" onclick="window.spellbookToggleSignature('${escHtml(id)}')" title="${signature ? 'Remove signature' : 'Mark as signature (gives +1 die)'}" style="color:${signature ? 'var(--gold)' : 'var(--text3)'};font-size:0.6rem;">⭐</button>
-                    <button class="btn btn-xs btn-ghost" onclick="window.spellbookCopySpell('${escHtml(id)}')" title="Copy this spell" style="font-size:0.6rem;">📋</button>
-                    <button class="btn btn-xs btn-ghost" onclick="window.spellbookEdit('${escHtml(id)}')" title="Edit" style="font-size:0.6rem;">✏️</button>
-                    <button class="btn btn-xs btn-ghost" onclick="window.spellbookDelete('${escHtml(id)}')" title="Delete" style="color:var(--red);font-size:0.6rem;">✕</button>
+                    <button class="btn btn-xs btn-gold" data-call="spellbookUse" data-args="${callArgs(String(id))}" title="Cast this spell" style="font-size:0.6rem;padding:0.05rem 0.3rem;">🔮 Cast</button>
+                    <button class="btn btn-xs btn-ghost" data-call="spellbookSendToVTT" data-args="${callArgs(String(id))}" title="Send a formatted Spell Card to the connected VTT" style="font-size:0.6rem;">📡</button>
+                    <button class="btn btn-xs btn-ghost" data-call="spellbookToggleSignature" data-args="${callArgs(String(id))}" title="${signature ? 'Remove signature' : 'Mark as signature (gives +1 die)'}" style="color:${signature ? 'var(--gold)' : 'var(--text3)'};font-size:0.6rem;">⭐</button>
+                    <button class="btn btn-xs btn-ghost" data-call="spellbookCopySpell" data-args="${callArgs(String(id))}" title="Copy this spell" style="font-size:0.6rem;">📋</button>
+                    <button class="btn btn-xs btn-ghost" data-call="spellbookEdit" data-args="${callArgs(String(id))}" title="Edit" style="font-size:0.6rem;">✏️</button>
+                    <button class="btn btn-xs btn-ghost" data-call="spellbookDelete" data-args="${callArgs(String(id))}" title="Delete" style="color:var(--red);font-size:0.6rem;">✕</button>
                 </div>
             </div>
             ${description ? `<div style="font-size:0.75rem;color:var(--text2);margin-top:0.1rem;line-height:1.4;padding-inline-start:0.1rem;">${formatText(description)}</div>` : ''}
@@ -1460,8 +1461,8 @@ window.spellbookUse = async function(id, attributeChoice) {
                     "The Weave answers those who speak its raw grammar." – Lysandra
                 </p>
                 <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
-                    <button class="btn btn-sm btn-primary" onclick="this.closest('.custom-toast-modal').remove(); window.location.hash='spellcraft';" data-i18n="feature.spellcraft.components.spellbook.goToSpellcraft">📖 Go to Spellcraft</button>
-                    <button class="btn btn-sm btn-secondary" onclick="this.closest('.custom-toast-modal').remove();" data-i18n="feature.spellcraft.components.spellbook.close">Close</button>
+                    <button class="btn btn-sm btn-primary" data-call="$remove;$nav" data-args="${callArgs(['.custom-toast-modal'], ['spellcraft'])}" data-i18n="feature.spellcraft.components.spellbook.goToSpellcraft">📖 Go to Spellcraft</button>
+                    <button class="btn btn-sm btn-secondary" data-call="$remove" data-args="${callArgs('.custom-toast-modal')}" data-i18n="feature.spellcraft.components.spellbook.close">Close</button>
                 </div>
             </div>
         `, 'warning');
@@ -1822,7 +1823,7 @@ function showToastWithHTML(html, type = 'info') {
         box-shadow: 0 8px 32px rgba(0,0,0,0.5);
         max-height: 60vh; overflow-y: auto;
     `;
-    inner.innerHTML = html + `<br><button class="btn btn-sm btn-secondary" onclick="this.closest('.custom-toast-modal').remove()" data-i18n="feature.spellcraft.components.spellbook.close">Close</button>`;
+    inner.innerHTML = html + `<br><button class="btn btn-sm btn-secondary" data-call="$remove" data-args="${callArgs('.custom-toast-modal')}" data-i18n="feature.spellcraft.components.spellbook.close">Close</button>`;
     modal.appendChild(inner);
     document.body.appendChild(modal);
 

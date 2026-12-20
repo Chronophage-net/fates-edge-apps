@@ -33,6 +33,7 @@ import {
     getEntries as getSharedEntries,
     onIndexProgress,
 } from '@core/search-index.js';
+import { callArgs } from '@core/inline-actions.js';
 
 let container = null;
 let fuse = null;
@@ -439,7 +440,7 @@ function renderResults(items, query) {
 
         return `
             <div class="search-result" style="padding:0.5rem 0;border-bottom:1px solid var(--border);">
-                <a href="${url}" ${url.startsWith('#') ? `onclick="window.location.hash='${url.substring(1)}';return false;"` : `target="_blank"`} style="font-weight:600;color:var(--gold);">${escHtml(title)}</a>
+                <a href="${url}" ${url.startsWith('#') ? `data-call="$nav" data-args="${callArgs(String(url.substring(1)))}" data-prevent` : `target="_blank"`} style="font-weight:600;color:var(--gold);">${escHtml(title)}</a>
                 <span class="text-muted small"> (${typeLabel})</span>
                 ${item.category ? `<span class="text-muted small"> • ${escHtml(item.category)}</span>` : ''}
                 ${item.score !== undefined && item.score < 100 ? `<span class="text-muted small" style="font-size:0.7rem;"> • ${item.score}% match</span>` : ''}

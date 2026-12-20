@@ -98,6 +98,7 @@ import { applyCue } from '@core/soundboard.js';
 import { logRecordingEvent } from '@core/media.js';
 import { renderMixer, destroyMixer, currentCues } from './mixer.js';
 import { renderVoiceTable, refreshVoiceTable, destroyVoiceTable } from './voice-table-ui.js';
+import { callArgs } from '@core/inline-actions.js';
 
 // ============================================================
 // STATE
@@ -1978,7 +1979,7 @@ export function render(el) {
             ${isConnected ? '🌐 Connected' : '📡 Local'}
             </span>
             <span class="vtt-stat-pill mode-label">${escHtml(String(mode))}</span>
-            <button class="btn btn-sm btn-ghost" onclick="window.location.hash='whiteboard'" title="Open Whiteboard" data-i18n-attr="title:feature.vtt.vtt-connected.openWhiteboard" data-i18n="feature.vtt.vtt-connected.whiteboard">✏️ Whiteboard</button>
+            <button class="btn btn-sm btn-ghost" data-call="$nav" data-args="${callArgs('whiteboard')}" title="Open Whiteboard" data-i18n-attr="title:feature.vtt.vtt-connected.openWhiteboard" data-i18n="feature.vtt.vtt-connected.whiteboard">✏️ Whiteboard</button>
         </h1>
         <p class="page-sub" data-i18n="feature.vtt.vtt-connected.chatPartyStatusQuickDieRollerDeck">Chat, party status, quick die roller, deck, and scene timers all in one view.</p>
         </div>
@@ -2127,7 +2128,7 @@ export function render(el) {
             <div class="vtt-panel vtt-card">
                 <div class="vtt-card-header">
                 <span class="vtt-card-title" style="font-size:1.05rem;" data-i18n="feature.vtt.vtt-connected.combatTracker">🗡️ Combat Tracker</span>
-                <button class="btn btn-sm btn-ghost" onclick="window.location.hash='encounters'" title="Open full Encounters tracker" data-i18n-attr="title:feature.vtt.vtt-connected.openFullEncountersTracker">↗️</button>
+                <button class="btn btn-sm btn-ghost" data-call="$nav" data-args="${callArgs('encounters')}" title="Open full Encounters tracker" data-i18n-attr="title:feature.vtt.vtt-connected.openFullEncountersTracker">↗️</button>
                 </div>
                 <div id="vtt-mini-tracker-body" style="min-height:2rem;"></div>
             </div>

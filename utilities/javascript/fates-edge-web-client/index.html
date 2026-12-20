@@ -49,31 +49,6 @@
         }
     </style>
 
-    <!-- Seed loading script -->
-    <script>
-        (function() {
-            if (window.__RANDOM_SEED) return;
-            try {
-                const stored = localStorage.getItem('fates-edge-seed');
-                if (stored) { window.__RANDOM_SEED = stored; return; }
-            } catch (e) {}
-            
-            fetch('.seed/random-seed.json')
-                .then(r => r.json())
-                .then(data => {
-                    if (data && data.seed) {
-                        window.__RANDOM_SEED = data.seed;
-                        try { localStorage.setItem('fates-edge-seed', data.seed); } catch (e) {}
-                    }
-                })
-                .catch(() => fetch('data/seed.json')
-                    .then(r => r.json())
-                    .then(data => { if (data && data.seed) window.__RANDOM_SEED = data.seed; })
-                    .catch(() => {})
-                );
-        })();
-    </script>
-    <script src="seed.js" defer></script>
 
     <!-- Third-party libraries -->
     <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer
@@ -98,27 +73,7 @@
          dangerous case, because js/core/utils.js falls back to a weaker
          regex sanitiser when window.DOMPurify is absent, so a blocked script
          would quietly downgrade XSS protection instead of breaking loudly.
-         This turns any such failure into an obvious console error. -->
-    <script>
-        window.addEventListener('load', function () {
-            var expected = [
-                ['DOMPurify', 'DOMPurify', 'HTML sanitising falls back to a weaker filter'],
-                ['marked', 'marked', 'Markdown rendering'],
-                ['Fuse', 'Fuse', 'search'],
-                ['JSZip', 'JSZip', 'module import & export']
-            ];
-            var missing = expected.filter(function (e) { return typeof window[e[0]] === 'undefined'; });
-            if (missing.length) {
-                console.error(
-                    '[fates-edge] %d third-party script(s) did not load. If the version in ' +
-                    'index.html was changed without regenerating its integrity hash, the browser ' +
-                    'blocked it. Affected: ' +
-                    missing.map(function (m) { return m[1] + ' (' + m[2] + ')'; }).join(', '),
-                    missing.length
-                );
-            }
-        });
-    </script>
+         js/boot.js turns any such failure into an obvious console error. -->
 </head>
 <body>
 
@@ -542,13 +497,11 @@
          a disabled button can't fire a click event, so it couldn't show a
          notification). The logic that used to live here as an inline
          <script> — gating only #nav-gm-tools via btn.disabled — has been
-         consolidated into those two files. window.__vttClientId is kept
-         here since feature-toggles.js's presenceUpdate listener reads it. -->
-    <script>
-        window.__vttClientId = null;
-    </script>
+         consolidated into those two files. window.__vttClientId is set
+         in js/boot.js, since feature-toggles.js's presenceUpdate listener reads it. -->
 
     <!-- ===== APPLICATION ENTRY ===== -->
+    <script type="module" src="js/boot.js"></script>
     <script type="module" src="js/app.js"></script>
 </body>
 </html>
