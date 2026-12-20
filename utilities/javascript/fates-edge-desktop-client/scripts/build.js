@@ -185,6 +185,7 @@ function showMenu() {
             case '0':
                 log('👋 Goodbye!');
                 process.exit(0);
+                return;
             default:
                 log('❌ Invalid option', 'error');
                 showMenu();

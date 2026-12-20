@@ -40,6 +40,7 @@ import { logRecordingEvent } from '@core/media.js';
 import { showToast } from '@components/Toast.js';
 import { addTimer } from '@core/state.js';
 import decksModule from '@features/decks/index.js';
+import { Xorshift128 } from '@core/dice.js';
 import {
     getSelectedRegion,
     getRegionNames,
@@ -654,67 +655,9 @@ function getAceEffect(region, card) {
 let travelSeed = null;
 let travelPRNG = null;
 
-export class Xorshift128 {
-    constructor(seed) {
-        this.seed = seed;
-        this.state = this._seedToState(seed);
-    }
-    
-    _seedToState(seed) {
-        let s0 = 0;
-        let s1 = 0;
-        
-        if (typeof seed === 'number') {
-            s0 = seed;
-            s1 = seed + 0x9e3779b97f4a7c15;
-        } else if (typeof seed === 'string') {
-            let hash = 0;
-            for (let i = 0; i < seed.length; i++) {
-                hash = ((hash << 5) - hash) + seed.charCodeAt(i);
-                hash = hash & hash;
-            }
-            s0 = hash;
-            s1 = hash + 0x9e3779b97f4a7c15;
-        } else {
-            s0 = Date.now();
-            s1 = Date.now() + 0x9e3779b97f4a7c15;
-        }
-        
-        return { s0: BigInt(s0), s1: BigInt(s1) };
-    }
-    
-    random() {
-        let s0 = this.state.s0;
-        let s1 = this.state.s1;
-        
-        let x = s1;
-        let y = s0;
-        
-        x = x ^ (x << BigInt(23));
-        x = x ^ (x >> BigInt(17));
-        x = x ^ (y ^ (y >> BigInt(26)));
-        
-        this.state.s0 = y;
-        this.state.s1 = x;
-
-        // BUGFIX: converting the full 64-bit combined state straight to a
-        // JS Number loses precision (doubles only hold 53 mantissa bits)
-        // and occasionally rounds UP to exactly 2^64, which divided by
-        // 2^64 yields random() === 1 instead of a value < 1. That let
-        // randomInt(0, n) return n itself (out of bounds), which corrupted
-        // the Fisher-Yates shuffle by swapping in `undefined` -- the cause
-        // of "Cannot read properties of undefined (reading 'rank')".
-        // Masking to 53 bits keeps the value exactly representable as a
-        // double, so it is always strictly < 1.
-        const combined = (x + y) & BigInt(0x1FFFFFFFFFFFFF); // 2^53 - 1
-        const result = Number(combined) / 9007199254740992; // 2^53
-        return result;
-    }
-    
-    randomInt(min, max) {
-        return Math.floor(this.random() * (max - min)) + min;
-    }
-}
+// The dice module's Xorshift128+ keeps its state to 64 bits; the copy that
+// lived here let the state grow on every call. Re-exported for the tests.
+export { Xorshift128 };
 
 function initTravelSeed() {
     try {

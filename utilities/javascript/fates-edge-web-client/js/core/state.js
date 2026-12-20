@@ -569,11 +569,12 @@ export function resolveConflict(conflictId, choice) {
     switch (choice) {
         case 'local':
             break;
-        case 'remote':
+        case 'remote': {
             const idx = state.characters.indexOf(conflict.local);
             if (idx !== -1) state.characters[idx] = conflict.remote;
             break;
-        case 'merge':
+        }
+        case 'merge': {
             const merged = { ...conflict.local, ...conflict.remote };
             merged._syncVersion = Math.max(
                 conflict.local._syncVersion || 0,
@@ -582,6 +583,7 @@ export function resolveConflict(conflictId, choice) {
             const mergeIdx = state.characters.indexOf(conflict.local);
             if (mergeIdx !== -1) state.characters[mergeIdx] = merged;
             break;
+        }
     }
 
     pendingConflicts = pendingConflicts.filter(c => c.id !== conflictId);

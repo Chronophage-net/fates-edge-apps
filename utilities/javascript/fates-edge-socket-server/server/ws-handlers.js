@@ -485,7 +485,6 @@ function setupWSS(wss, appConfig) {
                     case 'operation_ack':
                     case 'module-push':
                     case 'module-cleanup':
-                    case 'sync-state':
                     case 'combat-status-update':
                     // Voice table seating -- GM-side only (security.js).
                     case 'voice-table':
@@ -816,7 +815,7 @@ function setupWSS(wss, appConfig) {
                     }
 
                     // ─── Presence update ───────────────────────────────────
-                    case 'presence':
+                    case 'presence': {
                         if (data.name) {
                             ws.clientData.name = clampString(data.name, MAX_NAME_LENGTH) || ws.clientData.name;
                         }
@@ -859,6 +858,7 @@ function setupWSS(wss, appConfig) {
                     // -- a client can't claim an unbounded slice of the room's
                     // roster. `selectedCharacter` is kept in sync as the first
                     // selected name for older clients that only read that field.
+                    }
                     case 'character-select':
                         if (data.clientId !== ws.clientId && !isGmLike(ws.clientData?.role)) break;
                         if (data.clientId) {

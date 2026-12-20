@@ -271,7 +271,7 @@ class VTTClient extends EventEmitter {
                 this.emit('gmVoteRequest', message);
                 break;
 
-            case 'gm_role_update':
+            case 'gm_role_update': {
                 if (message.clientId === this.clientId) {
                     this.myRole = message.role;
                 }
@@ -288,6 +288,7 @@ class VTTClient extends EventEmitter {
             // handleGmRequest/handleGmApproval vs. the newer
             // handleRoleChangeRequest). `message.targetId` here (not
             // `clientId`) is who the role change applies to.
+            }
             case 'role_update': {
                 if (message.targetId === this.clientId) {
                     this.myRole = message.role;
@@ -419,7 +420,7 @@ class VTTClient extends EventEmitter {
                 this.emit('operationAck', message);
                 break;
 
-            case 'sync-state':
+            case 'sync-state': {
                 const state = message.state || {};
                 if (state.characters) {
                     this.characters = {};
@@ -433,6 +434,7 @@ class VTTClient extends EventEmitter {
                 }
                 this.emit('syncState', message);
                 break;
+            }
 
             case 'state-updated':
                 if (message.characters) {

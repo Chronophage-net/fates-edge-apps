@@ -54,6 +54,7 @@ import { npcDraftFromHeartsCard } from '@features/encounters/npc-rules.js';
 import { initializeRegions } from '@core/discovery.js';
 // ─── Role-based access ──────────────────────────────────────
 import { getFeatureAccess } from '@core/feature-toggles.js';
+import { Xorshift128 } from '@core/dice.js';
 
 // ============================================================
 // CONSTANTS
@@ -235,40 +236,9 @@ const ACE_EFFECTS = {
 
 const _deckSeedState = { seed: null, prng: null };
 
-class Xorshift128 {
-    constructor(seed) {
-        this.seed = seed;
-        this.state = this._seedToState(seed);
-    }
-    _seedToState(seed) {
-        let s0 = 0, s1 = 0;
-        if (typeof seed === 'number') { s0 = seed; s1 = seed + 0x9e3779b97f4a7c15; }
-        else if (typeof seed === 'string') {
-            let hash = 0;
-            for (let i = 0; i < seed.length; i++) {
-                hash = ((hash << 5) - hash) + seed.charCodeAt(i);
-                hash = hash & hash;
-            }
-            s0 = hash; s1 = hash + 0x9e3779b97f4a7c15;
-        } else {
-            s0 = Date.now(); s1 = Date.now() + 0x9e3779b97f4a7c15;
-        }
-        return { s0: BigInt(s0), s1: BigInt(s1) };
-    }
-    random() {
-        let s0 = this.state.s0, s1 = this.state.s1;
-        let x = s1, y = s0;
-        x = x ^ (x << BigInt(23));
-        x = x ^ (x >> BigInt(17));
-        x = x ^ (y ^ (y >> BigInt(26)));
-        this.state.s0 = y;
-        this.state.s1 = x;
-        return Number((x + y) & BigInt(0xFFFFFFFFFFFFFFFF)) / 18446744073709551616;
-    }
-    randomInt(min, max) { return Math.floor(this.random() * (max - min)) + min; }
-    randomIntInclusive(min, max) { return Math.floor(this.random() * (max - min + 1)) + min; }
-}
-
+// Seeded draws use the dice module's Xorshift128+. The copy that used to live
+// here built its mask from a Number literal that rounds to 2^64, so a seeded
+// deck only ever produced 0 or 1 (and 1 indexed past the end of the deck).
 export function getDeckSeed() { return _deckSeedState.seed; }
 
 /**
@@ -1862,10 +1832,10 @@ async function openNpcWizardForCard(card, data, region) {
     if (!draft) return;
     try {
         const { openNpcWizard } = await import('@features/encounters/npc-wizard.js');
-        openNpcWizard({ draft, heading: 'NPC from the deck' });
+        openNpcWizard({ draft, heading: i18nText('feature.decks.npcFromDeck', null, 'NPC from the deck') });
     } catch (error) {
         console.warn('[Decks] NPC wizard unavailable', error);
-        showToast('The NPC wizard could not open.', 'error');
+        showToast(i18nText('feature.decks.npcWizardFailed', null, 'The NPC wizard could not open.'), 'error');
     }
 }
 
@@ -2030,7 +2000,6 @@ export async function quickCrownSpread(regionName = null) {
 // ============================================================
 
 window.openCrownSpread = openCrownSpread;
-window.closeCrownSpread = window.closeCrownSpread;
 window.createTimerFromCard = createTimerFromCard;
 window.drawConsequence = drawConsequence;
 window.resetDeck = resetDeck;

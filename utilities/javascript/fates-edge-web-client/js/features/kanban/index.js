@@ -523,7 +523,7 @@ function renderItemDetail(itemId) {
     `;
 
     modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeKanbanModal();
+        if (e.target === modal) window.closeKanbanModal();
     });
 }
 
@@ -581,7 +581,7 @@ function renderClockDetail(clockId) {
     `;
 
     modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeKanbanModal();
+        if (e.target === modal) window.closeKanbanModal();
     });
 }
 
@@ -646,7 +646,7 @@ window.editKanbanItem = function(id) {
     item.updatedAt = Date.now();
     saveKanbanData();
     refreshView();
-    closeKanbanModal();
+    window.closeKanbanModal();
     showToast(i18nText("feature.kanban.updatedValue", { value0: title }, "✏️ Updated \"{{value0}}\""), 'success');
 };
 
@@ -657,7 +657,7 @@ window.deleteKanbanItem = function(id) {
     state.items = state.items.filter(i => i.id !== id);
     saveKanbanData();
     refreshView();
-    closeKanbanModal();
+    window.closeKanbanModal();
     showToast(i18nText("feature.kanban.deletedValue", { value0: item.title }, "🗑️ Deleted \"{{value0}}\""), 'info');
 };
 
@@ -688,7 +688,7 @@ window.moveKanbanItem = function(id, direction) {
     }
     saveKanbanData();
     refreshView();
-    closeKanbanModal();
+    window.closeKanbanModal();
     showToast(i18nText("feature.kanban.movedValueToValue", { value0: item.title, value1: COLUMNS[targetCol]?.title || targetCol }, "📋 Moved \"{{value0}}\" to {{value1}}"), 'success');
 };
 
@@ -711,7 +711,7 @@ window.resetItemTimer = function(id) {
     item.updatedAt = Date.now();
     saveKanbanData();
     refreshView();
-    closeKanbanModal();
+    window.closeKanbanModal();
     showToast(i18nText("feature.kanban.timerResetForValue", { value0: item.title }, "⟳ Timer reset for \"{{value0}}\""), 'info');
 };
 
@@ -749,7 +749,7 @@ window.editClock = function(id) {
     clock.description = prompt(i18nText("feature.kanban.description_15hww", null, "Description:"), clock.description) || '';
     saveKanbanData();
     refreshView();
-    closeKanbanModal();
+    window.closeKanbanModal();
     showToast(i18nText("feature.kanban.updatedValueClock", { value0: name }, "✏️ Updated \"{{value0}}\" clock"), 'success');
 };
 
@@ -760,7 +760,7 @@ window.deleteClock = function(id) {
     state.clocks = state.clocks.filter(c => c.id !== id);
     saveKanbanData();
     refreshView();
-    closeKanbanModal();
+    window.closeKanbanModal();
     showToast(i18nText("feature.kanban.deletedValueClock", { value0: clock.name }, "🗑️ Deleted \"{{value0}}\" clock"), 'info');
 };
 
@@ -789,7 +789,7 @@ window.resetClock = function(id) {
     clock.current = 0;
     saveKanbanData();
     refreshView();
-    closeKanbanModal();
+    window.closeKanbanModal();
     showToast(i18nText("feature.kanban.clockValueReset", { value0: clock.name }, "⟳ Clock \"{{value0}}\" reset"), 'info');
 };
 

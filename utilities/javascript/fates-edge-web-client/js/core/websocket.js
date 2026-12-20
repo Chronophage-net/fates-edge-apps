@@ -881,7 +881,7 @@ function handleWebSocketMessage(data) {
             // Keep-alive response
             break;
             
-        default:
+        default: {
             // For any unhandled event, dispatch a custom event and also trigger the generic 'event'
             const customEvent = new CustomEvent('ws-message', { detail: data });
             document.dispatchEvent(customEvent);
@@ -891,6 +891,7 @@ function handleWebSocketMessage(data) {
             if (type !== 'event') triggerEvent(type, data);
             triggerEvent('event', data);
             // Optional debug: console.debug('Unhandled WebSocket event type:', type);
+        }
     }
 }
 
