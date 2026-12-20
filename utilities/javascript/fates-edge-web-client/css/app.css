@@ -368,6 +368,43 @@ h1, h2, h3, h4, h5, h6 {
 .player-stats div { display: grid; gap: 2px; }
 .player-stats dt { font-size: 0.75rem; color: var(--text2); }
 .player-stats dd { margin: 0; font-weight: 600; }
+.player-home .panel h2 { font-size: 1.1rem; margin: 0; }
+.player-home .panel { justify-items: stretch; }
+.player-home .panel > .btn, .player-home .panel > a.btn { justify-self: start; }
+.player-home .player-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.player-tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.5rem 1rem; margin: 0; }
+.player-track { display: grid; gap: 2px; }
+.player-track dt { font-size: 0.75rem; color: var(--text2); }
+.player-track dd { margin: 0; display: flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+.player-track.is-full dd { color: var(--red); }
+.player-pips { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.player-pip { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg3); }
+.player-pip.is-on { background: var(--gold); border-color: var(--gold); }
+.player-track.is-full .player-pip.is-on { background: var(--red); border-color: var(--red); }
+.player-alert { color: var(--red); font-weight: 600; }
+.player-comps { font-size: 0.9rem; color: var(--text2); }
+.player-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0; }
+.player-tags li { padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--bg3); border: 1px solid var(--border); font-size: 0.8rem; letter-spacing: 0.04em; }
+.player-clock { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.player-clock-name { min-width: 0; overflow-wrap: anywhere; }
+.player-roll-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.player-roll-controls label { display: grid; gap: 2px; font-size: 0.75rem; color: var(--text2); }
+.player-roll-controls select { width: 100%; min-height: 44px; }
+.player-skill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.5rem; }
+.player-skill { display: flex; justify-content: space-between; align-items: center; min-height: 44px; gap: 0.4rem; }
+.player-skill-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-skill-pool { font-variant-numeric: tabular-nums; color: var(--text2); font-size: 0.85rem; }
+.player-result { display: grid; gap: 2px; padding: 0.6rem 0.8rem; border-radius: var(--radius); border-inline-start: 4px solid var(--gold); background: var(--bg3); }
+.player-result.outcome-clean { border-inline-start-color: var(--green); }
+.player-result.outcome-miss { border-inline-start-color: var(--red); }
+.player-history { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+.player-history li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-size: 0.9rem; }
+.player-abilities summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.player-abilities ul { margin: 0.3rem 0 0; padding-inline-start: 1.2rem; }
+@media (max-width: 420px) {
+  .player-roll-controls { grid-template-columns: 1fr 1fr; }
+  .player-skill-grid { grid-template-columns: 1fr 1fr; }
+}
 
 .sidebar {
     width: var(--sidebar-width);

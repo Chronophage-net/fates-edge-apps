@@ -4272,7 +4272,66 @@
     "spirit": "Espíritu",
     "presence": "Presencia",
     "fatigue": "Fatiga",
-    "boons": "Dones"
+    "boons": "Dones",
+    "track": {
+      "harm": "Daño",
+      "fatigue": "Fatiga",
+      "boons": "Bonos",
+      "obligation": "Obligación",
+      "corruption": "Corrupción",
+      "leash": "Correa",
+      "mentalStrain": "Tensión mental"
+    },
+    "incapacitated": "Daño 3: {{value0}} no puede actuar hasta que lo atiendan.",
+    "complications": "Complicaciones",
+    "sceneTitle": "La escena",
+    "sceneQuiet": "No hay etiquetas de escena ni relojes en juego.",
+    "rollTitle": "Tirar",
+    "position": "Posición",
+    "positions": {
+      "desperate": "Desesperada",
+      "controlled": "Controlada",
+      "dominant": "Dominante"
+    },
+    "dv": "DV",
+    "spendBoons": "Bonos a gastar",
+    "rollSkill": "Tirar {{value0}}: {{value1}} dados",
+    "skills": {
+      "melee": "Cuerpo a cuerpo",
+      "ranged": "A distancia",
+      "athletics": "Atletismo",
+      "stealth": "Sigilo",
+      "endurance": "Aguante",
+      "craft": "Oficio",
+      "sway": "Persuasión",
+      "deception": "Engaño",
+      "performance": "Interpretación",
+      "insight": "Perspicacia",
+      "lore": "Saber",
+      "arcana": "Arcana"
+    },
+    "resultLine": "{{value0}} éxitos contra DV {{value1}}",
+    "sbToGm": "{{value0}} Puntos narrativos para el DJ",
+    "outcome": {
+      "clean": "Éxito limpio",
+      "success_sb": "Éxito, con un giro",
+      "partial": "Parcial",
+      "miss": "Fallo"
+    },
+    "historyTitle": "Tiradas recientes",
+    "noRolls": "Aún no hay tiradas.",
+    "abilitiesTitle": "Talentos y magia",
+    "noAbilities": "Aún no hay talentos ni magia en la hoja.",
+    "abilities": {
+      "talents": "Talentos",
+      "rites": "Ritos",
+      "spells": "Hechizos",
+      "repertoire": "Canciones",
+      "hedgeGifts": "Dones del Seto",
+      "psionicArts": "Artes psiónicas",
+      "boundSpirits": "Espíritus vinculados"
+    },
+    "spectatorNoRoll": "Los espectadores pueden ver la mesa, pero no tirar."
   },
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }

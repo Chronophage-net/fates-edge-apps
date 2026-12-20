@@ -4272,7 +4272,66 @@
     "spirit": "Spirit",
     "presence": "Presence",
     "fatigue": "Fatigue",
-    "boons": "Boons"
+    "boons": "Boons",
+    "track": {
+      "harm": "Harm",
+      "fatigue": "Fatigue",
+      "boons": "Boons",
+      "obligation": "Obligation",
+      "corruption": "Corruption",
+      "leash": "Leash",
+      "mentalStrain": "Mental Strain"
+    },
+    "incapacitated": "Harm 3: {{value0}} cannot act until treated.",
+    "complications": "Complications",
+    "sceneTitle": "The scene",
+    "sceneQuiet": "No scene tags or clocks in play.",
+    "rollTitle": "Roll",
+    "position": "Position",
+    "positions": {
+      "desperate": "Desperate",
+      "controlled": "Controlled",
+      "dominant": "Dominant"
+    },
+    "dv": "DV",
+    "spendBoons": "Boons to spend",
+    "rollSkill": "Roll {{value0}}: {{value1}} dice",
+    "skills": {
+      "melee": "Melee",
+      "ranged": "Ranged",
+      "athletics": "Athletics",
+      "stealth": "Stealth",
+      "endurance": "Endurance",
+      "craft": "Craft",
+      "sway": "Sway",
+      "deception": "Deception",
+      "performance": "Performance",
+      "insight": "Insight",
+      "lore": "Lore",
+      "arcana": "Arcana"
+    },
+    "resultLine": "{{value0}} successes against DV {{value1}}",
+    "sbToGm": "{{value0}} Story Beats to the GM",
+    "outcome": {
+      "clean": "Clean success",
+      "success_sb": "Success, with a twist",
+      "partial": "Partial",
+      "miss": "Miss"
+    },
+    "historyTitle": "Recent rolls",
+    "noRolls": "No rolls yet.",
+    "abilitiesTitle": "Talents and magic",
+    "noAbilities": "No talents or magic on the sheet yet.",
+    "abilities": {
+      "talents": "Talents",
+      "rites": "Rites",
+      "spells": "Spells",
+      "repertoire": "Songs",
+      "hedgeGifts": "Hedge gifts",
+      "psionicArts": "Psionic arts",
+      "boundSpirits": "Bound spirits"
+    },
+    "spectatorNoRoll": "Spectators can watch the table but not roll."
   },
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }
