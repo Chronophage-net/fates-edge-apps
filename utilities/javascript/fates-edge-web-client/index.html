@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
+    <!-- Content-Security-Policy. No inline script: handlers are data-call
+         attributes run by js/core/inline-actions.js, and page boot is
+         js/boot.js. script-src blob: is for content packs' JS modules
+         (js/core/pack-manager.js imports them from blob: URLs; only code
+         already running can make one). connect-src is open to any http(s)
+         and ws(s) host because the table server is whatever the player
+         enters in Settings. Styles stay 'unsafe-inline': the UI uses style
+         attributes throughout. Kept in tests/unit/csp.test.js. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com blob:; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws:; frame-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Free rules and table tools for Fate's Edge, a roleplaying game of danger, consequence, and what people owe one another." />
     <meta name="theme-color" content="#0b0d12" />

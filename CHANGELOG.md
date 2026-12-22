@@ -12,6 +12,14 @@
   The deck, Hand, clues and journal are saved with the game. The rules engine is in `js/features/solo/rules.js` and has its own tests. The page is translated into English and Spanish.
 - **Kicked, banned or refused:** the server ends these connections with a 4000-range close code (a wrong password or a full room too). The web client used to reconnect after every one of them, so a kicked player rejoined at once and a banned one used up every retry. It now stops and says why. A kick is announced on both transports, and Socket.IO no longer adds a "Disconnected from server" notice after it.
 - Removed the sync manager's `sync_request`: nothing called it, and no server answered it.
+- **Content-Security-Policy:** the app page now sets one, which finishes the move away from inline handlers.
+  - Scripts may come only from the app itself, jsDelivr (with integrity hashes), and content packs' modules (`blob:`). There is no inline script and no `eval`.
+  - Connections may go to any `http(s)`/`ws(s)` host, because the table server is whatever the player enters in Settings.
+  - Plugins are off, and the page's base URL can't be changed.
+  - Styles still allow inline, because the UI uses `style` attributes throughout.
+  - The policy is a `<meta>` tag in `index.html`, so it applies on every host and leaves the docs' own HTML alone.
+  - `tests/unit/csp.test.js` keeps inline scripts, handler attributes, string evaluation and unlisted script hosts from coming back.
+  - Checked in Chrome with no violations: every page on the dev server and the production build, a plain-WebSocket and a Socket.IO table connection, and `data-call` actions.
 - **Inline handlers, follow-up:** fixes from reviewing the move to `data-call`.
   - Docs' PDF "Open in New Tab" and "Download" are plain links again. "Download" did nothing for a PDF on another site. PDF paths must start with `http(s)://` or `/`, because they also become the viewer's source.
   - An image whose fallback is "hide" hides on every failed load, as `onerror` did. The avatar preview showed a broken image after a second bad URL.
