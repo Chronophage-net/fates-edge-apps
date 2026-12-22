@@ -71,6 +71,7 @@ const ROUTE_IMPORTS = {
     wiki:        () => import('./features/wiki/index.js'),
     vtt:         () => import('./features/vtt/index.js'),
     'gm-tools':  () => import('./features/gm-tools/index.js'),
+    solo:        () => import('./features/solo/index.js'),
     spellcraft:  () => import('./features/spellcraft/index.js'),
     'kon-reh':   () => import('./features/kon-reh/index.js'),
     'adventure-manager':         () => import('./features/adventure-manager/index.js'),

@@ -55,6 +55,7 @@ export const ROLE_LOCKED_FEATURES = [
     // Campaign Board holds the GM's plans).
     'kanban',
     'travel-planner',
+    'solo',
 ];
 function getDisabledSet() {
     try {

@@ -1,6 +1,15 @@
 ## Unreleased — loose ends
 
 ### Web client
+- **Solo Play** (Table group, 🕯️): the table tools from the Solo Play expansion.
+  - **The Edge Die:** Likely, Even or Unlikely, with the reroll shown and the six answers. A "No, and" turns a consequence card.
+  - **The Scene Card:** the scene is expected, altered, interrupted, or the Crown moves. A Threat Timer at least half full counts as pressure, so a 10 also alters.
+  - **Turn a Card:** read it as a consequence or a discovery. Discoveries come from the region chosen in Decks, or from the built-in Roadside Deck.
+  - **The Hand:** count the SB and spend them by tier, with one card per SB up to three. It also rolls the opposition's intent and target, and draws the Long Road.
+  - **The Truth:** clue cards, read when the Truth fills.
+  - **A journal:** every roll and card is recorded, along with your own notes.
+
+  The deck, Hand, clues and journal are saved with the game. The rules engine is in `js/features/solo/rules.js` and has its own tests. The page is translated into English and Spanish.
 - **Kicked, banned or refused:** the server ends these connections with a 4000-range close code (a wrong password or a full room too). The web client used to reconnect after every one of them, so a kicked player rejoined at once and a banned one used up every retry. It now stops and says why. A kick is announced on both transports, and Socket.IO no longer adds a "Disconnected from server" notice after it.
 - Removed the sync manager's `sync_request`: nothing called it, and no server answered it.
 - **Inline handlers, follow-up:** fixes from reviewing the move to `data-call`.
