@@ -771,7 +771,11 @@ class WebSocketClient:
             return False
             
         try:
-            join_msg = ["join-room", self.room_code, self.client_data]
+            # One object, as server/socketio-handlers.js's join-room reads it.
+            # The room code as a separate argument arrived as a bare string
+            # with no .roomCode, so every join failed as "Invalid room code"
+            # (fixed the same way in fates_edge_client/ws_client.py).
+            join_msg = ["join-room", {"roomCode": self.room_code, "clientData": self.client_data}]
             await self.websocket.send(f"42{json.dumps(join_msg)}")
             logger.info(f"Joined room {self.room_code}")
             return True

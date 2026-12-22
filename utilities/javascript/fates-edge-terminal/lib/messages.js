@@ -244,6 +244,9 @@ function handleMessage(msg) {
             printCrownSpread(msg);
             break;
 
+        // The server answers /modules list with 'module-list-response'
+        // ('module-list' was never sent back, so the list never printed).
+        case 'module-list-response':
         case 'module-list': {
             const mods = msg.modules || [];
             if (mods.length) {
@@ -263,6 +266,29 @@ function handleMessage(msg) {
 
         case 'module-cleanup':
             printSystemMessage(`🧹 Module cleanup: ${msg.moduleId || 'Unknown'}`);
+            break;
+
+        // Replies to this client's own /modules push|cleanup (the room
+        // broadcast above goes to everyone else).
+        case 'module-push-response':
+            if (msg.error) printSystemMessage(`📦 Push failed: ${msg.error}`, colors.red);
+            else printSystemMessage(`📦 Pushed ${msg.module?.manifest?.name || msg.module?.id || 'module'} to the table.`, colors.green);
+            break;
+
+        case 'module-cleanup-response':
+            if (msg.error) printSystemMessage(`🧹 Cleanup failed: ${msg.error}`, colors.red);
+            else printSystemMessage(`🧹 Cleanup sent for ${msg.moduleId}.`, colors.green);
+            break;
+
+        // Safety tool: any participant may pause the table. Web players see
+        // an overlay; a terminal player must not miss it either.
+        case 'x-card-raised':
+            printSystemMessage(`🛑 X-card raised${msg.from ? ` by ${msg.from}` : ''}. The scene is paused: talk it over before going on.`, colors.yellow);
+            if (!S.TUI_MODE) process.stdout.write('\x07');
+            break;
+
+        case 'x-card-resumed':
+            printSystemMessage(`▶️ The table resumes${msg.from ? ` (${msg.from})` : ''}.`, colors.green);
             break;
 
         case 'region-updated':

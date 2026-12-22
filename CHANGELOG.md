@@ -1,10 +1,25 @@
 ## Unreleased — loose ends
 
 ### Web client
+- **Kicked, banned or refused:** the server ends these connections with a 4000-range close code (a wrong password or a full room too). The web client used to reconnect after every one of them, so a kicked player rejoined at once and a banned one used up every retry. It now stops and says why. A kick is announced on both transports, and Socket.IO no longer adds a "Disconnected from server" notice after it.
+- Removed the sync manager's `sync_request`: nothing called it, and no server answered it.
 - The Adventure Manager now says which timer was shelved when a new one would have made four run at once (SRD Timer Load). Before, the shelved timer just moved down the list without comment.
 - The GM seat token is kept in `sessionStorage` (this tab only, never `localStorage`), so a GM who reloads the page within the server's hold gets the seat back. Before, it was kept in memory and lost on reload.
 
+### Socket server
+- **Client-sent `module-push` and `module-cleanup` are no longer relayed.** Plain WebSocket passed them on unchecked, and every web client installed them automatically; Socket.IO never relayed them. The server still broadcasts both from `module-push-request` and `module-cleanup-request`, after loading the module.
+- Shelving, bringing back or removing a timer with no name now says `ref (or name) is required`, not `Timer "undefined" not found`.
+- **Message coverage tests:**
+  - Every message type the web and terminal clients send is now read from their source and checked against both transports. Before, the check used a hand-kept list.
+  - Socket.IO coverage comes from the handlers the server actually registers.
+  - A new live test sends every handled type with an empty payload, as a GM and as a player, over both transports. It checks that each one gets an answer, the connection survives and the server doesn't crash.
+
+### Python client
+- The single-file client (`fates_edge_python_client.py`) sends `join-room` as one object. Before, the room code went as a separate argument, so every join failed as "Invalid room code".
+
 ### Terminal client
+- **`/modules`:** `push` and `cleanup` now send `module-push-request` and `module-cleanup-request`, so the server loads and checks the module and replies with the result. The bare `module-push` carried only an id, so tables received an empty push. `/modules list` now prints: the server answers with `module-list-response`, which the client didn't read.
+- **X-card:** when someone raises or resumes the X-card, the terminal now shows it and rings the bell. Before, a terminal player never saw it.
 - **Password-protected rooms:** the client always sent a placeholder password and had no way to set one, so it couldn't join them. Use `/password <password>` or `/connect <url> <room> <password>`. The password is never printed back.
 - **No retries after a refusal:** after a refused admission (wrong password, kicked, banned, room full, invalid code), the client no longer retries five times. It says how to fix the problem instead.
 - **Refused commands:** when the server refuses a command the role can't use (`permission-denied`), the client now says so. Before, the refusal was silent.

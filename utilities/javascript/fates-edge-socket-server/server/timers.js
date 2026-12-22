@@ -57,6 +57,9 @@ function appendLog(state, entry) {
 
 /** `ref` accepts a name string, a timer id, or a numeric list index. */
 function findTimer(state, ref) {
+    // A missing ref is a malformed request, not a timer that wasn't found
+    // (which read 'Timer "undefined" not found').
+    if (ref === undefined || ref === null || ref === '') throw new Error('ref (or name) is required');
     if (typeof ref === 'number') return state.list[ref] || null;
     return state.list.find(t => t.id === ref) || state.list.find(t => t.name === ref) || null;
 }

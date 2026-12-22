@@ -483,8 +483,13 @@ function setupWSS(wss, appConfig) {
                     case 'x-card-resumed':
                     case 'operation':
                     case 'operation_ack':
-                    case 'module-push':
-                    case 'module-cleanup':
+                    // 'module-push'/'module-cleanup' are deliberately NOT relayed
+                    // from clients: they are broadcast by the server from
+                    // 'module-push-request'/'module-cleanup-request' below, after
+                    // it loads and checks the module. A client-sent copy skipped
+                    // that check, carried whatever the sender wrote, and was
+                    // auto-installed by every web client; Socket.IO never relayed
+                    // it either.
                     case 'combat-status-update':
                     // Voice table seating -- GM-side only (security.js).
                     case 'voice-table':
