@@ -3,6 +3,12 @@
 ### Web client
 - **Kicked, banned or refused:** the server ends these connections with a 4000-range close code (a wrong password or a full room too). The web client used to reconnect after every one of them, so a kicked player rejoined at once and a banned one used up every retry. It now stops and says why. A kick is announced on both transports, and Socket.IO no longer adds a "Disconnected from server" notice after it.
 - Removed the sync manager's `sync_request`: nothing called it, and no server answered it.
+- **Inline handlers, follow-up:** fixes from reviewing the move to `data-call`.
+  - Docs' PDF "Open in New Tab" and "Download" are plain links again. "Download" did nothing for a PDF on another site. PDF paths must start with `http(s)://` or `/`, because they also become the viewer's source.
+  - An image whose fallback is "hide" hides on every failed load, as `onerror` did. The avatar preview showed a broken image after a second bad URL.
+  - The bestiary's Wiki link no longer resets the route, and the faction forms can't submit natively if their handler hasn't loaded.
+  - `inline-actions.js` has tests, and can be installed on more than one document.
+  - Toasts sit above every overlay (welcome, password, tour, Kon'reh). Before, a message shown behind one was invisible.
 - The Adventure Manager now says which timer was shelved when a new one would have made four run at once (SRD Timer Load). Before, the shelved timer just moved down the list without comment.
 - The GM seat token is kept in `sessionStorage` (this tab only, never `localStorage`), so a GM who reloads the page within the server's hold gets the seat back. Before, it was kept in memory and lost on reload.
 

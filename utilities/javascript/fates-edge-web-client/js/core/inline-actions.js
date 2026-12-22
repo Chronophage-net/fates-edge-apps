@@ -119,21 +119,26 @@ function onTargetOnly(event) {
     if (el instanceof Element && el.hasAttribute(`data-call-${event.type}`)) run(el, event.type, event);
 }
 
-let installed = false;
+const installedOn = new WeakSet();
 
 export function installInlineActions(doc = globalThis.document) {
-    if (installed || !doc?.addEventListener) return;
-    installed = true;
+    if (!doc?.addEventListener || installedOn.has(doc)) return;
+    installedOn.add(doc);
     for (const type of ['click', 'change', 'input', 'submit', 'pointerdown']) doc.addEventListener(type, onBubbling);
     for (const type of ['mouseenter', 'mouseleave']) doc.addEventListener(type, onTargetOnly, true);
-    // <img data-fallback="url">: swap to the fallback once, else hide (was onerror="...").
+    // <img data-fallback="url">: swap to the fallback once (was onerror="this.onerror=null;this.src=...").
+    // <img data-fallback="">: hide on every failure, as onerror="this.style.display='none'" did, so an
+    // image whose src is changed later (an avatar preview) still hides when the new one fails.
     doc.addEventListener('error', event => {
         const img = event.target;
         if (!(img instanceof HTMLImageElement) || !img.hasAttribute('data-fallback')) return;
         const fallback = img.getAttribute('data-fallback');
-        img.removeAttribute('data-fallback');
-        if (fallback) img.src = fallback;
-        else img.style.display = 'none';
+        if (fallback) {
+            img.removeAttribute('data-fallback');
+            img.src = fallback;
+        } else {
+            img.style.display = 'none';
+        }
     }, true);
 }
 

@@ -993,7 +993,7 @@ dialog::backdrop {
    ANY rule here — no fixed positioning, no backdrop, no centering. They
    rendered inline in the normal document flow instead of as an overlay.
    z-index matches .modal-overlay/.password-overlay's existing scheme (below
-   #toast-container's 2000 so toasts still surface over an open modal). */
+   #toast-container's 100000 so toasts still surface over an open modal). */
 .kanban-modal,
 .patron-modal {
     display: none;
@@ -1072,7 +1072,9 @@ select {
     position: fixed;
     bottom: 1.5rem;
     inset-inline-end: 1.5rem;
-    z-index: 2000;
+    /* Above every overlay (welcome 99999, password, tour, Kon'reh), so a message
+       is never hidden behind one; pointer-events:none keeps it from blocking them. */
+    z-index: 100000;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;

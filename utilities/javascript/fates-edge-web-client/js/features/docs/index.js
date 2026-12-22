@@ -19,7 +19,6 @@ import { t as i18nText } from '@core/i18n.js';
 import { escHtml } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 import { printWithChromeHidden } from '@core/print.js';
-import { callArgs } from '@core/inline-actions.js';
 
 // Docs that get a "Print" button (browser native print-to-PDF covers the
 // "download as PDF" case for these -- see js/features/characters/
@@ -1701,6 +1700,8 @@ export function loadDocument(docPath, preserveTheme = false, anchor = '') {
         if (pdfUrl && !pdfUrl.startsWith('http') && !pdfUrl.startsWith('/')) {
             pdfUrl = '/' + pdfUrl.replace(/^\.?\/+/, '');
         }
+        // Manifest paths become an iframe src and link hrefs: never a script URL.
+        if (!/^(https?:\/\/|\/)/i.test(pdfUrl || '')) pdfUrl = '';
 
         viewer.innerHTML = `
             <div style="display:flex;flex-direction:column;height:100%;min-height:500px;">
@@ -1711,8 +1712,8 @@ export function loadDocument(docPath, preserveTheme = false, anchor = '') {
                         <span class="badge badge-blue" data-i18n="feature.docs.pdf">PDF</span>
                     </div>
                     <div style="display:flex;gap:0.3rem;">
-                        <button class="btn btn-sm btn-primary" data-call="open" data-args="${callArgs(String(pdfUrl), '_blank')}">📤 Open in New Tab</button>
-                        <button class="btn btn-sm btn-secondary" data-call="$go" data-args="${callArgs(String(pdfUrl))}">💾 Download</button>
+                        <a class="btn btn-sm btn-primary" href="${escHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer">📤 Open in New Tab</a>
+                        <a class="btn btn-sm btn-secondary" href="${escHtml(pdfUrl)}" download>💾 Download</a>
                     </div>
                 </div>
                 <div style="flex:1;min-height:450px;background:var(--bg3);border-radius:var(--radius);overflow:hidden;">

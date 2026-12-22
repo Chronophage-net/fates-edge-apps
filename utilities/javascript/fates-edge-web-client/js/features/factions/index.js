@@ -876,7 +876,7 @@ function renderFactionDetail(factionId) {
                         ${(faction.hooks || []).map(h => `<li>🔗 ${escHtml(h)}</li>`).join('')}
                         ${(faction.hooks || []).length === 0 ? '<li class="text-muted">No hooks yet.</li>' : ''}
                     </ul>
-                    <form class="inline-add-form" data-call-submit="addFactionHook" data-args-submit="${callArgs(EVENT, String(faction.id))}">
+                    <form class="inline-add-form" data-prevent data-call-submit="addFactionHook" data-args-submit="${callArgs(EVENT, String(faction.id))}">
                         <input type="text" name="hook" placeholder="New hook..." required / data-i18n-attr="placeholder:feature.factions.newHook">
                         <button type="submit" class="btn btn-sm btn-primary" data-i18n="feature.factions.addHook">➕ Add Hook</button>
                     </form>
@@ -1080,7 +1080,7 @@ function renderTrustDetail(trustId) {
                         </ul>
                     ` : '<p class="text-muted">No assets.</p>'}
                     ${availableAssets.length > 0 ? `
-                        <form class="inline-add-form" data-call-submit="addTrustAsset" data-args-submit="${callArgs(EVENT, String(trust.id))}">
+                        <form class="inline-add-form" data-prevent data-call-submit="addTrustAsset" data-args-submit="${callArgs(EVENT, String(trust.id))}">
                             <select name="assetId" required>
                                 <option value="" disabled selected data-i18n="feature.factions.selectAnAsset">Select an asset…</option>
                                 ${availableAssets.map(a => `<option value="${a.id}">${escHtml(a.name)} (${escHtml(a.tier || 'Minor')})</option>`).join('')}
@@ -1101,7 +1101,7 @@ function renderTrustDetail(trustId) {
                         </ul>
                     ` : '<p class="text-muted">No followers.</p>'}
                     ${availableFollowers.length > 0 ? `
-                        <form class="inline-add-form" data-call-submit="addTrustFollower" data-args-submit="${callArgs(EVENT, String(trust.id))}">
+                        <form class="inline-add-form" data-prevent data-call-submit="addTrustFollower" data-args-submit="${callArgs(EVENT, String(trust.id))}">
                             <select name="followerId" required>
                                 <option value="" disabled selected data-i18n="feature.factions.selectAFollower">Select a follower…</option>
                                 ${availableFollowers.map(f => `<option value="${f.id}">${escHtml(f.name)} (Cap ${f.cap})</option>`).join('')}
@@ -1146,7 +1146,7 @@ function renderFactionForm(id) {
         <div class="editor-screen faction-form">
             ${backButton('faction')}
             <h2>${isEdit ? '✏️ Edit Faction' : '➕ New Faction'}</h2>
-            <form class="fe-form" data-call-submit="submitFactionForm" data-args-submit="${callArgs(EVENT, isEdit ? id : null)}">
+            <form class="fe-form" data-prevent data-call-submit="submitFactionForm" data-args-submit="${callArgs(EVENT, isEdit ? id : null)}">
                 <label>Name
                     <input type="text" name="name" value="${escHtml(f.name)}" required />
                 </label>
@@ -1186,7 +1186,7 @@ function renderAssetForm(id) {
         <div class="editor-screen asset-form">
             ${backButton('asset')}
             <h2>${isEdit ? '✏️ Edit Asset' : '➕ New Asset'}</h2>
-            <form class="fe-form" data-call-submit="submitAssetForm" data-args-submit="${callArgs(EVENT, isEdit ? id : null)}">
+            <form class="fe-form" data-prevent data-call-submit="submitAssetForm" data-args-submit="${callArgs(EVENT, isEdit ? id : null)}">
                 <label>Name
                     <input type="text" name="name" value="${escHtml(a.name)}" required />
                 </label>
@@ -1226,7 +1226,7 @@ function renderFollowerForm(id) {
         <div class="editor-screen follower-form">
             ${backButton('follower')}
             <h2>${isEdit ? '✏️ Edit Follower' : '➕ New Follower'}</h2>
-            <form class="fe-form" data-call-submit="submitFollowerForm" data-args-submit="${callArgs(EVENT, isEdit ? id : null)}">
+            <form class="fe-form" data-prevent data-call-submit="submitFollowerForm" data-args-submit="${callArgs(EVENT, isEdit ? id : null)}">
                 <label>Name
                     <input type="text" name="name" value="${escHtml(f.name)}" required />
                 </label>
@@ -1267,7 +1267,7 @@ function renderTrustForm(id) {
         <div class="editor-screen trust-form">
             ${backButton('trust')}
             <h2>${isEdit ? '✏️ Edit Trust' : '➕ New Trust'}</h2>
-            <form class="fe-form" data-call-submit="submitTrustForm" data-args-submit="${callArgs(EVENT, isEdit ? id : null)}">
+            <form class="fe-form" data-prevent data-call-submit="submitTrustForm" data-args-submit="${callArgs(EVENT, isEdit ? id : null)}">
                 <label>Name
                     <input type="text" name="name" value="${escHtml(t.name)}" required />
                 </label>

@@ -611,7 +611,7 @@ function renderCategories() {
 export function showCreatureDetail(entry, { readOnly = false, gm = !readOnly } = {}) {
     const name = entry.name || 'Unnamed';
     const wikiEntry = wikiData[name] || wikiData[name.toLowerCase()] || null;
-    const wikiLink = wikiEntry ? `<div style="margin-top:0.5rem;"><strong>Wiki:</strong> <a href="#" data-call="openWiki" data-args="${callArgs(String(encodeURIComponent(name)))}">${escHtml(name)}</a></div>` : '';
+    const wikiLink = wikiEntry ? `<div style="margin-top:0.5rem;"><strong>Wiki:</strong> <a href="#" data-prevent data-call="openWiki" data-args="${callArgs(String(encodeURIComponent(name)))}">${escHtml(name)}</a></div>` : '';
 
     // The stat line, labelled the way the SRD defines it: Harm is what the
     // creature deals, the Fatigue number is the size of its Fatigue track,

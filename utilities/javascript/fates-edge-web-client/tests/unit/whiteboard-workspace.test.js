@@ -45,8 +45,12 @@ describe('Whiteboard workspace',()=>{
     });
     it('escapes overlay IDs and uses pointer dragging instead of mouse-only handlers',()=>{
         const js=source('renderer');
-        assert(js.includes('escHtml(JSON.stringify(String(note.id)))'));
+        // IDs travel as escaped JSON data (callArgs), never spliced into inline script.
+        assert(js.includes('callArgs((String(note.id)), EVENT)'));
         assert(js.includes('src="${escHtml(img.data)}"'));
-        assert(!js.includes('onmousedown=')); assert(js.includes('onpointerdown='));
+        assert(!/\bon(mousedown|pointerdown|click)=/.test(js));
+        assert(js.includes('data-call-pointerdown="__wbStartDragNote"'));
+        assert(js.includes('data-call-pointerdown="__wbStartDragImage"'));
+        assert(js.includes('data-call-pointerdown="__wbStartDragToken"'));
     });
 });
