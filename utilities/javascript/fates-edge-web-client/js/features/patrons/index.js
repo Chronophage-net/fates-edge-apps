@@ -43,6 +43,7 @@ import { escHtml } from '@core/utils.js';
 import { discoverPatrons } from '@core/discovery.js';
 import { recommendPatrons } from './recommender.js';
 import { filterPatrons, patronCards, mergePatronLibrary } from './library.js';
+import { THIS, callArgs } from '@core/inline-actions.js';
 const library = { query: '', path: '', saved: false, character: 'default-character' };
  
 // ============================================================
@@ -698,9 +699,9 @@ function renderPatronDetail(patronId) {
             <span style="font-weight:600;font-size:1.1rem;">${escHtml(name)}</span>
             <span style="color:var(--text3);font-size:0.85rem;">${escHtml(summary)}</span>
             <span style="color:var(--text3);font-size:0.75rem;margin-inline-start:auto;">Obligation: ${getPatronObligation(library.character, patron.id)}</span>
-            <button class="btn btn-xs btn-primary" onclick="window.addPatronObligation(${escHtml(JSON.stringify(library.character))}, ${escHtml(JSON.stringify(patron.id))}, 1)">➕</button>
-            <button class="btn btn-xs btn-secondary" onclick="window.clearPatronObligation(${escHtml(JSON.stringify(library.character))}, ${escHtml(JSON.stringify(patron.id))}, 1)">➖</button>
-            <button class="btn btn-xs btn-ghost" onclick="window.openPatronDetailModal(${escHtml(JSON.stringify(String(patron.id)))})">📖 Full Details</button>
+            <button class="btn btn-xs btn-primary" data-call="addPatronObligation" data-args="${callArgs((library.character), (patron.id), 1)}">➕</button>
+            <button class="btn btn-xs btn-secondary" data-call="clearPatronObligation" data-args="${callArgs((library.character), (patron.id), 1)}">➖</button>
+            <button class="btn btn-xs btn-ghost" data-call="openPatronDetailModal" data-args="${callArgs((String(patron.id)))}">📖 Full Details</button>
         </div>
         <div style="margin:0.3rem 0 0 0;color:var(--text2);font-size:0.9rem;line-height:1.5;overflow-y:auto;">
             ${formatText(desc)}
@@ -797,7 +798,7 @@ window.openPatronDetailModal = function(patronId) {
  
     modal.innerHTML = `
         <div class="modal-content patron-detail" style="width: 90%; max-width: 1200px; max-height: 90vh; overflow-y: auto; background:var(--bg); padding:1.5rem; border-radius:var(--radius);">
-            <button class="modal-close" onclick="window.closePatronModal()" style="float: inline-end;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text3);">✕</button>
+            <button class="modal-close" data-call="closePatronModal" style="float: inline-end;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text3);">✕</button>
  
             <!-- Header -->
             <div class="patron-detail-header" style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:0.5rem;">
@@ -812,8 +813,8 @@ window.openPatronDetailModal = function(patronId) {
                     </div>
                     <div style="margin-top:0.5rem;font-size:0.9rem;display:flex;gap:0.5rem;align-items:center;">
                         <span>${escHtml((getState().characters || []).find(c => String(c.id) === library.character)?.name || 'Table tracker (legacy)')} · Obligation: <strong id="patron-obligation-value">${currentObligation}</strong></span>
-                        <button class="btn btn-xs btn-primary" onclick="window.addPatronObligation(${escHtml(JSON.stringify(library.character))}, ${escHtml(JSON.stringify(patron.id))}, 1)">➕</button>
-                        <button class="btn btn-xs btn-secondary" onclick="window.clearPatronObligation(${escHtml(JSON.stringify(library.character))}, ${escHtml(JSON.stringify(patron.id))}, 1)">➖</button>
+                        <button class="btn btn-xs btn-primary" data-call="addPatronObligation" data-args="${callArgs((library.character), (patron.id), 1)}">➕</button>
+                        <button class="btn btn-xs btn-secondary" data-call="clearPatronObligation" data-args="${callArgs((library.character), (patron.id), 1)}">➖</button>
                     </div>
                 </div>
             </div>
@@ -825,9 +826,9 @@ window.openPatronDetailModal = function(patronId) {
  
             <!-- Actions -->
             <div class="patron-detail-actions" style="display:flex;gap:0.5rem;margin-top:1rem;border-top:1px solid var(--border);padding-top:0.5rem;">
-                <button class="btn btn-sm" onclick="window.editPatron(${escHtml(JSON.stringify(String(patron.id)))})">✏️ Edit</button>
-                <button class="btn btn-sm btn-danger" onclick="window.deletePatron(${escHtml(JSON.stringify(String(patron.id)))})">🗑️ Delete</button>
-              <button class="btn btn-sm btn-secondary" onclick="window.closePatronModal()" data-i18n="feature.patrons.close">Close</button>
+                <button class="btn btn-sm" data-call="editPatron" data-args="${callArgs((String(patron.id)))}">✏️ Edit</button>
+                <button class="btn btn-sm btn-danger" data-call="deletePatron" data-args="${callArgs((String(patron.id)))}">🗑️ Delete</button>
+              <button class="btn btn-sm btn-secondary" data-call="closePatronModal" data-i18n="feature.patrons.close">Close</button>
             </div>
         </div>
     `;
@@ -948,8 +949,8 @@ function buildPatronSections(patron) {
                     <div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 0.5rem 0;flex-wrap:wrap;gap:0.3rem;">
                         <h3 style="margin:0;color:var(--gold);">🔮 Rites (${patron.rites.length})</h3>
                         <div style="display:flex;gap:0.3rem;">
-                            <button class="btn btn-xs btn-secondary" onclick="window.expandAllRites()" data-i18n="feature.patrons.expandAll">📖 Expand All</button>
-                            <button class="btn btn-xs btn-secondary" onclick="window.collapseAllRites()" data-i18n="feature.patrons.collapseAll">📕 Collapse All</button>
+                            <button class="btn btn-xs btn-secondary" data-call="expandAllRites" data-i18n="feature.patrons.expandAll">📖 Expand All</button>
+                            <button class="btn btn-xs btn-secondary" data-call="collapseAllRites" data-i18n="feature.patrons.collapseAll">📕 Collapse All</button>
                         </div>
                     </div>
                     <div class="rites-list" style="display:flex;flex-direction:column;gap:0.5rem;">
@@ -991,7 +992,7 @@ function buildPatronSections(patron) {
                             }
                             return `
                                 <div class="rite-item ${hasDetails ? 'rite-expandable' : ''}" data-rite-id="${escHtml(riteId)}" style="background:var(--bg3);border-radius:var(--radius);padding:0.4rem 0.8rem;border-inline-start:3px solid ${tierColor};">
-                                    <div class="rite-header" ${hasDetails ? `onclick="window.toggleRite(this)"` : ''} style="display:flex;justify-content:space-between;align-items:center;cursor:${hasDetails ? 'pointer' : 'default'};">
+                                    <div class="rite-header" ${hasDetails ? `data-call="toggleRite" data-args="${callArgs(THIS)}"` : ''} style="display:flex;justify-content:space-between;align-items:center;cursor:${hasDetails ? 'pointer' : 'default'};">
                                         <span class="rite-name" style="font-weight:600;">${escHtml(riteName)}</span>
                                         <span style="display:flex;align-items:center;gap:0.5rem;">
                                             ${riteTier ? `<span class="rite-tier" style="font-size:0.75rem;color:${tierColor};font-weight:600;">${escHtml(riteTier)}</span>` : ''}
@@ -1324,7 +1325,7 @@ window.viewTerrestrial = function(id) {
                 <span style="font-size:1.5rem;">${escHtml(safeString(icon))}</span>
                 <span style="font-weight:600;font-size:1.1rem;">${escHtml(name)}</span>
                 <span style="color:var(--text3);font-size:0.85rem;">${escHtml(summary)}</span>
-                <button class="btn btn-xs btn-ghost" onclick="window.openTerrestrialDetailModal(${escHtml(JSON.stringify(String(patron.id)))})" style="margin-inline-start:auto;">📖 Full Details</button>
+                <button class="btn btn-xs btn-ghost" data-call="openTerrestrialDetailModal" data-args="${callArgs((String(patron.id)))}" style="margin-inline-start:auto;">📖 Full Details</button>
             </div>
             <div style="margin:0.3rem 0 0 0;color:var(--text2);font-size:0.9rem;line-height:1.5;overflow-y:auto;">
                 ${formatText(desc)}
@@ -1351,7 +1352,7 @@ window.openTerrestrialDetailModal = function(id) {
  
     modal.innerHTML = `
         <div class="modal-content patron-detail" style="width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; background:var(--bg); padding:1.5rem; border-radius:var(--radius);">
-            <button class="modal-close" onclick="window.closePatronModal()" style="float: inline-end;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text3);">✕</button>
+            <button class="modal-close" data-call="closePatronModal" style="float: inline-end;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text3);">✕</button>
             <div class="patron-detail-header" style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:0.5rem;">
                 <div style="font-size:3rem;">${escHtml(icon)}</div>
                 <div>
@@ -1428,9 +1429,9 @@ window.openTerrestrialDetailModal = function(id) {
             </div>
  
             <div class="patron-detail-actions" style="display:flex;gap:0.5rem;margin-top:1rem;border-top:1px solid var(--border);padding-top:0.5rem;">
-                <button class="btn btn-sm" onclick="window.editTerrestrial(${escHtml(JSON.stringify(String(patron.id)))})">✏️ Edit</button>
-                <button class="btn btn-sm btn-danger" onclick="window.deleteTerrestrial(${escHtml(JSON.stringify(String(patron.id)))})">🗑️ Delete</button>
-                <button class="btn btn-sm btn-secondary" onclick="window.closePatronModal()" data-i18n="feature.patrons.close">Close</button>
+                <button class="btn btn-sm" data-call="editTerrestrial" data-args="${callArgs((String(patron.id)))}">✏️ Edit</button>
+                <button class="btn btn-sm btn-danger" data-call="deleteTerrestrial" data-args="${callArgs((String(patron.id)))}">🗑️ Delete</button>
+                <button class="btn btn-sm btn-secondary" data-call="closePatronModal" data-i18n="feature.patrons.close">Close</button>
             </div>
         </div>
     `;
@@ -1510,7 +1511,7 @@ window.viewReligion = function(id) {
 
     modal.innerHTML = `
         <div class="modal-content" style="width:90%;max-width:640px;max-height:90vh;overflow-y:auto;padding:1.5rem;border-radius:var(--radius);">
-            <button class="modal-close" onclick="window.closePatronModal()" style="float: inline-end;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text3);">✕</button>
+            <button class="modal-close" data-call="closePatronModal" style="float: inline-end;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text3);">✕</button>
             <div class="patron-detail-header">
                 <span class="patron-detail-icon">${escHtml(safeString(religion.icon || '⛪'))}</span>
                 <h2 style="color:var(--gold);margin:0;">${escHtml(name)}</h2>
@@ -1529,8 +1530,8 @@ window.viewReligion = function(id) {
             ${schism}
             ${regional}
             <div class="patron-detail-actions">
-              <button class="btn btn-sm" onclick="window.editReligion(${escHtml(JSON.stringify(String(religion.id)))})">Edit local reference</button>
-              <button class="btn btn-sm btn-secondary" onclick="window.closePatronModal()" data-i18n="feature.patrons.close">Close</button>
+              <button class="btn btn-sm" data-call="editReligion" data-args="${callArgs((String(religion.id)))}">Edit local reference</button>
+              <button class="btn btn-sm btn-secondary" data-call="closePatronModal" data-i18n="feature.patrons.close">Close</button>
             </div>
         </div>
     `;

@@ -54,12 +54,14 @@ function modulesCommand({ args }) {
         case 'list': sendMessage('module-list', {}); break;
         case 'push':
             if (!modArg) { printSystemMessage('Usage: /modules push <moduleId>'); break; }
-            sendMessage('module-push', { moduleId: modArg });
+            // The server loads, checks and broadcasts the module; a bare
+            // 'module-push' carried no module, so tables got an empty push.
+            sendMessage('module-push-request', { moduleId: modArg });
             printSystemMessage(`📦 Push requested for ${modArg}`);
             break;
         case 'cleanup':
             if (!modArg) { printSystemMessage('Usage: /modules cleanup <moduleId>'); break; }
-            sendMessage('module-cleanup', { moduleId: modArg });
+            sendMessage('module-cleanup-request', { moduleId: modArg });
             printSystemMessage(`🧹 Cleanup requested for ${modArg}`);
             break;
         default: printSystemMessage('Module commands: list, push <id>, cleanup <id>');

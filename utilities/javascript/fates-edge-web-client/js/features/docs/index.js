@@ -486,7 +486,8 @@ export function render(el) {
         <h1 class="page-title" data-i18n="feature.docs.documentLibrary">📄 Document Library</h1>
         <p class="page-sub" data-i18n="feature.docs.browseUploadAndManageYourFateS">Browse, upload, and manage your Fate's Edge documents.</p>
 
-        <p><button class="btn btn-primary" id="doc-reading-guide" data-i18n="feature.docs.readingGuide">🧭 Reading guide — where to start</button></p>
+        <p><button class="btn btn-primary" id="doc-reading-guide" data-i18n="feature.docs.readingGuide">🧭 Reading guide — where to start</button>
+            <a class="btn btn-ghost" href="#about" data-i18n="feature.docs.aboutLink">ℹ️ About Fate's Edge</a></p>
         <!-- Toolbar -->
         <div class="docs-toolbar" style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;padding:0.6rem 0.8rem;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:1rem;">
             <button class="btn btn-sm btn-primary" id="doc-upload-btn" data-i18n="feature.docs.uploadDoc">📤 Upload Doc</button>
@@ -1699,6 +1700,8 @@ export function loadDocument(docPath, preserveTheme = false, anchor = '') {
         if (pdfUrl && !pdfUrl.startsWith('http') && !pdfUrl.startsWith('/')) {
             pdfUrl = '/' + pdfUrl.replace(/^\.?\/+/, '');
         }
+        // Manifest paths become an iframe src and link hrefs: never a script URL.
+        if (!/^(https?:\/\/|\/)/i.test(pdfUrl || '')) pdfUrl = '';
 
         viewer.innerHTML = `
             <div style="display:flex;flex-direction:column;height:100%;min-height:500px;">
@@ -1709,8 +1712,8 @@ export function loadDocument(docPath, preserveTheme = false, anchor = '') {
                         <span class="badge badge-blue" data-i18n="feature.docs.pdf">PDF</span>
                     </div>
                     <div style="display:flex;gap:0.3rem;">
-                        <button class="btn btn-sm btn-primary" onclick="window.open('${escHtml(pdfUrl)}', '_blank')">📤 Open in New Tab</button>
-                        <button class="btn btn-sm btn-secondary" onclick="window.location.href='${escHtml(pdfUrl)}'">💾 Download</button>
+                        <a class="btn btn-sm btn-primary" href="${escHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer">📤 Open in New Tab</a>
+                        <a class="btn btn-sm btn-secondary" href="${escHtml(pdfUrl)}" download>💾 Download</a>
                     </div>
                 </div>
                 <div style="flex:1;min-height:450px;background:var(--bg3);border-radius:var(--radius);overflow:hidden;">
@@ -1749,7 +1752,7 @@ export function loadDocument(docPath, preserveTheme = false, anchor = '') {
                     <p>Could not load document.</p>
                     <p class="text-muted" style="font-size:0.85rem;" data-i18n="feature.docs.theCachedContentAppearsToBeThe">The cached content appears to be the application page, not a document.</p>
                     <p class="text-muted" style="font-size:0.75rem;">Document: ${escHtml(doc.title)}</p>
-                    <button class="btn btn-sm btn-primary" onclick="window.location.reload()" style="margin-top:0.5rem;" data-i18n="feature.docs.reload">🔄 Reload</button>
+                    <button class="btn btn-sm btn-primary" data-call="$reload" style="margin-top:0.5rem;" data-i18n="feature.docs.reload">🔄 Reload</button>
                 </div>
             `;
             titleEl.textContent = i18nText("feature.docs.error", null, "Error");
@@ -1802,7 +1805,7 @@ export function loadDocument(docPath, preserveTheme = false, anchor = '') {
                         <p class="text-muted" style="font-size:0.85rem;" data-i18n="feature.docs.theServerReturnedTheApplicationPageInstead">The server returned the application page instead of the document.</p>
                         <p class="text-muted" style="font-size:0.75rem;">Path: ${escHtml(fetchPath)}</p>
                         <p class="text-muted" style="font-size:0.75rem;" data-i18n="feature.docs.makeSureTheFileExistsInData">Make sure the file exists in /data/docs/ and is accessible.</p>
-                        <button class="btn btn-sm btn-primary" onclick="window.location.reload()" style="margin-top:0.5rem;" data-i18n="feature.docs.reload">🔄 Reload</button>
+                        <button class="btn btn-sm btn-primary" data-call="$reload" style="margin-top:0.5rem;" data-i18n="feature.docs.reload">🔄 Reload</button>
                     </div>
                 `;
                 titleEl.textContent = i18nText("feature.docs.error", null, "Error");
@@ -1835,7 +1838,7 @@ export function loadDocument(docPath, preserveTheme = false, anchor = '') {
                     <p>Could not load document.</p>
                     <p class="text-muted" style="font-size:0.85rem;">${escHtml(err.message)}</p>
                     <p class="text-muted" style="font-size:0.75rem;">Path: ${escHtml(fetchPath)}</p>
-                    <button class="btn btn-sm btn-primary" onclick="location.reload()" style="margin-top:0.5rem;" data-i18n="feature.docs.reload">🔄 Reload</button>
+                    <button class="btn btn-sm btn-primary" data-call="$reload" style="margin-top:0.5rem;" data-i18n="feature.docs.reload">🔄 Reload</button>
                 </div>
             `;
             titleEl.textContent = i18nText("feature.docs.error", null, "Error");

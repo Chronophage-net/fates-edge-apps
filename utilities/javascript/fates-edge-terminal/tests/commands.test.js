@@ -44,3 +44,30 @@ test('no module reaches back up past the layer order except the one lazy disconn
         .flatMap(f => [...fs.readFileSync(path.join(lib, f), 'utf8').matchAll(/require\('\.\/(\w+)'\)\.(\w+)/g)].map(m => `${f}→${m[1]}.${m[2]}`));
     assert.deepEqual(lazy, ['messages.js→connection.disconnect']);
 });
+
+test('/modules push|cleanup ask the server, which loads and checks the module', () => {
+    const WebSocket = require('ws');
+    const sent = [];
+    const saved = { ws: S.ws, connected: S.connected };
+    S.ws = { readyState: WebSocket.OPEN, send: raw => sent.push(JSON.parse(raw)) };
+    S.connected = true;
+    try {
+        capture(() => handleInputLine('/modules push sample-mod'));
+        capture(() => handleInputLine('/modules cleanup sample-mod'));
+        capture(() => handleInputLine('/modules list'));
+    } finally { Object.assign(S, { ws: saved.ws, connected: saved.connected }); }
+    // A bare 'module-push' carried only an id: tables got an empty push.
+    assert.deepEqual(sent.map(m => m.type), ['module-push-request', 'module-cleanup-request', 'module-list']);
+    assert.equal(sent[0].moduleId, 'sample-mod');
+});
+
+test('server replies to /modules and the X-card reach the log', () => {
+    const { handleMessage } = require('../lib/messages');
+    const show = msg => capture(() => handleMessage(msg));
+    assert.match(show({ type: 'module-list-response', modules: [{ id: 'a', name: 'Alpha' }] }), /Loaded modules: Alpha/);
+    assert.match(show({ type: 'module-push-response', success: true, module: { id: 'a', manifest: { name: 'Alpha' } } }), /Pushed Alpha/);
+    assert.match(show({ type: 'module-push-response', error: 'Module not found' }), /Push failed: Module not found/);
+    assert.match(show({ type: 'module-cleanup-response', success: true, moduleId: 'a' }), /Cleanup sent for a/);
+    assert.match(show({ type: 'x-card-raised', from: 'Wren' }), /X-card raised by Wren/);
+    assert.match(show({ type: 'x-card-resumed', from: 'Wren' }), /resumes/);
+});

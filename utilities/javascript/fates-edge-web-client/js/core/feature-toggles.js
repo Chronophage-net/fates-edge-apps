@@ -49,7 +49,13 @@ export const TOGGLEABLE_FEATURES = [
 export const ROLE_LOCKED_FEATURES = [
     'gm-tools',
     'decks',
-    'adventure-manager',   // 👈 NEW
+    'adventure-manager',
+    // Both used to open only inside GM Tools; their own pages keep that
+    // reach (the Travel Planner draws from the GM's decks, and the
+    // Campaign Board holds the GM's plans).
+    'kanban',
+    'travel-planner',
+    'solo',
 ];
 function getDisabledSet() {
     try {

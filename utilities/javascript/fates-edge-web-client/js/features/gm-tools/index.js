@@ -81,20 +81,6 @@ import { threatLine } from '../encounters/workspace.js';
 
 let container = null;
 let activeTab = 'scene';
-let moduleCache = {};          // caches kanban, whiteboard, travel
-let whiteboardData = {
-    notes: [],
-    drawings: [],
-    stickyNotes: []
-};
-let kanbanData = {
-    columns: {
-        todo: { title: '📋 To Do', items: [] },
-        doing: { title: '🔄 Doing', items: [] },
-        done: { title: '✅ Done', items: [] },
-        blocked: { title: '🚫 Blocked', items: [] }
-    }
-};
 let campaignState = {
     activeThreats: [],
     opportunities: [],
@@ -121,8 +107,6 @@ let lastDeckDraw = null; // { kind: 'draw'|'crown'|'omen', count, cards, cardNam
 function loadCampaignData() {
     const saved = getState();
     if (saved.campaign) {
-        whiteboardData = saved.campaign.whiteboard || { notes: [], drawings: [], stickyNotes: [] };
-        kanbanData = saved.campaign.kanban || { columns: { todo: { title: '📋 To Do', items: [] }, doing: { title: '🔄 Doing', items: [] }, done: { title: '✅ Done', items: [] }, blocked: { title: '🚫 Blocked', items: [] } } };
         campaignState = saved.campaign.state || { activeThreats: [], opportunities: [], campaignTimers: [], notes: '', sessionLog: [], sceneTags: [], vttEvents: [] };
         // Campaign timers now live in state.timers (scope 'campaign'); threats and opportunities need ids to link a clock.
         const moved = migrateCampaignTimers(saved);
@@ -134,8 +118,6 @@ function loadCampaignData() {
 function saveCampaignData() {
     const saved = getState();
     if (!saved.campaign) saved.campaign = {};
-    saved.campaign.whiteboard = whiteboardData;
-    saved.campaign.kanban = kanbanData;
     saved.campaign.state = campaignState;
     saveState();
 }
@@ -198,7 +180,7 @@ function renderCurrentAdventurePanel() {
             <div class="panel">
                 <h3 class="panel-title" data-i18n="feature.gm-tools.currentAdventure">📖 Current Adventure</h3>
                 <p class="text-muted mt-1" data-i18n="feature.gm-tools.noAdventureIsCurrentlyActiveStartOne">No adventure is currently active. Start one from Adventure Manager.</p>
-                <button class="btn btn-sm btn-secondary mt-1" onclick="window.openAdventureManager()" data-i18n="feature.gm-tools.openAdventureManager">📖 Open Adventure Manager</button>
+                <button class="btn btn-sm btn-secondary mt-1" data-call="openAdventureManager" data-i18n="feature.gm-tools.openAdventureManager">📖 Open Adventure Manager</button>
             </div>
         `;
     }
@@ -218,13 +200,13 @@ function renderCurrentAdventurePanel() {
                 <div class="text-sm mt-1"><span class="text-muted" data-i18n="feature.gm-tools.act">Act:</span> ${escHtml(act.title)}</div>
                 <div class="text-sm"><span class="text-muted" data-i18n="feature.gm-tools.scene">Scene:</span> ${escHtml(scene.title)}</div>
                 <div class="flex gap-1 mt-2 flex-wrap">
-                    <button class="btn btn-sm btn-danger" onclick="window.gmStartSceneEncounter()">⚔️ ${scene.encounterId ? 'Resume' : 'Start'} Encounter</button>
-                    ${!scene.completed ? `<button class="btn btn-sm btn-primary" onclick="window.gmCompleteScene()" data-i18n="feature.gm-tools.completeScene">✓ Complete Scene</button>` : `<span class="badge badge-gold" data-i18n="feature.gm-tools.sceneComplete">✅ Scene Complete</span>`}
-                    <button class="btn btn-sm btn-secondary" onclick="window.openAdventureManager()" data-i18n="feature.gm-tools.fullDetails">📖 Full Details</button>
+                    <button class="btn btn-sm btn-danger" data-call="gmStartSceneEncounter">⚔️ ${scene.encounterId ? 'Resume' : 'Start'} Encounter</button>
+                    ${!scene.completed ? `<button class="btn btn-sm btn-primary" data-call="gmCompleteScene" data-i18n="feature.gm-tools.completeScene">✓ Complete Scene</button>` : `<span class="badge badge-gold" data-i18n="feature.gm-tools.sceneComplete">✅ Scene Complete</span>`}
+                    <button class="btn btn-sm btn-secondary" data-call="openAdventureManager" data-i18n="feature.gm-tools.fullDetails">📖 Full Details</button>
                 </div>
             ` : `
                 <p class="text-muted mt-1" data-i18n="feature.gm-tools.thisAdventureHasNoScenesDefinedYet">This adventure has no scenes defined yet.</p>
-                <button class="btn btn-sm btn-secondary mt-1" onclick="window.openAdventureManager()" data-i18n="feature.gm-tools.openAdventureManager">📖 Open Adventure Manager</button>
+                <button class="btn btn-sm btn-secondary mt-1" data-call="openAdventureManager" data-i18n="feature.gm-tools.openAdventureManager">📖 Open Adventure Manager</button>
             `}
         </div>
     `;
@@ -251,7 +233,7 @@ function renderAdventureIntelPanel(adventure) {
                     <div style="font-size:0.7rem;padding:0.25rem 0;border-bottom:1px solid var(--border);">
                         <div class="flex-between">
                             <span style="color:var(--gold);font-weight:600;">${escHtml(k.subject || 'Unknown')}</span>
-                            <span class="${k.revealed ? 'badge badge-green' : 'badge'}" style="cursor:pointer;font-size:0.6rem;" onclick="window.gmToggleKnowledgeRevealed('${escHtml(k.id || '')}')" title="Click to mark ${k.revealed ? 'hidden' : 'revealed'}">${k.revealed ? '👁️ Revealed' : '🙈 Hidden'}</span>
+                            <span class="${k.revealed ? 'badge badge-green' : 'badge'}" style="cursor:pointer;font-size:0.6rem;" data-call="gmToggleKnowledgeRevealed" data-args="${callArgs(String(k.id || ''))}" title="Click to mark ${k.revealed ? 'hidden' : 'revealed'}">${k.revealed ? '👁️ Revealed' : '🙈 Hidden'}</span>
                         </div>
                         <div style="color:var(--text2);font-size:0.68rem;margin-top:0.1rem;">${escHtml(k.gm || '')}</div>
                         ${k.revealCondition ? `<div style="color:var(--text3);font-size:0.62rem;margin-top:0.1rem;">⤷ Reveals when: ${escHtml(k.revealCondition)}</div>` : ''}
@@ -495,7 +477,7 @@ function renderNPC(npc) {
             ${npc.epithet ? `<em class="text-muted">“${escHtml(npc.epithet)}”</em>` : ''}
             <div class="text-sm mt-1"><span class="text-muted" data-i18n="feature.gm-tools.motivation">🎯 Motivation:</span> ${escHtml(npc.motivation)}</div>
             <div class="text-sm"><span class="text-muted" data-i18n="feature.gm-tools.complication">⚡ Complication:</span> ${escHtml(npc.complication)}</div>
-            <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" onclick="window.gmSaveQuickGenToAdventure()" data-i18n="feature.gm-tools.saveToAdventure">📌 Save to Adventure</button>
+            <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" data-call="gmSaveQuickGenToAdventure" data-i18n="feature.gm-tools.saveToAdventure">📌 Save to Adventure</button>
         </div>
     `;
 }
@@ -507,7 +489,7 @@ function renderLocation(loc) {
             <div class="text-sm text-muted">Region: ${escHtml(loc.region)}</div>
             <div class="text-sm mt-1"><span class="text-muted" data-i18n="feature.gm-tools.place">Place:</span> ${escHtml(loc.place)}</div>
             <div class="text-sm"><span class="text-muted" data-i18n="feature.gm-tools.leverage">Leverage:</span> ${escHtml(loc.leverage)}</div>
-            <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" onclick="window.gmSaveQuickGenToAdventure()" data-i18n="feature.gm-tools.saveToAdventure">📌 Save to Adventure</button>
+            <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" data-call="gmSaveQuickGenToAdventure" data-i18n="feature.gm-tools.saveToAdventure">📌 Save to Adventure</button>
         </div>
     `;
 }
@@ -517,7 +499,7 @@ function renderRumor(rumor) {
         <div class="flex flex-col gap-1">
             <div class="text-sm italic">“${escHtml(rumor.text)}”</div>
             <div class="text-xs text-muted">Region: ${escHtml(rumor.region)}</div>
-            <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" onclick="window.gmSaveQuickGenToAdventure()" data-i18n="feature.gm-tools.saveToAdventureNotes">📌 Save to Adventure Notes</button>
+            <button class="btn btn-xs btn-primary mt-1" style="align-self:flex-start;" data-call="gmSaveQuickGenToAdventure" data-i18n="feature.gm-tools.saveToAdventureNotes">📌 Save to Adventure Notes</button>
         </div>
     `;
 }
@@ -675,7 +657,15 @@ function render(el) {
         <div class="gm-tools-modern-layout flex flex-col gap-2">
             <header class="gm-tools-header">
                 <h1 class="page-title" data-i18n="feature.gm-tools.gmTools">⚙️ GM Tools</h1>
-                <p class="page-sub" data-i18n="feature.gm-tools.manageScenesCampaignTrackingWhiteboardKanbanBoard">Manage scenes, campaign tracking, whiteboard, Kanban board, and journey planning.</p>
+                <p class="page-sub" data-i18n="feature.gm-tools.runTheCurrentScene">Run the current scene: Story Beats, consequences, campaign threats and the session log.</p>
+                <nav class="gm-page-links flex gap-1 flex-wrap mt-1" aria-label="Related pages" data-i18n-attr="aria-label:feature.gm-tools.relatedPages">
+                    <a class="btn btn-xs btn-ghost" href="#timers" data-i18n="feature.gm-tools.link.timers">⏱️ Timers</a>
+                    <a class="btn btn-xs btn-ghost" href="#decks" data-i18n="feature.gm-tools.link.decks">🃏 Decks</a>
+                    <a class="btn btn-xs btn-ghost" href="#kanban" data-i18n="feature.gm-tools.link.kanban">📋 Campaign Board</a>
+                    <a class="btn btn-xs btn-ghost" href="#travel-planner" data-i18n="feature.gm-tools.link.travel">🗺️ Travel Planner</a>
+                    <a class="btn btn-xs btn-ghost" href="#whiteboard" data-i18n="feature.gm-tools.link.whiteboard">✏️ Whiteboard</a>
+                    <a class="btn btn-xs btn-ghost" href="#adventure-manager" data-i18n="feature.gm-tools.link.adventures">🤺 Adventure Manager</a>
+                </nav>
                 ${isViewOnly ? `<div class="text-muted text-sm" style="color:var(--gold);">👁️ View-only mode: ${reason === 'gm-only' ? 'Only the GM can access these tools.' : 'You have hidden this feature from your sidebar.'}</div>` : ''}
                 <div class="flex gap-1 flex-center flex-wrap mt-1">
                     <span class="text-sm text-muted" data-i18n="feature.gm-tools.region">📍 Region:</span>
@@ -686,18 +676,15 @@ function render(el) {
                 </div>
             </header>
 
-            <div class="flex gap-1 flex-center flex-wrap" style="border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
-                <button class="btn btn-sm btn-gold gm-tab active" data-view="scene" data-i18n="feature.gm-tools.scene_1np1h">🎬 Scene</button>
-                <button class="btn btn-sm btn-secondary gm-tab" data-view="kanban" data-i18n="feature.gm-tools.kanban">📋 Kanban</button>
-                <button class="btn btn-sm btn-secondary gm-tab" data-view="whiteboard" data-i18n="feature.gm-tools.whiteboard">✏️ Whiteboard</button>
-                <button class="btn btn-sm btn-secondary gm-tab" data-view="campaign" data-i18n="feature.gm-tools.campaign">🏛️ Campaign</button>
-                <button class="btn btn-sm btn-secondary gm-tab" data-view="consequences" data-i18n="feature.gm-tools.consequences">🃏 Consequences</button>
-                <button class="btn btn-sm btn-secondary gm-tab" data-view="travel" data-i18n="feature.gm-tools.travel">🗺️ Travel</button>
-                <button class="btn btn-sm btn-secondary gm-tab" data-view="session" data-i18n="feature.gm-tools.session">🎥 Session</button>
+            <div class="gm-tablist flex gap-1 flex-center flex-wrap" role="tablist" aria-label="GM Tools sections" data-i18n-attr="aria-label:feature.gm-tools.sections" style="border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
+                <button type="button" role="tab" id="gm-tab-scene" class="btn btn-sm ${activeTab === 'scene' ? 'btn-gold active' : 'btn-secondary'} gm-tab" data-view="scene" aria-selected="${activeTab === 'scene'}" aria-controls="gm-view-container" tabindex="${activeTab === 'scene' ? 0 : -1}" data-i18n="feature.gm-tools.scene_1np1h">🎬 Scene</button>
+                <button type="button" role="tab" id="gm-tab-campaign" class="btn btn-sm ${activeTab === 'campaign' ? 'btn-gold active' : 'btn-secondary'} gm-tab" data-view="campaign" aria-selected="${activeTab === 'campaign'}" aria-controls="gm-view-container" tabindex="${activeTab === 'campaign' ? 0 : -1}" data-i18n="feature.gm-tools.campaign">🏛️ Campaign</button>
+                <button type="button" role="tab" id="gm-tab-consequences" class="btn btn-sm ${activeTab === 'consequences' ? 'btn-gold active' : 'btn-secondary'} gm-tab" data-view="consequences" aria-selected="${activeTab === 'consequences'}" aria-controls="gm-view-container" tabindex="${activeTab === 'consequences' ? 0 : -1}" data-i18n="feature.gm-tools.consequences">🃏 Consequences</button>
+                <button type="button" role="tab" id="gm-tab-session" class="btn btn-sm ${activeTab === 'session' ? 'btn-gold active' : 'btn-secondary'} gm-tab" data-view="session" aria-selected="${activeTab === 'session'}" aria-controls="gm-view-container" tabindex="${activeTab === 'session' ? 0 : -1}" data-i18n="feature.gm-tools.session">🎥 Session</button>
             </div>
 
-            <div id="gm-view-container" class="flex flex-col gap-2">
-                ${renderView('scene')}
+            <div id="gm-view-container" class="flex flex-col gap-2" role="tabpanel" aria-labelledby="gm-tab-${activeTab}" tabindex="0">
+                ${renderView(activeTab)}
             </div>
         </div>
     `;
@@ -728,11 +715,8 @@ function renderView(view) {
     loadCampaignData();
     switch(view) {
         case 'scene': return renderSceneView();
-        case 'kanban': return renderKanbanView();
-        case 'whiteboard': return renderWhiteboardView();
         case 'campaign': return renderCampaignView();
         case 'consequences': return renderConsequencesView();
-        case 'travel': return renderTravelView();
         case 'session': return renderSessionView();
         default: return renderSceneView();
     }
@@ -950,13 +934,10 @@ function renderSceneView() {
                 <h3 class="panel-title" data-i18n="feature.gm-tools.quickActions">⚡ Quick Actions</h3>
                 <div class="grid-2 mt-1">
                     <button class="btn btn-secondary" data-gm-action="end-scene" title="${escHtml(LS('endSceneTitle', 'Boons down to 2, once-per-scene talents back, up to 4 SB carried over'))}" ${isViewOnly ? 'disabled' : ''}>${escHtml(LS('endScene', '🎬 End the scene'))}</button>
-                    <button class="btn btn-utility" onclick="window.resetAllTimers()" ${isViewOnly ? 'disabled' : ''}>⏱️ Reset Timers</button>
-                    <button class="btn btn-secondary" onclick="window.newSession()" ${isViewOnly ? 'disabled' : ''}>📦 New Session</button>
-                    <button class="btn btn-secondary" onclick="window.openCombatTracker()" ${isViewOnly ? 'disabled' : ''}>⚔️ Combat Tracker</button>
-                    <button class="btn btn-secondary" onclick="window.openKanban()" data-i18n="feature.gm-tools.kanbanBoard">📋 Kanban Board</button>
-                    <button class="btn btn-secondary" onclick="window.openWhiteboard()" data-i18n="feature.gm-tools.whiteboard">✏️ Whiteboard</button>
-                    <button class="btn btn-secondary" onclick="window.openCrownSpread()" data-i18n="feature.gm-tools.crownSpread">👑 Crown Spread</button>
-                    <button class="btn btn-secondary" onclick="window.openTravelPlanner()" data-i18n="feature.gm-tools.travelPlanner">🗺️ Travel Planner</button>
+                    <button class="btn btn-utility" data-call="resetAllTimers" ${isViewOnly ? 'disabled' : ''}>⏱️ Reset Timers</button>
+                    <button class="btn btn-secondary" data-call="newSession" ${isViewOnly ? 'disabled' : ''}>📦 New Session</button>
+                    <button class="btn btn-secondary" data-call="openCombatTracker" ${isViewOnly ? 'disabled' : ''}>⚔️ Combat Tracker</button>
+                    <button class="btn btn-secondary" data-call="openCrownSpread" data-i18n="feature.gm-tools.crownSpread">👑 Crown Spread</button>
                 </div>
             </div>
 
@@ -1063,7 +1044,7 @@ function renderSceneTimersPanel(isViewOnly) {
         <div class="panel">
             <div class="flex-between">
                 <h3 class="panel-title">${escHtml(LS('clocks', '⏱️ Clocks in play'))}</h3>
-                <button class="btn btn-sm btn-primary" onclick="window.addTimerFromScene()" ${dis}>${escHtml(LS('addTimer', '+ Add Timer'))}</button>
+                <button class="btn btn-sm btn-primary" data-call="addTimerFromScene" ${dis}>${escHtml(LS('addTimer', '+ Add Timer'))}</button>
             </div>
             ${clocks.length > TIMER_LOAD ? `<p class="text-xs" style="color:var(--orange);">⚠️ ${escHtml(LS('tooMany', 'More than {{value0}} clocks in play. Shelve the ones not in this scene.', { value0: TIMER_LOAD }))}</p>` : ''}
             ${clocks.length === 0 ? `<p class="text-muted mt-1">${escHtml(LS('noClocks', 'No clocks in play.'))}</p>` : `
@@ -1098,7 +1079,7 @@ function renderSceneEncountersPanel(isViewOnly) {
         <div class="panel">
             <div class="flex-between">
                 <h3 class="panel-title">${escHtml(LS('encounters', '⚔️ Encounters in play'))}</h3>
-                <button class="btn btn-sm btn-primary" onclick="window.addEncounterFromScene()" ${dis}>${escHtml(LS('addEncounter', '+ Add Encounter'))}</button>
+                <button class="btn btn-sm btn-primary" data-call="addEncounterFromScene" ${dis}>${escHtml(LS('addEncounter', '+ Add Encounter'))}</button>
             </div>
             ${list.length === 0 ? `<p class="text-muted mt-1">${escHtml(LS('noEncounters', 'Nothing in play.'))}</p>` : `
                 <div class="flex flex-col gap-1 mt-1">
@@ -1210,60 +1191,6 @@ function handleSceneAction(e) {
 }
 
 // ============================================================
-// KANBAN VIEW
-// ============================================================
-
-function renderKanbanView() {
-    const columns = kanbanData.columns;
-    return `
-        <div class="kanban-view">
-            <div class="panel">
-                <div class="flex-between">
-                    <h3 class="panel-title" data-i18n="feature.gm-tools.campaignKanban">📋 Campaign Kanban</h3>
-                    <button class="btn btn-sm btn-primary" onclick="window.gmAddKanbanItem()" data-i18n="feature.gm-tools.addItem">+ Add Item</button>
-                </div>
-                <div class="grid-2 mt-1">
-                    ${Object.entries(columns).filter(([key, col]) => /^[\w-]+$/.test(key) && Array.isArray(col?.items)).map(([key, col]) => `
-                        <div class="panel" data-column="${key}" style="background:var(--bg3); min-height: 150px;">
-                            <div class="panel-title text-sm">${escHtml(col.title || key)}</div>
-                            <div class="flex flex-col gap-1 mt-1">
-                                ${col.items.length === 0 ? '<p class="text-muted text-xs">Empty</p>' : ''}
-                                ${col.items.map((item, idx) => `
-                                    <div class="panel" data-column="${key}" data-index="${idx}" style="padding: 0.5rem; background: var(--bg2); border-inline-start: 3px solid var(--gold);">
-                                        <div class="text-sm font-bold">${escHtml(item.title)}</div>
-                                        ${item.description ? `<div class="text-xs text-muted mt-1">${escHtml(item.description)}</div>` : ''}
-                                        <div class="flex gap-1 mt-1 flex-center">
-                                            <button class="btn btn-xs btn-ghost" onclick="window.gmMoveKanbanItem('${key}', ${idx}, -1)">←</button>
-                                            <button class="btn btn-xs btn-ghost" onclick="window.gmMoveKanbanItem('${key}', ${idx}, 1)">→</button>
-                                            <button class="btn btn-xs btn-danger ml-auto" onclick="window.gmRemoveKanbanItem('${key}', ${idx})">✕</button>
-                                        </div>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-// ============================================================
-// WHITEBOARD VIEW
-// ============================================================
-
-function renderWhiteboardView() {
-    return `
-        <div class="panel flex-center" style="min-height: 200px;">
-            <div class="text-center">
-                <div style="font-size:2rem;margin-bottom:0.5rem;">⏳</div>
-                <p class="text-muted" data-i18n="feature.gm-tools.loadingWhiteboard">Loading whiteboard...</p>
-            </div>
-        </div>
-    `;
-}
-
-// ============================================================
 // CAMPAIGN VIEW
 // ============================================================
 
@@ -1316,7 +1243,7 @@ function renderCampaignView() {
             <div class="panel">
                 <h3 class="panel-title" data-i18n="feature.gm-tools.campaignNotes">📝 Campaign Notes</h3>
                 <textarea id="campaign-notes" rows="4" class="mt-1" aria-label="${escHtml(LC('notesLabel', 'Campaign notes'))}">${escHtml(campaign.notes || '')}</textarea>
-                <button class="btn btn-sm btn-primary mt-1" onclick="window.saveCampaignNotes()" data-i18n="feature.gm-tools.saveNotes">💾 Save Notes</button>
+                <button class="btn btn-sm btn-primary mt-1" data-call="saveCampaignNotes" data-i18n="feature.gm-tools.saveNotes">💾 Save Notes</button>
             </div>
 
             <div class="grid-2">
@@ -1364,8 +1291,8 @@ function renderCampaignView() {
                 <div class="flex-between">
                     <h3 class="panel-title" data-i18n="feature.gm-tools.sessionLog">📋 Session Log</h3>
                     <div class="flex gap-1">
-                        <button class="btn btn-sm btn-secondary" onclick="window.copySessionLog()" data-i18n="feature.gm-tools.copy">📋 Copy</button>
-                        <button class="btn btn-sm btn-danger" onclick="window.clearSessionLog()" data-i18n="feature.gm-tools.clear">🗑️ Clear</button>
+                        <button class="btn btn-sm btn-secondary" data-call="copySessionLog" data-i18n="feature.gm-tools.copy">📋 Copy</button>
+                        <button class="btn btn-sm btn-danger" data-call="clearSessionLog" data-i18n="feature.gm-tools.clear">🗑️ Clear</button>
                     </div>
                 </div>
                 <div id="session-log-container" class="mt-1 panel" style="max-height:250px; overflow-y:auto; background:var(--bg2); padding: 0.5rem; font-family: var(--font-code); font-size: 0.85rem;">
@@ -1484,7 +1411,7 @@ function deckResultHtml() {
                     ${d.clocksMade
                         ? `<span class="text-sm text-muted">${escHtml(LQ('clocksMade', '⏱ Foreshadow Timers made. They are on the Campaign tab.'))}</span>`
                         : `<button type="button" class="btn btn-sm btn-primary" data-gm-action="deck-foreshadow">⏱ ${escHtml(LQ('makeForeshadow', 'Make Foreshadow Timers ({{value0}} × 4) and the Campaign Timer (8)', { value0: (d.foreshadow || []).length }))}</button>`}
-                    <button type="button" class="btn btn-sm btn-gold" onclick="window.gmBuildAdventureFromCrownSpread()" data-i18n="feature.gm-tools.buildAdventureFromThisReading">📖 Build Adventure from this Reading</button>
+                    <button type="button" class="btn btn-sm btn-gold" data-call="gmBuildAdventureFromCrownSpread" data-i18n="feature.gm-tools.buildAdventureFromThisReading">📖 Build Adventure from this Reading</button>
                 </div>` : ''}
         </div>`;
 }
@@ -1646,22 +1573,6 @@ function ackCue(key) {
 }
 
 // ============================================================
-// TRAVEL VIEW
-// ============================================================
-
-function renderTravelView() {
-    return `
-        <div class="panel flex-center" style="min-height: 200px;">
-            <div class="text-center">
-                <div style="font-size:2rem;margin-bottom:0.5rem;">⏳</div>
-                <p class="text-muted" data-i18n="feature.gm-tools.loadingTravelPlanner">Loading travel planner...</p>
-                <button class="btn btn-sm btn-primary mt-2" onclick="window.loadTravelPlanner()" data-i18n="feature.gm-tools.load">🔄 Load</button>
-            </div>
-        </div>
-    `;
-}
-
-// ============================================================
 // SESSION VIEW
 // ============================================================
 
@@ -1776,45 +1687,6 @@ function clearSessionData() {
 }
 
 // ============================================================
-// MODULE LOADERS
-// ============================================================
-
-async function loadKanbanModule(containerEl) {
-    try {
-        if (moduleCache.kanban) return moduleCache.kanban.render(containerEl);
-        const module = await import('@features/kanban/index.js');
-        moduleCache.kanban = module;
-        module.render(containerEl);
-    } catch (e) {
-        containerEl.innerHTML = `<div class="panel"><h3 class="panel-title" data-i18n="feature.gm-tools.kanbanBoard">📋 Kanban Board</h3><p class="text-muted" style="color:var(--red);">Error loading: ${e.message}</p><button class="btn btn-sm btn-primary mt-1" onclick="window.loadKanban()" data-i18n="feature.gm-tools.retry">🔄 Retry</button></div>`;
-    }
-}
-
-async function loadWhiteboardModule(containerEl) {
-    try {
-        if (moduleCache.whiteboard) return moduleCache.whiteboard.render(containerEl);
-        const module = await import('@features/whiteboard/index.js');
-        moduleCache.whiteboard = module;
-        module.render(containerEl);
-    } catch (e) {
-        containerEl.innerHTML = `<div class="panel"><h3 class="panel-title" data-i18n="feature.gm-tools.whiteboard">✏️ Whiteboard</h3><p class="text-muted" style="color:var(--red);">Error loading: ${e.message}</p><button class="btn btn-sm btn-primary mt-1" onclick="window.loadWhiteboard()" data-i18n="feature.gm-tools.retry">🔄 Retry</button></div>`;
-    }
-}
-
-async function loadTravelPlannerModule(containerEl) {
-    try {
-        if (moduleCache.travel && moduleCache.travel.render) return moduleCache.travel.render(containerEl);
-        const module = await import('@features/travel-planner/index.js');
-        moduleCache.travel = module;
-        if (module.render) module.render(containerEl);
-        else if (module.default?.render) module.default.render(containerEl);
-        else containerEl.innerHTML = `<div class="panel"><h3 class="panel-title" data-i18n="feature.gm-tools.travelPlanner">🗺️ Travel Planner</h3><p class="text-muted" data-i18n="feature.gm-tools.renderFunctionNotFound">Render function not found.</p></div>`;
-    } catch (e) {
-        containerEl.innerHTML = `<div class="panel"><h3 class="panel-title" data-i18n="feature.gm-tools.travelPlanner">🗺️ Travel Planner</h3><p class="text-muted" style="color:var(--red);">Error loading: ${e.message}</p><button class="btn btn-sm btn-primary mt-1" onclick="window.loadTravelPlanner()" data-i18n="feature.gm-tools.retry">🔄 Retry</button></div>`;
-    }
-}
-
-// ============================================================
 // CONSEQUENCES VIEW EVENTS
 // ============================================================
 
@@ -1909,42 +1781,6 @@ function attachConsequencesEvents() {
 window.sceneEndTrimBoons = sceneEndTrimBoons;
 window.resetAllTimers = resetAllTimers;
 window.newSession = newSession;
-
-// ─── Robust tab loaders: directly load the module into the container ───
-window.openKanban = function() {
-    const containerEl = document.getElementById('gm-view-container');
-    if (!containerEl) return;
-    activeTab = 'kanban';
-    loadKanbanModule(containerEl).then(() => {
-        document.querySelectorAll('.gm-tab').forEach(t => t.classList.replace('btn-gold', 'btn-secondary'));
-        document.querySelector('.gm-tab[data-view="kanban"]')?.classList.replace('btn-secondary', 'btn-gold');
-    });
-};
-
-window.openWhiteboard = function() {
-    const containerEl = document.getElementById('gm-view-container');
-    if (!containerEl) return;
-    activeTab = 'whiteboard';
-    loadWhiteboardModule(containerEl).then(() => {
-        document.querySelectorAll('.gm-tab').forEach(t => t.classList.replace('btn-gold', 'btn-secondary'));
-        document.querySelector('.gm-tab[data-view="whiteboard"]')?.classList.replace('btn-secondary', 'btn-gold');
-    });
-};
-
-window.openTravelPlanner = function() {
-    const containerEl = document.getElementById('gm-view-container');
-    if (!containerEl) return;
-    activeTab = 'travel';
-    loadTravelPlannerModule(containerEl).then(() => {
-        document.querySelectorAll('.gm-tab').forEach(t => t.classList.replace('btn-gold', 'btn-secondary'));
-        document.querySelector('.gm-tab[data-view="travel"]')?.classList.replace('btn-secondary', 'btn-gold');
-    });
-};
-
-// Legacy loader functions (kept for backward compatibility)
-window.loadTravelPlanner = function() { window.openTravelPlanner(); };
-window.loadKanban = function() { window.openKanban(); };
-window.loadWhiteboard = function() { window.openWhiteboard(); };
 
 // 👇 NEW: jump to the Adventure Manager tab — same hash-navigation
 // pattern already used elsewhere in this app (e.g. "Open Whiteboard"
@@ -2096,38 +1932,6 @@ window.completeTimer = function(id) {
     }
 };
 
-window.gmAddKanbanItem = function() {
-    const title = prompt(i18nText("feature.gm-tools.enterItemTitle", null, "Enter item title:"));
-    if (!title) return;
-    const description = prompt(i18nText("feature.gm-tools.enterDescriptionOptional", null, "Enter description (optional):")) || '';
-    const column = prompt(i18nText("feature.gm-tools.selectColumnTodoDoingDoneBlocked", null, "Select column (todo/doing/done/blocked):"), 'todo') || 'todo';
-    if (!kanbanData.columns[column]) return showToast(i18nText("feature.gm-tools.invalidColumn", null, "Invalid column"), 'error');
-    kanbanData.columns[column].items.push({ title, description });
-    saveCampaignData();
-    refreshView();
-    showToast(i18nText("feature.gm-tools.addedValueToValue", { value0: title, value1: column }, "📋 Added \"{{value0}}\" to {{value1}}"), 'success');
-};
-
-window.gmMoveKanbanItem = function(column, index, direction) {
-    const cols = ['todo', 'doing', 'done', 'blocked'];
-    const newIdx = cols.indexOf(column) + direction;
-    if (newIdx < 0 || newIdx >= cols.length) return showToast(i18nText("feature.gm-tools.cannotMoveFurther", null, "Cannot move further"), 'warning');
-    const targetCol = cols[newIdx];
-    const item = kanbanData.columns[column].items[index];
-    kanbanData.columns[column].items.splice(index, 1);
-    kanbanData.columns[targetCol].items.push(item);
-    saveCampaignData();
-    refreshView();
-    showToast(i18nText("feature.gm-tools.movedToValue", { value0: targetCol }, "📋 Moved to {{value0}}"), 'success');
-};
-
-window.gmRemoveKanbanItem = function(column, index) {
-    if (!confirm(i18nText("feature.gm-tools.removeThisItem", null, "Remove this item?"))) return;
-    kanbanData.columns[column].items.splice(index, 1);
-    saveCampaignData();
-    refreshView();
-};
-
 window.saveCampaignNotes = function() {
     const notes = document.getElementById('campaign-notes')?.value;
     if (notes !== undefined) {
@@ -2229,16 +2033,8 @@ function refreshView() {
     
     loadCampaignData();
     
-    if (activeTab === 'kanban') loadKanbanModule(containerEl);
-    else if (activeTab === 'whiteboard') loadWhiteboardModule(containerEl);
-    else if (activeTab === 'travel') loadTravelPlannerModule(containerEl);
-    else {
-        containerEl.innerHTML = renderView(activeTab);
-        attachEvents();
-        if (activeTab === 'consequences') attachConsequencesEvents();
-        if (activeTab === 'session') attachSessionEvents();
-        if (activeTab === 'scene') attachSoundboardEvents();
-    }
+    containerEl.innerHTML = renderView(activeTab);
+    attachEvents();
 }
 
 // attachEvents() runs on the initial render AND after every tab switch
@@ -2250,35 +2046,47 @@ function refreshView() {
 // two document-level listeners at the bottom, which survive everything.
 let documentLevelEventsBound = false;
 
-function attachEvents() {
-    document.querySelectorAll('.gm-tab').forEach(tab => {
-        // Per-element, not a module flag: a full render() rebuilds these
-        // buttons, and fresh buttons do need binding.
-        if (tab.dataset.gmTabBound === '1') return;
-        tab.dataset.gmTabBound = '1';
-        tab.addEventListener('click', async () => {
-            document.querySelectorAll('.gm-tab').forEach(t => t.classList.replace('btn-gold', 'btn-secondary'));
-            tab.classList.replace('btn-secondary', 'btn-gold');
-            
-            const view = tab.dataset.view;
-            const containerEl = document.getElementById('gm-view-container');
-            if (!containerEl) return;
-            
-            activeTab = view;
-            
-            if (view === 'kanban') await loadKanbanModule(containerEl);
-            else if (view === 'whiteboard') await loadWhiteboardModule(containerEl);
-            else if (view === 'travel') await loadTravelPlannerModule(containerEl);
-            else {
-                containerEl.innerHTML = renderView(view);
-                attachEvents();
-                if (view === 'consequences') attachConsequencesEvents();
-                if (view === 'session') attachSessionEvents();
-                if (view === 'scene') attachSoundboardEvents();
-            }
-        });
+function selectGmTab(view) {
+    const containerEl = document.getElementById('gm-view-container');
+    if (!containerEl) return;
+    document.querySelectorAll('.gm-tab').forEach(t => {
+        const on = t.dataset.view === view;
+        t.classList.toggle('btn-gold', on);
+        t.classList.toggle('active', on);
+        t.classList.toggle('btn-secondary', !on);
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
     });
-    
+    containerEl.setAttribute('aria-labelledby', `gm-tab-${view}`);
+    activeTab = view;
+    containerEl.innerHTML = renderView(view);
+    attachEvents();
+}
+
+function attachEvents() {
+    const tablist = document.querySelector('.gm-tablist');
+    // Per-element, not a module flag: a full render() rebuilds the tablist,
+    // and a fresh one does need binding.
+    if (tablist && tablist.dataset.gmTabBound !== '1') {
+        tablist.dataset.gmTabBound = '1';
+        tablist.addEventListener('click', e => {
+            const tab = e.target.closest('.gm-tab');
+            if (tab) selectGmTab(tab.dataset.view);
+        });
+        // WAI-ARIA tabs pattern: arrows move between tabs, Home/End jump.
+        tablist.addEventListener('keydown', e => {
+            const tabs = [...tablist.querySelectorAll('.gm-tab')];
+            const i = tabs.indexOf(document.activeElement);
+            if (i < 0) return;
+            const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+            if (next === undefined) return;
+            e.preventDefault();
+            const tab = tabs[(next + tabs.length) % tabs.length];
+            selectGmTab(tab.dataset.view);
+            tab.focus();
+        });
+    }
+
     if (activeTab === 'consequences') attachConsequencesEvents();
     if (activeTab === 'session') attachSessionEvents();
     if (activeTab === 'scene') attachSoundboardEvents();
@@ -2396,7 +2204,6 @@ function refresh() {
 function destroy() {
     container = null;
     saveCampaignData();
-    moduleCache = {};
 }
 
 

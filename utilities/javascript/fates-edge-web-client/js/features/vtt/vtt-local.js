@@ -47,6 +47,7 @@ import {
 } from './vtt-core.js';
 import { initVoice, toggleMute, getVoiceStatus, cleanupVoice, getActiveVoiceClients, getVoiceClient, onVoiceClientsChanged } from './voice.js';
 import { renderCombatActions, resetCombatScene } from './combat-actions.js';
+import { callArgs } from '@core/inline-actions.js';
 
 // ============================================================
 // STATE
@@ -497,7 +498,7 @@ export function render(el) {
       <h1 class="page-title">
         💬 VTT – Live Table
         <span class="mode-indicator vtt-stat-pill local">📡 Local</span>
-        <button class="btn btn-sm btn-ghost" onclick="window.location.hash='whiteboard'" title="Open Whiteboard" data-i18n-attr="title:feature.vtt.vtt-local.openWhiteboard" data-i18n="feature.vtt.vtt-local.whiteboard">✏️ Whiteboard</button>
+        <button class="btn btn-sm btn-ghost" data-call="$nav" data-args="${callArgs('whiteboard')}" title="Open Whiteboard" data-i18n-attr="title:feature.vtt.vtt-local.openWhiteboard" data-i18n="feature.vtt.vtt-local.whiteboard">✏️ Whiteboard</button>
       </h1>
       <p class="page-sub" data-i18n="feature.vtt.vtt-local.chatPartyStatusQuickDieRollerAnd">Chat, party status, quick die roller, and scene timers all in one view.</p>
     </div>
@@ -610,7 +611,7 @@ export function render(el) {
           <div class="vtt-panel vtt-card">
             <div class="vtt-card-header">
               <span class="vtt-card-title" style="font-size:1.05rem;" data-i18n="feature.vtt.vtt-local.combatTracker">🗡️ Combat Tracker</span>
-              <button class="btn btn-sm btn-ghost" onclick="window.location.hash='encounters'" title="Open full Encounters tracker" data-i18n-attr="title:feature.vtt.vtt-local.openFullEncountersTracker">↗️</button>
+              <button class="btn btn-sm btn-ghost" data-call="$nav" data-args="${callArgs('encounters')}" title="Open full Encounters tracker" data-i18n-attr="title:feature.vtt.vtt-local.openFullEncountersTracker">↗️</button>
             </div>
             <div id="vtt-mini-tracker-body" style="min-height:2rem;"></div>
           </div>

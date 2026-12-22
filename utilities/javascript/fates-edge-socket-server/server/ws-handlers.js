@@ -483,9 +483,13 @@ function setupWSS(wss, appConfig) {
                     case 'x-card-resumed':
                     case 'operation':
                     case 'operation_ack':
-                    case 'module-push':
-                    case 'module-cleanup':
-                    case 'sync-state':
+                    // 'module-push'/'module-cleanup' are deliberately NOT relayed
+                    // from clients: they are broadcast by the server from
+                    // 'module-push-request'/'module-cleanup-request' below, after
+                    // it loads and checks the module. A client-sent copy skipped
+                    // that check, carried whatever the sender wrote, and was
+                    // auto-installed by every web client; Socket.IO never relayed
+                    // it either.
                     case 'combat-status-update':
                     // Voice table seating -- GM-side only (security.js).
                     case 'voice-table':
@@ -816,7 +820,7 @@ function setupWSS(wss, appConfig) {
                     }
 
                     // ─── Presence update ───────────────────────────────────
-                    case 'presence':
+                    case 'presence': {
                         if (data.name) {
                             ws.clientData.name = clampString(data.name, MAX_NAME_LENGTH) || ws.clientData.name;
                         }
@@ -859,6 +863,7 @@ function setupWSS(wss, appConfig) {
                     // -- a client can't claim an unbounded slice of the room's
                     // roster. `selectedCharacter` is kept in sync as the first
                     // selected name for older clients that only read that field.
+                    }
                     case 'character-select':
                         if (data.clientId !== ws.clientId && !isGmLike(ws.clientData?.role)) break;
                         if (data.clientId) {

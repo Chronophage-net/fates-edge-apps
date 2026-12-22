@@ -390,7 +390,7 @@ async function handleDeck(interaction, client) {
             client.vtt.send('deck-history-clear', {});
             await interaction.editReply('🗑️ Deck history cleared.');
             break;
-        case 'status':
+        case 'status': {
             const deckState = client.vtt.deck || { cards: [], history: [] };
             const embed = new EmbedBuilder()
                 .setColor(0xd4af37)
@@ -402,6 +402,7 @@ async function handleDeck(interaction, client) {
                 .setTimestamp();
             await interaction.editReply({ embeds: [embed] });
             break;
+        }
     }
 }
 
@@ -412,7 +413,7 @@ async function handleModules(interaction, client) {
         return interaction.editReply('❌ Not connected to VTT server.');
     }
     switch (action) {
-        case 'list':
+        case 'list': {
             client.vtt.send('module-list', {});
             const embed = new EmbedBuilder()
                 .setColor(0xd4af37)
@@ -421,6 +422,7 @@ async function handleModules(interaction, client) {
                 .setTimestamp();
             await interaction.editReply({ embeds: [embed] });
             break;
+        }
         case 'push':
             if (!moduleId) {
                 return interaction.editReply('❌ Please provide a module ID.');

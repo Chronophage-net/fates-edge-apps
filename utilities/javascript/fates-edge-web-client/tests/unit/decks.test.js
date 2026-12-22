@@ -152,3 +152,28 @@ describe('Decks: GM guidance on esoteric draws', () => {
     });
 });
 
+
+// A seeded deck used to carry its own PRNG whose 64-bit mask was a Number
+// literal rounding to 2^64: every draw came out 0 or 1, and 1 indexed past
+// the end of the deck. Seeded draws now share the dice module's generator.
+describe('Deck seeded randomness', () => {
+    it('uses the shared Xorshift128+ rather than a private copy', () => {
+        const source = readFileSync(new URL('../../js/features/decks/index.js', import.meta.url), 'utf8');
+        assert(source.includes("import { Xorshift128 } from '@core/dice.js'"), 'decks should import the core PRNG');
+        assert(!/class Xorshift128\b/.test(source), 'decks should not define its own PRNG');
+    });
+    it('spreads seeded values across [0, 1) and keeps the state to 64 bits', async () => {
+        const { Xorshift128 } = await import('../../js/core/dice.js');
+        const prng = new Xorshift128('session-42');
+        const buckets = new Array(10).fill(0);
+        for (let i = 0; i < 2000; i++) {
+            const value = prng.random();
+            assert(value >= 0 && value < 1, `value ${value} out of range`);
+            buckets[Math.floor(value * 10)]++;
+        }
+        assert(buckets.every(n => n > 120), `uneven spread: ${buckets.join(',')}`);
+        assert(prng.state.s0 < 2n ** 64n && prng.state.s1 < 2n ** 64n, 'state grew past 64 bits');
+        const again = new Xorshift128('session-42');
+        assertEqual(again.random(), new Xorshift128('session-42').random());
+    });
+});

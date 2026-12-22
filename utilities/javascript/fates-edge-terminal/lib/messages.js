@@ -210,14 +210,13 @@ function handleMessage(msg) {
             break;
 
         case 'roll-dice':
-        case 'roll-result':
             // Older terminal clients and other tools; current ones post rolls as chat.
             if (msg.outcome || msg.total !== undefined || msg.result !== undefined) {
                 printRollResult(msg.sender || 'Someone', msg.formula || msg.roll || 'dice', msg.outcome || msg.total || msg.result || '?', (msg.rolls || msg.dice || []).join(', '));
             }
             break;
 
-        case 'sync-state':
+        case 'sync-state': {
             const state = msg.state || {};
             const keys = Object.keys(state);
             const summary = keys.length ? keys.join(', ') : 'empty';
@@ -227,19 +226,7 @@ function handleMessage(msg) {
                 printSystemMessage(`   Grid Combat: ${gc.enabled ? 'enabled' : 'disabled'}, tokens: ${gc.tokens?.length || 0}`, colors.dim);
             }
             break;
-
-        case 'client-joined':
-            printSystemMessage(`${msg.clientName || 'Someone'} joined.`);
-            if (msg.clients) updateClients(msg.clients);
-            break;
-
-        case 'client-left':
-            if (msg.clientId) {
-                delete S.clients[msg.clientId];
-                if (S.gmId === msg.clientId) { S.gmId = null; updateGmFromClients(); }
-                printSystemMessage(`A client left.`);
-            }
-            break;
+        }
 
         case 'deck-drawn':
             S.deckRemaining = msg.remaining || 0;
@@ -257,7 +244,10 @@ function handleMessage(msg) {
             printCrownSpread(msg);
             break;
 
-        case 'module-list':
+        // The server answers /modules list with 'module-list-response'
+        // ('module-list' was never sent back, so the list never printed).
+        case 'module-list-response':
+        case 'module-list': {
             const mods = msg.modules || [];
             if (mods.length) {
                 const names = mods.map(m => m.name || m.id).join(', ');
@@ -266,14 +256,39 @@ function handleMessage(msg) {
                 printSystemMessage('No modules loaded.');
             }
             break;
+        }
 
-        case 'module-push':
+        case 'module-push': {
             const mod = msg.module || {};
             printSystemMessage(`📦 Module pushed: ${mod.manifest?.name || mod.id || 'Unknown'}`);
             break;
+        }
 
         case 'module-cleanup':
             printSystemMessage(`🧹 Module cleanup: ${msg.moduleId || 'Unknown'}`);
+            break;
+
+        // Replies to this client's own /modules push|cleanup (the room
+        // broadcast above goes to everyone else).
+        case 'module-push-response':
+            if (msg.error) printSystemMessage(`📦 Push failed: ${msg.error}`, colors.red);
+            else printSystemMessage(`📦 Pushed ${msg.module?.manifest?.name || msg.module?.id || 'module'} to the table.`, colors.green);
+            break;
+
+        case 'module-cleanup-response':
+            if (msg.error) printSystemMessage(`🧹 Cleanup failed: ${msg.error}`, colors.red);
+            else printSystemMessage(`🧹 Cleanup sent for ${msg.moduleId}.`, colors.green);
+            break;
+
+        // Safety tool: any participant may pause the table. Web players see
+        // an overlay; a terminal player must not miss it either.
+        case 'x-card-raised':
+            printSystemMessage(`🛑 X-card raised${msg.from ? ` by ${msg.from}` : ''}. The scene is paused: talk it over before going on.`, colors.yellow);
+            if (!S.TUI_MODE) process.stdout.write('\x07');
+            break;
+
+        case 'x-card-resumed':
+            printSystemMessage(`▶️ The table resumes${msg.from ? ` (${msg.from})` : ''}.`, colors.green);
             break;
 
         case 'region-updated':

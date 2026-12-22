@@ -43,6 +43,8 @@ export const ROUTE_REDIRECTS = {
     'roller': 'dice',
     'adventures': 'adventure-manager',
     'scene-tools': 'gm-tools',   // old name → new
+    'travel': 'travel-planner',
+    'campaign-board': 'kanban',
 };
 
 // Map of route names to module import paths (relative to js/)
@@ -59,14 +61,17 @@ const ROUTE_IMPORTS = {
     factions:    () => import('./features/factions/index.js'),
     patrons:     () => import('./features/patrons/index.js'),
     docs:        () => import('./features/docs/index.js'),
+    about:       () => import('./features/about/index.js'),
     search:      () => import('./features/search/index.js'),
     settings:    () => import('./features/settings/index.js'),
     'system-status': () => import('./features/system-status/index.js'),
     whiteboard:  () => import('./features/whiteboard/index.js'),
     kanban:      () => import('./features/kanban/index.js'),
+    'travel-planner': () => import('./features/travel-planner/index.js'),
     wiki:        () => import('./features/wiki/index.js'),
     vtt:         () => import('./features/vtt/index.js'),
     'gm-tools':  () => import('./features/gm-tools/index.js'),
+    solo:        () => import('./features/solo/index.js'),
     spellcraft:  () => import('./features/spellcraft/index.js'),
     'kon-reh':   () => import('./features/kon-reh/index.js'),
     'adventure-manager':         () => import('./features/adventure-manager/index.js'),

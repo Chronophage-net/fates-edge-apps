@@ -1246,14 +1246,6 @@ buildWebSocketUrl(serverUrl, campaignCode) {
   // Utility Methods
   // ============================================================
 
-  requestFullSync() {
-    this.send({
-      type: 'sync_request',
-      clientId: this.clientId,
-      version: this.versionVector
-    });
-  }
-
   generateOperationId() {
     return `${this.clientId || 'unknown'}-${++this.operationIdCounter}-${Date.now().toString(36)}`;
   }

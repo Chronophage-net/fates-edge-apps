@@ -138,60 +138,11 @@ function buildHTML() {
         <div class="toolkit-cta">
           <p>Your table stays in your browser. There is no account to make, and the source is open.</p>
           <a href="#" class="btn btn-primary" data-action="create-char" data-i18n="feature.home.openTheCharacterEditor">Open the character editor</a>
+          <p class="mt-1"><a href="#about" class="btn btn-ghost" data-i18n="feature.home.aboutLink">What it plays like, and who made it →</a></p>
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 5: WHY FATE'S EDGE? (re‑focused) -->
-    <section class="home-slide home-why" id="slide-why" role="region" aria-label="Why Fate's Edge?">
-      <div class="slide-content">
-        <div class="section-header">
-          <span class="section-number">04</span>
-          <h2 data-i18n="feature.home.whatItPlaysLike">What it plays like</h2>
-          <p>Three things you will notice in the first hour.</p>
-        </div>
-        <div class="why-grid">
-          ${buildWhyCard('', 'No dead rolls', 'A miss does not stop the scene. It gives the GM a turn of the screw and gives you Boons for what comes next.')}
-          ${buildWhyCard('', 'Known risks', 'Position tells you how exposed you are. Story Beats tell the GM how much trouble is waiting. You choose with both in view.')}
-          ${buildWhyCard('', 'People before builds', 'Attributes and Skills are enough for a first session. Add Talents and Complications when you know who this person is. The same rules can carry a bar fight or a succession crisis.')}
-        </div>
-        <div class="why-footer">
-          <p>“The road remembers. Every broken wheel leaves a mark, and every lit lamp had someone behind it.”</p>
-          <cite>— Dusana of the Raven Road</cite>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 6: ABOUT THE CREATOR (trimmed, more inviting) -->
-    <section class="home-slide home-about" id="slide-about" role="region" aria-label="About the Creator" data-i18n-attr="aria-label:feature.home.aboutTheCreator">
-      <div class="slide-content">
-        <div class="section-header">
-          <span class="section-number">05</span>
-          <h2 data-i18n="feature.home.aboutTheCreator">About the Creator</h2>
-          <p>Who made this, and why it is free.</p>
-        </div>
-        <div class="about-grid">
-          <div class="about-card">
-            <div class="about-icon" aria-hidden="true">&#10022;</div>
-            <h3>Nicholas A. Gasper <span class="handle">(Chronophage)</span></h3>
-            <p class="about-role">Sysadmin · DevOps · FreeBSD / Linux — 20+ years</p>
-            <p class="about-bio">
-              Rolling dice since age twelve — three decades of tabletop stories. I live in the Twin Cities, Minnesota.
-              This is my first large software project. I built it for fewer pauses to look things up and more time for the decisions that matter.
-            </p>
-            <blockquote class="about-philosophy">
-              <p>“Keep It Stupid — minimal but not fragile. Build from user needs, set a feature limit, layer by layer.”</p>
-            </blockquote>
-            <p class="about-contact">
-              <a href="mailto:support@fates-edge.com">support@fates-edge.com</a> &middot;
-              <a href="https://venmo.com/chronophage" target="_blank" rel="noopener noreferrer">Venmo: chronophage</a> &middot;
-              <a href="https://twitter.com/chronophage" target="_blank" rel="noopener noreferrer">@chronophage</a> (everywhere)
-            </p>
-            <p class="about-tagline">Neurodivergent, and it shows in the good parts too.</p>
-          </div>
-        </div>
-      </div>
-    </section>
   `;
 }
 
@@ -214,17 +165,6 @@ function buildCreationCard(icon, title, desc, example) {
       <h3>${title}</h3>
       <p>${desc}</p>
       <span class="creation-example">${example}</span>
-    </div>
-  `;
-}
-
-/** Helper: why card */
-function buildWhyCard(icon, title, desc) {
-  return `
-    <div class="why-card">
-      <span class="why-icon">${icon}</span>
-      <h3>${title}</h3>
-      <p>${desc}</p>
     </div>
   `;
 }
@@ -647,125 +587,6 @@ function injectStyles() {
     }
     .toolkit-cta p { margin-bottom: 1rem; color: var(--text2); }
 
-    /* ===== WHY SLIDE ===== */
-    .why-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1.5rem;
-      margin: 2rem 0;
-    }
-    .why-card {
-      text-align: center;
-      padding: 1.5rem;
-      background: var(--bg2);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      transition: all 0.3s ease;
-    }
-    .why-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(201,168,76,0.2);
-      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
-    }
-    .why-icon { font-size: 2.5rem; display: block; margin-bottom: 0.6rem; }
-    .why-card h3 { color: var(--gold); font-size: 1.1rem; margin-bottom: 0.4rem; }
-    .why-card p { color: var(--text2); font-size: 0.9rem; line-height: 1.5; }
-
-    .why-footer {
-      margin-top: 2.5rem;
-      padding: 1.5rem;
-      text-align: center;
-      border-top: 1px solid var(--border);
-      font-style: italic;
-      color: var(--text2);
-    }
-    .why-footer cite {
-      display: block;
-      font-style: normal;
-      color: var(--gold);
-      margin-top: 0.3rem;
-    }
-
-    /* ===== ABOUT SLIDE ===== */
-    .home-about {
-      background: radial-gradient(ellipse at 70% 30%, rgba(201,168,76,0.04) 0%, transparent 60%);
-    }
-    .about-grid {
-      display: flex;
-      justify-content: center;
-      margin-top: 1.5rem;
-    }
-    .about-card {
-      max-width: 680px;
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 2rem 2.2rem;
-      text-align: center;
-      transition: box-shadow 0.3s ease;
-    }
-    .about-card:hover {
-      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
-      border-color: rgba(201,168,76,0.2);
-    }
-    .about-icon {
-      font-size: 3rem;
-      margin-bottom: 0.6rem;
-    }
-    .about-card h3 {
-      font-size: 1.4rem;
-      color: var(--gold);
-      margin-bottom: 0.2rem;
-    }
-    .handle {
-      font-size: 1rem;
-      font-weight: 400;
-      color: var(--text2);
-      margin-inline-start: 0.3rem;
-    }
-    .about-role {
-      font-size: 0.8rem;
-      letter-spacing: 0.05em;
-      color: var(--text3);
-      text-transform: uppercase;
-      margin-bottom: 1rem;
-    }
-    .about-bio {
-      color: var(--text);
-      font-size: 0.95rem;
-      line-height: 1.6;
-      margin-bottom: 1.2rem;
-    }
-    .about-philosophy {
-      margin: 1rem 0;
-      padding: 1rem 1.5rem;
-      background: rgba(201,168,76,0.04);
-      border-radius: var(--radius);
-      border-inline-start: 3px solid var(--gold);
-      font-style: italic;
-      color: var(--text2);
-      font-size: 0.9rem;
-      text-align: start;
-    }
-    .about-contact {
-      margin: 1rem 0 0.5rem;
-      font-size: 0.9rem;
-      color: var(--text2);
-    }
-    .about-contact a {
-      color: var(--gold);
-      text-decoration: none;
-    }
-    .about-contact a:hover {
-      text-decoration: underline;
-    }
-    .about-tagline {
-      font-size: 0.85rem;
-      color: var(--text3);
-      margin-top: 1.2rem;
-      line-height: 1.5;
-    }
-
     /* ===== WELCOME SCREEN (inline, not a pop-up) ===== */
     .welcome-overlay {
       display: flex; align-items: center; justify-content: center;
@@ -829,14 +650,11 @@ function injectStyles() {
       .mechanics-grid { grid-template-columns: 1fr 1fr; }
       .creation-grid { grid-template-columns: 1fr 1fr; }
       .toolkit-grid { grid-template-columns: 1fr 1fr; }
-      .why-grid { grid-template-columns: 1fr; }
       .table-wrap { font-size: 0.75rem; }
       .table-wrap th, .table-wrap td { padding: 0.4rem 0.6rem; }
       .scroll-indicator { display: none; }
     }
     @media (max-width: 600px) {
-      .about-card { padding: 1.5rem 1.2rem; }
-      .about-philosophy { padding: 0.8rem; }
       .welcome-card { padding: 1.5rem; }
     }
     @media (max-width: 480px) {

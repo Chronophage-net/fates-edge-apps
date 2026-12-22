@@ -31,6 +31,7 @@ import {
 } from '@core/state.js';
 import { hashPassword } from '@core/password.js';
 import { escHtml } from '@core/utils.js';
+import { APP_VERSION } from '@core/version.js';
 import { showToast } from '@components/Toast.js';
 import { getUserAvatar } from '@core/gravatar.js';
 import { backupFilename, backupContents, parseBackup, summarizeBackup, hasContent } from '@core/backup.js';
@@ -692,6 +693,7 @@ export function render(el) {
                 <div class="panel-header">
                     <h3 data-i18n="feature.settings.websocketConnection">🔗 WebSocket Connection</h3>
                     <span class="badge ${wsConnected ? 'connected' : 'disconnected'}">${wsConnected ? '🟢 Connected' : '🔴 Disconnected'}</span>
+                    <a class="btn btn-sm btn-ghost" href="#system-status" title="See which connections and services are working" data-i18n-attr="title:feature.settings.openSystemStatusTitle" data-i18n="feature.settings.openSystemStatus">🩺 System status →</a>
                 </div>
                 <p class="text-muted small">Configure the WebSocket server for real-time VTT features. Default: <strong>${DEFAULT_WS_URL}</strong></p>
                 
@@ -1086,64 +1088,14 @@ export function render(el) {
                 </div>
             </div>
             
-            <!-- ============================================================
-                 ABOUT (UPDATED)
-                 ============================================================ -->
+            <!-- ABOUT: the game and its creator live on their own page (#about). -->
             <div class="panel settings-panel">
                 <div class="panel-header">
                     <h3 data-i18n="feature.settings.aboutFateSEdge">ℹ️ About Fate's Edge</h3>
                 </div>
-                <div style="display:flex; gap:1rem; align-items:flex-start; margin-bottom:1rem;">
-                    <span style="font-size:2.5rem;">🐉</span>
-                    <div>
-                        <p style="margin:0 0 0.5rem; color:var(--text);">
-                            <strong>Fate's Edge</strong> is an open-source, narrative-first Virtual Tabletop. 
-                            It runs entirely in your browser; all data stays local.
-                        </p>
-                        <p style="margin:0; color:var(--text2); font-size:0.9rem;">
-                            <strong>Toolkit v4.0</strong> — Modular Edition · WebSocket & Voice Support
-                        </p>
-                    </div>
-                </div>
-                <hr style="border-color:var(--border); margin:1rem 0;" />
-                <div>
-                    <h4 style="margin:0 0 0.5rem; color:var(--gold);">
-                        🛠️ Creator: Nicholas A. Gasper 
-                        <span style="font-weight:400; color:var(--text2);">(Chronophage)</span>
-                    </h4>
-                    <p style="margin:0 0 0.5rem; color:var(--text); font-size:0.95rem;">
-                        I've been rolling dice since I was twelve — over three decades of tabletop stories.
-                        I live in the Twin Cities, Minnesota, and I'm a friendly, if slightly shy, 
-                        sysadmin/DevOps consultant with 20+ years in FreeBSD / Linux.
-                    </p>
-                    <p style="margin:0 0 0.8rem; color:var(--text); font-size:0.95rem;">
-                        <em>Fate's Edge</em> is the game I always wanted to run and could never quite find —
-                        so I built the system, then built this Virtual Tabletop to run it in, entirely as a
-                        first software project. Every layer of it exists because a rule, a tool, or a table
-                        actually needed it.
-                    </p>
-                    <blockquote style="margin:0.8rem 0; padding:0.8rem 1rem; background:rgba(201,168,76,0.05); border-inline-start:3px solid var(--gold); border-radius:4px; font-style:italic; color:var(--text2); font-size:0.9rem;">
-                        <p style="margin:0;">
-                            “Keep It Stupid — minimal but not fragile. Work from user needs, 
-                            set a feature limit, build in layers. I'm not a developer by trade, 
-                            but that pattern has served me for decades.”
-                        </p>
-                    </blockquote>
-                    <p style="margin:0.5rem 0 0.8rem; color:var(--text3); font-size:0.85rem;">
-                        ☕ Fueled by coffee · 🧠 Neurodivergent & proud · 🌱 Community grows from within and without
-                    </p>
-                    <p style="margin:0 0 0.6rem; font-size:0.9rem;">
-                        📝 I write about the build (and the occasional detour) on the
-                        <a href="https://blog.fates-edge.com" target="_blank" rel="noopener" style="color:var(--gold);">dev blog</a>.
-                    </p>
-                    <p style="margin:0; font-size:0.8rem; color:var(--text3);">
-                        <a href="https://github.com/Chronophage-net" target="_blank" rel="noopener" style="color:var(--text3);">GitHub</a>
-                        &nbsp;·&nbsp;
-                        <a href="https://dev.fates-edge.com" target="_blank" rel="noopener" style="color:var(--text3);">Dev Portal</a>
-                    </p>
-                </div>
+                <p class="text-muted small">${escHtml(i18nText('feature.settings.aboutVersion', { value0: APP_VERSION }, "Toolkit version {{value0}}. Runs in your browser; your table stays on this device unless you connect to a server."))}</p>
+                <a class="btn btn-sm btn-secondary" href="#about" data-i18n="feature.settings.aboutLink">What it plays like, and who made it →</a>
             </div>
-            <!-- END ABOUT SECTION -->
         </div>
     `;
     

@@ -1,7 +1,7 @@
 /** Encounter library, scene preparation, explicit Bestiary targets, and aftermath. */
 import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState } from '@core/state.js';
-import { generateId } from '@core/utils.js';
+import { generateId, escHtml } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 import { canActAsGM } from '@core/feature-toggles.js';
 import { loadBestiaryData, loadWikiData, getCreatureDescription, showCreatureDetail } from './bestiary.js';
@@ -10,7 +10,11 @@ import { closeEditor } from './editor.js';
 import { renderShell, renderLibrary, renderScene, renderCreatures, cloneEncounter, filterCreatures, listCreatureCategories, categoryLabel } from './workspace.js';
 import { BESTIARY_CHANGED_EVENT, findByKey, deleteCustomCreature } from './bestiary-registry.js';
 import { adversaryFromCreature, rosterToAdversaries, rosterReading, draftFromCreature } from './npc-rules.js';
+import { translator, pluralTranslator } from './labels.js';
 import { loadBuilder, saveBuilder, emptyBuilder, addToRoster, changeCount, filterBySource, bestiarySourceLine, renderSourceFilter, renderBuilderShell, renderBuilderList, renderRoster, renderReading } from './builder.js';
+
+const L = translator('builder');
+const P = pluralTranslator('builder');
 
 let container = null;
 let bestiaryData = [];
@@ -66,7 +70,7 @@ function renderBuilder() {
         host.dataset.ready = 'true';
         if (!isGM()) return;
         const categoryWrap = host.querySelector('#builder-category-wrap');
-        if (categoryWrap) categoryWrap.innerHTML = `<label class="enc-field"><span>Category</span><select id="builder-category"><option value="all">All</option></select></label>`;
+        if (categoryWrap) categoryWrap.innerHTML = `<label class="enc-field"><span>${escHtml(L('category', 'Category'))}</span><select id="builder-category"><option value="all">${escHtml(L('all', 'All'))}</option></select></label>`;
     }
     if (!isGM()) return;
     fillCategorySelect(host.querySelector('#builder-category'), builder.category);
@@ -93,7 +97,9 @@ function encounterFromBuilder() {
     const reading = rosterReading(builder.roster.map(r => lookup(r.key)).filter(Boolean));
     return {
         id: `enc_${generateId(20)}`,
-        title: builder.title.trim() || (adversaries.length ? `${adversaries[0].name.replace(/ \d+$/, '')}${adversaries.length > 1 ? ' and others' : ''}` : 'New encounter'),
+        title: builder.title.trim() || (adversaries.length
+            ? (adversaries.length > 1 ? L('autoTitleOthers', '{{value0}} and others', { value0: adversaries[0].name.replace(/ \d+$/, '') }) : adversaries[0].name.replace(/ \d+$/, ''))
+            : L('newEncounterTitle', 'New encounter')),
         body: '', stakes: builder.stakes.trim(), location: builder.location.trim(),
         difficulty: reading.top || 3, status: 'draft', type: builder.type || 'combat',
         adversaries, created: Date.now(),
@@ -176,7 +182,7 @@ export function attachEvents() {
         encounter.aftermath = String(new FormData(event.target).get('aftermath') || '').trim().slice(0,12000);
         if (event.submitter?.name === 'resolve') encounter.status = 'resolved';
         delete ui.drafts[encounter.id];
-        saveState(); draw(); showToast(event.submitter?.name === 'resolve' ? 'Encounter resolved. Session and notes preserved.' : 'Aftermath saved.', 'success');
+        saveState(); draw(); showToast(event.submitter?.name === 'resolve' ? L('resolvedToast', 'Encounter resolved. Session and notes preserved.') : L('aftermathSaved', 'Aftermath saved.'), 'success');
     });
     root.addEventListener('click', event => {
         const button = event.target.closest('[data-enc-action]');
@@ -223,15 +229,15 @@ export function attachEvents() {
             const custom = creature.source?.kind === 'custom';
             const draft = draftFromCreature(creature);
             if (!custom) { delete draft.id; draft.origin = { kind: 'copy', from: creature.name, source: creature.source?.label }; }
-            openWizard({ draft, editing: custom, heading: custom ? 'Edit creature' : `Copy ${creature.name}` });
+            openWizard({ draft, editing: custom, heading: custom ? L('editCreature', 'Edit creature') : L('copyCreature', 'Copy {{value0}}', { value0: creature.name }) });
             return;
         }
         if (action === 'delete-creature') {
             const creature = lookup(id);
             if (!creature || creature.source?.kind !== 'custom') return;
-            if (!confirm(`Delete ${creature.name} from your bestiary? Encounters that already use it keep their copy.`)) return;
+            if (!confirm(L('confirmDelete', 'Delete {{value0}} from your bestiary? Encounters that already use it keep their copy.', { value0: creature.name }))) return;
             deleteCustomCreature(creature.id);
-            showToast(`${creature.name} deleted.`, 'info');
+            showToast(L('deleted', '{{value0}} deleted.', { value0: creature.name }), 'info');
             return;
         }
         if (action.startsWith('builder-')) return builderAction(action, id);
@@ -252,14 +258,14 @@ function builderAction(action, key) {
         if (!creature) return;
         addToRoster(builder, creature.key || key); persistBuilder();
         if (ui.view === 'build') { renderBuilderPicks(); renderBuilderRoster(); }
-        else showToast(`${creature.name} added to the encounter builder.`, 'success');
+        else showToast(L('addedToBuilder', '{{value0}} added to the encounter builder.', { value0: creature.name }), 'success');
         return;
     }
     if (action === 'builder-inc') changeCount(builder, key, 1);
     if (action === 'builder-dec') changeCount(builder, key, -1);
     if (action === 'builder-remove') builder.roster = builder.roster.filter(r => r.key !== key);
     if (action === 'builder-clear') {
-        if (builder.roster.length && !confirm('Clear the roster and the encounter details?')) return;
+        if (builder.roster.length && !confirm(L('confirmClear', 'Clear the roster and the encounter details?'))) return;
         builder = { ...emptyBuilder(), search: builder.search, tl: builder.tl, category: builder.category, source: builder.source };
         persistBuilder();
         const host = container?.querySelector('#builder-host');
@@ -269,12 +275,12 @@ function builderAction(action, key) {
     }
     if (action === 'builder-save-new' || action === 'builder-add-to') {
         const adversaries = rosterToAdversaries(builder.roster, lookup);
-        if (!adversaries.length) return showToast('Add at least one adversary first.', 'warning');
+        if (!adversaries.length) return showToast(L('needAdversary', 'Add at least one adversary first.'), 'warning');
         if (action === 'builder-save-new') {
             const encounter = encounterFromBuilder();
             (getState().encounters ||= []).push(encounter);
             saveState();
-            showToast(`Encounter “${encounter.title}” saved as a draft.`, 'success');
+            showToast(L('savedDraft', 'Encounter “{{value0}}” saved as a draft.', { value0: encounter.title }), 'success');
             builder = { ...emptyBuilder(), search: builder.search, tl: builder.tl, category: builder.category, source: builder.source };
             persistBuilder();
             ui.selectedId = encounter.id; ui.view = 'library';
@@ -282,10 +288,10 @@ function builderAction(action, key) {
             return;
         }
         const target = findEncounter(builder.targetId);
-        if (!target || target.archived || target.trackerSession || target.status === 'resolved') return showToast('Choose a draft encounter to add the roster to.', 'warning');
+        if (!target || target.archived || target.trackerSession || target.status === 'resolved') return showToast(L('chooseDraftToast', 'Choose a draft encounter to add the roster to.'), 'warning');
         (target.adversaries ||= []).push(...adversaries);
         saveState();
-        showToast(`${adversaries.length} adversar${adversaries.length === 1 ? 'y' : 'ies'} added to ${target.title}.`, 'success');
+        showToast(P('addedToTarget', adversaries.length, '{{count}} adversary added to {{value0}}.', '{{count}} adversaries added to {{value0}}.', { value0: target.title }), 'success');
         return;
     }
     persistBuilder();

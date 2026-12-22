@@ -28,6 +28,7 @@ import { getState } from '@core/state.js';
 import { performRoll } from '@core/dice.js';
 import { TAGS, TAG_FAMILIES, canonicalTag } from '../tags.js';
 import { canFreeCast } from '../path-requirements.js';
+import { callArgs } from '@core/inline-actions.js';
 
 // ============================================================
 // STATE
@@ -530,7 +531,7 @@ function calculatorGamble() {
             <div style="font-size:0.65rem;color:var(--text3);font-style:italic;">
                 ${dv <= 3 ? 'Lysandra’s note: You may survive this one.' : dv <= 5 ? 'Lysandra’s note: Possible is not the same as wise.' : 'Lysandra’s note: Write a will first.'}
             </div>
-            <button class="btn btn-xs btn-secondary" onclick="this.closest('div').parentElement.remove()" data-i18n="feature.spellcraft.components.calculator.close">Close</button>
+            <button class="btn btn-xs btn-secondary" data-call="$removeParent" data-args="${callArgs('div')}" data-i18n="feature.spellcraft.components.calculator.close">Close</button>
         </div>
     `;
 
@@ -578,7 +579,7 @@ function calculatorShowHistory() {
             <div style="font-size:0.65rem;color:var(--text3);font-style:italic;margin-top:0.1rem;">
                 "Every cast is a lesson." – Lysandra
             </div>
-            <button class="btn btn-xs btn-secondary" onclick="this.closest('div').parentElement.remove()" data-i18n="feature.spellcraft.components.calculator.close">Close</button>
+            <button class="btn btn-xs btn-secondary" data-call="$removeParent" data-args="${callArgs('div')}" data-i18n="feature.spellcraft.components.calculator.close">Close</button>
         </div>
     `, 'info');
 }
@@ -588,6 +589,14 @@ function calculatorShowHistory() {
 // ============================================================
 
 window.calculatorAddTag = calculatorAddTag;
+// A tag picked from the suggestion list: add it, clear the box, close the list.
+window.calculatorPickSuggestion = function(tag) {
+    calculatorAddTag(tag);
+    const input = document.getElementById('tags-input');
+    if (input) input.value = '';
+    const list = document.getElementById('tag-suggestions');
+    if (list) list.style.display = 'none';
+};
 window.calculatorRemoveTag = calculatorRemoveTag;
 window.calculatorClear = calculatorClear;
 window.calculatorRefresh = calculatorRefresh;
@@ -653,8 +662,8 @@ async function renderCalculator(el) {
                     </div>
                 </div>
                 <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
-                    <button class="btn btn-xs btn-secondary" onclick="window.calculatorClear()" data-i18n="feature.spellcraft.components.calculator.clear">✕ Clear</button>
-                    <button class="btn btn-xs btn-utility" onclick="window.calculatorRefresh()" data-i18n="feature.spellcraft.components.calculator.refresh">🔄 Refresh</button>
+                    <button class="btn btn-xs btn-secondary" data-call="calculatorClear" data-i18n="feature.spellcraft.components.calculator.clear">✕ Clear</button>
+                    <button class="btn btn-xs btn-utility" data-call="calculatorRefresh" data-i18n="feature.spellcraft.components.calculator.refresh">🔄 Refresh</button>
                 </div>
             </div>
 
@@ -705,7 +714,7 @@ async function renderCalculator(el) {
                 <button class="btn btn-sm btn-secondary" id="roll-test-btn" ${canFreeCast(char) ? '' : 'disabled aria-disabled="true"'} data-i18n="feature.spellcraft.components.calculator.testCast">🎲 Test Cast</button>
                 <button class="btn btn-sm btn-secondary" id="gamble-btn" data-i18n="feature.spellcraft.components.calculator.gamble">🎰 Gamble</button>
                 <button class="btn btn-sm btn-secondary" id="clear-tags-btn" data-i18n="feature.spellcraft.components.calculator.clear_nv42f">🧹 Clear</button>
-                <button class="btn btn-sm btn-ghost" onclick="window.calculatorShowHistory()" data-i18n="feature.spellcraft.components.calculator.history">📜 History</button>
+                <button class="btn btn-sm btn-ghost" data-call="calculatorShowHistory" data-i18n="feature.spellcraft.components.calculator.history">📜 History</button>
             </div>
 
             <!-- ─── Tag Library ────────────────────────────────── -->
@@ -763,9 +772,9 @@ function renderTagLibrary() {
                 <span style="display:flex;gap:0.1rem;flex-wrap:wrap;">
                     ${tags.map(t => `
                         <span class="tag-pill" style="font-size:0.55rem;padding:0.05rem 0.3rem;border-radius:8px;background:var(--bg3);border:1px solid ${color};color:${color};cursor:pointer;" 
-                              onclick="window.calculatorAddTag('${t}')" 
-                              onmouseenter="window.calculatorShowHint('${t}')"
-                              onmouseleave="window.calculatorClearHint()">
+                              data-call="calculatorAddTag" data-args="${callArgs(String(t))}" 
+                              data-call-mouseenter="calculatorShowHint" data-args-mouseenter="${callArgs(String(t))}"
+                              data-call-mouseleave="calculatorClearHint">
                             ${escHtml(t)}
                         </span>
                     `).join('')}
@@ -844,7 +853,7 @@ function attachEvents(el) {
                     const color = def ? CATEGORY_COLORS[def.category] || 'var(--text3)' : 'var(--text3)';
                     return `
                         <div class="suggestion-item" style="display:flex;justify-content:space-between;padding:0.2rem 0.5rem;cursor:pointer;border-bottom:1px solid var(--border);font-size:0.8rem;color:var(--text);" 
-                             onclick="window.calculatorAddTag('${m}'); document.getElementById('tags-input').value=''; document.getElementById('tag-suggestions').style.display='none';">
+                             data-call="calculatorPickSuggestion" data-args="${callArgs(m)}">
                             <span style="font-weight:500;">${escHtml(m)}</span>
                             <span style="font-size:0.6rem;color:${color};">${def ? def.category || 'magic' : '?'} ${def ? `(+${def.mod})` : ''}</span>
                         </div>
@@ -958,9 +967,9 @@ function updateResult() {
             const mod = def ? def.mod : 1;
             return `
                 <span class="tag-badge" style="display:inline-flex;align-items:center;gap:0.2rem;padding:0.1rem 0.4rem;border-radius:12px;background:${color}22;border:1px solid ${color};font-size:0.7rem;color:${color};cursor:pointer;" 
-                      onclick="window.calculatorRemoveTag('${tag}')"
-                      onmouseenter="window.calculatorShowHint('${tag}')"
-                      onmouseleave="window.calculatorClearHint()">
+                      data-call="calculatorRemoveTag" data-args="${callArgs(String(tag))}"
+                      data-call-mouseenter="calculatorShowHint" data-args-mouseenter="${callArgs(String(tag))}"
+                      data-call-mouseleave="calculatorClearHint">
                     ${escHtml(tag)}
                     <span style="font-size:0.55rem;opacity:0.7;">+${mod}</span>
                     <span style="font-size:0.55rem;">✕</span>
@@ -1049,7 +1058,7 @@ function showToastWithHTML(html, type = 'info') {
         box-shadow: 0 8px 32px rgba(0,0,0,0.5);
         max-height: 60vh; overflow-y: auto;
     `;
-    inner.innerHTML = html + `<br><button class="btn btn-xs btn-secondary" onclick="this.closest('div').parentElement.remove()" data-i18n="feature.spellcraft.components.calculator.close">Close</button>`;
+    inner.innerHTML = html + `<br><button class="btn btn-xs btn-secondary" data-call="$removeParent" data-args="${callArgs('div')}" data-i18n="feature.spellcraft.components.calculator.close">Close</button>`;
     modal.appendChild(inner);
     document.body.appendChild(modal);
 

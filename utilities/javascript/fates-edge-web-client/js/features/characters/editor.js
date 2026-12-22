@@ -43,7 +43,18 @@ import { openTalentEditor } from './talent-editor.js';
 import { ensureTalentEffects } from '@core/talent-effects.js';
 import { loadTalentCatalog, collectTalentTags, getTalentFlavor } from '@core/talent-loader.js';
 import { TALENT_CATEGORIES } from './talent-editor.js';
-import { exportCharacterPDF, printCharacterPDF } from './character-pdf.js';
+// The PDF libraries (jsPDF, AutoTable, html2canvas) are ~530 kB, so they load
+// only when a sheet is printed or exported, not every time a sheet opens.
+// Hovering or focusing either button starts the download early, which keeps
+// Print inside the browser's popup allowance on a slow connection.
+let pdfModulePromise = null;
+function loadCharacterPDF() {
+    pdfModulePromise ||= import('./character-pdf.js').catch(error => {
+        pdfModulePromise = null;
+        throw error;
+    });
+    return pdfModulePromise;
+}
 import { mountCharacterSheetLayouts } from './sheet-layouts.js';
 import { checkPath, planPath } from '@features/spellcraft/path-requirements.js';
 
@@ -1370,7 +1381,7 @@ function buildEditorHTML(c) {
             <!-- Identity -->
             <div class="ce-common-avatar" style="display:flex;gap:0.8rem;align-items:flex-start;">
                 <div style="flex-shrink:0;text-align:center;">
-                    <img id="ce-avatar-preview" src="${escHtml(c.avatar || '')}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid var(--border);background:var(--bg3);display:${c.avatar ? 'block' : 'none'};" onerror="this.style.display='none'" />
+                    <img id="ce-avatar-preview" src="${escHtml(c.avatar || '')}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid var(--border);background:var(--bg3);display:${c.avatar ? 'block' : 'none'};" data-fallback="" />
                     <div style="font-size:0.65rem;color:var(--text3);margin-top:0.2rem;">Portrait</div>
                 </div>
                 <div style="flex:1;">
@@ -1977,6 +1988,21 @@ function attachEditorEvents() {
         saveBtn.addEventListener('click', editorState.saveListener);
     }
 
+    const runPdfAction = async (btn, action) => {
+        if (btn.disabled) return;
+        btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        try {
+            action(await loadCharacterPDF());
+        } catch (error) {
+            console.error('Character PDF failed to load:', error);
+            showToast(i18nText('feature.characters.pdf.loadFailed', null, 'The PDF tools could not load. Check your connection and try again.'), 'error');
+        } finally {
+            btn.disabled = false;
+            btn.removeAttribute('aria-busy');
+        }
+    };
+
     const printBtn = document.getElementById('ce-print-btn');
     if (printBtn) {
         printBtn.addEventListener('click', () => {
@@ -1985,7 +2011,7 @@ function attachEditorEvents() {
                 showToast(i18nText("feature.characters.editor.characterNotFound_1onhc", null, "Character not found."), 'error');
                 return;
             }
-            printCharacterPDF(c);
+            runPdfAction(printBtn, pdf => pdf.printCharacterPDF(c));
         });
     }
 
@@ -1997,8 +2023,14 @@ function attachEditorEvents() {
                 showToast(i18nText("feature.characters.editor.characterNotFound_1onhc", null, "Character not found."), 'error');
                 return;
             }
-            exportCharacterPDF(c);
+            runPdfAction(pdfBtn, pdf => pdf.exportCharacterPDF(c));
         });
+    }
+    for (const btn of [printBtn, pdfBtn]) {
+        if (!btn) continue;
+        const warm = () => { loadCharacterPDF().catch(() => {}); };
+        btn.addEventListener('pointerenter', warm, { once: true });
+        btn.addEventListener('focus', warm, { once: true });
     }
 
     const closeBtns = ['ce-cancel-btn', 'charModalClose'];

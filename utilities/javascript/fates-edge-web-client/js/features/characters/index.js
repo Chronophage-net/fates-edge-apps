@@ -1335,7 +1335,7 @@ export async function attachEvents() {
 
         // Add talent button
         if (target.id === 'talent-add-btn' || target.closest('#talent-add-btn')) {
-            addCustomTalent();
+            openTalentEditor(); // no id: the catalog editor opens on a new talent
             e.preventDefault();
         }
 

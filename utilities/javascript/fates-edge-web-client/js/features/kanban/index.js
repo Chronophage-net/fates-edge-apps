@@ -14,6 +14,7 @@ import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
 import { escHtml } from '@core/utils.js';
+import { callArgs } from '@core/inline-actions.js';
 
 // ============================================================
 // CONSTANTS
@@ -242,8 +243,8 @@ function renderKanbanView() {
     return `
         <div class="kanban-board-view">
             <div class="kanban-toolbar">
-                <button class="btn btn-sm btn-primary" onclick="window.addKanbanItem()" data-i18n="feature.kanban.addItem">➕ Add Item</button>
-                <button class="btn btn-sm btn-utility" onclick="window.refreshKanban()" data-i18n="feature.kanban.refresh">🔄 Refresh</button>
+                <button class="btn btn-sm btn-primary" data-call="addKanbanItem" data-i18n="feature.kanban.addItem">➕ Add Item</button>
+                <button class="btn btn-sm btn-utility" data-call="refreshKanban" data-i18n="feature.kanban.refresh">🔄 Refresh</button>
                 <span class="text-muted" style="font-size:0.8rem;">${state.items.length} items</span>
             </div>
             <div class="kanban-board-grid">
@@ -312,8 +313,8 @@ function renderCard(item) {
             <div class="card-footer">
                 <div class="card-tags">${tagsHtml}${moreTags}</div>
                 <div class="card-actions">
-                    <button class="btn btn-xs btn-ghost" onclick="window.editKanbanItem('${item.id}')">✏️</button>
-                    <button class="btn btn-xs btn-danger" onclick="window.deleteKanbanItem('${item.id}')">✕</button>
+                    <button class="btn btn-xs btn-ghost" data-call="editKanbanItem" data-args="${callArgs(String(item.id))}">✏️</button>
+                    <button class="btn btn-xs btn-danger" data-call="deleteKanbanItem" data-args="${callArgs(String(item.id))}">✕</button>
                 </div>
             </div>
         </div>
@@ -328,8 +329,8 @@ function renderClocksView() {
     return `
         <div class="clocks-view">
             <div class="clocks-toolbar">
-                <button class="btn btn-sm btn-primary" onclick="window.addClock()" data-i18n="feature.kanban.addClock">➕ Add Clock</button>
-                <button class="btn btn-sm btn-utility" onclick="window.refreshKanban()" data-i18n="feature.kanban.refresh">🔄 Refresh</button>
+                <button class="btn btn-sm btn-primary" data-call="addClock" data-i18n="feature.kanban.addClock">➕ Add Clock</button>
+                <button class="btn btn-sm btn-utility" data-call="refreshKanban" data-i18n="feature.kanban.refresh">🔄 Refresh</button>
             </div>
             <div class="clocks-grid">
                 ${state.clocks.map(clock => {
@@ -339,7 +340,7 @@ function renderClocksView() {
                     const isFull = pct >= 100;
                     
                     return `
-                        <div class="clock-card" onclick="window.viewClock('${clock.id}')">
+                        <div class="clock-card" data-call="viewClock" data-args="${callArgs(String(clock.id))}">
                             <div class="clock-header">
                                 <span class="clock-icon">${clockType.icon}</span>
                                 <span class="clock-type">${clockType.label}</span>
@@ -356,9 +357,9 @@ function renderClocksView() {
                                 <span class="clock-value">${clock.current}/${clock.segments}</span>
                             </div>
                             <div class="clock-controls">
-                                <button class="btn btn-xs btn-primary" onclick="event.stopPropagation();window.tickClock('${clock.id}')">+1</button>
-                                <button class="btn btn-xs btn-secondary" onclick="event.stopPropagation();window.untickClock('${clock.id}')">-1</button>
-                                <button class="btn btn-xs btn-danger" onclick="event.stopPropagation();window.deleteClock('${clock.id}')">🗑️</button>
+                                <button class="btn btn-xs btn-primary" data-call="tickClock" data-args="${callArgs(String(clock.id))}" data-stop>+1</button>
+                                <button class="btn btn-xs btn-secondary" data-call="untickClock" data-args="${callArgs(String(clock.id))}" data-stop>-1</button>
+                                <button class="btn btn-xs btn-danger" data-call="deleteClock" data-args="${callArgs(String(clock.id))}" data-stop>🗑️</button>
                             </div>
                         </div>
                     `;
@@ -435,7 +436,7 @@ function renderTimelineView() {
             <div class="timeline-items">
                 <h3 style="color:var(--gold);margin-bottom:0.5rem;" data-i18n="feature.kanban.recentActivity">📋 Recent Activity</h3>
                 ${state.items.slice().sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 10).map(item => `
-                    <div class="timeline-item" onclick="window.editKanbanItem('${item.id}')">
+                    <div class="timeline-item" data-call="editKanbanItem" data-args="${callArgs(String(item.id))}">
                         <span class="item-status ${item.column}">${COLUMNS[item.column]?.icon || '📋'}</span>
                         <span class="item-title">${escHtml(item.title)}</span>
                         <span class="item-date">${new Date(item.updatedAt).toLocaleDateString()}</span>
@@ -461,7 +462,7 @@ function renderItemDetail(itemId) {
     modal.style.display = 'block';
     modal.innerHTML = `
         <div class="modal-content item-detail">
-            <button class="modal-close" onclick="window.closeKanbanModal()">✕</button>
+            <button class="modal-close" data-call="closeKanbanModal">✕</button>
             <div class="item-detail-header">
                 <h2>${escHtml(item.title)}</h2>
                 <span class="item-priority" style="color:${item.priority === 'critical' ? 'var(--red)' : item.priority === 'high' ? 'var(--orange)' : 'var(--text3)'};">${item.priority || 'Normal'}</span>
@@ -490,8 +491,8 @@ function renderItemDetail(itemId) {
                         </div>
                     </div>
                     <div class="timer-controls">
-                        <button class="btn btn-sm btn-primary" onclick="window.tickItemTimer('${item.id}')">+1</button>
-                        <button class="btn btn-sm btn-utility" onclick="window.resetItemTimer('${item.id}')">⟳ Reset</button>
+                        <button class="btn btn-sm btn-primary" data-call="tickItemTimer" data-args="${callArgs(String(item.id))}">+1</button>
+                        <button class="btn btn-sm btn-utility" data-call="resetItemTimer" data-args="${callArgs(String(item.id))}">⟳ Reset</button>
                     </div>
                 </div>
                 ` : ''}
@@ -513,17 +514,17 @@ function renderItemDetail(itemId) {
             </div>
             
             <div class="item-detail-actions">
-                <button class="btn btn-primary" onclick="window.editKanbanItem('${item.id}')">✏️ Edit</button>
-                <button class="btn btn-secondary" onclick="window.moveKanbanItem('${item.id}', 'left')">⬅️ Move Left</button>
-                <button class="btn btn-secondary" onclick="window.moveKanbanItem('${item.id}', 'right')">➡️ Move Right</button>
-                <button class="btn btn-danger" onclick="window.deleteKanbanItem('${item.id}')">🗑️ Delete</button>
-                <button class="btn btn-ghost" onclick="window.closeKanbanModal()" data-i18n="feature.kanban.close">Close</button>
+                <button class="btn btn-primary" data-call="editKanbanItem" data-args="${callArgs(String(item.id))}">✏️ Edit</button>
+                <button class="btn btn-secondary" data-call="moveKanbanItem" data-args="${callArgs(String(item.id), 'left')}">⬅️ Move Left</button>
+                <button class="btn btn-secondary" data-call="moveKanbanItem" data-args="${callArgs(String(item.id), 'right')}">➡️ Move Right</button>
+                <button class="btn btn-danger" data-call="deleteKanbanItem" data-args="${callArgs(String(item.id))}">🗑️ Delete</button>
+                <button class="btn btn-ghost" data-call="closeKanbanModal" data-i18n="feature.kanban.close">Close</button>
             </div>
         </div>
     `;
 
     modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeKanbanModal();
+        if (e.target === modal) window.closeKanbanModal();
     });
 }
 
@@ -541,7 +542,7 @@ function renderClockDetail(clockId) {
     modal.style.display = 'block';
     modal.innerHTML = `
         <div class="modal-content clock-detail">
-            <button class="modal-close" onclick="window.closeKanbanModal()">✕</button>
+            <button class="modal-close" data-call="closeKanbanModal">✕</button>
             <div class="clock-detail-header">
                 <span class="clock-icon-large">${clockType.icon}</span>
                 <div>
@@ -565,23 +566,23 @@ function renderClockDetail(clockId) {
                         <span class="clock-value">${clock.current}/${clock.segments}</span>
                     </div>
                     <div class="timer-controls">
-                        <button class="btn btn-sm btn-primary" onclick="window.tickClock('${clock.id}')">+1</button>
-                        <button class="btn btn-sm btn-secondary" onclick="window.untickClock('${clock.id}')">-1</button>
-                        <button class="btn btn-sm btn-warning" onclick="window.resetClock('${clock.id}')">⟳ Reset</button>
+                        <button class="btn btn-sm btn-primary" data-call="tickClock" data-args="${callArgs(String(clock.id))}">+1</button>
+                        <button class="btn btn-sm btn-secondary" data-call="untickClock" data-args="${callArgs(String(clock.id))}">-1</button>
+                        <button class="btn btn-sm btn-warning" data-call="resetClock" data-args="${callArgs(String(clock.id))}">⟳ Reset</button>
                     </div>
                 </div>
             </div>
             
             <div class="clock-detail-actions">
-                <button class="btn btn-primary" onclick="window.editClock('${clock.id}')">✏️ Edit</button>
-                <button class="btn btn-danger" onclick="window.deleteClock('${clock.id}')">🗑️ Delete</button>
-                <button class="btn btn-ghost" onclick="window.closeKanbanModal()" data-i18n="feature.kanban.close">Close</button>
+                <button class="btn btn-primary" data-call="editClock" data-args="${callArgs(String(clock.id))}">✏️ Edit</button>
+                <button class="btn btn-danger" data-call="deleteClock" data-args="${callArgs(String(clock.id))}">🗑️ Delete</button>
+                <button class="btn btn-ghost" data-call="closeKanbanModal" data-i18n="feature.kanban.close">Close</button>
             </div>
         </div>
     `;
 
     modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeKanbanModal();
+        if (e.target === modal) window.closeKanbanModal();
     });
 }
 
@@ -646,7 +647,7 @@ window.editKanbanItem = function(id) {
     item.updatedAt = Date.now();
     saveKanbanData();
     refreshView();
-    closeKanbanModal();
+    window.closeKanbanModal();
     showToast(i18nText("feature.kanban.updatedValue", { value0: title }, "✏️ Updated \"{{value0}}\""), 'success');
 };
 
@@ -657,7 +658,7 @@ window.deleteKanbanItem = function(id) {
     state.items = state.items.filter(i => i.id !== id);
     saveKanbanData();
     refreshView();
-    closeKanbanModal();
+    window.closeKanbanModal();
     showToast(i18nText("feature.kanban.deletedValue", { value0: item.title }, "🗑️ Deleted \"{{value0}}\""), 'info');
 };
 
@@ -688,7 +689,7 @@ window.moveKanbanItem = function(id, direction) {
     }
     saveKanbanData();
     refreshView();
-    closeKanbanModal();
+    window.closeKanbanModal();
     showToast(i18nText("feature.kanban.movedValueToValue", { value0: item.title, value1: COLUMNS[targetCol]?.title || targetCol }, "📋 Moved \"{{value0}}\" to {{value1}}"), 'success');
 };
 
@@ -711,7 +712,7 @@ window.resetItemTimer = function(id) {
     item.updatedAt = Date.now();
     saveKanbanData();
     refreshView();
-    closeKanbanModal();
+    window.closeKanbanModal();
     showToast(i18nText("feature.kanban.timerResetForValue", { value0: item.title }, "⟳ Timer reset for \"{{value0}}\""), 'info');
 };
 
@@ -749,7 +750,7 @@ window.editClock = function(id) {
     clock.description = prompt(i18nText("feature.kanban.description_15hww", null, "Description:"), clock.description) || '';
     saveKanbanData();
     refreshView();
-    closeKanbanModal();
+    window.closeKanbanModal();
     showToast(i18nText("feature.kanban.updatedValueClock", { value0: name }, "✏️ Updated \"{{value0}}\" clock"), 'success');
 };
 
@@ -760,7 +761,7 @@ window.deleteClock = function(id) {
     state.clocks = state.clocks.filter(c => c.id !== id);
     saveKanbanData();
     refreshView();
-    closeKanbanModal();
+    window.closeKanbanModal();
     showToast(i18nText("feature.kanban.deletedValueClock", { value0: clock.name }, "🗑️ Deleted \"{{value0}}\" clock"), 'info');
 };
 
@@ -789,7 +790,7 @@ window.resetClock = function(id) {
     clock.current = 0;
     saveKanbanData();
     refreshView();
-    closeKanbanModal();
+    window.closeKanbanModal();
     showToast(i18nText("feature.kanban.clockValueReset", { value0: clock.name }, "⟳ Clock \"{{value0}}\" reset"), 'info');
 };
 

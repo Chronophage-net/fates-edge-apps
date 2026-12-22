@@ -533,7 +533,7 @@ function drawCrownSpread(deck, regionName) {
         const newDeck = buildDeck();
         deck.splice(0, deck.length, ...newDeck);
     }
-    const mainCards = drawOneOfEachSuit(deck);
+    let mainCards = drawOneOfEachSuit(deck);
     if (!mainCards) {
         // If drawOneOfEachSuit fails, rebuild and retry once
         const newDeck = buildDeck();

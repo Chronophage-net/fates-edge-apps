@@ -181,7 +181,8 @@ function scanInterface() {
         candidates.push(relative);
 
         const fileAnnotations = (src.match(/data-i18n(?:-html|-attr)?=/g) || []).length;
-        const fileCalls = (src.match(/\b(?:i18nText|i18nPlural|t|tn|translate)\(\s*['"`]/g) || []).length;
+        // L()/P() are per-file translators bound to a key prefix (see encounters/labels.js).
+        const fileCalls = (src.match(/\b(?:i18nText|i18nPlural|t|tn|translate|L|P)\(\s*['"`]/g) || []).length;
         annotations += fileAnnotations;
         calls += fileCalls;
         if (!fileAnnotations && !fileCalls) unhooked.push(relative);

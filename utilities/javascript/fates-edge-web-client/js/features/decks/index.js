@@ -54,6 +54,8 @@ import { npcDraftFromHeartsCard } from '@features/encounters/npc-rules.js';
 import { initializeRegions } from '@core/discovery.js';
 // ─── Role-based access ──────────────────────────────────────
 import { getFeatureAccess } from '@core/feature-toggles.js';
+import { Xorshift128 } from '@core/dice.js';
+import { callArgs } from '@core/inline-actions.js';
 
 // ============================================================
 // CONSTANTS
@@ -235,40 +237,9 @@ const ACE_EFFECTS = {
 
 const _deckSeedState = { seed: null, prng: null };
 
-class Xorshift128 {
-    constructor(seed) {
-        this.seed = seed;
-        this.state = this._seedToState(seed);
-    }
-    _seedToState(seed) {
-        let s0 = 0, s1 = 0;
-        if (typeof seed === 'number') { s0 = seed; s1 = seed + 0x9e3779b97f4a7c15; }
-        else if (typeof seed === 'string') {
-            let hash = 0;
-            for (let i = 0; i < seed.length; i++) {
-                hash = ((hash << 5) - hash) + seed.charCodeAt(i);
-                hash = hash & hash;
-            }
-            s0 = hash; s1 = hash + 0x9e3779b97f4a7c15;
-        } else {
-            s0 = Date.now(); s1 = Date.now() + 0x9e3779b97f4a7c15;
-        }
-        return { s0: BigInt(s0), s1: BigInt(s1) };
-    }
-    random() {
-        let s0 = this.state.s0, s1 = this.state.s1;
-        let x = s1, y = s0;
-        x = x ^ (x << BigInt(23));
-        x = x ^ (x >> BigInt(17));
-        x = x ^ (y ^ (y >> BigInt(26)));
-        this.state.s0 = y;
-        this.state.s1 = x;
-        return Number((x + y) & BigInt(0xFFFFFFFFFFFFFFFF)) / 18446744073709551616;
-    }
-    randomInt(min, max) { return Math.floor(this.random() * (max - min)) + min; }
-    randomIntInclusive(min, max) { return Math.floor(this.random() * (max - min + 1)) + min; }
-}
-
+// Seeded draws use the dice module's Xorshift128+. The copy that used to live
+// here built its mask from a Number literal that rounds to 2^64, so a seeded
+// deck only ever produced 0 or 1 (and 1 indexed past the end of the deck).
 export function getDeckSeed() { return _deckSeedState.seed; }
 
 /**
@@ -1702,7 +1673,7 @@ export function openCrownSpread() {
             <div style="background:var(--bg2);padding:2rem;border-radius:16px;max-width:800px;width:100%;max-height:90vh;overflow-y:auto;border:1px solid var(--border);">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
                     <h2 style="color:var(--gold);margin:0;" data-i18n="feature.decks.crownSpread">👑 Crown Spread</h2>
-                    <button onclick="window.closeCrownSpread()"
+                    <button data-call="closeCrownSpread"
                             style="background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:1.5rem;cursor:pointer;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all 0.2s ease;">
                         ✕
                     </button>
@@ -1750,15 +1721,15 @@ export function openCrownSpread() {
                 ${result.timer ? `
                     <div style="margin-top:1rem;background:var(--bg3);border-radius:var(--radius);padding:0.5rem 1rem;border-inline-start:4px solid var(--gold);">
                         <strong>⏱️ Suggested Timer:</strong> ${result.timer.segments} segments (from Club: ${result.timer.card})
-                        <button class="btn btn-sm btn-primary" onclick="window.createTimerFromCard('${result.timer.card}', ${result.timer.segments})" style="margin-inline-start:0.5rem;">➕ Add Timer</button>
+                        <button class="btn btn-sm btn-primary" data-call="createTimerFromCard" data-args="${callArgs(String(result.timer.card), (result.timer.segments))}" style="margin-inline-start:0.5rem;">➕ Add Timer</button>
                     </div>
                 ` : ''}
 
                 ${renderNpcOffers(cards)}
 
                 <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
-                    <button class="btn btn-gold" onclick="window.closeCrownSpread(); setTimeout(window.openCrownSpread, 100);" data-i18n="feature.decks.newSpread">🔄 New Spread</button>
-                    <button class="btn btn-secondary" onclick="window.closeCrownSpread();" data-i18n="feature.decks.close">Close</button>
+                    <button class="btn btn-gold" data-call="newCrownSpread" data-i18n="feature.decks.newSpread">🔄 New Spread</button>
+                    <button class="btn btn-secondary" data-call="closeCrownSpread" data-i18n="feature.decks.close">Close</button>
                 </div>
             </div>
         `;
@@ -1862,10 +1833,10 @@ async function openNpcWizardForCard(card, data, region) {
     if (!draft) return;
     try {
         const { openNpcWizard } = await import('@features/encounters/npc-wizard.js');
-        openNpcWizard({ draft, heading: 'NPC from the deck' });
+        openNpcWizard({ draft, heading: i18nText('feature.decks.npcFromDeck', null, 'NPC from the deck') });
     } catch (error) {
         console.warn('[Decks] NPC wizard unavailable', error);
-        showToast('The NPC wizard could not open.', 'error');
+        showToast(i18nText('feature.decks.npcWizardFailed', null, 'The NPC wizard could not open.'), 'error');
     }
 }
 
@@ -2030,7 +2001,11 @@ export async function quickCrownSpread(regionName = null) {
 // ============================================================
 
 window.openCrownSpread = openCrownSpread;
-window.closeCrownSpread = window.closeCrownSpread;
+// "New Spread": close this reading and draw a fresh one once the modal has gone.
+window.newCrownSpread = function() {
+    window.closeCrownSpread();
+    setTimeout(openCrownSpread, 100);
+};
 window.createTimerFromCard = createTimerFromCard;
 window.drawConsequence = drawConsequence;
 window.resetDeck = resetDeck;

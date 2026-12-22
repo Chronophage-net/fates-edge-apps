@@ -48,6 +48,7 @@ import { showToast } from '@components/Toast.js';
 import { getState, saveState } from '@core/state.js';
 import { performRoll } from '@core/dice.js';
 import patrons from '@features/patrons/index.js';
+import { callArgs } from '@core/inline-actions.js';
 
 const { loadPatronData: ensurePatronDataLoaded } = patrons;
 
@@ -651,9 +652,9 @@ export async function renderMonks(el) {
                     <select id="monk-meditation-dv-select" style="font-size:0.65rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.1rem 0.3rem;">
                         ${dvOptionsHtml}
                     </select>
-                    <button class="btn btn-sm btn-gold" onclick="window.monkMeditateFromSelect()" data-i18n="feature.spellcraft.components.monks.meditate">🧘 Meditate</button>
-                    <button class="btn btn-sm btn-primary" onclick="window.monkChooseTradition()" data-i18n="feature.spellcraft.components.monks.tradition">📿 Tradition</button>
-                    <button class="btn btn-sm btn-utility" onclick="window.monkRefresh()" title="Reloads patron data from disk, bypassing any cached copy" data-i18n-attr="title:feature.spellcraft.components.monks.reloadsPatronDataFromDiskBypassingAny" data-i18n="feature.spellcraft.components.monks.refresh">🔄 Refresh</button>
+                    <button class="btn btn-sm btn-gold" data-call="monkMeditateFromSelect" data-i18n="feature.spellcraft.components.monks.meditate">🧘 Meditate</button>
+                    <button class="btn btn-sm btn-primary" data-call="monkChooseTradition" data-i18n="feature.spellcraft.components.monks.tradition">📿 Tradition</button>
+                    <button class="btn btn-sm btn-utility" data-call="monkRefresh" title="Reloads patron data from disk, bypassing any cached copy" data-i18n-attr="title:feature.spellcraft.components.monks.reloadsPatronDataFromDiskBypassingAny" data-i18n="feature.spellcraft.components.monks.refresh">🔄 Refresh</button>
                 </div>
             </div>
 
@@ -667,7 +668,7 @@ export async function renderMonks(el) {
                         </div>
                         <div style="display:flex;gap:0.2rem;align-items:center;">
                             <span style="font-size:0.6rem;color:var(--text3);">${breathScars.length > 0 ? `⚠️ Scars: ${breathScars.join(', ')}` : 'No scars'}</span>
-                            <button class="btn btn-xs btn-ghost" onclick="window.monkAdvanceBreath()" title="Advance to next breath state" data-i18n-attr="title:feature.spellcraft.components.monks.advanceToNextBreathState">→</button>
+                            <button class="btn btn-xs btn-ghost" data-call="monkAdvanceBreath" title="Advance to next breath state" data-i18n-attr="title:feature.spellcraft.components.monks.advanceToNextBreathState">→</button>
                         </div>
                     </div>
                     <div style="display:flex;gap:0.2rem;margin-top:0.1rem;font-size:0.6rem;color:var(--text3);">
@@ -681,9 +682,9 @@ export async function renderMonks(el) {
                     <div style="font-size:0.7rem;color:var(--text3);">🌀 Flow Points</div>
                     <div style="font-size:1.2rem;font-weight:600;color:var(--blue);">${flowPoints} / ${maxFlowPoints}</div>
                     <div style="display:flex;gap:0.2rem;justify-content:center;margin-top:0.1rem;flex-wrap:wrap;">
-                        <button class="btn btn-xs btn-secondary" onclick="window.monkAddFlow(1)">+</button>
-                        <button class="btn btn-xs btn-secondary" onclick="window.monkAddFlow(-1)">−</button>
-                        <button class="btn btn-xs btn-gold" onclick="window.monkUseFlow()" data-i18n="feature.spellcraft.components.monks.useFlow">🌀 Use Flow</button>
+                        <button class="btn btn-xs btn-secondary" data-call="monkAddFlow" data-args="${callArgs(1)}">+</button>
+                        <button class="btn btn-xs btn-secondary" data-call="monkAddFlow" data-args="${callArgs(-1)}">−</button>
+                        <button class="btn btn-xs btn-gold" data-call="monkUseFlow" data-i18n="feature.spellcraft.components.monks.useFlow">🌀 Use Flow</button>
                         <span style="font-size:0.55rem;color:var(--text3);">(Spend 1 to avoid Fatigue)</span>
                     </div>
                 </div>
@@ -699,8 +700,8 @@ export async function renderMonks(el) {
                     <option value="" data-i18n="feature.spellcraft.components.monks.chooseATradition">— Choose a tradition —</option>
                     ${traditionOptionsHtml}
                 </select>
-                <button class="btn btn-xs btn-primary" onclick="window.monkSetTraditionFromSelect()" data-i18n="feature.spellcraft.components.monks.set">Set</button>
-                ${traditionData ? `<button class="btn btn-xs btn-ghost" onclick="window.monkClearTradition()" style="color:var(--red);" data-i18n="feature.spellcraft.components.monks.clear">✕ Clear</button>` : ''}
+                <button class="btn btn-xs btn-primary" data-call="monkSetTraditionFromSelect" data-i18n="feature.spellcraft.components.monks.set">Set</button>
+                ${traditionData ? `<button class="btn btn-xs btn-ghost" data-call="monkClearTradition" style="color:var(--red);" data-i18n="feature.spellcraft.components.monks.clear">✕ Clear</button>` : ''}
             </div>
 
             <!-- ─── GM Intrusion ────────────────────────────────── -->
@@ -725,7 +726,7 @@ export async function renderMonks(el) {
                             <select id="monk-talent-select" style="font-size:0.6rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.05rem 0.2rem;max-width:200px;">
                                 ${talentOptionsHtml}
                             </select>
-                            <button class="btn btn-xs btn-primary" onclick="window.monkLearnTalentFromSelect()" data-i18n="feature.spellcraft.components.monks.learn">Learn</button>
+                            <button class="btn btn-xs btn-primary" data-call="monkLearnTalentFromSelect" data-i18n="feature.spellcraft.components.monks.learn">Learn</button>
                         ` : `
                             <span style="font-size:0.6rem;color:var(--text3);">All talents learned!</span>
                         `}
@@ -733,7 +734,7 @@ export async function renderMonks(el) {
                             <select id="monk-technique-select" style="font-size:0.6rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.05rem 0.2rem;max-width:180px;">
                                 ${techniqueOptionsHtml}
                             </select>
-                            <button class="btn btn-xs btn-gold" onclick="window.monkLearnTechniqueFromSelect('${traditionData.patronId}')">Learn Tech</button>
+                            <button class="btn btn-xs btn-gold" data-call="monkLearnTechniqueFromSelect" data-args="${callArgs(String(traditionData.patronId))}">Learn Tech</button>
                         ` : ''}
                     </div>
                 </div>
@@ -799,7 +800,7 @@ function renderOnboarding(el, char) {
                 </p>
                 <div style="display:flex;gap:0.3rem;justify-content:center;flex-wrap:wrap;margin-top:0.3rem;">
                     ${FOUNDATION_TALENTS.map(t => `
-                        <button class="btn btn-sm btn-primary" onclick="window.monkBuyTalent('${t.id}')">
+                        <button class="btn btn-sm btn-primary" data-call="monkBuyTalent" data-args="${callArgs(String(t.id))}">
                             ${t.name} (${t.xp} XP)
                         </button>
                     `).join('')}
@@ -884,7 +885,7 @@ function renderTalents(char) {
                                 <span style="font-size:0.6rem;color:var(--text3);">${t.xp} XP</span>
                                 ${t.effect ? `<span style="font-size:0.6rem;color:var(--text2);">${escHtml(t.effect)}</span>` : ''}
                             </div>
-                            ${!has ? `<button class="btn btn-xs ${missing ? 'btn-secondary' : 'btn-primary'}" onclick="window.monkBuyTalent('${t.id}')" ${missing ? 'disabled' : ''}>Learn</button>` : ''}
+                            ${!has ? `<button class="btn btn-xs ${missing ? 'btn-secondary' : 'btn-primary'}" data-call="monkBuyTalent" data-args="${callArgs(String(t.id))}" ${missing ? 'disabled' : ''}>Learn</button>` : ''}
                         </div>
                     `;
                 }).join('')}
@@ -929,8 +930,8 @@ function renderTechniques(traditionData, char) {
                     ${cost ? `<div style="font-size:0.6rem;color:var(--text3);">Cost: ${formatText(cost)}</div>` : ''}
                 </div>
                 <div style="display:flex;gap:0.2rem;flex-shrink:0;margin-inline-start:0.3rem;">
-                    ${has ? `<button class="btn btn-xs btn-gold" onclick="window.monkUseTechnique('${patronId}','${level}')">Use</button>` : ''}
-                    ${!has && canLearn ? `<button class="btn btn-xs btn-gold" onclick="window.monkBuyTechnique('${patronId}','${level}')">Learn</button>` : ''}
+                    ${has ? `<button class="btn btn-xs btn-gold" data-call="monkUseTechnique" data-args="${callArgs(String(patronId), String(level))}">Use</button>` : ''}
+                    ${!has && canLearn ? `<button class="btn btn-xs btn-gold" data-call="monkBuyTechnique" data-args="${callArgs(String(patronId), String(level))}">Learn</button>` : ''}
                     ${!has && !canLearn ? `<span style="font-size:0.55rem;color:var(--text3);">${level === 'advanced' ? 'Requires Basic' : 'Requires Advanced'}</span>` : ''}
                 </div>
             </div>
@@ -1069,7 +1070,7 @@ window.monkMeditateFromSelect = async function() {
             ${result.sbCount > 0 ? `
                 <div style="font-size:0.65rem;color:var(--text3);">GM gains ${result.sbCount} Story Beat${result.sbCount > 1 ? 's' : ''}.</div>
             ` : ''}
-            <button class="btn btn-xs btn-secondary" onclick="this.closest('#monk-meditation-results').style.display='none'" data-i18n="feature.spellcraft.components.monks.close">Close</button>
+            <button class="btn btn-xs btn-secondary" data-call="$hide" data-args="${callArgs('#monk-meditation-results')}" data-i18n="feature.spellcraft.components.monks.close">Close</button>
         </div>
     `;
 

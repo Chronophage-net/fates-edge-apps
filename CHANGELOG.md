@@ -1,10 +1,49 @@
 ## Unreleased — loose ends
 
 ### Web client
+- **Solo Play** (Table group, 🕯️): the table tools from the Solo Play expansion.
+  - **The Edge Die:** Likely, Even or Unlikely, with the reroll shown and the six answers. A "No, and" turns a consequence card.
+  - **The Scene Card:** the scene is expected, altered, interrupted, or the Crown moves. A Threat Timer at least half full counts as pressure, so a 10 also alters.
+  - **Turn a Card:** read it as a consequence or a discovery. Discoveries come from the region chosen in Decks, or from the built-in Roadside Deck.
+  - **The Hand:** count the SB and spend them by tier, with one card per SB up to three. It also rolls the opposition's intent and target, and draws the Long Road.
+  - **The Truth:** clue cards, read when the Truth fills.
+  - **A journal:** every roll and card is recorded, along with your own notes.
+
+  The deck, Hand, clues and journal are saved with the game. The rules engine is in `js/features/solo/rules.js` and has its own tests. The page is translated into English and Spanish.
+- **Kicked, banned or refused:** the server ends these connections with a 4000-range close code (a wrong password or a full room too). The web client used to reconnect after every one of them, so a kicked player rejoined at once and a banned one used up every retry. It now stops and says why. A kick is announced on both transports, and Socket.IO no longer adds a "Disconnected from server" notice after it.
+- Removed the sync manager's `sync_request`: nothing called it, and no server answered it.
+- **Content-Security-Policy:** the app page now sets one, which finishes the move away from inline handlers.
+  - Scripts may come only from the app itself, jsDelivr (with integrity hashes), and content packs' modules (`blob:`). There is no inline script and no `eval`.
+  - Connections may go to any `http(s)`/`ws(s)` host, because the table server is whatever the player enters in Settings.
+  - Plugins are off, and the page's base URL can't be changed.
+  - Styles still allow inline, because the UI uses `style` attributes throughout.
+  - The policy is a `<meta>` tag in `index.html`, so it applies on every host and leaves the docs' own HTML alone.
+  - `tests/unit/csp.test.js` keeps inline scripts, handler attributes, string evaluation and unlisted script hosts from coming back.
+  - Checked in Chrome with no violations: every page on the dev server and the production build, a plain-WebSocket and a Socket.IO table connection, and `data-call` actions.
+- **Inline handlers, follow-up:** fixes from reviewing the move to `data-call`.
+  - Docs' PDF "Open in New Tab" and "Download" are plain links again. "Download" did nothing for a PDF on another site. PDF paths must start with `http(s)://` or `/`, because they also become the viewer's source.
+  - An image whose fallback is "hide" hides on every failed load, as `onerror` did. The avatar preview showed a broken image after a second bad URL.
+  - A table avatar that fails to load becomes its player's letter avatar. Markup now gives only the letter (`data-fallback-initial`), and the app builds the picture itself. Before, the markup gave a URL, which CodeQL flagged as DOM text becoming an image source.
+  - The bestiary's Wiki link no longer resets the route, and the faction forms can't submit natively if their handler hasn't loaded.
+  - `inline-actions.js` has tests, and can be installed on more than one document.
+  - Toasts sit above every overlay (welcome, password, tour, Kon'reh). Before, a message shown behind one was invisible.
 - The Adventure Manager now says which timer was shelved when a new one would have made four run at once (SRD Timer Load). Before, the shelved timer just moved down the list without comment.
 - The GM seat token is kept in `sessionStorage` (this tab only, never `localStorage`), so a GM who reloads the page within the server's hold gets the seat back. Before, it was kept in memory and lost on reload.
 
+### Socket server
+- **Client-sent `module-push` and `module-cleanup` are no longer relayed.** Plain WebSocket passed them on unchecked, and every web client installed them automatically; Socket.IO never relayed them. The server still broadcasts both from `module-push-request` and `module-cleanup-request`, after loading the module.
+- Shelving, bringing back or removing a timer with no name now says `ref (or name) is required`, not `Timer "undefined" not found`.
+- **Message coverage tests:**
+  - Every message type the web and terminal clients send is now read from their source and checked against both transports. Before, the check used a hand-kept list.
+  - Socket.IO coverage comes from the handlers the server actually registers.
+  - A new live test sends every handled type with an empty payload, as a GM and as a player, over both transports. It checks that each one gets an answer, the connection survives and the server doesn't crash.
+
+### Python client
+- The single-file client (`fates_edge_python_client.py`) sends `join-room` as one object. Before, the room code went as a separate argument, so every join failed as "Invalid room code".
+
 ### Terminal client
+- **`/modules`:** `push` and `cleanup` now send `module-push-request` and `module-cleanup-request`, so the server loads and checks the module and replies with the result. The bare `module-push` carried only an id, so tables received an empty push. `/modules list` now prints: the server answers with `module-list-response`, which the client didn't read.
+- **X-card:** when someone raises or resumes the X-card, the terminal now shows it and rings the bell. Before, a terminal player never saw it.
 - **Password-protected rooms:** the client always sent a placeholder password and had no way to set one, so it couldn't join them. Use `/password <password>` or `/connect <url> <room> <password>`. The password is never printed back.
 - **No retries after a refusal:** after a refused admission (wrong password, kicked, banned, room full, invalid code), the client no longer retries five times. It says how to fix the problem instead.
 - **Refused commands:** when the server refuses a command the role can't use (`permission-denied`), the client now says so. Before, the refusal was silent.

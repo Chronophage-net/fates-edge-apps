@@ -34,7 +34,8 @@
       "core": "核心",
       "world": "世界",
       "table": "桌面",
-      "system": "系统"
+      "system": "系统",
+      "games": "游戏"
     },
     "home": {
       "label": "首页",
@@ -101,8 +102,8 @@
       "title": "冒险管理器"
     },
     "konReh": {
-      "label": "Kon'reh",
-      "title": "Kon'reh 策略游戏"
+      "label": "Kon'reh · Toll & Veil",
+      "title": "Kon'reh 与 Toll & Veil"
     },
     "search": {
       "label": "搜索",
@@ -119,6 +120,14 @@
     "systemStatus": {
       "label": "状态",
       "title": "系统状态"
+    },
+    "kanban": {
+      "label": "战役看板",
+      "title": "战役看板：计划、时钟与时间线"
+    },
+    "travelPlanner": {
+      "label": "旅行",
+      "title": "旅行规划：从牌组抽出的旅程"
     }
   },
   "footer": {
@@ -276,5 +285,9 @@
     "fatigue": "疲劳",
     "boons": "恩惠"
   },
-  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved.",
+  "feature": {
+    "settings.openSystemStatus": "🩺 系统状态 →",
+    "settings.openSystemStatusTitle": "查看哪些连接和服务正常"
+  }
 }

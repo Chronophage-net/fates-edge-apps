@@ -48,6 +48,7 @@ import { showToast } from '@components/Toast.js';
 import { escHtml, safeParseInt, getTierFromXp } from '@core/utils.js';
 import patrons from '@features/patrons/index.js';
 import { riteDv, obligationCapacity, overflowFatigue } from '../rite-rules.js';
+import { callArgs } from '@core/inline-actions.js';
 
 const { 
     loadPatronData, 
@@ -505,7 +506,7 @@ export async function renderRites(el, patronIds, characterId, options = {}) {
                 <div style="font-size:1.5rem;">🔮</div>
                 <p>No patron data found for any of the provided IDs.</p>
                 <p style="font-size:0.85rem;">Try refreshing the patrons tab or check the console for details.</p>
-                <button class="btn btn-sm btn-utility" onclick="window.refreshPatrons && window.refreshPatrons()" data-i18n="feature.spellcraft.components.rites.refreshPatrons">🔄 Refresh Patrons</button>
+                <button class="btn btn-sm btn-utility" data-call="refreshPatrons" data-i18n="feature.spellcraft.components.rites.refreshPatrons">🔄 Refresh Patrons</button>
             </div>
         `;
         return;
@@ -539,7 +540,7 @@ export async function renderRites(el, patronIds, characterId, options = {}) {
     // ─── New Scene button ────────────────────────────────────────────
     html += `
         <div style="display:flex;justify-content:flex-end;margin-bottom:0.5rem;">
-            <button class="btn btn-sm btn-secondary" onclick="window.startNewScene('${characterId}')">🎬 New Scene</button>
+            <button class="btn btn-sm btn-secondary" data-call="startNewScene" data-args="${callArgs(String(characterId))}">🎬 New Scene</button>
         </div>
     `;
 
@@ -610,12 +611,12 @@ function renderPatronGiftsForSinglePatron(char, patronData, path, characterId) {
                 <div style="display:flex;flex-wrap:wrap;gap:0.2rem;align-items:center;margin-top:0.1rem;">
                     <span style="font-size:0.65rem;color:var(--text3);">Cost: ${escHtml(costDesc)}</span>
                     ${isRunekeeper ? `
-                        <button class="btn btn-xs btn-primary" onclick="window.usePatronGift('${patronId}', '${characterId}')" style="font-size:0.6rem;">Use Gift</button>
+                        <button class="btn btn-xs btn-primary" data-call="usePatronGift" data-args="${callArgs(String(patronId), String(characterId))}" style="font-size:0.6rem;">Use Gift</button>
                     ` : `
                         <select id="gift-${patronId}-cost" style="font-size:0.6rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.05rem 0.2rem;" ${borrowedGraceUsed ? 'disabled' : ''}>
                             ${costOptionsHtml}
                         </select>
-                        <button class="btn btn-xs ${borrowedGraceUsed ? 'btn-secondary' : 'btn-gold'}" ${borrowedGraceUsed ? 'disabled' : ''} onclick="window.useBorrowedGrace('${patronId}', document.getElementById('gift-${patronId}-cost').value, '${characterId}')" style="font-size:0.6rem;">
+                        <button class="btn btn-xs ${borrowedGraceUsed ? 'btn-secondary' : 'btn-gold'}" ${borrowedGraceUsed ? 'disabled' : ''} data-call="useBorrowedGraceFromPicker" data-args="${callArgs(String(patronId), String(characterId))}" style="font-size:0.6rem;">
                             ${borrowedGraceUsed ? '✓ Used this scene' : 'Invoke Borrowed Grace'}
                         </button>
                     `}
@@ -683,9 +684,9 @@ function renderSinglePatronRites(patronData, characterId, charName, allPatronIds
                 <span style="color:var(--text3);">⛓️ Obligation:</span>
                 <span style="font-weight:600;font-size:0.85rem;">${obligation}</span>
                 <span style="color:${getTotalObligation(characterId) > obligationCapacity(char) ? 'var(--red)' : 'var(--text3)'};" title="Capacity = Spirit + Presence, against the total across all Patrons; each segment over marks 1 Fatigue">(total ${getTotalObligation(characterId)}/${obligationCapacity(char)})</span>
-                <button class="btn btn-xs btn-primary" onclick="window.addRiteObligation('${patronId}', 1, '${characterId}')">+1</button>
-                <button class="btn btn-xs btn-secondary" onclick="window.addRiteObligation('${patronId}', -1, '${characterId}')">−1</button>
-                <button class="btn btn-xs btn-ghost" onclick="window.clearRiteObligation('${patronId}', '${characterId}')" style="color:var(--red);">✕ Clear</button>
+                <button class="btn btn-xs btn-primary" data-call="addRiteObligation" data-args="${callArgs(String(patronId), 1, String(characterId))}">+1</button>
+                <button class="btn btn-xs btn-secondary" data-call="addRiteObligation" data-args="${callArgs(String(patronId), -1, String(characterId))}">−1</button>
+                <button class="btn btn-xs btn-ghost" data-call="clearRiteObligation" data-args="${callArgs(String(patronId), String(characterId))}" style="color:var(--red);">✕ Clear</button>
                 ${isInvoker ? `
                     <span style="font-size:0.55rem;color:var(--text3);margin-inline-start:0.3rem;">
                         (${isMultiPatron ? `Symbol ${allPatronIds.indexOf(patronId) + 1}/${allPatronIds.length}` : 'Single Symbol'})
@@ -805,7 +806,7 @@ function renderRiteItem(rite, patronId, idx, isInvoker, characterId, char, isFir
                     </div>
                 ` : ''}
                 <div style="margin-top:0.2rem;display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
-                    <button class="btn btn-xs btn-ghost" onclick="window.sendRiteCard('${patronId}', ${idx}, '${characterId}')" title="Send a formatted reference card to the VTT — no cost, no roll, works whether or not you've learned this rite" style="font-size:0.6rem;">
+                    <button class="btn btn-xs btn-ghost" data-call="sendRiteCard" data-args="${callArgs(String(patronId), (idx), String(characterId))}" title="Send a formatted reference card to the VTT — no cost, no roll, works whether or not you've learned this rite" style="font-size:0.6rem;">
                         📡
                     </button>
                     ${tierLocked ? `
@@ -813,15 +814,15 @@ function renderRiteItem(rite, patronId, idx, isInvoker, characterId, char, isFir
                             🔒 Requires Tier III (currently Tier ${escHtml(charTierDisplay)})
                         </span>
                     ` : !isKnown ? `
-                        <button class="btn btn-xs btn-gold" onclick="window.learnRite('${patronId}', ${idx}, '${characterId}')" title="Add this Rite to your known Rites for ${xpCost} XP">
+                        <button class="btn btn-xs btn-gold" data-call="learnRite" data-args="${callArgs(String(patronId), (idx), String(characterId))}" title="Add this Rite to your known Rites for ${xpCost} XP">
                             📖 Learn (${xpCost} XP)
                         </button>
                     ` : `
-                        <button class="btn btn-xs btn-gold" onclick="window.invokeRite('${patronId}', ${idx}, '${characterId}')" title="Invoke this rite normally, paying its listed Obligation cost, and send a card to the VTT">
+                        <button class="btn btn-xs btn-gold" data-call="invokeRite" data-args="${callArgs(String(patronId), (idx), String(characterId))}" title="Invoke this rite normally, paying its listed Obligation cost, and send a card to the VTT">
                             🔮 Invoke (+${baseObligationCost} Obligation · DV ${riteDv(baseObligationCost, char?.spirit, tier)})
                         </button>
                         ${canCrackSeal ? `
-                            <button class="btn btn-xs btn-danger" onclick="window.crackTheSeal('${patronId}', ${idx}, '${characterId}')" title="Invoke instantly at double the rite's Obligation cost (min +2, or +3 for High Rites)">
+                            <button class="btn btn-xs btn-danger" data-call="crackTheSeal" data-args="${callArgs(String(patronId), (idx), String(characterId))}" title="Invoke instantly at double the rite's Obligation cost (min +2, or +3 for High Rites)">
                                 💥 Crack the Seal
                             </button>
                             <span style="font-size:0.55rem;color:var(--text3);align-self:center;">+${crackCostPreview} Obligation · Instant · Symbol becomes Compromised</span>
@@ -955,6 +956,12 @@ window.usePatronGift = async function(patronId, characterId) {
 // ============================================================
 // GLOBAL FUNCTIONS: Borrowed Grace (Invoker) — WITH VTT
 // ============================================================
+
+// The Borrowed Grace button: read the cost picked in its <select>, then invoke.
+window.useBorrowedGraceFromPicker = function(patronId, characterId) {
+    const costType = document.getElementById(`gift-${patronId}-cost`)?.value;
+    return window.useBorrowedGrace(patronId, costType, characterId);
+};
 
 window.useBorrowedGrace = async function(patronId, costType, characterId = 'default-character') {
     const char = getState().characters?.find(c => c.id === characterId);

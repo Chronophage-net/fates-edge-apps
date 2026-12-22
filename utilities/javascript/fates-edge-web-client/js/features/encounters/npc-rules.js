@@ -10,6 +10,12 @@
  */
 
 import { defaultFatigueTrack, resilienceProfile } from './resolution.js';
+import { translator, pluralTranslator, armorStepLabel } from './labels.js';
+
+// Messages shown while building (feature.encounters.rules.*). Saved records
+// stay in the language they were written in; only these readings translate.
+const L = translator('rules');
+const P = pluralTranslator('rules');
 
 /** The Threat Level table. Harm and key-Attribute ranges are [low, high]. */
 export const TL_BANDS = Object.freeze({
@@ -61,47 +67,49 @@ const blank = value => !String(value ?? '').trim();
 
 /**
  * Check a draft against the rules.
- * @returns {{errors: string[], warnings: string[]}}
+ * When the name is missing, its error comes first and nameMissing is true.
+ * @returns {{errors: string[], warnings: string[], nameMissing: boolean}}
  */
 export function validateCreature(draft = {}) {
     const errors = [], warnings = [];
     const tl = Number(draft.tl);
-    if (blank(draft.name)) errors.push('Give it a name.');
-    if (!Number.isInteger(tl) || tl < 1 || tl > 10) errors.push('Threat Level must be a whole number from 1 to 10.');
+    const nameMissing = blank(draft.name);
+    if (nameMissing) errors.push(L('needName', 'Give it a name.'));
+    if (!Number.isInteger(tl) || tl < 1 || tl > 10) errors.push(L('tlRange', 'Threat Level must be a whole number from 1 to 10.'));
     const n = clampTl(tl);
     const band = TL_BANDS[n];
     const puzzle = !!draft.puzzle || n === 10;
-    if (puzzle && blank(draft.resolution)) errors.push(n === 10 ? 'A TL 10 power is a puzzle: state its Resolution, the way it ends without Harm.' : 'With no Resilience it must have a stated Resolution.');
+    if (puzzle && blank(draft.resolution)) errors.push(n === 10 ? L('tl10Resolution', 'A TL 10 power is a puzzle: state its Resolution, the way it ends without Harm.') : L('needResolution', 'With no Resilience it must have a stated Resolution.'));
 
     const harm = Number(draft.harm);
-    if (!Number.isInteger(harm) || harm < 0) errors.push('Harm must be a whole number, 0 or more.');
-    else if (harm < band.harm[0] || harm > band.harm[1]) warnings.push(`Harm ${harm} is outside the TL ${n} band (${band.harm[0] === band.harm[1] ? band.harm[0] : band.harm.join('–')}${n === 10 ? '+' : ''}).`);
+    if (!Number.isInteger(harm) || harm < 0) errors.push(L('harmWhole', 'Harm must be a whole number, 0 or more.'));
+    else if (harm < band.harm[0] || harm > band.harm[1]) warnings.push(L('harmOutside', 'Harm {{value0}} is outside the TL {{value1}} band ({{value2}}).', { value0: harm, value1: n, value2: `${band.harm[0] === band.harm[1] ? band.harm[0] : band.harm.join('–')}${n === 10 ? '+' : ''}` }));
 
     const armor = Number(draft.armor);
-    if (!Number.isInteger(armor) || armor < 0 || armor > 5) errors.push('Armor is a Step from 0 to 5.');
-    else if (armor >= 4) warnings.push(`Armor Step ${armor} (${ARMOR_NAMES[armor]}) is Tier III or Guide+ material, not a default NPC’s kit.`);
+    if (!Number.isInteger(armor) || armor < 0 || armor > 5) errors.push(L('armorRange', 'Armor is a Step from 0 to 5.'));
+    else if (armor >= 4) warnings.push(L('armorRare', 'Armor Step {{value0}} ({{value1}}) is Tier III or Guide+ material, not a default NPC’s kit.', { value0: armor, value1: armorStepLabel(armor) }));
 
     const fatigue = Number(draft.fatigue);
-    if (!Number.isInteger(fatigue) || fatigue < 1) errors.push('The Fatigue track needs at least 1 box.');
+    if (!Number.isInteger(fatigue) || fatigue < 1) errors.push(L('fatigueMin', 'The Fatigue track needs at least 1 box.'));
 
     const moves = (draft.sb_spends || []).filter(m => !blank(m?.name) || !blank(m?.effect));
     const signatures = moves.filter(m => m.signature || Number(m.cost) >= 4);
     moves.forEach((m, i) => {
         const cost = Number(m.cost);
-        const label = blank(m.name) ? `Move ${i + 1}` : m.name;
-        if (blank(m.name)) errors.push(`${label} needs a name.`);
-        if (!Number.isInteger(cost) || cost < 1 || cost > 5) errors.push(`${label}: a move costs 1 to 3 SB, or 4–5 for a Signature.`);
-        else if (cost >= 4 && n < 5) errors.push(`${label}: a Signature move (4–5 SB) needs TL 5 or higher.`);
-        else if (m.signature && cost < 4) warnings.push(`${label} is marked Signature but costs ${cost} SB; a Signature usually costs 4 or 5.`);
+        const label = blank(m.name) ? L('moveN', 'Move {{value0}}', { value0: i + 1 }) : m.name;
+        if (blank(m.name)) errors.push(L('moveNeedsName', '{{value0}} needs a name.', { value0: label }));
+        if (!Number.isInteger(cost) || cost < 1 || cost > 5) errors.push(L('moveCost', '{{value0}}: a move costs 1 to 3 SB, or 4–5 for a Signature.', { value0: label }));
+        else if (cost >= 4 && n < 5) errors.push(L('signatureTl', '{{value0}}: a Signature move (4–5 SB) needs TL 5 or higher.', { value0: label }));
+        else if (m.signature && cost < 4) warnings.push(L('signatureCheap', '{{value0}} is marked Signature but costs {{value1}} SB; a Signature usually costs 4 or 5.', { value0: label, value1: cost }));
     });
-    if (signatures.length > 1) errors.push('A creature gets one Signature move; there is no second.');
-    if (moves.length && moves.length < 2) warnings.push('Two to five SB moves is the norm; one leaves the GM little to buy.');
-    if (moves.length > maxMoves(n)) warnings.push(n >= 7 ? `${moves.length} moves: even a boss runs to seven at most.` : `${moves.length} moves is a lot below TL 7; five is generous and three is usually better.`);
-    if (!moves.length) warnings.push('No SB moves yet: the GM falls back on the general complication menu.');
+    if (signatures.length > 1) errors.push(L('oneSignature', 'A creature gets one Signature move; there is no second.'));
+    if (moves.length && moves.length < 2) warnings.push(L('fewMoves', 'Two to five SB moves is the norm; one leaves the GM little to buy.'));
+    if (moves.length > maxMoves(n)) warnings.push(n >= 7 ? L('bossMoves', '{{value0}} moves: even a boss runs to seven at most.', { value0: moves.length }) : L('manyMoves', '{{value0}} moves is a lot below TL 7; five is generous and three is usually better.', { value0: moves.length }));
+    if (!moves.length) warnings.push(L('noMoves', 'No SB moves yet: the GM falls back on the general complication menu.'));
 
     const specials = (draft.specials || []).filter(s => !blank(s?.name));
-    if (specials.length > 2) warnings.push('Building Custom NPCs suggests one or two special abilities.');
-    return { errors, warnings };
+    if (specials.length > 2) warnings.push(L('manySpecials', 'Building Custom NPCs suggests one or two special abilities.'));
+    return { errors, warnings, nameMissing };
 }
 
 const clean = value => String(value ?? '').trim();
@@ -275,12 +283,12 @@ export function rosterReading(creatures, { partySize = 4 } = {}) {
         const profile = resilienceProfile(c.tl, c.resilience);
         resilience += profile.pool * profile.phases;
     }
-    if (bosses.length) notes.push(`${bosses.length === 1 ? 'The boss gets' : 'Each TL 7+ boss gets'} one offensive activation per exchange; Relentless Assault opens in the final phase.`);
-    if (bosses.length > 1) notes.push('Several bosses in one scene: each anchors a session on its own. Consider running them as phases or separate scenes.');
-    if (puzzles.length) notes.push(`${puzzles.length} ${puzzles.length === 1 ? 'adversary is' : 'adversaries are'} a puzzle: Harm cannot end ${puzzles.length === 1 ? 'it' : 'them'}. Make sure the Resolution is reachable in this scene.`);
-    if (signatures.length) notes.push(`Signature moves in play: ${signatures.map(c => c.name).join(', ')}.`);
+    if (bosses.length) notes.push(P('bossTempo', bosses.length, 'The boss gets one offensive activation per exchange; Relentless Assault opens in the final phase.', 'Each TL 7+ boss gets one offensive activation per exchange; Relentless Assault opens in the final phase.'));
+    if (bosses.length > 1) notes.push(L('severalBosses', 'Several bosses in one scene: each anchors a session on its own. Consider running them as phases or separate scenes.'));
+    if (puzzles.length) notes.push(P('puzzleNote', puzzles.length, '{{count}} adversary is a puzzle: Harm cannot end it. Make sure the Resolution is reachable in this scene.', '{{count}} adversaries are a puzzle: Harm cannot end them. Make sure the Resolution is reachable in this scene.'));
+    if (signatures.length) notes.push(L('signaturesInPlay', 'Signature moves in play: {{value0}}.', { value0: signatures.map(c => c.name).join(', ') }));
     const rabble = foes.filter(c => clampTl(c.tl) <= 2).length;
-    if (rabble > Math.max(1, Number(partySize) || 4) * 2) notes.push('A crowd of TL 1–2 foes: consider a timer or a single “mob” entry rather than tracking each one.');
-    if (top >= 5 && foes.length === 1 && top < 7) notes.push('A lone Lieutenant or Mini-boss: minions or terrain give it room to use its moves.');
+    if (rabble > Math.max(1, Number(partySize) || 4) * 2) notes.push(L('crowd', 'A crowd of TL 1–2 foes: consider a timer or a single “mob” entry rather than tracking each one.'));
+    if (top >= 5 && foes.length === 1 && top < 7) notes.push(L('loneLieutenant', 'A lone Lieutenant or Mini-boss: minions or terrain give it room to use its moves.'));
     return { count: foes.length, top, role: TL_BANDS[top].role, resilience, puzzles: puzzles.length, harm: Math.max(...foes.map(c => Number(c.harm) || 0)), bosses: bosses.length, notes };
 }

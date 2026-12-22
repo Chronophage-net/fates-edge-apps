@@ -33,6 +33,7 @@ import { escHtml } from '@core/utils.js';
 import { getState, saveState } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
 import { performRoll } from '@core/dice.js';
+import { THIS, callArgs } from '@core/inline-actions.js';
 
 // ============================================================
 // ART DEFINITIONS
@@ -480,7 +481,7 @@ export async function renderPsion(el) {
                     </div>
                 </div>
                 <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
-                    <button class="btn btn-xs btn-utility" onclick="window.psionRefresh()" data-i18n="feature.spellcraft.components.psionics.refresh">🔄 Refresh</button>
+                    <button class="btn btn-xs btn-utility" data-call="psionRefresh" data-i18n="feature.spellcraft.components.psionics.refresh">🔄 Refresh</button>
                 </div>
             </div>
 
@@ -493,8 +494,8 @@ export async function renderPsion(el) {
                         ${mentalStrain >= mentalStrainMax ? `<span style="font-size:0.7rem;color:var(--red);font-weight:600;">⚠️ OVERFLOW – Risk of Harm!</span>` : ''}
                     </div>
                     <div style="display:flex;gap:0.2rem;align-items:center;">
-                        <button class="btn btn-xs btn-secondary" onclick="window.psionAdjustStrain(1)" title="Increase Strain" data-i18n-attr="title:feature.spellcraft.components.psionics.increaseStrain">+</button>
-                        <button class="btn btn-xs btn-secondary" onclick="window.psionAdjustStrain(-1)" title="Decrease Strain" data-i18n-attr="title:feature.spellcraft.components.psionics.decreaseStrain">−</button>
+                        <button class="btn btn-xs btn-secondary" data-call="psionAdjustStrain" data-args="${callArgs(1)}" title="Increase Strain" data-i18n-attr="title:feature.spellcraft.components.psionics.increaseStrain">+</button>
+                        <button class="btn btn-xs btn-secondary" data-call="psionAdjustStrain" data-args="${callArgs(-1)}" title="Decrease Strain" data-i18n-attr="title:feature.spellcraft.components.psionics.decreaseStrain">−</button>
                     </div>
                 </div>
                 <div style="width:100%;height:8px;background:var(--bg4);border-radius:4px;overflow:hidden;margin-top:0.2rem;">
@@ -538,9 +539,9 @@ export async function renderPsion(el) {
                                     </div>
                                     <div style="display:flex;gap:0.2rem;flex-wrap:wrap;">
                                         ${isLearned ? `
-                                            <button class="btn btn-xs btn-secondary" onclick="window.psionUseArt('${artId}')" title="Use this Art (inline controls below)">⚡ Use</button>
+                                            <button class="btn btn-xs btn-secondary" data-call="psionUseArt" data-args="${callArgs(String(artId))}" title="Use this Art (inline controls below)">⚡ Use</button>
                                         ` : ''}
-                                        <button class="btn btn-xs ${isLearned ? 'btn-secondary' : 'btn-primary'}" onclick="window.psionToggleArt('${artId}')" style="font-size:0.55rem;padding:0.05rem 0.3rem;">
+                                        <button class="btn btn-xs ${isLearned ? 'btn-secondary' : 'btn-primary'}" data-call="psionToggleArt" data-args="${callArgs(String(artId))}" style="font-size:0.55rem;padding:0.05rem 0.3rem;">
                                             ${isLearned ? '✕ Unlearn' : '✓ Learn'}
                                         </button>
                                     </div>
@@ -556,7 +557,7 @@ export async function renderPsion(el) {
                                         </select>
                                         <label style="font-size:0.65rem;color:var(--text3);" title="Use the Art's alternate attribute (${escHtml(art.alternateAttribute || '')}) at +1 DV"><input type="checkbox" class="psion-alt-input"> ${escHtml(art.alternateAttribute || 'alternate')} (+1 DV)</label>
                                         <input type="text" class="psion-target-input" placeholder="Target" style="font-size:0.7rem;width:100px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.1rem 0.3rem;" data-i18n-attr="placeholder:feature.spellcraft.components.psionics.target">
-                                        <button class="btn btn-xs btn-primary" onclick="window.psionPerformArtFromInline('${artId}', this)">⚡ Use</button>
+                                        <button class="btn btn-xs btn-primary" data-call="psionPerformArtFromInline" data-args="${callArgs(String(artId), THIS)}">⚡ Use</button>
                                     </div>
                                 ` : ''}
                             </div>
@@ -588,7 +589,7 @@ export async function renderPsion(el) {
                                 </div>
                                 <div style="display:flex;align-items:center;gap:0.2rem;flex-shrink:0;margin-inline-start:0.3rem;">
                                     <span style="font-size:0.65rem;color:var(--gold);">${cost} XP</span>
-                                    <button class="btn btn-xs ${isLearned ? 'btn-secondary' : 'btn-primary'}" onclick="window.psionToggleTalent('${escHtml(t.id || name)}')" style="font-size:0.55rem;padding:0.05rem 0.3rem;">
+                                    <button class="btn btn-xs ${isLearned ? 'btn-secondary' : 'btn-primary'}" data-call="psionToggleTalent" data-args="${callArgs(String(t.id || name))}" style="font-size:0.55rem;padding:0.05rem 0.3rem;">
                                         ${isLearned ? '✕ Unlearn' : '✓ Learn'}
                                     </button>
                                 </div>
@@ -759,7 +760,7 @@ function performPsionicAction(char, artId, baseDv, strainCost, target, alternate
                 ${sb > 0 ? `<span style="color:var(--gold);margin-inline-start:0.5rem;">🎲 ${sb} SB</span>` : ''}
             </div>
             ${char.mentalStrain >= getMentalStrainMax(char) ? '<div style="color:var(--red);font-weight:600;font-size:0.8rem;">⚠️ Mental Strain at maximum! Further strain will cause Harm or Fatigue.</div>' : ''}
-            <button class="btn btn-xs btn-secondary" onclick="this.closest('div').parentElement.remove()" data-i18n="feature.spellcraft.components.psionics.close">Close</button>
+            <button class="btn btn-xs btn-secondary" data-call="$removeParent" data-args="${callArgs('div')}" data-i18n="feature.spellcraft.components.psionics.close">Close</button>
         </div>
     `, success ? 'success' : 'warning');
 
@@ -902,7 +903,7 @@ function showToastWithHTML(html, type = 'info') {
         box-shadow: 0 8px 32px rgba(0,0,0,0.5);
         max-height: 60vh; overflow-y: auto;
     `;
-    inner.innerHTML = html + `<br><button class="btn btn-xs btn-secondary" onclick="this.closest('div').parentElement.remove()" data-i18n="feature.spellcraft.components.psionics.close">Close</button>`;
+    inner.innerHTML = html + `<br><button class="btn btn-xs btn-secondary" data-call="$removeParent" data-args="${callArgs('div')}" data-i18n="feature.spellcraft.components.psionics.close">Close</button>`;
     modal.appendChild(inner);
     document.body.appendChild(modal);
 

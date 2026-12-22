@@ -28,7 +28,7 @@ export function renderAvatar(char, size = 40) {
             ${fallback}
             <img src="${escHtml(char.avatar)}" alt="${escHtml(name)}" loading="lazy"
                  style="position:absolute;inset:0;width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:1px solid var(--border);"
-                 onerror="this.style.display='none'" />
+                 data-fallback="" />
         </span>
     `;
 }

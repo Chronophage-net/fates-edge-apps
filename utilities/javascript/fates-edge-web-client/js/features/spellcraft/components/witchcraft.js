@@ -88,6 +88,7 @@ import { getState, saveState } from '@core/state.js';
 import { performRoll } from '@core/dice.js';
 import patrons from '@features/patrons/index.js';
 import { hasTalent } from '../path-requirements.js';
+import { callArgs } from '@core/inline-actions.js';
 
 const { loadPatronData: ensurePatronDataLoaded } = patrons;
 
@@ -392,8 +393,8 @@ export async function renderWitchcraft(el) {
                     </div>
                 </div>
                 <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
-                    ${hasHedgeAccess ? `<button class="btn btn-sm btn-primary" onclick="window.witchQuickWork()">${craftShowQuickWorkForm ? '✕ Cancel' : '⚡ Quick Work'}</button>` : ''}
-                    <button class="btn btn-sm btn-ghost" onclick="window.witchRefresh()" title="Reloads patron data from disk, bypassing any cached copy" data-i18n-attr="title:feature.spellcraft.components.witchcraft.reloadsPatronDataFromDiskBypassingAny">🔄</button>
+                    ${hasHedgeAccess ? `<button class="btn btn-sm btn-primary" data-call="witchQuickWork">${craftShowQuickWorkForm ? '✕ Cancel' : '⚡ Quick Work'}</button>` : ''}
+                    <button class="btn btn-sm btn-ghost" data-call="witchRefresh" title="Reloads patron data from disk, bypassing any cached copy" data-i18n-attr="title:feature.spellcraft.components.witchcraft.reloadsPatronDataFromDiskBypassingAny">🔄</button>
                 </div>
             </div>
 
@@ -483,13 +484,13 @@ function renderNoWeaver(allPatrons) {
         <div class="witchcraft-no-weaver" style="background:var(--bg2);border-radius:var(--radius);padding:0.5rem;text-align:center;color:var(--text3);border:1px dashed var(--border);">
             <div style="font-size:1.5rem;">🧙</div>
             <p>No weaver selected. Choose a patron who offers witchcraft.</p>
-            <button class="btn btn-sm btn-primary" onclick="window.witchChooseWeaver()">${craftShowWeaverPicker ? 'Hide Weavers' : 'Choose Weaver'}</button>
+            <button class="btn btn-sm btn-primary" data-call="witchChooseWeaver">${craftShowWeaverPicker ? 'Hide Weavers' : 'Choose Weaver'}</button>
             ${craftShowWeaverPicker ? `
                 <div style="display:flex;flex-direction:column;gap:0.2rem;margin-top:0.4rem;text-align: start;max-height:180px;overflow-y:auto;padding:0.2rem;">
                     ${allPatrons.length === 0 ? `
                         <div style="font-size:0.7rem;color:var(--text3);padding:0.3rem;">No patrons with witchcraft found. Check your patron JSON files.</div>
                     ` : allPatrons.map(p => `
-                        <button class="btn btn-xs btn-secondary" style="text-align: start;justify-content:flex-start;display:flex;align-items:center;gap:0.3rem;" onclick="window.witchSelectWeaver('${escHtml(p.patronId)}')">
+                        <button class="btn btn-xs btn-secondary" style="text-align: start;justify-content:flex-start;display:flex;align-items:center;gap:0.3rem;" data-call="witchSelectWeaver" data-args="${callArgs(String(p.patronId))}">
                             <span>${p.patronIcon}</span>
                             <span>${escHtml(p.patronName)}</span>
                             <span style="color:var(--text3);font-size:0.6rem;">— ${escHtml(p.witchcraft.name || 'Witchcraft')}${p.religion ? ` · ${escHtml(p.religion)}` : ''}</span>
@@ -509,7 +510,7 @@ function renderGiftItem(gift) {
                 <span style="font-size:0.65rem;color:var(--text3);">${escHtml(gift.effect)}</span>
                 ${gift.limit ? `<span style="font-size:0.55rem;color:var(--text2);">(${gift.limit})</span>` : ''}
             </div>
-            <button class="btn btn-xs btn-ghost" onclick="window.witchRemoveGift('${gift.id || gift.name}')" style="color:var(--red);font-size:0.6rem;">✕</button>
+            <button class="btn btn-xs btn-ghost" data-call="witchRemoveGift" data-args="${callArgs(String(gift.id || gift.name))}" style="color:var(--red);font-size:0.6rem;">✕</button>
         </div>
     `;
 }
@@ -524,7 +525,7 @@ function renderHedgeGiftsSection(gifts, uniqueGifts) {
                     <select id="witch-gift-select" style="font-size:0.6rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.05rem 0.3rem;max-width:140px;">
                         ${uniqueGifts.map(g => `<option value="${escHtml(g.id)}">${escHtml(g.name)}</option>`).join('')}
                     </select>
-                    <button class="btn btn-xs btn-secondary" onclick="window.witchAddGiftFromSelect()" data-i18n="feature.spellcraft.components.witchcraft.add">+ Add</button>
+                    <button class="btn btn-xs btn-secondary" data-call="witchAddGiftFromSelect" data-i18n="feature.spellcraft.components.witchcraft.add">+ Add</button>
                 </div>
             </div>
             <div style="display:flex;flex-direction:column;gap:0.15rem;max-height:200px;overflow-y:auto;">
@@ -555,8 +556,8 @@ function renderTimerItem(timer) {
                 ${isFull ? `<div style="font-size:0.6rem;color:var(--red);">⚠️ DUE!</div>` : ''}
             </div>
             <div style="display:flex;gap:0.2rem;">
-                <button class="btn btn-xs btn-secondary" onclick="window.witchTickTimer('${timer.id}')" style="font-size:0.6rem;">+</button>
-                <button class="btn btn-xs btn-ghost" onclick="window.witchRemoveTimer('${timer.id}')" style="color:var(--red);font-size:0.6rem;">✕</button>
+                <button class="btn btn-xs btn-secondary" data-call="witchTickTimer" data-args="${callArgs(String(timer.id))}" style="font-size:0.6rem;">+</button>
+                <button class="btn btn-xs btn-ghost" data-call="witchRemoveTimer" data-args="${callArgs(String(timer.id))}" style="color:var(--red);font-size:0.6rem;">✕</button>
             </div>
         </div>
     `;
@@ -569,7 +570,7 @@ function renderPromiseTimersSection(timers) {
                 <span style="font-size:0.85rem;font-weight:600;color:var(--gold);">⏳ Promise Timers</span>
                 <div style="display:flex;gap:0.2rem;align-items:center;">
                     <span style="font-size:0.6rem;color:var(--text3);">${timers.length} active</span>
-                    <button class="btn btn-xs btn-secondary" onclick="window.witchAddTimer()">${craftShowTimerForm ? '✕ Cancel' : '+ Add'}</button>
+                    <button class="btn btn-xs btn-secondary" data-call="witchAddTimer">${craftShowTimerForm ? '✕ Cancel' : '+ Add'}</button>
                 </div>
             </div>
             ${craftShowTimerForm ? `
@@ -580,8 +581,8 @@ function renderPromiseTimersSection(timers) {
                     </label>
                     <input id="timer-description" type="text" placeholder="What happens when it's full?" style="background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.35rem;font-size:0.75rem;" />
                     <div style="display:flex;gap:0.3rem;">
-                        <button class="btn btn-xs btn-gold" onclick="window.witchSubmitTimer()" data-i18n="feature.spellcraft.components.witchcraft.create">⏳ Create</button>
-                        <button class="btn btn-xs btn-ghost" onclick="window.witchAddTimer()" data-i18n="feature.spellcraft.components.witchcraft.cancel">Cancel</button>
+                        <button class="btn btn-xs btn-gold" data-call="witchSubmitTimer" data-i18n="feature.spellcraft.components.witchcraft.create">⏳ Create</button>
+                        <button class="btn btn-xs btn-ghost" data-call="witchAddTimer" data-i18n="feature.spellcraft.components.witchcraft.cancel">Cancel</button>
                     </div>
                 </div>
             ` : ''}
@@ -604,17 +605,17 @@ function renderPriceTracksSection(char, prices, identityThreshold) {
             <div>
                 <div style="font-size:0.8rem;color:var(--purple);font-weight:600;">🌑 Shadow</div>
                 <div style="font-size:0.75rem;color:var(--text2);">${prices.shadow} SB owed to the GM for shadow-tells</div>
-                <button class="btn btn-xs btn-ghost" onclick="window.witchSpendShadow()" ${prices.shadow ? '' : 'disabled'}>GM spent one</button>
+                <button class="btn btn-xs btn-ghost" data-call="witchSpendShadow" ${prices.shadow ? '' : 'disabled'}>GM spent one</button>
             </div>
             <div>
                 <div style="font-size:0.8rem;color:var(--red);font-weight:600;">😞 Shame · ${shame.length} Condition${shame.length === 1 ? '' : 's'}</div>
-                ${shame.length ? shame.map((name, i) => `<div style="display:flex;justify-content:space-between;gap:0.3rem;font-size:0.72rem;color:var(--text2);"><span>${escHtml(name)}</span><button class="btn btn-xs btn-ghost" title="Acted against it at cost, or confessed" onclick="window.witchClearShame(${i})">Clear</button></div>`).join('') : '<div style="font-size:0.72rem;color:var(--text3);">None held.</div>'}
+                ${shame.length ? shame.map((name, i) => `<div style="display:flex;justify-content:space-between;gap:0.3rem;font-size:0.72rem;color:var(--text2);"><span>${escHtml(name)}</span><button class="btn btn-xs btn-ghost" title="Acted against it at cost, or confessed" data-call="witchClearShame" data-args="${callArgs((i))}">Clear</button></div>`).join('') : '<div style="font-size:0.72rem;color:var(--text3);">None held.</div>'}
             </div>
             <div>
                 <div style="font-size:0.8rem;color:var(--gold);font-weight:600;">🌀 Identity Strain · ${prices.identityStrain}/${IDENTITY_MAX}</div>
                 <div style="display:flex;gap:3px;margin:0.25rem 0;">${segments}</div>
-                ${identityThreshold ? `<button class="btn btn-xs btn-danger" onclick="window.witchIdentityCheck()" data-i18n="feature.spellcraft.components.witchcraft.endOfSceneSpiritEnduranceVsDV">End of scene: Spirit + Endurance vs DV 4</button>` : '<div style="font-size:0.65rem;color:var(--text3);">At 4: a check at the end of each scene.</div>'}
-                <button class="btn btn-xs btn-ghost" onclick="window.witchRestoreIdentity()" ${prices.identityStrain ? '' : 'disabled'} title="A downtime scene of confession, remembrance or reclaiming a name clears 1; a restoration ritual clears 2">Clear 1 · downtime</button>
+                ${identityThreshold ? `<button class="btn btn-xs btn-danger" data-call="witchIdentityCheck" data-i18n="feature.spellcraft.components.witchcraft.endOfSceneSpiritEnduranceVsDV">End of scene: Spirit + Endurance vs DV 4</button>` : '<div style="font-size:0.65rem;color:var(--text3);">At 4: a check at the end of each scene.</div>'}
+                <button class="btn btn-xs btn-ghost" data-call="witchRestoreIdentity" ${prices.identityStrain ? '' : 'disabled'} title="A downtime scene of confession, remembrance or reclaiming a name clears 1; a restoration ritual clears 2">Clear 1 · downtime</button>
             </div>
         </div>
     `;
@@ -665,8 +666,8 @@ function renderQuickWorkForm(char, isWitch) {
                 <input id="qw-shame" type="text" maxlength="120" placeholder="a vow-compulsion, a visible hesitation, an aversion..." style="${input}">
             </label>` : ''}
             <div style="display:flex;gap:0.3rem;">
-                <button class="btn btn-sm btn-gold" onclick="window.witchSubmitQuickWork()" data-i18n="feature.spellcraft.components.witchcraft.workIt">⚡ Work It</button>
-                <button class="btn btn-sm btn-ghost" onclick="window.witchQuickWork()" data-i18n="feature.spellcraft.components.witchcraft.cancel">Cancel</button>
+                <button class="btn btn-sm btn-gold" data-call="witchSubmitQuickWork" data-i18n="feature.spellcraft.components.witchcraft.workIt">⚡ Work It</button>
+                <button class="btn btn-sm btn-ghost" data-call="witchQuickWork" data-i18n="feature.spellcraft.components.witchcraft.cancel">Cancel</button>
             </div>
         </div>
     `;
@@ -700,8 +701,8 @@ function renderRitualForm() {
             </div>
             <div style="font-size:0.65rem;color:var(--text3);">State the price before the roll. It is paid on a success or a partial; on a Miss the working fails or twists and you pay nothing.</div>
             <div style="display:flex;gap:0.3rem;">
-                <button class="btn btn-sm btn-gold" onclick="window.witchSubmitRitual()" data-i18n="feature.spellcraft.components.witchcraft.performRitual">🕯️ Perform Ritual</button>
-                <button class="btn btn-sm btn-ghost" onclick="window.witchFullRitual()" data-i18n="feature.spellcraft.components.witchcraft.cancel">Cancel</button>
+                <button class="btn btn-sm btn-gold" data-call="witchSubmitRitual" data-i18n="feature.spellcraft.components.witchcraft.performRitual">🕯️ Perform Ritual</button>
+                <button class="btn btn-sm btn-ghost" data-call="witchFullRitual" data-i18n="feature.spellcraft.components.witchcraft.cancel">Cancel</button>
             </div>
         </div>
     `;
@@ -727,7 +728,7 @@ function renderFullRitualsSection(rituals) {
                 <span style="font-size:0.85rem;font-weight:600;color:var(--gold);">🕯️ Full Rituals</span>
                 <div style="display:flex;gap:0.3rem;align-items:center;">
                     <span style="font-size:0.6rem;color:var(--text3);">${rituals.length} performed</span>
-                    <button class="btn btn-xs btn-secondary" onclick="window.witchFullRitual()">${craftShowRitualForm ? '✕ Cancel' : '+ New Ritual'}</button>
+                    <button class="btn btn-xs btn-secondary" data-call="witchFullRitual">${craftShowRitualForm ? '✕ Cancel' : '+ New Ritual'}</button>
                 </div>
             </div>
             ${craftShowRitualForm ? renderRitualForm() : ''}
@@ -1098,7 +1099,7 @@ function showToastWithHTML(html, type = 'info') {
         box-shadow: 0 8px 32px rgba(0,0,0,0.5);
         max-height: 60vh; overflow-y: auto;
     `;
-    inner.innerHTML = html + `<br><button class="btn btn-xs btn-secondary" onclick="this.closest('.custom-toast-modal').remove()" data-i18n="feature.spellcraft.components.witchcraft.close">Close</button>`;
+    inner.innerHTML = html + `<br><button class="btn btn-xs btn-secondary" data-call="$remove" data-args="${callArgs('.custom-toast-modal')}" data-i18n="feature.spellcraft.components.witchcraft.close">Close</button>`;
     modal.appendChild(inner);
     document.body.appendChild(modal);
 

@@ -1,4 +1,4 @@
-import { connectionFeedback } from './connection-feedback.js';
+import { connectionFeedback, closeCodeFeedback, isFinalCloseCode } from './connection-feedback.js';
 import { createSocketIOSession } from './socketio-session.js';
 import { getConnectionDefaults, toWebSocketUrl } from './connection-defaults.js';
 /**
@@ -86,6 +86,7 @@ let reconnectTimer = null;
 let managedExpiryTimer = null;
 let cancelManagedConnect = null;
 let awaitingHandshakeAck = false;
+let kickedFromRoom = false;    // Socket.IO: set by 'kicked', so the disconnect that follows stays quiet
 let pingInterval = null;    // BUGFIX: moved here from inside ws.onopen — it
                              // used to be declared with `let` inside that
                              // closure, which meant the sibling ws.onclose
@@ -533,6 +534,14 @@ export function connectWebSocket(room = null, url = null, managed = null) {
                 disconnectWebSocket();
                 return;
             }
+            // Kicked, banned, wrong password, room full...: an answer, not a dropped
+            // line. Reconnecting would only repeat it (or, after a kick, undo it).
+            if (isFinalCloseCode(event.code)) {
+                disconnectWebSocket();
+                wsStatus = 'refused';
+                showToast(closeCodeFeedback(event.code, event.reason), event.code === 4001 ? 'warning' : 'error');
+                return;
+            }
             if (managed && (!authenticated || event.code === 1008 || managed.grant.expiresAt <= Date.now())) {
                 disconnectWebSocket();
                 showToast(i18nText("feature.core.websocket.getANewConnectionFromTheManager", null, "Get a new connection from the manager to rejoin this room."), 'warning');
@@ -859,6 +868,12 @@ function handleWebSocketMessage(data) {
         case 'handshake_ack':
             triggerEvent('handshake_ack', data);
             break;
+
+        // The server sends this just before closing with 4001; ws.onclose
+        // tells the player and stops the automatic reconnect.
+        case 'kicked':
+            triggerEvent('kicked', data);
+            break;
         // ============================================================
         // WHITEBOARD SYNC EVENTS
         // ============================================================
@@ -881,7 +896,7 @@ function handleWebSocketMessage(data) {
             // Keep-alive response
             break;
             
-        default:
+        default: {
             // For any unhandled event, dispatch a custom event and also trigger the generic 'event'
             const customEvent = new CustomEvent('ws-message', { detail: data });
             document.dispatchEvent(customEvent);
@@ -891,6 +906,7 @@ function handleWebSocketMessage(data) {
             if (type !== 'event') triggerEvent(type, data);
             triggerEvent('event', data);
             // Optional debug: console.debug('Unhandled WebSocket event type:', type);
+        }
     }
 }
 
@@ -1111,6 +1127,7 @@ export function initSocketIO(serverUrl = null, options = {}) {
                 
                 socket.on('connect', () => {
                     console.log('🔗 Socket.io connected to:', normalizedUrl);
+                    kickedFromRoom = false;
                     reconnectAttempts = 0;
                     currentServerUrl = socket.io.uri;   // e.g., "https://foobar:12345" (Socket.io uses http(s))
                     cachedApiBase = null;
@@ -1146,7 +1163,7 @@ export function initSocketIO(serverUrl = null, options = {}) {
                     
                     triggerEvent('disconnected', { reason });
                     
-                    if (reason !== 'io client disconnect') {
+                    if (reason !== 'io client disconnect' && !kickedFromRoom) {
                         showToast(i18nText("feature.core.websocket.disconnectedFromServer", null, "Disconnected from server"), 'warning');
                     }
                 });
@@ -1400,6 +1417,14 @@ function setupSocketIOListeners() {
         triggerEvent('event', data);
     });
     
+    // Kicked by the GM: the server disconnects this socket right after, and
+    // Socket.IO does not reconnect a server-side disconnect.
+    socket.on('kicked', (data) => {
+        kickedFromRoom = true;
+        triggerEvent('kicked', data);
+        showToast(closeCodeFeedback(4001, data?.reason), 'warning');
+    });
+
     socket.on('room-closed', () => {
         triggerEvent('room-closed');
         showToast(i18nText("feature.core.websocket.roomClosedByHost", null, "Room closed by host"), 'warning');

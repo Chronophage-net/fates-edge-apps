@@ -147,7 +147,7 @@ function startWebhookServer() {
 
         // Handle webhook events
         switch (event) {
-            case 'vtt-roll':
+            case 'vtt-roll': {
                 // Broadcast roll to Discord channel
                 const channel = client.channels.cache.get(data.channelId);
                 if (channel) {
@@ -165,14 +165,16 @@ function startWebhookServer() {
                 }
                 res.json({ success: true });
                 break;
+            }
 
-            case 'vtt-chat':
+            case 'vtt-chat': {
                 const chatChannel = client.channels.cache.get(data.channelId);
                 if (chatChannel) {
                     chatChannel.send(`💬 **${data.sender}:** ${data.message}`);
                 }
                 res.json({ success: true });
                 break;
+            }
 
             default:
                 res.json({ success: true, message: 'Event received but no action taken' });

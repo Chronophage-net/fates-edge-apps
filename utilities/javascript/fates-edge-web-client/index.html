@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
+    <!-- Content-Security-Policy. No inline script: handlers are data-call
+         attributes run by js/core/inline-actions.js, and page boot is
+         js/boot.js. script-src blob: is for content packs' JS modules
+         (js/core/pack-manager.js imports them from blob: URLs; only code
+         already running can make one). connect-src is open to any http(s)
+         and ws(s) host because the table server is whatever the player
+         enters in Settings. Styles stay 'unsafe-inline': the UI uses style
+         attributes throughout. Kept in tests/unit/csp.test.js. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com blob:; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws:; frame-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Free rules and table tools for Fate's Edge, a roleplaying game of danger, consequence, and what people owe one another." />
     <meta name="theme-color" content="#0b0d12" />
@@ -49,31 +58,6 @@
         }
     </style>
 
-    <!-- Seed loading script -->
-    <script>
-        (function() {
-            if (window.__RANDOM_SEED) return;
-            try {
-                const stored = localStorage.getItem('fates-edge-seed');
-                if (stored) { window.__RANDOM_SEED = stored; return; }
-            } catch (e) {}
-            
-            fetch('.seed/random-seed.json')
-                .then(r => r.json())
-                .then(data => {
-                    if (data && data.seed) {
-                        window.__RANDOM_SEED = data.seed;
-                        try { localStorage.setItem('fates-edge-seed', data.seed); } catch (e) {}
-                    }
-                })
-                .catch(() => fetch('data/seed.json')
-                    .then(r => r.json())
-                    .then(data => { if (data && data.seed) window.__RANDOM_SEED = data.seed; })
-                    .catch(() => {})
-                );
-        })();
-    </script>
-    <script src="seed.js" defer></script>
 
     <!-- Third-party libraries -->
     <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer
@@ -81,9 +65,6 @@
             crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js" defer
             integrity="sha384-PCSoOZTpbkikBEtd/+uV3WNdc676i9KUf01KOA8CnJotvlx8rRrETbDuwdjqTYvt"
-            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.2/dist/socket.io.min.js" defer
-            integrity="sha384-mZLF4UVrpi/QTWPA7BjNPEnkIfRFn4ZEO3Qt/HFklTJBj/gBOV8G3HcKn4NfQblz"
             crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <!-- JSZip: used as a bare `JSZip` global by core/pack-manager.js's
          installPack() (JSZip.loadAsync(...)) to read .pack.zip files
@@ -101,29 +82,7 @@
          dangerous case, because js/core/utils.js falls back to a weaker
          regex sanitiser when window.DOMPurify is absent, so a blocked script
          would quietly downgrade XSS protection instead of breaking loudly.
-         This turns any such failure into an obvious console error. -->
-    <script>
-        window.addEventListener('load', function () {
-            var expected = [
-                ['DOMPurify', 'DOMPurify', 'HTML sanitising falls back to a weaker filter'],
-                ['jspdf', 'jspdf', 'PDF export'],
-                ['marked', 'marked', 'Markdown rendering'],
-                ['Fuse', 'Fuse', 'search'],
-                ['io', 'socket.io-client', 'multiplayer / VTT sync'],
-                ['JSZip', 'JSZip', 'module import & export']
-            ];
-            var missing = expected.filter(function (e) { return typeof window[e[0]] === 'undefined'; });
-            if (missing.length) {
-                console.error(
-                    '[fates-edge] %d third-party script(s) did not load. If the version in ' +
-                    'index.html was changed without regenerating its integrity hash, the browser ' +
-                    'blocked it. Affected: ' +
-                    missing.map(function (m) { return m[1] + ' (' + m[2] + ')'; }).join(', '),
-                    missing.length
-                );
-            }
-        });
-    </script>
+         js/boot.js turns any such failure into an obvious console error. -->
 </head>
 <body>
 
@@ -279,17 +238,30 @@
                     <button class="nav-item" data-tab="gm-tools" title="GM Tools" data-i18n-attr="title:nav.gmTools.title" role="tab" id="nav-gm-tools" aria-selected="false" aria-controls="tab-gm-tools">
                         <span class="nav-icon">🎯</span> <span class="nav-label" data-i18n="nav.gmTools.label">GM Tools</span>
                     </button>
-                    <button class="nav-item" data-tab="decks" title="Decks" data-i18n-attr="title:nav.decks.title" role="tab" aria-selected="false" aria-controls="tab-decks">
+                    <button class="nav-item nav-subitem" data-tab="decks" title="Decks" data-i18n-attr="title:nav.decks.title" role="tab" aria-selected="false" aria-controls="tab-decks">
                         <span class="nav-icon">🃏</span> <span class="nav-label" data-i18n="nav.decks.label">Decks</span>
                     </button>
-                    <button class="nav-item" data-tab="whiteboard" title="Whiteboard" data-i18n-attr="title:nav.whiteboard.title" role="tab" aria-selected="false" aria-controls="tab-whiteboard">
-                        <span class="nav-icon">✏️</span> <span class="nav-label" data-i18n="nav.whiteboard.label">Whiteboard</span>
+                    <button class="nav-item nav-subitem" data-tab="kanban" title="Campaign Board — plans, clocks and timeline" data-i18n-attr="title:nav.kanban.title" role="tab" aria-selected="false" aria-controls="tab-kanban">
+                        <span class="nav-icon">📋</span> <span class="nav-label" data-i18n="nav.kanban.label">Campaign Board</span>
+                    </button>
+                    <button class="nav-item nav-subitem" data-tab="travel-planner" title="Travel Planner — journeys drawn from the decks" data-i18n-attr="title:nav.travelPlanner.title" role="tab" aria-selected="false" aria-controls="tab-travel-planner">
+                        <span class="nav-icon">🗺️</span> <span class="nav-label" data-i18n="nav.travelPlanner.label">Travel</span>
+                    </button>
+                    <button class="nav-item" data-tab="solo" title="Solo Play — the Edge Die, the deck and the Hand, for playing without a GM" data-i18n-attr="title:nav.solo.title" role="tab" aria-selected="false" aria-controls="tab-solo">
+                        <span class="nav-icon">🕯️</span> <span class="nav-label" data-i18n="nav.solo.label">Solo Play</span>
                     </button>
                     <button class="nav-item" data-tab="adventure-manager" title="Adventure Manager" data-i18n-attr="title:nav.adventureManager.title" role="tab" id="nav-adventure-manager" aria-selected="false" aria-controls="tab-adventure-manager">
                         <span class="nav-icon">🤺</span> <span class="nav-label" data-i18n="nav.adventureManager.label">Adventure Manager</span>
                     </button>
-                    <button class="nav-item" data-tab="kon-reh" title="Kon'reh Strategy Game" data-i18n-attr="title:nav.konReh.title" role="tab" aria-selected="false" aria-controls="tab-kon-reh">
-                        <span class="nav-icon">⚪</span> <span class="nav-label" data-i18n="nav.konReh.label">Kon'reh</span>
+                    <button class="nav-item" data-tab="whiteboard" title="Whiteboard" data-i18n-attr="title:nav.whiteboard.title" role="tab" aria-selected="false" aria-controls="tab-whiteboard">
+                        <span class="nav-icon">✏️</span> <span class="nav-label" data-i18n="nav.whiteboard.label">Whiteboard</span>
+                    </button>
+                </div>
+
+                <div class="nav-group">
+                    <span class="nav-group-title" data-i18n="nav.groups.games">Games</span>
+                    <button class="nav-item" data-tab="kon-reh" title="Kon'reh and Toll &amp; Veil" data-i18n-attr="title:nav.konReh.title" role="tab" aria-selected="false" aria-controls="tab-kon-reh">
+                        <span class="nav-icon">⚪</span> <span class="nav-label" data-i18n="nav.konReh.label">Kon'reh · Toll &amp; Veil</span>
                     </button>
                 </div>
 
@@ -303,9 +275,6 @@
                     </button>
                     <button class="nav-item" data-tab="settings" title="Settings" data-i18n-attr="title:nav.settings.title" role="tab" aria-selected="false" aria-controls="tab-settings">
                         <span class="nav-icon">⚙️</span> <span class="nav-label" data-i18n="nav.settings.label">Settings</span>
-                    </button>
-                    <button class="nav-item" data-tab="system-status" title="System Status" data-i18n-attr="title:nav.systemStatus.title" role="tab" aria-selected="false" aria-controls="tab-system-status">
-                        <span class="nav-icon">🩺</span> <span class="nav-label" data-i18n="nav.systemStatus.label">Status</span>
                     </button>
                 </div>
             </nav>
@@ -353,12 +322,16 @@
             <div id="tab-timers" class="tab-content" role="tabpanel"></div>
             <div id="tab-decks" class="tab-content" role="tabpanel"></div>
             <div id="tab-whiteboard" class="tab-content" role="tabpanel"></div>
+            <div id="tab-kanban" class="tab-content" role="tabpanel"></div>
+            <div id="tab-travel-planner" class="tab-content" role="tabpanel"></div>
+            <div id="tab-solo" class="tab-content" role="tabpanel"></div>
             <!-- 👇 NEW: kon'reh content container -->
             <div id="tab-kon-reh" class="tab-content" role="tabpanel"></div>
             
             <!-- System tabs -->
             <div id="tab-search" class="tab-content" role="tabpanel"></div>
             <div id="tab-docs" class="tab-content" role="tabpanel"></div>
+            <div id="tab-about" class="tab-content" role="tabpanel"></div>
             <div id="tab-settings" class="tab-content" role="tabpanel"></div>
             <div id="tab-system-status" class="tab-content" role="tabpanel"></div>
             
@@ -537,13 +510,11 @@
          a disabled button can't fire a click event, so it couldn't show a
          notification). The logic that used to live here as an inline
          <script> — gating only #nav-gm-tools via btn.disabled — has been
-         consolidated into those two files. window.__vttClientId is kept
-         here since feature-toggles.js's presenceUpdate listener reads it. -->
-    <script>
-        window.__vttClientId = null;
-    </script>
+         consolidated into those two files. window.__vttClientId is set
+         in js/boot.js, since feature-toggles.js's presenceUpdate listener reads it. -->
 
     <!-- ===== APPLICATION ENTRY ===== -->
+    <script type="module" src="js/boot.js"></script>
     <script type="module" src="js/app.js"></script>
 </body>
 </html>
