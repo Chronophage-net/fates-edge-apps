@@ -1,5 +1,5 @@
 import { describe, it, assert, assertEqual } from '../runner.js';
-import { callArgs, installInlineActions, safeImageUrl } from '../../js/core/inline-actions.js';
+import { callArgs, installInlineActions, initialAvatarUrl } from '../../js/core/inline-actions.js';
 
 // A small DOM: elements with attributes, dataset, parents, closest and matches.
 class FakeElement {
@@ -108,13 +108,13 @@ describe('Inline actions (CSP-safe event delegation)', () => {
         assertEqual(localStorage.getItem('ia-test-key'), 'yes');
     }));
 
-    it('swaps a broken image to its fallback once, and hides an empty-fallback image every time', () => withDom(() => {
+    it('swaps a broken image to its letter avatar once, and hides an empty-fallback image every time', () => withDom(() => {
         const doc = fakeDocument();
         installInlineActions(doc);
-        const avatar = new FakeImage('img', { 'data-fallback': '/initials.svg' });
+        const avatar = new FakeImage('img', { 'data-fallback-initial': 'Wanderer' });
         doc.fire('error', avatar);
-        assert(avatar.src.endsWith('/initials.svg'), avatar.src);
-        assert(!avatar.hasAttribute('data-fallback'), 'no loop if the fallback fails too');
+        assertEqual(avatar.src, initialAvatarUrl('Wanderer'));
+        assert(!avatar.hasAttribute('data-fallback-initial'), 'no loop if the fallback fails too');
 
         const preview = new FakeImage('img', { 'data-fallback': '' });
         doc.fire('error', preview);
@@ -123,16 +123,12 @@ describe('Inline actions (CSP-safe event delegation)', () => {
         doc.fire('error', preview);
         assertEqual(preview.style.display, 'none', 'still hides after src changes');
     }));
-    it('uses only an image URL as a fallback, and hides the image otherwise', () => withDom(() => {
-        assertEqual(safeImageUrl('javascript:alert(1)'), null);
-        assertEqual(safeImageUrl('data:text/html,<script>x</script>'), null);
-        assert(safeImageUrl('https://example.com/a.png').startsWith('https://'));
-        assert(safeImageUrl('data:image/svg+xml;utf8,<svg/>').startsWith('data:image/svg+xml'));
-        const doc = fakeDocument();
-        installInlineActions(doc);
-        const img = new FakeImage('img', { 'data-fallback': 'javascript:alert(1)' });
-        doc.fire('error', img);
-        assertEqual(img.src, undefined, 'an unsafe fallback is never assigned');
-        assertEqual(img.style.display, 'none');
-    }));
+    it('builds the letter avatar from one encoded character only', () => {
+        const url = initialAvatarUrl('"><script>alert(1)</script>');
+        assert(url.startsWith('data:image/svg+xml,'));
+        assert(url.endsWith('%3E%22%3C/text%3E%3C/svg%3E'), 'only the first character, encoded: ' + url);
+        assert(!/[<>"]/.test(url), 'no raw markup characters');
+        assert(initialAvatarUrl('').includes('%3F%3C/text%3E'), 'empty name gives ?');
+        assert(initialAvatarUrl('Ærin').includes(encodeURIComponent('Æ')));
+    });
 });

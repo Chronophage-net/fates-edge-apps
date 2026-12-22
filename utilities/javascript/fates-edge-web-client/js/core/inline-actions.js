@@ -120,18 +120,15 @@ function onTargetOnly(event) {
 }
 
 /**
- * A fallback image URL taken from markup, or null. Only a same-document
- * relative path, http(s), or an inline data:image/blob: image: the
- * attribute is data, and must not turn into another kind of URL.
+ * The placeholder avatar for a name: its first letter on a dark tile, as an
+ * inline SVG. The letter is URI-encoded, so it cannot leave the <text> node.
  */
-export function safeImageUrl(value) {
-    const raw = String(value ?? '').trim();
-    if (!raw) return null;
-    let url;
-    try { url = new URL(raw, globalThis.location?.href || 'http://localhost/'); } catch { return null; }
-    if (url.protocol === 'http:' || url.protocol === 'https:' || url.protocol === 'blob:') return url.href;
-    if (url.protocol === 'data:' && /^data:image\/(png|jpe?g|gif|webp|avif|svg\+xml)[;,]/i.test(raw)) return raw;
-    return null;
+export function initialAvatarUrl(name) {
+    const letter = encodeURIComponent(Array.from(String(name ?? '').trim())[0] || '?');
+    return 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E'
+        + '%3Crect fill=%22%232c3e50%22 width=%2232%22 height=%2232%22/%3E'
+        + '%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.35em%22 fill=%22%23fff%22 font-family=%22Arial%22 font-size=%2214%22%3E'
+        + letter + '%3C/text%3E%3C/svg%3E';
 }
 
 const installedOn = new WeakSet();
@@ -141,22 +138,23 @@ export function installInlineActions(doc = globalThis.document) {
     installedOn.add(doc);
     for (const type of ['click', 'change', 'input', 'submit', 'pointerdown']) doc.addEventListener(type, onBubbling);
     for (const type of ['mouseenter', 'mouseleave']) doc.addEventListener(type, onTargetOnly, true);
-    // <img data-fallback="url">: swap to the fallback once (was onerror="this.onerror=null;this.src=...").
+    // <img data-fallback-initial="A">: swap once to the letter avatar for A (was
+    // onerror="this.onerror=null;this.src=..."). Only the letter comes from markup, never a URL.
     // <img data-fallback="">: hide on every failure, as onerror="this.style.display='none'" did, so an
     // image whose src is changed later (an avatar preview) still hides when the new one fails.
     doc.addEventListener('error', event => {
         const img = event.target;
-        if (!(img instanceof HTMLImageElement) || !img.hasAttribute('data-fallback')) return;
-        const fallback = safeImageUrl(img.getAttribute('data-fallback'));
-        if (fallback) {
-            img.removeAttribute('data-fallback');   // once: no loop if the fallback fails too
-            img.src = fallback;
-        } else {
-            img.style.display = 'none';             // empty (or unusable) fallback: hide, every time
+        if (!(img instanceof HTMLImageElement)) return;
+        if (img.hasAttribute('data-fallback-initial')) {
+            const letter = img.getAttribute('data-fallback-initial');
+            img.removeAttribute('data-fallback-initial');   // once: no loop if the fallback fails too
+            img.src = initialAvatarUrl(letter);
+        } else if (img.hasAttribute('data-fallback')) {
+            img.style.display = 'none';                     // hide, every time
         }
     }, true);
 }
 
 installInlineActions();
 
-export default { callArgs, THIS, VALUE, EVENT, installInlineActions, safeImageUrl };
+export default { callArgs, THIS, VALUE, EVENT, installInlineActions, initialAvatarUrl };

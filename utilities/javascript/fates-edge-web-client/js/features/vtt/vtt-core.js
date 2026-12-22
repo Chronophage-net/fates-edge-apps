@@ -28,7 +28,7 @@ import { getState, saveState } from '@core/state.js';
 import { canActAsGM } from '@core/feature-toggles.js';
 import { renderTableTimersHtml, tickTableTimer, combineTableTimers } from './table-ui.js';
 import { tickAmount } from '../timers/rules.js';
-import { callArgs } from '@core/inline-actions.js';
+import { callArgs, initialAvatarUrl } from '@core/inline-actions.js';
 
 // Localised labels (keys under feature.vtt.voice.*).
 const L = (key, fallback, params = null) => i18nText(`feature.vtt.voice.${key}`, params, fallback);
@@ -1187,7 +1187,7 @@ export function renderLocalPresence() {
 
             // No picture: the initial, drawn here. This used to fetch one
             // from ui-avatars.com, sending every name at the table to it.
-            const initialAvatar = `data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Crect fill=%22%232c3e50%22 width=%2232%22 height=%2232%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.35em%22 fill=%22%23fff%22 font-family=%22Arial%22 font-size=%2214%22%3E${encodeURIComponent(playerName.charAt(0))}%3C/text%3E%3C/svg%3E`;
+            const initialAvatar = initialAvatarUrl(playerName);
             const avatarUrl = showAvatars ? (p.avatar || initialAvatar) : '';
 
             let charDisplayHtml = '';
@@ -1236,7 +1236,7 @@ export function renderLocalPresence() {
             membersHtml += `
                 <div class="presence-item" style="display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem;padding:0.25rem 0;border-bottom:1px solid var(--border);${isSelf ? 'background:var(--bg4);border-radius:6px;padding:0.25rem 0.6rem;' : ''}">
                     <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${isOnline ? 'var(--green)' : 'var(--text3)'};flex-shrink:0;" title="${isOnline ? 'Online' : 'Offline'}"></span>
-                    ${showAvatars ? `<img src="${escHtml(avatarUrl)}" alt="${escHtml(playerName)}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;" data-fallback="${escHtml(initialAvatar)}" />` : ''}
+                    ${showAvatars ? `<img src="${escHtml(avatarUrl)}" alt="${escHtml(playerName)}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;" data-fallback-initial="${escHtml(playerName)}" />` : ''}
                     <span style="font-weight:${isSelf ? '600' : '400'};font-size:0.9rem;white-space:nowrap;">${escHtml(playerName)}${isSelf ? ' (you)' : ''}</span>
                     ${roleBadge}
                     ${roleControlHtml}

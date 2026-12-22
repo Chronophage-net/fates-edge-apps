@@ -23,6 +23,7 @@
 - **Inline handlers, follow-up:** fixes from reviewing the move to `data-call`.
   - Docs' PDF "Open in New Tab" and "Download" are plain links again. "Download" did nothing for a PDF on another site. PDF paths must start with `http(s)://` or `/`, because they also become the viewer's source.
   - An image whose fallback is "hide" hides on every failed load, as `onerror` did. The avatar preview showed a broken image after a second bad URL.
+  - A table avatar that fails to load becomes its player's letter avatar. Markup now gives only the letter (`data-fallback-initial`), and the app builds the picture itself. Before, the markup gave a URL, which CodeQL flagged as DOM text becoming an image source.
   - The bestiary's Wiki link no longer resets the route, and the faction forms can't submit natively if their handler hasn't loaded.
   - `inline-actions.js` has tests, and can be installed on more than one document.
   - Toasts sit above every overlay (welcome, password, tour, Kon'reh). Before, a message shown behind one was invisible.
