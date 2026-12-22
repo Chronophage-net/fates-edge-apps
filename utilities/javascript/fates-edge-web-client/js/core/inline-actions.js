@@ -119,6 +119,21 @@ function onTargetOnly(event) {
     if (el instanceof Element && el.hasAttribute(`data-call-${event.type}`)) run(el, event.type, event);
 }
 
+/**
+ * A fallback image URL taken from markup, or null. Only a same-document
+ * relative path, http(s), or an inline data:image/blob: image: the
+ * attribute is data, and must not turn into another kind of URL.
+ */
+export function safeImageUrl(value) {
+    const raw = String(value ?? '').trim();
+    if (!raw) return null;
+    let url;
+    try { url = new URL(raw, globalThis.location?.href || 'http://localhost/'); } catch { return null; }
+    if (url.protocol === 'http:' || url.protocol === 'https:' || url.protocol === 'blob:') return url.href;
+    if (url.protocol === 'data:' && /^data:image\/(png|jpe?g|gif|webp|avif|svg\+xml)[;,]/i.test(raw)) return raw;
+    return null;
+}
+
 const installedOn = new WeakSet();
 
 export function installInlineActions(doc = globalThis.document) {
@@ -132,16 +147,16 @@ export function installInlineActions(doc = globalThis.document) {
     doc.addEventListener('error', event => {
         const img = event.target;
         if (!(img instanceof HTMLImageElement) || !img.hasAttribute('data-fallback')) return;
-        const fallback = img.getAttribute('data-fallback');
+        const fallback = safeImageUrl(img.getAttribute('data-fallback'));
         if (fallback) {
-            img.removeAttribute('data-fallback');
+            img.removeAttribute('data-fallback');   // once: no loop if the fallback fails too
             img.src = fallback;
         } else {
-            img.style.display = 'none';
+            img.style.display = 'none';             // empty (or unusable) fallback: hide, every time
         }
     }, true);
 }
 
 installInlineActions();
 
-export default { callArgs, THIS, VALUE, EVENT, installInlineActions };
+export default { callArgs, THIS, VALUE, EVENT, installInlineActions, safeImageUrl };

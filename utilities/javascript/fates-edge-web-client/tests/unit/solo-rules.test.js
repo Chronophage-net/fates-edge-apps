@@ -2,7 +2,7 @@ import { describe, it, assert, assertEqual } from '../runner.js';
 import {
     newDeck, turnCard, rollEdgeDie, edgeAnswer, sceneOutcome, rankBand, handTier, handCards,
     opposeIntent, opposeTarget, readTruth, worldTurnLikelihood, worldTurnTicks, longRoadFate,
-    underPressure, roadsideEntry, rankValue,
+    underPressure, roadsideEntry, rankValue, plainText, regionEntry,
 } from '../../js/features/solo/rules.js';
 
 /** An rng that yields the given d10 faces in order. */
@@ -112,3 +112,14 @@ describe('Solo Play: the Truth, the world turn and the Long Road', () => {
         assertEqual(longRoadFate({ suit: 'joker', rank: 'red' }), null);
     });
 });
+
+describe('Solo Play: region card text', () => {
+    it('strips markup to plain text, including tags nested to survive one pass', () => {
+        assertEqual(plainText('<<b>script>alert(1)<</b>/script>'), 'alert(1)');
+        assert(!/[<>]/.test(plainText('a <<i>b</i> c >')), 'no angle bracket survives');
+        const entry = regionEntry({ suit: 'hearts', rank: 'Q' }, { hearts: { Q: '<strong>The Widow</strong>: knows <em>every</em> road' } });
+        assertEqual(entry.title, 'The Widow');
+        assertEqual(entry.text, 'knows every road');
+    });
+});
+

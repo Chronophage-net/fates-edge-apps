@@ -1,5 +1,5 @@
 import { describe, it, assert, assertEqual } from '../runner.js';
-import { callArgs, installInlineActions } from '../../js/core/inline-actions.js';
+import { callArgs, installInlineActions, safeImageUrl } from '../../js/core/inline-actions.js';
 
 // A small DOM: elements with attributes, dataset, parents, closest and matches.
 class FakeElement {
@@ -113,7 +113,7 @@ describe('Inline actions (CSP-safe event delegation)', () => {
         installInlineActions(doc);
         const avatar = new FakeImage('img', { 'data-fallback': '/initials.svg' });
         doc.fire('error', avatar);
-        assertEqual(avatar.src, '/initials.svg');
+        assert(avatar.src.endsWith('/initials.svg'), avatar.src);
         assert(!avatar.hasAttribute('data-fallback'), 'no loop if the fallback fails too');
 
         const preview = new FakeImage('img', { 'data-fallback': '' });
@@ -122,5 +122,17 @@ describe('Inline actions (CSP-safe event delegation)', () => {
         preview.style.display = 'block';   // the editor shows it again for a new URL
         doc.fire('error', preview);
         assertEqual(preview.style.display, 'none', 'still hides after src changes');
+    }));
+    it('uses only an image URL as a fallback, and hides the image otherwise', () => withDom(() => {
+        assertEqual(safeImageUrl('javascript:alert(1)'), null);
+        assertEqual(safeImageUrl('data:text/html,<script>x</script>'), null);
+        assert(safeImageUrl('https://example.com/a.png').startsWith('https://'));
+        assert(safeImageUrl('data:image/svg+xml;utf8,<svg/>').startsWith('data:image/svg+xml'));
+        const doc = fakeDocument();
+        installInlineActions(doc);
+        const img = new FakeImage('img', { 'data-fallback': 'javascript:alert(1)' });
+        doc.fire('error', img);
+        assertEqual(img.src, undefined, 'an unsafe fallback is never assigned');
+        assertEqual(img.style.display, 'none');
     }));
 });

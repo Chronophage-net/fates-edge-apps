@@ -190,10 +190,25 @@ export function roadsideEntry(card) {
  * A card's entry in a loaded regional deck (Decks' rank-keyed suits), as
  * plain text split into title and body. Null for jokers and blank ranks.
  */
+/**
+ * Markup to plain text. Tags are removed until none remain (one pass
+ * leaves '<script>' behind from '<<b>script>'), then any stray angle
+ * bracket goes too: the result is text, never markup.
+ */
+export function plainText(markup) {
+    let text = String(markup ?? '');
+    let before;
+    do {
+        before = text;
+        text = text.replace(/<[^<>]*>/g, '');
+    } while (text !== before);
+    return text.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+}
+
 export function regionEntry(card, regionData) {
     const raw = card && !isJoker(card) ? regionData?.[card.suit]?.[card.rank] : null;
     if (typeof raw !== 'string') return null;
-    const full = raw.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    const full = plainText(raw);
     if (!full) return null;
     const cut = full.indexOf(': ');
     const title = cut > 0 && cut <= 80 ? full.slice(0, cut) : '';

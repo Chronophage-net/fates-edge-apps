@@ -4,7 +4,12 @@ import { join } from 'node:path';
 
 const root = new URL('../../', import.meta.url).pathname;
 const html = readFileSync(join(root, 'index.html'), 'utf8');
-const withoutComments = s => s.replace(/<!--[\s\S]*?-->/g, '');
+// Repeat until stable: one pass would leave a comment opener behind from '<!-<!---->-'.
+const withoutComments = s => {
+    let out = s, before;
+    do { before = out; out = out.replace(/<!--[\s\S]*?-->/g, ''); } while (out !== before);
+    return out;
+};
 
 function policy() {
     const m = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/);
