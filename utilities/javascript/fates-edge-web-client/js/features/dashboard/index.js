@@ -539,6 +539,7 @@ const ATTENTION_TEXT = {
     harm3: i => L('att.harm3', '{{value0}} is taken out (Harm 3).', { value0: i.name }),
     harm2: i => L('att.harm2', '{{value0}} is badly hurt (Harm 2).', { value0: i.name }),
     fatigueFull: i => L('att.fatigueFull', '{{value0}} has no Fatigue left to take.', { value0: i.name }),
+    followersOver: i => L('att.followersOver', '{{value0}} keeps {{value1}} Followers; Tier + 1 allows {{value2}}. Delegated and Trust Followers do not count.', { value0: i.name, value1: i.value, value2: i.cap }),
     boonsOverScene: i => L('att.boonsOverScene', '{{value0}} holds {{value1}} Boons; the scene end trims them to 2.', { value0: i.name, value1: i.value }),
     obligationOver: i => L('att.obligationOver', '{{value0}} owes Obligation {{value1}}, over their capacity of {{value2}}.', { value0: i.name, value1: i.value, value2: i.cap }),
     clockNearFull: i => L('att.clockNearFull', '“{{value0}}” is one segment from full.', { value0: i.name }),

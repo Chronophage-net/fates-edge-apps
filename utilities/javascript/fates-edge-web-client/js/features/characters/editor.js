@@ -33,6 +33,7 @@ import { renderChains } from './talent-chains.js';
  */
 
 import { followerCost, skillCapViolations, shieldConflict } from './creation-rules.js';
+import { followerRowHTML, readFollowerRow, followerLimitHTML } from './follower-row.js';
 import { heritageSummary } from './heritage-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getState, addCharacter, getCharacter, updateCharacter, deleteCharacter } from '@core/state.js';
@@ -281,7 +282,7 @@ function initEditor() {
     
     // Dynamic rows (assets, equipment, followers) update the XP budget as they change.
     document.addEventListener('input', (e) => {
-        if (e.target.matches?.('.ce-asset-cost, .ce-equipment-cost, .ce-follower-cap, .ce-follower-name')) recalculateXpBudget();
+        if (e.target.matches?.('.ce-asset-cost, .ce-equipment-cost, .ce-follower-cap, .ce-follower-name, .ce-follower-kept-by')) recalculateXpBudget();
     });
 
     document.addEventListener('click', (e) => {
@@ -802,18 +803,9 @@ function dynamicRowHTML(type, idx, item = {}) {
                 </div>
             `;
             break;
-        case 'follower': {
-            const cap = Math.max(1, Math.min(5, Number(item?.cap) || 1));
-            html = `
-                <div class="dynamic-row ce-follower-row" data-index="${idx}">
-                    <input type="text" class="ce-follower-name" placeholder="Name" value="${escHtml(name)}" style="flex:2;" />
-                    <input type="text" class="ce-follower-role" placeholder="Role" value="${escHtml(item?.role ?? '')}" style="flex:2;" />
-                    <select class="ce-follower-cap" title="Capability (Cap² XP)" data-i18n-attr="title:feature.characters.editor.capabilityCapXP">${[1, 2, 3, 4, 5].map(c => `<option value="${c}" ${c === cap ? 'selected' : ''}>Cap ${c} · ${followerCost(c)} XP</option>`).join('')}</select>
-                    <button class="btn btn-xs editor-remove-btn">✕</button>
-                </div>
-            `;
+        case 'follower':
+            html = followerRowHTML('ce', idx, item || {}, { maxCap: 5, removeClass: 'editor-remove-btn' });
             break;
-        }
         case 'symbol':
             html = `
                 <div class="dynamic-row ce-symbol-row" data-index="${idx}">
@@ -948,9 +940,8 @@ function readDynamicList(type) {
             items.push({ name });
         }
         else if (type === 'follower') {
-            const name = row.querySelector('.ce-follower-name')?.value?.trim() || '';
-            if (!name) continue;
-            items.push({ ...(row._original || {}), name, role: row.querySelector('.ce-follower-role')?.value?.trim() || 'Follower', cap: Number(row.querySelector('.ce-follower-cap')?.value) || 1 });
+            const follower = readFollowerRow(row, 'ce');
+            if (follower) items.push(follower);
         }
         else if (['asset', 'equipment', 'talent'].includes(type)) {
             const nameEl = row.querySelector('.ce-' + type + '-name');
@@ -1008,6 +999,8 @@ function recalculateXpBudget() {
         
         const spent = calculateTotalXpSpent(tempChar);
         const remaining = totalXp - spent;
+        const limitEl = document.getElementById('ce-follower-limit');
+        if (limitEl) limitEl.innerHTML = followerLimitHTML(tempChar.followers, getTierFromXp(totalXp));
         const isOver = remaining < 0;
         
         const bar = document.querySelector('.ce-xp-bar');
@@ -1569,6 +1562,7 @@ function buildEditorHTML(c) {
             <div>
                 <h4 style="margin:0.3rem 0;" data-i18n="feature.characters.editor.followers">🧑‍🤝‍🧑 Followers</h4>
                 <div class="field-hint" style="margin-bottom:0.2rem;" data-i18n="feature.characters.editor.capXPEachCap11Cap">Cap² XP each (Cap 1 = 1, Cap 2 = 4, Cap 3 = 9); upkeep each downtime.</div>
+                <div id="ce-follower-limit" class="field-hint" style="margin-bottom:0.2rem;">${followerLimitHTML(c.followers || [], getTierFromXp(c.totalXp || 32))}</div>
                 <div id="ce-follower-list">${(c.followers || []).map((f, i) => dynamicRowHTML('follower', i, f)).join('')}</div>
                 <button class="btn btn-sm btn-secondary" data-editor-add="follower" data-i18n="feature.characters.editor.addFollower">+ Add Follower</button>
             </div>

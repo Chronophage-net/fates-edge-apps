@@ -13,8 +13,8 @@ export const TIERS = [
     { tier: 'I',   name: 'Rookie',   min: 0,   max: 40,       standing: 'Local',       maxPool: 8,  maxFollowers: 2, maxBoons: 5, color: '#8bc34a' },
     { tier: 'II',  name: 'Seasoned', min: 41,  max: 90,       standing: 'Regional',    maxPool: 9,  maxFollowers: 3, maxBoons: 5, color: '#4caf50' },
     { tier: 'III', name: 'Veteran',  min: 91,  max: 150,      standing: 'National',    maxPool: 10, maxFollowers: 4, maxBoons: 5, color: '#ff9800' },
-    { tier: 'IV',  name: 'Paragon',  min: 151, max: 220,      standing: 'Continental', maxPool: 10, maxFollowers: 4, maxBoons: 6, color: '#e91e63' },
-    { tier: 'V',   name: 'Mythic',   min: 221, max: Infinity, standing: 'Legendary',   maxPool: 10, maxFollowers: 4, maxBoons: 7, color: '#9c27b0' },
+    { tier: 'IV',  name: 'Paragon',  min: 151, max: 220,      standing: 'Continental', maxPool: 10, maxFollowers: 5, maxBoons: 6, color: '#e91e63' },
+    { tier: 'V',   name: 'Mythic',   min: 221, max: Infinity, standing: 'Legendary',   maxPool: 10, maxFollowers: 6, maxBoons: 7, color: '#9c27b0' },
 ];
 
 /**
