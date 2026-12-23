@@ -10,7 +10,7 @@
 
 export const DOC_DESCRIPTIONS = {
   // ── Core books ──────────────────────────────────────────────────
-  'srd/index.html': "The core rules, chapter by chapter: the resolution loop, character creation, combat, magic, followers, travel, and running adversaries. Free under CC BY-NC-SA 4.0.",
+  'srd/index.html': "The core rules, chapter by chapter: the resolution loop, character creation, combat, magic, followers, travel, and running adversaries. Marked rules are CC BY-NC-SA 4.0. Setting material remains reserved.",
   'players-guide/index.html': "Playing Fate’s Edge from a first character to a long campaign: creation, core mechanics, talents, magic, advancement, assets and followers, downtime, gear and crafting, and the world’s regions.",
   'gm-guide/index.html': "Running Fate’s Edge: core procedures, campaigns and timers, Story Beats and resources, magic and backlash, building a campaign from a region, and an at-a-glance appendix.",
 

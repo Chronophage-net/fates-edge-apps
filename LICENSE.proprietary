@@ -1,57 +1,34 @@
-# Fate's Edge — Copyright License
+# Fate’s Edge setting permission
 
-This file covers the **Copyright** shipped in this repository —
-setting lore, original characters, factions, adventures, and similar — not
-the software source code (see [LICENSE.code](LICENSE.code)) and not the
-System Reference Document (see [LICENSE.srd](LICENSE.srd)). See
-[COMMUNITY_USE_POLICY.md](COMMUNITY_USE_POLICY.md) for a plain-language
-breakdown of what falls into which category and what you can/can't do
-with each.
+Copyright © Nicholas A. Gasper
 
----
+See [LICENSE.srd](LICENSE.srd) for reusable rules and [LICENSE.code](LICENSE.code) for software.
 
-## Copyright — All Rights Reserved (Freely Distributed)
+## Setting Content and fan permission
 
-© 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved.
+All rights reserved except as expressly permitted. This includes Acasia and the Amaranthine, regions, cultures, lore, factions, named characters and Patrons, their distinctive gifts and rites, regional encounter entries, adventures, fiction, illustrations and maps. These exclusions apply even inside a marked table, example or data record. [Setting] identifies reserved material.
 
-All proprietary names, characters, factions, patrons, and setting elements
-are used with the permission of the author — Nicholas A. Gasper, who is the
-sole rights holder of this material and grants himself and this project
-that permission. Third parties do not have this permission and must
-request it separately (see below).
+For example, you may reuse the Invoker rules for creating a Symbol and paying Obligation. Invent your own Patron, sacred signs and history for a commercial supplement. Likewise, use the travel procedure with your own roads and encounters. Material outside a marked section is reserved unless separately licensed.
 
-The Copyright includes, but is not limited to:
+You may read and use Fate’s Edge setting material in personal, noncommercial games. You may create and share your own free, noncommercial fan works using the setting, including original adventures, stories, fan art, house rules and actual plays. Credit Nicholas A. Gasper and include this notice with public fan works.
 
-- Setting lore (Acasia, Aeler, Vhasia, the Curse, etc.)
-- Original characters, NPCs, and named figures
-- Faction descriptions and campaign-specific content
-- Proprietary magic systems as published (Runekeeper, Invoker, Cantor, Witch, Summoner, Monk, etc.)
-- Artwork, maps, and graphical elements
-- Original prose, framing devices, and narrative text
-- The Deck of Consequences and Crown Spread systems
-- The Travel Framework and regional generators
-- The Kon'reh board game
-- Any data files (`*.json`, `*.yaml`, `*.md`, etc.) not specifically designated as SRD
+> This is unofficial fan content for Fate’s Edge. It is not affiliated with or endorsed by Nicholas A. Gasper.
 
-**Permitted use** — You are granted a non-exclusive, non-transferable,
-revocable license to use the Copyright solely for personal,
-non-commercial play of Fate's Edge, and only in conjunction with an
-instance of this software (the Virtual Tabletop application, or a fork of
-it). This permission does **not** extend to:
+Write in your own words and use your own artwork. This permission excludes republishing or translating official setting text, redistributing official maps or art, and selling or monetizing setting-based works. Those uses require separate written permission. Keep any CC material and its attribution distinct from reserved material.
 
-- Commercial use (e.g., paid games, subscription services, merchandise)
-- Redistribution of the content outside of this software
-- Creation of derivative works (fan games, adaptations, novels, etc.) for commercial release
-- Incorporation into other commercial software, websites, or tools
+## Commercial publication and branding
 
-Free/non-commercial fan content (adventures, actual play, fan art, house
-rules set in the Amaranthine, etc.) is welcome without asking first — see
-[fates-edge-docs' third-party-policy.md](https://github.com/Chronophage-net/fates-edge-docs/blob/main/third-party-policy.md)
-for the full creator-facing policy and FAQ.
+The [Community Content Program](https://dev.fates-edge.com/community-content) gives standing commercial permission for original products built on [SRD] rules under its terms. You can sell an adventure in your own world without approval or royalties if you follow the program, including its compatibility notice. The program does not cover selling the SRD itself or using Setting Content. For commercial uses outside the program, obtain written permission from [support@fates-edge.com](mailto:support@fates-edge.com).
 
-For any commercial use, contact **support@fates-edge.com**.
+No trademark, logo or trade dress license is granted. Use the Fate’s Edge name in plain text for credit, identification and the program’s compatibility statement. Do not use it as your own title or branding, copy the logo or trade dress, or imply endorsement.
 
----
+## Existing rights
+
+These terms cover rights Nicholas A. Gasper controls in the published expression. They make no claim over abstract game procedures and do not limit fair use, other legal exceptions, third-party rights, separate licenses or earlier grants. Material previously released under Creative Commons remains usable under the applicable license, including earlier CC BY-SA 4.0 material in the GM screen and Tactical Combat Module. Keep the edition and its notice with your records.
+
+## Kon'reh (Strategy Game) – **All Rights Reserved**
+
+Kon'reh is separate from the Fate’s Edge SRD and fan permission. Its rulebook text, board artwork and other creative assets are © Nicholas A. Gasper, All Rights Reserved. The application code released under MIT in fates-edge-apps keeps that license. No claim is made over abstract methods of play.
 
 ## Disclaimer
 

@@ -272,7 +272,7 @@ Before submitting a change: run the test suite, update this README or `DESIGN.md
 
 - *Fate's Edge* is © Nicholas A. Gasper.
 - Source code here is MIT-licensed, as part of the [fates-edge-apps](../../../README.md) monorepo.
-- The SRD and Essentials guide are CC BY-NC-SA 4.0. Everything else — setting lore, characters, factions, proprietary magic systems, artwork — is All Rights Reserved, distributed for free for personal, non-commercial use. See the [repository root README](../../../README.md#license) for the full breakdown.
+- Marked [SRD] rules are CC BY-NC-SA 4.0. The [license map](https://fates-edge.com/data/docs/srd/license.html) explains the standing commercial permission for original products, the setting exclusions and free fan works.
 
 ---
 

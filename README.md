@@ -222,8 +222,8 @@ Multiplayer surfaces get the same security treatment as everything else: per-IP 
 | Component | License | Commercial use |
 |---|---|---|
 | Source code | [MIT](LICENSE.code) | Yes |
-| SRD & Essentials guide | [CC BY-NC-SA 4.0](LICENSE.srd) | No |
-| Setting lore, characters, factions, proprietary magic systems, art, Kon'reh, Toll & Veil | [All Rights Reserved](LICENSE.proprietary), © Nicholas A. Gasper, distributed for free | No — contact support@fates-edge.com |
+| Marked [SRD] rules | [CC BY-NC-SA 4.0](LICENSE.srd) | Original products under the [Community Content Program](https://dev.fates-edge.com/community-content) |
+| Setting lore, characters, factions, named Patrons, art, Kon'reh and Toll & Veil creative assets | [All Rights Reserved](LICENSE.proprietary), © Nicholas A. Gasper, distributed for free | No — contact support@fates-edge.com |
 
 When in doubt, check the license file associated with the specific content you're using.
 

@@ -50,4 +50,4 @@ This tool's local character/GM data model and the server's live room schema use 
 
 ## License
 
-This tool's own source code (`Fates_Edge.py`) is MIT, same as the rest of the [fates-edge-apps](../../../README.md) repository. The bundled Fate's Edge game data/content it reads is not: SRD material is CC BY-NC-SA, everything else is All Rights Reserved. See the root [`LICENSE.md`](../../../LICENSE.md) for details.
+This tool's own source code (`Fates_Edge.py`) is MIT, same as the rest of the [fates-edge-apps](../../../README.md) repository. The bundled Fate's Edge game data/content it reads is not: Marked [SRD] rules are CC BY-NC-SA 4.0. The [license map](https://fates-edge.com/data/docs/srd/license.html) explains the standing commercial permission for original products, the setting exclusions and free fan works.

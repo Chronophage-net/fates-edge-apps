@@ -149,7 +149,7 @@ See [`fates-edge-socket-server/DESIGN.md`](fates-edge-socket-server/DESIGN.md) a
 
 ## License
 
-Source code here is MIT-licensed as part of [fates-edge-apps](../../README.md). SRD and Essentials content is CC BY-NC-SA 4.0; everything else — setting lore, characters, proprietary magic systems, artwork — is All Rights Reserved. Full breakdown: [repository root README](../../README.md#license).
+Source code here is MIT-licensed as part of [fates-edge-apps](../../README.md). Marked [SRD] rules are CC BY-NC-SA 4.0. The [license map](https://fates-edge.com/data/docs/srd/license.html) explains the standing commercial permission for original products, the setting exclusions and free fan works.
 
 ---
 

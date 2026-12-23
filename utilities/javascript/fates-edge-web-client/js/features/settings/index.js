@@ -175,81 +175,24 @@ async function handleAdventureInstall(id, btn) {
 // LICENSE & COPYRIGHT NOTICE
 // ============================================================
 
-const LICENSE_TEXT = `
-╔══════════════════════════════════════════════════════════════╗
-║                                                              ║
-║                     FATE'S EDGE                              ║
-║                                                              ║
-║                      COPYRIGHT NOTICE                        ║
-║                                                              ║
-╠══════════════════════════════════════════════════════════════╣
-║                                                              ║
-║  Fate's Edge is © Nicholas A. Gasper. Used with permission, All rights reserved.   ║
-║                                                              ║
-║  ── Dual License ──                                          ║
-║                                                              ║
-║  The System Reference Document (SRD) and Essentials guide    ║
-║  are licensed under the Creative Commons Attribution-        ║
-║  NonCommercial-ShareAlike 4.0 International License          ║
-║  (CC BY-NC-SA 4.0).                                          ║
-║                                                              ║
-║  ═════════════════════════════════════════════════════════   ║
-║                                                              ║
-║  ALL OTHER CONTENT IS ALL RIGHTS RESERVED, including but    ║
-║  not limited to:                                             ║
-║                                                              ║
-║    • Setting lore (Acasia, Aeler, Vhasia, the Curse, etc.)  ║
-║    • Original characters, NPCs, and named figures           ║
-║    • Faction descriptions and campaign-specific content     ║
-║    • Proprietary magic systems (Runekeeper, Invoker,        ║
-║      Cantor, Summoner, etc.)                                ║
-║    • Artwork, maps, and graphical elements                  ║
-║    • Original prose, framing devices, and narrative text    ║
-║    • The Deck of Consequences and Crown Spread systems      ║
-║    • The Travel Framework and regional generators          ║
-║    • Any content not explicitly marked as SRD              ║
-║                                                              ║
-║  ── Code License ──                                          ║
-║                                                              ║
-║  The source code for this toolkit is licensed under the     ║
-║  MIT License. See the LICENSE file in the repository.       ║
-║                                                              ║
-║  ── Permissions ──                                           ║
-║                                                              ║
-║  For permissions regarding Copyright, contact:    ║
-║  support@fates-edge.com                                     ║
-║                                                              ║
-║                                                              ║
-║  "The coin that never spends is the one you don't           ║
-║   remember taking."                                         ║
-║          — Serafine of the Velvet Touch                     ║
-║                                                              ║
-╚══════════════════════════════════════════════════════════════╝
+const LICENSE_SUMMARY = `
+Fate’s Edge © Nicholas A. Gasper
+
+[SRD] Marked rules and tables are licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. The <a href="https://dev.fates-edge.com/community-content">Community Content Program</a> separately permits sales of qualifying original products.
+
+[Setting] Official regions, characters, named Patrons, lore, adventures, art and maps remain reserved, even within a marked section. Personal play and original free noncommercial fan works are permitted under the <a href="https://fates-edge.com/data/docs/srd/license.html">license map</a>.
+
+Toolkit source code is MIT licensed.
 `;
 
-const LICENSE_SUMMARY = `
-FATE'S EDGE — LICENSE SUMMARY
-=============================
+const LICENSE_TEXT = `${LICENSE_SUMMARY}
+Share and adapt marked rules noncommercially. Credit Nicholas A. Gasper, link the source and license, keep notices, identify changes and apply ShareAlike.
 
-📜 Fate's Edge is © Nicholas A. Gasper. Used with permission, All rights reserved.
+Generic Runekeeper, Invoker, Cantor, Summoner, Witchcraft, Rite and Patron rules, travel procedures, Crown Spread and Deck of Consequences are reusable. Supply your own world and follow the program’s compatibility notice when selling original products.
 
-📖 The SRD and Essentials guide are licensed under 
-   CC BY-NC-SA 4.0 (Creative Commons Attribution-NonCommercial-ShareAlike 4.0)
+Use your own text and artwork for fan projects. Credit Nicholas A. Gasper and state that the work is unofficial and unaffiliated. For commercial setting use, redistribution of official setting text or art, or other uses outside the grants, request written permission at support@fates-edge.com.
 
-🔒 ALL OTHER CONTENT is All Rights Reserved:
-   • Setting lore, original characters, factions
-   • Proprietary magic systems (Runekeeper, Invoker, Cantor, etc.)
-   • Artwork, maps, graphical elements
-   • Original prose, narrative text
-   • Deck of Consequences, Crown Spread, Travel Framework
-   • Any content not explicitly marked as SRD
-
-💻 The toolkit source code is MIT Licensed.
-
-📧 For permissions: support@fates-edge.com
-
-"The coin that never spends is the one you don't remember taking."
-— Serafine of the Velvet Touch
+No rights to the brand, logo or trade dress are granted. Prior grants, statutory exceptions and separate licenses remain in effect.
 `;
 
 // ============================================================
@@ -1077,10 +1020,9 @@ export function render(el) {
                     <h3 data-i18n="feature.settings.licenseCopyright">📜 License & Copyright</h3>
                 </div>
                 <div class="license-box">
-                    <p><strong>Fate's Edge</strong> is © Nicholas A. Gasper. <strong>Used with permission, All rights reserved.</strong></p>
-                    <p>The <strong>SRD</strong> and <strong>Essentials</strong> guide are licensed under CC BY-NC-SA 4.0.</p>
-                    <p>All other content — setting lore, original characters, proprietary magic systems, artwork, etc. — is <strong>All Rights Reserved</strong>.</p>
-                    <p><strong>Code:</strong> MIT License</p>
+                    <p>Fate’s Edge © Nicholas A. Gasper. [SRD] rules are CC BY-NC-SA 4.0. The Community Content Program permits sales of qualifying original products.</p>
+                    <p>Setting Content is reserved with limited fan permission. See the <a href="https://fates-edge.com/data/docs/srd/license.html">license map</a>.</p>
+                    <p>Toolkit code is MIT licensed.</p>
                     <div class="flex" style="gap:0.5rem;margin-top:0.5rem;">
                         <button class="btn btn-sm btn-secondary" id="settings-license-btn" data-i18n="feature.settings.fullLicense">📜 Full License</button>
                         <button class="btn btn-sm btn-secondary" id="settings-license-summary-btn" data-i18n="feature.settings.summary">📋 Summary</button>

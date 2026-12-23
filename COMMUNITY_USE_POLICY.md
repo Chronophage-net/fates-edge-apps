@@ -9,7 +9,7 @@ license file wins.
 If your question is about the **tabletop game itself** — publishing an
 adventure, running a paid actual-play, translating the SRD, using a named
 NPC in your homebrew — that's covered in more depth by
-[fates-edge-docs' third-party-policy.md](https://github.com/Chronophage-net/fates-edge-docs/blob/main/third-party-policy.md).
+[license map](https://fates-edge.com/data/docs/srd/license.html).
 This document focuses on the **toolkit** (this repo, and its sibling
 `fates-edge-*` repos): the code, and the data files it ships with.
 
@@ -20,13 +20,13 @@ This document focuses on the **toolkit** (this repo, and its sibling
 | Category | License | Where it lives | Full text |
 |---|---|---|---|
 | **Code** — every `.js`/`.py`/`.html`/`.css` file, build scripts, Dockerfiles, this `docker-compose.yml` | MIT | `js/`, `server/`, bot repos, `tools/`, etc. | [LICENSE.code](LICENSE.code) |
-| **SRD** — core mechanics: dice pools, Position/Effect, Boons, Story Beats, the Essentials Guide | CC BY-NC-SA 4.0 | Files explicitly tagged `SRD` under `data/docs/`, and the Essentials Guide | [LICENSE.srd](LICENSE.srd) |
-| **Copyright** — the Amaranthine setting, named NPCs/Patrons, factions, adventures, proprietary magic-system writeups, art | All Rights Reserved (freely usable for personal, non-commercial play) | `data/regions/`, `data/patrons/`, `data/factions/`, `data/adventures/`, `data/religions/`, `data/bestiary.json`, most of `data/talents/` | [LICENSE.proprietary](LICENSE.proprietary) |
+| **SRD** — core mechanics: dice pools, Position/Effect, Boons, Story Beats, marked magic and travel procedures | CC BY-NC-SA 4.0 | Files explicitly tagged `SRD` under `data/docs/`, and marked magic and travel procedures | [LICENSE.srd](LICENSE.srd) |
+| **Setting Content** — the Amaranthine setting, named NPCs/Patrons, factions, adventures, regions and Patron lore, art | All Rights Reserved (freely usable for personal, non-commercial play) | `data/regions/`, `data/patrons/`, `data/factions/`, `data/adventures/`, `data/religions/`, `data/bestiary.json`, setting-specific entries | [LICENSE.proprietary](LICENSE.proprietary) |
 
 The dividing line that matters for almost every question below: **the
 engine is MIT; the world data it ships with is not.** You can do
 essentially anything with the code. You need permission for commercial use
-of the setting/content.
+of the setting.
 
 ---
 
@@ -48,16 +48,16 @@ Yes — that's a pure-code use case, MIT covers it fully. None of the proprietar
 Mostly the same split, with one exception. The Discord bot and the other clients/modules in this toolkit (desktop, terminal, Foundry/Roll20 modules) are MIT (each repo's own `LICENSE`/`package.json` `_license` field says so explicitly). The **AI GM bot** is different: it was spun off into its own repo, [fates-edge-ai-gm-bot](https://github.com/Chronophage-net/fates-edge-ai-gm-bot), and is licensed under the **GNU Affero General Public License v3.0 (AGPL v3)**, not MIT — see that repo's own `LICENSE` file for the full text. If a bot or module bundles or fetches Copyright (adventure text, patron write-ups, etc.) from the server, that content is still governed by [LICENSE.proprietary](LICENSE.proprietary)/[LICENSE.srd](LICENSE.srd), same as the web client.
 
 **Is the SRD (System Reference Document) content the same as the rest of the data?**
-No — SRD content (the core dice/Position/Effect/Boons/Story Beat mechanics, the Essentials Guide) is under CC BY-NC-SA 4.0, which is *more* permissive than the proprietary setting content: you can share and adapt it non-commercially without asking, as long as you credit the author and share alike. Files are explicitly tagged as SRD where this applies; anything not tagged SRD defaults to Copyright.
+The marked rules are CC BY-NC-SA 4.0. The [Community Content Program](https://dev.fates-edge.com/community-content) separately permits sales of original SRD-based products meeting its terms. For example, build your own Patron using the Invoker rules. The published Patrons and their histories remain reserved.
 
 **Can I run a paid game (e.g. a table on StartPlaying.games) using this toolkit and the bundled setting?**
 The [existing proprietary-content grant](LICENSE.proprietary) covers *personal, non-commercial* play. Running a paid table is a commercial use of the setting content, even though you're not redistributing files — reach out to **support@fates-edge.com** first.
 
 **I found a data file with no SRD tag and I'm not sure which license it falls under.**
-Default to Copyright (All Rights Reserved, personal-use-only) unless the file or its containing manifest explicitly says SRD. When in doubt, ask — **support@fates-edge.com**.
+Consult the source designation. Setting material remains reserved inside mixed records. When in doubt, ask — **support@fates-edge.com**.
 
 **Where do I request commercial permission or report a violation?**
-**support@fates-edge.com** for either. See [fates-edge-docs' third-party-policy.md](https://github.com/Chronophage-net/fates-edge-docs/blob/main/third-party-policy.md) for what a permission request should include and expected response time.
+**support@fates-edge.com** for either. See [license map](https://fates-edge.com/data/docs/srd/license.html) for the applicable terms.
 
 ---
 
@@ -65,7 +65,7 @@ Default to Copyright (All Rights Reserved, personal-use-only) unless the file or
 
 - **Code**: do anything — it's MIT.
 - **SRD**: share and adapt freely, non-commercially, with credit and share-alike.
-- **Copyright**: personal, non-commercial play only; ask first for anything commercial.
+- **Setting Content** permits personal play and original free, noncommercial fan works under [the fan terms](LICENSE.proprietary). Commercial setting use requires written permission.
 
 *"The coin that never spends is the one you don't remember taking."*
 — Serafine of the Velvet Touch

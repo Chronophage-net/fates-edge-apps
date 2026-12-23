@@ -187,4 +187,4 @@ This client is part of the **Fate's Edge** project. Please open an issue or pull
 
 ## License
 
-This package's own source code is MIT (see the `license` field in `pyproject.toml`). The optional Fate's Edge region lore it can fetch via `fates-edge data --fetch` is not: SRD material is CC BY-NC-SA, everything else is All Rights Reserved. See the root [`LICENSE.md`](../../../LICENSE.md) for details.
+This package's own source code is MIT (see the `license` field in `pyproject.toml`). The optional Fate's Edge region lore it can fetch via `fates-edge data --fetch` is not: Marked [SRD] rules are CC BY-NC-SA 4.0. The [license map](https://fates-edge.com/data/docs/srd/license.html) explains the standing commercial permission for original products, the setting exclusions and free fan works.

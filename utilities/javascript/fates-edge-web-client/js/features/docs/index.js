@@ -26,7 +26,7 @@ import { printWithChromeHidden } from '@core/print.js';
 // character sheet, which gets its own dedicated PDF export instead).
 //
 // Deliberately an allowlist of specific doc ids, not a doc "type"/folder
-// check: the SRD and Essentials guide are CC BY-NC-SA 4.0, and Campfire
+// check: the SRD and Essentials allow personal table use, and Campfire
 // Mode is explicitly written to be "free to print and share at the table"
 // (see js/features/home/index.js). Every other doc -- adventures, patron
 // lore, the bestiary, setting fiction, etc. -- is proprietary, distributed

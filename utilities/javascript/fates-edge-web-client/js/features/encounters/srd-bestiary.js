@@ -17,7 +17,9 @@
  * template gives a TL range, the entry takes the TL its printed Resilience
  * requires and keeps the range in `tl_range`.
  *
- * SRD content: CC BY-NC-SA 4.0 (see LICENSE.srd).
+ * Code: MIT. Generic template text: [SRD] CC BY-NC-SA 4.0.
+ * Vessk and his distinctive description and named moves: [Setting].
+ * Earlier CC grants remain in effect. See LICENSE.srd and LICENSE.proprietary.
  */
 
 const SRD = { kind: 'srd', label: 'SRD' };
