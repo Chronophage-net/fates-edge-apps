@@ -2,6 +2,24 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-23 — Followers record their passive skill, Loyalty, Fitness and keeper
+
+- A Follower row in the character editor and the creation wizard now records:
+  - its **thematic skill** for the passive die;
+  - a **second skill** for Cross-Trained (Cap 2+);
+  - **Loyalty** (Faithful, Strained, Broken, or Devoted through Loyalty Bond) and **Fitness** (Ready, Hurt, Down);
+  - a **specialty** (Cap 3+);
+  - **Guardian** training with its **Armor Step** (Cap 2+);
+  - **who keeps it**: you, delegated to another Follower, or held by a Player Trust;
+  - **notes**.
+
+  The details sit in a fold-out under each row. Its summary says whether the passive die is active. The row warns when an entry breaks a Cap requirement.
+- **Tier + 1 limit.** The editor and wizard show how many Followers the PC keeps against Tier + 1 (two at Tier I, six at Tier V). Delegated and Trust Followers don't count. The dashboard's Needs attention panel flags a PC over the limit. The `TIERS` table's `maxFollowers` now reads 2, 3, 4, 5, 6.
+- Fields the editor doesn't show survive a save. Before, the editor lost them, because the row's `_original` was never set.
+- The rules are pure functions in `creation-rules.js` (`normalizeFollower`, `followerLimit`, `followerLimitCheck`, `followerPassiveActive`, `followerIssues`). The row markup lives in `follower-row.js`. Strings are in en, en-GB, en-US and es.
+- New tests in `tests/unit/follower-fields.test.js`. All 755 tests pass.
+- SRD pages synced from Docs: the Tier + 1 Follower limit.
+
 ## 2026-12-18 — Solo Play on the Docs shelf
 
 - The new expansion Solo Play (playing alone or without a GM) has a shelf description in `js/tools/doc-descriptions.js`. Its page arrives with the full Docs library.

@@ -2,7 +2,8 @@
  * Dashboard summary: what the table needs to know right now, computed from
  * app state. Pure (no DOM), so it can be tested.
  */
-import { maxBoonsForXp } from '@core/tiers.js';
+import { maxBoonsForXp, getTierFromXp } from '@core/tiers.js';
+import { followerLimitCheck } from '../characters/creation-rules.js';
 import { TIMER_LOAD } from '../timers/rules.js';
 
 const n = v => Number(v) || 0;
@@ -58,6 +59,8 @@ export function attentionItems(state = {}) {
         else if (harm === 2) items.push({ level: 'warn', key: 'harm2', name: c.name, action: 'open-character', id: c.id });
         if (fatigue >= fmax) items.push({ level: 'warn', key: 'fatigueFull', name: c.name, action: 'open-character', id: c.id });
         if (n(c.boons) > Math.min(2, maxBoonsForXp(n(c.totalXp) || 32))) items.push({ level: 'info', key: 'boonsOverScene', name: c.name, value: n(c.boons) });
+        const kept = followerLimitCheck(c.followers || [], getTierFromXp(n(c.totalXp) || 32));
+        if (kept.over) items.push({ level: 'warn', key: 'followersOver', name: c.name, value: kept.counted, cap: kept.limit, action: 'open-character', id: c.id });
     }
     for (const row of obligationRows(state)) if (row.over) items.push({ level: 'warn', key: 'obligationOver', name: row.name, value: row.total, cap: row.capacity, action: 'open-character', id: row.id });
     const clocks = clocksInPlay(state.timers || []);

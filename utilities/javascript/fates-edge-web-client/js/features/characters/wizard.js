@@ -37,6 +37,7 @@
 
 import { startingXp as computeStartingXp, startingHooks, followerCost, skillCapViolations, shieldConflict } from './creation-rules.js';
 import { heritageSummary } from './heritage-rules.js';
+import { followerRowHTML, readFollowerRow, followerLimitHTML, followerSummary } from './follower-row.js';
 import { checkPath, planPath, requirementSummary, SYMBOL_COST } from '@features/spellcraft/path-requirements.js';
 import { t as i18nText } from '@core/i18n.js';
 import { generateId, escHtml, safeParseInt, clamp, getTierFromXp } from '@core/utils.js';
@@ -1628,7 +1629,10 @@ function renderStep3TalentsAndLoadout(d) {
             <div class="info-box" style="font-size:0.75rem;">
                 A Follower costs <strong>Cap² XP</strong>: Cap 1 = 1 XP (a hound, a herald, an informant), Cap 2 = 4 XP (a scout, a healer), Cap 3 = 9 XP (a lieutenant).
                 They need upkeep each downtime. You can also take a Bond with a Follower.
+                Record a thematic skill for each: while it is Faithful, Ready and within Near, it adds 1 free die to your rolls in that skill.
+                A Tier I character keeps up to two (Tier + 1).
             </div>
+            <div id="wz-follower-limit" class="field-hint">${followerLimitHTML(d.followers || [], 'I')}</div>
             <div id="wz-follower-list">${(d.followers || []).map((f, i) => followerRowHtml(i, f)).join('')}</div>
             <button class="btn btn-sm btn-secondary" data-wizard-add="wz-follower" data-i18n="feature.characters.wizard.addFollower">+ Add Follower</button>
 
@@ -1699,7 +1703,7 @@ function renderStep4BondsAndSummary(d) {
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.patron_1nmsr">Patron:</span> ${escHtml(getPatronLabel(d.patron) || 'None')}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.talents_ee2oc">Talents:</span> ${(d.talents || []).length}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.assets">Assets:</span> ${(d.assets || []).length}</div>
-                    <div><span class="text-muted" data-i18n="feature.characters.wizard.followers">Followers:</span> ${(d.followers || []).map(f => `${escHtml(f.name)} (Cap ${f.cap})`).join(', ') || 'None'}</div>
+                    <div><span class="text-muted" data-i18n="feature.characters.wizard.followers">Followers:</span> ${(d.followers || []).map(f => escHtml(followerSummary(f))).join(', ') || 'None'}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.heritage">Heritage:</span> ${escHtml(d.heritage === 'mixed' && d.heritageAffinity?.attr ? `Affinity ${capWord(d.heritageAffinity.attr)}${d.heritageAffinity.skill ? ' or ' + capWord(d.heritageAffinity.skill) : ''} • Limit ${capWord(d.heritageLimit || '—')}` : heritageSummary(d.heritage))}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.bonds_15v65">Bonds:</span> ${(d.bonds || []).length} (${bondCount} for +XP)</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.complications_gdizb">Complications:</span> ${(d.complications || []).length} (${compCount} for +XP)</div>
@@ -1888,23 +1892,11 @@ function dynamicRowHtml(prefix, idx, name = '', cost = 0) {
 }
 
 function followerRowHtml(idx, item = {}) {
-    const cap = Math.max(1, Math.min(3, Number(item.cap) || 1));
-    return `
-        <div class="dynamic-row wz-follower-row" data-index="${idx}">
-            <input type="text" class="wz-follower-name" placeholder="Name" value="${escHtml(item.name || '')}" style="flex:2;min-width:100px;" />
-            <input type="text" class="wz-follower-role" placeholder="Role (scout, healer…)" value="${escHtml(item.role || '')}" style="flex:2;min-width:100px;" />
-            <select class="wz-follower-cap" title="Capability" data-i18n-attr="title:feature.characters.wizard.capability">${[1, 2, 3].map(c => `<option value="${c}" ${c === cap ? 'selected' : ''}>Cap ${c} · ${followerCost(c)} XP</option>`).join('')}</select>
-            <button class="wizard-remove-btn">✕</button>
-        </div>
-    `;
+    return followerRowHTML('wz', idx, item, { maxCap: 3, removeClass: 'wizard-remove-btn' });
 }
 
 function readFollowerList() {
-    return [...document.querySelectorAll('.wz-follower-row')].map(row => ({
-        name: row.querySelector('.wz-follower-name')?.value.trim() || '',
-        role: row.querySelector('.wz-follower-role')?.value.trim() || 'Follower',
-        cap: Number(row.querySelector('.wz-follower-cap')?.value) || 1,
-    })).filter(f => f.name);
+    return [...document.querySelectorAll('.wz-follower-row')].map(row => readFollowerRow(row, 'wz')).filter(Boolean);
 }
 
 function bondRowHtml(idx, item = {}) {
@@ -2147,6 +2139,10 @@ function attachEvents() {
             state.data.talents = readTalentListFromDOM();
             updateXpBudgetFromDOM();
             if (state.step === 4) setTimeout(updateSummaryDisplay, 50);
+        }
+        if (e.target.matches('.wz-follower-name, .wz-follower-kept-by')) {
+            const limitEl = document.getElementById('wz-follower-limit');
+            if (limitEl) limitEl.innerHTML = followerLimitHTML(readFollowerList(), 'I');
         }
         // Update bonds/complications when they change
         if (state.step === 4 && e.target.matches('.wz-bond-name, .wz-bond-desc, .wz-comp-name, .wz-comp-desc')) {

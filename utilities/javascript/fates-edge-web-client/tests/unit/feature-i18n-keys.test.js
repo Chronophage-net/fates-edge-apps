@@ -17,6 +17,7 @@ const FILES = {
     'encounters/npc-wizard.js': 'encounters.wizard',
     'spellcraft/components/greater-rites.js': 'spellcraft.greater-rites',
     'characters/talent-chains.js': 'characters.talent-chains',
+    'characters/follower-row.js': 'characters.followers',
     'kon-reh/outcome-overlay.js': 'kon-reh.outcome-overlay',
 };
 const STR = String.raw`'((?:[^'\\]|\\.)*)'`;
