@@ -1,0 +1,19 @@
+{
+  "id": "greater-pactwright",
+  "name": "Greater Pactwright",
+  "cost": 4,
+  "tier": "major",
+  "activation": "passive",
+  "category": "magic-access",
+  "tags": [
+    "passive",
+    "magic-access"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "Pact-Whisperer",
+  "effect": "Call Cap 2 or Cap 3 spirits (TL 3 through 6). This expands your choice of spirits without adding a binding slot.",
+  "effects": [],
+  "description": "Call Cap 2 or Cap 3 spirits (TL 3 through 6). This expands your choice of spirits without adding a binding slot.",
+  "source": "srd-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

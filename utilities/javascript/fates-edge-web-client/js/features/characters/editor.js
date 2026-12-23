@@ -148,7 +148,7 @@ const MAGIC_PATHS = [
     { id: 'cantor', label: 'Cantor (Cantor\'s Path, 8 XP)', talents: ['Cantor\'s Path'] },
     { id: 'witch', label: 'Witch (Craft of the Hedge, 4 XP)', talents: ['Craft of the Hedge'] },
     { id: 'psion', label: 'Psion (Psionics skill 1, 2 XP)', talents: [] },
-    { id: 'summoner', label: 'Summoner (Pact-Whisperer 2 XP + Lesser Pactwright 2 XP)', talents: ['Pact-Whisperer', 'Lesser Pactwright'] },
+    { id: 'summoner', label: 'Summoner (Pact-Whisperer 4 XP)', talents: ['Pact-Whisperer'] },
     { id: 'monk', label: 'Monk (a Monk talent, e.g. Disciplined Body 3 XP)', talents: ['Disciplined Body'] },
     { id: 'familiar-only', label: 'Familiar Only (Familiar, 2 XP)', talents: ['Familiar'] },
     { id: 'hedge-gifts', label: 'Hedge Gifts Only (Craft of the Hedge, 4 XP)', talents: ['Craft of the Hedge'] }

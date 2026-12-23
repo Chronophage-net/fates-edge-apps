@@ -3,7 +3,7 @@
  *
  * - Call: 1 Action; the spirit manifests at Near.
  * - Bind: spend 1 Boon or mark 1 Fatigue.
- * - Leash capacity: the binder's Spirit + the spirit's TL, in segments.
+ * - Leash capacity: the binder's Spirit + the spirit's Cap, in segments.
  * - Ticks: 1 per Harm level the spirit takes; 1 for a command against its
  *   nature; 1 for split focus; a ward's DV when it crosses a ward undispelled.
  * - Boon Finesse: once per round, 1 Boon clears 1 tick (not once the Leash is full).
@@ -11,6 +11,7 @@
  *   departs (or turns hostile); the bond is broken.
  */
 
+import { hasTalent } from './path-requirements.js';
 import { parseBestiary } from '../encounters/bestiary-schema.js';
 
 export const BIND_COSTS = { boon: '1 Boon', fatigue: '1 Fatigue' };
@@ -18,13 +19,14 @@ export const BIND_COSTS = { boon: '1 Boon', fatigue: '1 Fatigue' };
 export const LEASH_TICKS = [
     { id: 'harm', label: 'The spirit takes Harm', ticks: '1 per Harm level' },
     { id: 'nature', label: 'A command against its nature', ticks: '1' },
-    { id: 'focus', label: 'Split focus: you take another significant action while it acts', ticks: '1' },
+    { id: 'upkeep', label: 'Significant action', ticks: '1' },
+    { id: 'focus', label: 'Split Focus per secondary Directed spirit (Spirit Link waives one total)', ticks: '1' },
     { id: 'ward', label: 'It crosses a ward without dispelling it', ticks: 'the ward’s DV' },
 ];
 
-/** Leash capacity = binder's Spirit + spirit TL (minimum 1). */
+/** Leash capacity = binder's Spirit + spirit Cap (minimum 1). */
 export function leashCapacity(spiritRating, tl) {
-    return Math.max(1, (Number(spiritRating) || 1) + (Number(tl) || 0));
+    return Math.max(1, (Number(spiritRating) || 1) + spiritCap(tl));
 }
 
 /** The roster class shown for a TL, for spirits that carry no class of their own. */
@@ -60,4 +62,28 @@ export function spiritsFromBestiary(payload) {
             ...entry,
             id: entry.id || entry.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
         }));
+}
+
+export const spiritCap = tl => Math.max(1, Math.ceil((Number(tl) || 1) / 2));
+
+export function summonerProfile(char) {
+    const ranks = (char.talents || []).filter(t => hasTalent({ talents: [t] }, 'dual-pactwright')).length;
+    const slots = Math.min(Number(char.spirit) || 1, 1 + (ranks || Number(hasTalent(char, 'dual-pactwright'))));
+    return {
+        slots: hasTalent(char, 'pact-whisperer') ? slots : 0,
+        maxTL: hasTalent(char, 'greater-pactwright') ? 6 : 2,
+        link: hasTalent(char, 'spirit-link') && slots > 1
+    };
+}
+
+// Resolve the simultaneous surcharge before orders. Upkeep is paid as each spirit acts.
+export function splitFocus(spirits, primary, waived, link) {
+    const ids = new Set(spirits.map(s => s.id));
+    if (ids.size !== spirits.length || !ids.has(primary)) throw new Error('Choose one primary among the Directed spirits.');
+    if (waived && (!link || waived === primary || !ids.has(waived))) throw new Error('Spirit Link can spare one secondary spirit.');
+    return spirits.map(s => {
+        const tick = Number(s.id !== primary && s.id !== waived);
+        const currentLeash = Number(s.currentLeash || 0) + tick;
+        return { id: s.id, currentLeash, broken: currentLeash >= s.leashMax };
+    });
 }

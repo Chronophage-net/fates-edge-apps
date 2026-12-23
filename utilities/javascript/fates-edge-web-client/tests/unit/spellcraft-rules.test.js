@@ -96,15 +96,37 @@ describe('witchcraft: the Three Prices', () => {
     });
 });
 
-import { leashCapacity, boonFinesse, classForTl } from '../../js/features/spellcraft/summoning-rules.js';
+import { summonerProfile, splitFocus, leashCapacity, boonFinesse, classForTl } from '../../js/features/spellcraft/summoning-rules.js';
 import { riteDv, riteTierRank, obligationCapacity, overflowFatigue } from '../../js/features/spellcraft/rite-rules.js';
 import { songDv, songPool, markCorruption, tierNumber } from '../../js/features/spellcraft/cantor-rules.js';
 import { strainMax, payStrain, unpaidCost, psionicDv, fatiguePenalty } from '../../js/features/spellcraft/psionics-rules.js';
 
 describe('summoning: the Leash', () => {
-    it('sets capacity to the binder’s Spirit + the spirit’s TL', () => {
+    it('separates grade and slots, capped by Spirit', () => {
+        const char = { spirit: 3, talents: ['Pact-Whisperer'] };
+        assertEqual(summonerProfile(char).slots, 1);
+        assertEqual(summonerProfile(char).maxTL, 2);
+        char.talents.push('Dual Pactwright', 'Dual Pactwright', 'Dual Pactwright');
+        assertEqual(summonerProfile(char).slots, 3);
+        assertEqual(summonerProfile(char).maxTL, 2);
+        char.talents.push('Greater Pactwright', 'Spirit Link');
+        assertEqual(summonerProfile(char).maxTL, 6);
+        assertEqual(summonerProfile(char).link, true);
+    });
+    it('taxes only secondary spirits and checks breaks before orders', () => {
+        const team = ['a','b','c'].map(id => ({id, currentLeash: 3, leashMax: 4}));
+        for (const n of [1,2,3]) {
+            assertEqual(splitFocus(team.slice(0, n), 'a').filter(x => x.broken).length, n - 1);
+        }
+        assertEqual(splitFocus(team, 'a', 'b', true).map(x => x.currentLeash).join(), '3,3,4');
+        let rejected = false;
+        try { splitFocus(team, 'a', 'b', false); } catch { rejected = true; }
+        assertEqual(rejected, true);
+    });
+    it('sets capacity to the binder’s Spirit + the spirit’s Cap', () => {
         assertEqual(leashCapacity(3, 1), 4);
-        assertEqual(leashCapacity(2, 3), 5);
+        assertEqual(leashCapacity(2, 3), 4);
+        assertEqual(leashCapacity(3, 6), 6);
         assertEqual(classForTl(3), 'III');
     });
     it('lets Boon Finesse clear 1 tick, but not on a full or empty Leash', () => {

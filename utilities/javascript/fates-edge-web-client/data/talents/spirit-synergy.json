@@ -1,0 +1,19 @@
+{
+  "id": "spirit-synergy",
+  "name": "Spirit Synergy",
+  "cost": 4,
+  "tier": "major",
+  "activation": "passive",
+  "category": "magic-access",
+  "tags": [
+    "passive",
+    "magic-access"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "",
+  "effect": "When commanding two spirits, reduce each spirit’s ordinary Leash ticks by 1, to a minimum of 1 if any were due. This cannot offset mandatory ticks.",
+  "effects": [],
+  "description": "When commanding two spirits, reduce each spirit’s ordinary Leash ticks by 1, to a minimum of 1 if any were due. This cannot offset mandatory ticks.",
+  "source": "players-guide-magic",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

@@ -6,17 +6,17 @@
  * – Borte, Wolf-Speaker of the Gray Fox Clan
  *
  * Features:
- * - Bestiary browser with spirits from /data/bestiary.json (TL 1–3 only)
- * - Ritual Binding for 1 Boon or 1 Fatigue; Leash = Spirit + TL; Boon Finesse
+ * - Bestiary browser with spirits from /data/bestiary.json (TL 1–6 by talent)
+ * - Ritual Binding for 1 Boon or 1 Fatigue; Leash = Spirit + Cap; Boon Finesse
  * - Spirit mood tracking (Calm → Restless → Strained → Rebellious)
  * - Command history per spirit
  * - Leash tension with visual feedback and critical warnings
  * - Spirit details modal with lore, signs, and regional connections
- * - Filter by class, nature, region, search, and TL (1–3 only)
+ * - Filter by class, nature, region, search, and TL (1–6 by talent)
  * - Custom spirit binding for unique entities
  * - Release with consequences (narrative prompt)
  * - Quick reference for summoning mechanics
- * - TL 4+ creatures are completely hidden (not shown, not filterable)
+ * - Greater Pactwright adds TL 3–6
  *
  * All selection modals (choose cost, offer) have been replaced with inline dropdowns.
  *
@@ -27,7 +27,7 @@
  */
 
 import { loadBestiary as loadSharedBestiary } from '../../encounters/bestiary-registry.js';
-import { BIND_COSTS, LEASH_TICKS, leashCapacity, classForTl, boonFinesse, spiritsFromBestiary } from '../summoning-rules.js';
+import { summonerProfile, splitFocus, spiritCap, BIND_COSTS, LEASH_TICKS, leashCapacity, classForTl, boonFinesse, spiritsFromBestiary } from '../summoning-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacterData, saveCharacter } from '@features/spellcraft/index.js';
 import { escHtml, generateId, safeParseInt } from '@core/utils.js';
@@ -303,7 +303,7 @@ function searchSpirits(query, bestiary) {
         const summary = safeString(spirit.summary || '').toLowerCase();
         const lore = safeString(spirit.lore || '').toLowerCase();
         const connections = (spirit.connections || []).map(c => c.toLowerCase()).join(' ');
-        const services = (spirit.services || []).map(s => s.toLowerCase()).join(' ');
+        const services = (Array.isArray(spirit.services) ? spirit.services : [spirit.services || ""]).map(s => s.toLowerCase()).join(' ');
         return name.includes(q) || summary.includes(q) || lore.includes(q) ||
                connections.includes(q) || services.includes(q);
     });
@@ -348,11 +348,10 @@ export async function renderSummoning(el) {
     }
 
     const spirits = char.boundSpirits || [];
-    const leash = char.leash || 0;
-    const leashMax = char.leashMax || 4;
+    const profile = summonerProfile(char);
 
     const fullBestiary = await loadBestiary();
-    const bestiary = fullBestiary.filter(s => (s.tl || 0) < 4);
+    const bestiary = fullBestiary.filter(s => getSpiritTL(s) <= profile.maxTL);
 
     const searchQuery = sessionStorage.getItem('fates-edge-summoner-search') || '';
     const classFilter = sessionStorage.getItem('fates-edge-summoner-filter-class') || 'all';
@@ -368,9 +367,9 @@ export async function renderSummoning(el) {
 
     const natures = ['all', ...new Set(bestiary.map(s => s.nature || 'Unknown').filter(Boolean))];
     const regions = ['all', ...new Set(bestiary.flatMap(s => s.connections || []).filter(Boolean))];
-    const tlOptions = [1, 2, 3];
+    const tlOptions = Array.from({length: profile.maxTL}, (_, i) => i + 1);
 
-    const mood = getMood(leash, leashMax);
+
 
     const costOptionsHtml = BIND_COST_OPTIONS.map(opt =>
         `<option value="${opt.value}">${opt.label}</option>`
@@ -385,7 +384,7 @@ export async function renderSummoning(el) {
                     <span style="font-size:1.4rem;">👁️</span>
                     <div>
                         <span style="font-weight:600;font-size:1.05rem;color:var(--gold);">The Opened Door</span>
-                        <span style="font-size:0.7rem;color:var(--text3);margin-inline-start:0.3rem;">${spirits.length} bound</span>
+                        <span style="font-size:0.7rem;color:var(--text3);margin-inline-start:0.3rem;">${spirits.length}/${profile.slots} bound</span>
                     </div>
                 </div>
                 <div style="display:flex;gap:0.3rem;flex-wrap:wrap;align-items:center;">
@@ -397,37 +396,12 @@ export async function renderSummoning(el) {
                 </div>
             </div>
 
-            <!-- ─── Leash Track ────────────────────────────────── -->
-            <div class="summoning-leash" style="background:var(--bg2);border-radius:var(--radius);padding:0.3rem 0.5rem;border-inline-start:4px solid ${mood.color};">
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.2rem;font-size:0.8rem;">
-                    <div style="display:flex;align-items:center;gap:0.3rem;">
-                        <span style="font-size:1.2rem;">${mood.emoji}</span>
-                        <span style="color:${mood.color};font-weight:600;">${mood.label}</span>
-                        <span style="color:var(--text3);">🔗 ${leash}/${leashMax}</span>
-                    </div>
-                    <div style="display:flex;gap:0.2rem;align-items:center;">
-                        <button class="btn btn-xs btn-secondary" data-call="summonerTickLeash" data-args="${callArgs(1)}">+1</button>
-                        <button class="btn btn-xs btn-secondary" data-call="summonerTickLeash" data-args="${callArgs(-1)}">−1</button>
-                        <button class="btn btn-xs btn-gold" data-call="summonerNegotiateFromSelect" style="font-size:0.6rem;" title="Once per round: spend 1 Boon to clear 1 tick" ${leash > 0 && leash < leashMax && (char.boons || 0) > 0 ? '' : 'disabled'}>🪙 Boon Finesse</button>
-                        <button class="btn btn-xs btn-ghost" data-call="summonerClearLeash" style="color:var(--red);">✕</button>
-                    </div>
-                </div>
-                <div style="width:100%;height:8px;background:var(--bg4);border-radius:4px;overflow:hidden;margin-top:0.1rem;">
-                    <div style="width:${Math.min(100, (leash / leashMax) * 100)}%;height:100%;background:${mood.color};border-radius:4px;transition:width 0.3s ease;"></div>
-                </div>
-                <div style="font-size:0.62rem;color:var(--text3);margin-top:0.15rem;">Capacity = your Spirit + the spirit's TL. Ticks: ${LEASH_TICKS.map(tick => `${escHtml(tick.label.split(':')[0].toLowerCase())} (${escHtml(tick.ticks)})`).join(' · ')}.</div>
-                ${leash >= leashMax ? `
-                    <div style="color:var(--red);font-size:0.75rem;margin-top:0.1rem;font-weight:600;animation:pulse 1s infinite;">
-                        ⚠️ THE LEASH IS FULL. The spirit acts once according to its nature, then departs (or turns hostile). The bond is broken.
-                    </div>
-                ` : leash >= leashMax * 0.8 ? `
-                    <div style="color:var(--orange);font-size:0.7rem;margin-top:0.1rem;">
-                        ⚠️ The leash is straining. The spirit grows restless.
-                    </div>
-                ` : ''}
+            <div class="panel">
+                <strong>Directed spirits</strong> · Spend your Action and Reaction once. Keep your Move.
+                Each spirit gets one significant action. Pay Split Focus before orders, then use Command for each action.
+                ${profile.link ? 'Spirit Link waives one secondary tick and frees one Follower slot.' : ''}
+                <div>${LEASH_TICKS.map(t => escHtml(t.label + ' (' + t.ticks + ')')).join(' · ')}</div>
             </div>
-
-            <!-- ─── Bestiary Browser ───────────────────────────── -->
             <div class="summoning-bestiary" style="background:var(--bg2);border-radius:var(--radius);padding:0.3rem 0.5rem;border:1px solid var(--border);">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.2rem;margin-bottom:0.2rem;">
                     <span style="font-size:0.85rem;font-weight:600;color:var(--gold);">📖 Bestiary (${filtered.length})</span>
@@ -479,8 +453,9 @@ export async function renderSummoning(el) {
             <div class="summoning-quickref" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0.1rem;font-size:0.6rem;color:var(--text3);background:var(--bg2);border-radius:var(--radius);padding:0.15rem 0.3rem;border:1px solid var(--border);">
                 <div>🔮 <strong>Call:</strong> 1 Action; manifests at Near</div>
                 <div>🔗 <strong>Bind:</strong> 1 Boon or 1 Fatigue</div>
-                <div>📏 <strong>Leash:</strong> your Spirit + its TL</div>
-                <div>⚡ <strong>Quick Command:</strong> no Action · <strong>Complex:</strong> your Action</div>
+                ${spirits.length > 1 ? '<button class="btn btn-sm btn-gold" data-call="summonerSplitFocus">Apply Split Focus</button>' : ''}
+                <div>📏 <strong>Leash:</strong> your Spirit + its Cap</div>
+                <div>⚡ <strong>Quick Command:</strong> one free order using the party’s Follower action for significant work</div>
                 <div>↯ <strong>Against nature:</strong> +1 tick</div>
                 <div>🪙 <strong>Boon Finesse:</strong> 1 Boon clears 1 tick, once per round</div>
             </div>
@@ -498,25 +473,83 @@ export async function renderSummoning(el) {
 // ============================================================
 
 function renderBestiaryEntry(spirit, char) {
-    // (unchanged, same as original)
-    // ... (full function omitted for brevity, but identical)
+    const tl = getSpiritTL(spirit);
+    const full = (char.boundSpirits || []).length >= summonerProfile(char).slots;
+    return `<div><strong>${escHtml(spirit.name)}</strong> · TL ${tl} · Cap ${spiritCap(tl)}
+        <button class="btn btn-xs btn-secondary" data-call="summonerBindFromBestiary" data-args="${callArgs(spirit.id || spirit.name)}" ${full ? 'disabled' : ''}>Bind</button></div>`;
 }
-
-// ============================================================
-// RENDER BOUND SPIRIT
-// ============================================================
 
 function renderBoundSpirit(spirit, char) {
-    // (unchanged, same as original)
-    // ... (full function omitted for brevity, but identical)
+    const args = callArgs(spirit.id);
+    const focus = (char.boundSpirits || []).length > 1 ? `<label>Focus
+        <select class="summoner-focus" data-spirit="${escHtml(spirit.id)}">
+            <option value="">Outside group</option><option value="primary">Primary</option>
+            <option value="secondary">Secondary (+1)</option>
+            ${summonerProfile(char).link ? '<option value="spared">Spirit Link (+0)</option>' : ''}
+        </select></label>` : '';
+    return `<div class="panel"><strong>${escHtml(spirit.name)}</strong> · Cap ${spiritCap(spirit.tl)}
+        · Leash ${spirit.currentLeash || 0}/${spirit.leashMax} ${focus}
+        <button class="btn btn-xs btn-primary" data-call="summonerCommandSpirit" data-args="${args}">Command</button>
+        <button class="btn btn-xs btn-secondary" data-call="summonerTickSpiritLeash" data-args="${callArgs(spirit.id, 1)}">+1</button>
+        <button class="btn btn-xs btn-secondary" data-call="summonerTickSpiritLeash" data-args="${callArgs(spirit.id, -1)}">−1</button>
+        <button class="btn btn-xs btn-secondary" data-call="summonerFinesse" data-args="${args}">Finesse (1 Boon)</button>
+        <button class="btn btn-xs btn-ghost" data-call="summonerReleaseSpirit" data-args="${args}">Release</button>
+    </div>`;
 }
 
-// ============================================================
-// EVENTS (unchanged)
-// ============================================================
-
 function attachSummoningEvents(el) {
-    // ... (unchanged)
+    for (const input of el.querySelectorAll('input, select[id$="-filter"]')) {
+        input.onchange = () => {
+            const key = input.id.replace(/-(\w+)-filter$/, '-filter-$1');
+            sessionStorage.setItem('fates-edge-' + key, input.value);
+            renderSummoning(el);
+        };
+    }
+}
+
+function saveBonds(char, patch = {}) {
+    const boundSpirits = char.boundSpirits.filter(s => {
+        if ((s.currentLeash || 0) < s.leashMax) return true;
+        showToast(s.name + ' breaks free. Resolve its nature immediately, then departure or hostility.', 'warning');
+        return false;
+    });
+    const last = boundSpirits.at(-1);
+    saveCharacter({ ...patch, boundSpirits, leash: last?.currentLeash || 0, leashMax: last?.leashMax || 0 });
+    renderSummoning(document.getElementById('summoning-container').parentElement);
+}
+
+window.summonerSplitFocus = function() {
+    const char = getCharacterData();
+    if (!char) return;
+    const roles = [...document.querySelectorAll('.summoner-focus')].filter(i => i.value);
+    const pick = role => roles.filter(i => i.value === role).map(i => i.dataset.spirit);
+    if (roles.length < 2 || pick('primary').length !== 1 || pick('spared').length > 1) {
+        return showToast('Choose one primary, at least one other spirit and at most one waiver.', 'warning');
+    }
+    const group = roles.map(i => char.boundSpirits.find(s => s.id === i.dataset.spirit));
+    if (group.some(s => !s)) return;
+    const changes = splitFocus(group, pick('primary')[0], pick('spared')[0], summonerProfile(char).link);
+    changes.forEach((change, i) => { group[i].currentLeash = change.currentLeash; });
+    saveBonds(char);
+};
+
+window.summonerFinesse = function(id) {
+    const char = getCharacterData();
+    const spirit = char?.boundSpirits?.find(s => s.id === id);
+    if (!spirit) return;
+    try {
+        spirit.currentLeash = boonFinesse(spirit.currentLeash, spirit.leashMax, char.boons);
+        saveBonds(char, { boons: char.boons - 1 });
+    } catch (err) { showToast(err.message, 'warning'); }
+};
+
+function canBind(char, tl) {
+    const { slots, maxTL } = summonerProfile(char);
+    if (!slots) showToast('Learn Pact-Whisperer to bind a spirit.', 'warning');
+    else if ((char.boundSpirits || []).length >= slots) showToast('No binding slots available. Release a spirit or raise capacity with Dual Pactwright.', 'warning');
+    else if (tl > maxTL || tl < 1 || !Number.isInteger(tl)) showToast('Your talents allow TL 1 through ' + maxTL + '.', 'warning');
+    else return true;
+    return false;
 }
 
 // ============================================================
@@ -541,10 +574,7 @@ window.summonerBindFromBestiaryWithCost = async function(bestiaryId, cost) {
     const meta = CLASS_META[cls] || CLASS_META['II'];
     const tl = getSpiritTL(spiritData);
 
-    if (tl >= 4) {
-        showToast(i18nText("feature.spellcraft.components.summoning.valueIsTLValueAndCannotBe", { value0: name, value1: tl }, "\"{{value0}}\" is TL {{value1}} and cannot be bound."), 'error');
-        return;
-    }
+    if (!canBind(char, tl)) return;
 
     if ((char.boundSpirits || []).some(s => s.bestiaryId === bestiaryId || s.name === name)) {
         showToast(i18nText("feature.spellcraft.components.summoning.valueIsAlreadyBound", { value0: name }, "\"{{value0}}\" is already bound."), 'warning');
@@ -590,7 +620,7 @@ window.summonerBindFromBestiaryWithCost = async function(bestiaryId, cost) {
 
     if (!char.boundSpirits) char.boundSpirits = [];
     char.boundSpirits.push(newSpirit);
-    // The Leash track belongs to the newly bound spirit: Spirit + its TL.
+    // The Leash track belongs to the newly bound spirit: Spirit + its Cap.
     char.leash = 0;
     char.leashMax = newSpirit.leashMax;
     saveCharacter({ boundSpirits: char.boundSpirits, boons: char.boons, fatigue: char.fatigue, leash: 0, leashMax: char.leashMax });
@@ -600,12 +630,12 @@ window.summonerBindFromBestiaryWithCost = async function(bestiaryId, cost) {
     // ─── Send VTT card ──────────────────────────────────────────
     const icon = newSpirit.icon || '🌀';
     const effect = `Bound to ${name} (${meta.label})`;
-    const costDetails = `Paid: ${costDesc} · Leash: ${newSpirit.leashMax} (Spirit ${char.spirit || 1} + TL ${newSpirit.tl})`;
+    const costDetails = `Paid: ${costDesc} · Leash: ${newSpirit.leashMax} (Spirit ${char.spirit || 1} + Cap ${spiritCap(newSpirit.tl)})`;
     const extraNote = `${spiritData.nature || 'Unknown'} nature · TL ${tl}`;
     const cardHtml = buildSummoningCardHtml('Bound Spirit', name, icon, effect, costDetails, extraNote);
     sendVTTMessage(cardHtml);
 
-    renderSummoning(document.getElementById('summoning-container'));
+    renderSummoning(document.getElementById('summoning-container').parentElement);
 };
 
 // ─── Ritual Binding (custom) ────────────────────────────────────
@@ -624,8 +654,10 @@ window.summonerBindRitualFromSelect = function() {
     const servicesInput = prompt(i18nText("feature.spellcraft.components.summoning.servicesCommaSeparated", null, "Services (comma-separated):")) || '';
     const services = servicesInput.split(',').map(s => s.trim()).filter(Boolean);
     const price = prompt(i18nText("feature.spellcraft.components.summoning.priceWhatYouPay", null, "Price (what you pay):")) || 'None';
-    const tlInput = prompt(i18nText("feature.spellcraft.components.summoning.threatLevel1ForALesserSpirit", null, "Threat Level (1 for a Lesser spirit, 3 for a Greater; your Pactwright talents set the limit):")) || '1';
-    const tl = Math.max(1, Math.min(3, parseInt(tlInput, 10) || 1));
+    const tlInput = prompt('Threat Level (1–2 with Pact-Whisperer, 3–6 with Greater Pactwright)', '1');
+    if (!tlInput) return;
+    const tl = Number(tlInput);
+    if (!canBind(char, tl)) return;
     const cls = classForTl(tl);
     const meta = CLASS_META[cls] || CLASS_META['II'];
 
@@ -666,7 +698,7 @@ window.summonerBindRitualFromSelect = function() {
 
     if (!char.boundSpirits) char.boundSpirits = [];
     char.boundSpirits.push(newSpirit);
-    // The Leash track belongs to the newly bound spirit: Spirit + its TL.
+    // The Leash track belongs to the newly bound spirit: Spirit + its Cap.
     char.leash = 0;
     char.leashMax = newSpirit.leashMax;
     saveCharacter({ boundSpirits: char.boundSpirits, boons: char.boons, fatigue: char.fatigue, leash: 0, leashMax: char.leashMax });
@@ -676,12 +708,12 @@ window.summonerBindRitualFromSelect = function() {
     // ─── Send VTT card ──────────────────────────────────────────
     const icon = '🌀';
     const effect = `Ritually bound ${name} (${meta.label})`;
-    const costDetails = `Paid: ${costDesc} · Leash: ${newSpirit.leashMax} (Spirit ${char.spirit || 1} + TL ${newSpirit.tl})`;
+    const costDetails = `Paid: ${costDesc} · Leash: ${newSpirit.leashMax} (Spirit ${char.spirit || 1} + Cap ${spiritCap(newSpirit.tl)})`;
     const extraNote = `${nature} nature · Custom pact`;
     const cardHtml = buildSummoningCardHtml('Ritual Binding', name, icon, effect, costDetails, extraNote);
     sendVTTMessage(cardHtml);
 
-    renderSummoning(document.getElementById('summoning-container'));
+    renderSummoning(document.getElementById('summoning-container').parentElement);
 };
 
 // ─── Leash Management ──────────────────────────────────────────
@@ -734,7 +766,7 @@ window.summonerTickLeash = function(amount = 1) {
         sendVTTMessage(cardHtml);
     }
 
-    renderSummoning(document.getElementById('summoning-container'));
+    renderSummoning(document.getElementById('summoning-container').parentElement);
 };
 
 // Boon Finesse (SRD): once per round, spend 1 Boon to clear 1 tick.
@@ -754,7 +786,7 @@ window.summonerNegotiateFromSelect = function() {
     showToast(i18nText("feature.spellcraft.components.summoning.boonFinesseLeashValueValue", { value0: char.leash, value1: max }, "🪙 Boon Finesse: Leash {{value0}}/{{value1}}."), 'success');
     sendVTTMessage(buildSummoningCardHtml('🪙 Boon Finesse', 'Spirits', '🪙',
         'A token offered, control reaffirmed. One tick clears.', `Leash: ${char.leash}/${max}`, 'Once per round.'));
-    renderSummoning(document.getElementById('summoning-container'));
+    renderSummoning(document.getElementById('summoning-container').parentElement);
 };
 
 window.summonerClearLeash = function() {
@@ -777,7 +809,7 @@ window.summonerClearLeash = function() {
     );
     sendVTTMessage(cardHtml);
 
-    renderSummoning(document.getElementById('summoning-container'));
+    renderSummoning(document.getElementById('summoning-container').parentElement);
 };
 
 window.summonerTickSpiritLeash = function(spiritId, amount = 1) {
@@ -785,25 +817,8 @@ window.summonerTickSpiritLeash = function(spiritId, amount = 1) {
     if (!char) return;
     const spirit = char.boundSpirits.find(s => s.id === spiritId);
     if (!spirit) return showToast(i18nText("feature.spellcraft.components.summoning.spiritNotFound", null, "Spirit not found."), 'error');
-    const old = spirit.currentLeash || 0;
-    spirit.currentLeash = Math.max(0, old + amount);
-    const max = spirit.leashMax || 4;
-    const mood = getMood(spirit.currentLeash, max);
-    if (spirit.currentLeash >= max) {
-        showToast(i18nText("feature.spellcraft.components.summoning.valueBreaksTheLeashItActsOn", { value0: spirit.name }, "💥 \"{{value0}}\" breaks the leash! It acts on its nature!"), 'warning');
-        // Send card for break
-        const cardHtml = buildSummoningCardHtml(
-            '💥 Spirit Breaks Free',
-            spirit.name,
-            spirit.icon || '🌀',
-            `"${spirit.name}" has broken the leash!`,
-            `Leash: ${spirit.currentLeash}/${max}`,
-            'The spirit acts on its nature.'
-        );
-        sendVTTMessage(cardHtml);
-    }
-    saveCharacter({ boundSpirits: char.boundSpirits });
-    renderSummoning(document.getElementById('summoning-container'));
+    spirit.currentLeash = Math.max(0, (spirit.currentLeash || 0) + amount);
+    saveBonds(char);
 };
 
 // ─── Command Spirit ──────────────────────────────────────────────
@@ -814,7 +829,7 @@ window.summonerCommandSpirit = function(spiritId) {
     const spirit = char.boundSpirits.find(s => s.id === spiritId);
     if (!spirit) return showToast(i18nText("feature.spellcraft.components.summoning.spiritNotFound", null, "Spirit not found."), 'error');
 
-    const services = (spirit.services || []).join('\n• ');
+    const services = (Array.isArray(spirit.services) ? spirit.services : [spirit.services || ""]).join('\n• ');
     const command = prompt(
         i18nText("feature.spellcraft.components.summoning.commandValueValueServicesValueEnterYour", {
             value0: spirit.name,
@@ -826,21 +841,12 @@ window.summonerCommandSpirit = function(spiritId) {
     if (!command) return;
 
     const againstNature = confirm(i18nText("feature.spellcraft.components.summoning.isThisCommandAGAINSTValueNatureClick", { value0: spirit.nature }, "Is this command AGAINST \"{{value0}}\" nature? (Click Yes if it goes against their nature)"));
-    let leashChange = 0;
-    if (againstNature) {
-        spirit.currentLeash = (spirit.currentLeash || 0) + 1;
-        leashChange = 1;
-        showToast(i18nText("feature.spellcraft.components.summoning.commandIssuedAgainstNatureLeash1", null, "⚡ Command issued against nature. Leash +1."), 'warning');
-        if (spirit.currentLeash >= (spirit.leashMax || 4)) {
-            showToast(i18nText("feature.spellcraft.components.summoning.valueBreaksTheLeash", { value0: spirit.name }, "💥 \"{{value0}}\" breaks the leash!"), 'warning');
-        }
-    } else {
-        showToast(i18nText("feature.spellcraft.components.summoning.valueFollowsYourCommand", { value0: spirit.name }, "✅ \"{{value0}}\" follows your command."), 'success');
-    }
+    const upkeep = confirm('Does this use the spirit’s significant action? OK adds 1 upkeep. Cancel for Move, Protect, Defend or waived upkeep.');
+    spirit.currentLeash = (spirit.currentLeash || 0) + Number(upkeep) + Number(againstNature);
 
     if (!spirit.commands) spirit.commands = [];
-    spirit.commands.push({ command: command, timestamp: Date.now(), againstNature: againstNature });
-    saveCharacter({ boundSpirits: char.boundSpirits });
+    spirit.commands.push({ command: command, timestamp: Date.now(), againstNature, upkeep });
+    saveBonds(char);
 
     // ─── Send VTT card ──────────────────────────────────────────
     const max = spirit.leashMax || 4;
@@ -858,7 +864,7 @@ window.summonerCommandSpirit = function(spiritId) {
     );
     sendVTTMessage(cardHtml);
 
-    renderSummoning(document.getElementById('summoning-container'));
+
 };
 
 // ─── Release Spirit ──────────────────────────────────────────────
@@ -904,7 +910,7 @@ window.summonerReleaseSpirit = function(spiritId) {
     );
     sendVTTMessage(cardHtml);
 
-    renderSummoning(document.getElementById('summoning-container'));
+    renderSummoning(document.getElementById('summoning-container').parentElement);
 };
 
 window.summonerReleaseAll = function() {
@@ -933,7 +939,7 @@ window.summonerReleaseAll = function() {
     );
     sendVTTMessage(cardHtml);
 
-    renderSummoning(document.getElementById('summoning-container'));
+    renderSummoning(document.getElementById('summoning-container').parentElement);
 };
 
 // ─── View Spirit Details ──────────────────────────────────────────
@@ -958,7 +964,7 @@ window.summonerRefresh = function() {
 // ─── Backward Compatibility (legacy redirects) ──────────────────
 
 window.summonerBindFromBestiary = async function(bestiaryId) {
-    await window.summonerBindFromBestiaryWithCost(bestiaryId, 'boon');
+    await window.summonerBindFromBestiaryWithCost(bestiaryId, document.getElementById('summoner-bind-cost-select')?.value || 'boon');
 };
 
 window.summonerBindRitual = function() {

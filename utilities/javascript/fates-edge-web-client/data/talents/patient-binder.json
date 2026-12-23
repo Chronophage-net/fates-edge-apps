@@ -1,0 +1,19 @@
+{
+  "id": "patient-binder",
+  "name": "Patient Binder",
+  "cost": 4,
+  "tier": "major",
+  "activation": "active",
+  "category": "magic-access",
+  "tags": [
+    "active",
+    "magic-access"
+  ],
+  "useLimit": "once-scene",
+  "prerequisites": "Pact-Whisperer",
+  "effect": "Requires Pact-Whisperer. Once per scene, when you Reaffirm the Pact, clear 2 Leash ticks instead of 1. If the spirit is Favored, you may Reaffirm it as a free action instead of spending your Action. The spirit must still forgo its significant action.",
+  "effects": [],
+  "description": "Requires Pact-Whisperer. Once per scene, when you Reaffirm the Pact, clear 2 Leash ticks instead of 1. If the spirit is Favored, you may Reaffirm it as a free action instead of spending your Action. The spirit must still forgo its significant action.",
+  "source": "srd-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

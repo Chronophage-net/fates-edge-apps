@@ -201,8 +201,7 @@ export const BUILD_TEMPLATES = {
         presence: 1,
         skills: { lore: 2, arcana: 1 },
         talents: [
-            { name: 'Pact-Whisperer', cost: 2 },
-            { name: 'Lesser Pactwright', cost: 2 }
+            { name: 'Pact-Whisperer', cost: 4 }
         ],
         assets: [],
         equipment: [],

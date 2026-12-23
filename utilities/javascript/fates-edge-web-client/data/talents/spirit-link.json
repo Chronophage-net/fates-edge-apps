@@ -1,0 +1,19 @@
+{
+  "id": "spirit-link",
+  "name": "Spirit Link",
+  "cost": 10,
+  "tier": "prestige",
+  "activation": "passive",
+  "category": "magic-access",
+  "tags": [
+    "passive",
+    "magic-access"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "Dual Pactwright",
+  "effect": "Spirits act on your turn. Give each bound spirit one free simple or complex command per round. One spirit acting as a Follower leaves the party’s Follower action free. Waive one Split Focus tick in total per exchange on a secondary spirit of your choice. Normal upkeep still applies.",
+  "effects": [],
+  "description": "Spirits act on your turn. Give each bound spirit one free simple or complex command per round. One spirit acting as a Follower leaves the party’s Follower action free. Waive one Split Focus tick in total per exchange on a secondary spirit of your choice. Normal upkeep still applies.",
+  "source": "players-guide-magic",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

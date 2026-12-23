@@ -133,7 +133,7 @@ const MAGIC_PATHS = [
     { id: 'free-caster', label: 'Free Caster (Spellcraft, 6 XP)', cost: 6, note: 'Improvised magic via TAGS. Flexible but risky. Backlash on failure.' },
     { id: 'invoker', label: 'Invoker (a Patron\'s Symbol, 4 XP each)', cost: 0, note: 'Ritual magic via Symbols. Slow but flexible. Crack the Seal for emergencies. Add at least one Symbol below; each is a 4 XP Minor Asset.' },
     { id: 'cantor', label: 'Cantor (Cantor\'s Path, 8 XP)', cost: 8, note: 'Songs that mimic Low Rites. Accessible but corrupting. Requires Lore 1+, Performance 2+, Presence 2+.' },
-    { id: 'summoner', label: 'Summoner (Pact-Whisperer 2 XP + Lesser Pactwright 2 XP)', cost: 4, note: 'Bind and command spirits. Powerful but requires Leash management.' },
+    { id: 'summoner', label: 'Summoner (Pact-Whisperer 4 XP)', cost: 4, note: 'Bind and command spirits. Powerful but requires Leash management.' },
     { id: 'witch', label: 'Witchcraft (Craft of the Hedge, 4 XP)', cost: 4, note: 'Threshold magic. Hedge Gifts + Quick Workings + Full Rituals. Identity Strain track.' },
     // ─── ADDED ──────────────────────────────────────────────────────
     { id: 'psion', label: 'Psion (Psionics skill 1, 2 XP)', cost: 0, note: 'Mind-born power fuelled by Mental Strain. No patron or tags – pure will. Taking the path buys Psionics 1.' },
@@ -1384,7 +1384,7 @@ function renderTalentCatalog() {
 export function addTalentFromCatalog(name, cost) {
     const listEl = document.getElementById('wz-talent-list');
     if (!listEl || !state.data) return;
-    if ((state.data.talents || []).some(t => t.name === name)) {
+    if ((state.data.talents || []).filter(t => t.name === name).length >= (name === 'Dual Pactwright' ? Math.max(0, Number(state.data.spirit || 1) - 1) : 1)) {
         showToast(i18nText("feature.characters.wizard.thisTalentIsAlreadySelected", null, "This talent is already selected."), 'info');
         return;
     }

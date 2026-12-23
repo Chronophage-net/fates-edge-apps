@@ -8,7 +8,7 @@
  *   Invoker                one or more Patron's Symbols (4 XP each, Minor Asset)
  *   Cantor                 Cantor's Path (8 XP); Presence 2+, Performance 2+, Lore 1+
  *   Witchcraft / Hedge     Craft of the Hedge (4 XP); Lore 1+ or Insight 1+
- *   Summoner               Pact-Whisperer (2 XP) + Lesser Pactwright (2 XP)
+ *   Summoner               Pact-Whisperer (4 XP)
  *   Psion                  the Psionics skill at 1+ (no talent; it is a skill)
  *   Monk                   any Monk talent; Disciplined Body (3 XP) is the way in
  *
@@ -27,8 +27,7 @@ export const PATH_TALENTS = {
     codex: { id: 'codex', name: 'Codex', cost: 4, tier: 'major', category: 'magic-access', effect: 'Your Patron\'s Rites, and the Obligation ledger that comes with them.' },
     'cantors-path': { id: 'cantors-path', name: 'Cantor\'s Path', cost: 8, tier: 'prestige', category: 'magic-access', effect: 'Perform Low Rites as Songs. Tracks Corruption instead of Obligation.' },
     'craft-of-the-hedge': { id: 'craft-of-the-hedge', name: 'Craft of the Hedge', cost: 4, tier: 'major', category: 'magic-access', effect: 'Learn two Hedge Gifts and perform Quick Workings; once per session, mark 1 Fatigue to turn a failed Quick Working into a Partial.' },
-    'pact-whisperer': { id: 'pact-whisperer', name: 'Pact-Whisperer', cost: 2, tier: 'minor', category: 'magic-access', effect: 'Base access to summoning: call and bind spirits in scene time.' },
-    'lesser-pactwright': { id: 'lesser-pactwright', name: 'Lesser Pactwright', cost: 2, tier: 'minor', category: 'magic-access', effect: 'Call spirits of Cap 1.' },
+    'pact-whisperer': { id: 'pact-whisperer', name: 'Pact-Whisperer', cost: 4, tier: 'major', category: 'magic-access', effect: 'Call, bind and command one Cap 1 spirit.' },
     'disciplined-body': { id: 'disciplined-body', name: 'Disciplined Body', cost: 3, tier: 'minor', category: 'monk-unarmed', effect: '+1 die to unarmed attacks; once a scene turn Harm 1 into Fatigue; once a scene improve Position one step.' },
 };
 
@@ -49,7 +48,7 @@ export const PATH_REQUIREMENTS = {
     cantor: { talents: ['cantors-path'], attrs: { presence: 2 }, skills: { performance: 2, lore: 1 } },
     witch: { talents: ['craft-of-the-hedge'], anySkill: { lore: 1, insight: 1 } },
     'hedge-gifts': { talents: ['craft-of-the-hedge'], anySkill: { lore: 1, insight: 1 } },
-    summoner: { talents: ['pact-whisperer', 'lesser-pactwright'] },
+    summoner: { talents: ['pact-whisperer'] },
     psion: { skills: { psionics: 1 } },
     monk: { anyTalent: MONK_TALENTS, grant: ['disciplined-body'], attrs: { body: 2 }, skills: { melee: 1 } },
 };
@@ -214,7 +213,7 @@ export function requirementSummary(pathId) {
 // Path-access talents that older versions put in learnedTalents just for
 // choosing a path, without the talent on the sheet or its XP. Also the ids of
 // talents that exist in no book.
-const ACCESS_IDS = ['spellcraft', 'familiar', 'thiasos', 'codex', 'cantors-path', 'craft-of-the-hedge', 'pact-whisperer', 'lesser-pactwright'];
+const ACCESS_IDS = ['spellcraft', 'familiar', 'thiasos', 'codex', 'cantors-path', 'craft-of-the-hedge', 'pact-whisperer'];
 const INVENTED_IDS = ['psionic-training', 'monastic-training', 'craft-of-the-psion'];
 
 /**

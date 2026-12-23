@@ -1,0 +1,19 @@
+{
+  "id": "dual-pactwright",
+  "name": "Dual Pactwright",
+  "cost": 6,
+  "tier": "major",
+  "activation": "passive",
+  "category": "magic-access",
+  "tags": [
+    "passive",
+    "magic-access"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "Pact-Whisperer",
+  "effect": "Add one binding slot for any spirit you can call. Each additional slot costs 6 XP. Your total bindings cannot exceed your Spirit rating. You may Direct several spirits through Split Focus. Split Focus. Before any Directed spirit acts, name all Directed spirits and choose one primary. Mark 1 mandatory Leash tick on each other Directed spirit. Spirit Link waives one of these ticks per exchange, chosen before marking. Apply all remaining ticks together and resolve any full Leash immediately, before the orders. Each significant action still costs 1 upkeep tick. Follower commands do not count toward Split Focus.",
+  "effects": [],
+  "description": "Add one binding slot for any spirit you can call. Each additional slot costs 6 XP. Your total bindings cannot exceed your Spirit rating. You may Direct several spirits through Split Focus. Split Focus. Before any Directed spirit acts, name all Directed spirits and choose one primary. Mark 1 mandatory Leash tick on each other Directed spirit. Spirit Link waives one of these ticks per exchange, chosen before marking. Apply all remaining ticks together and resolve any full Leash immediately, before the orders. Each significant action still costs 1 upkeep tick. Follower commands do not count toward Split Focus.",
+  "source": "srd-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}
