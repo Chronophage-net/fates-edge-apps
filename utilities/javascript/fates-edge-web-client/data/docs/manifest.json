@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated": "2026-12-18T22:23:41.518Z",
+  "generated": "2026-12-23T17:06:15.178Z",
   "documents": [
     {
       "id": "srd",
@@ -100,7 +100,7 @@
           "title": "Optional campaign tools (moved to the GM Guide)"
         }
       ],
-      "description": "The core rules, chapter by chapter: the resolution loop, character creation, combat, magic, followers, travel, and running adversaries. Free under CC BY-NC-SA 4.0."
+      "description": "The core rules, chapter by chapter: the resolution loop, character creation, combat, magic, followers, travel, and running adversaries. Marked rules are CC BY-NC-SA 4.0. Setting material remains reserved."
     },
     {
       "id": "systems_reference_document",
