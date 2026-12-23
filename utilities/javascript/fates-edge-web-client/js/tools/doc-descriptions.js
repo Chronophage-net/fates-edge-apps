@@ -46,7 +46,8 @@ export const DOC_DESCRIPTIONS = {
   'adventures/Fates_-_Edge_-_-The-_-Jamba-_-Tree.html': "Tier II–III · 4–6 sessions. Monsoon corsairs race rival crews from the Brass Coast to an uncharted island for a fruit every coast tells stories about. Each PC trusts a legend that is only half true.",
   'adventures/Fates_-_Edge_-_-When-_-the-_-Bell-_-Rang-_-Upward.html': "Tier IV–V. Three curious e’tehn have carried a bell-ringer and two villagers to an abandoned observatory. Built for rescue, misdirection, and escape; a fight is an epic undertaking.",
   'expansions/Fates_-_Edge_-_-The-_-Drowned-_-Athanor.html': "A Thepyric supplement for Invokers and witches: the god-forms of drowned Astroegro, the Faculty of Drowned Studies, and the Sisters of the Black Athanor.",
-  'expansions/Fates_-_Edge_-_-Solo-_-Play.html': "Play alone, or with no GM: a d10 oracle, card readings, fixed rules for spending Story Beats and running adversaries, Followers as company, and the solo adventure Seven Bells.",
+  'expansions/Fates_-_Edge_-_-Solo-_-Play.html': "Play alone or without a GM using the SRD, a d10 oracle, card readings, and procedures for spending Story Beats and running adversaries.",
+  'expansions/Fates_-_Edge_-_-Expanded-_-Solo-_-Play.html': "Take a lone hero on the Long Road, use regional decks and the Crown Spread, or play through the solo adventure Seven Bells.",
 
   // ── Anthology ───────────────────────────────────────────────────
   'anthology/Fates_-_Edge_-_-Tales-_-of-_-the-_-Threshold.html': "21 tales for telling aloud, each with a running time and an object to hook a session, from hearthside stories to The Justicar’s Judgment at Thornwood.",
