@@ -85,7 +85,7 @@
 <p>Steps 1–3 are ordinary equipment a PC can buy or find; Steps 4–5 are not handed out as a default kit.</p>
 <section class="level3" id="armor-conversion-formula">
 <h4 id="equipment-heading-5">Armor Conversion Formula</h4>
-<p>Compare incoming Harm (H) to the armor’s Step (S). If H ≤ S, the hit is absorbed: no Harm gets through, and you mark max(1, H−1) Fatigue. If H &gt; S, the hit gets through: you mark max(1, S−1) Fatigue <em>and</em> take H − S Harm. Minimum 1 Fatigue per hit either way.</p>
+<p>Armor stops Harm up to its Step; any Harm above the Step gets through. Either way, mark Fatigue equal to the smaller of the Harm and the Step, minus 1, but never less than 1. A hit reduced to 0 Harm does nothing. For example, Medium armor (Step 2) turns a Harm 2 hit into 1 Fatigue and a Harm 3 hit into 1 Harm and 1 Fatigue.</p>
 </section>
 <section class="level3" id="armor-notes">
 <h4 id="equipment-heading-6">Notes</h4>
@@ -522,7 +522,7 @@
 <h3>Taking Harm and Fatigue — The Procedure</h3>
 <p>When you take Harm from an attack, hazard, or magical backlash, resolve in the following order:</p>
 <ol>
-<li><strong>Convert.</strong> Use the Armor Conversion Table to turn incoming Harm into Fatigue. Minimum 1 Fatigue per hit, even if conversion would give 0.</li>
+<li><strong>Convert.</strong> Use the Armor Conversion Table to turn incoming Harm into Fatigue. Minimum 1 Fatigue per damaging hit. At zero incoming Harm, stop.</li>
 <li><strong>Apply remaining Harm.</strong> If any Harm remains after conversion:
 <ul>
 <li>Clear all existing Fatigue (the shock of a wound resets exhaustion).</li>
@@ -541,7 +541,7 @@
 </section>
 <section class="level2" id="health-fatigue-harm-armor-conversion-table">
 <h3>Armor Conversion Formula</h3>
-<p>Armor does not reduce incoming Harm directly. Instead, it converts Harm to Fatigue. Armor is an integer Step, 0–5 (see <em>Equipment: Armor</em>, this book, for the full Step list — None/Light/Medium/Heavy/Superior/Mythic). Compare incoming Harm (H) to the armor’s Step (S): if H ≤ S, mark max(1, H−1) Fatigue and take no Harm; if H &gt; S, mark max(1, S−1) Fatigue and take H − S Harm.</p>
+<p>Armor does not reduce incoming Harm directly. Instead, it converts Harm to Fatigue. Armor is an integer Step, 0–5 (see <em>Equipment: Armor</em>, this book, for the full Step list — None/Light/Medium/Heavy/Superior/Mythic). Armor stops Harm up to its Step; any Harm above the Step gets through. Either way, mark Fatigue equal to the smaller of the Harm and the Step, minus 1, but never less than 1. A hit reduced to 0 Harm does nothing.
 <p class="text-sm"><em>Example:</em> Step 1 (Light) vs Harm 2 (H &gt; S) becomes Harm 1 + Fatigue 1. Step 3 (Heavy) vs Harm 3 (H ≤ S) becomes Fatigue 2, no Harm.</p>
 </section>
 <section class="level2" id="health-fatigue-harm-recovery">

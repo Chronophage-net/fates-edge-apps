@@ -11,13 +11,15 @@
  *   H <= S  absorbed: mark max(1, H-1) Fatigue, no Resilience lost.
  *   H >  S  through:  mark max(1, S-1) Fatigue and lose H-S Resilience;
  *           a hit that costs Resilience clears old Fatigue first.
- * A full Fatigue track removes 1 Resilience and clears (excess is lost).
+ * Zero Harm marks nothing. Fatigue past capacity removes 1 Resilience,
+ * clears the track and marks the excess.
  * At 0 Resilience the adversary is done, or its next phase begins with a
  * fresh pool and cleared Fatigue (excess does not carry over).
  *
  * A player character uses the same conversion, then: remaining Harm clears
- * Fatigue and raises the Harm level; Fatigue is added; a full track (Body)
- * raises Harm by 1 and clears. Harm 3 is incapacitated.
+ * Fatigue and raises the Harm level; Fatigue is added; Fatigue past Body
+ * raises Harm by 1, clears the track and marks the excess. Harm 3 is
+ * incapacitated.
  */
 
 export const ARMOR_STEPS = ['none', 'light', 'medium', 'heavy', 'superior', 'mythic'];

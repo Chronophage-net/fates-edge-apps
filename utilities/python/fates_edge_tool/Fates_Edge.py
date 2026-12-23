@@ -92,23 +92,16 @@ DEFAULT_GM_DATA = {
 # -------------------------------
 # Helper Functions
 # -------------------------------
+ARMOR_TYPES = ("None", "Light", "Medium", "Heavy", "Superior", "Mythic")
+
+
 def armor_conversion(harm_in, armor_type):
-    # Full conversion table
-    table = {
-        'Light':    {1: (1,0), 2: (1,1), 3: (1,2), 4: (1,3), 5: (1,4)},
-        'Medium':   {1: (1,0), 2: (1,0), 3: (1,2), 4: (1,3), 5: (1,4)},
-        'Heavy':    {1: (1,0), 2: (1,0), 3: (2,0), 4: (2,1), 5: (2,2)},
-        'Superior': {1: (1,0), 2: (1,0), 3: (1,0), 4: (3,0), 5: (3,1)},
-        'Mythic':   {1: (1,0), 2: (1,0), 3: (1,0), 4: (1,0), 5: (4,0)}
-    }
-    if harm_in < 1:
-        harm_in = 1
-    if harm_in > 5:
-        harm_in = 5
-    fatigue, harm_rem = table.get(armor_type, table['Light'])[harm_in]
-    if fatigue < 1:
-        fatigue = 1
-    return fatigue, harm_rem
+    """Return (new Fatigue, penetrating Harm) for one hit, SRD 6.3."""
+    if harm_in <= 0:
+        return 0, 0
+    step = ARMOR_TYPES.index(armor_type)
+    return max(1, min(harm_in, step) - 1), max(0, harm_in - step)
+
 
 def attr_cost(new_rating):
     # Cost to increase from (new_rating-1) to new_rating
@@ -1247,12 +1240,12 @@ class FateEdgeApp:
 
         ttk.Label(armor_frame, text="Incoming Harm:").pack(side='left', padx=5)
         self.armor_harm_var = tk.IntVar(value=1)
-        ttk.Spinbox(armor_frame, from_=1, to=5, textvariable=self.armor_harm_var, width=3).pack(side='left')
+        ttk.Spinbox(armor_frame, from_=0, to=99, textvariable=self.armor_harm_var, width=3).pack(side='left')
 
         ttk.Label(armor_frame, text="Armor Type:").pack(side='left', padx=5)
         self.armor_type_var = tk.StringVar(value="Light")
         ttk.Combobox(armor_frame, textvariable=self.armor_type_var,
-                     values=["Light", "Medium", "Heavy", "Superior", "Mythic"], width=10).pack(side='left')
+                     values=ARMOR_TYPES, state="readonly", width=10).pack(side='left')
 
         ttk.Button(armor_frame, text="Convert", command=self.do_armor_convert).pack(side='left', padx=5)
         self.armor_result_label = ttk.Label(armor_frame, text="")
@@ -1353,10 +1346,14 @@ class FateEdgeApp:
             })
 
     def do_armor_convert(self):
-        harm_in = self.armor_harm_var.get()
+        try:
+            harm_in = self.armor_harm_var.get()
+        except tk.TclError:
+            self.armor_result_label.config(text="Enter a whole number.")
+            return
         armor = self.armor_type_var.get()
         fatigue, harm_rem = armor_conversion(harm_in, armor)
-        self.armor_result_label.config(text=f"Fatigue {fatigue}, Harm {harm_rem}")
+        self.armor_result_label.config(text=f"Harm {harm_rem}, then Fatigue {fatigue}")
 
     # -------------------------------
     # GM Tab

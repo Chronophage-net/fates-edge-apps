@@ -119,7 +119,7 @@ resets exhaustion).</p></li>
 </section>
 <section class="level2 unnumbered" id="armor-conversion-table">
 <h3 class="unnumbered">Armor Conversion Formula</h3>
-<p>Armor is an integer Step, 0–5 (None/Light/Medium/Heavy/Superior/Mythic; see <em>Equipment: Armor</em>). Compare Harm (H) to Step (S): if H ≤ S, mark max(1, H−1) Fatigue and take no Harm; if H &gt; S, mark max(1, S−1) Fatigue and take H − S Harm.</p>
+<p>Armor is an integer Step, 0–5 (None/Light/Medium/Heavy/Superior/Mythic; see <em>Equipment: Armor</em>). Armor stops Harm up to its Step; any Harm above the Step gets through. Either way, mark Fatigue equal to the smaller of the Harm and the Step, minus 1, but never less than 1. A hit reduced to 0 Harm does nothing.
 </section>
 <section class="level2 unnumbered" id="quick-reference-defaults">
 <h3 class="unnumbered">Quick Reference: Defaults</h3>
@@ -486,13 +486,14 @@ number instead of describing the swing.</p>
 <tr><th>Armor</th><th>Harm 1</th><th>Harm 2</th><th>Harm 3</th></tr>
 </thead>
 <tbody>
+<tr><td>None</td><td>Harm 1 + Fatigue 1</td><td>Harm 2 + Fatigue 1</td><td>Harm 3 + Fatigue 1</td></tr>
 <tr><td>Light</td><td>Fatigue 1</td><td>Harm 1 + Fatigue 1</td><td>Harm 2 + Fatigue 1</td></tr>
 <tr><td>Medium</td><td>Fatigue 1</td><td>Fatigue 1</td><td>Harm 1 + Fatigue 1</td></tr>
 <tr><td>Heavy</td><td>Fatigue 1</td><td>Fatigue 1</td><td>Fatigue 2</td></tr>
 </tbody>
 </table></div>
 </div>
-<p class="text-sm text-muted">Minimum 1 Fatigue per hit, even if conversion would give 0.</p>
+<p class="text-sm text-muted">Minimum 1 Fatigue per damaging hit. At zero incoming Harm, stop.</p>
 </section>
 <section class="level3" id="recovery">
 <h4>Recovery</h4>
