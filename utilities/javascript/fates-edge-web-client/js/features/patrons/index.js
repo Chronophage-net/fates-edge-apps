@@ -907,13 +907,34 @@ function buildPatronSections(patron) {
                     </ul>
                 ` : ''}
                 ${lore.quotes && lore.quotes.length > 0 ? `
-                    <div style="margin:0.3rem 0;"><strong>Quotes:</strong></div>
+                    <div style="margin:0.3rem 0;"><strong data-i18n="feature.patrons.voices">Voices:</strong></div>
                     ${lore.quotes.map(q => `<blockquote style="margin:0.3rem 0;padding:0.3rem 0.8rem;background:var(--bg3);border-radius:var(--radius);border-inline-start:3px solid var(--gold);font-size:0.85rem;">${formatText(q)}</blockquote>`).join('')}
                 ` : ''}
             </div>
         `;
     }
  
+    // ─── Feel and Fit ──────────────────────────────────────────
+    // How the Patron plays: the feel to put on the table, the characters it
+    // suits, and the face it wears in each genre (keys starting "_" are notes).
+    const fit = patron.feel_and_fit || {};
+    const genres = Object.entries(patron.genre_guises || {}).filter(([k]) => !k.startsWith('_'));
+    if (fit.feel || fit.characters || genres.length) {
+        html += `
+            <div class="patron-detail-section" style="background:var(--bg2);border-radius:var(--radius);padding:0.8rem;border-inline-start:4px solid var(--gold);">
+                <h3 style="margin:0 0 0.3rem 0;color:var(--gold);" data-i18n="feature.patrons.feelAndFit">🎭 Feel and Fit</h3>
+                ${fit.feel ? `<p style="margin:0.3rem 0;"><strong data-i18n="feature.patrons.feel">Feel:</strong> ${formatText(fit.feel)}</p>` : ''}
+                ${fit.characters ? `<p style="margin:0.3rem 0;"><strong data-i18n="feature.patrons.characters">Characters:</strong> ${formatText(fit.characters)}</p>` : ''}
+                ${genres.length ? `
+                    <div style="margin:0.3rem 0;"><strong data-i18n="feature.patrons.byGenre">By genre:</strong></div>
+                    <ul style="margin:0;padding-inline-start:1.2rem;list-style-type:disc;">
+                        ${genres.map(([g, text]) => `<li><strong>${escHtml(g.charAt(0).toUpperCase() + g.slice(1))}</strong> — ${formatText(text)}</li>`).join('')}
+                    </ul>
+                ` : ''}
+            </div>
+        `;
+    }
+
     // ─── Domain Focus ──────────────────────────────────────────
     if (patron.domain_focus && patron.domain_focus.length > 0) {
         html += `
