@@ -2,6 +2,20 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-23 — Learning a Rite follows the path
+
+- The **Learn** button on an unlearned Rite now prices it by path and tier. It no longer uses an XP figure from the patron data, which no longer carries one.
+  - **Runekeeper:** the first two Low Rites are free. More cost 2 / 4 / 6 XP (Low / Standard / High).
+  - **Invoker:** each Symbol's first Low Rite is free. Other Rites show **Study (time, DV)** and cost no XP.
+- **Study** confirms the Downtime time, then rolls Wits + Lore against DV 2 / 3 / 4:
+  - Success: the Rite is learned.
+  - Partial: it is learned, and 1 Obligation is marked to that Patron, with the usual overflow check.
+  - Miss: the bonus die is stored in `char.riteStudyBonus`, and the next study of that Rite rolls one more die.
+  - Study needs the Patron's Symbol, and not a Compromised one.
+- The Rite list and the Patrons view no longer show a per-Rite XP figure. The creation wizard's Runekeeper and Invoker notes say what each path starts with.
+- The rules are pure functions in `rite-rules.js`: `runekeeperRiteXp`, `runekeeperWritingTime`, `invokerStudy`, `isFreeLowRite` and `studyResult`. Strings are in en, en-GB, en-US and es.
+- New tests in `tests/unit/rite-learning.test.js`. All 764 tests pass.
+
 ## 2026-12-23 — Followers record their passive skill, Loyalty, Fitness and keeper
 
 - A Follower row in the character editor and the creation wizard now records:

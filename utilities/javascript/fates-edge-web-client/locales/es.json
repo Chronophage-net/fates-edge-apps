@@ -4429,7 +4429,17 @@
     "characters.followers.limit": "{{value0}} de {{value1}} seguidores a tu cargo (Nivel + 1){{value2}}",
     "characters.followers.limitExcluded": "; {{value0}} delegados o en un fideicomiso",
     "characters.followers.limitOver": "Delega, pasa a un fideicomiso o libera {{value0}}.",
-    "dashboard.att.followersOver": "{{value0}} tiene {{value1}} seguidores; Nivel + 1 permite {{value2}}. Los delegados y los de un fideicomiso no cuentan."
+    "dashboard.att.followersOver": "{{value0}} tiene {{value1}} seguidores; Nivel + 1 permite {{value2}}. Los delegados y los de un fideicomiso no cuentan.",
+    "spellcraft.components.rites.learnFree": "📖 Aprender (gratis)",
+    "spellcraft.components.rites.studyRite": "📖 Estudiar ({{value0}}, DV {{value1}})",
+    "spellcraft.components.rites.learnXp": "📖 Aprender ({{value0}} XP)",
+    "spellcraft.components.rites.studyNeedsSymbol": "Necesitas el Símbolo de este Patrón para aprender sus Ritos.",
+    "spellcraft.components.rites.studyNeedsFunctioningSymbol": "El estudio requiere un Símbolo en funcionamiento; este está Comprometido.",
+    "spellcraft.components.rites.studyValueConfirm": "¿Estudiar «{{value0}}»? Es una acción de Tiempo libre de {{value1}}; después, Ingenio + Saber ({{value2}} dados) contra DV {{value3}}. Sin XP.",
+    "spellcraft.components.rites.studyPartial": "📖 Aprendiste «{{value0}}» [{{value1}}]; el Patrón quiere algo a cambio: +1 Obligación ({{value2}}).",
+    "spellcraft.components.rites.studySuccess": "📖 Aprendiste «{{value0}}» [{{value1}}].",
+    "spellcraft.components.rites.studyMiss": "Todavía no: «{{value0}}» [{{value1}}]. El tiempo se ha gastado; tu próximo estudio de este Rito gana +1 dado.",
+    "spellcraft.components.rites.learnValueFree": "¿Aprender «{{value0}}» como uno de tus Ritos Bajos gratuitos?"
   },
   "paperImport": {
     "title": "Importar desde papel",
