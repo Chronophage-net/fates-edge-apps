@@ -3,6 +3,15 @@ import { convertHit, armorStep, resilienceProfile, adversaryTrack, hitAdversary,
 import { threatLine } from '../../js/features/encounters/workspace.js';
 
 describe('encounters: armor conversion (SRD 6.3)', () => {
+    it('covers stopped hits, all six Steps and hits beyond Mythic', () => {
+        for (let step = 0; step <= 5; step++) {
+            for (let harm = 0; harm <= 6; harm++) {
+                const hit = convertHit(harm, step);
+                assertEqual(hit.through, Math.max(0, harm - step));
+                assertEqual(hit.fatigue, harm === 0 ? 0 : [1, 1, 1, 2, 3, 4][Math.min(harm, step)]);
+            }
+        }
+    });
     it('matches the SRD examples', () => {
         assertEqual(JSON.stringify(convertHit(1, 1)), JSON.stringify({ through: 0, fatigue: 1 }));
         assertEqual(JSON.stringify(convertHit(2, 2)), JSON.stringify({ through: 0, fatigue: 1 }));

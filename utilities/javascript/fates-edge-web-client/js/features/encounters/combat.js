@@ -31,7 +31,7 @@ import { resolveObjectiveType, isCombatType, DEFAULT_OBJECTIVE_TYPE } from '@cor
 import { logRecordingEvent } from '@core/media.js';
 import { snapshotSession, canResume, parseTrackAmount } from './workspace.js';
 import { TIMER_KINDS, normalizeTimer, tickAmount, applyTick, fillText } from '../timers/rules.js';
-import { adversaryTrack, characterTrack, hitAdversary, hitCharacter, fatigueAdversary, restoreResilience, armorStep, ARMOR_STEPS, HARM_LEVEL_TEXT } from './resolution.js';
+import { convertHit, adversaryTrack, characterTrack, hitAdversary, hitCharacter, fatigueAdversary, restoreResilience, armorStep, ARMOR_STEPS, HARM_LEVEL_TEXT } from './resolution.js';
 
 // Localised labels (keys under feature.encounters.tracker.*).
 const L = (key, fallback, params = null) => i18nText(`feature.encounters.tracker.${key}`, params, fallback);
@@ -264,35 +264,6 @@ const RANGE_BANDS = [
     { key: 'absent', label: 'Absent', short: 'A', color: 'var(--text3)',  desc: 'Off-screen — a state, not a distance; requires a scene change.' }
 ];
 const DEFAULT_RANGE = 'near';
-
-// ============================================================
-// ARMOR CONVERSION (Essentials §2.4 & §A.7)
-// ============================================================
-
-/**
- * Convert Harm to Fatigue based on armor type.
- * @param {number} harm - Incoming harm (integer)
- * @param {string} armorType - 'none', 'light', 'medium', 'heavy'
- * @returns {{ harm: number, fatigue: number }} Remaining Harm and Fatigue applied
- */
-function applyArmorConversion(harm, armorType) {
-    if (typeof harm !== 'number' || harm < 0) harm = 0;
-    const type = (armorType || 'none').toLowerCase();
-    switch (type) {
-        case 'light':
-            // 1→1 Fatigue (min 1/hit)
-            return { harm: Math.max(0, harm - 1), fatigue: Math.min(harm, 1) };
-        case 'medium':
-            // 2→1 Fatigue (min 1/hit)
-            return { harm: Math.max(0, harm - 2), fatigue: Math.min(Math.ceil(harm / 2), 1) };
-        case 'heavy':
-            // 3→2 Fatigue (min 1/hit)
-            return { harm: Math.max(0, harm - 3), fatigue: Math.min(Math.ceil(harm / 2), 2) };
-        case 'none':
-        default:
-            return { harm, fatigue: 0 };
-    }
-}
 
 // ============================================================
 // WEAPON RANGE RULES
@@ -1678,28 +1649,28 @@ function damageEntry(list, idx) {
     }
 
     // Obstacles and older entries — plain Harm/Fatigue track.
-    const armorType = c.armorType || 'none';
-    const converted = applyArmorConversion(amount, armorType);
-    // Apply fatigue first (if any)
-    if (converted.fatigue > 0) {
-        c.fatigue = (c.fatigue || 0) + converted.fatigue;
-        addLog('damage', `${c.name} gains ${converted.fatigue} Fatigue from armor (${armorType})`);
-    }
+    const armorType = c.armorStep ?? c.armorType ?? 'none';
+    const { through, fatigue } = convertHit(amount, armorStep(armorType));
+    if (through > 0) c.fatigue = 0;
     // Apply remaining harm
-    if (converted.harm > 0) {
-        c.harm = Math.min(c.harm + converted.harm, c.maxHarm);
-        addLog('damage', `${c.name} takes ${converted.harm} harm (${c.harm}/${c.maxHarm})`);
+    if (through > 0) {
+        c.harm = Math.min(c.harm + through, c.maxHarm);
+        addLog('damage', `${c.name} takes ${through} harm (${c.harm}/${c.maxHarm})`);
         if (c.harm >= c.maxHarm && c.status !== 'defeated') {
             c.status = 'defeated';
             addLog('damage', `${c.name} is defeated!`);
             showToast(i18nText("feature.encounters.combat.valueIsDefeated", { value0: c.name }, "💀 {{value0}} is defeated!"), 'error');
         } else {
-            showToast(i18nText("feature.encounters.combat.valueTakesValueHarmValueValue", { value0: c.name, value1: converted.harm, value2: c.harm, value3: c.maxHarm }, "💥 {{value0}} takes {{value1}} harm ({{value2}}/{{value3}})"), 'warning');
+            showToast(i18nText("feature.encounters.combat.valueTakesValueHarmValueValue", { value0: c.name, value1: through, value2: c.harm, value3: c.maxHarm }, "💥 {{value0}} takes {{value1}} harm ({{value2}}/{{value3}})"), 'warning');
         }
-    } else if (converted.fatigue > 0) {
-        showToast(i18nText("feature.encounters.combat.valueAbsorbsHarmGainsValueFatigue", { value0: c.name, value1: converted.fatigue }, "🛡️ {{value0}} absorbs harm, gains {{value1}} Fatigue"), 'info');
+    } else if (fatigue > 0) {
+        showToast(i18nText("feature.encounters.combat.valueAbsorbsHarmGainsValueFatigue", { value0: c.name, value1: fatigue }, "🛡️ {{value0}} absorbs harm, gains {{value1}} Fatigue"), 'info');
     } else {
         showToast(i18nText("feature.encounters.combat.valueSArmorCompletelyAbsorbsTheDamage", { value0: c.name }, "🛡️ {{value0}}'s armor completely absorbs the damage."), 'info');
+    }
+    if (fatigue > 0) {
+        c.fatigue = (c.fatigue || 0) + fatigue;
+        addLog('damage', `${c.name} gains ${fatigue} Fatigue from armor (${armorType})`);
     }
     renderTracker();
 }

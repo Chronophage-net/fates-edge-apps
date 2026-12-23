@@ -75,11 +75,11 @@ const HERITAGES = [
 // ─── No hardcoded PATRONS! We load them dynamically from the patrons feature ───
 
 const ARMOR_TYPES = [
-    { id: 'none', label: 'No Armor', xpCost: 0, conversion: 'Harm passes directly' },
+    { id: 'none', label: 'No Armor', xpCost: 0, conversion: 'Step 0: Take all Harm, then mark 1 Fatigue per damaging hit' },
     // Player's Guide, Starting Gear Options: Light and Medium are free; Heavy is 4 XP at creation.
-    { id: 'light', label: 'Light Armor (Step 1, free)', xpCost: 0, conversion: 'Step 1: Harm 1 becomes 1 Fatigue', penalty: 'No penalty' },
-    { id: 'medium', label: 'Medium Armor (Step 2, free)', xpCost: 0, conversion: 'Step 2: Harm up to 2 becomes 1 Fatigue', penalty: '−1d Athletics and Stealth' },
-    { id: 'heavy', label: 'Heavy Armor (Step 3, 4 XP)', xpCost: 4, conversion: 'Step 3: Harm up to 3 becomes Fatigue', penalty: '−2d Athletics and Stealth; no sprinting' }
+    { id: 'light', label: 'Light Armor (Step 1, free)', xpCost: 0, conversion: 'Step 1: Harm 1 → 1 Fatigue. Harm above 1 gets through.', penalty: 'No penalty' },
+    { id: 'medium', label: 'Medium Armor (Step 2, free)', xpCost: 0, conversion: 'Step 2: Harm 1–2 → 1 Fatigue. Harm above 2 gets through.', penalty: '−1d Athletics and Stealth' },
+    { id: 'heavy', label: 'Heavy Armor (Step 3, 4 XP)', xpCost: 4, conversion: 'Step 3: Harm 1–2 → 1 Fatigue, Harm 3 → 2 Fatigue. Harm above 3 gets through.', penalty: '−2d Athletics and Stealth; no sprinting' }
 ];
 
 const SHIELD_TYPES = [
@@ -585,7 +585,7 @@ export async function openWizard() {
             armorType: 'none',
             shieldType: 'none',
             weaponClass: 'light',
-            armorConversion: 'Harm passes directly',
+            armorConversion: 'Step 0: Take all Harm, then mark 1 Fatigue per damaging hit',
             vtt: true,
             symbols: [],
             symbolStates: {},

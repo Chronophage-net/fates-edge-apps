@@ -118,7 +118,7 @@ resets exhaustion).</p></li>
 </section>
 <section class="level2 unnumbered" id="armor-conversion-table">
 <h3 class="unnumbered">Armor Conversion Formula</h3>
-<p>Armor is an integer Step, 0–5 (None/Light/Medium/Heavy/Superior/Mythic; see <em>Equipment: Armor</em>). Compare Harm (H) to Step (S): if H ≤ S, mark max(1, H−1) Fatigue and take no Harm; if H &gt; S, mark max(1, S−1) Fatigue and take H − S Harm.</p>
+<p>Armor is an integer Step, 0–5 (None/Light/Medium/Heavy/Superior/Mythic; see <em>Equipment: Armor</em>). Armor stops Harm up to its Step; any Harm above the Step gets through. Either way, mark Fatigue equal to the smaller of the Harm and the Step, minus 1, but never less than 1. A hit reduced to 0 Harm does nothing.
 </section>
 <section class="level2 unnumbered" id="quick-reference-defaults">
 <h3 class="unnumbered">Quick Reference: Defaults</h3>
@@ -485,13 +485,14 @@ number instead of describing the swing.</p>
 <tr><th>Armor</th><th>Harm 1</th><th>Harm 2</th><th>Harm 3</th></tr>
 </thead>
 <tbody>
+<tr><td>None</td><td>Harm 1 + Fatigue 1</td><td>Harm 2 + Fatigue 1</td><td>Harm 3 + Fatigue 1</td></tr>
 <tr><td>Light</td><td>Fatigue 1</td><td>Harm 1 + Fatigue 1</td><td>Harm 2 + Fatigue 1</td></tr>
 <tr><td>Medium</td><td>Fatigue 1</td><td>Fatigue 1</td><td>Harm 1 + Fatigue 1</td></tr>
 <tr><td>Heavy</td><td>Fatigue 1</td><td>Fatigue 1</td><td>Fatigue 2</td></tr>
 </tbody>
 </table></div>
 </div>
-<p class="text-sm text-muted">Minimum 1 Fatigue per hit, even if conversion would give 0.</p>
+<p class="text-sm text-muted">Minimum 1 Fatigue per damaging hit. At zero incoming Harm, stop.</p>
 </section>
 <section class="level3" id="recovery">
 <h4>Recovery</h4>
@@ -1203,7 +1204,7 @@ number instead of describing the swing.</p>
 <p>Steps 1–3 are ordinary equipment a PC can buy or find; Steps 4–5 are not handed out as a default kit.</p>
 <section class="level3" id="armor-conversion-formula">
 <h4 id="equipment-heading-5">Armor Conversion Formula</h4>
-<p>Compare incoming Harm (H) to the armor’s Step (S). If H ≤ S, the hit is absorbed: no Harm gets through, and you mark max(1, H−1) Fatigue. If H &gt; S, the hit gets through: you mark max(1, S−1) Fatigue <em>and</em> take H − S Harm. Minimum 1 Fatigue per hit either way.</p>
+<p>Armor stops Harm up to its Step; any Harm above the Step gets through. Either way, mark Fatigue equal to the smaller of the Harm and the Step, minus 1, but never less than 1. A hit reduced to 0 Harm does nothing. For example, Medium armor (Step 2) turns a Harm 2 hit into 1 Fatigue and a Harm 3 hit into 1 Harm and 1 Fatigue.</p>
 </section>
 <section class="level3" id="armor-notes">
 <h4 id="equipment-heading-6">Notes</h4>
@@ -1640,7 +1641,7 @@ number instead of describing the swing.</p>
 <h3>Taking Harm and Fatigue — The Procedure</h3>
 <p>When you take Harm from an attack, hazard, or magical backlash, resolve in the following order:</p>
 <ol>
-<li><strong>Convert.</strong> Use the Armor Conversion Table to turn incoming Harm into Fatigue. Minimum 1 Fatigue per hit, even if conversion would give 0.</li>
+<li><strong>Convert.</strong> Use the Armor Conversion Table to turn incoming Harm into Fatigue. Minimum 1 Fatigue per damaging hit. At zero incoming Harm, stop.</li>
 <li><strong>Apply remaining Harm.</strong> If any Harm remains after conversion:
 <ul>
 <li>Clear all existing Fatigue (the shock of a wound resets exhaustion).</li>
@@ -1659,7 +1660,7 @@ number instead of describing the swing.</p>
 </section>
 <section class="level2" id="health-fatigue-harm-armor-conversion-table">
 <h3>Armor Conversion Formula</h3>
-<p>Armor does not reduce incoming Harm directly. Instead, it converts Harm to Fatigue. Armor is an integer Step, 0–5 (see <em>Equipment: Armor</em>, this book, for the full Step list — None/Light/Medium/Heavy/Superior/Mythic). Compare incoming Harm (H) to the armor’s Step (S): if H ≤ S, mark max(1, H−1) Fatigue and take no Harm; if H &gt; S, mark max(1, S−1) Fatigue and take H − S Harm.</p>
+<p>Armor does not reduce incoming Harm directly. Instead, it converts Harm to Fatigue. Armor is an integer Step, 0–5 (see <em>Equipment: Armor</em>, this book, for the full Step list — None/Light/Medium/Heavy/Superior/Mythic). Armor stops Harm up to its Step; any Harm above the Step gets through. Either way, mark Fatigue equal to the smaller of the Harm and the Step, minus 1, but never less than 1. A hit reduced to 0 Harm does nothing.
 <p class="text-sm"><em>Example:</em> Step 1 (Light) vs Harm 2 (H &gt; S) becomes Harm 1 + Fatigue 1. Step 3 (Heavy) vs Harm 3 (H ≤ S) becomes Fatigue 2, no Harm.</p>
 </section>
 <section class="level2" id="health-fatigue-harm-recovery">
@@ -3086,9 +3087,9 @@ number instead of describing the swing.</p>
 <h3>Resolving an Adversary</h3>
 <p id="npc-fatigue-procedure"><strong>Adversary damage and Fatigue.</strong> Adversaries track their listed Fatigue and Resilience, but never player Boons or a player Harm-level track. Harm printed on an adversary is damage it deals. Its Fatigue track uses the listed capacity (or the listed governing Attribute).</p>
 <p><strong>Resolve a damaging hit.</strong> Before rolling, state the attack's Harm, Position, DV, Effect, and consequences. On a successful damaging hit, start with weapon or ability Harm and apply explicit Harm bonuses. Effect describes what the action accomplishes; it does not secretly multiply Harm. Any change to damage from Effect must be stated before the roll. A Partial grants the stated lesser progress, not automatically full weapon damage.</p>
-<p><strong>Armor, then Resilience.</strong> Compare incoming Harm (H) to the adversary's Armor Step (S). If <strong>H ≤ S</strong>, the hit is absorbed: it deals no Resilience loss, and the adversary marks max(1, H-1) Fatigue. If <strong>H &gt; S</strong>, the hit gets through: the adversary marks max(1, S-1) Fatigue <em>and</em> takes H - S Resilience loss. (At Step 0, H &gt; S is always true, so an unarmored adversary always marks 1 Fatigue from the formula and takes the full H as Resilience loss.) Ignoring a point of Armor for a hit lowers its effective Step by 1 for that resolution only, to a minimum of 0. An ability that ignores Armor entirely uses Step 0. Clear existing Fatigue before adding newly converted Fatigue if any Resilience is lost on the same hit. Do not also subtract one Resilience merely because the attack hit. <strong>Margin pierce:</strong> when a player’s damaging attack scores at least 2 successes more than its DV, lower the adversary’s effective Armor Step by 1 for that hit (minimum 0). It does not stack past Step 0 with an ability that ignores Armor.</p>
+<p><strong>Armor, then Resilience.</strong> Armor stops Harm up to its Step; any Harm above the Step costs the adversary that much Resilience. Either way the adversary marks Fatigue equal to the smaller of the Harm and the Step, minus 1, but never less than 1, so an unarmored adversary loses the full Harm as Resilience and marks 1 Fatigue. A hit reduced to 0 Harm does nothing. Ignoring a point of Armor for a hit lowers its effective Step by 1 for that resolution only, to a minimum of 0. An ability that ignores Armor entirely uses Step 0. Clear existing Fatigue before adding newly converted Fatigue if any Resilience is lost on the same hit. Do not also subtract one Resilience merely because the attack hit. <strong>Margin pierce:</strong> when a player’s damaging attack scores at least 2 successes more than its DV, lower the adversary’s effective Armor Step by 1 for that hit (minimum 0). It does not stack past Step 0 with an ability that ignores Armor.</p>
 <p><strong>NPC Fatigue overflow.</strong> Fatigue never exceeds its capacity. When it would, subtract 1 Resilience, clear the track, then mark the excess, repeating if the excess passes capacity again. Fatigue never increases the adversary's outgoing Harm. With Resilience None, clear the track and reveal an opening toward the listed Resolution. Only that Resolution can defeat the adversary. Each marked adversary Fatigue improves the opposing player's Position one step on tests directly involving that adversary. Cancel opposing Fatigue points first, then apply the remainder. Improvement stops at Dominant without extra dice or a DV change. Apply the usual player penalties beyond Desperate. For example, a Controlled PC with 1 Fatigue facing a guard with 2 Fatigue acts at Dominant.</p>
-<p><strong>Worked hits.</strong> The Silken Blade has Resilience 8, Fatigue capacity 3, and Armor Step 1. A Harm 1 hit (H ≤ S): fully absorbed, max(1,0)=1 Fatigue, no Resilience lost. A Harm 2 hit (H &gt; S): max(1,0)=1 Fatigue and 2-1=1 Resilience lost — Resilience 7, Fatigue 1 (clearing any old Fatigue first). Three separate Harm 1 hits each add 1 Fatigue with no Resilience loss; the third fills the 3-capacity track. A fourth would pass it, so (per <em>NPC Fatigue overflow</em>, above) she loses 1 Resilience, the track clears and the excess marks 1 Fatigue. Against her Step 1 Armor, a Harm 3 Backstab that ignores Armor entirely (effective Step 0) removes all 3 Resilience and clears existing Fatigue.</p>
+<p><strong>Worked hits.</strong> The Silken Blade has Resilience 8, Fatigue capacity 3, and Armor Step 1. A Harm 1 hit is fully absorbed: 1 Fatigue, no Resilience lost. A Harm 2 hit gets 1 past the armor: 1 Fatigue and 1 Resilience lost — Resilience 7, Fatigue 1 (clearing any old Fatigue first). Three separate Harm 1 hits each add 1 Fatigue with no Resilience loss; the third fills the 3-capacity track. A fourth would pass it, so (per <em>NPC Fatigue overflow</em>, above) she loses 1 Resilience, the track clears and the excess marks 1 Fatigue. Against her Step 1 Armor, a Harm 3 Backstab that ignores Armor entirely (effective Step 0) removes all 3 Resilience and clears existing Fatigue.</p>
 <p><strong>Poison example.</strong> Start each case with Resilience 8, Armor Step 1 and Fatigue 0 of 3. A Harm 2 hit normally leaves Resilience 7 and Fatigue 1. Venom increases the loss to 2 Resilience and leaves Fatigue 1. Exhausting instead fills the track to 3 of 3, which holds: Resilience 7, and the next Fatigue overflows. Until then the next player facing that adversary gains the Position benefit from all 3 Fatigue. Enfeebling and Disorienting leave the original hit at Resilience 7 and Fatigue 1 and change a later move. A Harm 1 hit against the same Armor marks 1 Fatigue but triggers no poison without an explicit exception.</p>
 <p><strong>Ending the opposition.</strong> Defeat follows the fiction. A puzzle adversary with no Resilience still requires its stated Resolution. Bargains, escape, surrender and decisive fictional solutions can end opposition without attrition.</p>
 </section>
@@ -3121,7 +3122,7 @@ number instead of describing the swing.</p>
 <p><strong>Resilience:</strong> 3 (standard)</p>
 <p><strong>Dice:</strong> Melee 2d (Body 2 + Melee 0), Ranged 2d (Wits 2 + Ranged 0)</p>
 <p><strong>Harm:</strong> 1 (club or short sword)</p>
-<p><strong>Armor:</strong> None (leather scraps, no conversion)</p>
+<p><strong>Armor:</strong> None (leather scraps, Step 0, full Harm plus 1 Fatigue per damaging hit)</p>
 <p><strong>Special:</strong> Cowardly — when outnumbered or after taking Harm, must test Spirit (DV 3) or flee.</p>
 </div>
 </section>
@@ -3517,8 +3518,8 @@ number instead of describing the swing.</p>
 <section class="level2" id="quick-reference-armor-conversion-table">
 <h3>Armor Conversion Formula</h3>
 <div class="panel panel-gold">
-<p>Armor is an integer Step, 0–5 (None/Light/Medium/Heavy/Superior/Mythic). Compare Harm (H) to Step (S): if H ≤ S, mark max(1, H−1) Fatigue and take no Harm; if H &gt; S, mark max(1, S−1) Fatigue and take H − S Harm.</p>
-<p class="text-sm text-muted">Minimum 1 Fatigue per hit, even if the formula would give 0.</p>
+<p>Armor is an integer Step, 0–5 (None/Light/Medium/Heavy/Superior/Mythic). Armor stops Harm up to its Step; any Harm above the Step gets through. Either way, mark Fatigue equal to the smaller of the Harm and the Step, minus 1, but never less than 1. A hit reduced to 0 Harm does nothing.
+<p class="text-sm text-muted">Whenever Harm gets through, clear old Fatigue before adding the new Fatigue.</p>
 </div>
 </section>
 <section class="level2" id="quick-reference-fatigue-and-harm">

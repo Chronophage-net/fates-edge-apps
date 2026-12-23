@@ -100,8 +100,8 @@
 <section class="level2" id="quick-reference-armor-conversion-table">
 <h3>Armor Conversion Formula</h3>
 <div class="panel panel-gold">
-<p>Armor is an integer Step, 0–5 (None/Light/Medium/Heavy/Superior/Mythic). Compare Harm (H) to Step (S): if H ≤ S, mark max(1, H−1) Fatigue and take no Harm; if H &gt; S, mark max(1, S−1) Fatigue and take H − S Harm.</p>
-<p class="text-sm text-muted">Minimum 1 Fatigue per hit, even if the formula would give 0.</p>
+<p>Armor is an integer Step, 0–5 (None/Light/Medium/Heavy/Superior/Mythic). Armor stops Harm up to its Step; any Harm above the Step gets through. Either way, mark Fatigue equal to the smaller of the Harm and the Step, minus 1, but never less than 1. A hit reduced to 0 Harm does nothing.
+<p class="text-sm text-muted">Whenever Harm gets through, clear old Fatigue before adding the new Fatigue.</p>
 </div>
 </section>
 <section class="level2" id="quick-reference-fatigue-and-harm">
