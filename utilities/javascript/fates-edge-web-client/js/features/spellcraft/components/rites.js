@@ -17,22 +17,16 @@
  * and Borrowed Grace for Invokers carrying Symbols.
  *
  * ────────────────────────────────────────────────────────────────────────
- * RULES FIX (this pass) — Rites must be learned, not free access:
- * Player's Guide §9.7 ("Step 5: Choose Your First Rites") has a Runekeeper
- * buy two starting Low Rites individually with XP — every Rite in every
- * patron's catalog throughout the book carries its own XP cost (e.g.
- * "Road-Sense (Low, 4 XP)"), and "buy new Rites" is listed alongside
- * raising Attributes/Skills as an ordinary XP expenditure during play.
- * Crack the Seal (§4.2.3, Invoker) explicitly resolves "a KNOWN Rite" —
- * implying an Invoker's usable Rites are a specific acquired subset too,
- * not their whole patron's catalog. This file used to show every rite
- * from every carried patron as immediately usable the moment you had a
- * Symbol (Invoker) or Codex (Runekeeper). It now checks each Rite against
- * `char.rites` (a plain array of learned Rite names — already present on
- * the character schema in editor.js/wizard.js) and only allows Crack the
- * Seal on Rites actually in that list. Unlearned Rites still display in
- * full (so you can browse and decide what's worth learning) with a
- * "📖 Learn (X XP)" button that spends the Rite's own listed `xp` cost.
+ * Rites must be learned. Each Rite is checked against `char.rites`
+ * (patron-scoped keys); only known Rites can be invoked or Cracked.
+ * Unlearned Rites still display in full, with a Learn button whose price
+ * comes from the Rite's tier (rite-rules.js), not from the patron data:
+ *   Runekeeper: Familiar + Codex gives two Low Rites free; more cost
+ *     2 / 4 / 6 XP (Low / Standard / High).
+ *   Invoker: each Symbol gives one Low Rite of its Patron free; more are
+ *     studied in downtime for no XP, then Wits + Lore vs DV 2 / 3 / 4.
+ *     Partial: learned, +1 Obligation. Miss: +1 die on the next study
+ *     (stored in `char.riteStudyBonus`).
  * ────────────────────────────────────────────────────────────────────────
  *
  * ────────────────────────────────────────────────────────────────────────
@@ -45,9 +39,11 @@
 import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState, getCharacter, updateCharacter } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
-import { escHtml, safeParseInt, getTierFromXp } from '@core/utils.js';
+import { escHtml, getTierFromXp } from '@core/utils.js';
 import patrons from '@features/patrons/index.js';
-import { riteDv, obligationCapacity, overflowFatigue } from '../rite-rules.js';
+import { riteDv, obligationCapacity, overflowFatigue, runekeeperRiteXp, runekeeperWritingTime,
+    invokerStudy, isFreeLowRite, studyResult } from '../rite-rules.js';
+import { performRoll } from '@core/dice.js';
 import { callArgs } from '@core/inline-actions.js';
 
 const { 
@@ -291,6 +287,34 @@ function meetsTierRequirement(char, requiredTier) {
 // ─── Rite identity (patron-scoped) ─────────────────────────
 function riteKey(patronId, riteName) {
     return `${patronId}::${riteName}`;
+}
+
+// Low Rites of this Patron the character already knows (for the free ones).
+function knownLowCount(char, patronId, rites) {
+    return (rites || []).filter(r => String(r?.tier || '').trim().toLowerCase() === 'low'
+        && isRiteKnown(char, patronId, safeString(r.name))).length;
+}
+
+// What learning this Rite costs this character right now.
+function learnTerms(char, patronId, rite, rites) {
+    const tier = safeString(rite?.tier || 'Low');
+    const path = char?.magicPath;
+    const free = isFreeLowRite(path, tier, knownLowCount(char, patronId, rites));
+    if (path === 'invoker') {
+        const study = invokerStudy(tier);
+        const bonus = Number(char?.riteStudyBonus?.[riteKey(patronId, safeString(rite?.name))]) || 0;
+        return { path, free, xp: 0, study, bonus };
+    }
+    return { path, free, xp: free ? 0 : runekeeperRiteXp(tier), writing: runekeeperWritingTime(tier) };
+}
+
+function learnLabel(terms) {
+    if (terms.free) return i18nText('feature.spellcraft.components.rites.learnFree', null, '📖 Learn (free)');
+    if (terms.path === 'invoker') {
+        return i18nText('feature.spellcraft.components.rites.studyRite',
+            { value0: terms.study.time, value1: terms.study.dv }, '📖 Study ({{value0}}, DV {{value1}})');
+    }
+    return i18nText('feature.spellcraft.components.rites.learnXp', { value0: terms.xp }, '📖 Learn ({{value0}} XP)');
 }
 
 function isRiteKnown(char, patronId, riteName) {
@@ -729,7 +753,7 @@ function renderSinglePatronRites(patronData, characterId, charName, allPatronIds
 
         ritesInTier.forEach((rite, localIdx) => {
             const globalIdx = rites.indexOf(rite);
-            html += renderRiteItem(rite, patronId, globalIdx, isInvoker, characterId, char, localIdx === 0);
+            html += renderRiteItem(rite, patronId, globalIdx, isInvoker, characterId, char, localIdx === 0, rites);
         });
 
         html += `</div>`;
@@ -747,12 +771,11 @@ function renderSinglePatronRites(patronData, characterId, charName, allPatronIds
 // RENDER A SINGLE RITE
 // ============================================================
 
-function renderRiteItem(rite, patronId, idx, isInvoker, characterId, char, isFirstInTier = false) {
+function renderRiteItem(rite, patronId, idx, isInvoker, characterId, char, isFirstInTier = false, rites = []) {
     const riteId = `${patronId}-rite-${idx}`;
     const name = safeString(rite.name);
     const tier = safeString(rite.tier || 'Basic');
-    const xp = rite.xp || rite.cost;
-    const xpCost = safeParseInt(rite.xp, 0);
+    const terms = learnTerms(char, patronId, rite, rites);
     const action = safeString(rite.action || '');
     const range = safeString(rite.range || '');
     const resist = safeString(rite.resist || '');
@@ -814,8 +837,8 @@ function renderRiteItem(rite, patronId, idx, isInvoker, characterId, char, isFir
                             🔒 Requires Tier III (currently Tier ${escHtml(charTierDisplay)})
                         </span>
                     ` : !isKnown ? `
-                        <button class="btn btn-xs btn-gold" data-call="learnRite" data-args="${callArgs(String(patronId), (idx), String(characterId))}" title="Add this Rite to your known Rites for ${xpCost} XP">
-                            📖 Learn (${xpCost} XP)
+                        <button class="btn btn-xs btn-gold" data-call="learnRite" data-args="${callArgs(String(patronId), (idx), String(characterId))}" title="${escHtml(terms.path === 'invoker' && !terms.free ? 'Study this Rite in downtime: no XP, then roll Wits + Lore' : 'Add this Rite to your known Rites')}">
+                            ${escHtml(learnLabel(terms))}
                         </button>
                     ` : `
                         <button class="btn btn-xs btn-gold" data-call="invokeRite" data-args="${callArgs(String(patronId), (idx), String(characterId))}" title="Invoke this rite normally, paying its listed Obligation cost, and send a card to the VTT">
@@ -838,7 +861,6 @@ function renderRiteItem(rite, patronId, idx, isInvoker, characterId, char, isFir
             <div class="rite-header" style="display:flex;justify-content:space-between;align-items:center;cursor:${hasDetails ? 'pointer' : 'default'};">
                 <div style="display:flex;align-items:center;gap:0.3rem;flex-wrap:wrap;">
                     <span class="rite-name" style="font-weight:600;font-size:0.85rem;">${escHtml(name)}</span>
-                    ${xp ? `<span style="font-size:0.65rem;color:var(--text3);">${escHtml(xp)} XP</span>` : ''}
                     ${isKnown
                         ? `<span style="font-size:0.55rem;color:var(--green);">✓ Known</span>`
                         : `<span style="font-size:0.55rem;color:var(--text3);">📖 Not learned</span>`}
@@ -1123,22 +1145,59 @@ window.learnRite = function(patronId, riteIndex, characterId = 'default-characte
         return;
     }
 
-    const xpCost = safeParseInt(rite.xp, 0);
-    const totalXp = char.totalXp || 0;
-    const spent = char.xpSpent || 0;
-    const available = totalXp - spent;
-
-    if (xpCost > 0 && available < xpCost) {
-        showToast(i18nText("feature.spellcraft.components.rites.notEnoughXPNeedValueHaveValue", { value0: xpCost, value1: available }, "Not enough XP. Need {{value0}}, have {{value1}} available."), 'error');
+    // Invokers study the Rites of a Patron whose Symbol they carry.
+    if (char.magicPath === 'invoker' && !(char.symbols || []).includes(patronId)) {
+        showToast(i18nText("feature.spellcraft.components.rites.studyNeedsSymbol", null, "You need this Patron's Symbol to learn its Rites."), 'error');
         return;
     }
 
-    if (!confirm(i18nText("feature.spellcraft.components.rites.learnValueValueForValueXP", { value0: riteName, value1: rite.tier || '', value2: xpCost }, "Learn \"{{value0}}\" ({{value1}}) for {{value2}} XP?"))) return;
+    const terms = learnTerms(char, patronId, rite, patronData.rites);
+    const key = riteKey(patronId, riteName);
 
-    char.rites.push(riteKey(patronId, riteName));
-    char.xpSpent = spent + xpCost;
-    saveState();
-    showToast(i18nText("feature.spellcraft.components.rites.learnedValueValueXPSpent", { value0: riteName, value1: xpCost }, "📖 Learned \"{{value0}}\" ({{value1}} XP spent)."), 'success');
+    if (terms.path === 'invoker' && !terms.free) {
+        if (char.compromisedSymbols?.includes(patronId)) {
+            showToast(i18nText("feature.spellcraft.components.rites.studyNeedsFunctioningSymbol", null, "Study needs a functioning Symbol; this one is Compromised."), 'error');
+            return;
+        }
+        const pool = (Number(char.wits) || 1) + (Number(char.skills?.lore) || 0) + terms.bonus;
+        if (!confirm(i18nText("feature.spellcraft.components.rites.studyValueConfirm",
+            { value0: riteName, value1: terms.study.time, value2: pool, value3: terms.study.dv },
+            "Study \"{{value0}}\"? It is a Downtime action of {{value1}}, then Wits + Lore ({{value2}} dice) vs DV {{value3}}. No XP."))) return;
+        const roll = performRoll(Number(char.wits) || 1, (Number(char.skills?.lore) || 0) + terms.bonus, terms.study.dv);
+        const result = studyResult(roll.outcomeCode);
+        const dice = (roll.dice || []).join(', ');
+        if (!char.riteStudyBonus) char.riteStudyBonus = {};
+        if (result.learned) {
+            char.rites.push(key);
+            delete char.riteStudyBonus[key];
+            let note = '';
+            if (result.obligation) note = markObligation(char, characterId, patronId, result.obligation).note;
+            saveState();
+            showToast(result.obligation
+                ? i18nText("feature.spellcraft.components.rites.studyPartial", { value0: riteName, value1: dice, value2: note }, "📖 Learned \"{{value0}}\" [{{value1}}]; the Patron wants something back: +1 Obligation ({{value2}}).")
+                : i18nText("feature.spellcraft.components.rites.studySuccess", { value0: riteName, value1: dice }, "📖 Learned \"{{value0}}\" [{{value1}}]."), 'success');
+        } else {
+            char.riteStudyBonus[key] = result.nextBonus;
+            saveState();
+            showToast(i18nText("feature.spellcraft.components.rites.studyMiss", { value0: riteName, value1: dice }, "Not yet: \"{{value0}}\" [{{value1}}]. The time is spent; your next study of it gains +1 die."), 'warning');
+        }
+    } else {
+        const xpCost = terms.xp;
+        const spent = char.xpSpent || 0;
+        const available = (char.totalXp || 0) - spent;
+        if (xpCost > 0 && available < xpCost) {
+            showToast(i18nText("feature.spellcraft.components.rites.notEnoughXPNeedValueHaveValue", { value0: xpCost, value1: available }, "Not enough XP. Need {{value0}}, have {{value1}} available."), 'error');
+            return;
+        }
+        const question = terms.free
+            ? i18nText("feature.spellcraft.components.rites.learnValueFree", { value0: riteName }, "Learn \"{{value0}}\" as one of your free Low Rites?")
+            : i18nText("feature.spellcraft.components.rites.learnValueValueForValueXP", { value0: riteName, value1: rite.tier || '', value2: xpCost }, "Learn \"{{value0}}\" ({{value1}}) for {{value2}} XP?");
+        if (!confirm(question)) return;
+        char.rites.push(key);
+        char.xpSpent = spent + xpCost;
+        saveState();
+        showToast(i18nText("feature.spellcraft.components.rites.learnedValueValueXPSpent", { value0: riteName, value1: xpCost }, "📖 Learned \"{{value0}}\" ({{value1}} XP spent)."), 'success');
+    }
 
     const container = document.getElementById('spellcraft-content');
     if (container) {

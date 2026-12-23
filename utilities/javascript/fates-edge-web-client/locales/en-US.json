@@ -4429,7 +4429,17 @@
     "characters.followers.limit": "{{value0}} of {{value1}} Followers kept (Tier + 1){{value2}}",
     "characters.followers.limitExcluded": "; {{value0}} delegated or in a Trust",
     "characters.followers.limitOver": "Delegate, move to a Trust or release {{value0}}.",
-    "dashboard.att.followersOver": "{{value0}} keeps {{value1}} Followers; Tier + 1 allows {{value2}}. Delegated and Trust Followers do not count."
+    "dashboard.att.followersOver": "{{value0}} keeps {{value1}} Followers; Tier + 1 allows {{value2}}. Delegated and Trust Followers do not count.",
+    "spellcraft.components.rites.learnFree": "📖 Learn (free)",
+    "spellcraft.components.rites.studyRite": "📖 Study ({{value0}}, DV {{value1}})",
+    "spellcraft.components.rites.learnXp": "📖 Learn ({{value0}} XP)",
+    "spellcraft.components.rites.studyNeedsSymbol": "You need this Patron's Symbol to learn its Rites.",
+    "spellcraft.components.rites.studyNeedsFunctioningSymbol": "Study needs a functioning Symbol; this one is Compromised.",
+    "spellcraft.components.rites.studyValueConfirm": "Study \"{{value0}}\"? It is a Downtime action of {{value1}}, then Wits + Lore ({{value2}} dice) vs DV {{value3}}. No XP.",
+    "spellcraft.components.rites.studyPartial": "📖 Learned \"{{value0}}\" [{{value1}}]; the Patron wants something back: +1 Obligation ({{value2}}).",
+    "spellcraft.components.rites.studySuccess": "📖 Learned \"{{value0}}\" [{{value1}}].",
+    "spellcraft.components.rites.studyMiss": "Not yet: \"{{value0}}\" [{{value1}}]. The time is spent; your next study of it gains +1 die.",
+    "spellcraft.components.rites.learnValueFree": "Learn \"{{value0}}\" as one of your free Low Rites?"
   },
   "paperImport": {
     "title": "Import from Paper",

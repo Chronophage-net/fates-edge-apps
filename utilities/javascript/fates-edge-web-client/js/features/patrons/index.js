@@ -716,7 +716,7 @@ function renderPatronDetail(patronId) {
 function riteHasDetails(r) {
     if (!r) return false;
     const hasMainText = safeString(r.effect || r.description || '').length > 0;
-    const hasMeta = r.tier || r.xp || r.action || r.range || r.resist ||
+    const hasMeta = r.tier || r.action || r.range || r.resist ||
         r.materials || r.cost || r.duration || r.invoke || r.requires ||
         r.push_it || r.timer || r.integrity_timer ||
         (r.tags && r.tags.length > 0);
@@ -993,7 +993,6 @@ function buildPatronSections(patron) {
                                         ${r.push_it ? `<div class="rite-meta" style="font-size:0.85rem;color:var(--text2);margin-bottom:0.15rem;"><strong>⚡ Push It:</strong> ${formatText(safeString(r.push_it))}</div>` : ''}
                                         <div style="display:flex;flex-wrap:wrap;gap:0.3rem 0.8rem;font-size:0.75rem;color:var(--text3);margin-top:0.15rem;">
                                             ${r.tier ? `<span><strong>Tier:</strong> ${escHtml(safeString(r.tier))}</span>` : ''}
-                                            ${r.xp ? `<span><strong>XP:</strong> ${escHtml(safeString(r.xp))}</span>` : ''}
                                             ${r.action ? `<span><strong>Action:</strong> ${escHtml(safeString(r.action))}</span>` : ''}
                                             ${r.range ? `<span><strong>Range:</strong> ${escHtml(safeString(r.range))}</span>` : ''}
                                             ${r.resist ? `<span><strong>Resist:</strong> ${escHtml(safeString(r.resist))}</span>` : ''}
@@ -1017,7 +1016,6 @@ function buildPatronSections(patron) {
                                         <span class="rite-name" style="font-weight:600;">${escHtml(riteName)}</span>
                                         <span style="display:flex;align-items:center;gap:0.5rem;">
                                             ${riteTier ? `<span class="rite-tier" style="font-size:0.75rem;color:${tierColor};font-weight:600;">${escHtml(riteTier)}</span>` : ''}
-                                            ${r.xp ? `<span style="font-size:0.7rem;color:var(--text3);">${escHtml(safeString(r.xp))} XP</span>` : ''}
                                             ${hasDetails ? `<span class="rite-expand-icon" style="font-size:0.8rem;color:var(--text3);">${isExpanded ? '▾' : '▸'}</span>` : ''}
                                         </span>
                                     </div>
