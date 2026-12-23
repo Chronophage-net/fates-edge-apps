@@ -37,11 +37,12 @@
  */
 
 import { t as i18nText } from '@core/i18n.js';
-import { getState, saveState, getCharacter, updateCharacter } from '@core/state.js';
+import { getState, saveState, getCharacter } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
 import { escHtml, getTierFromXp } from '@core/utils.js';
 import patrons from '@features/patrons/index.js';
-import { riteDv, riteMinimumTier, obligationCapacity, overflowFatigue, runekeeperRiteXp, runekeeperWritingTime,
+import { markObligation } from '../mark-obligation.js';
+import { riteDv, riteMinimumTier, obligationCapacity, runekeeperRiteXp, runekeeperWritingTime,
     invokerStudy, isFreeLowRite, studyResult } from '../rite-rules.js';
 import { performRoll } from '@core/dice.js';
 import { callArgs } from '@core/inline-actions.js';
@@ -53,23 +54,6 @@ const {
     setPatronObligation,
     savePatronData 
 } = patrons;
-
-// Mark Obligation to one Patron and apply the SRD overflow rule: capacity is
-// Spirit + Presence against the total across all Patrons, and each segment
-// over marks 1 Fatigue. Returns a short note for the card and toast.
-function markObligation(char, characterId, patronId, amount) {
-    const capacity = obligationCapacity(char);
-    const before = getTotalObligation(characterId);
-    setPatronObligation(characterId, patronId, getPatronObligation(characterId, patronId) + amount);
-    const after = getTotalObligation(characterId);
-    const fatigue = overflowFatigue(before, after, capacity);
-    if (fatigue > 0 && char) {
-        char.fatigue = Math.min(char.fatigueMax || char.body || 1, (char.fatigue || 0) + fatigue);
-        updateCharacter(char.id, { fatigue: char.fatigue });
-    }
-    return { capacity, after, fatigue,
-        note: `Total ${after}/${capacity}${fatigue ? ` · over capacity: +${fatigue} Fatigue; no new Rites until it is reduced` : ''}` };
-}
 
 /** Over capacity: no new Rites until the total is reduced. */
 function blockedByOverflow(char, characterId) {

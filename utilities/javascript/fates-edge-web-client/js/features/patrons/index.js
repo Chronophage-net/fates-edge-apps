@@ -62,7 +62,7 @@ const RELIGION_DATA_PATH = './data/religions/';
 // treated as invalid and force-reloaded from disk automatically, so this
 // class of "stale cache silently hides new data forever" bug can't recur
 // just because someone forgot to click Refresh.
-const PATRON_SCHEMA_VERSION = 2;
+const PATRON_SCHEMA_VERSION = 3;
  
 // ============================================================
 // DEFAULT DATA (fallback)
