@@ -685,6 +685,7 @@ export async function renderCantor(el) {
                         <span style="display:block;text-align: end;font-size:0.6rem;color:var(--text2);">— ${isBound ? (boundPatronData.name || boundPatronId) : 'The Weave'}</span>
                     </div>
                     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;font-size:0.6rem;color:var(--text3);border-top:1px solid var(--border);padding-top:0.15rem;">
+                        <span><strong>Inspire Chorus (included in Cantor’s Path).</strong> Once per scene, when you begin a Song, you may improve the Position of all allies within Near by one step for one exchange, up to Controlled. The benefit starts immediately, even if the Song later fails. Multiple uses of Inspire Chorus never stack.</span>
                         <span>💡 <strong>Push It:</strong> Resolves now instead of next turn — still rolls; mark 1 Fatigue + 1 Corruption</span>
                         ${isBound ? `<span>🌸 <strong>Bloom:</strong> When Corruption is full, perform a Resonant Rite to transform</span>` : `<span>🌿 <strong>Unbound:</strong> No bloom – corruption is unfocused</span>`}
                         <span>🎵 <strong>Voice:</strong> Your larynx is older than any tree</span>
