@@ -220,3 +220,49 @@ describe('psionics: Mental Strain', () => {
         assertEqual(fatiguePenalty(1), 0);
     });
 });
+
+import { invokerRiteCost } from '../../js/features/spellcraft/rite-rules.js';
+import { patronNameMatcher } from '../../js/features/patrons/index.js';
+
+describe('Invoker Rite costs (SRD Rites and Invokers)', () => {
+    it('takes 1 off the DV and the Obligation for a displayed Symbol', () => {
+        const low = invokerRiteCost({ listedCost: 1, tier: 'Low', spirit: 1 });
+        assertEqual(low.obligation, 0);
+        assertEqual(low.dv, 1);
+        const high = invokerRiteCost({ listedCost: 2, tier: 'High', spirit: 3 });
+        assertEqual(high.obligation, 1);
+        assertEqual(high.dv, 2);
+    });
+    it('adds 1 for each earlier invocation of the Patron this scene', () => {
+        assertEqual(invokerRiteCost({ listedCost: 1, tier: 'Low', spirit: 2, priorThisScene: 1 }).obligation, 1);
+        assertEqual(invokerRiteCost({ listedCost: 1, tier: 'Low', spirit: 2, priorThisScene: 2 }).obligation, 2);
+    });
+    it('adds 1 to the first ritual each scene with four or more Symbols', () => {
+        assertEqual(invokerRiteCost({ listedCost: 1, tier: 'Low', spirit: 2, symbolCount: 4 }).obligation, 1);
+        assertEqual(invokerRiteCost({ listedCost: 1, tier: 'Low', spirit: 2, symbolCount: 4, ritualThisScene: true }).obligation, 0);
+        assertEqual(invokerRiteCost({ listedCost: 1, tier: 'Low', spirit: 2, symbolCount: 3 }).obligation, 0);
+    });
+    it('adds 1 to the first Rite of a Patron each scene while a rival Symbol is carried', () => {
+        const first = invokerRiteCost({ listedCost: 1, tier: 'Low', spirit: 2, rivalCarried: true });
+        assertEqual(first.obligation, 1);
+        assertTrue(first.parts.some(p => p.key === 'rival'));
+        assertEqual(invokerRiteCost({ listedCost: 1, tier: 'Low', spirit: 2, rivalCarried: true, priorThisScene: 1 }).obligation, 1);
+    });
+    it('doubles the listed cost for Crack the Seal and waives the repeat surcharge', () => {
+        const crack = invokerRiteCost({ listedCost: 1, tier: 'Low', spirit: 2, priorThisScene: 3, crack: true });
+        assertEqual(crack.obligation, 2);
+        assertEqual(crack.dv, null);
+        assertEqual(invokerRiteCost({ listedCost: 1, tier: 'High', crack: true }).obligation, 3);
+        assertEqual(invokerRiteCost({ listedCost: 1, tier: 'Low', crack: true, rivalCarried: true }).obligation, 3);
+    });
+});
+
+describe('rival Symbols: matching a patron to the rivalry table', () => {
+    it('matches a patron by its leading name and its other names', () => {
+        const witness = patronNameMatcher({ id: 'the-witness', title: 'The Witness' });
+        assertTrue(witness('The Witness'));
+        assertEqual(witness('Nidhoggr'), false);
+        const ninth = patronNameMatcher({ id: 'the-ninth', title: 'The Ninth — Beyond Comprehension', also_known_as: ['Ninth Rim'] });
+        assertTrue(ninth('Ninth Rim'));
+    });
+});

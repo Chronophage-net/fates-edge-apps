@@ -13,6 +13,12 @@
  *   Wits + Lore vs DV 2 / 3 / 4. Partial: learned, +1 Obligation to that
  *   Patron. Miss: not yet; the next study of the same Rite gains +1 die.
  *   Standard Rites need Tier II and High Rites Tier III on either path.
+ * - Invoker costs (SRD 12, Ritual Invocation and Multiple Symbols): a displayed
+ *   Symbol takes 1 off the DV (minimum 1) and 1 off the Obligation (minimum 0).
+ *   Each earlier invocation of the same Patron this scene adds 1 (Crack the
+ *   Seal waives this and pays double the listed cost instead). Carrying four
+ *   or more Symbols adds 1 to the first ritual each scene. Carrying a rival
+ *   Patron's Symbol adds 1 to the first Rite of each rival Patron each scene.
  */
 
 const TIER_RANK = { cantrip: 1, basic: 1, low: 1, standard: 2, advanced: 2, high: 3, epic: 3, master: 3 };
@@ -86,4 +92,36 @@ export function studyResult(outcomeCode) {
     if (outcomeCode === 'clean' || outcomeCode === 'success_sb') return { learned: true, obligation: 0, nextBonus: 0 };
     if (outcomeCode === 'partial') return { learned: true, obligation: 1, nextBonus: 0 };
     return { learned: false, obligation: 0, nextBonus: 1 };
+}
+
+/**
+ * What an Invoker's Rite costs right now.
+ *   listedCost       the Rite's listed Obligation
+ *   priorThisScene   earlier invocations of this Patron this scene
+ *   ritualThisScene  whether any Invoker ritual has been performed this scene
+ *   symbolCount      Symbols carried
+ *   rivalCarried     whether a rival Patron's Symbol is carried
+ *   crack            Crack the Seal instead of the ritual
+ * Returns { obligation, dv, parts }: dv is null for Crack the Seal, and parts
+ * lists each charge as { key, amount } with key symbol | repeat | many | rival | crack.
+ */
+export function invokerRiteCost({ listedCost = 0, tier, spirit, priorThisScene = 0, ritualThisScene = false,
+                                  symbolCount = 0, rivalCarried = false, crack = false } = {}) {
+    const listed = Math.max(0, Number(listedCost) || 0);
+    const prior = Math.max(0, Number(priorThisScene) || 0);
+    const parts = [];
+    let obligation;
+    let dv = null;
+    if (crack) {
+        obligation = Math.max(listed * 2, riteTierRank(tier) >= 3 ? 3 : 2);
+        parts.push({ key: 'crack', amount: obligation });
+    } else {
+        dv = Math.max(1, riteDv(listed, spirit, tier) - 1);
+        obligation = Math.max(0, listed - 1);
+        parts.push({ key: 'symbol', amount: obligation });
+        if (prior > 0) { obligation += prior; parts.push({ key: 'repeat', amount: prior }); }
+        if (symbolCount >= 4 && !ritualThisScene) { obligation += 1; parts.push({ key: 'many', amount: 1 }); }
+    }
+    if (rivalCarried && prior === 0) { obligation += 1; parts.push({ key: 'rival', amount: 1 }); }
+    return { obligation, dv, parts };
 }
