@@ -658,6 +658,7 @@ export async function openTracker(encounterId) {
     encounter.status = 'active';
 
     renderTracker();
+    window.dispatchEvent(new Event('fe-combat-round'));
 }
 
 function persistTracker() {
@@ -1268,6 +1269,7 @@ export function closeTracker() {
     }
 
     currentEncounterId = null;
+    window.dispatchEvent(new Event('fe-combat-round'));
     import('./index.js').then(module => module.renderEncounters());
 }
 
@@ -1591,6 +1593,7 @@ function nextCombatant() {
 
 function endRound() {
     round++;
+    window.dispatchEvent(new Event('fe-combat-round'));
     turnPhase = 'players';
     for (const c of combatants) { c.acted = false; c.reactionUsed = false; }
     addLog('info', `Round ${round} — turns and Reactions refresh`);

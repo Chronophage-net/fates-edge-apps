@@ -46,7 +46,7 @@ import {
   commitTimers,
 } from './vtt-core.js';
 import { initVoice, toggleMute, getVoiceStatus, cleanupVoice, getActiveVoiceClients, getVoiceClient, onVoiceClientsChanged } from './voice.js';
-import { renderCombatActions, resetCombatScene } from './combat-actions.js';
+import { resolveAim, renderCombatActions, resetCombatScene } from './combat-actions.js';
 import { callArgs } from '@core/inline-actions.js';
 
 // ============================================================
@@ -188,6 +188,7 @@ function rollLocal(postToChat = true) {
     showToast(i18nText("feature.vtt.vtt-local.poolMustBeAtLeast1Die", null, "Pool must be at least 1 die."), 'error');
     return;
   }
+  const aimNote = resolveAim(weaponClass, result);
   if (out) {
     const diceHtml = result.dice.map(die => {
       let bgColor = 'var(--bg4)', textColor = 'var(--text)', label = die;
@@ -203,6 +204,7 @@ function rollLocal(postToChat = true) {
         </span>
         <div class="vtt-roll-dice">${diceHtml}</div>
         <div class="vtt-roll-meta">
+          ${aimNote ? `<span>${escHtml(aimNote)}</span>` : ''}
           <span>Successes: <strong style="color:var(--green);">${result.successes}</strong></span>
           <span>Story Beats: <strong style="color:var(--red);">${result.storyBeats}</strong></span>
           ${result.reRolls > 0 ? `<span>Re-rolls: <strong>${result.reRolls}</strong></span>` : ''}
@@ -213,7 +215,7 @@ function rollLocal(postToChat = true) {
     `;
   }
   const postCheckbox = q('#vtt-post-chat');
-  postVttRoll(result, { attr, skill, dv, pos, boons, range, rangeNote, post: postToChat && !!postCheckbox?.checked });
+  postVttRoll(result, { attr, skill, dv, pos, boons, note: aimNote, range, rangeNote, post: postToChat && !!postCheckbox?.checked });
 }
 
 /**

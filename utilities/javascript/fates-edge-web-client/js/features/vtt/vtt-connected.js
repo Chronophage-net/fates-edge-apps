@@ -93,7 +93,7 @@ import {
     isNarrationEnabled,
     setNarrationEnabled
 } from './tts-narration.js';
-import { renderCombatActions, resetCombatScene } from './combat-actions.js';
+import { resolveAim, renderCombatActions, resetCombatScene } from './combat-actions.js';
 import { applyCue } from '@core/soundboard.js';
 import { logRecordingEvent } from '@core/media.js';
 import { renderMixer, destroyMixer, currentCues } from './mixer.js';
@@ -647,6 +647,7 @@ function rollConnected(postToChat = true) {
         return;
     }
 
+    const aimNote = resolveAim(weaponClass, result);
     if (out) {
         const diceHtml = result.dice.map(die => {
             let bgColor = 'var(--bg4)', textColor = 'var(--text)', label = die;
@@ -662,6 +663,7 @@ function rollConnected(postToChat = true) {
                 </span>
                 <div class="vtt-roll-dice">${diceHtml}</div>
                 <div class="vtt-roll-meta">
+          ${aimNote ? `<span>${escHtml(aimNote)}</span>` : ''}
                     <span>Successes: <strong style="color:var(--green);">${result.successes}</strong></span>
                     <span>Story Beats: <strong style="color:var(--red);">${result.storyBeats}</strong></span>
                     ${result.reRolls > 0 ? `<span>Re-rolls: <strong>${result.reRolls}</strong></span>` : ''}
@@ -673,7 +675,7 @@ function rollConnected(postToChat = true) {
     }
 
     const postCheckbox = q('#vtt-post-chat');
-    postVttRoll(result, { attr, skill, dv, pos, boons, range, rangeNote, post: postToChat && !!postCheckbox?.checked });
+    postVttRoll(result, { attr, skill, dv, pos, boons, note: aimNote, range, rangeNote, post: postToChat && !!postCheckbox?.checked });
 }
 
 /**
