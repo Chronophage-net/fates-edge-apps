@@ -2,7 +2,7 @@
  * Roll planning and exact odds for the core d10 pool, matching core/dice.js
  * performRoll():
  * - each Boon spent improves Position one step; steps past Dominant are dice;
- * - the pool caps at 10 (lower at Tiers I-II); extra dice are automatic successes;
+ * - the pool caps at 12; extra dice are automatic successes;
  * - 6-9 is one success, 10 is two, each 1 is a Story Beat;
  * - Dominant re-rolls one failure (1-5); Desperate re-rolls one success (6-9,
  *   never a 10). A re-rolled 1 keeps its Story Beat; a new 1 adds one.

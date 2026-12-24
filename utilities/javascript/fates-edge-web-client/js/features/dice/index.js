@@ -15,7 +15,7 @@ import { logToSession, addVTTEvent } from '@features/gm-tools/index.js';
 import { escHtml, safeParseInt, maxBoonsForXp, getTierFromXp } from '@core/utils.js';
 import { addRoll, getState, saveState, updateCharacter } from '@core/state.js';
 // Import the core dice engine
-import { performRoll, TIER_MAX_POOL, rollDie, Xorshift128, getSeed, setSeed, generateSeed as createSeed, getRandom, getRandomInt, getRandomIntInclusive } from '@core/dice.js';
+import { performRoll, MAX_POOL, TIER_MAX_POOL, rollDie, Xorshift128, getSeed, setSeed, generateSeed as createSeed, getRandom, getRandomInt, getRandomIntInclusive } from '@core/dice.js';
 // Import WebSocket for sync
 import { isConnectedToServer, onEvent, offEvent, sendMessage as sendWSMessage } from '@core/websocket.js';
 // NEW: a11y -- remote rolls already get a showToast() (aria-live via
@@ -40,7 +40,7 @@ const ATTRIBUTES = ['body', 'wits', 'spirit', 'presence'];
 const SKILLS = ['melee', 'ranged', 'athletics', 'stealth', 'endurance', 'craft', 'sway', 'deception', 'performance', 'insight', 'lore', 'arcana'];
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const rosterChar = () => (getState().characters || []).find(c => String(c.id) === String(rollFor.id)) || null;
-const tierCap = char => (char ? (TIER_MAX_POOL[getTierFromXp(char.totalXp || 0).tier] || 10) : 10);
+const tierCap = char => (char ? (TIER_MAX_POOL[getTierFromXp(char.totalXp || 0).tier] || MAX_POOL) : MAX_POOL);
 
 function rollForHtml() {
     const chars = getState().characters || [];

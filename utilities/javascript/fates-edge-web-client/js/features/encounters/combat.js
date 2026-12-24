@@ -747,7 +747,9 @@ function renderTracker() {
             armorLabel = `<span style="font-size:0.6rem;background:rgba(100,180,255,0.15);color:var(--gold);padding:0.05rem 0.35rem;border-radius:10px;flex-shrink:0;">🛡️ ${escHtml(c.armorType)}</span>`;
         }
         let fatigueLabel = '';
-        if (srdAdversary || srdPlayer) {
+        if (srdAdversary && c.minion) {
+            // TL 1-3 adversaries don't track Fatigue.
+        } else if (srdAdversary || srdPlayer) {
             fatigueLabel = `<span style="font-size:0.6rem;background:rgba(255,200,0,0.15);color:var(--gold);padding:0.05rem 0.35rem;border-radius:10px;flex-shrink:0;" title="Fatigue track: when it fills, ${srdPlayer ? 'Harm +1' : '−1 Resilience'} and it clears">💤 ${c.fatigue || 0}/${c.fatigueMax}</span>`;
         } else if (c.fatigue > 0) {
             fatigueLabel = `<span style="font-size:0.6rem;background:rgba(255,200,0,0.15);color:var(--gold);padding:0.05rem 0.35rem;border-radius:10px;flex-shrink:0;">💤 ${c.fatigue}</span>`;

@@ -38,6 +38,16 @@ describe('encounters: Resilience by TL', () => {
     });
 });
 
+describe('encounters: minions (TL 1-3)', () => {
+    it('never track Fatigue: an absorbed hit does nothing', () => {
+        const guard = Object.assign(adversaryTrack({ tl: 3, armor: 2 }), { status: 'active' });
+        for (let i = 0; i < 9; i++) hitAdversary(guard, 2);
+        assertEqual(guard.fatigue, 0); assertEqual(guard.resilience, 3);
+        hitAdversary(guard, 3);
+        assertEqual(guard.resilience, 2);
+    });
+});
+
 describe('encounters: Resolving an Adversary (the Silken Blade)', () => {
     const blade = () => Object.assign(adversaryTrack({ tl: 5, armor: 1, fatigue: 3, resilience: { value: 8 } }), { status: 'active' });
     it('absorbs a Harm 1 hit as 1 Fatigue', () => {

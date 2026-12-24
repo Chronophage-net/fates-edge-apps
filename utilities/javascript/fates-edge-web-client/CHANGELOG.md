@@ -2,6 +2,17 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-23 — Rules from the Tier II playtest
+
+- **Dice pool:** 12 dice at every Tier (was 8 / 9 / 10); each die past 12 is an automatic success. Talent dice and Assists now share one +3 limit. Weapon range dice stay separate.
+- **Story Beats:** the per-scene budget is gone, with its bar and the "Climactic scene" checkbox. The panel still shows how much was spent this scene; at most 4 SB carry over.
+- **Criticals and Boons:** the 2×10 text says a damaging hit may ignore armor. The dice help lists **Strike deeper**: 1 Boon after a weapon or unarmed hit for +1 Harm.
+- **Cantor:** Songs roll Presence + Performance (was Lore). **Repeated Refrain:** each repeat of a Song in a scene marks 1 Corruption, even on a Miss; the list clears when the GM ends the scene.
+- **Adversaries:** TL 1-3 no longer track Fatigue.
+- **SRD bestiary:** Bandit, Bandit Leader, Guard, Cultist, Knight, Wraith and the spirits have priced SB moves, and specials that worked by rolling adversary dice are rewritten for player-facing rolls. The Dire Bear gains Shove. **Vessk** is TL 7 with two phases and the Cast Loose [8] timer.
+- **Talents:** Backstab adds Tier Harm and ignores all armor. Disciplined Body gives Armor Step 1 against the first hit each exchange. New: Overreach, Hard Hands I-III, Flowing Step, Answering Palm, Sweeping Hand and Iron Shirt.
+- Not automated yet: the +1 Harm from Strike deeper, Follow-through and Break are applied by hand. The SRD reader pages still need a sync from the docs repo.
+
 ## 2026-12-23 — Unweave
 
 - New SRD talent **Unweave** (6 XP; Spellcraft, Arcana 2) in the talent data: spend your Reaction to counter a spell, Rite or Song as it begins, with +1 die through the opposing element pair (Air/Fortune against Earth/Fate, Water/Obishaal against Fire/Life).

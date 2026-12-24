@@ -53,7 +53,7 @@ const TALENT_TIERS = [
         max: 10,
         color: '#e91e63',
         desc: 'Campaign-defining ability that breaks fundamental limits. Often has significant prerequisites.',
-        examples: 'Backstab (+1 Harm from stealth), Arcane Dominance (overpower weaker spells), Ghost Heist (crime leaves no evidence)'
+        examples: 'Backstab (+Tier Harm from stealth), Arcane Dominance (overpower weaker spells), Ghost Heist (crime leaves no evidence)'
     },
     { 
         id: 'epic', 

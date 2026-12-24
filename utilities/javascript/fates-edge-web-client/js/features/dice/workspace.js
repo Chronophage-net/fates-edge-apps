@@ -1,3 +1,4 @@
+import { MAX_POOL } from '../../core/dice.js';
 import { t as i18nText } from '@core/i18n.js';
 import { rollPlan, rollOdds } from './odds.js';
 import { addDiceCalculator } from './calculator.js';
@@ -5,10 +6,10 @@ import { addDiceCalculator } from './calculator.js';
 // Localised labels (keys under feature.dice.workspace.*).
 const L = (key, fallback, params = null) => i18nText(`feature.dice.workspace.${key}`, params, fallback);
 
-// The pool cap in force (10, or a Tier I-II character's lower cap).
-const planContext = { maxPool: 10 };
+// The pool cap in force (12 at every Tier).
+const planContext = { maxPool: MAX_POOL };
 let selectedModeId = 'fates-edge';
-export function setPlanCap(maxPool) { planContext.maxPool = Number(maxPool) || 10; }
+export function setPlanCap(maxPool) { planContext.maxPool = Number(maxPool) || MAX_POOL; }
 
 export function planFor(values) {
     return rollPlan({ attr: Number(values.attr), skill: Number(values.skill), position: values.position, boons: Number(values.boons), maxPool: planContext.maxPool });

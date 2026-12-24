@@ -182,8 +182,8 @@ const defaultSkills = [
 /** Position from worst to best. */
 export const POSITIONS = ['desperate', 'controlled', 'dominant'];
 
-/** SRD: "Maximum die pool = 10d10." Tiers I and II cap lower (8, 9). */
-export const MAX_POOL = 10;
+/** SRD: roll at most 12 dice, at every Tier. */
+export const MAX_POOL = 12;
 // Per-Tier caps come from the one SRD tier table in core/utils.js.
 export const TIER_MAX_POOL = Object.fromEntries(TIERS.map(t => [t.tier, t.maxPool]));
 
@@ -526,7 +526,7 @@ function performRoll(attr, skill, dv, position = 'controlled', boons = 0, option
     const shift = shiftPosition(position, (Number(boons) || 0) + (Number(options.positionSteps) || 0));
     position = shift.position;
     const basePool = Math.max(1, (Number(attr) || 0) + (Number(skill) || 0) + shift.diceDelta);
-    // SRD: max 10d10 (lower at Tiers I-II); extra dice are automatic successes.
+    // SRD: max 12d10; extra dice are automatic successes.
     // The old cap was 12 dice, with anything beyond it simply discarded.
     const { pool, autoSuccesses } = capPool(basePool, options.maxPool);
 

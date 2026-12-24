@@ -1,0 +1,20 @@
+{
+  "id": "hard-hands-3",
+  "name": "Hard Hands III",
+  "cost": 9,
+  "tier": "prestige",
+  "activation": "passive",
+  "category": "monk-unarmed",
+  "tags": [
+    "passive",
+    "unarmed",
+    "monk"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "Hard Hands II, Tier III",
+  "effect": "+1 Harm with unarmed attacks, added to Hard Hands I and II.",
+  "effects": [],
+  "description": "+1 Harm with unarmed attacks, added to Hard Hands I and II.",
+  "source": "players-guide-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

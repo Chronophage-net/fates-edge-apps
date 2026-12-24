@@ -1,0 +1,20 @@
+{
+  "id": "hard-hands-2",
+  "name": "Hard Hands II",
+  "cost": 6,
+  "tier": "major",
+  "activation": "passive",
+  "category": "monk-unarmed",
+  "tags": [
+    "passive",
+    "unarmed",
+    "monk"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "Hard Hands I",
+  "effect": "+1 Harm with unarmed attacks, added to Hard Hands I.",
+  "effects": [],
+  "description": "+1 Harm with unarmed attacks, added to Hard Hands I.",
+  "source": "players-guide-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

@@ -68,7 +68,7 @@ import {
     getRecordingStatus,
     isLiveTranscriptionSupported
 } from '@core/media.js';
-import { SB_MENU, sceneBudget, spendBeats, endSceneBeats, regionSpends, regionName } from './story-beats.js';
+import { SB_MENU, spendBeats, endSceneBeats, regionSpends, regionName } from './story-beats.js';
 import { TIMER_KINDS, TIMER_LOAD, tickAmount, applyTick, fillText, migrateCampaignTimers } from '../timers/rules.js';
 import { clocksInPlay, encountersInPlay } from '../dashboard/summary.js';
 import { SUIT_THEMES, SEVERITY, JOKERS, MAX_DRAW, drawCues, severityOf, highestCard, crownSpreadClocks, deckTextHtml } from './consequences.js';
@@ -990,8 +990,7 @@ const LS = (key, fallback, params = null) => i18nText(`feature.gm-tools.scene.${
 
 function sbState() {
     const gm = getGmState();
-    const budget = sceneBudget(getState().characters || [], { climactic: !!gm.sbClimactic });
-    return { bank: Number(gm.sbBank) || 0, spent: Number(gm.sbSpentThisScene) || 0, budget, climactic: !!gm.sbClimactic };
+    return { bank: Number(gm.sbBank) || 0, spent: Number(gm.sbSpentThisScene) || 0 };
 }
 
 function renderStoryBeatsPanel(isViewOnly) {
@@ -1002,7 +1001,6 @@ function renderStoryBeatsPanel(isViewOnly) {
         <div class="panel gm-sb-panel">
             <div class="flex-between">
                 <h3 class="panel-title">${escHtml(LS('sbTitle', '🎲 Story Beats'))}</h3>
-                <label class="inline-check text-xs"><input type="checkbox" data-gm-action="sb-climax" ${sb.climactic ? 'checked' : ''} ${dis}> ${escHtml(LS('climactic', 'Climactic scene'))}</label>
             </div>
             <div class="gm-sb-head">
                 <div class="gm-sb-bank" aria-live="polite"><strong>${sb.bank}</strong><span>${escHtml(LS('inBank', 'in the bank'))}</span></div>
@@ -1011,14 +1009,13 @@ function renderStoryBeatsPanel(isViewOnly) {
                     <button type="button" class="btn btn-xs btn-ghost" data-gm-action="sb-add" data-n="1" ${dis} aria-label="${escHtml(LS('plusOne', 'Add one'))}">+1</button>
                 </div>
                 <div class="gm-sb-budget">
-                    <div class="timer-bar-track"><div class="timer-bar-fill ${sb.spent >= sb.budget ? 'urgent' : ''}" style="width:${Math.min(100, (sb.spent / Math.max(1, sb.budget)) * 100)}%"></div></div>
-                    <span class="text-xs text-muted">${escHtml(LS('spentOf', 'Spent this scene: {{value0}} of {{value1}} (4 + highest Tier)', { value0: sb.spent, value1: sb.budget }))}</span>
+                    <span class="text-xs text-muted">${escHtml(LS('spentOf', 'Spent this scene: {{value0}}', { value0: sb.spent }))}</span>
                 </div>
             </div>
             <div class="gm-sb-menu">
                 ${SB_MENU.map(m => {
                     const options = regionSpends(region, m.cost).slice(0, m.cost >= 4 ? 5 : 3);
-                    const can = sb.bank >= m.cost && sb.spent + m.cost <= sb.budget;
+                    const can = sb.bank >= m.cost;
                     return `
                     <div class="gm-sb-tier${can ? '' : ' is-short'}">
                         <div class="gm-sb-tier-head">
@@ -1140,9 +1137,7 @@ function spendStoryBeats(cost, text = '') {
     const sb = sbState();
     const res = spendBeats(sb, cost);
     if (!res.ok) {
-        showToast(res.reason === 'bank'
-            ? LS('shortBank', 'Not enough Story Beats in the bank ({{value0}}).', { value0: sb.bank })
-            : LS('shortBudget', 'That would pass this scene’s budget of {{value0}} SB.', { value0: sb.budget }), 'warning');
+        showToast(LS('shortBank', 'Not enough Story Beats in the bank ({{value0}}).', { value0: sb.bank }), 'warning');
         return false;
     }
     updateGmState({ sbBank: res.bank, sbSpentThisScene: res.spent, sbLastSpend: cost });
@@ -1170,7 +1165,6 @@ function handleSceneAction(e) {
     let changed = false;
     if (action === 'sb-add') { updateGmState({ sbBank: Math.max(0, sbState().bank + Number(el.dataset.n)) }); changed = true; }
     else if (action === 'sb-spend') changed = spendStoryBeats(Number(el.dataset.cost), el.dataset.text || '');
-    else if (action === 'sb-climax') { updateGmState({ sbClimactic: el.checked }); changed = true; }
     else if (action === 'tick') changed = sceneTick(id, el.dataset.result);
     else if (action === 'tick-sb') { if (spendStoryBeats(1, LS('tickedClock', 'tick “{{value0}}” +1', { value0: (getState().timers || []).find(t => String(t.id) === String(id))?.name || '' }))) changed = sceneTick(id, 'sb'); }
     else if (action === 'shelve') {
@@ -1988,6 +1982,7 @@ function sceneEndTrimBoons() {
         if (before > c.boons) trimmed += (before - c.boons);
         // Refresh any "once per scene" talent charges (Second Wind, Backstab, etc.)
         c.talentUses = resetTalentCharges(c, 'once-scene');
+        c.songsThisScene = [];
     });
     saveState();
     if (trimmed > 0) showToast(i18nText("feature.gm-tools.sceneEndTrimmedValueExcessBoonsRefreshed", { value0: trimmed }, "Scene end: trimmed {{value0}} excess Boons, refreshed once/scene talents."), 'success');
@@ -2016,6 +2011,7 @@ function newSession() {
     (state.characters || []).forEach(c => {
         c.talentUses = resetTalentCharges(c, 'once-session');
         c.talentUses = resetTalentCharges(c, 'once-scene');
+        c.songsThisScene = [];
     });
     saveState();
     // SRD: the Deck of Consequences is reshuffled when the session ends.
