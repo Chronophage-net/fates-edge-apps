@@ -257,10 +257,11 @@ export function collectTalentModifiers(character, rollContext = {}) {
  *   Light:  Close +2d, Near +1d  (fast, concealable)
  *   Medium: Close +1d, Near +2d  (balanced, battlefield standard)
  *   Heavy:  Close -1d, Near +3d  (punishing, slow)
- * Ranged's Close/Near/Far collapse the book's Light/Medium/Heavy Ranged
- * sub-table (§3.12.3, each with its own Tempo) into one representative curve
- * (roughly the Medium/"Standard" tempo row) since the tracker only exposes
- * one flat "Ranged" option: Close -2d (proxy for the book's Position rule —
+ * Ranged follows the book's Light/Medium/Heavy Ranged sub-table (SRD 6.2):
+ * 'ranged-light' (Fast, Harm 1: throwing knives, hand crossbow, sling),
+ * 'ranged' (Medium, Standard, Harm 2, the only one that can Aim) and
+ * 'ranged-heavy' (Slow, Harm 3: heavy crossbow; Set one turn, shoot the next).
+ * Close is -2d for Medium and Heavy ranged and 0 for Light ranged (proxy for the book's Position rule —
  * SRD §6.2 puts a ranged attack at Close at Controlled for a Light weapon and
  * Desperate for anything heavier, because a bow is not harder to AIM at arm's
  * length, it is harder to survive using; this pipeline works in dice, not
@@ -288,7 +289,14 @@ export const RANGE_BONUS_TABLE = {
     medium: { close:  1, near:  2, reach: -3, far: -3, absent: -3 },
     heavy:  { close: -1, near:  3, reach:  0, far: -3, absent: -3 },
     ranged: { close: -2, near:  2, reach:  2, far:  1, absent: -3 },
+    'ranged-light': { close:  0, near:  1, reach:  1, far: -3, absent: -3 },
+    'ranged-heavy': { close: -2, near:  1, reach:  1, far:  3, absent: -3 },
 };
+
+/** Ranged weight classes. 'ranged' is the Medium (Standard) bow, kept as the id saved sheets use. */
+export const RANGED_CLASSES = new Set(['ranged-light', 'ranged', 'ranged-heavy']);
+export const isRangedClass = c => RANGED_CLASSES.has(c);
+const WEAPON_CLASS_NAMES = { light: 'Light', medium: 'Medium', heavy: 'Heavy', ranged: 'Medium ranged', 'ranged-light': 'Light ranged', 'ranged-heavy': 'Heavy ranged' };
 
 // Labels match SRD §8.3. 'near' is labelled Near, not Medium: Medium is a
 // weapon WEIGHT CLASS, and one word cannot be both without making every
@@ -302,6 +310,8 @@ const BLOCKED_BANDS = {
     medium: new Set(['reach', 'far', 'absent']),
     heavy: new Set(['far', 'absent']),
     ranged: new Set(['absent']),
+    'ranged-light': new Set(['far', 'absent']),
+    'ranged-heavy': new Set(['absent']),
 };
 
 // SHIELDS (Player's Guide §3.12.5; the authored reference text is in
@@ -334,7 +344,7 @@ const SHIELD_DEFEND_NOTE = {
  *
  * @param {object} opts
  * @param {string} [opts.armorType]
- * @param {string} [opts.weaponClass] - 'light'|'medium'|'heavy'|'ranged' — the single axis that drives the range bonus below (see editor.js's WEAPON_CLASSES).
+ * @param {string} [opts.weaponClass] - 'light'|'medium'|'heavy'|'ranged-light'|'ranged'|'ranged-heavy' — the single axis that drives the range bonus below (see editor.js's WEAPON_CLASSES).
  * @param {string} [opts.range] - one of close|near|reach|far|absent; the range band the player selected for this roll.
  * @param {string} [opts.shieldType] - 'none'|'buckler'|'heater'|'pavise' (see editor.js's SHIELD_TYPES).
  * @param {number} [opts.ignoredArmor]
@@ -360,7 +370,7 @@ export function collectEquipmentModifiers({ armorType, weaponClass, range, shiel
             const bandLabel = RANGE_BAND_LABELS[range] || range;
             const blocked = BLOCKED_BANDS[weaponClass]?.has(range);
             const suffix = blocked ? ' (out of effective reach)' : '';
-            const classLabel = weaponClass[0].toUpperCase() + weaponClass.slice(1);
+            const classLabel = WEAPON_CLASS_NAMES[weaponClass] || weaponClass;
             result.notes.push(`${classLabel} weapon @ ${bandLabel}: ${bonus >= 0 ? '+' : ''}${bonus}d${suffix}`);
         }
     }
@@ -368,7 +378,7 @@ export function collectEquipmentModifiers({ armorType, weaponClass, range, shiel
     // Shield penalty/reminder.
     if (shieldType && shieldType !== 'none') {
         const rangedPenalty = SHIELD_RANGED_PENALTY[shieldType] || 0;
-        if (rangedPenalty > 0 && weaponClass === 'ranged') {
+        if (rangedPenalty > 0 && isRangedClass(weaponClass)) {
             result.diceBonus -= rangedPenalty;
             result.notes.push(`${SHIELD_LABELS[shieldType] || shieldType} shield: −${rangedPenalty}d Ranged (bulky)`);
         } else if (SHIELD_DEFEND_NOTE[shieldType]) {

@@ -39,7 +39,7 @@ export function skillCapViolations(d = {}) {
 }
 
 export function shieldConflict(d = {}) {
-    return !!d.shieldType && d.shieldType !== 'none' && ['heavy', 'ranged'].includes(d.weaponClass);
+    return !!d.shieldType && d.shieldType !== 'none' && ['heavy', 'ranged', 'ranged-heavy'].includes(d.weaponClass);
 }
 
 /*

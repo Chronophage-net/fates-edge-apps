@@ -2191,7 +2191,9 @@ export function render(el) {
                     <option value="light" data-i18n="feature.vtt.vtt-connected.light">🗡️ Light</option>
                     <option value="medium" data-i18n="feature.vtt.vtt-connected.medium">⚔️ Medium</option>
                     <option value="heavy" data-i18n="feature.vtt.vtt-connected.heavy">🔨 Heavy</option>
-                    <option value="ranged" data-i18n="feature.vtt.vtt-connected.ranged">🏹 Ranged</option>
+                    <option value="ranged-light" data-i18n="feature.vtt.vtt-connected.rangedLight">🔪 Light ranged</option>
+                    <option value="ranged" data-i18n="feature.vtt.vtt-connected.ranged">🏹 Medium ranged</option>
+                    <option value="ranged-heavy" data-i18n="feature.vtt.vtt-connected.rangedHeavy">🎯 Heavy ranged</option>
                     </select>
                 </div>
                 <div class="vtt-field" style="flex:1 1 160px;">

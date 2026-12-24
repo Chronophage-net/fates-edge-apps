@@ -45,12 +45,13 @@ import { isReadOnlyRole } from '@core/feature-toggles.js';
 import { showToast } from '@components/Toast.js';
 import { getCharacter } from '@core/state.js';
 import { mountStrikeDeeper } from '../characters/strike-deeper.js';
+import { isRangedClass } from '@core/talent-effects.js';
 import { aimStatus, consumeAim, RANGE_BANDS, SKILL_ATTRIBUTES, actionsFor as ruleActionsFor, weaponAtRange, worsenPosition, defenseDv } from './combat-rules.js';
 
 // Localised labels (keys under feature.vtt.combatActions.*).
 const L = (key, fallback, params = null) => i18nText(`feature.vtt.combatActions.${key}`, params, fallback);
 /** SRD actions with their names, costs and effects in the current language. */
-const actionsFor = (skills) => ruleActionsFor(skills).map(a => ({
+const actionsFor = (skills, weaponClass) => ruleActionsFor(skills, weaponClass).map(a => ({
     ...a,
     label: L(`action.${a.id}.label`, a.label),
     costs: L(`action.${a.id}.costs`, a.costs),
@@ -295,10 +296,11 @@ async function renderForCharacter(container, char) {
             ${escHtml(bandLabel(b.key))}
         </button>`).join('');
 
-    // Attacks: melee uses the character's weapon class; ranged uses "ranged".
+    // Attacks: melee uses the character's melee class; ranged uses their ranged class (Medium if none).
+    const rangedClass = isRangedClass(char.weaponClass) ? char.weaponClass : 'ranged';
     const attacks = [
-        { skill: 'melee', icon: '⚔️', label: 'Melee', weapon: char.weaponClass && char.weaponClass !== 'ranged' ? char.weaponClass : '' },
-        { skill: 'ranged', icon: '🏹', label: 'Ranged', weapon: 'ranged' },
+        { skill: 'melee', icon: '⚔️', label: 'Melee', weapon: char.weaponClass && !isRangedClass(char.weaponClass) ? char.weaponClass : '' },
+        { skill: 'ranged', icon: '🏹', label: 'Ranged', weapon: rangedClass },
     ].filter(a => (skills[a.skill] || 0) > 0);
     const attackButtons = attacks.map(a => {
         const at = a.weapon ? weaponAtRange(a.weapon, currentRangeKey) : null;
@@ -308,7 +310,7 @@ async function renderForCharacter(container, char) {
             ${a.icon} ${escHtml(a.skill === 'melee' ? L('meleeAttack', 'Melee attack') : L('rangedAttack', 'Ranged attack'))} (${skills[a.skill]})${note}</button>`;
     }).join('');
 
-    const actions = actionsFor(skills);
+    const actions = actionsFor(skills, char.weaponClass);
     const actionButtons = actions.map(a => `
         <button class="btn btn-sm ${a.roll ? 'btn-secondary' : 'btn-ghost'} combat-action-btn" data-action="${a.id}" title="${escHtml(`${a.costs}. ${a.effect}`)}" style="font-size:0.8rem;">
             ${a.icon} ${escHtml(a.label)}${a.roll ? ' 🎲' : ''}
@@ -408,7 +410,7 @@ function attachActionEvents(container, char) {
 
     container.querySelectorAll('.combat-action-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            const action = actionsFor(char.skills || {}).find(a => a.id === btn.dataset.action);
+            const action = actionsFor(char.skills || {}, char.weaponClass).find(a => a.id === btn.dataset.action);
             if (!action) return;
             if (action.id === 'aim') {
                 const { encounter, round } = aimContext(char.id);
@@ -426,7 +428,7 @@ function attachActionEvents(container, char) {
                 return;
             }
             const isAttack = ['charge', 'skirmish', 'sidestep'].includes(action.id);
-            const weapon = !isAttack ? '' : action.id === 'skirmish' ? 'ranged' : (char.weaponClass && char.weaponClass !== 'ranged' ? char.weaponClass : '');
+            const weapon = !isAttack ? '' : action.id === 'skirmish' ? (isRangedClass(char.weaponClass) ? char.weaponClass : 'ranged') : (char.weaponClass && !isRangedClass(char.weaponClass) ? char.weaponClass : '');
             const position = action.worsens ? worsenPosition(q('#vtt-pos')?.value || 'controlled') : undefined;
             prepareRoll(char, { ...action.roll, position, weaponClass: weapon, range: weapon ? currentRangeKey : '', attack: isAttack });
             flashRollerNote(`${action.label} (${action.costs}): ${action.effect}`);
