@@ -31,6 +31,8 @@
 - The GM seat token is kept in `sessionStorage` (this tab only, never `localStorage`), so a GM who reloads the page within the server's hold gets the seat back. Before, it was kept in memory and lost on reload.
 
 ### Socket server
+- **Players' characters stay in the room.** When the GM's roster syncs (opening the Table, ending a scene), characters that guests are sharing are kept, as claimed ones already were. Every `state-updated` with characters now carries the whole roster.
+- **`scene-ended`:** a new GM-side event, relayed on both transports, that tells every client to end the scene on its own sheets.
 - **Client-sent `module-push` and `module-cleanup` are no longer relayed.** Plain WebSocket passed them on unchecked, and every web client installed them automatically; Socket.IO never relayed them. The server still broadcasts both from `module-push-request` and `module-cleanup-request`, after loading the module.
 - Shelving, bringing back or removing a timer with no name now says `ref (or name) is required`, not `Timer "undefined" not found`.
 - **Message coverage tests:**

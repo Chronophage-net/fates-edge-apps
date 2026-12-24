@@ -124,6 +124,45 @@ export function charactersToShare(characters, { gm = false, playingIds = [] } = 
     return roster.length === 1 ? roster : [];
 }
 
+const nameKey = name => String(name || '').trim().toLowerCase();
+
+/**
+ * A character record from the server, in the client's shape: flat attributes
+ * (the server's are capitalized) and an id that stays the same between
+ * updates, since a shared record carries none.
+ */
+export function fromRoom(record) {
+    const attrs = record.attributes || {};
+    const flat = {};
+    for (const key of ['body', 'wits', 'spirit', 'presence']) {
+        const value = Number(record[key] ?? attrs[key] ?? attrs[key[0].toUpperCase() + key.slice(1)]);
+        if (Number.isFinite(value)) flat[key] = value;
+    }
+    return { ...record, ...flat, id: record.id ?? `room:${nameKey(record.name)}` };
+}
+
+/**
+ * Who is at the table: the room's characters, plus this device's own. For a
+ * character this browser shares, its own sheet is the fuller copy, so that
+ * one is shown; for any other, the room's copy is. `room` is null in local
+ * play or before the server has answered.
+ */
+export function tableRoster(room, local, sharedNames = []) {
+    const mine = (local || []).filter(Boolean);
+    if (!room) return mine;
+    const shared = new Set([...sharedNames].map(nameKey));
+    const byName = new Map(mine.map(c => [nameKey(c.name), c]));
+    const seen = new Set();
+    const table = room.filter(c => c?.name).map(c => {
+        const key = nameKey(c.name);
+        seen.add(key);
+        const own = byName.get(key);
+        if (!own) return c;
+        return shared.has(key) ? own : { ...c, id: own.id };
+    });
+    return [...table, ...mine.filter(c => !seen.has(nameKey(c.name)))];
+}
+
 /** The tracks a GM (or the AI GM) changes on the table's copy during play. */
 export const TABLE_TRACKS = ['harm', 'fatigue', 'obligation', 'boons', 'leash', 'corruption'];
 

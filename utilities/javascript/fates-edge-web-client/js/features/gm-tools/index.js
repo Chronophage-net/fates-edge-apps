@@ -37,12 +37,13 @@
 import { t as i18nText } from '@core/i18n.js';
 import { getState, addArchive, clearRollHistory, clearChatHistory, saveState, getStableClientId } from '@core/state.js';
 import { resetTalentCharges } from '@core/talent-effects.js';
+import { endSceneFor, announceSceneEnd } from '@core/scene-end.js';
 import {
     getSoundTracks, addSoundTrack, removeSoundTrack,
     playAmbience, stopAmbience, getCurrentAmbienceId, playSfx
 } from '@core/soundboard.js';
 import { getGmState, updateGmState } from '@core/state.js';
-import { clamp, escHtml } from '@core/utils.js';
+import { escHtml } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 import { isFeatureVisible, getFeatureAccess } from '@core/feature-toggles.js';
 import { 
@@ -1975,16 +1976,9 @@ window.clearSessionData = clearSessionData;
 
 function sceneEndTrimBoons() {
     const state = getState();
-    let trimmed = 0;
-    (state.characters || []).forEach(c => {
-        const before = c.boons || 0;
-        c.boons = clamp(c.boons || 0, 0, 2);
-        if (before > c.boons) trimmed += (before - c.boons);
-        // Refresh any "once per scene" talent charges (Second Wind, Backstab, etc.)
-        c.talentUses = resetTalentCharges(c, 'once-scene');
-        c.songsThisScene = [];
-    });
+    const trimmed = endSceneFor(state.characters);
     saveState();
+    announceSceneEnd();
     if (trimmed > 0) showToast(i18nText("feature.gm-tools.sceneEndTrimmedValueExcessBoonsRefreshed", { value0: trimmed }, "Scene end: trimmed {{value0}} excess Boons, refreshed once/scene talents."), 'success');
     else showToast(i18nText("feature.gm-tools.sceneEndBoonsAlreadyTrimmedRefreshedOnce", null, "Scene end: Boons already trimmed; refreshed once/scene talents."), 'info');
 }

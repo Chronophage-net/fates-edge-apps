@@ -12,6 +12,7 @@ import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState, addArchive, clearChatHistory, clearDiceHistory, getGmState, updateGmState } from '@core/state.js';
 import { endSceneBeats } from '../gm-tools/story-beats.js';
 import { resetTalentCharges } from '@core/talent-effects.js';
+import { endSceneFor, announceSceneEnd } from '@core/scene-end.js';
 import { escHtml } from '@core/utils.js';
 import { canActAsGM } from '@core/feature-toggles.js';
 import { logRecordingEvent } from '@core/media.js';
@@ -744,19 +745,13 @@ function gmOnly() {
 function endScene() {
     if (!gmOnly()) return;
     const state = getState();
-    let trimmed = 0;
-    for (const c of state.characters || []) {
-        const before = Number(c.boons) || 0;
-        c.boons = Math.max(0, Math.min(2, before));
-        trimmed += before - c.boons;
-        c.talentUses = resetTalentCharges(c, 'once-scene');
-        c.songsThisScene = [];
-    }
+    const trimmed = endSceneFor(state.characters);
     // Story Beats: up to 4 unspent carry into the next scene; the scene's spending resets.
     const gm = getGmState();
     const { bank } = endSceneBeats(gm.sbBank);
     updateGmState({ sbBank: bank, sbSpentThisScene: 0 });
     saveState();
+    announceSceneEnd();
     logRecordingEvent('scene', L('sceneEnded', 'Scene ended'));
     showToast(trimmed
         ? L('sceneEndTrimmed', 'Scene ended: {{value0}} Boons trimmed; once-per-scene talents refreshed.', { value0: trimmed })

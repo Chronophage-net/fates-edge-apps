@@ -40,13 +40,31 @@ describe('state-updated', () => {
         assert.ok(room.getCharacter(r, 'Ilsa'));
     });
 
+    test('a GM roster keeps a character a guest player is sharing, until they stop', () => {
+        const key = 'k'.repeat(32);
+        const guest = { id: 'p3', role: 'player', name: 'Cal' };
+        room.shareCharacters(r, guest, { Ada: { boons: 2 }, Rook: {} }, key);
+        room.shareCharacters(r, guest, { Ada: { boons: 2 } }, key);
+        const res = applyStateUpdate(r, gm, { characters: [{ name: 'Villain' }] }, room);
+        assert.equal(room.getCharacter(r, 'Ada').boons, 2);
+        assert.equal(room.getCharacter(r, 'Rook'), null, 'released, so the GM\'s roster decides');
+        assert.ok(res.payload.characters.some(c => c.name === 'Ada'), 'everyone is told');
+        assert.ok(room.shareCharacters(r, guest, { Ada: { boons: 1 } }, key).ok);
+        assert.equal(room.getCharacter(r, 'Ada').boons, 1, 'the player still owns it');
+    });
+
+    test('one player\'s update sends the whole roster, since clients replace theirs with it', () => {
+        const res = applyStateUpdate(r, ilsaPlayer, { characters: [{ name: 'Ilsa', harm: 1 }] }, room);
+        assert.deepEqual(res.payload.characters.map(c => c.name).sort(), ['Bram', 'Ilsa']);
+    });
+
     test('a player may update only their own claimed character', () => {
         const res = applyStateUpdate(r, ilsaPlayer, { characters: [{ name: 'Ilsa', harm: 2 }, { name: 'Bram', harm: 3 }] }, room);
         assert.deepEqual(res.accepted, ['Ilsa']);
         assert.deepEqual(res.denied, ['Bram']);
         assert.equal(room.getCharacter(r, 'Ilsa').harm, 2);
         assert.equal(room.getCharacter(r, 'Bram').harm, 0);
-        assert.equal(res.payload.characters.length, 1);
+        assert.equal(res.payload.characters.find(c => c.name === 'Bram').harm, 0);
         // Nothing of theirs to change: nothing relayed.
         const none = applyStateUpdate(r, otherPlayer, { state: { characters: [{ name: 'Ilsa', harm: 3 }] } }, room);
         assert.equal(none.payload, null);

@@ -4,6 +4,9 @@ All notable changes to the Fate's Edge Web Client are logged here. This file sta
 
 ## Unreleased
 
+- **Shared tables keep the whole party** — Every 5 seconds the connected Table replaced the room's characters with this browser's own, so a GM lost sight of the players' sheets. The Party now shows the room's characters and your own together, and asks the server for them when it opens.
+- **Scene End reaches the players** — Ending a scene (Table, GM Tools or Dashboard) now trims Boons to 2 and brings back once-per-scene talents on each player's own sheet. Before, it changed only the GM's copies. Needs the matching socket server.
+- **Attributes on shared characters** — A player's character on someone else's Table shows its real Attributes; they were read as the defaults.
 - **Strike deeper button** — After a Melee, Ranged or unarmed hit, the Table's Quick Roller, the Dice page (rolling from a sheet) and the Player page offer +1 Harm for 1 Boon, or for 1 Fatigue with Overreach (once per scene). It takes the cost off the sheet, works once per hit, and is not offered if the roll already used a Boon. The GM still applies the Harm.
 - **Quick Roller Boons** — Picking a character no longer fills the Boons box with every Boon they hold, which improved Position on each roll without spending any. It starts at 0, with a maximum of 1.
 - **Vessk can be talked down** — His entry has the Parley from the GM Guide: Persuasion [4] once his first Resilience is gone, or [8] at any time for a party that brings something he truly wants.

@@ -3054,6 +3054,7 @@
     "vtt.vtt-connected.yourRoleIsNowValue": "Su papel es ahora: {{value0}}",
     "vtt.vtt-connected.yourRoleIsNowValueValue": "Su papel es ahora: {{value0}}{{value1}}",
     "vtt.vtt-connected.sceneEndedChat": "🌅 Termina la escena: los Boons bajan a 2 y vuelven los talentos de una vez por escena.",
+    "vtt.vtt-connected.sceneEndedByGm": "El DJ terminó la escena: los Boons bajan a 2 y vuelven los talentos de una vez por escena.",
     "vtt.vtt-core.allowThisClientToControlMoreThan": "Permitir que este cliente controle más de un personaje en una sola vez",
     "vtt.vtt-core.create": "+ Crear coincidencia",
     "vtt.vtt-core.deselect": "Deselección",

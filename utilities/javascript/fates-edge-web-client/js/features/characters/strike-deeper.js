@@ -52,7 +52,7 @@ export function payStrikeDeeper(charId, how, context) {
     context.result.struckDeeper = true;
     return how === 'overreach'
         ? L('paidOverreach', 'Strike deeper with Overreach: +1 Harm. Fatigue is now {{fatigue}}.', { fatigue: updated.fatigue })
-        : L('paidBoon', 'Strike deeper: +1 Harm. {{boons}} Boons remain.', { boons: updated.boons });
+        : L('paidBoon', 'Strike deeper: +1 Harm. Boons now {{boons}}.', { boons: updated.boons });
 }
 
 export function strikeDeeperHtml(options) {

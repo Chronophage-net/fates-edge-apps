@@ -619,6 +619,12 @@ const MAX_AVATAR_LENGTH = 256 * 1024;
 // A player's character they stopped sharing: free for anyone to take.
 const RELEASED = 'released';
 
+/** Is a player's browser sharing this character now (not released)? */
+function isSharedByPlayer(room, name) {
+    const owner = room.characterShareOwners && room.characterShareOwners[normalizeCharKey(name)];
+    return !!owner && owner !== RELEASED;
+}
+
 function sharedFields(data) {
     const d = data && typeof data === 'object' ? data : {};
     const int = (v, lo, hi, fallback) => {
@@ -959,6 +965,7 @@ module.exports = {
     releaseCharacter,
     canEditCharacter,
     shareCharacters,
+    isSharedByPlayer,
     sharedFields,
     setIo,
     broadcastToRoom,
