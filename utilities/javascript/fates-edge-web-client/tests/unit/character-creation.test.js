@@ -20,6 +20,8 @@ describe('character creation: starting XP', () => {
         assertEqual(v.length, 1); assertEqual(v[0].skill, 'melee');
         assertTrue(shieldConflict({ shieldType: 'heater', weaponClass: 'heavy' }));
         assertFalse(shieldConflict({ shieldType: 'heater', weaponClass: 'medium' }));
+        assertTrue(shieldConflict({ shieldType: 'heater', weaponClass: 'ranged-heavy' }));
+        assertFalse(shieldConflict({ shieldType: 'buckler', weaponClass: 'ranged-light' }));
     });
 });
 

@@ -2,6 +2,25 @@ import { describe, it, assert, assertEqual, assertTrue, assertFalse } from '../r
 import { aimStatus, consumeAim, RANGE_BANDS, actionsFor, weaponAtRange, worsenPosition, defenseDv, commonRolls } from '../../js/features/vtt/combat-rules.js';
 import { renderMiniTrackerHtml } from '../../js/features/vtt/table-ui.js';
 
+describe('Ranged weight classes', () => {
+    it('gives Light, Medium and Heavy ranged their SRD range dice', () => {
+        assertEqual(weaponAtRange('ranged-light', 'close').bonus, 0);
+        assertEqual(weaponAtRange('ranged-light', 'near').bonus, 1);
+        assertTrue(weaponAtRange('ranged-light', 'far').blocked);
+        assertEqual(weaponAtRange('ranged', 'far').bonus, 1);
+        assertEqual(weaponAtRange('ranged-heavy', 'far').bonus, 3);
+        assertEqual(weaponAtRange('ranged-heavy', 'near').bonus, 1);
+        assertEqual(weaponAtRange('ranged-heavy', 'reach').bonus, weaponAtRange('ranged-heavy', 'near').bonus);
+    });
+    it('offers Aim only with a Medium ranged weapon', () => {
+        assertTrue(actionsFor({ ranged: 1 }, 'ranged').some(a => a.id === 'aim'));
+        assertFalse(actionsFor({ ranged: 1 }, 'ranged-light').some(a => a.id === 'aim'));
+        assertFalse(actionsFor({ ranged: 1 }, 'ranged-heavy').some(a => a.id === 'aim'));
+        const aims = new Map([['a', { encounter: 'e', round: 0, target: 't' }]]);
+        assertFalse(consumeAim(aims, 'a', 'e', 1, 't', 'ranged-heavy'));
+    });
+});
+
 describe('VTT combat rules', () => {
     it('has the four SRD bands plus Absent, Reach included', () => {
         assertEqual(RANGE_BANDS.map(b => b.key).join(','), 'close,near,reach,far,absent');

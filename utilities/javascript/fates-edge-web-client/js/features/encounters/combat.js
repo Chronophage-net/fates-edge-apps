@@ -281,7 +281,10 @@ const DEFAULT_RANGE = 'near';
 //   - Heavy:  Close -1d, Near +3d, Reach +0d (a halberd or greatsword can
 //     reach that far; Near is still where it hits hardest). Blocked at
 //     Far/Absent.
-//   - Ranged: Close -2d, Near +2d, Reach +2d (the book says ranged weapons
+//   - Light ranged (Fast, Harm 1): Close +0d, Near +1d, Reach +1d, blocked
+//     at Far. Heavy ranged (Slow, Harm 3): Close -2d, Near +1d, Reach +1d,
+//     Far +3d.
+//   - Ranged (Medium): Close -2d, Near +2d, Reach +2d (the book says ranged weapons
 //     treat Reach as Near, which is exactly these two numbers being equal),
 //     Far +1d. Blocked only at Absent.
 // Close for Ranged is the one place this table knowingly diverges from the
@@ -304,9 +307,11 @@ const WEAPON_CLASS_RANGE_BONUS = {
     medium: { close:  1, near:  2, reach: -3, far: -3, absent: -3 },
     heavy:  { close: -1, near:  3, reach:  0, far: -3, absent: -3 },
     ranged: { close: -2, near:  2, reach:  2, far:  1, absent: -3 },
+    'ranged-light': { close:  0, near:  1, reach:  1, far: -3, absent: -3 },
+    'ranged-heavy': { close: -2, near:  1, reach:  1, far:  3, absent: -3 },
 };
-const WEAPON_CLASS_GLYPH = { light: '🗡️', medium: '⚔️', heavy: '🔨', ranged: '🏹' };
-const WEAPON_CLASS_LABEL = { light: 'Light', medium: 'Medium', heavy: 'Heavy', ranged: 'Ranged' };
+const WEAPON_CLASS_GLYPH = { light: '🗡️', medium: '⚔️', heavy: '🔨', 'ranged-light': '🔪', ranged: '🏹', 'ranged-heavy': '🎯' };
+const WEAPON_CLASS_LABEL = { light: 'Light', medium: 'Medium', heavy: 'Heavy', 'ranged-light': 'Light ranged', ranged: 'Medium ranged', 'ranged-heavy': 'Heavy ranged' };
 
 // ============================================================
 // OBSTACLE DETECTION (best-effort migration for pre-existing encounters)
@@ -1296,7 +1301,8 @@ export function logExternalAction(sender, message, type = 'info') {
 }
 
 function promptWeaponClass(defaultClass) {
-    const typePrompt = (prompt(i18nText("feature.encounters.combat.weaponClassLightMediumHeavyOrRanged", null, "Weapon class: light, medium, heavy, or ranged"), defaultClass || 'medium') || defaultClass || 'medium').toLowerCase();
+    const typed = (prompt(i18nText("feature.encounters.combat.weaponClassLightMediumHeavyOrRanged", null, "Weapon class: light, medium, heavy, light ranged, ranged or heavy ranged"), defaultClass || 'medium') || defaultClass || 'medium').toLowerCase().trim();
+    const typePrompt = { 'light ranged': 'ranged-light', 'heavy ranged': 'ranged-heavy', 'medium ranged': 'ranged' }[typed] || typed;
     return WEAPON_CLASS_LABEL[typePrompt] ? typePrompt : 'medium';
 }
 
@@ -1770,7 +1776,7 @@ function toggleEntry(list, idx) {
 }
 
 // Cycle a combatant's weapon: unset/other → Light → Medium → Heavy → Ranged → Light → ...
-const WEAPON_CLASS_CYCLE = ['light', 'medium', 'heavy', 'ranged'];
+const WEAPON_CLASS_CYCLE = ['light', 'medium', 'heavy', 'ranged-light', 'ranged', 'ranged-heavy'];
 function cycleWeaponType(list, idx) {
     if (idx < 0 || idx >= list.length) return;
     const c = list[idx];

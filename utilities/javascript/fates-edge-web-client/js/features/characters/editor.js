@@ -109,7 +109,9 @@ const WEAPON_CLASSES = [
     { id: 'light', label: 'Light Weapon', close: '+2d', near: '+1d', notes: 'Harm 1. Fast, concealable' },
     { id: 'medium', label: 'Medium Weapon', close: '+1d', near: '+2d', notes: 'Harm 2. Battlefield standard' },
     { id: 'heavy', label: 'Heavy Weapon', close: '-1d', near: '+3d', notes: 'Harm 3. Threatens Reach' },
-    { id: 'ranged', label: 'Ranged Weapon', close: '-2d', near: '+2d', notes: 'Bow, crossbow, thrown — Close carries the "Ranged in Close = Desperate" penalty; see §3.12.3 for Far/Tempo' }
+    { id: 'ranged-light', label: 'Light Ranged Weapon', close: '+0d', near: '+1d', notes: 'Harm 1, Fast. Throwing knives, hand crossbow, sling: move and shoot; no Far' },
+    { id: 'ranged', label: 'Medium Ranged Weapon', close: '-2d', near: '+2d', notes: 'Harm 2, Standard. Longbow, crossbow, musket: Aim for Harm 3; +1d at Far' },
+    { id: 'ranged-heavy', label: 'Heavy Ranged Weapon', close: '-2d', near: '+1d', notes: 'Harm 3, Slow. Heavy crossbow, arbalest: Set one turn, shoot the next; +3d at Far' },
 ];
 
 const WEAPON_TAGS = [

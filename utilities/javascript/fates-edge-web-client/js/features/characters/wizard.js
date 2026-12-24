@@ -92,11 +92,13 @@ const SHIELD_TYPES = [
 ];
 
 const WEAPON_CLASSES = [
-    // Light and Medium weapons are free; a Heavy weapon is 4 XP at creation.
+    // Light and Medium weapons are free; a Heavy weapon (melee or ranged) is 4 XP at creation.
     { id: 'light', label: 'Light Weapon (free)', xpCost: 0, close: '+2d', near: '+1d', note: 'Harm 1. Dagger, shortsword: fast, concealable.' },
     { id: 'medium', label: 'Medium Weapon (free)', xpCost: 0, close: '+1d', near: '+2d', note: 'Harm 2. Longsword, spear: the battlefield standard.' },
     { id: 'heavy', label: 'Heavy Weapon (4 XP)', xpCost: 4, close: '−1d', near: '+3d', note: 'Harm 3. Greatsword, halberd: threatens Reach.' },
-    { id: 'ranged', label: 'Ranged Weapon (free)', xpCost: 0, close: '−2d', near: '+2d', note: 'Bow, crossbow, thrown: Reach as Near, +1d at Far.' }
+    { id: 'ranged-light', label: 'Light Ranged Weapon (free)', xpCost: 0, close: '+0d', near: '+1d', note: 'Harm 1, Fast. Throwing knives, hand crossbow, sling: move and shoot; no Far.' },
+    { id: 'ranged', label: 'Medium Ranged Weapon (free)', xpCost: 0, close: '−2d', near: '+2d', note: 'Harm 2, Standard. Longbow, crossbow: Aim for Harm 3; Reach as Near, +1d at Far.' },
+    { id: 'ranged-heavy', label: 'Heavy Ranged Weapon (4 XP)', xpCost: 4, close: '−2d', near: '+1d', note: 'Harm 3, Slow. Heavy crossbow, arbalest: Set one turn, shoot the next; +3d at Far.' }
 ];
 
 const REGIONS = [

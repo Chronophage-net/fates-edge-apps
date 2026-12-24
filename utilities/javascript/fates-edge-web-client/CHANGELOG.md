@@ -2,6 +2,14 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-24 — Light and Heavy ranged weapons
+
+- **Three ranged weight classes**, as in the SRD: **Light ranged** (Fast, Harm 1: throwing knives, hand crossbow, sling; Close +0d, Near +1d, no Far), **Medium ranged** (Standard, Harm 2: longbow, crossbow; unchanged, and existing sheets keep it) and **Heavy ranged** (Slow, Harm 3: heavy crossbow, arbalest; Set one turn, shoot the next; Near +1d, Far +3d; 4 XP at creation, like any Heavy weapon).
+- Character editor, wizard, the Table's weapon menu, Combat Actions and the encounter tracker all offer them.
+- **Aim** is offered only with a Medium ranged weapon. A hand crossbow or thrown knives can go with a shield; a heavy crossbow can't.
+- Spanish: the encounter weapon prompt said "armor class"; it now says weapon class.
+- SRD pages synced: ranged Harm by weight and examples.
+
 ## 2026-12-24 — Aim wording
 
 - **Aim** now says it needs a Standard ranged weapon, as the SRD does. The sheet's Ranged Weapon class already uses the Standard (Medium) bow's range dice, so no sheet loses Aim. It also notes that moving or being disrupted loses the Aim.
