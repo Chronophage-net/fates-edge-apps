@@ -12,13 +12,18 @@
  *   are learned free by downtime study (1 week / 2 weeks / 1 month), then
  *   Wits + Lore vs DV 2 / 3 / 4. Partial: learned, +1 Obligation to that
  *   Patron. Miss: not yet; the next study of the same Rite gains +1 die.
- *   High Rites need Tier III on either path.
+ *   Standard Rites need Tier II and High Rites Tier III on either path.
  */
 
 const TIER_RANK = { cantrip: 1, basic: 1, low: 1, standard: 2, advanced: 2, high: 3, epic: 3, master: 3 };
 
 export function riteTierRank(tier) {
     return TIER_RANK[String(tier || '').trim().toLowerCase()] || 1;
+}
+
+/** The character Tier a Rite needs: Low I, Standard II, High/Epic III. */
+export function riteMinimumTier(tier) {
+    return ['I', 'II', 'III'][riteTierRank(tier) - 1];
 }
 
 export function riteDv(obligationCost, spirit, tier) {

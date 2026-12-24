@@ -56,10 +56,11 @@
 <p>Effect tags describe what the magic does. They are combined with element tags to form spells.</p>
 <p><strong>Common Effect Tags:</strong></p>
 <p><code>[AREA]</code> <code>[MARK]</code> <code>[BANISH]</code> <code>[MEND]</code> <code>[BARRIER]</code> <code>[OATH]</code> <code>[BIND]</code> <code>[PASSAGE]</code> <code>[CLEANSE]</code> <code>[REPAIR]</code> <code>[COMMAND]</code> <code>[REVEAL]</code> <code>[CONJURE]</code> <code>[SANCTIFY]</code> <code>[COUNTER]</code> <code>[SEAL]</code> / <code>[UNSEAL]</code> <code>[CURSE]</code> <code>[DEFEND]</code> <code>[STRIKE]</code> <code>[DISPEL]</code> <code>[TRANSPORT]</code> <code>[FORTIFY]</code> <code>[VEIL]</code> <code>[HEAL]</code> <code>[WARD]</code></p>
+<p><code>[STRIKE]</code> turns a spell into an attack on one target. Each copy adds 1 Harm: a physical element deals Harm 1 on its own, so <code>[FIRE][STRIKE]</code> deals Harm 2. With a metaphysical element, each copy deals 1 Harm that ignores mundane armor. See <em>Harm from Spells</em> in the Magic System.</p>
 </section>
 <section class="level2" id="building-a-spell">
 <h3 id="tags-effects-heading-5">Building a Spell</h3>
-<p>A spell is a combination of one or more element tags and one or more effect tags. The base Difficulty Value is:</p>
+<p>A spell is a combination of one or more element tags and one or more effect tags; a single tag on its own is a cantrip (DV 2, 1 action). The base Difficulty Value is:</p>
 <p><code>DV = 1 + total number of tags (element + effect)</code></p>
 <section class="level3" id="dangerous-tags">
 <h4 id="tags-effects-heading-6">Dangerous Tags</h4>
@@ -83,7 +84,9 @@
 <tr><th>Name</th><th>Tags</th><th>Effect</th></tr>
 </thead>
 <tbody>
-<tr><td>Light (Cantrip)</td><td><code>[FIRE][ILLUMINATE]</code></td><td>DV 3, one roll. Creates small, sustained light.</td></tr>
+<tr><td>Light (Cantrip)</td><td><code>[FIRE]</code></td><td>DV 2, 1 action. Lights a candle or lantern; the flame burns as long as its fuel.</td></tr>
+<tr><td>Spark (Cantrip)</td><td><code>[FIRE]</code></td><td>DV 2, 1 action. Harm 1 to one target within Near.</td></tr>
+<tr><td>Firebolt</td><td><code>[FIRE][STRIKE]</code></td><td>DV 3, two actions (one with Battlemage). Harm 2 to one target within Near.</td></tr>
 <tr><td>Shield of Air</td><td><code>[AIR][DEFEND]</code></td><td>DV 3, one action. +1 die to next defense roll.</td></tr>
 <tr><td>Double Shield</td><td><code>[AIR][DEFEND][DEFEND]</code></td><td>DV 4, one action. +2 dice to next defense roll.</td></tr>
 <tr><td>Flame Cloak</td><td><code>[FIRE][AREA][DEFEND]</code></td><td>DV 4, two actions. Enemies –1 die to approach; caster +1 die to Defend rolls against fire.</td></tr>
