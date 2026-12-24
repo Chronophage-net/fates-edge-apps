@@ -15,7 +15,7 @@
   ],
   "useLimit": "passive",
   "prerequisites": "Melee 1+, Body 2+",
-  "effect": "Passive + Active. +1 die to unarmed combat attacks. Once per scene, convert 1 Harm to Fatigue, and once per scene improve Position by one step. While you wear no armor and carry no shield, the first hit against you each exchange meets Armor Step 1; later hits that exchange land in full.",
+  "effect": "Passive + Active. +1 die to unarmed combat attacks. Once per scene, convert 1 Harm to Fatigue, and once per scene improve Position by one step. While you wear no armor and carry no shield, the first hit against you each exchange meets Armor Step 1. Later hits that exchange land in full.",
   "effects": [
     {
       "type": "die_bonus",
@@ -24,7 +24,7 @@
       "amount": 1
     }
   ],
-  "description": "Passive + Active. +1 die to unarmed combat attacks. Once per scene, convert 1 Harm to Fatigue, and once per scene improve Position by one step.While you wear no armor and carry no shield, the first hit against you each exchange meets Armor Step 1; later hits that exchange land in full. From the Book of Talents (Talents and Special Abilities).",
+  "description": "Passive + Active. +1 die to unarmed combat attacks. Once per scene, convert 1 Harm to Fatigue, and once per scene improve Position by one step. While you wear no armor and carry no shield, the first hit against you each exchange meets Armor Step 1. Later hits that exchange land in full.From the Book of Talents (Talents and Special Abilities).",
   "source": "builds-archetypes-and-talents",
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }

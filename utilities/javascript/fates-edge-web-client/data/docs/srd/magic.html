@@ -46,7 +46,7 @@
 <tr><td><strong>Caster</strong><br/>Spellcraft (6 XP).</td><td>Weave tags into a spell; roll Attribute + Arcana vs 1 + tags (+2 per dangerous tag).</td><td>2 actions; a one-tag cantrip, 1.</td><td>Backlash on a Partial, a Miss, or a Hit showing two or more 1s.</td><td>No track: each Backlash resolves at once.</td></tr>
 <tr><td><strong>Runekeeper (cleric or warlock)</strong><br/>Familiar + Codex (6 XP), bound to one Patron: two Low Rites; more cost 2/4/6 XP by tier. Standard Rites from Tier II, High Rites from Tier III.</td><td>Invoke a listed Rite; roll Attribute + Lore vs max(cost – Spirit, tier).</td><td>1 action.</td><td>The Rite's Obligation, tracked per Patron.</td><td>Over Capacity (Spirit + Presence): 1 Fatigue per segment over and no new Rites until back within it.</td></tr>
 <tr><td><strong>Invoker</strong><br/>A Patron's Symbol (4 XP each), with one Low Rite; carry several. Learn more by downtime study, no XP. Standard Rites from Tier II, High Rites from Tier III.</td><td>Display the Symbol and perform the ritual; roll Attribute + Lore.</td><td>Adjusted DV + 1 rounds. Crack the Seal: 1 action.</td><td>Obligation, –1 with the Symbol shown. Crack the Seal: double, and the Symbol is Compromised.</td><td>As Runekeeper.</td></tr>
-<tr><td><strong>Cantor</strong><br/>Cantor's Path (8 XP). Includes Inspire Chorus. Sing Low Rites, plus Standard Rites with High Cantor.</td><td>Sing the Rite; roll Presence + Performance.</td><td>Resolves at the start of your next turn; Push or High Cantor for now.</td><td>Corruption segments (timer size = Spirit) for Pushes, Resonant Rites, and occult SB.</td><td>Bloom: a boon and a burden from the last Patron sung; reset to max(0, Tier – 1).</td></tr>
+<tr><td><strong>Cantor</strong><br/>Cantor's Path (8 XP). Includes Inspire Chorus. Sing Low Rites, plus Standard Rites with High Cantor.</td><td>Sing the Rite; roll Presence + Performance.</td><td>Resolves at the start of your next turn; Push or High Cantor for now.</td><td>Corruption segments (timer size = Spirit) for repeated Songs, Pushes, Resonant Rites, and occult SB.</td><td>Bloom: a boon and a burden from the last Patron sung; reset to Tier minus one marks, leaving at least three empty (all if Spirit is 3 or less).</td></tr>
 <tr><td><strong>Witchcraft</strong><br/>Craft of the Hedge (4 XP). No Patron needed.</td><td>Hedge Gifts with no roll; Quick Workings and Full Rituals with a roll.</td><td>Gifts and Workings: 1 action. Rituals: Significant Time.</td><td>Gifts: none. Workings: their stated consequences. Rituals: a named price, often a Promise Timer.</td><td>A full Promise Timer: the price comes due.</td></tr>
 <tr><td><strong>Summoning</strong><br/>Pact-Whisperer (4 XP).</td><td>Call a spirit, Bind it (1 Boon or 1 Fatigue), and command it.</td><td>Call: 1 action. One free Quick Command per round.</td><td>Leash ticks (size = Cap + Spirit) for Harm, unnatural orders, and wards.</td><td>The spirit acts once on its nature, then departs or turns hostile.</td></tr>
 </tbody>
@@ -218,7 +218,9 @@
 <li>Perform a Resonant Rite (see below).</li>
 <li>The GM spends a Story Beat on your occult activities.</li>
 </ul>
-<p>When the timer fills, you immediately gain a thematic boon and burden from the last Patron whose Rite you performed. Then reset the marked segments to max(0, Tier − 1). The timer size remains Spirit; a reset does not remove earlier boons and burdens.</p>
+<p>Resolve Corruption one mark at a time. When the timer fills, immediately take a benefit and a burden from the Patron of your most recent Song. Keep all earlier benefits and burdens. A talent that specifies a different Patron takes precedence.</p>
+<p>Clear the timer, then mark one segment for each Tier above I. Stop before fewer than three empty segments would remain. If your Spirit is 3 or less, leave the timer empty. Reset marks never trigger a Bloom. Apply any remaining incoming marks to the reset timer.</p>
+<p><em>Example.</em> A Tier V Cantor with Spirit 5 has four marks. Repeating a Song fills the timer. The Cantor Blooms and resets to two marks. Pushing the Song adds a third. A later Story Beat spent directly against the Song adds a fourth. The next mark will cause another Bloom.</p>
 </section>
 <section class="level3" id="resonant-rites-choruses">
 <h4>Resonant Rites and Choruses</h4>
@@ -379,7 +381,7 @@
 <p><code>Timer Size = Spirit</code></p>
 <ul>
 <li>Mark a segment when you Push a Song, perform a Resonant Rite, or when the GM spends SB on your occult activities.</li>
-<li>When full: gain a thematic boon and burden from your last Patron; reset marked segments to max(0, Tier − 1).</li>
+<li>When full: gain a thematic boon and burden from your last Patron; reset marked segments to max(0, min(Tier − 1, Spirit − 3)).</li>
 </ul>
 </section>
 </section></div><p>Continue: <a href="tags.html">Magic tags and effects</a></p></main></body></html>

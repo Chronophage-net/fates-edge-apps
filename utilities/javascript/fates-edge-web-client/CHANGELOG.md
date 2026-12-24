@@ -4,6 +4,8 @@ All notable changes to the Fate's Edge Web Client are logged here. This file sta
 
 ## Unreleased
 
+- **Vessk can be talked down** — His entry has the Parley from the GM Guide: Persuasion [4] once his first Resilience is gone, or [8] at any time for a party that brings something he truly wants.
+- **SRD sync** — The SRD pages, talent text and flavor lines match the books again, with the 12-die cap, Aim, Strike deeper, the healing limits, the new monk talents and the priced adversary moves.
 - **Cantor Bloom reset** — After a Bloom the Corruption timer keeps one mark per Tier above I, but always leaves at least three empty segments (empty at Spirit 3 or less), as the books now say. Marks are applied one at a time, so any left over go on the reset timer. The Bloom card shows the marks that remain instead of always 0.
 - **Aim (Ranged, Action)** — Choose a visible target. On your next turn, your first ranged attack against it raises base Harm 2 to 3. Strike Deeper still applies. Aim never stacks and expires on that attack, even on a miss, or at turn end.
 
