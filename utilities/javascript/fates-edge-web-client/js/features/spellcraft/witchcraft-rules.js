@@ -4,7 +4,8 @@
  * Quick Working: name a threshold, a layer and a tag; set Position; set the DV
  * by scope (2 subtle, 3 situational, 4 scene-shaping); roll Wits + Lore,
  * Spirit + Insight or Presence + Sway. A plain working pays the book's cost
- * column; an expanded working names one of the Three Prices before the roll
+ * column (a Miss starts a Promise Timer [4] and costs 1 Fatigue or a Condition;
+ * a success with SB costs only the complication); an expanded working names one of the Three Prices before the roll
  * and pays it on a success or a partial, never on a Miss.
  *
  * Full Ritual: Spirit + Lore (or Spirit + Insight), DV 3-5 (6 only at Tier IV),
@@ -19,7 +20,7 @@
 
 export const SCOPES = {
     subtle: { dv: 2, label: 'Subtle / personal', examples: 'a door sticks or opens; a candle gutters; blur attention' },
-    situational: { dv: 3, label: 'Situational', examples: 'a knot tightens; a pursuer slips; bind a small promise' },
+    situational: { dv: 3, label: 'Situational', examples: 'a knot tightens; a pursuer slips (hampered); bind a small promise' },
     scene: { dv: 4, label: 'Scene-shaping', examples: 'compel a confession; veil a crowd; make a gathering a threshold' },
 };
 
@@ -80,9 +81,9 @@ export function resolveWorking(result, dv, { price = '', ritual = false } = {}) 
     } else if (price) {
         cost = paysPrice ? `Pay ${PRICES[price]?.label || price}: ${PRICES[price]?.cost || ''}` : 'The working fails or twists. You pay nothing.';
     } else {
-        cost = { clean: 'None.', sb: 'Mark 1 Fatigue or accept a Condition; the GM spends the SB on a complication.',
+        cost = { clean: 'None.', sb: 'No cost beyond the complication the GM spends the SB on.',
             partial: 'The effect works partially or briefly. The threshold remembers you.',
-            miss: 'The effect fails. Start a Promise Timer [4].' }[outcome];
+            miss: 'The effect fails. Start a Promise Timer [4], and mark 1 Fatigue or accept a Condition.' }[outcome];
     }
     return { outcome, label: { clean: 'Clean Success', sb: 'Success with SB', partial: 'Partial', miss: 'Miss' }[outcome],
         paysPrice: !!(price || ritual) && paysPrice, boons, cost, promiseTimer: !price && !ritual && outcome === 'miss' };

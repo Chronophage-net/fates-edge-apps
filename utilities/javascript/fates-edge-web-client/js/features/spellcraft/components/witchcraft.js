@@ -99,10 +99,11 @@ const { loadPatronData: ensurePatronDataLoaded } = patrons;
 const UNIVERSAL_HEDGE_GIFTS = [
     // The six Hedge Gifts of the Witchcraft book. Gifts take no roll and carry no price.
     { id: 'steady-hand', name: 'Steady Hand', effect: 'Touch a wounded person (including yourself) and remove 1 Fatigue; not the same person twice in a scene.', limit: 'Once per scene' },
-    { id: 'knot-of-favor', name: 'Knot of Favor', effect: 'Tie a knot; allies within Near gain +1 die to one kind of roll chosen when tying (Stealth, persuasion, defense, or route-finding) while it stays tied.', limit: 'Once per scene' },
+    { id: 'knot-of-favor', name: 'Knot of Favor', effect: 'Tie a knot and name one kind of roll (Stealth, Presence + Sway persuasion, defense, or Wits + Insight route-finding); while it stays tied, each ally within Near may add +1 die to one roll of that kind this scene.', limit: 'Once per scene' },
+    { id: 'knot-of-mercy', name: 'Knot of Mercy', effect: 'Remove one Condition (Fear, Poisoned, Cursed, Marked) from a touched ally.', limit: 'Once per session; requires Significant Time' },
     { id: 'warm-hand', name: 'Warm Hand', effect: 'Touch someone; their next physical action gains +1 die (comfort) or suffers –1 die (warning).', limit: 'Once per scene' },
     { id: 'hearth-sense', name: 'Hearth-Sense', effect: 'Ask the GM one yes/no question about a threshold, boundary or promise in the scene; the answer is true.', limit: 'Once per scene' },
-    { id: 'salt-line', name: 'Salt Line', effect: 'Pour a line of salt (a move action); a spirit, ghost or cursed creature crossing tests Spirit + Endurance (DV 3) or is stopped for that exchange.', limit: 'Once per scene' },
+    { id: 'salt-line', name: 'Salt Line', effect: 'Pour a line of salt (uses your Move); until the scene ends or the line is broken, a spirit, ghost or cursed creature crosses only if the GM spends 1 SB for it, and is otherwise stopped for that exchange.', limit: 'Once per scene' },
     { id: 'unlit-candle', name: 'The Unlit Candle', effect: 'A light source you can see falters; dim light or darkness in Near for one exchange.', limit: 'Once per session' }
 ];
 
@@ -646,13 +647,14 @@ function renderQuickWorkForm(char, isWitch) {
                     <select id="qw-approach" style="${input}">${Object.entries(APPROACHES).map(([id, a]) => `<option value="${id}">${a.label} (${(char[a.attribute] || 1) + (char.skills?.[a.skill] || 0)}d)</option>`).join('')}</select>
                 </label>
                 <label style="${label}">Position
-                    <select id="qw-position" style="${input}"><option value="controlled" data-i18n="feature.spellcraft.components.witchcraft.controlledYouHaveTime">Controlled — you have time</option><option value="desperate" data-i18n="feature.spellcraft.components.witchcraft.desperateThreatened">Desperate — threatened</option></select>
+                    <select id="qw-position" style="${input}"><option value="controlled" data-i18n="feature.spellcraft.components.witchcraft.controlledEvenWhenThreatened">Controlled — even when threatened</option><option value="desperate" data-i18n="feature.spellcraft.components.witchcraft.desperateCornered">Desperate — cornered</option></select>
                 </label>
             </div>
             <div style="display:flex;gap:0.8rem;flex-wrap:wrap;font-size:0.7rem;color:var(--text2);">
                 <label><input type="checkbox" id="qw-witness"> A chosen witness is present (+1 Position)</label>
                 <label><input type="checkbox" id="qw-scrutiny"> Under hostile scrutiny (+1 DV)</label>
             </div>
+            <div style="font-size:0.7rem;color:var(--text3);">In a fight, a working that hampers a foe makes the GM's next move with it cost 2 SB more (in place of Prone's 1).</div>
             ${isWitch ? `
             <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
                 <label style="${label}">Price (expanded working)
