@@ -46,6 +46,10 @@ import { getCharacterData, saveCharacter } from '@features/spellcraft/index.js';
 import { escHtml, generateId, safeParseInt } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 import { getState, saveState } from '@core/state.js';
+import { hasTalent as ownsTalent, xpAvailable } from '../path-requirements.js';
+import { hasResonanceSlot, techniqueTerms } from '../monk-rules.js';
+import { markObligation } from '../mark-obligation.js';
+import { obligationCapacity } from '../rite-rules.js';
 import { performRoll } from '@core/dice.js';
 import patrons from '@features/patrons/index.js';
 import { callArgs } from '@core/inline-actions.js';
@@ -303,7 +307,7 @@ function getTalentById(talentId) {
 // The one thing that gates this entire module: has the character learned
 // ANY monk talent yet? Until they have, nothing else here is "theirs."
 function isMonkInitiate(char) {
-    return !!(char.monkTalents && char.monkTalents.length > 0);
+    return ownsTalent(char, 'disciplined-body') || !!(char.monkTalents && char.monkTalents.length > 0);
 }
 
 // Returns the category the character still needs before `category` unlocks,
@@ -332,7 +336,8 @@ function getBreathState(char) {
 }
 
 function getMonasticTradition(char) {
-    return char.monasticTradition || null;
+    return char.monkPatrons?.includes(char.monasticTradition) && hasResonanceSlot(char, char.monasticTradition)
+        ? char.monasticTradition : null;
 }
 
 async function getMonasticTraditionData(char) {
@@ -618,7 +623,7 @@ export async function renderMonks(el) {
         const levels = ['basic', 'advanced', 'master'];
         const labels = { basic: 'Basic', advanced: 'Advanced', master: 'Master' };
         const xpMap = {
-            basic: tradition.techniques?.basic?.xp || 6,
+            basic: tradition.techniques?.basic?.xp || 5,
             advanced: tradition.techniques?.advanced?.xp || 8,
             master: tradition.techniques?.master?.xp || 12
         };
@@ -695,7 +700,7 @@ export async function renderMonks(el) {
 
             <!-- ─── Tradition Selector (dropdown) ──────────────── -->
             <div style="display:flex;gap:0.3rem;align-items:center;background:var(--bg2);border-radius:var(--radius);padding:0.2rem 0.5rem;border:1px solid var(--border);flex-wrap:wrap;">
-                <span style="font-size:0.7rem;color:var(--text3);">📿 Set Tradition:</span>
+                <span style="font-size:0.7rem;color:var(--text3);">📿 Set Tradition (Disciplined Body + Monastic Resonance per Patron):</span>
                 <select id="monk-tradition-select" style="flex:1;min-width:150px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.1rem 0.3rem;font-size:0.7rem;">
                     <option value="" data-i18n="feature.spellcraft.components.monks.chooseATradition">— Choose a tradition —</option>
                     ${traditionOptionsHtml}
@@ -775,9 +780,7 @@ export async function renderMonks(el) {
 // ============================================================
 
 function renderOnboarding(el, char) {
-    const totalXp = char.totalXp || 0;
-    const spent = char.xpSpent || 0;
-    const available = totalXp - spent;
+    const available = Math.max(0, xpAvailable(char) - (char.xpSpent || 0));
 
     el.innerHTML = `
         <div class="monks-container" style="display:flex;flex-direction:column;gap:0.6rem;">
@@ -796,7 +799,7 @@ function renderOnboarding(el, char) {
                 </p>
                 <p style="font-size:0.75rem;color:var(--text3);">
                     Available XP: <strong style="color:var(--gold);">${available}</strong> 
-                    (${spent} spent of ${totalXp})
+                    (after sheet and path purchases)
                 </p>
                 <div style="display:flex;gap:0.3rem;justify-content:center;flex-wrap:wrap;margin-top:0.3rem;">
                     ${FOUNDATION_TALENTS.map(t => `
@@ -902,7 +905,7 @@ function renderTechniques(traditionData, char) {
     const levels = ['basic', 'advanced', 'master'];
     const labels = { basic: 'Basic', advanced: 'Advanced', master: 'Master' };
     const xpMap = {
-        basic: tradition.techniques?.basic?.xp || 6,
+        basic: tradition.techniques?.basic?.xp || 5,
         advanced: tradition.techniques?.advanced?.xp || 8,
         master: tradition.techniques?.master?.xp || 12
     };
@@ -918,7 +921,8 @@ function renderTechniques(traditionData, char) {
             (level === 'master' && hasTechnique(char, patronId, 'advanced'))
         );
         const effect = tech.effect || tech.description || '';
-        const cost = tech.cost || '';
+        const terms = techniqueTerms(char, level, tech.cost);
+        const cost = terms.cost + ' · 1 Action · DV ' + terms.dv + (terms.eligible ? '' : ' · Tier locked');
         return `
             <div class="technique-item" style="display:flex;justify-content:space-between;align-items:center;padding:0.1rem 0.3rem;border-bottom:1px solid var(--border);font-size:0.75rem;${has ? `border-inline-start:3px solid ${color};background:var(--bg3);` : ''}">
                 <div style="display:flex;align-items:center;gap:0.3rem;flex-wrap:wrap;flex:1;min-width:0;">
@@ -992,10 +996,15 @@ window.monkSetTraditionFromSelect = function() {
         return;
     }
 
+    if (!hasResonanceSlot(char, patronId)) {
+        showToast('Learn Disciplined Body and one Monastic Resonance per Patron in the character editor.', 'error');
+        return;
+    }
     char.monasticTradition = patronId;
     if (!char.monkTechniques) char.monkTechniques = {};
     saveCharacter({
         monasticTradition: patronId,
+        monkPatrons: [...new Set([...(char.monkPatrons || []), patronId])],
         monkTechniques: char.monkTechniques
     });
     showToast(i18nText("feature.spellcraft.components.monks.chosenTradition", null, "📿 Chosen tradition."), 'success');
@@ -1007,10 +1016,8 @@ window.monkSetTraditionFromSelect = function() {
 window.monkClearTradition = function() {
     const char = getCharacterData();
     if (!char) return;
-    if (!confirm(i18nText("feature.spellcraft.components.monks.clearYourMonasticTraditionThisWillRemove", null, "Clear your monastic tradition? This will remove all techniques."))) return;
     char.monasticTradition = null;
-    char.monkTechniques = {};
-    saveCharacter({ monasticTradition: null, monkTechniques: {} });
+    saveCharacter({ monasticTradition: null });
     showToast(i18nText("feature.spellcraft.components.monks.traditionCleared", null, "Tradition cleared."), 'info');
     renderMonks(container);
 };
@@ -1300,9 +1307,7 @@ window.monkBuyTalent = function(talentId) {
         return;
     }
 
-    const totalXp = char.totalXp || 0;
-    const spent = char.xpSpent || 0;
-    const available = totalXp - spent;
+    const available = Math.max(0, xpAvailable(char) - (char.xpSpent || 0));
 
     if (available < talent.xp) {
         showToast(i18nText("feature.spellcraft.components.monks.notEnoughXPNeedValueHaveValue", { value0: talent.xp, value1: available }, "Not enough XP. Need {{value0}}, have {{value1}} available."), 'error');
@@ -1364,6 +1369,9 @@ window.monkBuyTechnique = async function(traditionId, level) {
     const traditionData = await findPatronTradition(traditionId);
     if (!traditionData) return showToast(i18nText("feature.spellcraft.components.monks.traditionNotFound", null, "Tradition not found."), 'error');
 
+    if (getCharacterData()?.id !== char.id || getMonasticTradition(char) !== traditionId) {
+        return showToast('Select a Patron you have opened with Monastic Resonance.', 'error');
+    }
     const tech = traditionData.tradition.techniques?.[level];
     if (!tech) return showToast(i18nText("feature.spellcraft.components.monks.techniqueNotFound", null, "Technique not found."), 'error');
 
@@ -1381,10 +1389,11 @@ window.monkBuyTechnique = async function(traditionId, level) {
         return;
     }
 
-    const xpCost = tech.xp || (level === 'basic' ? 6 : level === 'advanced' ? 8 : 12);
-    const totalXp = char.totalXp || 0;
-    const spent = char.xpSpent || 0;
-    const available = totalXp - spent;
+    if (!techniqueTerms(char, level, tech.cost).eligible) {
+        return showToast('Advanced techniques require Tier II and Master techniques require Tier III.', 'error');
+    }
+    const xpCost = Number(tech.xp) || (level === 'basic' ? 5 : level === 'advanced' ? 8 : 12);
+    const available = Math.max(0, xpAvailable(char) - (char.xpSpent || 0));
 
     if (available < xpCost) {
         showToast(i18nText("feature.spellcraft.components.monks.notEnoughXPNeedValueHaveValue", { value0: xpCost, value1: available }, "Not enough XP. Need {{value0}}, have {{value1}} available."), 'error');
@@ -1427,6 +1436,9 @@ window.monkUseTechnique = async function(traditionId, level) {
     const traditionData = await findPatronTradition(traditionId);
     if (!traditionData) return showToast(i18nText("feature.spellcraft.components.monks.traditionNotFound", null, "Tradition not found."), 'error');
 
+    if (getCharacterData()?.id !== char.id || getMonasticTradition(char) !== traditionId) {
+        return showToast('Select a Patron you have opened with Monastic Resonance.', 'error');
+    }
     const tech = traditionData.tradition.techniques?.[level];
     if (!tech) return showToast(i18nText("feature.spellcraft.components.monks.techniqueNotFound", null, "Technique not found."), 'error');
 
@@ -1436,7 +1448,14 @@ window.monkUseTechnique = async function(traditionId, level) {
     }
 
     const effect = tech.effect || tech.description || 'The technique is performed.';
-    const cost = tech.cost || '';
+    const terms = techniqueTerms(char, level, tech.cost);
+    if (!terms.eligible) return showToast('This technique exceeds your Tier.', 'error');
+    if (patrons.getTotalObligation(char.id) > obligationCapacity(char)) {
+        return showToast('Reduce total Obligation to Capacity before using a Patron technique.', 'error');
+    }
+    const cost = terms.cost + ' · 1 Action · Attribute + Skill vs DV ' + terms.dv;
+    if (!confirm(tech.name + ' — ' + cost + '. Mark Obligation now? Resolve the roll and other costs at the table. Keep any higher Rite cost or DV.')) return;
+    const payment = markObligation(char, char.id, traditionId, terms.amount);
     const name = tech.name || `${level} technique`;
     const patronName = traditionData.patron.name || traditionData.patron.title;
     const patronIcon = traditionData.patron.icon || '🧘';
@@ -1448,11 +1467,12 @@ window.monkUseTechnique = async function(traditionId, level) {
         patronIcon,
         effect,
         cost,
-        `Tradition: ${traditionData.tradition.name}`
+        `Tradition: ${traditionData.tradition.name} · ${payment.note}`
     );
     sendVTTMessage(cardHtml);
 
-    showToast(i18nText("feature.spellcraft.components.monks.usedValueVTTCardSent", { value0: name }, "🧘 Used \"{{value0}}\" — VTT card sent."), 'success');
+    showToast('Marked ' + terms.amount + ' Obligation. ' + payment.note, 'success');
+    renderMonks(container);
 };
 
 // ─── Legacy Learn Technique (redirects to dropdown) ───────────
