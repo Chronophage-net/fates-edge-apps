@@ -111,7 +111,7 @@ const WEAPON_CLASSES = [
     { id: 'heavy', label: 'Heavy Weapon', close: '-1d', near: '+3d', notes: 'Harm 3. Threatens Reach' },
     { id: 'ranged-light', label: 'Light Ranged Weapon', close: '+0d', near: '+1d', notes: 'Harm 1, Fast. Throwing knives, hand crossbow, sling: move and shoot; no Far' },
     { id: 'ranged', label: 'Medium Ranged Weapon', close: '-2d', near: '+2d', notes: 'Harm 2, Standard. Longbow, crossbow, musket: Aim for Harm 3; +1d at Far' },
-    { id: 'ranged-heavy', label: 'Heavy Ranged Weapon', close: '-2d', near: '+1d', notes: 'Harm 3, Slow. Heavy crossbow, arbalest: Set one turn, shoot the next; +3d at Far' },
+    { id: 'ranged-heavy', label: 'Heavy Ranged Weapon', close: '-2d', near: '+1d', notes: 'Harm 3, Slow. Heavy crossbow, arbalest: Set one turn, shoot the next (Desperate if you moved while loading); +3d at Far' },
 ];
 
 const WEAPON_TAGS = [

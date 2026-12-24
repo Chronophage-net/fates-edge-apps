@@ -98,7 +98,7 @@ const WEAPON_CLASSES = [
     { id: 'heavy', label: 'Heavy Weapon (4 XP)', xpCost: 4, close: '−1d', near: '+3d', note: 'Harm 3. Greatsword, halberd: threatens Reach.' },
     { id: 'ranged-light', label: 'Light Ranged Weapon (free)', xpCost: 0, close: '+0d', near: '+1d', note: 'Harm 1, Fast. Throwing knives, hand crossbow, sling: move and shoot; no Far.' },
     { id: 'ranged', label: 'Medium Ranged Weapon (free)', xpCost: 0, close: '−2d', near: '+2d', note: 'Harm 2, Standard. Longbow, crossbow: Aim for Harm 3; Reach as Near, +1d at Far.' },
-    { id: 'ranged-heavy', label: 'Heavy Ranged Weapon (4 XP)', xpCost: 4, close: '−2d', near: '+1d', note: 'Harm 3, Slow. Heavy crossbow, arbalest: Set one turn, shoot the next; +3d at Far.' }
+    { id: 'ranged-heavy', label: 'Heavy Ranged Weapon (4 XP)', xpCost: 4, close: '−2d', near: '+1d', note: 'Harm 3, Slow. Heavy crossbow, arbalest: Set one turn, shoot the next (Desperate if you moved while loading); +3d at Far.' }
 ];
 
 const REGIONS = [
