@@ -28,7 +28,7 @@ export const SRD_ACTIONS = [
     { id: 'charge', label: 'Charge', icon: '🐗', roll: { attr: 'body', skill: 'melee' }, needs: 'melee', costs: 'Full turn · 1 Fatigue',
         effect: 'Move up to two bands toward an enemy and make one melee attack. Your next defense is Desperate. Needs open ground.' },
     { id: 'aim', label: 'Aim', icon: '🎯', needs: 'ranged', costs: 'Action',
-        effect: 'Choose a visible target. On your next turn, your first ranged attack against it raises base Harm 2 to 3. Strike Deeper still applies. Aim never stacks and expires on that attack, even on a miss, or at turn end.' },
+        effect: 'With a Standard ranged weapon (the sheet\'s Ranged Weapon), choose a visible target. On your next turn, your first ranged attack against it raises base Harm 2 to 3. Moving or being disrupted loses the Aim. Strike Deeper still applies. Aim never stacks and expires on that attack, even on a miss, or at turn end.' },
     { id: 'skirmish', label: 'Skirmish', icon: '🏃', roll: { attr: 'wits', skill: 'ranged' }, needs: 'ranged', costs: 'Full turn · 1 Fatigue',
         effect: 'Move up to two bands away from an enemy and make one ranged attack. Your next defense is Desperate. Needs open ground.' },
     { id: 'sidestep', label: 'Sidestep Strike', icon: '↪️', roll: { attr: 'body', skill: 'melee' }, needs: 'melee', costs: 'Action', worsens: true,
@@ -75,6 +75,8 @@ export function commonRolls(char = {}) {
         .sort((a, b) => (b.skillValue > 0) - (a.skillValue > 0));
 }
 
+// SRD Aim needs a Standard ranged weapon. The sheet's single Ranged Weapon class
+// uses the Medium (Standard-tempo) ranged curve, so every sheet bow qualifies.
 // One pending shot per archer. Tables without a tracker advance turns manually.
 export function aimStatus(aim, encounter, round) {
     if (!aim || aim.encounter !== encounter) return 'expired';

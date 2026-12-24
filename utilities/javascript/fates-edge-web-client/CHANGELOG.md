@@ -2,6 +2,11 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-24 — Aim wording
+
+- **Aim** now says it needs a Standard ranged weapon, as the SRD does. The sheet's Ranged Weapon class already uses the Standard (Medium) bow's range dice, so no sheet loses Aim. It also notes that moving or being disrupted loses the Aim.
+- SRD pages synced: the Monk class entry no longer repeats a sentence.
+
 ## 2026-12-24 — Shared tables, Strike deeper, Aim and Bloom
 
 - **Shared tables keep the whole party** — Every 5 seconds the connected Table replaced the room's characters with this browser's own, so a GM lost sight of the players' sheets. The Party now shows the room's characters and your own together, and asks the server for them when it opens.
