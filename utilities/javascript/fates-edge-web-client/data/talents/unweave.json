@@ -1,0 +1,21 @@
+{
+  "id": "unweave",
+  "name": "Unweave",
+  "cost": 6,
+  "tier": "major",
+  "activation": "reactive",
+  "category": "general",
+  "tags": [
+    "reactive",
+    "general",
+    "counter",
+    "magic"
+  ],
+  "useLimit": "once-exchange",
+  "prerequisites": "Spellcraft, Arcana 2",
+  "effect": "Reactive. Spend your Reaction when someone within Near begins a spell, Rite or Song you can see or hear; against an adversary, when the GM spends SB on a magical move. Roll Wits + Arcana against the working's DV (for adversary magic, the SB spent + 1, maximum 4); gain +1 die when you counter through an element of the opposing pair: Air or Fortune against Earth or Fate, Water or Obishaal against Fire or Life, and the reverse. Hit: the working fails and its caster loses what they paid (actions, Obligation or SB). Partial: it takes effect with 1 less Harm or half its scope, and you take one Backlash consequence. Miss: it takes effect in full, and you take Backlash colored by its element.",
+  "effects": [],
+  "description": "Reactive. Spend your Reaction when someone within Near begins a spell, Rite or Song you can see or hear; against an adversary, when the GM spends SB on a magical move. Roll Wits + Arcana against the working's DV (for adversary magic, the SB spent + 1, maximum 4); gain +1 die when you counter through an element of the opposing pair: Air or Fortune against Earth or Fate, Water or Obishaal against Fire or Life, and the reverse. Hit: the working fails and its caster loses what they paid (actions, Obligation or SB). Partial: it takes effect with 1 less Harm or half its scope, and you take one Backlash consequence. Miss: it takes effect in full, and you take Backlash colored by its element.",
+  "source": "players-guide-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

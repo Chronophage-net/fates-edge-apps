@@ -2,6 +2,11 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-23 — Unweave
+
+- New SRD talent **Unweave** (6 XP; Spellcraft, Arcana 2) in the talent data: spend your Reaction to counter a spell, Rite or Song as it begins, with +1 die through the opposing element pair (Air/Fortune against Earth/Fate, Water/Obishaal against Fire/Life).
+- SRD reader pages synced: Talents, Tags (the element pairs now oppose in twos) and the complete SRD.
+
 ## 2026-12-23 — Cantrips, spell Harm and Rite tiers
 
 - The **TAGS calculator** follows the rules' balance pass:
