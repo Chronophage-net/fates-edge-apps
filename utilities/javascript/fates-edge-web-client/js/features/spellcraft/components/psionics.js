@@ -26,7 +26,7 @@
  */
 
 import { packagedEntries } from '../../../core/packaged-data.js';
-import { psionicsSkill, strainMax, payStrain, unpaidCost, psionicDv, fatiguePenalty, outcomeOf } from '../psionics-rules.js';
+import { psionicsSkill, strainMax, payStrain, unpaidCost, psionicDv, fatiguePenalty, outcomeOf, psionicStrainCost, restStrain, ASSAULT_STRIKES } from '../psionics-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacterData, saveCharacter } from '@features/spellcraft/index.js';
 import { escHtml } from '@core/utils.js';
@@ -49,7 +49,7 @@ const ARTS = {
         baseDv: 2,
         strainCost: 1,
         effectExamples: [
-            'Light object (cup, tool): DV 2, Strain 1',
+            'Light object (cup, tool): DV 2, no Strain',
             'Medium object (furniture, person): DV 4, Strain 2',
             'Heavy object (cart, boulder): DV 5+, Strain 3'
         ],
@@ -68,7 +68,7 @@ const ARTS = {
         baseDv: 2,
         strainCost: 1,
         effectExamples: [
-            'Surface thoughts: DV 2, Strain 1',
+            'Surface thoughts: DV 2, no Strain',
             'Emotional state: DV 3, Strain 1',
             'Deep memories: DV 5, Strain 2'
         ],
@@ -87,7 +87,7 @@ const ARTS = {
         baseDv: 2,
         strainCost: 1,
         effectExamples: [
-            'Near range (within sight): DV 2, Strain 1',
+            'Near range (within sight): DV 2, no Strain',
             'Distant (beyond sight): DV 4, Strain 2',
             'Complex scry (detailed): DV 5+, Strain 3'
         ],
@@ -106,7 +106,7 @@ const ARTS = {
         baseDv: 2,
         strainCost: 1,
         effectExamples: [
-            'Stabilize, close minor wounds: DV 2, Strain 1',
+            'Stabilize, close minor wounds: DV 2, no Strain',
             'Heal up to Psionics levels in Harm: DV 3, Strain 2',
             'Major healing or physical enhancement: DV 4+, Strain 3'
         ],
@@ -140,18 +140,19 @@ const ARTS = {
         label: 'Psychic Assault',
         keyAttribute: 'spirit',
         alternateAttribute: 'wits',
-        description: 'Attack a target’s mind directly, bypassing physical armor.',
-        baseDv: 2,
+        description: 'Strike a target’s mind directly. The Harm ignores armor; a mindless target takes nothing.',
+        baseDv: 3,
         strainCost: 1,
         effectExamples: [
-            'Minor assault (stun, headache): DV 2, Strain 1',
-            'Moderate assault (mental Harm 1): DV 4, Strain 2',
-            'Severe assault (Harm 2+): DV 5+, Strain 3'
+            'Base strike (Harm 1, ignores armor): DV 3, Strain 1',
+            'Spike (Harm 2, ignores armor; needs Mind Spike): DV 4, Strain 2',
+            'Lance (Harm 3, ignores armor; needs Psychic Lance): DV 5, Strain 3'
         ],
+        exampleRequires: ASSAULT_STRIKES.map(strike => strike.requires),
         sbModifiers: {
-            minor: 1,
-            moderate: 2,
-            severe: 3
+            base: 0,
+            spike: 1,
+            lance: 2
         }
     },
     mindShield: {
@@ -163,7 +164,7 @@ const ARTS = {
         baseDv: 2,
         strainCost: 1,
         effectExamples: [
-            'Self only: DV 2, Strain 1',
+            'Self only: DV 2, no Strain',
             'Protect one ally: DV 3, Strain 2',
             'Area shield (Near range): DV 4+, Strain 3'
         ],
@@ -182,7 +183,7 @@ const ARTS = {
         baseDv: 2,
         strainCost: 1,
         effectExamples: [
-            'Subtle nudge (calm nerves): DV 2, Strain 1',
+            'Subtle nudge (calm nerves): DV 2, no Strain',
             'Moderate shift (calm a crowd): DV 4, Strain 2',
             'Strong manipulation (break morale): DV 5+, Strain 3'
         ],
@@ -201,7 +202,7 @@ const ARTS = {
         baseDv: 2,
         strainCost: 1,
         effectExamples: [
-            'Minor glimpse (advantage on next roll): DV 2, Strain 1',
+            'Minor glimpse (advantage on next roll): DV 2, no Strain',
             'Moderate (avoid a specific danger): DV 4, Strain 2',
             'Detailed (see multiple branches): DV 5+, Strain 3'
         ],
@@ -465,7 +466,7 @@ export async function renderPsion(el) {
     const talents = await loadPsionTalents();
 
     // Psionic Arts need the Psionics skill at 1+ (Psionics expansion); there is no gating talent.
-    const hasCraft = psionicsSkill(char) >= 1;
+    const hasCraft = psionicsSkill >= 1;
 
     let html = `
         <div class="psion-container" style="display:flex;flex-direction:column;gap:0.6rem;">
@@ -496,6 +497,8 @@ export async function renderPsion(el) {
                     <div style="display:flex;gap:0.2rem;align-items:center;">
                         <button class="btn btn-xs btn-secondary" data-call="psionAdjustStrain" data-args="${callArgs(1)}" title="Increase Strain" data-i18n-attr="title:feature.spellcraft.components.psionics.increaseStrain">+</button>
                         <button class="btn btn-xs btn-secondary" data-call="psionAdjustStrain" data-args="${callArgs(-1)}" title="Decrease Strain" data-i18n-attr="title:feature.spellcraft.components.psionics.decreaseStrain">−</button>
+                        <button class="btn btn-xs btn-utility" data-call="psionRest" data-args="${callArgs('short')}" title="Short rest: clear 1 Mental Strain" data-i18n-attr="title:feature.spellcraft.components.psionics.shortRestTitle" data-i18n="feature.spellcraft.components.psionics.shortRest">Short rest</button>
+                        <button class="btn btn-xs btn-utility" data-call="psionRest" data-args="${callArgs('full')}" title="Full night's rest: clear all Mental Strain" data-i18n-attr="title:feature.spellcraft.components.psionics.fullRestTitle" data-i18n="feature.spellcraft.components.psionics.fullRest">Full rest</button>
                     </div>
                 </div>
                 <div style="width:100%;height:8px;background:var(--bg4);border-radius:4px;overflow:hidden;margin-top:0.2rem;">
@@ -503,7 +506,7 @@ export async function renderPsion(el) {
                 </div>
                 <div style="display:flex;justify-content:space-between;font-size:0.6rem;color:var(--text3);margin-top:0.1rem;">
                     <span>Arts learned: ${learnedArts.length}</span>
-                    <span>${hasCraft ? escHtml(i18nText('feature.spellcraft.pathWizard.psionicsHave', { value0: psionicsSkill(char) }, '✅ Psionics {{value0}}')) : escHtml(i18nText('feature.spellcraft.pathWizard.psionicsNeed', null, '❌ Psionics 1+ required'))}</span>
+                    <span>${hasCraft ? escHtml(i18nText('feature.spellcraft.pathWizard.psionicsHave', { value0: psionicsSkill }, '✅ Psionics {{value0}}')) : escHtml(i18nText('feature.spellcraft.pathWizard.psionicsNeed', null, '❌ Psionics 1+ required'))}</span>
                 </div>
             </div>
 
@@ -527,7 +530,9 @@ export async function renderPsion(el) {
                             const dv = dvMatch ? parseInt(dvMatch[1]) : 2;
                             const strainMatch = ex.match(/Strain (\d+)/);
                             const strain = strainMatch ? parseInt(strainMatch[1]) : 1;
-                            return `<option value="${i}" data-dv="${dv}" data-strain="${strain}">${escHtml(ex)}</option>`;
+                            const needs = art.exampleRequires?.[i];
+                            const locked = needs && !learnedTalents.includes(needs);
+                            return `<option value="${i}" data-dv="${dv}" data-strain="${strain}"${locked ? ' disabled' : ''}>${escHtml(ex)}</option>`;
                         }).join('');
                         return `
                             <div class="psion-art-item" data-art-id="${artId}" style="background:var(--bg3);border-radius:var(--radius);padding:0.2rem 0.5rem;border-inline-start:3px solid ${isLearned ? 'var(--blue)' : 'var(--text3)'};${isLearned ? '' : 'opacity:0.5;'}">
@@ -692,14 +697,16 @@ function performPsionicAction(char, artId, baseDv, strainCost, target, alternate
 
     // Mental Strain: pay what fits; each unpaid point is +2 Fatigue or +1 Harm (Stress).
     const mentalStrainMax = getMentalStrainMax(char);
-    const paid = payStrain(getMentalStrain(char), strainCost, mentalStrainMax);
+    const cost = psionicStrainCost(dv, strainCost);
+    const paid = payStrain(getMentalStrain(char), cost, mentalStrainMax);
     const notes = [];
+    if (cost === 0) notes.push(i18nText('feature.spellcraft.components.psionics.trivialFree', null, 'DV 2: no Mental Strain'));
     if (paid.unpaid > 0) {
         const choice = confirm(i18nText("feature.spellcraft.components.psionics.mentalStrainFullUnpaid", { value0: paid.unpaid, value2: paid.unpaid * 2, value3: paid.unpaid }, "Mental Strain is full. Unpaid Strain: {{value0}}.\n\nOK: take +{{value2}} Fatigue.\nCancel: take +{{value3}} Harm (Stress).")) ? 'fatigue' : 'harm';
-        const cost = unpaidCost(paid.unpaid, choice);
-        char.fatigue = (char.fatigue || 0) + cost.fatigue;
-        char.harm = (char.harm || 0) + cost.harm;
-        notes.push(cost.fatigue ? `Unpaid Strain: +${cost.fatigue} Fatigue` : `Unpaid Strain: +${cost.harm} Harm (Stress)`);
+        const spill = unpaidCost(paid.unpaid, choice);
+        char.fatigue = (char.fatigue || 0) + spill.fatigue;
+        char.harm = (char.harm || 0) + spill.harm;
+        notes.push(spill.fatigue ? `Unpaid Strain: +${spill.fatigue} Fatigue` : `Unpaid Strain: +${spill.harm} Harm (Stress)`);
     }
     char.mentalStrain = paid.strain;
     if (dv >= 4) {
@@ -711,13 +718,16 @@ function performPsionicAction(char, artId, baseDv, strainCost, target, alternate
     const rollResult = performRoll(pool, 0, dv);
     const resolved = outcomeOf(rollResult, dv);
     const success = resolved.outcome === 'clean' || resolved.outcome === 'sb';
-    const sb = rollResult.storyBeats || 0;
+    const strike = artId === 'psychicAssault' ? ASSAULT_STRIKES.find(st => st.dv === baseDv) : null;
+    const strikeSb = strike && !success ? strike.sbOnFail : 0;
+    const sb = (rollResult.storyBeats || 0) + strikeSb;
+    if (strike && success) notes.push(i18nText('feature.spellcraft.components.psionics.assaultHarm', { value0: strike.harm }, 'Harm {{value0}}, ignoring armor (a mindless target takes nothing)'));
     if (resolved.boons) char.boons = (char.boons || 0) + resolved.boons;
 
     // Build roll summary for VTT card
     const outcomeText = resolved.label;
     const rollSummary = `${attribute} + Psionics ${pool}d${penalty ? ' (−1 die, Fatigue)' : ''} vs DV ${dv}${alternate ? ' (alternate, +1)' : ''} → ${rollResult.successes} successes (rolled: ${rollResult.dice.join(', ')})`;
-    const costDetails = [`Mental Strain +${strainCost - paid.unpaid} (now ${char.mentalStrain}/${mentalStrainMax})`, ...notes, sb > 0 ? `🎲 ${sb} SB` : ''].filter(Boolean).join(' · ');
+    const costDetails = [`Mental Strain +${cost - paid.unpaid} (now ${char.mentalStrain}/${mentalStrainMax})`, ...notes, sb > 0 ? `🎲 ${sb} SB` : ''].filter(Boolean).join(' · ');
 
     // Build effect description based on chosen effect from dropdown
     // We don't have the effect text here, but we can try to get it from the selected option
@@ -755,7 +765,7 @@ function performPsionicAction(char, artId, baseDv, strainCost, target, alternate
             <div style="font-size:0.9rem;font-weight:500;">"${escHtml(art.label)}" on ${escHtml(target)}</div>
             <div style="font-size:0.75rem;color:var(--text2);">${detail}</div>
             <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.75rem;">
-                <span style="color:var(--blue);">🧠 Mental Strain +${strainCost - paid.unpaid}</span>
+                <span style="color:var(--blue);">🧠 Mental Strain +${cost - paid.unpaid}</span>
                 <span style="color:var(--text3);margin-inline-start:0.5rem;">(${char.mentalStrain}/${getMentalStrainMax(char)})</span>
                 ${sb > 0 ? `<span style="color:var(--gold);margin-inline-start:0.5rem;">🎲 ${sb} SB</span>` : ''}
             </div>
@@ -844,6 +854,19 @@ window.psionToggleTalent = function(talentId) {
 
     saveCharacter({ learnedTalents: char.learnedTalents, psionics: char.psionics });
     window.psionRefresh();
+};
+
+// ============================================================
+// REST
+// ============================================================
+
+window.psionRest = function(kind) {
+    const char = getCharacterData();
+    if (!char) return;
+    char.mentalStrain = restStrain(getMentalStrain(char), kind === 'full' ? 'full' : 'short', char.learnedTalents || []);
+    saveCharacter({ mentalStrain: char.mentalStrain });
+    window.psionRefresh();
+    showToast(i18nText("feature.spellcraft.components.psionics.mentalStrainValueValue", { value0: char.mentalStrain, value1: getMentalStrainMax(char) }, "Mental Strain: {{value0}}/{{value1}}"), 'info');
 };
 
 // ============================================================

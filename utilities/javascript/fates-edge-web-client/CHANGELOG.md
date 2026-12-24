@@ -2,6 +2,13 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-24 — Psion: assault strikes, free trivial work, rests
+
+- **Psion tab opens again.** It called the Psionics skill as a function after a number had taken its name, so the tab failed as it drew.
+- **Psychic Assault strikes**, as in the Psionics expansion: base (DV 3, 1 Strain, Harm 1), Spike (DV 4, 2 Strain, Harm 2, needs Mind Spike) and Lance (DV 5, 3 Strain, Harm 3, needs Psychic Lance). All ignore armor; the card says so and that a mindless target takes nothing. A strike you haven't learned is greyed out. The Spike adds 1 SB on a Partial or Miss, the Lance 2.
+- **DV 2 costs no Mental Strain**, for every Art. The examples say "no Strain".
+- **Short rest and Full rest buttons** on the Strain track: a short rest clears 1 (2 with Psychic Reservoir), a full rest clears all.
+
 ## 2026-12-24 — Light and Heavy ranged weapons
 
 - **Three ranged weight classes**, as in the SRD: **Light ranged** (Fast, Harm 1: throwing knives, hand crossbow, sling; Close +0d, Near +1d, no Far), **Medium ranged** (Standard, Harm 2: longbow, crossbow; unchanged, and existing sheets keep it) and **Heavy ranged** (Slow, Harm 3: heavy crossbow, arbalest; Set one turn, shoot the next; Near +1d, Far +3d; 4 XP at creation, like any Heavy weapon).

@@ -99,7 +99,7 @@ describe('witchcraft: the Three Prices', () => {
 import { summonerProfile, splitFocus, leashCapacity, boonFinesse, classForTl } from '../../js/features/spellcraft/summoning-rules.js';
 import { riteDv, riteTierRank, obligationCapacity, overflowFatigue } from '../../js/features/spellcraft/rite-rules.js';
 import { songDv, songPool, noteSong, markCorruption, bloomReset, tierNumber } from '../../js/features/spellcraft/cantor-rules.js';
-import { strainMax, payStrain, unpaidCost, psionicDv, fatiguePenalty } from '../../js/features/spellcraft/psionics-rules.js';
+import { strainMax, payStrain, unpaidCost, psionicDv, fatiguePenalty, psionicStrainCost, restStrain, availableStrikes } from '../../js/features/spellcraft/psionics-rules.js';
 
 describe('summoning: the Leash', () => {
     it('separates grade and slots, capped by Spirit', () => {
@@ -218,6 +218,22 @@ describe('psionics: Mental Strain', () => {
         assertEqual(psionicDv(3, true), 4);
         assertEqual(fatiguePenalty(2), 1);
         assertEqual(fatiguePenalty(1), 0);
+    });
+    it('charges no Strain at DV 2 and the listed cost above it', () => {
+        assertEqual(psionicStrainCost(2, 1), 0);
+        assertEqual(psionicStrainCost(3, 1), 1);
+        assertEqual(psionicStrainCost(5, 3), 3);
+    });
+    it('clears 1 Strain on a short rest (2 with Psychic Reservoir) and all on a full rest', () => {
+        assertEqual(restStrain(3, 'short'), 2);
+        assertEqual(restStrain(3, 'short', ['psychic-reservoir']), 1);
+        assertEqual(restStrain(0, 'short'), 0);
+        assertEqual(restStrain(4, 'full'), 0);
+    });
+    it('unlocks the Spike with Mind Spike and the Lance with Psychic Lance', () => {
+        assertEqual(availableStrikes([]).map(s => s.key).join(), 'base');
+        assertEqual(availableStrikes(['mind-spike']).map(s => s.harm).join(), '1,2');
+        assertEqual(availableStrikes(['mind-spike', 'psychic-lance']).at(-1).dv, 5);
     });
 });
 
