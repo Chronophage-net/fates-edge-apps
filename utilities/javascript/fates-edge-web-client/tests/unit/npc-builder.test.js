@@ -77,6 +77,7 @@ describe('SRD bestiary', () => {
         const track = adversaryTrack(vessk);
         assertEqual(track.resilienceMax, 8);
         assertEqual(track.phases, 2);
+        assertTrue(vessk.specials.some(s => s.name === 'Parley'));
         assertEqual(track.armorStep, 2);
         assertEqual(track.fatigueMax, 4);
         assertEqual(track.dealsHarm, 4);
