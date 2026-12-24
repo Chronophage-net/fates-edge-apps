@@ -42,7 +42,7 @@ import { vttStore } from '@core/vtt-store.js';
 import { q, qa } from './vtt-core.js';
 import { escHtml } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
-import { RANGE_BANDS, SKILL_ATTRIBUTES, actionsFor as ruleActionsFor, weaponAtRange, worsenPosition, defenseDv } from './combat-rules.js';
+import { aimStatus, consumeAim, RANGE_BANDS, SKILL_ATTRIBUTES, actionsFor as ruleActionsFor, weaponAtRange, worsenPosition, defenseDv } from './combat-rules.js';
 
 // Localised labels (keys under feature.vtt.combatActions.*).
 const L = (key, fallback, params = null) => i18nText(`feature.vtt.combatActions.${key}`, params, fallback);
@@ -75,6 +75,8 @@ function markUsed(charId, talentName) {
 /** Call this from the "Scene End" button so once-per-scene talents refresh. */
 export function resetCombatScene() {
     sceneUseCounts.clear();
+    aims.clear();
+    manualTargets.clear();
     showToast(i18nText("feature.vtt.combat-actions.combatActionsPerSceneTalentUsesReset", null, "⚔️ Combat Actions: per-scene talent uses reset."), 'info');
     renderCombatActions();
 }
@@ -143,9 +145,10 @@ async function getLiveTargets(selfName) {
     const combat = await getCombatModule();
     if (!combat || typeof combat.isTrackerOpen !== 'function') return [];
     try {
+        if (combat.getTrackerState()?.encounterId == null) return [];
         const list = typeof combat.getLiveCombatants === 'function' ? combat.getLiveCombatants() : [];
         const bare = name => String(name || '').replace(/^👤\s*/, '').trim().toLowerCase();
-        return list.filter(c => c.type !== 'player' && bare(c.name) !== bare(selfName));
+        return list.filter(c => c.type !== 'player' && c.status !== 'defeated' && bare(c.name) !== bare(selfName));
     } catch (e) {
         return [];
     }
@@ -176,6 +179,43 @@ async function syncRangeToTracker(selfName, targetName, bandKey) {
 // ============================================================
 
 let currentTargetName = '';
+let currentTargetId = '';
+const aims = new Map();
+const manualTargets = new Map();
+
+function aimContext(id) {
+    const tracker = combatModuleCache?.getTrackerState?.();
+    const encounter = tracker?.encounterId ?? null;
+    const aim = aims.get(id);
+    const round = encounter === null ? (aim?.turn ?? 0) : tracker.round;
+    const status = aimStatus(aim, encounter, round);
+    if (status === 'expired') aims.delete(id);
+    return { encounter, round, status };
+}
+
+function selectedTarget() {
+    const select = q('#combat-target-select');
+    return select?.selectedOptions[0]?.dataset.id || q('#aim-target')?.value.trim() || '';
+}
+
+export function resolveAim(weapon, result) {
+    const char = vttStore.getSelectedCharacter();
+    if (!char || !aims.has(char.id)) return '';
+    const { encounter, round } = aimContext(char.id);
+    const aim = aims.get(char.id);
+    if (!consumeAim(aims, char.id, encounter, round, selectedTarget(), weapon)) return '';
+    renderCombatActions();
+    return result.successes >= result.dv
+        ? L('aimHit', 'Aim vs {{name}} · base Harm 2 becomes 3 (4 with Strike Deeper).', { name: aim.name })
+        : L('aimUsed', 'Aim spent against {{name}}.', { name: aim.name });
+}
+
+if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('fe-combat-round', () => {
+        for (const id of aims.keys()) aimContext(id);
+        renderCombatActions();
+    });
+}
 let currentRangeKey = 'near';
 
 // ============================================================
@@ -209,11 +249,20 @@ async function renderForCharacter(container, char) {
     const activeTalents = combatTalents.filter(t => (t.activation || 'passive') !== 'passive');
 
     const targets = await getLiveTargets(char.name);
-    if (!targets.some(t => t.name === currentTargetName)) currentTargetName = targets[0]?.name || '';
-    const target = targets.find(t => t.name === currentTargetName);
+    const target = targets.find(t => String(t.id) === currentTargetId) || targets[0];
+    currentTargetId = target ? String(target.id) : '';
+    currentTargetName = target?.name || '';
+    const { encounter, status } = aimContext(char.id);
+    const aim = aims.get(char.id);
+    const manual = encounter === null;
+    const aimPanel = aim ? `<div role="status">🎯 ${escHtml(aim.name)} · ${escHtml(status === 'ready'
+        ? L('aimReady', 'Ready this turn · base Harm 2 becomes 3')
+        : L('aimWait', 'Ready next turn'))}
+        ${manual ? `<button class="btn btn-sm" id="aim-advance">${escHtml(status === 'ready' ? L('aimEnd', 'End turn') : L('aimNext', 'Start next turn'))}</button>` : ''}
+        </div>` : '';
 
     const targetOptions = targets.length
-        ? targets.map(t => `<option value="${escHtml(t.name)}" ${t.name === currentTargetName ? 'selected' : ''}>${escHtml(t.name)}${t.dealsHarm ? ` · Harm ${t.dealsHarm}` : ''}${t.status === 'defeated' ? ' · down' : ''}</option>`).join('')
+        ? targets.map(t => `<option data-id="${escHtml(String(t.id))}" value="${escHtml(t.name)}" ${t === target ? 'selected' : ''}>${escHtml(t.name)}${t.dealsHarm ? ` · Harm ${t.dealsHarm}` : ''}${t.status === 'defeated' ? ' · down' : ''}</option>`).join('')
         : `<option value="" data-i18n="feature.vtt.combat-actions.noLiveTargetsTheGMSTracker">No live targets (the GM's tracker isn't open)</option>`;
 
     const rangeChips = RANGE_BANDS.map(b => `
@@ -273,9 +322,11 @@ async function renderForCharacter(container, char) {
                 ${label(escHtml(L('targetAndRange', '📏 Target and range')))}
                 <div style="display:flex;gap:0.3rem;flex-wrap:wrap;align-items:center;">
                     <select id="combat-target-select" style="font-size:0.8rem;padding:0.15rem 0.4rem;" aria-label="Target" data-i18n-attr="aria-label:feature.vtt.combat-actions.target">${targetOptions}</select>
+                    ${manual && skills.ranged > 0 ? `<input id="aim-target" maxlength="80" aria-label="Aim target" placeholder="Visible target" value="${escHtml(manualTargets.get(char.id) || '')}">` : ''}
                     ${rangeChips}
                 </div>
             </div>
+            ${aimPanel}
             ${attackButtons ? `<div>${label(escHtml(L('attack', '⚔️ Attack')))}<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${attackButtons}</div></div>` : `<div style="color:var(--text3);font-size:0.8rem;">${escHtml(L('noCombatSkills', 'No Melee or Ranged rating yet.'))}</div>`}
             <div>${label(escHtml(L('actions', '🎯 Actions — 🎲 fills the roller, the rest are declared in chat')))}<div style="display:flex;gap:0.3rem;flex-wrap:wrap;">${actionButtons}</div></div>
             ${defenseHtml}
@@ -294,7 +345,14 @@ async function renderForCharacter(container, char) {
 function attachActionEvents(container, char) {
     const combatTalents = (char.talents || []).filter(isCombatTalent);
 
+    container.querySelector('#aim-target')?.addEventListener('input', e => manualTargets.set(char.id, e.target.value));
+    container.querySelector('#aim-advance')?.addEventListener('click', () => {
+        const aim = aims.get(char.id);
+        if (aim && aim.encounter === null) aim.turn++;
+        renderForCharacter(container, char);
+    });
     container.querySelector('#combat-target-select')?.addEventListener('change', (e) => {
+        currentTargetId = e.target.selectedOptions[0].dataset.id;
         currentTargetName = e.target.value;
         renderForCharacter(container, char);
     });
@@ -328,6 +386,17 @@ function attachActionEvents(container, char) {
         btn.addEventListener('click', () => {
             const action = actionsFor(char.skills || {}).find(a => a.id === btn.dataset.action);
             if (!action) return;
+            if (action.id === 'aim') {
+                const { encounter, round } = aimContext(char.id);
+                const target = selectedTarget();
+                const name = currentTargetName || target;
+                if (!target) return showToast(L('aimChoose', 'Choose a visible target first.'), 'warning');
+                if (aims.has(char.id)) return showToast(L('aimOnce', 'Aim is already pending.'), 'info');
+                aims.set(char.id, { target, name, encounter, round, turn: round });
+                declare(char, `🎯 ${char.name} — ${action.label} → ${name} (${action.costs}). ${action.effect}`);
+                renderForCharacter(container, char);
+                return;
+            }
             if (!action.roll) {
                 declare(char, `${action.icon} ${char.name || L('aCharacter', 'A character')} — ${action.label} (${action.costs}): ${action.effect}`);
                 return;

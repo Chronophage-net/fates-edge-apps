@@ -2,6 +2,10 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## Unreleased
+
+- **Aim (Ranged, Action)** — Choose a visible target. On your next turn, your first ranged attack against it raises base Harm 2 to 3. Strike Deeper still applies. Aim never stacks and expires on that attack, even on a miss, or at turn end.
+
 ## 2026-12-23 — Rules from the Tier II playtest
 
 - **Dice pool:** 12 dice at every Tier (was 8 / 9 / 10); each die past 12 is an automatic success. Talent dice and Assists now share one +3 limit. Weapon range dice stay separate.
