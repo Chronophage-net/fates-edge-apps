@@ -2,6 +2,13 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-24 — Psion Arts per the Psionics expansion
+
+- **Every Art's examples now match the book**: DV, Mental Strain and the Art's own SB, shown in the menu (for example "Deep memories: DV 5, Strain 1, +1 SB on Success, +2 SB on Partial/Miss"). Most Arts cost 1 Strain to activate whatever the DV; Clairvoyance and Precognition cost 1/2/3 at DV 3/4/5; protecting an ally with Mind Shield costs double.
+- **The Art's SB is added to the roll's** and named on the card. Before, only the dice made SB. Area Mind Shield also marks its 2 Fatigue.
+- Telepathy has a separate entry for a repeat surface read of the same target (DV 3, +1 SB on a Miss). Empathic Manipulation's "calm a crowd" was the wrong tier: swaying a crowd is Strong.
+- **Psion talents** offered when the data pack has none are the book's eleven, with its costs and effects. The old list had invented effects, wrong costs and Echo Dampener, which has no rules in any book.
+
 ## 2026-12-24 — Psion: assault strikes, free trivial work, rests
 
 - **Psion tab opens again.** It called the Psionics skill as a function after a number had taken its name, so the tab failed as it drew.
