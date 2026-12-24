@@ -3054,6 +3054,7 @@
     "vtt.vtt-connected.yourRoleIsNowValue": "Your role is now: {{value0}}",
     "vtt.vtt-connected.yourRoleIsNowValueValue": "Your role is now: {{value0}}{{value1}}",
     "vtt.vtt-connected.sceneEndedChat": "🌅 The scene ends: Boons drop to 2 and once-per-scene talents come back.",
+    "vtt.vtt-connected.sceneEndedByGm": "The GM ended the scene: Boons drop to 2 and once-per-scene talents are back.",
     "vtt.vtt-core.allowThisClientToControlMoreThan": "Allow this client to control more than one character at once",
     "vtt.vtt-core.create": "+ Create",
     "vtt.vtt-core.deselect": "Deselect",

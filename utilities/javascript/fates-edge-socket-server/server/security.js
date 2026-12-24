@@ -312,6 +312,9 @@ const STORY_AUTHORITY_EVENTS = new Set([
     // Voice table seating (who sits where, for positional voice audio):
     // arranging the table is the GM's call; everyone receives the layout.
     'voice-table',
+    // The GM ended the scene: every client trims its own Boons and brings
+    // back once-per-scene talents.
+    'scene-ended',
     'assistant-suggestion-created',
     'assistant-suggestion-resolved',
 ]);

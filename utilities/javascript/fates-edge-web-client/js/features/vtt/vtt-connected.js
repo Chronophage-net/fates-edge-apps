@@ -30,8 +30,9 @@ import { RANGE_BAND_OPTIONS, RANGE_BAND_LABEL_MAP } from '@features/characters/r
 import { showToast } from '@components/Toast.js';
 import { announce } from '@core/a11y-announce.js';
 import { escHtml } from '@core/utils.js';
-import { setShareStatus, shareOutcome, characterUpdates, getShareKey, charactersToShare, tableChanges } from '@core/share-status.js';
+import { setShareStatus, shareOutcome, characterUpdates, getShareKey, charactersToShare, tableChanges, tableRoster, fromRoom } from '@core/share-status.js';
 import { getMyStoredRole, isGmLikeRole, isReadOnlyRole } from '@core/feature-toggles.js';
+import { sceneEndChanges } from '@core/scene-end.js';
 import {
     isConnectedToServer,
     sendChatMessage,
@@ -780,7 +781,24 @@ function adoptTableChanges(data) {
     }
 }
 onWSEvent('state-updated', adoptTableChanges);
-onWSEvent('disconnected', () => lastShared.clear());
+onWSEvent('disconnected', () => { lastShared.clear(); roomRoster = null; });
+
+/** The room's characters as last received; null when not at a shared table. */
+let roomRoster = null;
+const currentRoster = () => tableRoster(roomRoster, getCharacters(), lastShared.keys());
+
+/**
+ * The GM ended the scene. Each player's sheet is on their own device, so each
+ * client applies it here; the change is then shared like any other edit.
+ */
+function onSceneEnded() {
+    if (isReadOnlyRole()) return;
+    for (const c of getCharacters()) updateCharacter(c.id, sceneEndChanges(c));
+    resetCombatScene();
+    if (container && !isDestroyed) vttStore.updateCharacters(currentRoster());
+    showToast(i18nText('feature.vtt.vtt-connected.sceneEndedByGm', null, 'The GM ended the scene: Boons drop to 2 and once-per-scene talents are back.'), 'info');
+}
+onWSEvent('scene-ended', onSceneEnded);
 
 /**
  * Send this device's characters to the table over the socket this browser
@@ -849,11 +867,9 @@ vttStore.subscribe('selectedCharacterIds', () => scheduleCharacterPush());
 // ============================================================
 
 function receiveCharacters(charArray) {
-    if (!Array.isArray(charArray) || charArray.length === 0) {
-        vttStore.updateCharacters([]);
-        return;
-    }
-    const normalized = charArray.map(c => ensureCharacterDefaults(c));
+    if (!Array.isArray(charArray)) return;
+    roomRoster = charArray.filter(c => c?.name).map(c => ensureCharacterDefaults(fromRoom(c)));
+    const normalized = currentRoster();
     vttStore.updateCharacters(normalized);
     renderVTTChars();
     const selected = vttStore.getSelectedCharacter();
@@ -919,9 +935,10 @@ function setupWebSocketSync() {
     initTtsNarration();
 
     syncTableToRoom();
+    // The room may have sent its roster before this page was open.
+    sendEvent({ type: 'sync-request' });
 
-    const chars = getCharacters();
-    vttStore.updateCharacters(chars);
+    vttStore.updateCharacters(currentRoster());
     vttStore.updateTimers(getState().timers || []);
 
     // ─── ROOM STATE ────────────────────────────────────
@@ -981,8 +998,8 @@ function setupWebSocketSync() {
         }
         if (charArray) {
             receiveCharacters(charArray);
+            showToast(i18nText("feature.vtt.vtt-connected.syncComplete", null, "📋 Sync complete."), 'info');
         }
-        showToast(i18nText("feature.vtt.vtt-connected.syncComplete", null, "📋 Sync complete."), 'info');
     };
     onWSEvent('sync-state', syncStateHandler);
     wsListeners.set('sync-state', syncStateHandler);
@@ -1494,8 +1511,7 @@ function setupWebSocketSync() {
         if (isDestroyed) return;
         const state = getState();
         syncTableToRoom();
-        const chars = getCharacters();
-        vttStore.updateCharacters(chars);
+        vttStore.updateCharacters(currentRoster());
         vttStore.updateTimers(state.timers || []);
         vttStore.setConnectionStatus('connected');
         showToast(i18nText("feature.vtt.vtt-connected.reconnectedToServer", null, "Reconnected to server!"), 'success');
@@ -1777,8 +1793,7 @@ function attachEvents() {
             case 'chat-send-btn': e.preventDefault(); handleSendMessage(); break;
             case 'vtt-clear-chat': clearChatHistory?.(); vttStore.clearChat(); showToast(i18nText("feature.vtt.vtt-connected.chatCleared", null, "Chat cleared."), 'success'); break;
             case 'vtt-refresh-btn': {
-                const chars = getCharacters();
-                vttStore.updateCharacters(chars);
+                vttStore.updateCharacters(currentRoster());
                 vttStore.updateTimers(getState().timers || []);
                 populateChatRecipients();
                 showToast(i18nText("feature.vtt.vtt-connected.vttRefreshed", null, "VTT refreshed."), 'info');
@@ -1805,7 +1820,7 @@ function attachEvents() {
                     (getState().characters || []).forEach(c => { if (c.boons > 2) c.boons = 2; });
                     saveState();
                 }).finally(() => {
-                    vttStore.updateCharacters(getCharacters());
+                    vttStore.updateCharacters(currentRoster());
                     resetCombatScene();
                     syncTableToRoom();
                     sendMessage(i18nText('feature.vtt.vtt-connected.sceneEndedChat', null, '🌅 The scene ends: Boons drop to 2 and once-per-scene talents come back.'), 'System', 'all');
@@ -2246,8 +2261,7 @@ export function render(el) {
     updateSceneStatusUI();
     renderMiniTracker();
 
-    const chars = getCharacters();
-    vttStore.updateCharacters(chars);
+    vttStore.updateCharacters(currentRoster());
     vttStore.updateTimers(getState().timers || []);
     vttStore.setConnectionStatus(isConnected ? 'connected' : 'local');
 
@@ -2285,8 +2299,7 @@ export function render(el) {
             presenceInterval = null;
             return;
         }
-        const chars = getCharacters();
-        vttStore.updateCharacters(chars);
+        vttStore.updateCharacters(currentRoster());
         vttStore.updateTimers(getState().timers || []);
         renderMiniTracker();
     }, VTT_CONFIG.presenceUpdateInterval);

@@ -1116,6 +1116,8 @@ function setupSocketIO(io, appConfig) {
             // Voice table seating for positional voice audio (GM-side only;
             // see security.js STORY_AUTHORITY_EVENTS).
             'voice-table',
+            // End of scene (GM-side only); each client updates its own sheets.
+            'scene-ended',
             // Effect callouts (see security.js's STORY_AUTHORITY_EVENTS and
             // the schema note in the web client's DATA_SCHEMA.md). Effect is
             // a NARRATIVE quantity in Fate's Edge -- Scale mismatch moves

@@ -96,9 +96,9 @@ function applyStateUpdate(room, client, data, roomApi) {
 
     if (gm && whole && chars.length) {
         // The GM's roster replaces the room's, except that characters a
-        // player has claimed stay (the GM's local list may not have them),
-        // and every surviving record keeps its claim.
-        const claimed = roomApi.getCharacters(room).filter(c => c && c.ownerId);
+        // player has claimed or is sharing stay (the GM's local list may not
+        // have them), and every surviving record keeps its claim.
+        const claimed = roomApi.getCharacters(room).filter(c => c && (c.ownerId || roomApi.isSharedByPlayer(room, c.name)));
         const incomingKeys = new Set(chars.map(c => c.name.toLowerCase()));
         const next = chars.map(c => {
             const prev = roomApi.getCharacter(room, c.name);
@@ -124,7 +124,9 @@ function applyStateUpdate(room, client, data, roomApi) {
     if (!result.accepted.length && !result.timersChanged) return result;
     const payload = { timestamp: Date.now() };
     if (result.accepted.length) {
-        payload.characters = result.accepted.map(n => roomApi.getCharacter(room, n)).filter(Boolean);
+        // The whole roster, as 'character-share' sends it: clients replace
+        // their copy with this list.
+        payload.characters = roomApi.getCharacters(room);
     }
     if (result.timersChanged) payload.timers = getTableTimers(room);
     result.payload = payload;

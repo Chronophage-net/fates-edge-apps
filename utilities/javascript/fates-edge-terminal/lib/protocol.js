@@ -59,7 +59,7 @@ function timerView(t) {
 const QUIET_EVENTS = new Set([
     'pong', 'whiteboard-update', 'whiteboard-ping', 'character-select', 'voice-offer', 'voice-answer',
     'voice-ice-candidate', 'voice-status', 'voice-table', 'media_recording', 'operation', 'operation_ack',
-    'combat-status-update', 'scene-status-update', 'event', 'deck-history-cleared', 'mixer-state',
+    'combat-status-update', 'scene-status-update', 'scene-ended', 'event', 'deck-history-cleared', 'mixer-state',
     'assistant-suggestion', 'assistant-suggestions', 'side-tasks', 'side-task-updated',
 ]);
 
