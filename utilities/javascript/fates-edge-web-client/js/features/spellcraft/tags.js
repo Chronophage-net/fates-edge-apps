@@ -56,7 +56,7 @@ export const TAGS = [
     // ── Kinetic ───────────────────────────────────────────────
     T('FORCE', 'Kinetic', 'Threadweaver', 'Pushes, pulls, or strikes with invisible pressure. A door may slam; a weapon may fly from a hand.'),
     T('AREA', 'Kinetic', 'SRD', 'Expands the effect to a zone: everyone within Near is affected, friend or foe.'),
-    T('STRIKE', 'Kinetic', 'SRD', 'Focuses the spell on a single target. Stacks: [FATE][STRIKE][STRIKE] is DV 4.'),
+    T('STRIKE', 'Kinetic', 'SRD', 'An attack on one target. Each copy adds 1 Harm to a physical element\'s Harm 1: [FIRE][STRIKE] is Harm 2 at DV 3. With a metaphysical element each copy deals 1 Harm through mundane armor: [FATE][STRIKE][STRIKE] is Harm 2 at DV 4.'),
     T('WALL', 'Kinetic', 'Threadweaver', 'Creates a barrier of force, element, or illusion. A wall may block, hide, or fall.'),
     T('BIND', 'Kinetic', 'SRD', 'Restrains a target with roots, ropes, or invisible chains. Temporary.'),
     T('DISPEL', 'Kinetic', 'SRD', 'End an ongoing magical effect or construct.'),
@@ -163,6 +163,39 @@ export const DANGEROUS_TAGS = new Set(TAGS.filter(t => t.cost === 2).map(t => t.
 /** SRD: DV = 1 + the sum of tag costs. */
 export function spellDV(tags = []) {
     return 1 + tags.reduce((sum, tag) => sum + tagCost(tag), 0);
+}
+
+// SRD Magic System, Harm from Spells. The four physical elements (and the
+// Threadweaver's Weave elementals, which are forms of them) deal Harm 1 on
+// their own; the four metaphysical ones deal none, so only their [STRIKE]s
+// hurt, and that Harm ignores mundane armor.
+export const PHYSICAL_ELEMENTS = new Set(['AIR', 'FIRE', 'EARTH', 'WATER', 'BURNING', 'FREEZING', 'STORM', 'STONE', 'WAVE', 'WIND']);
+export const METAPHYSICAL_ELEMENTS = new Set(['FORTUNE', 'LIFE', 'FATE', 'DEATH']);
+const isElement = t => PHYSICAL_ELEMENTS.has(t) || METAPHYSICAL_ELEMENTS.has(t);
+
+/**
+ * What a spell is at the table (SRD 10, Cantrip and Harm from Spells):
+ * - a cantrip is one tag alone, an element or [HEAL]: DV 2, 1 action;
+ * - Harm: 1 from a physical element, +1 per [STRIKE]; with only metaphysical
+ *   elements, 1 per [STRIKE], ignoring mundane armor;
+ * - actions: 2 (Weave + Cast), 1 for a cantrip, 1 with Battlemage when the
+ *   only effect tags are [STRIKE].
+ * `harm` is what the spell deals if it is meant to hurt (a cantrip may shape
+ * its element instead); 0 when it cannot hurt.
+ * @param {string[]} tags
+ * @param {{battlemage?: boolean}} [opts]
+ */
+export function spellProfile(tags = [], { battlemage = false } = {}) {
+    const names = tags.map(canonicalTag);
+    const cantrip = names.length === 1 && (isElement(names[0]) || names[0] === 'HEAL');
+    const effects = names.filter(t => !isElement(t));
+    const strikes = names.filter(t => t === 'STRIKE').length;
+    const physical = names.some(t => PHYSICAL_ELEMENTS.has(t));
+    const metaphysical = names.some(t => METAPHYSICAL_ELEMENTS.has(t));
+    const harm = physical ? 1 + strikes : metaphysical ? strikes : 0;
+    const strikeOnly = effects.length > 0 && effects.every(t => t === 'STRIKE');
+    const actions = cantrip || (battlemage && strikeOnly) ? 1 : 2;
+    return { cantrip, actions, harm, ignoresArmor: !physical && metaphysical && strikes > 0, strikeOnly, dv: spellDV(names) };
 }
 
 export function tagColor(tag) {

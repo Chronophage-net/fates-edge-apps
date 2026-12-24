@@ -26,8 +26,9 @@ import { showToast } from '@components/Toast.js';
 import { escHtml, generateId } from '@core/utils.js';
 import { getState } from '@core/state.js';
 import { performRoll } from '@core/dice.js';
-import { TAGS, TAG_FAMILIES, canonicalTag } from '../tags.js';
-import { canFreeCast } from '../path-requirements.js';
+import { TAGS, TAG_FAMILIES, canonicalTag, spellProfile, PHYSICAL_ELEMENTS, METAPHYSICAL_ELEMENTS } from '../tags.js';
+import { canFreeCast, hasTalent } from '../path-requirements.js';
+import { armorStep } from '@features/encounters/resolution.js';
 import { callArgs } from '@core/inline-actions.js';
 
 // ============================================================
@@ -189,7 +190,8 @@ function renderMagicPathReferenceHtml(highlightLabel) {
 // SRD example spells (appendix: Example Spells) and Weave templates whose tags
 // are all rules tags. DVs follow from the tags: 1 + the sum of tag costs.
 const SPELL_TEMPLATES = [
-    { name: '🔥 Spark (Cantrip)', tags: ['FIRE', 'STRIKE'], description: 'Ranged Harm 1 (fire) to one target within Near.' },
+    { name: '🔥 Spark (Cantrip)', tags: ['FIRE'], description: 'Ranged Harm 1 (fire) to one target within Near. One action.' },
+    { name: '🔥 Firebolt', tags: ['FIRE', 'STRIKE'], description: 'Ranged Harm 2 (fire) to one target within Near. One action with Battlemage.' },
     { name: '💧 Minor Illusion', tags: ['WATER', 'VEIL'], description: 'A simple sound or image within Near for one exchange.' },
     { name: '💨 Gust', tags: ['AIR', 'PASSAGE'], description: 'Push one object or creature your size or smaller one band back.' },
     { name: '🛡️ Ember Cloak', tags: ['FIRE', 'DEFEND'], description: '+1 die to Defend rolls against cold or melee attacks for the scene.' },
@@ -197,7 +199,7 @@ const SPELL_TEMPLATES = [
     { name: '🌿 Healing Mist', tags: ['WATER', 'HEAL', 'AREA'], description: 'All allies in Close clear 1 Fatigue.' },
     { name: '🪨 Stone Shield', tags: ['EARTH', 'BARRIER'], description: 'A stone wall with Integrity Timer [4] that blocks movement.' },
     { name: '🌀 Shadow Step', tags: ['AIR', 'FOLD'], description: 'Teleport self within Near range (dangerous tag).' },
-    { name: '⚡ Fate\'s Rebuke', tags: ['FATE', 'STRIKE', 'STRIKE'], description: 'Ranged Harm 2 (psychic); ignores non-magical armor.' },
+    { name: '⚡ Fate\'s Rebuke', tags: ['FATE', 'STRIKE', 'STRIKE'], description: 'Ranged Harm 2 (psychic). Metaphysical Harm ignores mundane armor.' },
     { name: '😴 Sleep', tags: ['DEATH', 'COMMAND'], description: 'One target within Near falls into a natural sleep.' },
     { name: '❄️ Frost Grasp', tags: ['FREEZING', 'BIND'], description: 'Ice encases a target, holding them in place.' },
     { name: '🌩️ Storm Bolt', tags: ['STORM', 'STRIKE', 'AREA'], description: 'A crackling bolt that arcs through a zone.' },
@@ -217,7 +219,7 @@ const TAG_HINTS = {
     'WIND': 'Pair with Leap for a jump, or with Force for a gust.',
     'FORCE': 'The foundation of telekinesis. Pairs with almost anything.',
     'AREA': 'Makes a spell affect a zone. Costs more DV but affects multiple targets.',
-    'STRIKE': 'Focused single-target damage. Pairs with elemental tags.',
+    'STRIKE': 'One target, +1 Harm per copy. A physical element alone deals Harm 1; Battlemage casts a [STRIKE]-only spell in one action.',
     'WALL': 'Creates a barrier. Pairs with Stone, Force, or even Shadow.',
     'BIND': 'Restrains a target. Pairs with Freezing, Stone, or Fear.',
     'DISPEL': 'Counters magic. Pair with Counter for a reactive dispel.',
@@ -254,7 +256,11 @@ function calculatorAddTag(tag) {
         showToast(i18nText("feature.spellcraft.components.calculator.unknownTagValueCheckTheLexicon", { value0: tag }, "Unknown tag: \"{{value0}}\" — check the lexicon."), 'warning');
         return;
     }
-    if (activeTags.includes(upper)) {
+    // An element appears once; an effect tag may repeat to stack (SRD 11:
+    // [FATE][STRIKE][STRIKE]), up to three copies.
+    const copies = activeTags.filter(t => t === upper).length;
+    const element = PHYSICAL_ELEMENTS.has(upper) || METAPHYSICAL_ELEMENTS.has(upper);
+    if (copies && (element || copies >= 3)) {
         showToast(i18nText("feature.spellcraft.components.calculator.valueAlreadyAdded", { value0: tag }, "\"{{value0}}\" already added."), 'info');
         return;
     }
@@ -265,7 +271,9 @@ function calculatorAddTag(tag) {
 }
 
 function calculatorRemoveTag(tag) {
-    activeTags = activeTags.filter(t => t !== tag);
+    // Remove one copy, so a stacked [STRIKE][STRIKE] loses one at a time.
+    const at = activeTags.lastIndexOf(tag);
+    if (at >= 0) activeTags.splice(at, 1);
     updateResult();
     calculatorClearHint();
 }
@@ -1004,6 +1012,14 @@ function updateResult() {
     const riskColor = overCeiling ? 'var(--red)' : !odds ? 'var(--text2)' : odds.success >= 0.6 ? 'var(--green)' : odds.success >= 0.35 ? 'var(--orange)' : 'var(--red)';
     const riskLevel = odds ? `${Math.round(odds.success * 100)}% to succeed (${pool} dice)` : 'Choose a caster to see the odds';
     const riskDesc = 'Backlash on a Partial or Miss, or a success showing two 1s.';
+    const profile = spellProfile(activeTags, { battlemage: !!caster && hasTalent(caster, 'battlemage') });
+    // Armor whose Step is higher than Body worsens Position on magic rolls.
+    const armorHeavy = !!caster && armorStep(caster.armorType) > (Number(caster.body) || 1);
+    const timing = profile.cantrip ? 'Cantrip · 1 action' : profile.actions === 1 ? '1 action (Battlemage)' : '2 actions (Weave + Cast)';
+    const harmText = profile.harm
+        ? `Harm ${profile.harm}${profile.ignoresArmor ? ' · ignores mundane armor' : ''}${profile.cantrip ? ' if it hurts; or shape its element' : ''}`
+        : profile.cantrip && canonicalTag(activeTags[0]) === 'HEAL' ? 'Removes 1 Fatigue (Touch)'
+        : profile.cantrip ? 'No Harm: bends the odds (Position, +1 SB, a bad break)' : '';
 
     // Spell preview
     const spellName = activeTags.join(' ');
@@ -1023,11 +1039,14 @@ function updateResult() {
                 ${unknownTags.length ? `<span style="color:var(--red);"> ⚠️ Unknown: ${unknownTags.join(', ')}</span>` : ''}
             </div>
             <div style="display:flex;gap:0.4rem;flex-wrap:wrap;font-size:0.7rem;border-top:1px solid var(--border);padding-top:0.1rem;margin-top:0.1rem;">
+                <span>⏱️ ${escHtml(timing)}</span>
+                ${harmText ? `<span>⚔️ ${escHtml(harmText)}</span>` : ''}
                 <span>📊 Tags: ${activeTags.length}</span>
                 <span>📐 Modifiers: +${totalMod}</span>
                 <span style="color:${riskColor};">🎲 ${riskLevel}</span>
                 <span style="font-size:0.6rem;color:var(--text3);">${riskDesc}</span>
             </div>
+            ${armorHeavy ? `<div style="font-size:0.7rem;color:var(--orange);">🛡️ Armor heavier than Body: this roll is one Position step worse.</div>` : ''}
             ${overCeiling ? `<div style="font-size:0.7rem;color:var(--red);font-weight:600;">⚠️ DV ${dv} is past the standard ladder. DV 6–8 is open only to a Tier IV+ caster at the ceiling of the craft.</div>` : ''}
         </div>
     `;

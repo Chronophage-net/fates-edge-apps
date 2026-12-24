@@ -2,6 +2,18 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-23 — Cantrips, spell Harm and Rite tiers
+
+- The **TAGS calculator** follows the rules' balance pass:
+  - One element alone, or `[HEAL]`, is a **cantrip**: DV 2, one action. The result shows the action count (2 for Weave + Cast, 1 for a cantrip).
+  - **Harm** is shown: 1 from a physical element, +1 per `[STRIKE]`. A metaphysical element deals only its `[STRIKE]`s, and the result notes that this Harm ignores mundane armor.
+  - Effect tags can be added more than once (up to three copies) to stack, as in `[FATE][STRIKE][STRIKE]`. Clicking a tag removes one copy.
+  - A caster with **Battlemage** sees a `[STRIKE]`-only spell as one action.
+  - A caster whose armor Step is higher than their Body sees a warning that the roll is one Position step worse.
+  - Templates: **Spark** is now the `[FIRE]` cantrip; **Firebolt** (`[FIRE][STRIKE]`, Harm 2) is new.
+- **Rites:** Standard Rites need Tier II, as High Rites need Tier III. The Learn button locks and explains which Tier is needed.
+- **Data:** the new Battlemage talent ships with the SRD talents; the SRD pages carry the new rules text.
+
 ## 2026-12-23 — Learning a Rite follows the path
 
 - The **Learn** button on an unlearned Rite now prices it by path and tier. It no longer uses an XP figure from the patron data, which no longer carries one.

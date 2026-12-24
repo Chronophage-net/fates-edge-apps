@@ -1,0 +1,21 @@
+{
+  "id": "battlemage",
+  "name": "Battlemage",
+  "cost": 4,
+  "tier": "major",
+  "activation": "passive",
+  "category": "general",
+  "tags": [
+    "passive",
+    "general",
+    "strike",
+    "speed"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "Spellcraft, Arcana 2",
+  "effect": "Passive. A spell whose only effect tags are [STRIKE] can be woven and cast as one action. [FIRE][STRIKE] (Harm 2, DV 3) becomes a single action; a spell with [AREA] or any other effect tag still takes two.",
+  "effects": [],
+  "description": "Passive. A spell whose only effect tags are [STRIKE] can be woven and cast as one action. [FIRE][STRIKE] (Harm 2, DV 3) becomes a single action; a spell with [AREA] or any other effect tag still takes two.",
+  "source": "players-guide-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

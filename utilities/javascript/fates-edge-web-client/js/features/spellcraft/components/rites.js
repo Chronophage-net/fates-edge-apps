@@ -41,7 +41,7 @@ import { getState, saveState, getCharacter, updateCharacter } from '@core/state.
 import { showToast } from '@components/Toast.js';
 import { escHtml, getTierFromXp } from '@core/utils.js';
 import patrons from '@features/patrons/index.js';
-import { riteDv, obligationCapacity, overflowFatigue, runekeeperRiteXp, runekeeperWritingTime,
+import { riteDv, riteMinimumTier, obligationCapacity, overflowFatigue, runekeeperRiteXp, runekeeperWritingTime,
     invokerStudy, isFreeLowRite, studyResult } from '../rite-rules.js';
 import { performRoll } from '@core/dice.js';
 import { callArgs } from '@core/inline-actions.js';
@@ -803,7 +803,8 @@ function renderRiteItem(rite, patronId, idx, isInvoker, characterId, char, isFir
     const crackMinimum = isHighTier ? 3 : 2;
     const crackCostPreview = Math.max(baseObligationCost * 2, crackMinimum);
 
-    const tierLocked = isHighTier && !isKnown && !meetsTierRequirement(char, 'III');
+    const minTier = riteMinimumTier(tier);
+    const tierLocked = !isKnown && !meetsTierRequirement(char, minTier);
     const charTierDisplay = getCharacterTier(char);
 
     let detailsHtml = '';
@@ -833,8 +834,8 @@ function renderRiteItem(rite, patronId, idx, isInvoker, characterId, char, isFir
                         📡
                     </button>
                     ${tierLocked ? `
-                        <span style="font-size:0.65rem;color:var(--red);" title="High Rites require Tier III or higher" data-i18n-attr="title:feature.spellcraft.components.rites.highRitesRequireTierIIIOrHigher">
-                            🔒 Requires Tier III (currently Tier ${escHtml(charTierDisplay)})
+                        <span style="font-size:0.65rem;color:var(--red);" title="${escHtml(i18nText('feature.spellcraft.components.rites.riteTierLockTitle', null, 'Standard Rites require Tier II; High Rites require Tier III'))}">
+                            🔒 ${escHtml(i18nText('feature.spellcraft.components.rites.requiresTierValue', { value0: minTier, value1: charTierDisplay }, 'Requires Tier {{value0}} (currently Tier {{value1}})'))}
                         </span>
                     ` : !isKnown ? `
                         <button class="btn btn-xs btn-gold" data-call="learnRite" data-args="${callArgs(String(patronId), (idx), String(characterId))}" title="${escHtml(terms.path === 'invoker' && !terms.free ? 'Study this Rite in downtime: no XP, then roll Wits + Lore' : 'Add this Rite to your known Rites')}">
@@ -1138,10 +1139,11 @@ window.learnRite = function(patronId, riteIndex, characterId = 'default-characte
         return;
     }
 
-    // RULES FIX: High Rites require Tier III+.
+    // Standard Rites require Tier II and High Rites Tier III, on either path.
     const riteTier = safeString(rite.tier || '');
-    if (riteTier.toLowerCase() === 'high' && !meetsTierRequirement(char, 'III')) {
-        showToast(i18nText("feature.spellcraft.components.rites.valueIsAHighRiteAndRequires", { value0: riteName, value1: getCharacterTier(char) }, "\"{{value0}}\" is a High Rite and requires Tier III (you're Tier {{value1}})."), 'error');
+    const needed = riteMinimumTier(riteTier);
+    if (!meetsTierRequirement(char, needed)) {
+        showToast(i18nText("feature.spellcraft.components.rites.riteNeedsTierValue", { value0: riteName, value1: needed, value2: getCharacterTier(char) }, "\"{{value0}}\" requires Tier {{value1}} (you're Tier {{value2}})."), 'error');
         return;
     }
 
