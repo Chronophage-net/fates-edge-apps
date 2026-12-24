@@ -40,10 +40,10 @@ import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState, getCharacter } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
 import { escHtml, getTierFromXp } from '@core/utils.js';
-import patrons from '@features/patrons/index.js';
+import patrons, { loadRivalries, cachedRivalries, rivalriesFor, patronNameMatcher } from '@features/patrons/index.js';
 import { markObligation } from '../mark-obligation.js';
 import { riteDv, riteMinimumTier, obligationCapacity, runekeeperRiteXp, runekeeperWritingTime,
-    invokerStudy, isFreeLowRite, studyResult } from '../rite-rules.js';
+    invokerStudy, isFreeLowRite, studyResult, invokerRiteCost } from '../rite-rules.js';
 import { performRoll } from '@core/dice.js';
 import { callArgs } from '@core/inline-actions.js';
 
@@ -408,8 +408,9 @@ function buildRiteCardHtml(riteName, patronName, patronIcon, effect, costDetails
 export async function renderRites(el, patronIds, characterId, options = {}) {
     if (!el) return;
 
-    // Ensure patron data is loaded
+    // Ensure patron data is loaded, and the rivalry table for rival Symbols
     await loadPatronData();
+    await loadRivalries();
 
     // Normalize IDs: convert underscores to hyphens and lowercase
     const normalizeId = (id) => id.replace(/_/g, '-').toLowerCase();
@@ -755,6 +756,66 @@ function renderSinglePatronRites(patronData, characterId, charName, allPatronIds
 // RENDER A SINGLE RITE
 // ============================================================
 
+// ─── Invoker costs (SRD Rites and Invokers) ──────────────────────
+// A displayed Symbol, repeat invocations of a Patron in one scene, four or
+// more Symbols, and rival Symbols all change what a Rite costs. The counts
+// live in char.sceneFlags, which New Scene clears.
+
+function carriesRivalSymbol(state, char, patronId) {
+    const data = cachedRivalries();
+    if (!data?.pairs?.length) return false;
+    const me = findPatronData(state, patronId);
+    if (!me) return false;
+    const rivalNames = rivalriesFor(me, data).map(r => r.rival);
+    if (!rivalNames.length) return false;
+    return (char.symbols || []).some(other => {
+        if (other === patronId) return false;
+        const theirs = findPatronData(state, other);
+        if (!theirs) return false;
+        const matches = patronNameMatcher(theirs);
+        return rivalNames.some(name => matches(name));
+    });
+}
+
+function invokerCost(state, char, patronId, rite, crack = false) {
+    const flags = char.sceneFlags || {};
+    return invokerRiteCost({
+        listedCost: parseRiteBaseObligationCost(rite),
+        tier: rite.tier,
+        spirit: char.spirit,
+        priorThisScene: (flags.invocations || {})[patronId] || 0,
+        ritualThisScene: !!flags.invokerRitual,
+        symbolCount: (char.symbols || []).length,
+        rivalCarried: carriesRivalSymbol(state, char, patronId),
+        crack,
+    });
+}
+
+function noteInvocation(char, patronId, ritual) {
+    if (!char.sceneFlags) char.sceneFlags = {};
+    if (!char.sceneFlags.invocations) char.sceneFlags.invocations = {};
+    char.sceneFlags.invocations[patronId] = (char.sceneFlags.invocations[patronId] || 0) + 1;
+    if (ritual) char.sceneFlags.invokerRitual = true;
+    saveState();
+}
+
+function costBreakdown(parts) {
+    const label = {
+        symbol: amount => i18nText('feature.spellcraft.components.rites.costSymbolShown', { value0: amount }, 'Symbol shown: {{value0}}'),
+        repeat: amount => i18nText('feature.spellcraft.components.rites.costRepeat', { value0: amount }, 'again this scene: +{{value0}}'),
+        many: () => i18nText('feature.spellcraft.components.rites.costFourSymbols', null, 'four or more Symbols: +1'),
+        rival: () => i18nText('feature.spellcraft.components.rites.costRivalSymbol', null, 'rival Symbol carried: +1'),
+        crack: amount => i18nText('feature.spellcraft.components.rites.costCrack', { value0: amount }, 'Crack the Seal: {{value0}}'),
+    };
+    return parts.map(p => label[p.key]?.(p.amount)).filter(Boolean).join(' · ');
+}
+
+function blockedByCompromisedSymbol(char, patronId) {
+    if (char.magicPath !== 'invoker' || !(char.compromisedSymbols || []).includes(patronId)) return false;
+    showToast(i18nText('feature.spellcraft.components.rites.compromisedSymbolCannotInvoke', null, 'A Compromised Symbol cannot invoke Rites. Restore it first.'), 'error');
+    return true;
+}
+
 function renderRiteItem(rite, patronId, idx, isInvoker, characterId, char, isFirstInTier = false, rites = []) {
     const riteId = `${patronId}-rite-${idx}`;
     const name = safeString(rite.name);
@@ -782,10 +843,12 @@ function renderRiteItem(rite, patronId, idx, isInvoker, characterId, char, isFir
 
     const canCrackSeal = isInvoker && isKnown;
 
-    const baseObligationCost = parseRiteBaseObligationCost(rite);
-    const isHighTier = tier.toLowerCase() === 'high';
-    const crackMinimum = isHighTier ? 3 : 2;
-    const crackCostPreview = Math.max(baseObligationCost * 2, crackMinimum);
+    const invokerPreview = isInvoker && char ? invokerCost(getState(), char, patronId, rite) : null;
+    const baseObligationCost = invokerPreview ? invokerPreview.obligation : parseRiteBaseObligationCost(rite);
+    const previewDv = invokerPreview ? invokerPreview.dv : riteDv(baseObligationCost, char?.spirit, tier);
+    const crackCostPreview = isInvoker && char
+        ? invokerCost(getState(), char, patronId, rite, true).obligation
+        : Math.max(parseRiteBaseObligationCost(rite) * 2, tier.toLowerCase() === 'high' ? 3 : 2);
 
     const minTier = riteMinimumTier(tier);
     const tierLocked = !isKnown && !meetsTierRequirement(char, minTier);
@@ -826,8 +889,8 @@ function renderRiteItem(rite, patronId, idx, isInvoker, characterId, char, isFir
                             ${escHtml(learnLabel(terms))}
                         </button>
                     ` : `
-                        <button class="btn btn-xs btn-gold" data-call="invokeRite" data-args="${callArgs(String(patronId), (idx), String(characterId))}" title="Invoke this rite normally, paying its listed Obligation cost, and send a card to the VTT">
-                            🔮 Invoke (+${baseObligationCost} Obligation · DV ${riteDv(baseObligationCost, char?.spirit, tier)})
+                        <button class="btn btn-xs btn-gold" data-call="invokeRite" data-args="${callArgs(String(patronId), (idx), String(characterId))}" title="${escHtml(invokerPreview ? costBreakdown(invokerPreview.parts) : 'Invoke this rite normally, paying its listed Obligation cost, and send a card to the VTT')}">
+                            🔮 Invoke (+${baseObligationCost} Obligation · DV ${previewDv})
                         </button>
                         ${canCrackSeal ? `
                             <button class="btn btn-xs btn-danger" data-call="crackTheSeal" data-args="${callArgs(String(patronId), (idx), String(characterId))}" title="Invoke instantly at double the rite's Obligation cost (min +2, or +3 for High Rites)">
@@ -1223,18 +1286,23 @@ window.invokeRite = function(patronId, riteIndex, characterId = 'default-charact
     }
 
     if (blockedByOverflow(char, characterId)) return;
-    const baseCost = parseRiteBaseObligationCost(rite);
+    if (blockedByCompromisedSymbol(char, patronId)) return;
+    const isInvoker = char.magicPath === 'invoker';
+    const invoker = isInvoker ? invokerCost(state, char, patronId, rite) : null;
+    const baseCost = invoker ? invoker.obligation : parseRiteBaseObligationCost(rite);
+    const breakdown = invoker ? costBreakdown(invoker.parts) : '';
     const currentObligation = getPatronObligation(characterId, patronId);
     const newObligation = currentObligation + baseCost;
     const actionText = safeString(rite.action || '');
-    const dv = riteDv(baseCost, char.spirit, rite.tier);
+    const dv = invoker ? invoker.dv : riteDv(baseCost, char.spirit, rite.tier);
 
-    if (!confirm(i18nText("feature.spellcraft.components.rites.invokeValueValueCostValueObligationTotal", { value0: riteName, value1: actionText ? ` (${actionText})` : '', value2: baseCost, value3: currentObligation, value4: newObligation }, "Invoke \"{{value0}}\"{{value1}}?\n\nCost: +{{value2}} Obligation (total: {{value3}} → {{value4}})."))) return;
+    if (!confirm(i18nText("feature.spellcraft.components.rites.invokeValueValueCostValueObligationTotal", { value0: riteName, value1: actionText ? ` (${actionText})` : '', value2: baseCost, value3: currentObligation, value4: newObligation }, "Invoke \"{{value0}}\"{{value1}}?\n\nCost: +{{value2}} Obligation (total: {{value3}} → {{value4}}).") + (breakdown ? `\n${breakdown}` : ''))) return;
 
     const marked = markObligation(char, characterId, patronId, baseCost);
+    if (isInvoker) noteInvocation(char, patronId, true);
     savePatronData();
 
-    const costDetails = `Obligation +${baseCost} (now ${newObligation}) · ${marked.note} · If it calls for a roll: Attribute + Lore vs DV ${dv}`;
+    const costDetails = `Obligation +${baseCost} (now ${newObligation})${breakdown ? ` (${breakdown})` : ''} · ${marked.note} · If it calls for a roll: Attribute + Lore vs DV ${dv}`;
     const effect = safeString(rite.effect || rite.description || 'The rite resolves.');
     const extraNote = [actionText, safeString(rite.range || '')].filter(Boolean).join(' · ');
 
@@ -1323,11 +1391,14 @@ window.crackTheSeal = function(patronId, riteIndex, characterId = 'default-chara
         return;
     }
     if (blockedByOverflow(char, characterId)) return;
+    if (blockedByCompromisedSymbol(char, patronId)) return;
     const tier = safeString(rite.tier || '');
     const isHighTier = tier.toLowerCase() === 'high';
     const baseCost = parseRiteBaseObligationCost(rite);
     const minimum = isHighTier ? 3 : 2;
-    const crackCost = Math.max(baseCost * 2, minimum);
+    const crack = invokerCost(state, char, patronId, rite, true);
+    const crackCost = crack.obligation;
+    const crackBreakdown = costBreakdown(crack.parts);
 
     const currentObligation = getPatronObligation(characterId, patronId);
     const newObligation = currentObligation + crackCost;
@@ -1335,9 +1406,10 @@ window.crackTheSeal = function(patronId, riteIndex, characterId = 'default-chara
     const highRiteMinimum = isHighTier
         ? i18nText('feature.spellcraft.components.rites.forHighRites', null, ' for High Rites')
         : '';
-    if (!confirm(i18nText("feature.spellcraft.components.rites.crackTheSealInvokeValueInstantlyThis", { value0: riteName, value1: baseCost, value2: minimum, value3: highRiteMinimum, value4: crackCost, value5: currentObligation, value6: newObligation }, "💥 Crack the Seal: invoke \"{{value0}}\" instantly?\n\nThis rite's base cost is {{value1}} Obligation. Crack the Seal doubles it (minimum +{{value2}}{{value3}}), costing +{{value4}} Obligation this time (total: {{value5}} → {{value6}}). The Symbol becomes Compromised."))) return;
+    if (!confirm(i18nText("feature.spellcraft.components.rites.crackTheSealInvokeValueInstantlyThis", { value0: riteName, value1: baseCost, value2: minimum, value3: highRiteMinimum, value4: crackCost, value5: currentObligation, value6: newObligation }, "💥 Crack the Seal: invoke \"{{value0}}\" instantly?\n\nThis rite's base cost is {{value1}} Obligation. Crack the Seal doubles it (minimum +{{value2}}{{value3}}), costing +{{value4}} Obligation this time (total: {{value5}} → {{value6}}). The Symbol becomes Compromised.") + `\n${crackBreakdown}`)) return;
 
     const marked = markObligation(char, characterId, patronId, crackCost);
+    noteInvocation(char, patronId, false);
     savePatronData();
 
     // Mark the Symbol as Compromised (narrative flag) and persist
@@ -1353,7 +1425,7 @@ window.crackTheSeal = function(patronId, riteIndex, characterId = 'default-chara
         }
     }
 
-    const costDetails = `Obligation +${crackCost} (now ${newObligation}) · ${marked.note} · Symbol Compromised`;
+    const costDetails = `Obligation +${crackCost} (now ${newObligation}) (${crackBreakdown}) · ${marked.note} · Symbol Compromised`;
     const effect = safeString(rite.effect || rite.description || 'The rite resolves instantly.');
     const extraNote = `Crack the Seal — ${isHighTier ? 'High' : 'Standard'} Rite, instant action.`;
 

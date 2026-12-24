@@ -387,8 +387,17 @@ function nameKeys(value) {
     return new Set([squash(raw), squash(lead)].filter(Boolean));
 }
 
-export function rivalriesFor(patron, data) {
-    if (!patron || !data || !data.pairs) return [];
+/** The rivalry table as last loaded, or null before loadRivalries() resolves. */
+export function cachedRivalries() {
+    return _rivalryData;
+}
+
+/**
+ * A test for whether a rivalry-table name refers to this patron, on the same
+ * name keys rivalriesFor uses.
+ */
+export function patronNameMatcher(patron) {
+    if (!patron) return () => false;
     const mine = new Set([
         ...nameKeys(patron.title),
         ...nameKeys(patron.name),
@@ -400,7 +409,7 @@ export function rivalriesFor(patron, data) {
         ...(patron.also_known_as || []).flatMap(a => [...nameKeys(a)]),
     ]);
     mine.delete('');
-    const matches = (name) => {
+    return (name) => {
         for (const k of nameKeys(name)) {
             if (mine.has(k)) return true;
             // Fall back to containment only for names long enough that a
@@ -412,6 +421,11 @@ export function rivalriesFor(patron, data) {
         }
         return false;
     };
+}
+
+export function rivalriesFor(patron, data) {
+    if (!patron || !data || !data.pairs) return [];
+    const matches = patronNameMatcher(patron);
     const out = [];
     for (const p of data.pairs) {
         if (matches(p.patron)) {

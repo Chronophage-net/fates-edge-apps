@@ -4443,7 +4443,13 @@
     "spellcraft.components.rites.studyPartial": "📖 Learned \"{{value0}}\" [{{value1}}]; the Patron wants something back: +1 Obligation ({{value2}}).",
     "spellcraft.components.rites.studySuccess": "📖 Learned \"{{value0}}\" [{{value1}}].",
     "spellcraft.components.rites.studyMiss": "Not yet: \"{{value0}}\" [{{value1}}]. The time is spent; your next study of it gains +1 die.",
-    "spellcraft.components.rites.learnValueFree": "Learn \"{{value0}}\" as one of your free Low Rites?"
+    "spellcraft.components.rites.learnValueFree": "Learn \"{{value0}}\" as one of your free Low Rites?",
+    "spellcraft.components.rites.costSymbolShown": "Symbol shown: {{value0}}",
+    "spellcraft.components.rites.costRepeat": "again this scene: +{{value0}}",
+    "spellcraft.components.rites.costFourSymbols": "four or more Symbols: +1",
+    "spellcraft.components.rites.costRivalSymbol": "rival Symbol carried: +1",
+    "spellcraft.components.rites.costCrack": "Crack the Seal: {{value0}}",
+    "spellcraft.components.rites.compromisedSymbolCannotInvoke": "A Compromised Symbol cannot invoke Rites. Restore it first."
   },
   "paperImport": {
     "title": "Import from Paper",

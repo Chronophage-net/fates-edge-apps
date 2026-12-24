@@ -7,6 +7,7 @@ Tier II playtest rules, a Player view, Solo Play, the encounter builder and more
 - open the library on the core rules instead of everything
 
 ### Fixed
+- Invoker Rite costs per the books: the Symbol takes 1 off DV and Obligation, repeat invocations, four or more Symbols and rival Symbols add Obligation, and a Compromised Symbol can't invoke
 - readable dialogs in dark mode; clearer bestiary
 - render journal readings with their formatting and paragraphs
 - title-case filename-derived document titles

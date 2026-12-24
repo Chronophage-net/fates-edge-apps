@@ -4443,7 +4443,13 @@
     "spellcraft.components.rites.studyPartial": "📖 Aprendiste «{{value0}}» [{{value1}}]; el Patrón quiere algo a cambio: +1 Obligación ({{value2}}).",
     "spellcraft.components.rites.studySuccess": "📖 Aprendiste «{{value0}}» [{{value1}}].",
     "spellcraft.components.rites.studyMiss": "Todavía no: «{{value0}}» [{{value1}}]. El tiempo se ha gastado; tu próximo estudio de este Rito gana +1 dado.",
-    "spellcraft.components.rites.learnValueFree": "¿Aprender «{{value0}}» como uno de tus Ritos Bajos gratuitos?"
+    "spellcraft.components.rites.learnValueFree": "¿Aprender «{{value0}}» como uno de tus Ritos Bajos gratuitos?",
+    "spellcraft.components.rites.costSymbolShown": "símbolo mostrado: {{value0}}",
+    "spellcraft.components.rites.costRepeat": "de nuevo en esta escena: +{{value0}}",
+    "spellcraft.components.rites.costFourSymbols": "cuatro o más símbolos: +1",
+    "spellcraft.components.rites.costRivalSymbol": "símbolo rival en tu poder: +1",
+    "spellcraft.components.rites.costCrack": "Romper el sello: {{value0}}",
+    "spellcraft.components.rites.compromisedSymbolCannotInvoke": "Un símbolo Comprometido no puede invocar ritos. Restáuralo primero."
   },
   "paperImport": {
     "title": "Importar desde papel",
