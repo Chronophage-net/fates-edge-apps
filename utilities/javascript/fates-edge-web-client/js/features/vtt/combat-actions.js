@@ -41,7 +41,10 @@ import { t as i18nText } from '@core/i18n.js';
 import { vttStore } from '@core/vtt-store.js';
 import { q, qa } from './vtt-core.js';
 import { escHtml } from '@core/utils.js';
+import { isReadOnlyRole } from '@core/feature-toggles.js';
 import { showToast } from '@components/Toast.js';
+import { getCharacter } from '@core/state.js';
+import { mountStrikeDeeper } from '../characters/strike-deeper.js';
 import { aimStatus, consumeAim, RANGE_BANDS, SKILL_ATTRIBUTES, actionsFor as ruleActionsFor, weaponAtRange, worsenPosition, defenseDv } from './combat-rules.js';
 
 // Localised labels (keys under feature.vtt.combatActions.*).
@@ -100,11 +103,16 @@ function setField(selector, value) {
     el.value = String(value);
 }
 
+// The attack last sent to the roller, so an unarmed hit (no weapon class) still
+// counts as an attack. Any other prepared roll clears it.
+let preparedAttack = null;
+
 /** Fill the Quick Roller. Weapon and range go in their own fields so the roller applies them once. */
-function prepareRoll(char, { attr, skill, dv, position, weaponClass = '', range = '' }) {
+function prepareRoll(char, { attr, skill, dv, position, weaponClass = '', range = '', attack = false }) {
+    preparedAttack = attack ? { charId: char.id, attr: Number(char[attr]) || 1, skill: Math.max(0, Number(char.skills?.[skill]) || 0) } : null;
     setField('#vtt-attr', Number(char[attr]) || 1);
     setField('#vtt-skill', Math.max(0, Number(char.skills?.[skill]) || 0));
-    setField('#vtt-boons', char.boons ?? 0);
+    setField('#vtt-boons', 0); // spending one is a choice, and one per roll
     setField('#vtt-attack-type', weaponClass);
     setField('#vtt-range', range);
     if (dv !== undefined) setField('#vtt-dv', dv);
@@ -208,6 +216,22 @@ export function resolveAim(weapon, result) {
     return result.successes >= result.dv
         ? L('aimHit', 'Aim vs {{name}} · base Harm 2 becomes 3 (4 with Strike Deeper).', { name: aim.name })
         : L('aimUsed', 'Aim spent against {{name}}.', { name: aim.name });
+}
+
+/**
+ * After a Quick Roller attack hits, offer +1 Harm for a Boon (or Overreach).
+ * `attr` and `skill` are the roller's own fields before weapon dice.
+ */
+export function offerStrikeDeeper(slot, { result, weapon, attr, skill, boons, posted }) {
+    const char = vttStore.getSelectedCharacter();
+    if (!char || isReadOnlyRole()) return;
+    const unarmed = preparedAttack?.charId === char.id && preparedAttack.attr === attr && preparedAttack.skill === skill;
+    mountStrikeDeeper(slot, char.id, { result, attack: !!weapon || unarmed, boonsSpent: boons }, note => {
+        const fresh = getCharacter(char.id);
+        vttStore.updateCharacters(vttStore.state.characters.map(c => (c.id === char.id ? fresh : c)));
+        renderCombatActions();
+        if (posted) declare(fresh, `🗡️ ${fresh.name} — ${note}`);
+    });
 }
 
 if (typeof window !== 'undefined' && window.addEventListener) {
@@ -376,7 +400,7 @@ function attachActionEvents(container, char) {
             const skill = btn.dataset.skill;
             const weapon = btn.dataset.weapon || '';
             const at = weapon ? weaponAtRange(weapon, currentRangeKey) : null;
-            prepareRoll(char, { attr: SKILL_ATTRIBUTES[skill], skill, weaponClass: weapon, range: weapon ? currentRangeKey : '' });
+            prepareRoll(char, { attr: SKILL_ATTRIBUTES[skill], skill, weaponClass: weapon, range: weapon ? currentRangeKey : '', attack: true });
             flashRollerNote(`${skill} attack prepared${currentTargetName ? ` vs ${currentTargetName}` : ''} at ${currentRangeKey}${at ? (at.blocked ? ' — your weapon cannot reach that band' : ` (${at.bonus >= 0 ? '+' : ''}${at.bonus}d applied by the roller)`) : ''}. The GM sets DV and Position.`);
             scrollToRoller();
         });
@@ -404,7 +428,7 @@ function attachActionEvents(container, char) {
             const isAttack = ['charge', 'skirmish', 'sidestep'].includes(action.id);
             const weapon = !isAttack ? '' : action.id === 'skirmish' ? 'ranged' : (char.weaponClass && char.weaponClass !== 'ranged' ? char.weaponClass : '');
             const position = action.worsens ? worsenPosition(q('#vtt-pos')?.value || 'controlled') : undefined;
-            prepareRoll(char, { ...action.roll, position, weaponClass: weapon, range: weapon ? currentRangeKey : '' });
+            prepareRoll(char, { ...action.roll, position, weaponClass: weapon, range: weapon ? currentRangeKey : '', attack: isAttack });
             flashRollerNote(`${action.label} (${action.costs}): ${action.effect}`);
             declare(char, `${action.icon} ${char.name || L('aCharacter', 'A character')} — ${action.label} (${action.costs})${currentTargetName ? ` → ${currentTargetName}` : ''}.`);
             scrollToRoller();
