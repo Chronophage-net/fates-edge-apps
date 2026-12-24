@@ -76,3 +76,28 @@ export const ASSAULT_STRIKES = [
 export function availableStrikes(talents = []) {
     return ASSAULT_STRIKES.filter(s => !s.requires || talents.includes(s.requires));
 }
+
+/** Clairvoyance, Precognition: DV 2 = none, DV 3 = 1, DV 4 = 2, DV 5+ = 3 Mental Strain. */
+export function dvScaledStrain(dv) {
+    return Math.max(0, Math.min(3, (Number(dv) || 0) - 2));
+}
+
+/** An Art's own SB for an outcome; `sb` is [on Success, on Partial, on Miss]. */
+export function artSb(sb = [0, 0, 0], outcome) {
+    const i = outcome === 'partial' ? 1 : outcome === 'miss' ? 2 : 0;
+    return Number(sb?.[i]) || 0;
+}
+
+/** Plain words for an Art's SB: "+1 SB", "+1 SB on Partial/Miss", "+1 SB on Success, +2 on Partial/Miss". */
+export function sbText(sb = [0, 0, 0]) {
+    const [s, p, m] = sb.map(n => Number(n) || 0);
+    if (s && s === p && p === m) return `+${s} SB`;
+    const parts = [];
+    if (s) parts.push(`+${s} SB on Success`);
+    if (p && p === m) parts.push(`+${p} SB on Partial/Miss`);
+    else {
+        if (p) parts.push(`+${p} SB on a Partial`);
+        if (m) parts.push(`+${m} SB on a Miss`);
+    }
+    return parts.join(', ');
+}

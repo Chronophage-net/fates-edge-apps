@@ -26,7 +26,7 @@
  */
 
 import { packagedEntries } from '../../../core/packaged-data.js';
-import { psionicsSkill, strainMax, payStrain, unpaidCost, psionicDv, fatiguePenalty, outcomeOf, psionicStrainCost, restStrain, ASSAULT_STRIKES } from '../psionics-rules.js';
+import { psionicsSkill, strainMax, payStrain, unpaidCost, psionicDv, fatiguePenalty, outcomeOf, psionicStrainCost, dvScaledStrain, artSb, sbText, restStrain, ASSAULT_STRIKES } from '../psionics-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacterData, saveCharacter } from '@features/spellcraft/index.js';
 import { escHtml } from '@core/utils.js';
@@ -39,101 +39,73 @@ import { THIS, callArgs } from '@core/inline-actions.js';
 // ART DEFINITIONS
 // ============================================================
 
+// Each example: the DV, the listed Mental Strain (charged at the final DV, so
+// nothing at DV 2) and the Art's own SB by outcome, as the Psionics expansion
+// prints them. `costByDv` Arts charge 0/1/2/3 Strain at DV 2/3/4/5 instead.
+const ex = (text, dv, strain, sb = [0, 0, 0], extra = {}) => ({ text, dv, strain, sb, ...extra });
+
 const ARTS = {
     telekinesis: {
         id: 'telekinesis',
         label: 'Telekinesis',
         keyAttribute: 'spirit',
         alternateAttribute: 'wits',
-        description: 'Move objects with the mind. Lift, push, pull, or manipulate.',
-        baseDv: 2,
-        strainCost: 1,
+        description: 'Move objects with the mind: lift, push, pull, hold a door, hurl debris. It cannot crush or twist living tissue directly.',
         effectExamples: [
-            'Light object (cup, tool): DV 2, no Strain',
-            'Medium object (furniture, person): DV 4, Strain 2',
-            'Heavy object (cart, boulder): DV 5+, Strain 3'
-        ],
-        sbModifiers: {
-            light: 0,
-            medium: 1,
-            heavy: 2
-        }
+            ex('Light (cup, tool, door)', 2, 1),
+            ex('Medium (furniture, a person’s mass)', 4, 1, [0, 1, 1]),
+            ex('Heavy (cart, statue, boulder)', 5, 1, [1, 2, 2])
+        ]
     },
     telepathy: {
         id: 'telepathy',
         label: 'Telepathy',
         keyAttribute: 'wits',
         alternateAttribute: 'presence',
-        description: 'Read minds, communicate silently, or implant thoughts.',
-        baseDv: 2,
-        strainCost: 1,
+        description: 'Read a mind at a chosen depth, or speak silently with willing minds. A read tells you what to offer; you still have to persuade.',
         effectExamples: [
-            'Surface thoughts: DV 2, no Strain',
-            'Emotional state: DV 3, Strain 1',
-            'Deep memories: DV 5, Strain 2'
-        ],
-        sbModifiers: {
-            surface: 0,
-            emotional: 1,
-            deep: 2
-        }
+            ex('Surface thoughts (first time this scene)', 2, 1),
+            ex('Surface thoughts, repeat on the same target', 3, 1, [0, 0, 1]),
+            ex('Emotional state', 3, 1, [0, 1, 1]),
+            ex('Deep memories', 5, 1, [1, 2, 2])
+        ]
     },
     clairvoyance: {
         id: 'clairvoyance',
         label: 'Clairvoyance',
         keyAttribute: 'wits',
         alternateAttribute: 'spirit',
-        description: 'Perceive distant or hidden things. Scry locations, see through obstacles.',
-        baseDv: 2,
-        strainCost: 1,
+        description: 'Perceive distant or hidden things: scout ahead, pierce a Veil, read recent traces. +1 DV per range band beyond Near.',
+        costByDv: true,
         effectExamples: [
-            'Near range (within sight): DV 2, no Strain',
-            'Distant (beyond sight): DV 4, Strain 2',
-            'Complex scry (detailed): DV 5+, Strain 3'
-        ],
-        sbModifiers: {
-            near: 0,
-            distant: 1,
-            complex: 2
-        }
+            ex('Near', 2, 0),
+            ex('Distant', 4, 2, [0, 1, 1]),
+            ex('Complex scry', 5, 3, [1, 2, 2])
+        ]
     },
     biofeedback: {
         id: 'biofeedback',
         label: 'Biofeedback',
         keyAttribute: 'spirit',
         alternateAttribute: 'wits',
-        description: 'Control bodily functions. Heal wounds, purge toxins, enhance physical performance.',
-        baseDv: 2,
-        strainCost: 1,
+        description: 'Control the body: stabilize, heal, purge shock, brief physical enhancement. Healing others needs consent and adds 1 SB.',
         effectExamples: [
-            'Stabilize, close minor wounds: DV 2, no Strain',
-            'Heal up to Psionics levels in Harm: DV 3, Strain 2',
-            'Major healing or physical enhancement: DV 4+, Strain 3'
-        ],
-        sbModifiers: {
-            minor: 0,
-            moderate: 1,
-            major: 2
-        }
+            ex('Minor (stabilize, close, purge shock)', 2, 1),
+            ex('Moderate (heal up to Psionics, max 2/day)', 3, 1, [0, 1, 1]),
+            ex('Major (heal, max 1/day; a quiet scene)', 4, 1, [1, 2, 2])
+        ]
     },
     astralProjection: {
         id: 'astralProjection',
         label: 'Astral Projection',
         keyAttribute: 'spirit',
         alternateAttribute: 'wits',
-        description: 'Project your consciousness outside your body. Travel as a shade.',
-        baseDv: 3,
-        strainCost: 1,
+        description: 'Leave the body as a shade. The body is Helpless; astral Harm echoes to flesh. 1 Mental Strain per scene.',
         effectExamples: [
-            'Near range (within sight): DV 3, Strain 1 per scene',
-            'Distant (beyond sight): DV 5, Strain 2 per scene',
-            'Extended (multiple scenes): +1 SB per additional scene'
-        ],
-        sbModifiers: {
-            near: 1,
-            distant: 2,
-            extended: 1
-        }
+            ex('Near', 3, 1),
+            ex('One band beyond Near', 4, 1, [1, 1, 1]),
+            ex('Hold it another scene', 3, 1, [1, 1, 1])
+        ]
     },
     psychicAssault: {
         id: 'psychicAssault',
@@ -141,78 +113,54 @@ const ARTS = {
         keyAttribute: 'spirit',
         alternateAttribute: 'wits',
         description: 'Strike a target’s mind directly. The Harm ignores armor; a mindless target takes nothing.',
-        baseDv: 3,
-        strainCost: 1,
-        effectExamples: [
-            'Base strike (Harm 1, ignores armor): DV 3, Strain 1',
-            'Spike (Harm 2, ignores armor; needs Mind Spike): DV 4, Strain 2',
-            'Lance (Harm 3, ignores armor; needs Psychic Lance): DV 5, Strain 3'
-        ],
-        exampleRequires: ASSAULT_STRIKES.map(strike => strike.requires),
-        sbModifiers: {
-            base: 0,
-            spike: 1,
-            lance: 2
-        }
+        effectExamples: ASSAULT_STRIKES.map(st => ex(
+            { base: 'Base strike', spike: 'Spike (needs Mind Spike)', lance: 'Lance (needs Psychic Lance)' }[st.key] + `, Harm ${st.harm}`,
+            st.dv, st.strain, [0, st.sbOnFail, st.sbOnFail], { harm: st.harm, requires: st.requires }))
     },
     mindShield: {
         id: 'mindShield',
         label: 'Mind Shield',
         keyAttribute: 'wits',
         alternateAttribute: 'spirit',
-        description: 'Protect yourself or others from mental intrusion and psychic attacks.',
-        baseDv: 2,
-        strainCost: 1,
+        description: 'Resist intrusion and shelter allies. Each effect blocked adds 1 SB; protecting others costs double Strain.',
         effectExamples: [
-            'Self only: DV 2, no Strain',
-            'Protect one ally: DV 3, Strain 2',
-            'Area shield (Near range): DV 4+, Strain 3'
-        ],
-        sbModifiers: {
-            self: 0,
-            ally: 1,
-            area: 2
-        }
+            ex('Self', 2, 1),
+            ex('Protect one ally', 3, 2),
+            ex('Area (everyone in Near, friend and foe; +2 Fatigue)', 4, 2, [2, 2, 2], { fatigue: 2 })
+        ]
     },
     empathicManipulation: {
         id: 'empathicManipulation',
         label: 'Empathic Manipulation',
         keyAttribute: 'presence',
         alternateAttribute: 'wits',
-        description: 'Sway emotions, calm rage, or inspire courage.',
-        baseDv: 2,
-        strainCost: 1,
+        description: 'Sway emotion: social Position +1, pacify beasts. You feel what you project; once per target per scene; +2 DV against core values.',
         effectExamples: [
-            'Subtle nudge (calm nerves): DV 2, no Strain',
-            'Moderate shift (calm a crowd): DV 4, Strain 2',
-            'Strong manipulation (break morale): DV 5+, Strain 3'
-        ],
-        sbModifiers: {
-            subtle: 0,
-            moderate: 1,
-            strong: 2
-        }
+            ex('Subtle (nudge mood, steady hands)', 2, 1),
+            ex('Moderate (calm rage, spark courage)', 4, 1, [0, 1, 1]),
+            ex('Strong (sway a crowd’s tenor)', 5, 1, [2, 3, 3])
+        ]
     },
     precognition: {
         id: 'precognition',
         label: 'Precognition',
         keyAttribute: 'spirit',
         alternateAttribute: 'wits',
-        description: 'Glimpse future possibilities. Gain advantage on rolls or avoid dangers.',
-        baseDv: 2,
-        strainCost: 1,
+        description: 'Glimpse what may come. Until Downtime, lose 1 Boon per session (Future Fixation).',
+        costByDv: true,
         effectExamples: [
-            'Minor glimpse (advantage on next roll): DV 2, no Strain',
-            'Moderate (avoid a specific danger): DV 4, Strain 2',
-            'Detailed (see multiple branches): DV 5+, Strain 3'
-        ],
-        sbModifiers: {
-            minor: 1,
-            moderate: 2,
-            detailed: 3
-        }
+            ex('Minor glimpse', 2, 0, [1, 1, 1]),
+            ex('Major (avoid a named danger)', 4, 2, [2, 2, 2]),
+            ex('Detailed (compare branches)', 5, 3, [3, 3, 3])
+        ]
     }
 };
+
+/** "Text: DV n, Strain n, +SB" for an example (the dropdown and the card). */
+function exampleLabel(e) {
+    const strain = e.dv <= 2 ? 'no Strain' : `Strain ${e.strain}`;
+    return `${e.text}: DV ${e.dv}, ${strain}${sbText(e.sb) ? ', ' + sbText(e.sb) : ''}`;
+}
 
 // ============================================================
 // SILENT ORDERS (as talents)
@@ -282,47 +230,20 @@ async function loadPsionTalents() {
 }
 
 function getFallbackPsionTalents() {
+    // The Psionics expansion's talents (the app's wiki pack carries none).
+    const talent = (id, title, cost, body) => ({ id, title, category: 'magic', body, tags: ['talent', 'magic', 'psion'], cost });
     return [
-        {
-            id: 'telekinetic-mastery',
-            title: 'Telekinetic Mastery',
-            category: 'magic',
-            body: 'Once per session, reroll a failed Telekinesis roll. In addition, reduce the DV of Telekinesis effects by 1 (min 2).',
-            tags: ['talent', 'magic', 'psion'],
-            cost: 6
-        },
-        {
-            id: 'mental-fortress',
-            title: 'Mental Fortress',
-            category: 'magic',
-            body: '+1 die to resist mental intrusion. Once per session, you may ignore the first Mental Strain cost of a Mind Shield effect.',
-            tags: ['talent', 'magic', 'psion'],
-            cost: 5
-        },
-        {
-            id: 'psychic-reservoir',
-            title: 'Psychic Reservoir',
-            category: 'magic',
-            body: 'You may store up to 2 Mental Strain as "reserve" that does not count toward your maximum. This reserve can be used to pay strain costs, but it recovers only after a full night’s rest.',
-            tags: ['talent', 'magic', 'psion'],
-            cost: 8
-        },
-        {
-            id: 'thought-thief',
-            title: 'Thought Thief',
-            category: 'magic',
-            body: 'When you successfully read a target’s deep memories with Telepathy, you may learn one of their Strings (a secret, a bond, a weakness). The GM must reveal it.',
-            tags: ['talent', 'magic', 'psion'],
-            cost: 7
-        },
-        {
-            id: 'echo-dampener',
-            title: 'Echo Dampener',
-            category: 'magic',
-            body: 'Once per scene, you may reduce the Story Beat generation from a failed psionic roll by 1 (minimum 0). Mark 1 Fatigue to do so.',
-            tags: ['talent', 'magic', 'psion'],
-            cost: 5
-        },
+        talent('mental-fortress', 'Mental Fortress', 3, 'Psionics 2+, Spirit 3+. +1 die to resist psychic effects; once per scene, convert incoming psychic Harm to Fatigue.'),
+        talent('thought-thief', 'Thought Thief', 4, 'Psionics 2+, Wits 3+, Telepathy. +1 die when reading surface thoughts; once per scene, detect lies automatically.'),
+        talent('psychic-reservoir', 'Psychic Reservoir', 4, 'Psionics 2+, Spirit 2+. Mental Strain track +2; clear 1 additional Mental Strain during a short rest.'),
+        talent('mind-spike', 'Mind Spike', 3, 'Psionics 2+, Psychic Assault. Unlocks the Spike strike: DV 4, 2 Mental Strain, Harm 2, ignoring armor; +1 SB on a Partial or Miss.'),
+        talent('telekinetic-mastery', 'Telekinetic Mastery', 7, 'Psionics 3+, Spirit 3+, Telekinesis. +1 die to Telekinesis attacks; lift objects one category heavier without increasing DV.'),
+        talent('psychic-lance', 'Psychic Lance', 6, 'Psionics 3+, Spirit 3+, Mind Spike, Tier III+. Unlocks the Lance strike: DV 5, 3 Mental Strain, Harm 3, ignoring armor; +2 SB on a Partial or Miss.'),
+        talent('mind-walker', 'Mind Walker', 8, 'Psionics 3+, Wits 3+, Astral Projection. Astral Projection needs no concentration; move at normal speed in astral form; projection costs half Mental Strain (round up).'),
+        talent('psychic-vampire', 'Psychic Vampire', 8, 'Psionics 3+, Spirit 3+, Psychic Assault. When dealing psychic Harm, heal 1 Mental Strain; once per scene, drain 1 Mental Strain from a target on a successful Psychic Assault.'),
+        talent('master-of-minds', 'Master of Minds', 12, 'Psionics 4+, Wits 4+, Telepathy, Empathic Manipulation. +2 dice to all telepathic effects; speak to a whole group at once; once per scene, impose an emotional state on a group (DV 4, mark 2 Fatigue).'),
+        talent('mind-over-body', 'Mind Over Body', 12, 'Psionics 4+, Spirit 4+, Tier III+. Mental Strain track becomes Spirit + Wits (min 6, cap 12); once per scene, turn overflow into +1 Fatigue per point. When Harm would incapacitate you, stay conscious and Helpless until your next turn, then mark 2 Fatigue and 1 SB.'),
+        talent('reality-bender', 'Reality Bender', 15, 'Psionics 5+, Spirit 4+, Telekinesis, Psychic Assault, Mind Shield. Once per session, reshape reality in Near: minor (DV 3), moderate (DV 4) or major (DV 5). Mark 1 Harm and 1 Fatigue; 1 SB, plus 1/2/3 by size and 1 more in a populated area.'),
         // Silent Orders as talents (they are learnable)
         ...SILENT_ORDERS.map(o => ({
             id: o.id,
@@ -525,14 +446,9 @@ export async function renderPsion(el) {
                     ${Object.entries(ARTS).map(([artId, art]) => {
                         const isLearned = learnedArts.includes(artId);
                         // Build effect example dropdown
-                        const effectOptionsHtml = art.effectExamples.map((ex, i) => {
-                            const dvMatch = ex.match(/DV (\d+)/);
-                            const dv = dvMatch ? parseInt(dvMatch[1]) : 2;
-                            const strainMatch = ex.match(/Strain (\d+)/);
-                            const strain = strainMatch ? parseInt(strainMatch[1]) : 1;
-                            const needs = art.exampleRequires?.[i];
-                            const locked = needs && !learnedTalents.includes(needs);
-                            return `<option value="${i}" data-dv="${dv}" data-strain="${strain}"${locked ? ' disabled' : ''}>${escHtml(ex)}</option>`;
+                        const effectOptionsHtml = art.effectExamples.map((e, i) => {
+                            const locked = e.requires && !learnedTalents.includes(e.requires);
+                            return `<option value="${i}"${locked ? ' disabled' : ''}>${escHtml(exampleLabel(e))}</option>`;
                         }).join('');
                         return `
                             <div class="psion-art-item" data-art-id="${artId}" style="background:var(--bg3);border-radius:var(--radius);padding:0.2rem 0.5rem;border-inline-start:3px solid ${isLearned ? 'var(--blue)' : 'var(--text3)'};${isLearned ? '' : 'opacity:0.5;'}">
@@ -553,7 +469,7 @@ export async function renderPsion(el) {
                                 </div>
                                 <div style="font-size:0.7rem;color:var(--text2);margin-top:0.1rem;">${escHtml(art.description)}</div>
                                 <div style="font-size:0.65rem;color:var(--text3);margin-top:0.05rem;display:flex;flex-wrap:wrap;gap:0.2rem 0.5rem;">
-                                    ${art.effectExamples.map(e => `<span>${escHtml(e)}</span>`).join(' · ')}
+                                    ${art.effectExamples.map(e => `<span>${escHtml(exampleLabel(e))}</span>`).join(' · ')}
                                 </div>
                                 ${isLearned ? `
                                     <div class="psion-inline-controls" style="margin-top:0.2rem;display:flex;gap:0.3rem;align-items:center;flex-wrap:wrap;background:var(--bg2);padding:0.2rem 0.3rem;border-radius:var(--radius);border:1px solid var(--border);">
@@ -666,22 +582,27 @@ window.psionPerformArtFromInline = function(artId, buttonElement) {
         return;
     }
 
-    const selectedIndex = parseInt(select.value);
-    const option = select.options[selectedIndex];
-    const dv = parseInt(option.dataset.dv) || 2;
-    const strainCost = parseInt(option.dataset.strain) || 1;
+    const example = ARTS[artId]?.effectExamples[parseInt(select.value)];
+    if (!example) {
+        showToast(i18nText("feature.spellcraft.components.psionics.effectSelectionNotFound", null, "Effect selection not found."), 'error');
+        return;
+    }
+    if (example.requires && !(char.learnedTalents || []).includes(example.requires)) {
+        showToast(i18nText("feature.spellcraft.components.psionics.strikeLocked", null, "You have not learned the talent for that strike."), 'error');
+        return;
+    }
     const target = targetInput ? targetInput.value.trim() || 'a target' : 'a target';
     const alternate = !!artItem.querySelector('.psion-alt-input')?.checked;
 
     // Perform the psionic action
-    performPsionicAction(char, artId, dv, strainCost, target, alternate);
+    performPsionicAction(char, artId, example, target, alternate);
 };
 
 // ============================================================
 // PERFORM PSIONIC ACTION (core logic, extracted from modal)
 // ============================================================
 
-function performPsionicAction(char, artId, baseDv, strainCost, target, alternate = false) {
+function performPsionicAction(char, artId, example, target, alternate = false) {
     const art = getArtDisplay(artId);
     if (!art) {
         showToast(i18nText("feature.spellcraft.components.psionics.artNotFound", null, "Art not found."), 'error');
@@ -690,14 +611,14 @@ function performPsionicAction(char, artId, baseDv, strainCost, target, alternate
 
     const psionicsSkill = getPsionicsSkill(char);
     const attribute = alternate ? (art.alternateAttribute || art.keyAttribute) : art.keyAttribute;
-    const dv = psionicDv(baseDv, alternate);
+    const dv = psionicDv(example.dv, alternate);
     const penalty = fatiguePenalty(char.fatigue);
     const keyAttr = Math.max(0, (char[attribute] || 1) - penalty);
     const pool = keyAttr + psionicsSkill;
 
     // Mental Strain: pay what fits; each unpaid point is +2 Fatigue or +1 Harm (Stress).
     const mentalStrainMax = getMentalStrainMax(char);
-    const cost = psionicStrainCost(dv, strainCost);
+    const cost = art.costByDv ? dvScaledStrain(dv) : psionicStrainCost(dv, example.strain);
     const paid = payStrain(getMentalStrain(char), cost, mentalStrainMax);
     const notes = [];
     if (cost === 0) notes.push(i18nText('feature.spellcraft.components.psionics.trivialFree', null, 'DV 2: no Mental Strain'));
@@ -713,15 +634,19 @@ function performPsionicAction(char, artId, baseDv, strainCost, target, alternate
         char.fatigue = (char.fatigue || 0) + 1;
         notes.push('DV 4+ effect: +1 Fatigue (Psionic Strain)');
     }
+    if (example.fatigue) {
+        char.fatigue = (char.fatigue || 0) + example.fatigue;
+        notes.push(`+${example.fatigue} Fatigue`);
+    }
 
     // Roll
     const rollResult = performRoll(pool, 0, dv);
     const resolved = outcomeOf(rollResult, dv);
     const success = resolved.outcome === 'clean' || resolved.outcome === 'sb';
-    const strike = artId === 'psychicAssault' ? ASSAULT_STRIKES.find(st => st.dv === baseDv) : null;
-    const strikeSb = strike && !success ? strike.sbOnFail : 0;
-    const sb = (rollResult.storyBeats || 0) + strikeSb;
-    if (strike && success) notes.push(i18nText('feature.spellcraft.components.psionics.assaultHarm', { value0: strike.harm }, 'Harm {{value0}}, ignoring armor (a mindless target takes nothing)'));
+    const artBeats = artSb(example.sb, resolved.outcome);
+    const sb = (rollResult.storyBeats || 0) + artBeats;
+    if (artBeats) notes.push(`${art.label}: +${artBeats} SB`);
+    if (example.harm && success) notes.push(i18nText('feature.spellcraft.components.psionics.assaultHarm', { value0: example.harm }, 'Harm {{value0}}, ignoring armor (a mindless target takes nothing)'));
     if (resolved.boons) char.boons = (char.boons || 0) + resolved.boons;
 
     // Build roll summary for VTT card
@@ -732,7 +657,7 @@ function performPsionicAction(char, artId, baseDv, strainCost, target, alternate
     // Build effect description based on chosen effect from dropdown
     // We don't have the effect text here, but we can try to get it from the selected option
     // In the inline flow, we could pass the effect text, but we'll use the art.description.
-    const effectText = `${art.label} on ${target}`;
+    const effectText = `${art.label} (${example.text}) on ${target}`;
 
     // Build VTT card
     const patronName = 'Psion'; // No patron for psions

@@ -2531,6 +2531,7 @@
     "spellcraft.components.psionics.learnedValue": "Learned: {{value0}} ✨",
     "spellcraft.components.psionics.mentalStrainAlreadyAtMaximum": "Mental Strain already at maximum!",
     "spellcraft.components.psionics.trivialFree": "DV 2: no Mental Strain",
+    "spellcraft.components.psionics.strikeLocked": "You have not learned the talent for that strike.",
     "spellcraft.components.psionics.assaultHarm": "Harm {{value0}}, ignoring armor (a mindless target takes nothing)",
     "spellcraft.components.psionics.shortRest": "Short rest",
     "spellcraft.components.psionics.shortRestTitle": "Short rest: clear 1 Mental Strain",

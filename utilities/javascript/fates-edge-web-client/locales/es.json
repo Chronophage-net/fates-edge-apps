@@ -2531,6 +2531,7 @@
     "spellcraft.components.psionics.learnedValue": "Aprendida: {{value0}} ✨",
     "spellcraft.components.psionics.mentalStrainAlreadyAtMaximum": "Estrangulamiento mental ya en el máximo!",
     "spellcraft.components.psionics.trivialFree": "DV 2: sin Tensión Mental",
+    "spellcraft.components.psionics.strikeLocked": "No has aprendido el talento de ese golpe.",
     "spellcraft.components.psionics.assaultHarm": "Daño {{value0}}, ignora la armadura (un objetivo sin mente no sufre nada)",
     "spellcraft.components.psionics.shortRest": "Descanso corto",
     "spellcraft.components.psionics.shortRestTitle": "Descanso corto: elimina 1 de Tensión Mental",

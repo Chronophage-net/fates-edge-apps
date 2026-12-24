@@ -99,7 +99,7 @@ describe('witchcraft: the Three Prices', () => {
 import { summonerProfile, splitFocus, leashCapacity, boonFinesse, classForTl } from '../../js/features/spellcraft/summoning-rules.js';
 import { riteDv, riteTierRank, obligationCapacity, overflowFatigue } from '../../js/features/spellcraft/rite-rules.js';
 import { songDv, songPool, noteSong, markCorruption, bloomReset, tierNumber } from '../../js/features/spellcraft/cantor-rules.js';
-import { strainMax, payStrain, unpaidCost, psionicDv, fatiguePenalty, psionicStrainCost, restStrain, availableStrikes } from '../../js/features/spellcraft/psionics-rules.js';
+import { strainMax, payStrain, unpaidCost, psionicDv, fatiguePenalty, psionicStrainCost, restStrain, availableStrikes, dvScaledStrain, artSb, sbText } from '../../js/features/spellcraft/psionics-rules.js';
 
 describe('summoning: the Leash', () => {
     it('separates grade and slots, capped by Spirit', () => {
@@ -234,6 +234,23 @@ describe('psionics: Mental Strain', () => {
         assertEqual(availableStrikes([]).map(s => s.key).join(), 'base');
         assertEqual(availableStrikes(['mind-spike']).map(s => s.harm).join(), '1,2');
         assertEqual(availableStrikes(['mind-spike', 'psychic-lance']).at(-1).dv, 5);
+    });
+    it('scales Clairvoyance and Precognition Strain by DV', () => {
+        assertEqual(dvScaledStrain(2), 0);
+        assertEqual(dvScaledStrain(3), 1);
+        assertEqual(dvScaledStrain(4), 2);
+        assertEqual(dvScaledStrain(6), 3);
+    });
+    it('charges an Art its own SB by outcome and says so in plain words', () => {
+        assertEqual(artSb([1, 2, 2], 'clean'), 1);
+        assertEqual(artSb([1, 2, 2], 'sb'), 1);
+        assertEqual(artSb([0, 1, 1], 'partial'), 1);
+        assertEqual(artSb([0, 0, 1], 'miss'), 1);
+        assertEqual(sbText([0, 1, 1]), '+1 SB on Partial/Miss');
+        assertEqual(sbText([1, 2, 2]), '+1 SB on Success, +2 SB on Partial/Miss');
+        assertEqual(sbText([2, 2, 2]), '+2 SB');
+        assertEqual(sbText([0, 0, 1]), '+1 SB on a Miss');
+        assertEqual(sbText([0, 0, 0]), '');
     });
 });
 
