@@ -98,7 +98,7 @@ describe('witchcraft: the Three Prices', () => {
 
 import { summonerProfile, splitFocus, leashCapacity, boonFinesse, classForTl } from '../../js/features/spellcraft/summoning-rules.js';
 import { riteDv, riteTierRank, obligationCapacity, overflowFatigue } from '../../js/features/spellcraft/rite-rules.js';
-import { songDv, songPool, noteSong, markCorruption, tierNumber } from '../../js/features/spellcraft/cantor-rules.js';
+import { songDv, songPool, noteSong, markCorruption, bloomReset, tierNumber } from '../../js/features/spellcraft/cantor-rules.js';
 import { strainMax, payStrain, unpaidCost, psionicDv, fatiguePenalty } from '../../js/features/spellcraft/psionics-rules.js';
 
 describe('summoning: the Leash', () => {
@@ -166,17 +166,39 @@ describe('cantor: Songs and the Corruption bloom', () => {
         char.songsThisScene = [];
         assertFalse(noteSong(char, 'Lay on Hands'));
     });
-    it('blooms when the timer fills and resets to max(0, Tier - 1)', () => {
+    it('blooms when the timer fills and resets, leaving at least three empty segments', () => {
         const char = { spirit: 3, corruption: 2, totalXp: 100 };
         assertEqual(tierNumber(100), 3);
         const bloom = markCorruption(char, 1, 'ikasha');
         assertTrue(bloom.bloomed);
-        assertEqual(char.corruption, 2);
+        assertEqual(char.corruption, 0);
         assertEqual(char.bloomCount, 1);
         assertEqual(char.lastSongPatron, 'ikasha');
         const low = { spirit: 2, corruption: 1, totalXp: 0 };
         markCorruption(low, 1);
         assertEqual(low.corruption, 0);
+    });
+    it('resets to one mark per Tier above I, up to Spirit - 3', () => {
+        const xp = [0, 60, 120, 200, 300];
+        xp.forEach((totalXp, i) => {
+            for (let spirit = 1; spirit <= 6; spirit++) {
+                assertEqual(bloomReset({ spirit, totalXp }), Math.max(0, Math.min(i, spirit - 3)), `Tier ${i + 1}, Spirit ${spirit}`);
+            }
+        });
+    });
+    it('follows the book example: Tier V, Spirit 5, four marks', () => {
+        const char = { spirit: 5, corruption: 4, totalXp: 300 };
+        markCorruption(char, 1); assertEqual(char.corruption, 2); assertEqual(char.bloomCount, 1);
+        markCorruption(char, 1); markCorruption(char, 1);
+        assertEqual(char.corruption, 4); assertEqual(char.bloomCount, 1);
+        assertTrue(markCorruption(char, 1).bloomed);
+    });
+    it('puts marks left over after a bloom on the reset timer', () => {
+        const char = { spirit: 3, corruption: 2, totalXp: 60 };
+        const bloom = markCorruption(char, 3);
+        assertEqual(bloom.resetTo, 0); assertEqual(char.corruption, 2); assertEqual(char.bloomCount, 1);
+        markCorruption(char, -5);
+        assertEqual(char.corruption, 0);
     });
 });
 

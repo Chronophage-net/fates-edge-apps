@@ -11,7 +11,7 @@
  * - Corruption Timer: size = Spirit. Mark a segment for a Push, a Resonant
  *   Rite, or a GM SB spent on your occult activities. When it fills, gain a
  *   boon and a burden from the last Patron whose Rite you performed, then
- *   reset the marked segments to max(0, Tier - 1).
+ *   reset to one mark per Tier above I, leaving at least three empty.
  */
 import { getTierFromXp } from '../../core/tiers.js';
 
@@ -48,20 +48,35 @@ export function tierNumber(totalXp) {
 }
 
 /**
- * Mark Corruption. When the timer fills, the bloom happens at once:
- * bloomCount rises and the timer resets to max(0, Tier - 1).
+ * Marks left after a bloom: one per Tier above I, stopping while at least
+ * three segments stay empty. Spirit 3 or less resets to an empty timer.
+ */
+export function bloomReset(char) {
+    return Math.max(0, Math.min(tierNumber(char?.totalXp) - 1, corruptionSize(char) - 3));
+}
+
+/**
+ * Mark Corruption one segment at a time. When the timer fills, the bloom
+ * happens at once and the timer resets (bloomReset); any marks still to come
+ * go on the reset timer. A negative amount clears marks.
  * @returns {{bloomed:boolean, corruption:number, resetTo?:number}}
  */
 export function markCorruption(char, amount = 1, patronId = '') {
     const size = corruptionSize(char);
     if (patronId) char.lastSongPatron = patronId;
-    const next = Math.max(0, (Number(char.corruption) || 0) + amount);
-    if (amount > 0 && next >= size) {
-        const resetTo = Math.min(size - 1, Math.max(0, tierNumber(char.totalXp) - 1));
-        char.bloomCount = (char.bloomCount || 0) + 1;
-        char.corruption = resetTo;
-        return { bloomed: true, corruption: resetTo, resetTo };
+    let marks = Math.max(0, Math.min(size, Number(char.corruption) || 0));
+    if (amount <= 0) {
+        char.corruption = Math.max(0, marks + amount);
+        return { bloomed: false, corruption: char.corruption };
     }
-    char.corruption = Math.min(next, size);
-    return { bloomed: false, corruption: char.corruption };
+    const resetTo = bloomReset(char);
+    let bloomed = false;
+    for (let i = 0; i < amount; i++) {
+        if (++marks < size) continue;
+        char.bloomCount = (char.bloomCount || 0) + 1;
+        marks = resetTo;
+        bloomed = true;
+    }
+    char.corruption = marks;
+    return bloomed ? { bloomed, corruption: marks, resetTo } : { bloomed, corruption: marks };
 }

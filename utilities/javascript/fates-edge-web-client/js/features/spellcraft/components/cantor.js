@@ -51,7 +51,7 @@ import { escHtml, safeParseInt } from '@core/utils.js';
 import { getState, saveState } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
 import { performRoll } from '@core/dice.js';
-import { songDv, songPool, noteSong, corruptionSize, markCorruption } from '../cantor-rules.js';
+import { songDv, songPool, noteSong, bloomReset, corruptionSize, markCorruption } from '../cantor-rules.js';
 import { castingOdds } from '../casting.js';
 import patrons from '@features/patrons/index.js';
 import { THIS, callArgs } from '@core/inline-actions.js';
@@ -266,7 +266,7 @@ function buildSongCardHtml(songName, patronName, patronIcon, effect, costDetails
     `;
 }
 
-function buildBloomCardHtml(patronName, patronIcon, bloomCount, tierUnlocked, corruptionMax, effect = '') {
+function buildBloomCardHtml(patronName, patronIcon, bloomCount, tierUnlocked, corruption, corruptionMax, effect = '') {
     return `
         <div style="
             background:var(--bg2);
@@ -286,7 +286,7 @@ function buildBloomCardHtml(patronName, patronIcon, bloomCount, tierUnlocked, co
             </div>
             ${effect ? `<div style="font-size:0.8rem;color:var(--text);margin-top:0.2rem;line-height:1.4;">${formatText(effect)}</div>` : ''}
             <div style="margin-top:0.2rem;font-size:0.75rem;color:var(--text3);border-top:1px solid var(--border);padding-top:0.15rem;">
-                🌸 Bloom #${bloomCount} · Corruption: 0/${corruptionMax} · Tier ${tierUnlocked}
+                🌸 Bloom #${bloomCount} · Corruption: ${corruption}/${corruptionMax} · Tier ${tierUnlocked}
             </div>
         </div>
     `;
@@ -600,7 +600,7 @@ export async function renderCantor(el) {
                     </div>
                     ${isCorruptionFull ? `
                         <div style="margin-top:0.2rem;padding:0.3rem;background:rgba(212,175,55,0.15);border-radius:var(--radius);border:1px solid var(--gold);font-size:0.75rem;color:var(--gold);">
-                            🌸 <strong>The bloom is due.</strong> A full timer blooms at once: press <strong>+</strong> to take the boon and burden of the last Patron you sang for, and reset the timer to Tier − 1.
+                            🌸 <strong>The bloom is due.</strong> A full timer blooms at once: press <strong>+</strong> to take the boon and burden of the last Patron you sang for, and reset the timer to ${bloomReset(char)}.
                             ${bloomCount >= 7 ? '<br>✨ You have achieved the Fugal Self. The bloom is now your ally.' : ''}
                         </div>
                     ` : ''}
@@ -894,7 +894,7 @@ function announceBloom(char, riteName, resetTo) {
     const entry = table.length ? table[Math.min(table.length, char.bloomCount) - 1] : null;
     const patronName = patronData?.name || patronData?.title || patronId || 'the Weave';
     const size = corruptionSize(char);
-    sendVTTMessage(buildBloomCardHtml(patronName, patronData?.icon || '🌸', char.bloomCount, Math.min(table.length || 1, char.bloomCount), size,
+    sendVTTMessage(buildBloomCardHtml(patronName, patronData?.icon || '🌸', char.bloomCount, Math.min(table.length || 1, char.bloomCount), char.corruption, size,
         entry?.benefit || 'A boon and a burden from the Patron.'));
     showToastWithHTML(`
         <div style="display:flex;flex-direction:column;gap:0.3rem;">
@@ -903,7 +903,7 @@ function announceBloom(char, riteName, resetTo) {
             <div style="font-size:0.9rem;color:var(--text2);text-align:center;">"${escHtml(riteName)}" fills the Corruption Timer. A boon and a burden from <strong>${escHtml(patronName)}</strong>.</div>
             ${entry ? `<div style="font-size:0.8rem;"><strong>Boon:</strong> ${escHtml(entry.benefit || '')}${entry.drawback || entry.burden ? `<br><strong>Burden:</strong> ${escHtml(entry.drawback || entry.burden)}` : ''}</div>` : '<div style="font-size:0.8rem;color:var(--text3);">Work out the boon and burden with the GM.</div>'}
             <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.8rem;color:var(--text3);">
-                Bloom #${char.bloomCount} · the timer resets to ${resetTo}/${size} (Tier − 1). Earlier boons and burdens remain.
+                Bloom #${char.bloomCount} · the timer resets to ${resetTo}/${size}. Earlier boons and burdens remain.
                 ${char.bloomCount >= 7 ? '<br>✨ <strong>Fugal Self:</strong> +1 die to Performance — but each morning, test Spirit + Endurance (DV 3) or Corruption controls your body for the first scene.' : ''}
             </div>
         </div>
