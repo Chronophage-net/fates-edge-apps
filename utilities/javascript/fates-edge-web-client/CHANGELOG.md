@@ -2,6 +2,12 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-24 — Witchcraft per the unified rules
+
+- **Hedge Gifts** list all seven from the books, adding Knot of Mercy. Knot of Favor gives each ally one +1 die roll of the chosen kind; Salt Line is crossed only if the GM spends 1 SB per creature.
+- **Quick Working costs**: a success with SB costs only the complication; a Miss starts a Promise Timer [4] and costs 1 Fatigue or a Condition.
+- **Position** choices read "Controlled — even when threatened" and "Desperate — cornered". The form notes that a hampering working in a fight makes the foe's next move cost the GM 2 SB more.
+
 ## 2026-12-24 — Psion Arts per the Psionics expansion
 
 - **Every Art's examples now match the book**: DV, Mental Strain and the Art's own SB, shown in the menu (for example "Deep memories: DV 5, Strain 1, +1 SB on Success, +2 SB on Partial/Miss"). Most Arts cost 1 Strain to activate whatever the DV; Clairvoyance and Precognition cost 1/2/3 at DV 3/4/5; protecting an ally with Mind Shield costs double.
