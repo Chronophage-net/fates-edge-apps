@@ -20,7 +20,7 @@
 import { heritageShift, applyHeritage } from './heritage-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacter, updateCharacter, addRoll, saveState, getState, getMacros, addMacro, deleteMacro } from '@core/state.js';
-import { performRoll, shiftPosition, capPool } from '@core/dice.js';
+import { performRoll, shiftPosition, capPool, MAX_POOL } from '@core/dice.js';
 import { showToast } from '@components/Toast.js';
 import { escHtml, safeParseInt, clamp, maxPoolForXp } from '@core/utils.js';
 import { collectTalentModifiers, collectEquipmentModifiers, consumeTalentCharge } from '@core/talent-effects.js';
@@ -295,6 +295,9 @@ function getEffectivePosition(basePosition, fatigue, fatigueMax) {
     return order[idx];
 }
 
+/** SRD: talents, Assists and Followers together add at most +3 dice. */
+export const MAX_BONUS_DICE = 3;
+
 /**
  * Calculate dice pool with all modifiers
  */
@@ -329,6 +332,8 @@ export function calculateDicePool(attr, skill, options = {}) {
     let talentMods = { diceBonus: 0, positionShift: 0, ignoredHarm: 0, ignoredFatigue: 0, ignoredArmor: 0, rerolls: [], applied: [] };
     if (character) {
         talentMods = collectTalentModifiers(character, { attrKey, skillKey });
+        // Talents, Assists and Followers share one +3 limit (MAX_BONUS_DICE).
+        talentMods.diceBonus = Math.min(talentMods.diceBonus, MAX_BONUS_DICE);
         if (talentMods.diceBonus) {
             pool += talentMods.diceBonus;
             diceModifiers.push(`Talent: ${talentMods.diceBonus >= 0 ? '+' : ''}${talentMods.diceBonus}d`);
@@ -401,8 +406,9 @@ export function calculateDicePool(attr, skill, options = {}) {
         diceModifiers.push(...equipMods.notes);
     }
 
-    // Assist dice (max +3 from all sources)
-    const assist = Math.min(assistDice, 3);
+    // Assist dice fill what the talents left of the shared +3. Weapon range
+    // dice (above) are separate.
+    const assist = Math.min(assistDice, MAX_BONUS_DICE - Math.max(0, talentMods.diceBonus));
     if (assist > 0) {
         pool += assist;
         diceModifiers.push(`Assist: +${assist}d`);
@@ -413,11 +419,10 @@ export function calculateDicePool(attr, skill, options = {}) {
     return { pool, diceModifiers, positionAfterFatigue, incapacitated: false, talentMods };
 }
 
-// SRD 15: Tier I caps the pool at 8, Tier II at 9, higher tiers at 10
-// (core/utils.js TIERS). Unknown XP -> the general 10-die maximum.
+// SRD: 12 dice at every Tier (core/tiers.js).
 function maxPoolFor(character) {
     const xp = Number(character?.totalXp);
-    return Number.isFinite(xp) ? maxPoolForXp(xp) : 10;
+    return Number.isFinite(xp) ? maxPoolForXp(xp) : MAX_POOL;
 }
 
 function order_index(position) {
@@ -552,7 +557,7 @@ function executeRoll(attr, skill, dv, position, boonsSpent, characterData = {}) 
         };
     }
 
-    // SRD: max 10d10 (8 at Tier I, 9 at Tier II); every die beyond the cap is
+    // SRD: max 12d10; every die beyond the cap is
     // an automatic success.
     const { pool, autoSuccesses } = capPool(poolInfo.pool, maxPoolFor(character));
     if (pool < 1) {
@@ -604,7 +609,7 @@ function executeRoll(attr, skill, dv, position, boonsSpent, characterData = {}) 
         if (counts.tens === 1) {
             criticalEffect = 'Strong success — improve your Position by one step on your next action this scene, or gain a minor advantage.';
         } else if (counts.tens === 2) {
-            criticalEffect = 'Exceptional success — choose two benefits from the list above.';
+            criticalEffect = 'Exceptional success — choose two benefits from the list above. A damaging hit may ignore armor.';
         } else if (counts.tens === 3) {
             criticalEffect = 'Legendary success — decisive victory; clear 1 segment from a relevant timer.';
         } else if (counts.tens >= 4) {
@@ -1161,7 +1166,8 @@ export async function renderRollerUI(el) {
                     <div style="padding:0.5rem;font-size:0.8rem;color:var(--text3);">
                         <p><strong>DV Ladder:</strong> 2 (Routine) | 3 (Default) | 4 (Hard) | 5 (Extreme) | 6+ (Mythic)</p>
                         <p><strong>Position:</strong> ${POSITIONS.map(p => `${p.label} (${p.desc})`).join(' | ')}</p>
-                        <p><strong>10s (Critical):</strong> 1×10: improve Position next action. 2×10: choose two benefits. 3×10: clear 1 timer segment. 4+×10: reshape scene. 10s are never re-rolled.</p>
+                        <p><strong>10s (Critical):</strong> 1×10: improve Position next action. 2×10: choose two benefits (a damaging hit may ignore armor). 3×10: clear 1 timer segment. 4+×10: reshape scene. 10s are never re-rolled.</p>
+                        <p><strong>Strike deeper:</strong> after a weapon or unarmed hit, spend 1 Boon for +1 Harm.</p>
                         <p><strong>Boons (max 5):</strong> ${BOON_SPEND_OPTIONS.join(' | ')}. Reduce to 2 at scene end.</p>
                         <p><strong>Earning Boons:</strong> Partial → +1 Boon. Miss → +2 Boons. Bond action (intricate description) → +1 Boon. GM award (rare).</p>
                         <p><strong>Fatigue:</strong> ${FATIGUE_RULES}</p>

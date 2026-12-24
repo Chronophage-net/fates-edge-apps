@@ -51,7 +51,7 @@ import { escHtml, safeParseInt } from '@core/utils.js';
 import { getState, saveState } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
 import { performRoll } from '@core/dice.js';
-import { songDv, songPool, corruptionSize, markCorruption } from '../cantor-rules.js';
+import { songDv, songPool, noteSong, corruptionSize, markCorruption } from '../cantor-rules.js';
 import { castingOdds } from '../casting.js';
 import patrons from '@features/patrons/index.js';
 import { THIS, callArgs } from '@core/inline-actions.js';
@@ -814,7 +814,7 @@ function renderRiteItem(rite, char) {
                 <div style="display:flex;gap:0.2rem;flex-wrap:wrap;">
                     ${cost ? `<span style="font-size:0.6rem;color:var(--text3);">${escHtml(cost)}</span>` : ''}
                     ${isKnown ? `
-                        <button class="btn btn-xs btn-gold" data-call="cantorSingRite" data-args="${callArgs(String(name))}" title="Sing (1 action): Lore + Performance vs DV ${songDv(tier)}; the Song resolves at the start of your next turn">
+                        <button class="btn btn-xs btn-gold" data-call="cantorSingRite" data-args="${callArgs(String(name))}" title="Sing (1 action): Presence + Performance vs DV ${songDv(tier)}; the Song resolves at the start of your next turn">
                             🎵 Sing
                         </button>
                         <button class="btn btn-xs btn-primary push-btn" data-rite-name="${escHtml(name)}" data-call="cantorPushRite" data-args="${callArgs(String(name), THIS)}" title="Push It: roll and resolve now. Mark 1 Fatigue and 1 Corruption.">
@@ -847,7 +847,7 @@ function renderRiteItem(rite, char) {
 //
 // RULES (Player's Guide, Cantor): Sing takes 1 action and resolves at the
 // start of your next turn; Push It resolves now for 1 Fatigue and 1
-// Corruption. Both roll Lore + Performance (DV 2 Low, 3 Standard); rolled
+// Corruption. Both roll Presence + Performance (DV 2 Low, 3 Standard); rolled
 // 1s still give SB, and a Push gives the GM no extra SB.
 
 // ─── Learn Song (add to Repertoire) ────────────────────────────
@@ -930,29 +930,34 @@ function singSong(riteName, pushed) {
 
     const dv = songDv(rite.tier);
     const pool = songPool(char);
-    const result = performRoll(pool.lore, pool.performance, dv);
+    const result = performRoll(pool.presence, pool.performance, dv);
     const outcome = result.successes >= dv ? (result.storyBeats ? 'Success with SB' : 'Clean Success') : result.successes > 0 ? 'Partial' : 'Miss';
     const boons = outcome === 'Partial' ? 1 : outcome === 'Miss' ? 2 : 0;
     if (boons) char.boons = (char.boons || 0) + boons;
 
+    const repeated = noteSong(char, riteName);
+    const marks = (pushed ? 1 : 0) + (repeated ? 1 : 0);
     let bloom = null;
-    if (pushed) {
-        char.fatigue = (char.fatigue || 0) + 1;
-        bloom = markCorruption(char, 1, rite.patronId);
-    } else if (rite.patronId) {
+    if (pushed) char.fatigue = (char.fatigue || 0) + 1;
+    // One at a time, so a repeat and a Push can fill the timer and carry on.
+    for (let i = 0; i < marks; i++) {
+        const mark = markCorruption(char, 1, rite.patronId);
+        if (mark.bloomed) bloom = mark;
+    }
+    if (!marks && rite.patronId) {
         char.lastSongPatron = rite.patronId;
     }
-    saveCharacter({ fatigue: char.fatigue || 0, corruption: char.corruption || 0, bloomCount: char.bloomCount || 0, lastSongPatron: char.lastSongPatron, boons: char.boons || 0 });
+    saveCharacter({ fatigue: char.fatigue || 0, corruption: char.corruption || 0, bloomCount: char.bloomCount || 0, songsThisScene: char.songsThisScene, lastSongPatron: char.lastSongPatron, boons: char.boons || 0 });
 
     const effect = pushed ? (rite.push_it || rite.effect || '') : (rite.effect || '');
     const timing = pushed ? 'Pushed — resolves now.' : 'Resolves at the start of your next turn.';
-    const costs = pushed ? `Fatigue +1 · Corruption +1 (${char.corruption}/${corruptionSize(char)})` : 'No Obligation.';
+    const costs = [pushed ? 'Fatigue +1' : '', repeated ? 'Repeated Refrain' : '', marks ? `Corruption +${marks} (${char.corruption}/${corruptionSize(char)})` : 'No Obligation.'].filter(Boolean).join(' · ');
     sendVTTMessage(buildSongCardHtml(riteName, rite.patronName || 'Cantor', rite.patronIcon || '🎵', effect,
-        `Lore + Performance ${pool.lore + pool.performance}d vs DV ${dv} → ${result.successes} · ${outcome} · ${costs}`, timing));
+        `Presence + Performance ${pool.presence + pool.performance}d vs DV ${dv} → ${result.successes} · ${outcome} · ${costs}`, timing));
     showToastWithHTML(`
         <div style="display:flex;flex-direction:column;gap:0.3rem;">
             <div style="font-weight:600;font-size:1rem;color:var(--gold);">${pushed ? '⚡ Pushed Song' : '🎵 Song'} · "${escHtml(riteName)}"</div>
-            <div style="font-size:0.75rem;color:var(--text3);">Lore + Performance · ${pool.lore + pool.performance}d · DV ${dv} · ${timing}</div>
+            <div style="font-size:0.75rem;color:var(--text3);">Presence + Performance · ${pool.presence + pool.performance}d · DV ${dv} · ${timing}</div>
             <div style="font-size:0.7rem;color:var(--text3);">Roll: ${result.dice.join(', ')} → <strong>${result.successes}</strong> successes</div>
             <div style="font-size:1rem;font-weight:600;color:${outcome === 'Miss' ? 'var(--red)' : outcome === 'Partial' ? 'var(--orange)' : 'var(--green)'};">${outcome}</div>
             ${effect && outcome !== 'Miss' ? `<div style="font-size:0.75rem;color:var(--text2);">${formatText(effect)}</div>` : ''}
@@ -969,7 +974,7 @@ window.cantorSingRite = function(riteName) { singSong(riteName, false); };
 window.cantorPushRite = function(riteName) { singSong(riteName, true); };
 
 // ─── Simulate Roll ────────────────────────────────────────────
-// Exact odds for a Song's Lore + Performance test at DV 2 (Low) and 3 (Standard).
+// Exact odds for a Song's Presence + Performance test at DV 2 (Low) and 3 (Standard).
 // A Push makes the same roll; it changes timing and cost, not the odds.
 
 window.cantorSimulatePush = function() {
@@ -977,7 +982,7 @@ window.cantorSimulatePush = function() {
     if (!char) return;
 
     const pool = songPool(char);
-    const dice = pool.lore + pool.performance;
+    const dice = pool.presence + pool.performance;
     const rows = [2, 3].map(dv => {
         const odds = castingOdds(dice, dv);
         const pct = n => `${Math.round(n * 100)}%`;
@@ -987,7 +992,7 @@ window.cantorSimulatePush = function() {
     const html = `
         <div style="display:flex;flex-direction:column;gap:0.3rem;">
             <div style="font-weight:600;font-size:1rem;color:var(--gold);">🎵 Song Odds</div>
-            <div style="font-size:0.8rem;color:var(--text2);">Lore ${pool.lore} + Performance ${pool.performance} = ${dice}d${(char.bloomCount || 0) >= 7 ? ' (includes Fugal Self)' : ''}</div>
+            <div style="font-size:0.8rem;color:var(--text2);">Presence ${pool.presence} + Performance ${pool.performance} = ${dice}d${(char.bloomCount || 0) >= 7 ? ' (includes Fugal Self)' : ''}</div>
             ${rows}
             <div style="border-top:1px solid var(--border);padding-top:0.2rem;font-size:0.75rem;color:var(--text3);">
                 A Push makes the same roll but resolves now, for 1 Fatigue and 1 Corruption. It gives the GM no extra SB.

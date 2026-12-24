@@ -2,7 +2,10 @@
  * Cantor rules (Player's Guide, Cantor; SRD, Cantor), kept pure for the UI and tests.
  *
  * - Sing: 1 action; the Song resolves at the start of your next turn.
- *   Test Lore + Performance against DV 2-3 (Low 2, Standard 3).
+ *   Test Presence + Performance against DV 2-3 (Low 2, Standard 3).
+ * - Repeated Refrain: each repeat of a Song already sung this scene marks
+ *   1 Corruption, whatever the target or outcome; a Miss still counts as a
+ *   performance. The list clears at scene end.
  * - Push It: resolve now. Mark 1 Fatigue and 1 Corruption. It still rolls;
  *   rolled 1s still give SB, and pushing grants the GM no extra SB.
  * - Corruption Timer: size = Spirit. Mark a segment for a Push, a Resonant
@@ -16,12 +19,23 @@ export function songDv(tier) {
     return /standard|advanced|high/i.test(String(tier || '')) ? 3 : 2;
 }
 
-/** Lore + Performance, with the Fugal Self's +1 die after seven blooms. */
+/** Presence + Performance, with the Fugal Self's +1 die after seven blooms. */
 export function songPool(char) {
     return {
-        lore: Number(char?.skills?.lore) || 0,
+        presence: Number(char?.presence) || 1,
         performance: (Number(char?.skills?.performance) || 0) + ((char?.bloomCount || 0) >= 7 ? 1 : 0),
     };
+}
+
+/**
+ * Note a performance. Returns true when the Song was already sung this scene,
+ * which marks 1 Corruption (Repeated Refrain).
+ */
+export function noteSong(char, song) {
+    const sung = Array.isArray(char.songsThisScene) ? char.songsThisScene : [];
+    if (sung.includes(song)) return true;
+    char.songsThisScene = [...sung, song];
+    return false;
 }
 
 export function corruptionSize(char) {

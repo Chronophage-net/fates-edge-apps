@@ -1,0 +1,21 @@
+{
+  "id": "flowing-step",
+  "name": "Flowing Step",
+  "cost": 4,
+  "tier": "major",
+  "activation": "passive",
+  "category": "monk-unarmed",
+  "tags": [
+    "passive",
+    "unarmed",
+    "monk",
+    "movement"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "Disciplined Body",
+  "effect": "After you make an unarmed attack, hit or miss, shift one range band without using your Move. This movement provokes no opportunity attacks. While you stand beyond an adversary's reach, the GM pays 1 SB more for it to close and attack you.",
+  "effects": [],
+  "description": "After you make an unarmed attack, hit or miss, shift one range band without using your Move. This movement provokes no opportunity attacks. While you stand beyond an adversary's reach, the GM pays 1 SB more for it to close and attack you.",
+  "source": "players-guide-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

@@ -39,9 +39,13 @@ export const SRD_BESTIARY = Object.freeze([
         resilience: '3 (standard)',
         gear: 'Club or short sword; leather scraps, no conversion.',
         specials: [
-            { name: 'Cowardly', text: 'When outnumbered or after taking Harm, must test Spirit (DV 3) or flee.' },
+            { name: 'Cowardly', text: 'When a Bandit loses Resilience, or its side is outnumbered, the GM pays 1 SB or it flees. Pay at most once per Bandit per scene.' },
         ],
-        sb_spends: [],
+        sb_spends: [
+            { cost: 1, name: 'Club', effect: 'One target within Near, Harm 1.' },
+            { cost: 2, name: 'Pile On', effect: 'Needs two Bandits near the target. One hit, Harm 2.' },
+            { cost: 1, name: 'Shove', effect: 'The target rolls Body + Athletics, DV 3. Miss: pushed one band or knocked Prone, GM’s choice. Partial: pushed one band, still standing.' },
+        ],
     },
     {
         id: 'srd-guard',
@@ -57,9 +61,15 @@ export const SRD_BESTIARY = Object.freeze([
         resilience: '3 (standard)',
         gear: 'Spear or short sword; leather.',
         specials: [
-            { name: 'Patrol Training', text: '+1 die to Wits + Insight when searching an area.' },
+            { name: 'Patrol Training', text: 'Spotting a Hidden character costs 1 SB less while a Guard is placed to see them.' },
         ],
-        sb_spends: [],
+        sb_spends: [
+            { cost: 1, name: 'Spear', effect: 'One target within Near, Harm 2.' },
+            { cost: 1, name: 'Shove', effect: 'The target rolls Body + Athletics, DV 3. Miss: pushed one band or knocked Prone, GM’s choice. Partial: pushed one band, still standing.' },
+            { cost: 1, name: 'Grapple', effect: 'The target rolls Body + Athletics, DV 3. Miss: Grappled, −1 die and can’t move apart until an action breaks it (DV 3). Partial: Grappled until the end of their next turn.' },
+            { cost: 1, name: 'Hold the Line', effect: 'Until the next exchange, moving past the Guard needs Body + Athletics, DV 3. Partial: you get by and mark 1 Fatigue. Miss: you stop beside it.' },
+            { cost: 1, name: '[TIMER] Raise the Alarm', effect: 'Tick Guards Incoming [4]. When it fills, two more Guards arrive.' },
+        ],
     },
     {
         id: 'srd-cultist',
@@ -76,10 +86,13 @@ export const SRD_BESTIARY = Object.freeze([
         resilience: '3 (standard)',
         gear: 'Robes.',
         specials: [
-            { name: 'Ritual Chant', text: 'When three or more cultists act together, they may perform a Low Rite as a group action (roll once with +2 dice).' },
-            { name: 'Fanatic', text: 'Immune to fear effects from their Patron’s domain.' },
+            { name: 'Fanatic', text: 'Never flees, and is immune to fear effects from their Patron’s domain.' },
         ],
-        sb_spends: [],
+        sb_spends: [
+            { cost: 1, name: 'Knife', effect: 'One target within Near, Harm 1.' },
+            { cost: 2, name: '[CURSE] Ritual Chant', effect: 'Once per exchange. Needs three Cultists able to speak. One target within Near takes Harm 2 that ignores mundane armor. Defend applies, and Unweave can counter it at DV 3.' },
+            { cost: 1, name: 'Martyr', effect: 'When a hit lands on an ally within Near, the Cultist takes it instead.' },
+        ],
     },
     {
         id: 'srd-knight',
@@ -95,10 +108,15 @@ export const SRD_BESTIARY = Object.freeze([
         resilience: '8 (advanced)',
         gear: 'Plate.',
         specials: [
-            { name: 'Challenge', text: 'Once per scene, force an enemy to engage in melee (Resist with Spirit, DV 4).' },
-            { name: 'Mounted', text: '+2 dice when charging from Far to Near.' },
+            { name: 'Mounted', text: 'A mounted Knight can use Lance Charge.' },
         ],
-        sb_spends: [],
+        sb_spends: [
+            { cost: 2, name: 'Longsword', effect: 'One target within Near, Harm 3.' },
+            { cost: 1, name: 'Shove', effect: 'The target rolls Body + Athletics, DV 3. Miss: pushed one band or knocked Prone, GM’s choice. Partial: pushed one band, still standing.' },
+            { cost: 2, name: 'Disarm', effect: 'A weapon user rolls Body + Melee or Wits + Ranged, DV 3. Miss: the weapon lands one band away. Partial: it falls at their feet.' },
+            { cost: 2, name: 'Challenge', effect: 'Once per scene. The target rolls Spirit + Endurance, DV 4. Miss: their next action must be against the Knight. Partial: it is one Position step worse if it isn’t.' },
+            { cost: 3, name: 'Lance Charge', effect: 'Mounted only. Name a target the Knight can reach from Far. Next exchange, threaten Harm 4 if the path is still open. Pay only on the warning.' },
+        ],
     },
     {
         id: 'srd-bandit-leader',
@@ -113,11 +131,13 @@ export const SRD_BESTIARY = Object.freeze([
         armor: 2,
         resilience: '8 (advanced)',
         gear: 'Chain.',
-        specials: [
-            { name: 'Rally', text: 'Once per scene, restore 1 Morale to a nearby bandit.' },
-        ],
+        specials: [],
         sb_spends: [
-            { cost: 1, name: '[TACTICS] Dirty Fighting', effect: 'Impose −1 die on an enemy’s next defense.' },
+            { cost: 2, name: 'Sword', effect: 'One target within Near, Harm 3.' },
+            { cost: 1, name: '[TACTICS] Dirty Fighting', effect: 'The target’s next defense or answer roll this scene is at −1 die.' },
+            { cost: 2, name: 'Disarm', effect: 'A weapon user rolls Body + Melee or Wits + Ranged, DV 3. Miss: the weapon lands one band away. Partial: it falls at their feet.' },
+            { cost: 1, name: 'Shove', effect: 'The target rolls Body + Athletics, DV 3. Miss: pushed one band or knocked Prone, GM’s choice. Partial: pushed one band, still standing.' },
+            { cost: 1, name: 'Rally', effect: 'Once per scene. One Bandit within Near regains 2 Resilience, up to its full 3, or one who fled this scene returns with 2.' },
         ],
     },
     {
@@ -136,9 +156,13 @@ export const SRD_BESTIARY = Object.freeze([
         leash: 'Your Spirit + 1 (TL 2 converts to Cap 1).',
         specials: [
             { name: 'Incorporeal Movement', text: 'Passes through small gaps and obstacles.' },
-            { name: 'Sunlight Sensitivity', text: 'While in direct sunlight, all actions are Desperate.' },
+            { name: 'Sunlight Sensitivity', text: 'In direct sunlight, rolls against the spirit are one Position step better.' },
         ],
-        sb_spends: [],
+        sb_spends: [
+            { cost: 1, name: 'Touch', effect: 'One target within Near, Harm 1.' },
+            { cost: 1, name: 'Slip Through', effect: 'It passes any gap or obstacle to a spot within Near and provokes nothing.' },
+            { cost: 1, name: '[ENVIRONMENT] Snuff', effect: 'One light goes out. Until the end of the next exchange, sight-based rolls in that space are one Position step worse.' },
+        ],
     },
     {
         id: 'srd-greater-spirit-stone-guardian',
@@ -158,7 +182,11 @@ export const SRD_BESTIARY = Object.freeze([
             { name: 'Elemental Aura', text: 'Creatures in Close range suffer 1 Fatigue per round.' },
             { name: 'Immutable', text: 'Cannot be poisoned or diseased.' },
         ],
-        sb_spends: [],
+        sb_spends: [
+            { cost: 2, name: 'Strike', effect: 'One target within Near, Harm 3.' },
+            { cost: 1, name: 'Interpose', effect: 'When a hit lands on something it guards within Near, the Guardian takes it instead.' },
+            { cost: 3, name: '[STONE] Tremor', effect: 'Everyone within Near rolls Body + Athletics, DV 3, as one area test. Partial costs their next Move. Miss leaves them Prone.' },
+        ],
     },
     {
         id: 'srd-greater-spirit-flame-elemental',
@@ -178,7 +206,11 @@ export const SRD_BESTIARY = Object.freeze([
             { name: 'Elemental Aura', text: 'Creatures in Close range suffer 1 Fatigue per round.' },
             { name: 'Immutable', text: 'Cannot be poisoned or diseased.' },
         ],
-        sb_spends: [],
+        sb_spends: [
+            { cost: 2, name: 'Strike', effect: 'One target within Near, Harm 3.' },
+            { cost: 3, name: '[FIRE] Burst', effect: 'Everyone within Close rolls Body + Athletics, DV 3, as one area test. Partial takes Harm 1. Miss takes Harm 2.' },
+            { cost: 1, name: '[TIMER] Kindle', effect: 'Something nearby catches. Start or tick a Fire [4] Threat Timer.' },
+        ],
     },
     {
         id: 'srd-wraith',
@@ -196,6 +228,9 @@ export const SRD_BESTIARY = Object.freeze([
         gear: 'Incorporeal: takes half physical Harm.',
         specials: [],
         sb_spends: [
+            { cost: 1, name: 'Cold Touch', effect: 'One target within Close, Harm 2.' },
+            { cost: 2, name: '[HAUNT] Grave Chill', effect: 'Once per scene. Everyone within Near rolls Spirit + Endurance, DV 3, as one area test. Partial marks 1 Fatigue. Miss leaves them Shaken: −1 die on their next action.' },
+            { cost: 1, name: 'Fade', effect: 'The Wraith becomes Hidden until it next acts.' },
             { cost: 1, name: '[HAUNT] Life Drain', effect: 'After a touch hit, the target marks 1 Fatigue and the wraith clears 1 Fatigue. Resolve the attack separately.' },
         ],
     },
@@ -238,29 +273,35 @@ export const SRD_BESTIARY = Object.freeze([
             { cost: 2, name: 'Rearing Charge', effect: 'The bear crosses from Near to Close and drops its weight on one target: Harm 3, and the impact takes their footing. They go prone unless they answer it (Body + Athletics, DV 3). Standing uses their Move.' },
             { cost: 2, name: '[OMEN] Terrifying Roar', effect: 'Everyone within Near rolls Spirit + Endurance against DV 3, as one area test. Success shrugs it off, Partial marks 1 Fatigue, and Miss leaves the character Shaken on the Fear Track. No Harm.' },
             { cost: 3, name: 'Maul', effect: 'Name one character within Close who is prone or took Harm from the bear this exchange. The bear bears down on them: Harm 4. Use the normal defense procedure; Protect applies.' },
+            { cost: 1, name: 'Shove', effect: 'The target rolls Body + Athletics, DV 3. Miss: pushed one band or knocked Prone, GM’s choice. Partial: pushed one band, still standing.' },
         ],
     },
     {
         id: 'srd-vessk-the-drowned-captain',
         name: 'Vessk the Drowned Captain',
         category: 'npc',
-        summary: 'Mini-boss. He wants the ferry cast loose. Show the wet leather straps beneath his breastplate.',
-        tl: 6,
+        summary: 'Boss. He wants the ferry cast loose. Show the wet leather straps beneath his breastplate.',
+        tl: 7,
         key_attribute: 'Body',
         harm: 4,
         fatigue: 4,
         armor: 2,
-        resilience: '8 (advanced)',
-        tempo: 'Attacks against him start at DV 3. One offensive activation per exchange.',
+        resilience: '8 per phase',
+        tempo: 'Attacks against him start at DV 3. One offensive activation per exchange. Run him with the Cast Loose [8] timer in view: it ticks at the end of each exchange while he stands, and once per exchange the GM may pay 1 SB to tick it. At 8 the ferry is gone and he has won.',
         specials: [
+            { name: 'Cast Loose [8]', text: 'At 3 the first line parts and Rising Water begins. At 5 the stern swings out: Crushing Hook costs 1, and Undertow, Hands Over the Rail and Relentless Assault unlock. At 8 the ferry is gone. The timer never falls back below the start of its current stage.' },
+            { name: 'Hold the Lines', text: 'Once per exchange, one character may spend an Action: Body + Athletics or Wits + Craft, DV 3. Success clears 1 segment and stops this exchange’s free tick. Partial stops the free tick.' },
+            { name: 'Rising Water', text: 'At the end of each exchange, everyone on the deck rolls Body + Athletics, DV 3, as one area test. Partial or Miss marks 1 Fatigue. No SB, no activation.' },
             { name: 'Drowned Plate', text: 'When Vessk’s Fatigue overflows, resolve the normal Resilience loss and clear Fatigue. His straps slip. Armor becomes Step 1 through the end of the following exchange. Only the first subsequent attack against him during that window uses base DV 2, even if it misses. Later attacks return to base DV 3. A fresh overflow refreshes both benefits without stacking. Restore Step 2 when the window closes.' },
         ],
         sb_spends: [
             { cost: 1, name: 'Cutlass', effect: 'At Close, Harm 2. Use the normal defense procedure.' },
-            { cost: 2, name: 'Crushing Hook', effect: 'One target within Near, Harm 3. Use the normal defense procedure.' },
+            { cost: 2, name: 'Crushing Hook', effect: 'One target within Near, Harm 3. Use the normal defense procedure. Costs 1 once the stern swings out.' },
             { cost: 2, name: 'Disarm', effect: 'A weapon user within Near rolls Body + Melee or Wits + Ranged as appropriate, DV 3. On a Success keep the weapon. On a Partial it falls at your feet. On a Miss it skids one band toward the water. Spend an action within reach to recover it, or switch tactics. No Harm.' },
             { cost: 3, name: 'Drowned Captain’s Wrath', effect: 'Name a target within Near as Vessk draws the chain taut. The party has until the same point next exchange to respond. Then threaten Harm 4 if that target is still in range and the chain is intact. Allow Defend, Protect or Guardian as usual. The warning and the release each occupy that exchange’s activation. Pay only on the warning.' },
             { cost: 4, signature: true, name: '[TIDE] Undertow', effect: 'Once per scene, when the deck floods, everyone standing in the wash within Near rolls Body + Athletics against DV 3. Success avoids the surge, Partial deals Harm 1 and Miss deals Harm 3. Apply Armor. Resolve the group before banking its SB. This is an area test, not a series of interceptable hits.' },
+            { cost: 2, name: '[REINFORCEMENT] Hands Over the Rail', effect: 'Once per scene, after Undertow. Two drowned hands climb aboard (use Bandit). Not an attack, no activation.' },
+            { cost: 2, name: 'Relentless Assault', effect: 'Once the stern swings out. After a named move, one ordinary attack, Harm 2, on someone that move did not target.' },
         ],
     },
 ].map(entry => Object.freeze({ ...entry, source: SRD })));

@@ -16,6 +16,8 @@
  * At 0 Resilience the adversary is done, or its next phase begins with a
  * fresh pool and cleared Fatigue (excess does not carry over).
  *
+ * Minions (TL 1-3) don't track Fatigue: a hit their armor absorbs does nothing.
+ *
  * A player character uses the same conversion, then: remaining Harm clears
  * Fatigue and raises the Harm level; Fatigue is added; Fatigue past Body
  * raises Harm by 1, clears the track and marks the excess. Harm 3 is
@@ -73,6 +75,7 @@ export function adversaryTrack(source = {}) {
     return {
         armorStep: armorStep(source.armor ?? source.armorStep ?? source.armorType),
         fatigue: 0,
+        minion: !profile.puzzle && Number(source.tl) >= 1 && Number(source.tl) <= 3,
         fatigueMax: Math.max(1, Number(source.fatigueMax ?? source.fatigue) || defaultFatigueTrack(source.tl)),
         resilienceMax: profile.pool,
         resilience: profile.pool,
@@ -102,6 +105,7 @@ function loseResilience(adv, amount, notes) {
 // Fatigue never exceeds capacity. When it would, −1 Resilience, clear the
 // track, then mark the excess. A phase change or defeat discards the rest.
 function addAdversaryFatigue(adv, amount, notes) {
+    if (adv.minion) return;
     adv.fatigue = adv.fatigue || 0;
     for (let i = 0; i < amount; i++) {
         if (adv.fatigue >= adv.fatigueMax) {

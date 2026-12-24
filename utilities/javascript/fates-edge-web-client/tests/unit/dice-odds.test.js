@@ -5,11 +5,11 @@ import { performRoll, setSeed } from '../../js/core/dice.js';
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
 
 describe('dice: roll plan', () => {
-    it('spends Boons on Position before dice, and caps the pool at 10', () => {
+    it('spends Boons on Position before dice, and caps the pool at 12', () => {
         const plan = rollPlan({ attr: 3, skill: 2, position: 'controlled', boons: 2 });
         assertEqual(plan.position, 'dominant'); assertEqual(plan.pool, 6); assertEqual(plan.boonDice, 1);
-        const big = rollPlan({ attr: 6, skill: 6, position: 'controlled' });
-        assertEqual(big.pool, 10); assertEqual(big.autoSuccesses, 2);
+        const big = rollPlan({ attr: 8, skill: 6, position: 'controlled' });
+        assertEqual(big.pool, 12); assertEqual(big.autoSuccesses, 2);
         assertEqual(rollPlan({ attr: 4, skill: 5, maxPool: 8 }).autoSuccesses, 1);
         assert(/Controlled → Dominant/.test(describePlan(plan, 3)));
     });

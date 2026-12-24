@@ -750,6 +750,7 @@ function endScene() {
         c.boons = Math.max(0, Math.min(2, before));
         trimmed += before - c.boons;
         c.talentUses = resetTalentCharges(c, 'once-scene');
+        c.songsThisScene = [];
     }
     // Story Beats: up to 4 unspent carry into the next scene; the scene's spending resets.
     const gm = getGmState();
@@ -777,6 +778,7 @@ function newSession() {
     for (const c of getState().characters || []) {
         c.talentUses = resetTalentCharges(c, 'once-session');
         c.talentUses = resetTalentCharges(c, 'once-scene');
+        c.songsThisScene = [];
         c.boons = Math.max(0, Math.min(2, Number(c.boons) || 0));
     }
     saveState();

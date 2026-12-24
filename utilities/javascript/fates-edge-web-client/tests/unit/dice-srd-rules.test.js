@@ -1,12 +1,13 @@
 import { describe, it, assert, assertEqual, assertTrue } from '../runner.js';
-import { performRoll, shiftPosition, capPool, MAX_POOL } from '../../js/core/dice.js';
+import { performRoll, shiftPosition, capPool, MAX_POOL, TIER_MAX_POOL } from '../../js/core/dice.js';
+import { EFFECT_TYPES } from '../../js/core/talent-effects.js';
 import { calculateDicePool } from '../../js/features/characters/roller.js';
 
 // Rules from the SRD that the roll engines must follow. Each of these was
 // wrong somewhere in the app before:
 //   02 Position & Effect: a Boon spent before the roll improves Position one
 //      step; steps past Dominant become +1 die, past Desperate -1 die.
-//   02 Maximum Dice Pool: 10d10; each extra die is an automatic success.
+//   02 Maximum Dice Pool: 12d10; each extra die is an automatic success.
 //   09 Fatigue: each point worsens Position one step; past Desperate, -1 die.
 //   09 Harm: Harm 2 is -1 die (not -2); Harm 3 incapacitates.
 //   performRoll(attr, skill, dv): the spellcraft screens used to call
@@ -24,17 +25,18 @@ describe('SRD Position ladder', () => {
 });
 
 describe('SRD pool cap', () => {
-    it('caps at 10 and converts the rest to automatic successes', () => {
-        assertEqual(MAX_POOL, 10);
-        const c = capPool(13);
-        assertEqual(c.pool, 10); assertEqual(c.autoSuccesses, 3);
+    it('caps at 12 at every Tier and converts the rest to automatic successes', () => {
+        assertEqual(MAX_POOL, 12);
+        assertTrue(Object.values(TIER_MAX_POOL).every(n => n === 12));
+        const c = capPool(15);
+        assertEqual(c.pool, 12); assertEqual(c.autoSuccesses, 3);
         assertEqual(capPool(9, 8).autoSuccesses, 1);
     });
 
-    it('performRoll rolls at most 10 dice and banks the overflow', () => {
+    it('performRoll rolls at most 12 dice and banks the overflow', () => {
         for (let i = 0; i < 50; i++) {
-            const r = performRoll(6, 6, 5);
-            assertEqual(r.pool, 10); assertEqual(r.dice.length, 10); assertEqual(r.autoSuccesses, 2);
+            const r = performRoll(8, 6, 5);
+            assertEqual(r.pool, 12); assertEqual(r.dice.length, 12); assertEqual(r.autoSuccesses, 2);
             assertTrue(r.successes >= 2, 'overflow dice must count as successes');
         }
     });
@@ -72,6 +74,14 @@ describe('Character roller pool (calculateDicePool)', () => {
     it('Boons past Dominant become dice', () => {
         const p = calculateDicePool(3, 2, { position: 'dominant', boonDice: 2 });
         assertEqual(p.positionAfterFatigue, 'dominant'); assertEqual(p.pool, 7);
+    });
+    it('talents and Assists share one +3 limit', () => {
+        const talent = n => ({ character: { talents: [{ name: 'T', effects: [{ type: EFFECT_TYPES.DIE_BONUS, scope: 'any', amount: n }] }] }, attrKey: 'body', skillKey: 'melee' });
+        const base = calculateDicePool(3, 2, talent(0)).pool;
+        assertEqual(calculateDicePool(3, 2, talent(2)).pool, base + 2);
+        assertEqual(calculateDicePool(3, 2, { ...talent(2), assistDice: 3 }).pool, base + 3);
+        assertEqual(calculateDicePool(3, 2, talent(5)).pool, base + 3);
+        assertEqual(calculateDicePool(3, 2, { assistDice: 5 }).pool, 8);
     });
     it('Harm 2 is -1 die and Harm 3 incapacitates', () => {
         assertEqual(calculateDicePool(3, 2, { harm: 2 }).pool, 4);

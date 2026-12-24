@@ -1,0 +1,20 @@
+{
+  "id": "hard-hands-1",
+  "name": "Hard Hands I",
+  "cost": 3,
+  "tier": "minor",
+  "activation": "passive",
+  "category": "monk-unarmed",
+  "tags": [
+    "passive",
+    "unarmed",
+    "monk"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "Disciplined Body",
+  "effect": "+1 Harm with unarmed attacks.",
+  "effects": [],
+  "description": "+1 Harm with unarmed attacks.",
+  "source": "players-guide-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

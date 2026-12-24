@@ -76,15 +76,19 @@ describe('SRD bestiary', () => {
         const vessk = srdCreatures().find(e => e.name.startsWith('Vessk'));
         const track = adversaryTrack(vessk);
         assertEqual(track.resilienceMax, 8);
+        assertEqual(track.phases, 2);
         assertEqual(track.armorStep, 2);
         assertEqual(track.fatigueMax, 4);
         assertEqual(track.dealsHarm, 4);
         assertEqual(vessk.sb_spends.filter(m => m.signature).length, 1);
     });
+    it('gives every fighting template a priced move list', () => {
+        for (const e of srdCreatures().filter(c => c.tl)) assertTrue(e.sb_spends.length > 0, `${e.name} has no SB moves`);
+    });
     it('gives the beasts their SRD moves', () => {
         const bear = srdCreatures().find(e => e.name === 'Dire Bear');
         assertEqual(adversaryTrack(bear).resilienceMax, 8);
-        assertDeepEqual(bear.sb_spends.map(m => [m.name.replace(/^\[\w+\] /, ''), m.cost]), [['Claw', 1], ['Rearing Charge', 2], ['Terrifying Roar', 2], ['Maul', 3]]);
+        assertDeepEqual(bear.sb_spends.map(m => [m.name.replace(/^\[\w+\] /, ''), m.cost]), [['Claw', 1], ['Rearing Charge', 2], ['Terrifying Roar', 2], ['Maul', 3], ['Shove', 1]]);
         const wolf = srdCreatures().find(e => e.name === 'Wolf');
         assertTrue(wolf.specials[0].text.length > 0);
         assertTrue(wolf.sb_spends.some(m => /Drag Down/.test(m.name)));
