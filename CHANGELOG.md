@@ -1,4 +1,230 @@
-## Unreleased — loose ends
+## [5.17.0] - 2026-12-24
+
+Tier II playtest rules, a Player view, Solo Play, the encounter builder and more reliable shared tables. Update the socket server and the clients together.
+
+### Added
+- enchantments, cantrip items and Craft repairs per the books
+- open the library on the core rules instead of everything
+
+### Fixed
+- readable dialogs in dark mode; clearer bestiary
+- render journal readings with their formatting and paragraphs
+- title-case filename-derived document titles
+- restore apostrophes in document titles
+- tie pressure timer to club rank
+
+### Docs
+- sync SRD adversary Fatigue wording from fates-edge-docs
+- add The Artificer's Codex reader edition from fates-edge-docs
+- sync crafting reconciliation from fates-edge-docs
+- sync item rules and Player's Guide Gear chapter from fates-edge-docs
+- sync Tier III bond transfer rule from fates-edge-docs
+- sync Bonds and Complications update from fates-edge-docs
+- sync rules and cross-reference fixes from fates-edge-docs
+- sync Spanish, French and German translations from fates-edge-docs
+
+### Other
+- Fix shared tables: party stays visible, Scene End reaches players (#22)
+- Fix shared tables: keep the party visible, and end scenes for everyone
+- Add a Strike deeper button after attack hits (#21)
+- Sync the SRD pages and let Vessk be talked down (#20)
+- Sync the SRD pages and let Vessk be talked down
+- Reset the Cantor's Corruption timer by the new Bloom rule (#19)
+- Reset the Cantor's Corruption timer by the new Bloom rule
+- Add Aim to VTT ranged combat (#18)
+- Add the Aim action to local and connected VTT ranged combat
+- Apply the Tier II playtest rules to the web client (#17)
+- Apply the Tier II playtest rules to the web client
+- Share Rite Obligation and enforce Monk tradition and tier requirements (#16)
+- Sync the Unweave talent and opposed element pairs (#15)
+- cantrips, spell Harm, Battlemage and armor; Standard Rites at Tier II (#14)
+- Price Rite learning by path: Runekeeper XP by tier, Invoker downtime study (#13)
+- Support graded bindings, individual Leashes and Directed Split Focus [skip ci]
+- Ship Cantor’s Path and its built-in Inspire Chorus reminder [skip ci]
+- passive skill, Loyalty, Fitness, keeper and the Tier + 1 limit (#12)
+- Sync SRD: Follower modes and optional Reaction defense (#11)
+- VTT combat actions match the SRD (#10)
+- Armor conversion: one rule in tracker, editor, wizard and Python tool (#9)
+- Show each Patron's Feel and Fit (#8)
+- Sync the latest labeled combat chapter and complete SRD from docs de029741
+- Describe Expanded Solo Play and correct the Seven Bells listing for the full library
+- Publish the marked-rules distinction in the library catalog
+- Align app notices and SRD mirror with playable rules and setting rights
+- Sync SRD prose variance from fate-edge-docs 1a98d550 (#7)
+- Web client phases 1–4: player view, Solo Play, CSP, message handling (#6)
+- build the letter avatar in code, not from a markup URL
+- fix the three CodeQL alerts on PR #6
+- web client: Content-Security-Policy
+- socket server mysql2 3.27.0 (GHSA-f763-mv98-7rv9)
+- socket server mysql2 3.27.0 (GHSA-f763-mv98-7rv9)
+- web client: Solo Play page
+- web client: follow-up to the data-call move
+- every client message handled on both transports
+- Updates
+- web client: a player view that carries a session
+- web client: one About page for the game and its creator
+- web client: one home per feature, tidier sidebar, accessible GM tabs
+- Add ESLint config and fix what it found
+- web client: lazy-load PDF export, translate encounters, clean up Spanish
+- Docs shelf: description for the Solo Play expansion
+- patch npm advisories across the JS packages
+- GM Tools: fix Quick Generate reading region cards
+- Docs library: a description for every document
+- Sync docs: Spanish SRD brought up to the current English entry page
+- Sync SRD: NPC section reconciled across TeX, web and Markdown
+- Encounter builder, NPC wizard, and one shared bestiary with an SRD floor
+- Fatigue never exceeds its track: carry the excess after overflow
+- Sync docs: Followers in Combat, new Grimmir and Savage Heart rites
+- Sync docs: spirits as Follower or Directed
+- Sync SRD: Answering a move
+- Sync SRD and talents: Backstab requires Hidden again
+- Sync SRD and talents: party-test revisions (pressure floor, Backstab, Songs, spotting, healing)
+- Sync SRD summoning, minimum-pressure and margin-pierce rules from Docs
+- Sync SRD summoning Leash relief wording from Docs
+- Point the crafting docs test at the guides after the SRD pare-down
+- Sync SRD Invoker wording from Docs
+- Sync the pared-down SRD and core talent data from Docs
+- Sync SRD Story Beat guidance from fate-edge-docs 2550fb5
+- Sync revised SRD, reader manifest and Backstab from fate-edge-docs 947ea66
+- Sync SRD readers for Summoner limits and ranked resistance spends
+- Sync talent prerequisite text across complete locales
+- Sync the published SRD character creation appendix
+- Register the talent detail prerequisite translation
+- Show talent flavor text in the character editor (#5)
+- Display talent flavor text below the talent rules
+- Show selected talent details below the catalog (#4)
+- Show selected talent details below the character editor catalog
+- Sync the optional Weight of Power rule into the bundled SRD
+- Show talent chains, ownership and tier availability in the catalog and editor
+- Sync SRD talent costs and correct two major talent tags
+- Ship only SRD data with Apps and enable starter content in Docs-backed builds
+- Sync core patron entries from Docs without monk corruption tracks
+- Sync defense and resistance compatibility updates
+- Sync declared defense and NPC resistance rules
+- Patch socket-server SQLite tooling dependency vulnerabilities
+- Sync cleaned Patron descriptions and plain-text formatting
+- Pack-defined dice modes and character sheet layouts
+- Sync updated de/es/fr core translations
+- Dice Calculator panel in the die roller
+- Clear npm audit findings in the web client and socket server
+- Greater Rite tracker in Spellcraft
+- Add Claude co-author trailer cleanup hook
+- Sync patron monastic roles and rebalanced techniques from docs
+- Sync patron rites overhaul (7-9 rites per patron)
+- Sync Grimmir, Ikasha and Inaea patron data from docs
+- Sync rebuilt GM Screen from docs (595f8135)
+- Sync SRD backlash (Echo Scar, settling) from docs
+- Sync SRD Elemental Realms and Four and the Four from docs
+- Sync debt-word sweep from docs
+- Sync renamed Ledger/Tally proper names from docs
+- Sync prose sweep from docs
+- Sync patron prose sweep from docs
+- Sync prose sweep (resources) from docs
+- Sync prose sweep (SRD, Essentials) from docs
+- Sync Hedge Gift of the Patron requirement from docs
+- Sync SRD witches-and-Gift note from docs
+- Sync rewritten Witchcraft and Cantor intros from docs
+- Monk traditions: show the Patron Resonance; sync revised traditions
+- Rites tool: restore Boon-or-Fatigue choice for Borrowed Grace
+- Rites tool: Gift with Familiar or Codex, Rites need both, Borrowed Grace costs a Boon
+- Sync Rite requirements and Patron's Gift access from docs
+- Cantor roll, Resonant Rite, Rite invoke costs, talent source
+- SRD magic revision; manifest entry for Builds, Archetypes, and Talents
+- Invokers need Tier III for High Rites
+- Shelve Shadows of Broken Memory with its tier
+- Load hyphenated region decks; drop the GM-note preview page
+- Restore the core-set root data files after the history purge
+- Ship only the core set; the full library moves to the docs-built site
+- Publish In Absentia and correct Within the Demon's Eye's tier
+- Publish the Unbalanced Ledger in the app
+- Recommend tier ceilings for single-tier adventures
+- Add tier-rated shelf descriptions for every adventure
+- Add shelf descriptions for every expansion
+- Sync Warrior guide and action economy references
+- Clarify travel planner omens and clocks
+- Sync reader docs from fates-edge-docs
+- Clarify travel planner leg timers
+- Sync improved GM screens
+- Sync reorganized GM Guide reader
+- List Ninth Taboo in document catalog
+- Index Worldbook campaign-setting appendix
+- Sync Eastern Realms reader and retire Seven Bell book
+- Sync docs: eight new expansion readers, folded P&C, Reckoning renames
+- Sync retired-term fixes from fates-edge-docs
+- Sync de-accountant pass (Acasia, Sihai, Ecktoria); relabel card debt as 'Bound by'
+- analog names, Rakshasa origin, Lethai superstitions; socket server data refreshed (docs 4bbf1cd4)
+- hidden folk of Dhahara and the Eastern Realms, local Fae (docs f1d8f1e5, 1200ef10)
+- Pereshi and Fhara hidden folk, local Fae in the bestiary (docs 1d62f534)
+- Mab and Grimmir Pereshi/Fhara guises (docs sync)
+- Brass Coast is Dhahara's diaspora coast (docs feda719e)
+- Escape other people's text outside the VTT
+- Translate the onboarding card and fix non-English locales under vite dev
+- show other people's text as text
+- Keep the GM's changes to shared characters; tidy sharing ownership
+- Share characters over the table connection, not the admin API key
+- Web client: the Summoner offers only summonable creatures
+- Web client: show whether characters reached the table
+- Web client: setup's next steps start with the featured character
+- Web client: one reader for packaged data files, tested against each file
+- Web client: recognisable backup names and an import preview
+- Settings says when a dropped table is reconnecting
+- Spectator and co-GM seats; joined name reaches the table
+- Web client: remove dead code left by the move to the table connection
+- Web client: joining a table uses the table connection
+- Web client: one GM check; Settings connect works with http:// servers
+- Web client: mobile and keyboard walkthrough fixes, browser checks
+- Web client: add playwright-core for headless browser checks
+- Loose ends: shelving notice, GM seat across reload, terminal password rooms
+- Terminal client: split into modules
+- Terminal client 2.5.0: curses mode rebuilt, protocol caught up
+- the creature count no longer runs into the first card
+- GM seat survives a dropped connection
+- shelve past three running, as the SRD's Timer Load says
+- One room timer store: VTT table timers join server/timers.js
+- Socket server: state-updated relays only what the sender may change
+- shared chat commands, rolls in dice history, GM timer controls
+- plain ampersands in English catalogues; test against HTML entities
+- escape column titles; skip unsafe column keys in GM Tools
+- GM Tools: Deck of Consequences follows SRD §19-20
+- GM Tools: campaign clocks in the shared timer store, threat and opportunity clocks
+- GM Tools: spendable Story Beat bank, rules-true Scene tab
+- Remove path talents that were granted for free
+- paths require their talents; path wizard; free casting needs Spellcraft
+- Landing page: try-a-roll with exact odds, and a tonight's-table strip
+- needs-attention panel, self-contained actions, real clocks, encounters and Obligation
+- correct the socket server test count
+- VTT voice: GM-arranged voice table and positional audio; voice-table relay
+- Landing page: character cards for your party or the starters; starters rebuilt to the Guide
+- route today's UI through i18n; complete Spanish and regional English
+- Session recording SRT: capture chat, rolls, timers, tracker and music; well-formed cues; stop event and download fixes
+- GM mixer: table-wide music, effects and mix over the soundboard relay
+- VTT voice: auto-connecting mesh, addressed signalling, recovery, volume, push-to-talk
+- Tracker timers live in the shared Timers store
+- remove the inert Kon'reh board-mode switches
+- remove unused TimerWidget, old TL+2 harm helper, dead mock Kon'reh drag code
+- Timers under Encounters: nav sub-item, scene timers, VTT shows timers in play
+- SRD kinds, outcome ticks, shelving and timer load
+- linked tokens show tracker state; changelog
+- Kon'reh opens the real game instead of a board-wiping mock
+- restore tracker import and range sync; SRD range bands
+- heritage Affinity/Limit in rolls, creation rules, Followers
+- Character gear: free Light/Medium kit, Heavy 4 XP, shield 2 XP at creation
+- Dice roller: engine-accurate preview, exact odds, roll for a character
+- SRD combat actions, Reaction defense, single weapon bonus, shared combat card
+- Encounters run on the SRD adversary rules: Resilience, armor, spotlight
+- Spellcraft follows the books: Backlash, Witchcraft, Summoning, Rites, Cantor, Psionics
+- Sync the rules sweep of guides, adventures, travel books and data
+- Sync the converted-expansions rules pass
+- Sync the Saikou and Lerris trilogy shelf and reader's guide
+- Sync The Ninth Stitch reading edition and the revised Spiders ending
+- Sync The Kindness of Spiders reading edition and catalog
+- Sync The Hunger That Answers reading edition and catalog
+- Sync The Brass Gate first draft and reading catalog
+- Add Beyond Millhaven reading edition and library entry
+- Register the Silk Coin companion in the reading catalogue
+- Sync reconciled magic rules and revised Lethai scenes
+
+## [5.17.0] details — loose ends
 
 ### Web client
 - **Solo Play** (Table group, 🕯️): the table tools from the Solo Play expansion.
@@ -52,7 +278,7 @@
 - **Multi-word timer names:** `/timer add The bridge gives way 6`, `/timer tick <name> [n]`, `/timer remove` and `/adventure timer` accept names with spaces. Before, only the first word was used.
 - **`/gm reject`:** the requester is now told their request was declined. Before, only the GM's local list changed.
 
-## Unreleased — terminal client 2.5.0
+## [5.17.0] details — terminal client 2.5.0
 
 ### Curses mode
 - **Input:** ↑/↓ history and Tab completion of commands, subcommands and the names of people at the table (classic mode completes too). PgUp/PgDn, Shift+↑/↓ and Home/End scroll the log while you type. Ctrl+L clears the log and F1 shows help.
@@ -74,7 +300,7 @@
 - `terminal-client.js` was one 2,400-line file; it now only starts the client. The rest is in `lib/`: `config`, `state`, `screen`, `roster`, `output`, `extras`, `banners`, `dice`, `api`, `messages` and `connection`. Commands live in `lib/commands/`, one file per group, dispatched by `index.js`, which also builds the Tab-completion tree from them. Mutable session state is one shared object (`lib/state.js`) instead of about 30 globals. Each module imports only from the modules before it (one lazy `disconnect` call excepted, and a test checks this).
 - The two `case 'whoami'` blocks are merged: the identity card (the second block, which could never run) now shows along with the login status.
 
-## Unreleased — socket server: room state sync
+## [5.17.0] details — socket server: room state sync
 
 ### Fixed
 - **A client's whole local state reached everyone in the room.** When the web client opened the VTT, connected or reconnected, it sent `state-updated` carrying its entire local state. The server relayed that message unchanged, and every other client deep-merged it into its own data. One player opening the VTT could overwrite the GM's campaign, notes and characters, and a GM reconnecting handed players the GM's notes, threats and adventure data. The server now never relays a `state` blob (`server/state-sync.js`), so older clients are protected too. The web client no longer merges one, and only the GM sends the roster and the table's timers.

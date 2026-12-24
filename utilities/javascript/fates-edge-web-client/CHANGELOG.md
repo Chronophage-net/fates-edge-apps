@@ -2,7 +2,7 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
-## Unreleased
+## 2026-12-24 — Shared tables, Strike deeper, Aim and Bloom
 
 - **Shared tables keep the whole party** — Every 5 seconds the connected Table replaced the room's characters with this browser's own, so a GM lost sight of the players' sheets. The Party now shows the room's characters and your own together, and asks the server for them when it opens.
 - **Scene End reaches the players** — Ending a scene (Table, GM Tools or Dashboard) now trims Boons to 2 and brings back once-per-scene talents on each player's own sheet. Before, it changed only the GM's copies. Needs the matching socket server.
