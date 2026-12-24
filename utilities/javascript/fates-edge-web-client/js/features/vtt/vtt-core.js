@@ -970,7 +970,7 @@ function populateRollerFromSelected(char) {
         skillSelect.value = 0;
     }
     if (boonsInput) {
-        boonsInput.value = char.boons ?? 0;
+        boonsInput.value = 0;
     }
 }
 
@@ -1034,7 +1034,7 @@ export function renderCommonRolls() {
                 if (weaponSelect) weaponSelect.value = '';
                 const boonsInput = q('#vtt-boons');
                 if (boonsInput && char) {
-                    boonsInput.value = char.boons || 0;
+                    boonsInput.value = 0;
                 }
                 const output = q('#vtt-roll-output');
                 if (output) {

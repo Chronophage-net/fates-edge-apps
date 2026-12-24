@@ -4,6 +4,8 @@ All notable changes to the Fate's Edge Web Client are logged here. This file sta
 
 ## Unreleased
 
+- **Strike deeper button** — After a Melee, Ranged or unarmed hit, the Table's Quick Roller, the Dice page (rolling from a sheet) and the Player page offer +1 Harm for 1 Boon, or for 1 Fatigue with Overreach (once per scene). It takes the cost off the sheet, works once per hit, and is not offered if the roll already used a Boon. The GM still applies the Harm.
+- **Quick Roller Boons** — Picking a character no longer fills the Boons box with every Boon they hold, which improved Position on each roll without spending any. It starts at 0, with a maximum of 1.
 - **Vessk can be talked down** — His entry has the Parley from the GM Guide: Persuasion [4] once his first Resilience is gone, or [8] at any time for a party that brings something he truly wants.
 - **SRD sync** — The SRD pages, talent text and flavor lines match the books again, with the 12-die cap, Aim, Strike deeper, the healing limits, the new monk talents and the priced adversary moves.
 - **Cantor Bloom reset** — After a Bloom the Corruption timer keeps one mark per Tier above I, but always leaves at least three empty segments (empty at Spirit 3 or less), as the books now say. Marks are applied one at a time, so any left over go on the reset timer. The Bloom card shows the marks that remain instead of always 0.

@@ -17,6 +17,7 @@ import { escHtml } from '../../core/utils.js';
 import { isConnectedToServer, getRoomCode } from '../../core/websocket.js';
 import { isReadOnlyRole } from '../../core/feature-toggles.js';
 import { rollForCharacter, calculateDicePool } from '../characters/roller.js';
+import { strikeDeeperOptions, strikeDeeperHtml, payStrikeDeeper, isAttackSkill } from '../characters/strike-deeper.js';
 import { characterTracks, canAct, skillRows, abilityGroups, complications, sceneSummary, recentRolls } from './summary.js';
 
 const PICK_KEY = 'fates-edge-player-character';
@@ -136,6 +137,13 @@ function rollHtml(c) {
         <div id="player-last-roll" aria-live="polite">${lastRollHtml()}</div>`;
 }
 
+/** After a hit, the offer to pay for +1 Harm, or what was paid. */
+function strikeHtml(r) {
+    if (r.strikeNote) return `<span class="text-sm">🗡️ ${escHtml(r.strikeNote)}</span>`;
+    if (isReadOnlyRole()) return '';
+    return strikeDeeperHtml(strikeDeeperOptions(getCharacter(r.characterId), r.strike));
+}
+
 function lastRollHtml() {
     if (!lastRoll) return '';
     const r = lastRoll;
@@ -145,6 +153,7 @@ function lastRollHtml() {
         <span>${escHtml(P('resultLine', '{{value0}} successes against DV {{value1}}', { value0: r.successes ?? 0, value1: r.dv ?? '' }))}</span>
         ${dice ? `<span class="text-muted text-sm">${escHtml(dice)}</span>` : ''}
         ${r.storyBeats > 0 ? `<span class="text-sm">${escHtml(P('sbToGm', '{{value0}} Story Beats to the GM', { value0: r.storyBeats }))}</span>` : ''}
+        ${strikeHtml(r)}
     </div>`;
 }
 
@@ -259,6 +268,17 @@ function attachEvents() {
             await openEditor(c.id);
             return;
         }
+        const strike = e.target.closest('[data-strike-deeper]');
+        if (strike && lastRoll) {
+            if (isReadOnlyRole()) return;
+            const note = payStrikeDeeper(lastRoll.characterId, strike.dataset.strikeDeeper, lastRoll.strike);
+            if (note) {
+                lastRoll = { ...lastRoll, strikeNote: note };
+                window.sendToVTT?.(`🗡️ ${lastRoll.characterName} — ${note}`, lastRoll.characterName);
+            }
+            render(el);
+            return;
+        }
         const btn = e.target.closest('[data-roll-skill]');
         if (!btn) return;
         const c = selectedCharacter();
@@ -266,7 +286,7 @@ function attachEvents() {
         const s = rollSettings(c);
         const result = rollForCharacter(c.id, { skillKeyName: btn.dataset.rollSkill, dv: s.dv, position: s.position, boons: s.boons });
         if (!result) return;
-        lastRoll = result;
+        lastRoll = { ...result, strike: { result: { successes: result.successes, dv: result.dv }, attack: isAttackSkill(btn.dataset.rollSkill), boonsSpent: s.boons } };
         // Boons spent are gone: don't offer to spend them again by default.
         if (s.boons) writeJSON(ROLL_KEY, { ...readJSON(ROLL_KEY, {}), boons: 0 });
         const fresh = getCharacter(c.id);

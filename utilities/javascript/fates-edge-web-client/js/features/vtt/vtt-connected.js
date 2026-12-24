@@ -93,7 +93,7 @@ import {
     isNarrationEnabled,
     setNarrationEnabled
 } from './tts-narration.js';
-import { resolveAim, renderCombatActions, resetCombatScene } from './combat-actions.js';
+import { offerStrikeDeeper, resolveAim, renderCombatActions, resetCombatScene } from './combat-actions.js';
 import { applyCue } from '@core/soundboard.js';
 import { logRecordingEvent } from '@core/media.js';
 import { renderMixer, destroyMixer, currentCues } from './mixer.js';
@@ -675,7 +675,9 @@ function rollConnected(postToChat = true) {
     }
 
     const postCheckbox = q('#vtt-post-chat');
-    postVttRoll(result, { attr, skill, dv, pos, boons, note: aimNote, range, rangeNote, post: postToChat && !!postCheckbox?.checked });
+    const posted = postToChat && !!postCheckbox?.checked;
+    postVttRoll(result, { attr, skill, dv, pos, boons, note: aimNote, range, rangeNote, post: posted });
+    if (out) offerStrikeDeeper(out.appendChild(document.createElement('div')), { result, weapon: weaponClass, attr, skill, boons, posted });
 }
 
 /**
@@ -2163,7 +2165,7 @@ export function render(el) {
                 </div>
                 <div class="vtt-field" style="flex:0 0 70px;">
                     <label data-i18n="feature.vtt.vtt-connected.boons">Boons</label>
-                    <input type="number" id="vtt-boons" value="0" min="0" max="7" />
+                    <input type="number" id="vtt-boons" value="0" min="0" max="1" />
                 </div>
                 </div>
                 <div class="vtt-dice-row" style="margin-top:0.4rem;">

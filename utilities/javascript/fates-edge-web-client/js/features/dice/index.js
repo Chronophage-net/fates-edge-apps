@@ -26,6 +26,7 @@ import { isConnectedToServer, onEvent, offEvent, sendMessage as sendWSMessage } 
 // screen-reader-only channel from Toast.js.
 import { announce } from '@core/a11y-announce.js';
 import { logRecordingEvent } from '@core/media.js';
+import { mountStrikeDeeper, isAttackSkill } from '@features/characters/strike-deeper.js';
 
 // Localised labels (keys under feature.dice.roller.*).
 const L = (key, fallback, params = null) => i18nText(`feature.dice.roller.${key}`, params, fallback);
@@ -395,6 +396,14 @@ function attachRollFor() {
     document.getElementById('roll-apply-boons')?.addEventListener('change', e => { rollFor.apply = e.target.checked; });
 }
 
+/** Redraw the "Roll for" block, so its Boon count follows the sheet. */
+function refreshRollForNote() {
+    const block = document.querySelector('.dice-roll-for');
+    if (!block) return;
+    block.outerHTML = rollForHtml();
+    attachRollFor();
+}
+
 // ============================================================
 // PRESETS
 // ============================================================
@@ -556,6 +565,7 @@ function handleRoll() {
             const after = Math.min(maxBoonsForXp(char.totalXp || 0), (char.boons || 0) - boons + gained);
             result.boonLedger = { before: char.boons || 0, spent: boons, gained, after };
             updateCharacter(char.id, { boons: after });
+            refreshRollForNote();
             const boonSelect = document.getElementById('roll-boons');
             if (boonSelect) { boonSelect.value = '0'; boonSelect.dispatchEvent(new Event('change')); }
         }
@@ -616,6 +626,7 @@ function handleRoll() {
         logRecordingEvent('roll', `${rollData.sender && rollData.sender !== 'You' ? `${rollData.sender}: ` : ''}${result.resultText} — ${result.successes} success${result.successes === 1 ? '' : 'es'} vs DV ${dv}${result.storyBeats ? `, ${result.storyBeats} SB` : ''} [${(result.dice || []).join(', ')}]`);
         lastResult = result;
         displayResult(result);
+        if (char && rollFor.apply) offerStrikeDeeper(result, char, boons);
         // NEW: a11y -- announce the local roll's outcome to screen readers
         // (see the import above). Kept concise on purpose: successes,
         // story beats, and the outcome label are the numbers a player
@@ -731,6 +742,19 @@ function displayResult(result) {
         resultEl.style.transform = 'scale(1)';
         resultEl.style.opacity = '1';
     }, 100);
+}
+
+/** After a Melee or Ranged hit from a sheet, let the character pay for +1 Harm. */
+function offerStrikeDeeper(result, char, boonsSpent) {
+    const slot = document.createElement('div');
+    slot.id = 'roll-strike-deeper';
+    slot.className = 'dice-result-note';
+    document.querySelector('#roll-result .dice-result')?.appendChild(slot);
+    mountStrikeDeeper(slot, char.id, { result, attack: isAttackSkill(rollFor.skill), boonsSpent }, note => {
+        refreshRollForNote();
+        announce(note);
+        window.sendToVTT?.(`🗡️ ${char.name} — ${note}`, char.name);
+    });
 }
 
 // ============================================================
