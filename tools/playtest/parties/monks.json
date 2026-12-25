@@ -1,0 +1,113 @@
+{
+  "name": "No Iron",
+  "tier": "II",
+  "budget": 80,
+  "about": "Two monks, an archer and a hedge-witch rogue.",
+  "characters": [
+    {
+      "name": "Sefa",
+      "concept": "Striker monk",
+      "attributes": {
+        "body": 4,
+        "wits": 2,
+        "spirit": 2,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 2
+      },
+      "talents": [
+        "Disciplined Body",
+        "Hard Hands I",
+        "Hard Hands II",
+        "Flowing Step",
+        "Answering Palm"
+      ],
+      "weapon": "unarmed",
+      "armor": "none",
+      "role": "striker",
+      "tactics": {
+        "palm": "strike"
+      }
+    },
+    {
+      "name": "Bao",
+      "concept": "Controller monk",
+      "attributes": {
+        "body": 4,
+        "wits": 2,
+        "spirit": 2,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 2
+      },
+      "talents": [
+        "Disciplined Body",
+        "Hard Hands I",
+        "Open Hand Technique",
+        "Flowing Step",
+        "Sweeping Hand",
+        "Answering Palm",
+        "Defensive Survival"
+      ],
+      "weapon": "unarmed",
+      "armor": "none",
+      "role": "striker",
+      "tactics": {
+        "palm": "prone"
+      }
+    },
+    {
+      "name": "Wren",
+      "concept": "Archer",
+      "attributes": {
+        "body": 2,
+        "wits": 4,
+        "spirit": 2,
+        "presence": 1
+      },
+      "skills": {
+        "ranged": 3,
+        "stealth": 3,
+        "insight": 2
+      },
+      "talents": [
+        "Called Shot",
+        "Spotter's Mark",
+        "Keen Senses"
+      ],
+      "weapon": "bow",
+      "armor": "light",
+      "role": "archer"
+    },
+    {
+      "name": "Corvane",
+      "concept": "Hedge-witch rogue",
+      "attributes": {
+        "body": 3,
+        "wits": 4,
+        "spirit": 2,
+        "presence": 1
+      },
+      "skills": {
+        "stealth": 3,
+        "melee": 2,
+        "lore": 1
+      },
+      "talents": [
+        "Backstab",
+        "Craft of the Hedge",
+        "Iron Skin"
+      ],
+      "weapon": "medium",
+      "armor": "light",
+      "role": "rogue",
+      "costs": {
+        "Craft of the Hedge": 4
+      }
+    }
+  ]
+}

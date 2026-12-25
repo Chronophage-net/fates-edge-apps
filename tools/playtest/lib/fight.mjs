@@ -1,0 +1,780 @@
+// One fight, played by simple tactics for both sides. See README.md for what
+// is modeled and what is assumed.
+import { roll, rnd, pick, chance, convert, halfUp } from './rules.mjs';
+import { foe as loadFoe } from './data.mjs';
+
+const MAX_EXCHANGES = 14;
+const by = (list, score) => [...list].sort((a, b) => score(b) - score(a));
+
+export const DEFAULTS = {
+  storyBeats: 2,        // what the GM holds when the fight starts
+  parley: 'refuse',     // 'accept' an offer a boss makes when his first phase ends
+  talk: false,          // the party opens with an offer instead of only fighting
+  talkFrom: 0,          // the speaker's Position steps from Controlled
+  gm: { control: 0.15, clockPush: 0.5, wrath: 0.35 },
+};
+
+export class Fight {
+  constructor(party, scenario, options = {}) {
+    this.o = { ...DEFAULTS, ...scenario, ...options, gm: { ...DEFAULTS.gm, ...scenario.gm, ...options.gm } };
+    this.party = party;
+    this.log = options.log || null;
+    this.foes = [];
+    for (const [id, count] of Object.entries(scenario.foes)) for (let i = 0; i < count; i++) this.addFoe(id, count > 1 ? ` ${i + 1}` : '');
+    this.topTl = Math.max(...this.foes.map(f => f.tl));
+    this.mixed = this.foes.some(f => f.tl !== this.topTl);
+    this.sb = this.o.storyBeats;
+    this.stats = { spent: 0, falls: 0, damage: {}, uses: {} };
+    this.exchange = 0;
+    this.offer = null;
+    const captain = this.foes.find(f => f.drownedCaptain);
+    this.clock = captain ? { name: 'Cast Loose', size: 8, first: 3, last: 5, filled: 0 } : null;
+    for (const p of party) this.startScene(p);
+  }
+
+  say(text) { if (this.log) this.log.push(text); }
+  count(what, by_ = 1) { this.stats.uses[what] = (this.stats.uses[what] || 0) + by_; }
+
+  addFoe(id, suffix = '') {
+    const f = loadFoe(id);
+    Object.assign(f, { name: f.name + suffix, max: f.resilience, fatigue: 0, phases: f.drownedCaptain ? 2 : 1, slipped: 0, acts: 0 });
+    this.foes.push(f);
+    return f;
+  }
+
+  startScene(p) {
+    Object.assign(p, {
+      sceneBoons: 0, boons: Math.min(2, p.boons), used: {}, stance: null, guarding: null, hidden: p.role === 'rogue',
+      set: false, smite: false, prone: false, disarmed: false, pressed: false, shaken: false, away: false, bled: false,
+      song: null, songs: {}, bonus: 0, relay: false, opening: null, aim: null, rage: 0, challenged: null, lifted: -9, leash: null, reaction: 0,
+    });
+  }
+
+  // ─── Who is still in it ────────────────────────────────────────
+  get up() { return this.party.filter(p => p.harm < 3); }
+  get standing() { return this.foes.filter(f => f.resilience > 0); }
+  get over() { return !this.up.length || !this.standing.length || this.gone || this.settled; }
+  stage() { const c = this.clock; return !c ? 0 : c.filled >= c.last ? 2 : c.filled >= c.first ? 1 : 0; }
+
+  // ─── Rolls ─────────────────────────────────────────────────────
+  /** A character's roll: banks its Story Beats and pays its Boons. */
+  test(p, pool, steps, dv, extra = {}) {
+    const r = roll(pool, steps, dv, { boonFrom: p, ...extra });
+    this.bank(r.sb);
+    if (r.outcome !== 'hit' && p.sceneBoons < 2) {
+      const gain = Math.min(r.outcome === 'miss' ? 2 : 1, 2 - p.sceneBoons);
+      p.sceneBoons += gain;
+      p.boons = Math.min(5, p.boons + gain);
+    }
+    return r;
+  }
+
+  bank(n) { if (this.held) this.held.sb += n; else this.sb += n; this.rolled = (this.rolled || 0) + n; }
+  pay(n) { if (this.sb < n) return false; this.sb -= n; this.stats.spent += n; return true; }
+  wounded(p) { return p.harm > 0 ? 1 : 0; }
+  weaponSkill(p) { return p.weapon === 'bow' ? p.wits + (p.skills.ranged || 0) : p.body + (p.skills.melee || 0); }
+  athletics(p) { return p.body + (p.skills.athletics || 0) - Math.max(0, p.armor - 1); }
+  armed(p) { return !['unarmed', 'none'].includes(p.weapon); }
+
+  /** Position steps against a foe: both sides' Fatigue, then Observe. */
+  steps(p, f, extra = 0, observe = true) {
+    let s = Math.min(1, -p.fatigue + Math.min(f.fatigue, p.fatigue + 1));
+    if (p.pressed) s--;
+    if (s < 0 && this.exchange - p.lifted <= 1) s++;
+    if (observe && !p.moved && !p.prone && s < 1) s++;
+    return s + extra + (p.relay ? 1 : 0);
+  }
+
+  /** Answer an adversary's move (Shove, Disarm, a roar...). */
+  answer(p, pool, f, dv = 3) {
+    return this.test(p, pool - this.wounded(p), Math.min(1, -p.fatigue + Math.min(f.fatigue, p.fatigue + 1)), dv).outcome;
+  }
+
+  // ─── Harm to a character ───────────────────────────────────────
+  tire(p, n) {
+    for (let i = 0; i < n; i++) {
+      if (p.fatigue >= p.fatigueCap) { p.harm = Math.min(3, p.harm + 1); p.fatigue = 0; }
+      p.fatigue++;
+    }
+  }
+
+  hurt(p, harm, { ignoreArmor = false, melee = true } = {}) {
+    if (harm <= 0) return;
+    let armor = p.armor;
+    if (p.talents.has('Disciplined Body') && !p.armor && !p.shield) {
+      if (p.talents.has('Iron Shirt') || p.schooled !== this.exchange) armor = 1;
+      p.schooled = this.exchange;
+    }
+    let { harm: through, fatigue } = convert(harm, ignoreArmor ? 0 : armor);
+    const absorb = (flag, ok) => { if (through && ok && !p.used[flag]) { p.used[flag] = true; through--; fatigue++; } };
+    absorb('shield', p.shield);
+    absorb('ironSkin', p.talents.has('Iron Skin'));
+    absorb('survival', through === 1 && melee && p.talents.has('Defensive Survival'));
+    absorb('discipline', through === 1 && p.talents.has('Disciplined Body'));
+    if (p.rage > 0 && through === 1 && p.shrugged !== this.exchange) { p.shrugged = this.exchange; through = 0; }
+    const before = p.harm;
+    if (through) { p.fatigue = 0; p.harm = Math.min(3, p.harm + through); p.bled = true; }
+    this.tire(p, fatigue);
+    if (p.harm >= 3 && before < 3) {
+      const medic = this.up.find(q => q !== p && q.talents.has('Field Dressing') && !q.used.dressing);
+      if (medic) {
+        medic.used.dressing = true;
+        p.harm = 2;
+        this.say(`   ${medic.name} spends a Reaction on Field Dressing: ${p.name} stays up.`);
+      } else { this.stats.falls++; this.say(`   ${p.name} goes down.`); }
+    }
+    this.say(`   ${p.name}: Harm ${p.harm}, Fatigue ${p.fatigue}/${p.fatigueCap}.`);
+  }
+
+  /** An adversary's announced hit, with every defense the party has ready. */
+  strike(f, p, harm, label, { ignoreArmor = false } = {}) {
+    this.say(`  GM: ${f.name} ${label} ${p.name} for Harm ${harm}.`);
+    const edge = Math.min(f.fatigue, 3);
+    const guard = this.up.find(q => q !== p && q.guarding === p);
+    if (guard) return this.protect(guard, p, f, harm, edge);
+    if (!this.followerActed && harm >= 2) {
+      const keeper = this.up.find(q => q.guardian && !q.guardian.wounds && (q.guardian.standFirm || q !== p));
+      if (keeper) return this.guardianSteps(keeper, harm, edge);
+    }
+    if (p.stance === 'defend') {
+      const pool = p.body + Math.max(p.skills.melee || 0, p.skills.endurance || 0) + (p.shield ? 1 : 0) + (p.talents.has('Defensive Survival') ? 1 : 0) - this.wounded(p);
+      const r = this.test(p, pool, Math.min(2, 1 - p.fatigue + edge), harm);
+      this.say(`   ${p.name} defends: ${r.successes} vs DV ${harm}, ${r.outcome}.`);
+      if (r.outcome === 'hit') return undefined;
+      this.hurt(p, r.outcome === 'partial' ? halfUp(harm) : harm - (p.talents.has('Stand Firm') ? 1 : 0), { ignoreArmor });
+      return this.followThrough(p, f, r.outcome);
+    }
+    if (p.talents.has('Answering Palm') && p.reaction !== this.exchange) {
+      p.reaction = this.exchange;
+      const r = this.test(p, p.body + (p.skills.melee || 0) - this.wounded(p), Math.min(1, -p.fatigue + edge), harm);
+      this.count('Answering Palm');
+      this.say(`   ${p.name}'s Answering Palm: ${r.successes} vs DV ${harm}, ${r.outcome}.`);
+      if (r.outcome === 'hit') {
+        if (p.tactics.palm === 'prone') f.proneCost = Math.max(1, f.proneCost || 0); else this.damage(f, this.fist(p), { p });
+        return undefined;
+      }
+      if (r.outcome === 'partial') harm = halfUp(harm); else if (p.talents.has('Stand Firm')) harm--;
+    }
+    this.hurt(p, harm, { ignoreArmor });
+    this.followThrough(p, f, null);
+    this.afterHit(f, p);
+    return undefined;
+  }
+
+  protect(guard, p, f, harm, edge) {
+    guard.guarding = null;
+    const r = this.test(guard, guard.body + (guard.skills.melee || 0) + (guard.shield ? 1 : 0) - this.wounded(guard), Math.min(1, -guard.fatigue + edge), harm);
+    this.count('Protect');
+    this.say(`   ${guard.name} steps in: ${r.successes} vs DV ${harm}, ${r.outcome}.`);
+    if (r.outcome === 'hit') {
+      const rogue = this.up.find(q => q.talents.has('Exploit Opening') && !q.used.opening);
+      if (rogue) { rogue.used.opening = true; this.tire(rogue, 1); rogue.opening = f; this.say(`   An opening for ${rogue.name}.`); }
+      return this.swing(guard, f, { label: 'answers with a free strike' });
+    }
+    this.hurt(guard, r.outcome === 'partial' ? halfUp(harm) : harm - (guard.talents.has('Stand Firm') ? 1 : 0));
+    return this.followThrough(guard, f, r.outcome);
+  }
+
+  guardianSteps(keeper, harm, edge) {
+    this.followerActed = true;
+    const g = keeper.guardian;
+    const r = roll(g.cap + 1, Math.min(1, -keeper.fatigue + edge), harm);
+    this.bank(r.sb);
+    this.count('Guardian');
+    const left = r.outcome === 'hit' ? 0 : r.outcome === 'partial' ? harm - 1 : harm - (g.standFirm ? 1 : 0);
+    const { harm: through, fatigue } = convert(left, g.armor);
+    if (through) { g.fatigue = 0; g.wounds += through; }
+    for (let i = 0; i < fatigue; i++) { if (g.fatigue >= g.cap) { g.wounds++; g.fatigue = 0; } g.fatigue++; }
+    this.say(`   ${keeper.name}'s Guardian takes it: ${r.successes} vs DV ${harm}, ${r.outcome}${g.wounds ? ', and is out of the line' : ''}.`);
+  }
+
+  /** Once per exchange, a landed hit or a failed roll lets the GM add a Shove or Disarm for free. */
+  followThrough(p, f, failed) {
+    if (p.harm >= 3 || this.freeMove === this.exchange || p.prone || p.disarmed || failed === 'hit') return;
+    const has = g => ['Shove', 'Disarm'].filter(m => g.moves[m] && (m !== 'Disarm' || this.armed(p)));
+    const g = f && f.resilience > 0 && has(f).length ? f : failed ? this.standing.find(z => has(z).length) : null;
+    if (!g) return;
+    const move = pick(has(g));
+    this.freeMove = this.exchange;
+    this.count('Follow-through');
+    const result = failed || this.answer(p, move === 'Shove' ? this.athletics(p) : this.weaponSkill(p), g);
+    this.applyControl(p, move, result);
+    this.say(`   Follow-through: ${g.name} tries to ${move} ${p.name} (${result}).`);
+  }
+
+  applyControl(p, move, result) {
+    if (move === 'Shove' && result === 'miss') p.prone = true;
+    if (move === 'Disarm' && result !== 'hit') p.disarmed = true;
+  }
+
+  /** Moves that ride on a hit. */
+  afterHit(f, p) {
+    if (p.harm >= 3) return;
+    const pack = this.standing.filter(z => z.moves['Drag Down']).length;
+    if (f.moves['Drag Down'] && pack > 1 && !p.prone && chance(0.5) && this.pay(f.moves['Drag Down'].cost)) {
+      if (this.answer(p, this.athletics(p), f) !== 'hit') { p.prone = true; this.say(`   Drag Down: ${p.name} is prone.`); }
+    }
+    if (f.moves['Life Drain'] && this.pay(f.moves['Life Drain'].cost) && !this.unweave(2)) {
+      this.tire(p, 1);
+      f.fatigue = Math.max(0, f.fatigue - 1);
+      this.say(`   Life Drain: ${p.name} marks 1 Fatigue.`);
+    }
+  }
+
+  /** A mage's Reaction against a magical move. True when it is countered. */
+  unweave(dv) {
+    const mage = this.up.find(q => q.talents.has('Unweave') && q.reaction !== this.exchange);
+    if (!mage) return false;
+    mage.reaction = this.exchange;
+    const r = this.test(mage, mage.wits + (mage.skills.arcana || 0), -mage.fatigue, dv);
+    this.count('Unweave');
+    this.say(`   ${mage.name} Unweaves: ${r.successes} vs DV ${dv}, ${r.outcome}.`);
+    return r.outcome === 'hit';
+  }
+
+  // ─── Harm to a foe ─────────────────────────────────────────────
+  damage(target, harm, { p = null, ignore = 0, noArmor = false, margin = 0, tens = 0, magic = false } = {}) {
+    let f = target;
+    if (f.max >= 8 && f.resilience <= 4) {
+      const martyr = this.standing.find(z => z !== f && z.moves.Martyr);
+      if (martyr && this.pay(martyr.moves.Martyr.cost)) { f = martyr; this.say(`  GM: ${martyr.name} throws themself in the way.`); }
+    }
+    if (f.incorporeal && !magic) harm = Math.floor(harm / 2);
+    const step = noArmor || tens >= 2 ? 0 : Math.max(0, (f.slipped ? 1 : f.armor) - Math.max(ignore, margin >= 2 ? 1 : 0));
+    const { harm: through, fatigue } = convert(harm, step);
+    const taken = Math.min(through, f.resilience); // overkill isn't work done
+    if (through) { f.fatigue = 0; f.resilience -= through; }
+    if (f.tl > 3) this.tireFoe(f, fatigue); // minions don't track Fatigue
+    if (p) {
+      if (tens === 1) p.boons = Math.min(5, p.boons + 1);
+      this.stats.damage[p.name] = (this.stats.damage[p.name] || 0) + taken;
+    }
+    if (through && f.resilience > 0 && f.cowardly && !f.steeled) {
+      if (this.sb >= 3) { this.pay(1); f.steeled = true; } else { f.resilience = 0; f.fled = true; }
+    }
+    this.say(`   ${f.name}: ${through ? `${taken} Resilience lost` : harm ? 'armor holds' : 'no effect'}${f.resilience <= 0 ? (f.fled ? ', runs' : ', finished') : `, ${f.resilience}/${f.max} left`}.`);
+    this.checkPhase();
+    this.checkBreak();
+    return f;
+  }
+
+  tireFoe(f, n) {
+    for (let i = 0; i < n && f.resilience > 0; i++) {
+      if (f.fatigue >= f.fatigueCap) { f.resilience--; f.fatigue = 0; if (f.drownedCaptain) { f.slipped = 2; f.exposed = true; } }
+      f.fatigue++;
+    }
+  }
+
+  checkPhase() {
+    for (const f of this.foes) {
+      if (f.resilience > 0 || f.phases <= 1) continue;
+      f.phases--;
+      Object.assign(f, { resilience: f.max, fatigue: 0, slipped: 0, exposed: false, proneCost: 0 });
+      this.say(`  ${f.name}'s first phase ends.`);
+      if (f.drownedCaptain && this.o.parley === 'accept') this.parleyOpen = true;
+    }
+  }
+
+  /** Break: when the last of the strongest falls, the rest are paid for or run. */
+  checkBreak() {
+    if (this.broken || !this.mixed || this.foes.some(f => f.tl === this.topTl && f.resilience > 0)) return;
+    this.broken = true;
+    for (const f of this.standing) {
+      if (f.fanatic) continue;
+      if (this.pay(1)) this.say(`  Break: the GM pays 1 SB and ${f.name} holds.`);
+      else { f.resilience = 0; f.fled = true; this.say(`  Break: ${f.name} runs.`); }
+    }
+  }
+
+  // ─── Attacks by the party ──────────────────────────────────────
+  fist(p) { return 1 + ['Hard Hands I', 'Hard Hands II', 'Hard Hands III'].filter(t => p.talents.has(t)).length; }
+
+  swing(p, f, { label = null, harm = null, light = false, ignore = 0, noArmor = false } = {}) {
+    if (!f || f.resilience <= 0) return null;
+    const unarmed = p.weapon === 'unarmed';
+    const range = unarmed || p.weapon === 'none' ? 0 : light || p.weapon === 'light' ? 2 : p.weapon === 'heavy' ? 3 : 2;
+    const training = (p.talents.has('Weapon Master') ? 2 : 0) + (unarmed && p.talents.has('Disciplined Body') ? 1 : 0)
+      + (unarmed && p.talents.has('Iron Fist Way') ? 1 : 0) + p.drill + (f.marked && !f[`marked by ${p.name}`] ? 1 : 0);
+    f[`marked by ${p.name}`] = true;
+    const raging = p.rage > 0;
+    const pool = this.weaponSkill(p) + range + Math.min(3, training) - (raging ? 0 : this.wounded(p)) - (p.shaken ? 1 : 0);
+    let extra = p.bonus;
+    p.bonus = 0;
+    if (p.talents.has('Disciplined Body') && !p.used.focus && this.steps(p, f, extra) < 1) { p.used.focus = true; extra++; }
+    const steps = raging ? -1 : this.steps(p, f, extra);
+    p.relay = false;
+    const dv = f.exposed ? 2 : 3;
+    f.exposed = false;
+    const r = this.test(p, pool, steps, dv, { afterCap: raging ? 2 : 0 });
+    this.say(` ${p.name} ${label || (p.weapon === 'bow' ? 'shoots at' : unarmed ? 'strikes' : 'swings at')} ${f.name}: [${r.first.join(' ')}]${r.auto ? ` +${r.auto}` : ''} ${r.position}, ${r.successes} vs DV ${dv}, ${r.outcome}.`);
+    if (r.outcome !== 'hit') { p.failed = { f, outcome: r.outcome }; return r; }
+    let total = (harm ?? (unarmed ? this.fist(p) : { light: 1, medium: 2, bow: 2, heavy: 3 }[p.weapon] || 1)) + (raging ? 1 : 0);
+    if (p.talents.has('Open Hand Technique') && (p.talents.has('Sweeping Hand') ? p.swept !== this.exchange : !p.used.sweep)) {
+      p.used.sweep = true; p.swept = this.exchange; f.proneCost = Math.max(1, f.proneCost || 0);
+    }
+    total += this.strikeDeeper(p, f, r, total, { ignore, noArmor });
+    this.damage(f, total, { p, ignore, noArmor, margin: r.successes - dv, tens: r.tens });
+    return r;
+  }
+
+  /** 1 Boon (or 1 Fatigue with Overreach) for +1 Harm, when it would matter. */
+  strikeDeeper(p, f, r, harm, { ignore, noArmor }) {
+    if (r.boonSpent) return 0;
+    const step = noArmor || r.tens >= 2 ? 0 : Math.max(0, (f.slipped ? 1 : f.armor) - Math.max(ignore, r.successes >= 5 ? 1 : 0));
+    const landing = f.incorporeal ? Math.floor(harm / 2) : harm;
+    if (landing - step >= f.resilience || landing + 1 <= step) return 0;
+    if (p.boons > 0) p.boons--;
+    else if (p.talents.has('Overreach') && !p.used.overreach && p.fatigue < p.fatigueCap) { p.used.overreach = true; this.tire(p, 1); } else return 0;
+    this.count('Strike deeper');
+    this.say(`   ${p.name} strikes deeper: +1 Harm.`);
+    return 1;
+  }
+
+  weakest() { return by(this.visible(), f => -(f.resilience + f.armor * 3))[0]; }
+  strongest() { return by(this.visible(), f => f.max + f.armor)[0]; }
+  visible() { const seen = this.standing.filter(f => !f.faded); return seen.length ? seen : this.standing; }
+  target(p) {
+    if (p.challenged && p.challenged.resilience > 0) return p.challenged;
+    if (this.clock && this.clock.filled >= this.clock.first) { const captain = this.standing.find(f => f.drownedCaptain); if (captain) return captain; }
+    return this.weakest();
+  }
+
+  // ─── The exchange ──────────────────────────────────────────────
+  run() {
+    if (this.o.talk) this.openOffer();
+    while (!this.over && this.exchange < MAX_EXCHANGES) {
+      this.exchange++;
+      this.say(`Exchange ${this.exchange}`);
+      this.followerActed = false;
+      this.linesHeld = false;
+      this.clockPushed = false;
+      this.rolled = 0;
+      for (const f of this.foes) { f.acts = 0; f.followsUp = null; if (f.slipped) f.slipped--; if (!f.slipped) f.exposed = false; }
+      for (const p of this.party) {
+        if (this.over) break;
+        if (p.harm >= 3) continue;
+        if (this.parleyOpen) { this.parley(); break; }
+        this.turn(p);
+        if (!this.parleyOpen) this.gmSpends();
+      }
+      this.endExchange();
+    }
+    return this.result();
+  }
+
+  endExchange() {
+    if (this.over) return;
+    if (this.clock && this.standing.some(f => f.drownedCaptain)) {
+      if (this.stage() >= 1) this.together(p => { if (this.answerArea(p) !== 'hit') this.tire(p, 1); });
+      if (!this.linesHeld) this.tick('end of the exchange');
+    }
+    const floor = Math.ceil(this.party.length / 2); // minimum pressure
+    if (!this.over && this.rolled < floor) { this.sb += floor - this.rolled; if (!this.parleyOpen) this.gmSpends(); }
+  }
+
+  tick(why) {
+    const before = this.stage();
+    this.clock.filled++;
+    this.say(`  ${this.clock.name} ${this.clock.filled}/${this.clock.size} (${why}).`);
+    if (this.stage() > before) this.say(this.stage() === 1 ? '  The first line parts. Water comes over the rail.' : '  The stern swings out.');
+    if (this.clock.filled >= this.clock.size) { this.gone = true; this.say('  The ferry is loose.'); }
+  }
+
+  /** An area test: every Story Beat it makes is held until all have rolled. */
+  together(each) {
+    this.held = { sb: 0 };
+    for (const p of [...this.up]) each(p);
+    const { sb } = this.held;
+    this.held = null;
+    this.sb += sb;
+  }
+  answerArea(p, pool = this.athletics(p)) { return this.test(p, pool, -p.fatigue, 3).outcome; }
+
+  // ─── A character's turn ────────────────────────────────────────
+  turn(p) {
+    Object.assign(p, { stance: null, guarding: null, bled: false, away: false, failed: null, moved: false });
+    if (p.song) this.finishSong(p);
+    if (p.rage > 0 && --p.rage === 0) { this.tire(p, 2); this.say(` ${p.name}'s rage burns out.`); }
+    if (this.over) return;
+    this.act(p);
+    if (p.hound && !this.followerActed && !this.over) this.houndActs(p);
+    Object.assign(p, { pressed: false, shaken: false, prone: false, challenged: null });
+    if (p.failed) this.followThrough(p, p.failed.f, p.failed.outcome);
+  }
+
+  act(p) {
+    if (this.standing.every(f => f.faded)) {
+      if (this.test(p, p.wits + (p.skills.insight || 0), -p.fatigue, 3).outcome === 'hit') for (const f of this.standing) f.faded = false;
+      return;
+    }
+    if (this.offer && this.speaker() === p) { this.plead(p); return; }
+    const caster = ['cantor', 'runekeeper', 'wizard', 'summoner'].includes(p.role);
+    if (p.harm === 2 && !caster && chance(0.5)) { p.stance = 'defend'; this.say(` ${p.name} drops back and Defends.`); return; }
+    if (this.clock && !this.linesHeld && !p.prone && !p.song && this.clock.filled >= this.clock.size - 2 && ['support', 'cantor', 'protector'].includes(p.role)) { this.haulLines(p); return; }
+    if (this.armed(p) && (p.prone || p.disarmed)) {
+      this.count('Turns lost to control');
+      this.say(` ${p.name} ${p.disarmed ? 'recovers the weapon' : 'gets up and Defends'}.`);
+      if (p.disarmed) p.disarmed = false; else p.stance = 'defend';
+      p.set = false;
+      return;
+    }
+    if (this.wrath && this.wrath.on === p && !this.up.some(q => q !== p && (q.role === 'protector' || (q.guardian && !q.guardian.wounds))) && p.role !== 'wizard') {
+      p.stance = 'defend'; this.say(` ${p.name} braces for the chain.`); return;
+    }
+    if (p.talents.has('Berserker Rage') && !p.used.rage && this.standing.some(f => f.max >= 8)) { p.used.rage = true; p.rage = 3; this.say(` ${p.name} rages.`); }
+    (this[`play_${p.role}`] || this.play_striker).call(this, p);
+  }
+
+  haulLines(p) {
+    const r = this.test(p, Math.max(this.athletics(p), p.wits + (p.skills.craft || 0)) - this.wounded(p), Math.min(1, 1 - p.fatigue), 3);
+    if (r.outcome !== 'miss') this.linesHeld = true;
+    if (r.outcome === 'hit') this.clock.filled = Math.max([0, this.clock.first, this.clock.last][this.stage()], this.clock.filled - 1);
+    this.count('Hold the Lines');
+    this.say(` ${p.name} hauls on the lines: ${r.outcome}. ${this.clock.name} ${this.clock.filled}/${this.clock.size}.`);
+  }
+
+  play_striker(p) {
+    if (p.weapon === 'heavy') {
+      if (!p.set) { p.set = true; this.say(` ${p.name} Sets the great weapon.`); return; }
+      p.set = false;
+      const big = this.strongest();
+      this.swing(p, big.armor >= 2 ? big : this.target(p));
+      return;
+    }
+    if (p.talents.has('Flowing Step') && p.weapon === 'unarmed') {
+      const sweeper = p.talents.has('Sweeping Hand');
+      p.moved = true;
+      this.swing(p, sweeper ? by(this.visible(), f => f.attack.harm / f.attack.cost - 10 * (f.proneCost ? 1 : 0))[0] : this.target(p));
+      p.away = true;
+      return;
+    }
+    this.swing(p, this.target(p));
+  }
+
+  play_protector(p) {
+    const threatened = this.wrath?.on;
+    const weak = by(this.up.filter(q => q !== p), q => q.harm * 2 - q.armor)[0];
+    const rogue = this.up.find(q => q.talents.has('Exploit Opening') && !q.used.opening);
+    if (threatened && threatened !== p && threatened.harm < 3) p.guarding = threatened;
+    else if (weak && weak.harm > 0) p.guarding = weak;
+    else if (weak && rogue && this.exchange % 2) p.guarding = rogue;
+    if (p.guarding) this.say(` ${p.name} Protects ${p.guarding.name}.`); else this.swing(p, this.target(p));
+  }
+
+  play_rogue(p) {
+    const stab = (f, label) => { this.count('Backstab'); return this.swing(p, f, { light: true, harm: 1 + p.tier, noArmor: true, label }); };
+    const hide = () => {
+      const r = this.test(p, p.wits + (p.skills.stealth || 0), -p.fatigue, 3);
+      p.hidden = r.outcome === 'hit' && !(chance(0.33) && this.pay(2)); // the GM can pay to spot them
+      this.say(` ${p.name} looks for a shadow: ${r.outcome}${r.outcome === 'hit' && !p.hidden ? ', but is spotted' : ''}.`);
+      return r;
+    };
+    const big = this.strongest();
+    if (!p.talents.has('Backstab')) { this.play_striker(p); return; }
+    if (p.opening && p.opening.resilience > 0) { stab(p.opening, 'takes the opening on'); p.opening = null; return; }
+    if (p.hidden) {
+      p.hidden = false;
+      const r = stab(big, 'stabs from hiding at');
+      if (p.talents.has('Shadow Dance') && !p.used.danceLost && r?.outcome === 'hit' && !this.over) {
+        this.count('Shadow Dance');
+        const back = hide();
+        if (back.outcome === 'hit') { if (p.fatigue) p.fatigue--; else p.bonus = 1; }
+        if (back.outcome === 'miss') p.used.danceLost = true;
+      }
+      return;
+    }
+    if (p.tactics.snare && p.talents.has('Craft of the Hedge') && big.max >= 8 && !big.proneCost) {
+      const r = this.test(p, p.wits + (p.skills.lore || 0), 0, 3);
+      if (r.outcome === 'hit') { big.proneCost = 2; this.tireFoe(big, 1); } else if (r.outcome === 'miss') this.tire(p, 1);
+      this.say(` ${p.name} snares ${big.name}: ${r.outcome}.`);
+      return;
+    }
+    hide();
+  }
+
+  play_archer(p) {
+    const big = this.strongest();
+    if (p.talents.has('Called Shot') && !p.used.called) {
+      if (!p.aim) { p.aim = big; this.say(` ${p.name} Aims at ${big.name}.`); return; }
+      const f = p.aim.resilience > 0 ? p.aim : big;
+      p.aim = null;
+      p.used.called = true;
+      this.swing(p, f, { harm: 5, ignore: 1, label: 'calls the shot on' }); // Aim 3, Vitals +2
+      return;
+    }
+    if (p.talents.has("Spotter's Mark") && !p.talents.has('Called Shot') && !p.used.mark) { p.used.mark = true; big.marked = true; this.say(` ${p.name} marks ${big.name}.`); return; }
+    this.swing(p, this.target(p));
+  }
+
+  play_support(p) {
+    if (p.talents.has('Tactical Relay') && !p.used.relay && p.boons > 0) { p.used.relay = true; p.boons--; for (const q of this.up) q.relay = true; this.say(` ${p.name} calls the line.`); }
+    if (p.talents.has('Inspire') && !p.used.inspire && p.boons > 0) { p.used.inspire = true; p.boons--; for (const q of this.up) q.bonus = 1; this.say(` ${p.name} Inspires the party.`); }
+    this.swing(p, this.target(p));
+  }
+
+  play_runekeeper(p) {
+    const cap = p.spirit + p.presence;
+    const worst = by(this.party, q => q.harm)[0];
+    const big = this.strongest();
+    if (worst.harm >= 2 && p.obligation < cap) {
+      p.obligation++;
+      const r = this.test(p, p.spirit + (p.skills.lore || 0), -p.fatigue, 1);
+      if (r.outcome !== 'miss') worst.harm--;
+      this.count('Healing');
+      this.say(` ${p.name} Lays on Hands: ${worst.name} at Harm ${worst.harm}. Obligation ${p.obligation}/${cap}.`);
+    } else if (p.smite) { p.smite = false; this.swing(p, big, { harm: 3, noArmor: true, label: 'brings the Radiant Smite down on' }); }
+    else if (p.talents.has('Radiant Smite') && big.armor >= 2 && this.standing.length <= 2 && p.obligation + 3 <= cap) { p.obligation += 3; p.smite = true; this.say(` ${p.name} readies a pushed Radiant Smite. Obligation ${p.obligation}/${cap}.`); }
+    else this.swing(p, this.target(p));
+  }
+
+  play_wizard(p) {
+    const f = this.target(p);
+    const pierce = f.armor >= 2 || f.incorporeal; // a Fate strike ignores armor; a Fire strike hits harder
+    const r = this.test(p, p.wits + (p.skills.arcana || 0) + (pierce ? 0 : 1) - (p.harm > 1 ? 1 : 0) - (p.shaken ? 1 : 0), this.steps(p, f, p.bonus - (p.slip ? 1 : 0)), 4);
+    p.bonus = 0; p.slip = false;
+    this.say(` ${p.name} casts at ${f.name}: ${r.successes} vs DV 4, ${r.outcome}.`);
+    if (r.outcome === 'hit') this.damage(f, pierce ? 2 : 3, { p, noArmor: pierce, margin: r.successes - 4, tens: r.tens, magic: true });
+    const backlash = r.outcome === 'miss' ? 2 : r.outcome === 'partial' || r.sb >= 2 ? 1 : 0;
+    if (backlash === 2 || (backlash && chance(0.5))) this.tire(p, 1); else if (backlash) p.slip = true;
+  }
+
+  play_summoner(p) {
+    const leash = p.spirit + 3; // Greater spirit, Cap 3
+    let free = true;
+    if (p.leash === null) { p.leash = 0; free = false; if (p.boons) p.boons--; else this.tire(p, 1); this.say(` ${p.name} calls and binds an elemental.`); }
+    if (p.leash >= leash - 2 && !p.used.reaffirm) { p.used.reaffirm = true; p.leash -= 2; free = false; this.say(` ${p.name} Reaffirms the pact.`); }
+    else if (p.leash < leash - 1 && !this.followerActed) {
+      this.followerActed = true;
+      p.leash++;
+      const f = this.target(p);
+      const r = roll(4, this.steps(p, f), 3);
+      this.bank(r.sb);
+      this.say(`  The elemental lashes ${f.name}: ${r.outcome}. Leash ${p.leash}/${leash}.`);
+      if (r.outcome === 'hit') this.damage(f, 3, { margin: r.successes - 3, tens: r.tens, magic: true });
+    }
+    if (free && !this.over) this.swing(p, this.target(p));
+  }
+
+  play_cantor(p) {
+    const want = this.party.some(q => q.harm) ? 'lay' : this.up.reduce((n, q) => n + q.fatigue, 0) >= 3 ? 'lull' : null;
+    if (want) {
+      if (p.songs[want]) { // repeating a Song marks Corruption
+        p.corruption++;
+        if (p.corruption >= Math.max(3, p.spirit)) { p.corruption = Math.floor((p.tier - 1) / 2); this.count('Bloom'); this.say(` ${p.name} Blooms.`); }
+      }
+      p.songs[want] = true;
+      p.song = want;
+      if (!p.used.chorus && this.up.filter(q => q.fatigue > 0).length >= 2) { p.used.chorus = true; for (const q of this.up) q.lifted = this.exchange; }
+      this.say(` ${p.name} begins a ${want === 'lay' ? 'healing song' : 'lullaby'}.`);
+      return;
+    }
+    const r = this.test(p, p.presence + (p.skills.performance || 0), -p.fatigue, 2);
+    const friend = this.up.filter(q => q !== p);
+    if (r.outcome === 'hit' && friend.length) pick(friend).bonus = 1;
+  }
+
+  finishSong(p) {
+    const song = p.song;
+    p.song = null;
+    const r = this.test(p, p.presence + (p.skills.performance || 0) - (p.harm > 1 ? 1 : 0), -p.fatigue, 2);
+    if (r.outcome !== 'hit') { this.say(` ${p.name}'s song falters.`); return; }
+    if (song === 'lull') { for (const q of this.up) q.fatigue = Math.max(0, q.fatigue - 1); this.say(` ${p.name}'s lullaby clears 1 Fatigue from everyone.`); return; }
+    const worst = by(this.party, q => q.harm)[0];
+    if (worst.harm) { worst.harm--; this.count('Healing'); this.say(` ${p.name}'s song lands: ${worst.name} at Harm ${worst.harm}.`); }
+  }
+
+  houndActs(p) {
+    if (this.up.some(q => q.guardian && !q.guardian.wounds) && this.sb >= 2) return; // save the Follower action for a Guardian
+    this.followerActed = true;
+    const f = this.target(p);
+    const r = roll(p.hound.cap + 1, this.steps(p, f), 3);
+    this.bank(r.sb);
+    this.say(`  ${p.name}'s hound goes for ${f.name}: ${r.outcome}.`);
+    if (r.outcome === 'hit') this.damage(f, p.hound.harm || 1, { margin: r.successes - 3, tens: r.tens });
+  }
+
+  // ─── Talking ───────────────────────────────────────────────────
+  sway(p) { return p.presence + (p.skills.sway || 0) + (p.talents.has('Silver Tongue') ? 1 : 0) - this.wounded(p); }
+  speaker() { return by(this.up, q => this.sway(q))[0]; }
+
+  /** SRD, Other ways to end it: [4], [6] or [8] by TL; from TL 7 the foe pushes back. */
+  openOffer() {
+    const tl = this.topTl;
+    this.offer = { need: tl >= 7 ? 8 : tl >= 4 ? 6 : 4, won: 0, against: 0, limit: tl >= 7 ? 6 : Infinity };
+  }
+
+  argue(p, steps) {
+    const o = this.offer;
+    const r = this.test(p, this.sway(p), steps, 3);
+    o.won += r.outcome === 'hit' ? 2 : r.outcome === 'partial' ? 1 : 0;
+    if (Number.isFinite(o.limit)) {
+      if (r.outcome === 'miss') o.against++;
+      if (r.outcome !== 'hit' && this.pay(1)) o.against++;
+    }
+    this.say(` ${p.name} argues: ${r.outcome}. Persuasion ${o.won}/${o.need}${Number.isFinite(o.limit) ? `, Opposition ${o.against}/${o.limit}` : ''}.`);
+    if (o.won >= o.need) { this.settled = true; this.say('  They take the offer.'); }
+    else if (o.against >= o.limit) { this.offer = null; this.parleyOpen = false; this.o.parley = 'refuse'; this.say('  They will not hear it again this scene.'); }
+  }
+  plead(p) { this.argue(p, Math.min(1, this.o.talkFrom - p.fatigue)); }
+
+  /** Vessk's parley: blows are held, one argues, one sets up, the rest hold the lines. */
+  parley() {
+    this.offer ||= { need: 4, won: 0, against: 0, limit: 4 };
+    const speaker = this.speaker();
+    const [helper, ...rest] = this.up.filter(q => q !== speaker);
+    let steps = -speaker.fatigue;
+    if (helper) {
+      const best = Math.max(...['insight', 'lore', 'craft', 'stealth'].map(s => helper.wits + (helper.skills[s] || 0)), helper.presence + (helper.skills.performance || 0), helper.body + (helper.skills.athletics || 0));
+      if (this.test(helper, best, -helper.fatigue, 2).outcome === 'hit') steps++;
+    }
+    if (this.clock) for (const q of rest) if (!this.linesHeld) this.haulLines(q);
+    this.argue(speaker, steps);
+  }
+
+  // ─── The GM's Story Beats ──────────────────────────────────────
+  gmSpends() {
+    for (let i = 0; i < 12 && !this.over && this.sb > 0; i++) {
+      const captain = this.standing.find(f => f.drownedCaptain);
+      const others = this.standing.filter(f => f !== captain);
+      if (captain && this.captainSpends(captain)) continue;
+      if (others.length && this.specialMove(others)) continue;
+      if (!others.length || !this.ordinaryAttack(others)) return;
+    }
+  }
+
+  captainSpends(v) {
+    const { moves } = v;
+    if (!this.clockPushed) {
+      this.clockPushed = true;
+      if (chance(this.o.gm.clockPush) && this.pay(1)) { this.tick('the GM pays 1 SB'); return true; }
+    }
+    const late = this.stage() >= 2;
+    if (!v.acts && this.wrath && this.wrath.from < this.exchange) {
+      const { on } = this.wrath;
+      this.wrath = null;
+      v.acts = 1;
+      if (on.harm < 3) this.strike(v, on, moves["Drowned Captain's Wrath"].harm, 'looses the chain at');
+      return true;
+    }
+    if (v.acts === 1 && late && v.followsUp) {
+      const others = this.up.filter(p => p !== v.followsUp);
+      if (others.length && this.pay(moves['Relentless Assault'].cost)) { v.acts = 2; this.strike(v, pick(others), moves['Relentless Assault'].harm || 2, 'follows up on'); return true; }
+    }
+    if (late && this.flooded && !this.boarded && this.pay(moves['Hands Over the Rail'].cost)) {
+      this.boarded = true;
+      this.addFoe('bandit', ' over the rail 1'); this.addFoe('bandit', ' over the rail 2');
+      this.say('  GM: drowned hands come over the rail.');
+      return true;
+    }
+    if (v.acts) return false;
+    if (!this.wrath && chance(this.o.gm.wrath) && this.pay(moves["Drowned Captain's Wrath"].cost)) {
+      v.acts = 1; this.wrath = { on: pick(this.up), from: this.exchange };
+      this.say(`  GM: the chain draws taut toward ${this.wrath.on.name}.`);
+      return true;
+    }
+    if (late && !this.flooded && this.pay(moves.Undertow.cost)) {
+      v.acts = 1; this.flooded = true;
+      this.say('  GM: Undertow. The deck floods.');
+      if (!this.unweave(4)) this.together(p => { const r = this.answerArea(p); this.hurt(p, r === 'hit' ? 0 : r === 'partial' ? 1 : 3, { melee: false }); });
+      return true;
+    }
+    if (chance(this.o.gm.control / 2) && this.control(v)) { v.acts = 1; return true; }
+    const p = pick(this.up);
+    const more = (v.proneCost || 0) + (p.away ? 1 : 0);
+    const hook = Math.max(1, (late ? 1 : moves['Crushing Hook'].cost) + more);
+    if (this.pay(hook)) { v.acts = 1; v.proneCost = 0; v.followsUp = p; this.strike(v, p, moves['Crushing Hook'].harm, 'swings the Crushing Hook at'); return true; }
+    if (this.pay(moves.Cutlass.cost + more)) { v.acts = 1; v.proneCost = 0; this.strike(v, p, moves.Cutlass.harm, 'cuts at'); return true; }
+    return false;
+  }
+
+  /** Named moves worth buying ahead of a plain attack. */
+  specialMove(others) {
+    const having = name => others.find(f => f.moves[name]);
+    const once = (f, name) => { if (f[name]) return false; f[name] = this.exchange; return true; };
+    for (const area of ['Tremor', 'Burst']) {
+      const f = having(area);
+      if (f && f.area !== this.exchange && chance(0.6) && this.pay(f.moves[area].cost)) {
+        f.area = this.exchange;
+        this.say(`  GM: ${f.name} uses ${area}.`);
+        this.together(p => { const r = this.answerArea(p); if (area === 'Tremor') { if (r === 'miss') p.prone = true; } else this.hurt(p, r === 'hit' ? 0 : r === 'partial' ? 1 : 2, { melee: false }); });
+        return true;
+      }
+    }
+    const chanters = others.filter(f => f.moves['Ritual Chant']);
+    if (chanters.length >= 3 && this.chanted !== this.exchange && this.pay(chanters[0].moves['Ritual Chant'].cost)) {
+      this.chanted = this.exchange;
+      if (!this.unweave(3)) this.strike(chanters[0], pick(this.up), chanters[0].moves['Ritual Chant'].harm || 2, 'leads a chant that sears', { ignoreArmor: true });
+      return true;
+    }
+    const pile = others.filter(f => f.moves['Pile On']);
+    if (pile.length >= 2 && chance(0.4) && this.pay(pile[0].moves['Pile On'].cost)) { this.strike(pile[0], pick(this.up), pile[0].moves['Pile On'].harm || 2, 'and a friend pile on'); return true; }
+    const chill = having('Grave Chill');
+    if (chill && !chill['Grave Chill'] && chance(0.3) && this.pay(chill.moves['Grave Chill'].cost)) { once(chill, 'Grave Chill'); this.dread(chill, 'Grave Chill'); return true; }
+    const leader = having('Rally');
+    const fallen = this.foes.find(f => f.moves['Pile On'] && (f.fled || (f.resilience > 0 && f.resilience < f.max)));
+    if (leader && fallen && !leader.Rally && !this.broken && this.pay(leader.moves.Rally.cost)) {
+      once(leader, 'Rally'); fallen.resilience = Math.min(fallen.max, Math.max(0, fallen.resilience) + 2); fallen.fled = false;
+      this.say(`  GM: Rally! ${fallen.name} is back at ${fallen.resilience}.`);
+      return true;
+    }
+    const wraith = having('Fade');
+    if (wraith && !wraith.Fade && wraith.struck === this.exchange && chance(0.3) && this.pay(wraith.moves.Fade.cost)) { once(wraith, 'Fade'); wraith.faded = true; this.say(`  GM: ${wraith.name} fades.`); return true; }
+    return chance(this.o.gm.control) && this.control(pick(others));
+  }
+
+  dread(f, name) {
+    this.say(`  GM: ${f.name}, ${name}.`);
+    this.together(p => { const r = this.answerArea(p, p.spirit + (p.skills.endurance || 0)); if (r === 'partial') this.tire(p, 1); if (r === 'miss') p.shaken = true; });
+  }
+
+  /** Buy a control move. The GM aims it where it hurts. */
+  control(f) {
+    const m = f.moves;
+    const reach = this.up.filter(p => !p.away);
+    const options = [];
+    const add = (name, targets, act) => { if (m[name] && this.sb >= m[name].cost && targets.length) options.push({ name, targets, act }); };
+    const clumsy = by(reach.filter(p => !p.prone && this.armed(p) && this.athletics(p) <= 4), p => -this.athletics(p)).slice(0, 1);
+    add('Shove', clumsy, p => this.applyControl(p, 'Shove', this.answer(p, this.athletics(p), f)));
+    add('Disarm', by(reach.filter(p => this.armed(p) && !p.disarmed), p => (p.set ? 10 : 0) - this.weaponSkill(p)).slice(0, 1), p => this.applyControl(p, 'Disarm', this.answer(p, this.weaponSkill(p), f)));
+    add('Terrifying Roar', this.up.slice(0, 1), () => this.dread(f, 'Terrifying Roar'));
+    add('Rearing Charge', clumsy, p => { this.strike(f, p, m['Rearing Charge'].harm, 'rears and drops on'); if (p.harm < 3 && this.answer(p, this.athletics(p), f) !== 'hit') p.prone = true; });
+    if (!f.challenged) add('Challenge', reach.filter(p => p.role === 'rogue' || p.weapon === 'unarmed').slice(0, 1), p => { f.challenged = true; if (this.answer(p, p.spirit + (p.skills.endurance || 0), f, 4) !== 'hit') p.challenged = f; });
+    if (!options.length) return false;
+    const { name, targets, act } = pick(options);
+    const p = pick(targets);
+    this.pay(m[name].cost);
+    this.count(`GM ${name}`);
+    this.say(`  GM: ${f.name} buys ${name}${name === 'Terrifying Roar' ? '' : ` on ${p.name}`}.`);
+    act(p);
+    return true;
+  }
+
+  ordinaryAttack(others) {
+    const ready_ = others.filter(f => this.sb >= f.attack.cost);
+    if (!ready_.length) return false;
+    const best = by(ready_, f => f.attack.harm / f.attack.cost + rnd() * 0.01)[0];
+    const f = chance(0.6) ? best : pick(ready_);
+    const open = this.up.filter(p => p.bled);
+    if (f.moves.Maul && open.length && chance(0.6) && this.pay(f.moves.Maul.cost)) { this.strike(f, pick(open), f.moves.Maul.harm, 'mauls'); return true; }
+    const base = f.attack.cost + (f.proneCost || 0);
+    let p = pick(this.up);
+    if (p.away && this.sb < base + 1) { const near = this.up.filter(q => !q.away); if (!near.length) return false; p = pick(near); }
+    if (!this.pay(base + (p.away ? 1 : 0))) return false;
+    Object.assign(f, { proneCost: 0, faded: false, struck: this.exchange });
+    p.away = false;
+    this.strike(f, p, f.attack.harm, 'attacks');
+    return true;
+  }
+
+  result() {
+    const force = !this.standing.length && !this.gone;
+    return {
+      outcome: this.settled ? 'talked' : this.gone ? 'escaped' : force ? 'won' : !this.up.length ? 'wiped' : 'stalled',
+      exchanges: this.exchange, falls: this.stats.falls, out: this.party.filter(p => p.harm >= 3).length,
+      harm: this.party.reduce((n, p) => n + p.harm, 0), spent: this.stats.spent, carry: Math.min(4, this.sb),
+      damage: this.stats.damage, uses: this.stats.uses,
+    };
+  }
+}
+
+export const fight = (party, scenario, options) => new Fight(party, scenario, options).run();

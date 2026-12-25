@@ -1,0 +1,64 @@
+# Playtest suite
+
+Plays thousands of quick fights between ready-made parties and SRD foes, to show how a rules change moves the game. It needs Node and nothing else.
+
+```bash
+npm run playtest                                   # Tier II parties against the standard fights
+npm run playtest -- --compare baseline             # and what moved since the saved results
+npm run playtest -- -p monks -s vessk              # one matchup, with who did the work
+npm run playtest -- narrate -p monks -s vessk      # one fight, blow by blow
+npm run playtest -- day                            # four fights on one set of wounds
+npm run playtest -- list                           # parties, fights and foes
+npm run playtest -- check                          # have the rules changed under the engine?
+```
+
+`npm run playtest -- help` lists every option.
+
+## Trying a change
+
+```bash
+# A different build
+npm run playtest -- -p gatewrights -s vessk --swap "Pell:-Exploit Opening,-Keen Senses,+Shadow Dance"
+# A different weapon, or a tactic
+npm run playtest -- -p toll-bridge -s guards --set Tove:weapon=medium
+npm run playtest -- -p monks -s vessk --set Corvane:tactics.snare=true
+# Talking instead of fighting
+npm run playtest -- -p toll-bridge -s guards --talk
+npm run playtest -- -p gatewrights -s vessk --parley accept
+# Characters exported from the web client, or any pre-gens file
+npm run playtest -- -p path/to/characters.json -s guards
+```
+
+For a rules change, run with `--save before.json`, make the change, then run with `--compare before.json`. Each run uses the same seeds, and a move is only reported when it is at least 3 points and larger than chance.
+
+## Staying current
+
+These are read from the web client every time, so they follow the rules by themselves:
+
+- the 12-die cap, Position ladder, successes and outcomes (`js/core/dice.js`)
+- each foe's TL, Harm, armor, Fatigue, Resilience and Story Beat prices (`srd-bestiary.js`)
+- talent XP costs (`data/talents` and the SRD talents page)
+
+What a talent or move *does* is written in `lib/fight.mjs`. The suite keeps a fingerprint of each rule, talent and foe it models in `rules-lock.json`. When that text changes, a run says so and `check` lists where. Read the change, fix the engine if it needs it, then:
+
+```bash
+npm run playtest -- check --accept
+npm run playtest -- -n 4000 --save tools/playtest/baseline.json
+```
+
+Talents that exist only in the Player's Guide have no page in the app, so `check` can't watch them.
+
+## Adding to it
+
+- **A party:** a JSON file in `parties/`. Copy one. `role` picks the tactics: `striker`, `protector`, `rogue`, `archer`, `support`, `runekeeper`, `wizard`, `summoner` or `cantor`. Give a price in `costs` for any talent the app doesn't list.
+- **A fight:** a JSON file in `scenarios/` with `foes` as bestiary ids and counts.
+- **A talent:** add its effect to `lib/fight.mjs` and its name to `lib/talents.mjs`. Until then a run lists it as "not simulated".
+
+## What the numbers mean
+
+They compare builds and rules. They don't predict a table. Both sides play simple, steady tactics, and players will do better by being clever.
+
+- "Won" is by force. "Foe got away" is Vessk's ferry breaking loose. "Stalled" is 14 exchanges without an end.
+- The GM spends Story Beats as they come, sometimes on a Shove, Disarm or named move, and pays the printed price.
+- With `--talk`, the best speaker spends every turn on one offer that covers the whole group, while the others keep fighting. The timer is 4, 6 or 8 by the highest TL.
+- Not modeled: range bands and cover as positions, Setup, Assist, Aim by anyone but a Called Shot archer, psionics, most Patron Rites, witchcraft beyond the snare, mounted charges and the grid rules.

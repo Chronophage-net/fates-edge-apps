@@ -1,3 +1,8 @@
+## Unreleased
+
+### Added
+- **Playtest suite** (`npm run playtest`, in `tools/playtest`): plays thousands of fights between ready-made parties and SRD foes, narrates single fights, runs a day of fights, tries build changes, and compares results with a saved baseline. Dice, foe numbers, Story Beat prices and talent XP are read from the web client each time.
+
 ## [5.17.0] - 2026-12-24
 
 Tier II playtest rules, a Player view, Solo Play, the encounter builder and more reliable shared tables. Update the socket server and the clients together.

@@ -1,0 +1,217 @@
+#!/usr/bin/env node
+// Fate's Edge playtest suite. `npm run playtest -- help` lists the commands.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parseArgs } from 'node:util';
+import { audit, load, listFiles, muster, drift, fingerprints, lockFile, foe, HERE } from './lib/data.mjs';
+import { SRD_BESTIARY } from '../../utilities/javascript/fates-edge-web-client/js/features/encounters/srd-bestiary.js';
+import { matchup, report, compare, pc, table } from './lib/suite.mjs';
+import { day } from './lib/day.mjs';
+import { fight } from './lib/fight.mjs';
+import { seed } from './lib/rules.mjs';
+
+const HELP = `Fate's Edge playtest suite
+
+  npm run playtest                          every Tier II party against the standard fights
+  npm run playtest -- run -p monks -s vessk one matchup, with who did the work
+  npm run playtest -- narrate -p monks -s vessk
+                                            one fight, blow by blow (--seed N, --want won|wiped|...)
+  npm run playtest -- day -p monks          four fights on one set of wounds
+  npm run playtest -- list                  parties, fights and foes on hand
+  npm run playtest -- check                 has the rules text changed since the engine was checked?
+
+Options
+  -p, --party NAME      a party, or a path to a party or character sheet file (repeatable)
+  -s, --scenario NAME   a fight, or a path to a scenario file (repeatable, in order for a day)
+  -n, --runs N          fights per matchup (default 2000)
+      --swap WHO:-TALENT,+TALENT
+                        try a build change, e.g. "Pell:-Exploit Opening,+Shadow Dance" (repeatable)
+      --set WHO:FIELD=VALUE
+                        change a sheet, e.g. "Tove:weapon=medium" or "Yesk:tactics.snare=true" (repeatable)
+      --talk            the party's best speaker makes an offer instead of fighting
+      --talk-from N     the speaker's Position steps from Controlled (default 0)
+      --parley accept|refuse
+                        what the party does when Vessk offers to talk
+      --sb N            Story Beats the GM starts with (default 2)
+      --no-rest         no rest between a day's fights
+      --save FILE       keep the results as JSON
+      --compare FILE    show what moved since a saved run ("baseline" is the one in the repo)
+      --json            print JSON instead of tables
+      --accept          with check: record the current rules text as reviewed`;
+
+const { values: o, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    party: { type: 'string', short: 'p', multiple: true }, scenario: { type: 'string', short: 's', multiple: true },
+    runs: { type: 'string', short: 'n', default: '2000' }, swap: { type: 'string', multiple: true, default: [] }, set: { type: 'string', multiple: true, default: [] },
+    talk: { type: 'boolean' }, 'talk-from': { type: 'string' }, parley: { type: 'string' }, sb: { type: 'string' }, 'no-rest': { type: 'boolean' },
+    save: { type: 'string' }, compare: { type: 'string' }, json: { type: 'boolean' }, accept: { type: 'boolean' },
+    seed: { type: 'string' }, want: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+  },
+});
+const command = o.help ? 'help' : positionals[0] || 'run';
+
+const whole = (text, name, min) => {
+  const n = Number(text);
+  if (!Number.isInteger(n) || n < min) throw new Error(`--${name} needs a whole number of ${min} or more.`);
+  return n;
+};
+
+function options() {
+  const out = {};
+  if (o.talk) out.talk = true;
+  if (o['talk-from'] !== undefined) out.talkFrom = Number(o['talk-from']);
+  if (o.sb !== undefined) out.storyBeats = whole(o.sb, 'sb', 0);
+  if (o.parley) {
+    if (!['accept', 'refuse'].includes(o.parley)) throw new Error('--parley takes accept or refuse.');
+    out.parley = o.parley;
+  }
+  return out;
+}
+
+/** Apply --swap and --set. Each must match someone, so a typo can't pass as "no effect". */
+function tailor(parties) {
+  const find = who => {
+    const found = parties.flatMap(p => p.characters).filter(c => c.name.toLowerCase() === who.trim().toLowerCase());
+    if (!found.length) throw new Error(`No character named "${who}" in the chosen parties.`);
+    return found;
+  };
+  const split = (text, name) => {
+    const at = text.indexOf(':');
+    if (at < 1) throw new Error(`--${name} needs WHO:CHANGE, for example "Pell:+Shadow Dance".`);
+    return [text.slice(0, at), text.slice(at + 1)];
+  };
+  for (const text of o.swap) {
+    const [who, changes] = split(text, 'swap');
+    for (const c of find(who)) for (const change of changes.split(',').map(s => s.trim())) {
+      const name = change.slice(1).trim();
+      if (change[0] === '-') {
+        if (!c.talents.includes(name)) throw new Error(`${c.name} has no talent "${name}". They have: ${c.talents.join(', ') || 'none'}.`);
+        c.talents = c.talents.filter(t => t !== name);
+      } else if (change[0] === '+') c.talents.push(name);
+      else throw new Error(`Start each talent in --swap with + or -: "${change}".`);
+    }
+  }
+  for (const text of o.set) {
+    const [who, change] = split(text, 'set');
+    const [path, raw] = change.split('=');
+    if (raw === undefined) throw new Error('--set needs FIELD=VALUE.');
+    let value = raw;
+    try { value = JSON.parse(raw); } catch { /* plain text */ }
+    for (const c of find(who)) {
+      const keys = path.split('.');
+      const last = keys.pop();
+      const spot = keys.reduce((node, k) => (node[k] ??= {}), c);
+      spot[last] = value;
+    }
+  }
+}
+
+function warnings(parties) {
+  const out = [];
+  const idle = new Map();
+  for (const p of parties) for (const c of p.characters) {
+    const a = audit(c);
+    if (p.budget && a.xp > p.budget) out.push(`${c.name} costs ${a.xp} XP, over the party's ${p.budget}.`);
+    if (a.unknown.length) out.push(`${c.name}: no XP price found for ${a.unknown.join(', ')}.`);
+    for (const t of a.idle) idle.set(t, [...(idle.get(t) || []), c.name]);
+  }
+  if (idle.size) out.push(`On a sheet but not simulated: ${[...idle].map(([t, who]) => `${t} (${who.join(', ')})`).join('; ')}.`);
+  const moved = drift();
+  if (moved.length) out.push(`The rules text has changed in ${moved.length} place${moved.length === 1 ? '' : 's'} since this engine was checked. Run "npm run playtest -- check".`);
+  return out;
+}
+
+function chosen(folder, wanted, fallback) {
+  return (wanted?.length ? wanted : fallback).map(name => load(folder, name));
+}
+
+const commands = {
+  help() { console.log(HELP); },
+
+  list() {
+    const show = (folder, extra) => table(Object.keys(listFiles(folder)).map(id => { const x = load(folder, id); return [id, x.name, x.about || '', extra(x)]; }),
+      ['Id', 'Name', 'About', folder === 'parties' ? 'Tier, XP each' : 'Foes']);
+    console.log(`${show('parties', p => `${p.tier}: ${p.characters.map(c => `${c.name} ${audit(c).xp}`).join(', ')}`)}\n\n${show('scenarios', s => Object.entries(s.foes).map(([k, n]) => `${n} ${k}`).join(', '))}`);
+    console.log(`\n${table(SRD_BESTIARY.map(e => foe(e.id)).map((f, i) => [SRD_BESTIARY[i].id.replace(/^srd-/, ''), f.tl, f.armor, f.resilience, `${f.attack.name}: Harm ${f.attack.harm}, ${f.attack.cost} SB`]), ['Foe', 'TL', 'Armor', 'Resilience', 'Ordinary attack'])}`);
+  },
+
+  check() {
+    const moved = drift();
+    if (o.accept) {
+      writeFileSync(lockFile, `${JSON.stringify(fingerprints(), null, 2)}\n`);
+      console.log(`Recorded the current rules text${moved.length ? ` (${moved.length} changed)` : ''}.`);
+      return;
+    }
+    if (!moved.length) { console.log('The rules text matches what this engine was checked against.'); return; }
+    console.log(`Changed since this engine was last checked:\n\n${moved.map(m => `  ${m}`).join('\n')}\n\nDice, foe numbers, Story Beat prices and talent XP follow the app by themselves.\nRead each change against lib/fight.mjs, fix what it touches, then run check --accept.`);
+    process.exitCode = 1;
+  },
+
+  run() {
+    const parties = chosen('parties', o.party, ['gatewrights', 'long-table', 'four-candles', 'monks']);
+    const scenarios = chosen('scenarios', o.scenario, ['bandits', 'knight', 'knights', 'beasts', 'wraith', 'vessk']);
+    tailor(parties);
+    const runs = whole(o.runs, 'runs', 1);
+    const results = parties.flatMap(p => scenarios.map(s => matchup(p, s, { runs, options: options() })));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(results, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(results, null, 2)); return; }
+    const name = list => Object.fromEntries(list.map(x => [x.id, x.name]));
+    console.log(report(results, { parties: name(parties), scenarios: name(scenarios) }));
+    if (results.length === 1) {
+      const list = (title, rows) => (rows.length ? `\n${title}: ${rows.map(([k, v]) => `${k} ${v}`).join(', ')}` : '');
+      console.log(list('\nResilience taken per fight', Object.entries(results[0].damage)) + list('Used per fight', Object.entries(results[0].uses)));
+    }
+    if (o.compare) {
+      const file = o.compare === 'baseline' ? join(HERE, 'baseline.json') : o.compare;
+      const moved = compare(JSON.parse(readFileSync(file, 'utf8')), results);
+      console.log(`\n## Since ${o.compare}\n\n${moved.length ? table(moved.map(m => [m.party, m.scenario, m.was === null ? 'new' : pc(m.was), pc(m.is)]), ['Party', 'Fight', 'Was', 'Is']) : 'Nothing moved by more than chance.'}`);
+    }
+    notes(parties);
+  },
+
+  day() {
+    const parties = chosen('parties', o.party, ['gatewrights', 'long-table', 'four-candles', 'monks']);
+    const scenarios = chosen('scenarios', o.scenario, ['bandits', 'knight', 'beasts', 'vessk']);
+    tailor(parties);
+    const runs = whole(o.runs, 'runs', 1);
+    const results = parties.map(p => ({ party: p.id, ...day(p, scenarios, { runs, resting: !o['no-rest'], options: options() }) }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(results, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(results, null, 2)); return; }
+    console.log(`## A day of fights\n\nParties still going after each fight, ${o['no-rest'] ? 'with no rest' : 'with an hour of rest and care'} between them.\n`);
+    console.log(table(results.map((r, i) => [parties[i].name, ...r.reached.map(pc), r.harmEnteringLast?.toFixed(1) ?? '-']), ['Party', ...scenarios.map(s => s.name), 'Harm entering the last']));
+    notes(parties);
+  },
+
+  narrate() {
+    const [party] = chosen('parties', o.party, ['gatewrights']);
+    const [scenario] = chosen('scenarios', o.scenario, ['vessk']);
+    tailor([party]);
+    const first = o.seed === undefined ? 1 : whole(o.seed, 'seed', 1);
+    const last = o.seed !== undefined || !o.want ? first : 5000;
+    for (let n = first; n <= last; n++) {
+      seed(n);
+      const people = muster(party);
+      const log = [];
+      const r = fight(people, scenario, { ...options(), log });
+      if (o.want && o.seed === undefined && r.outcome !== o.want) continue;
+      console.log(`${party.name} vs ${scenario.name} (seed ${n})\n\n${log.join('\n')}\n\nOutcome: ${r.outcome} after ${r.exchanges} exchanges. ${people.map(p => `${p.name} Harm ${p.harm}`).join(', ')}.`);
+      notes([party]);
+      return;
+    }
+    throw new Error(`No fight in 5000 ended "${o.want}". Outcomes are won, talked, escaped, wiped and stalled.`);
+  },
+};
+
+function notes(parties) {
+  const list = warnings(parties);
+  if (list.length) console.log(`\n## Notes\n\n${list.map(w => `- ${w}`).join('\n')}`);
+}
+
+try {
+  if (!commands[command]) throw new Error(`Unknown command "${command}".\n\n${HELP}`);
+  commands[command]();
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 2;
+}

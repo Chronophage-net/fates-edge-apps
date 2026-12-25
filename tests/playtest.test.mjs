@@ -1,0 +1,146 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import dice from '../utilities/javascript/fates-edge-web-client/js/core/dice.js';
+import { SRD_BESTIARY } from '../utilities/javascript/fates-edge-web-client/js/features/encounters/srd-bestiary.js';
+import { roll, seed, convert } from '../tools/playtest/lib/rules.mjs';
+import { audit, foe, fromSheet, listFiles, load, muster, ready, fingerprints } from '../tools/playtest/lib/data.mjs';
+import { SUPPORTED_TALENTS } from '../tools/playtest/lib/talents.mjs';
+import { Fight, fight } from '../tools/playtest/lib/fight.mjs';
+import { compare, matchup } from '../tools/playtest/lib/suite.mjs';
+import { day } from '../tools/playtest/lib/day.mjs';
+
+const RUN = join(dirname(fileURLToPath(import.meta.url)), '../tools/playtest/run.mjs');
+const cli = (...args) => spawnSync(process.execPath, [RUN, ...args], { encoding: 'utf8' });
+const parties = () => Object.keys(listFiles('parties')).map(id => load('parties', id));
+const scenarios = () => Object.keys(listFiles('scenarios')).map(id => load('scenarios', id));
+
+test('rolls match the web client: same odds of a hit, a miss and Story Beats', () => {
+  const N = 20000;
+  for (const [pool, steps, position] of [[6, 0, 'controlled'], [6, 1, 'dominant'], [6, -1, 'desperate'], [14, 0, 'controlled'], [6, 3, 'dominant']]) {
+    seed(7); dice.setSeed('playtest');
+    const ours = { hit: 0, miss: 0, sb: 0 }, theirs = { hit: 0, miss: 0, sb: 0 };
+    for (let i = 0; i < N; i++) {
+      const a = roll(pool, steps, 4);
+      ours.hit += a.outcome === 'hit'; ours.miss += a.outcome === 'miss'; ours.sb += a.sb;
+      const over = Math.max(0, Math.abs(steps) - 1);
+      const b = dice.performRoll(pool, 0, 4, position, 0, { positionSteps: over });
+      theirs.hit += b.successes >= 4; theirs.miss += b.successes === 0; theirs.sb += b.storyBeats;
+    }
+    for (const k of ['hit', 'miss']) assert.ok(Math.abs(ours[k] - theirs[k]) / N < 0.02, `${pool}d, ${steps}: ${k} ${ours[k]} vs ${theirs[k]}`);
+    assert.ok(Math.abs(ours.sb - theirs.sb) / N < 0.04, `${pool}d, ${steps}: Story Beats`);
+  }
+  dice.setSeed(null);
+});
+
+test('armor converts as the SRD worked examples do', () => {
+  assert.deepEqual(convert(1, 1), { harm: 0, fatigue: 1 });
+  assert.deepEqual(convert(2, 1), { harm: 1, fatigue: 1 });
+  assert.deepEqual(convert(3, 0), { harm: 3, fatigue: 1 });
+  assert.deepEqual(convert(3, 3), { harm: 0, fatigue: 2 });
+  assert.deepEqual(convert(0, 2), { harm: 0, fatigue: 0 });
+});
+
+test('foes follow the bestiary, prices included', () => {
+  for (const entry of SRD_BESTIARY) assert.ok(foe(entry.id).attack.harm > 0, entry.name);
+  const bear = structuredClone(SRD_BESTIARY.find(f => f.id === 'srd-dire-bear'));
+  bear.armor = 1;
+  bear.sb_spends.find(s => s.name === 'Claw').cost = 2;
+  const changed = foe('dire-bear', [bear]);
+  assert.equal(changed.armor, 1);
+  assert.equal(changed.attack.cost, 2);
+  assert.throws(() => foe('owlbear'), /No foe/);
+});
+
+test('every bundled party is within its XP and has known prices', () => {
+  for (const p of parties()) for (const c of p.characters) {
+    const a = audit(c);
+    assert.deepEqual(a.unknown, [], c.name);
+    assert.ok(a.xp <= p.budget, `${c.name} costs ${a.xp}`);
+  }
+});
+
+test('every party can play every fight, and tracks stay in bounds', () => {
+  for (const p of parties()) for (const s of scenarios()) for (let i = 1; i <= 25; i++) {
+    seed(i);
+    const people = muster(p);
+    const f = new Fight(people, s);
+    const r = f.run();
+    assert.ok(['won', 'talked', 'escaped', 'wiped', 'stalled'].includes(r.outcome));
+    assert.ok(f.sb >= 0, 'the GM never overspends');
+    for (const c of people) assert.ok(c.harm >= 0 && c.harm <= 3 && c.fatigue >= 0 && c.fatigue <= c.fatigueCap && c.boons >= 0 && c.boons <= 5, `${c.name} in ${s.id}`);
+  }
+});
+
+test('the same seed plays the same fight', () => {
+  const p = load('parties', 'gatewrights'), s = load('scenarios', 'vessk');
+  const once = () => { seed(42); const log = []; fight(muster(p), s, { log }); return log.join('\n'); };
+  assert.equal(once(), once());
+  assert.deepEqual(matchup(p, s, { runs: 50 }), matchup(p, s, { runs: 50 }));
+});
+
+test('minions run or hold when their leader falls, and minions never track Fatigue', () => {
+  seed(1);
+  const f = new Fight(muster(load('parties', 'monks')), load('scenarios', 'bandits'), { storyBeats: 0 });
+  f.damage(f.foes[1], 1, {});
+  assert.equal(f.foes[1].fled, true, 'a Bandit who loses Resilience runs when the GM has no Story Beats');
+  f.damage(f.foes[0], 20, { noArmor: true });
+  assert.equal(f.standing.length, 0);
+  assert.ok(f.foes.slice(1).every(x => x.fatigue === 0));
+});
+
+test('Strike deeper takes a Boon, and Overreach takes 1 Fatigue once a scene', () => {
+  const person = ready({ name: 'A', attributes: { body: 3, wits: 1, spirit: 1, presence: 1 }, skills: {}, talents: ['Overreach'], weapon: 'medium', armor: 'none', role: 'striker' });
+  const f = new Fight([person], { foes: { knight: 1 } });
+  const hit = { successes: 3, tens: 0, boonSpent: false };
+  person.boons = 1;
+  assert.equal(f.strikeDeeper(person, f.foes[0], hit, 3, { ignore: 0 }), 1);
+  assert.equal(person.boons, 0);
+  assert.equal(f.strikeDeeper(person, f.foes[0], hit, 3, { ignore: 0 }), 1);
+  assert.equal(person.fatigue, 1);
+  assert.equal(f.strikeDeeper(person, f.foes[0], hit, 3, { ignore: 0 }), 0);
+  person.boons = 1;
+  assert.equal(f.strikeDeeper(person, f.foes[0], { ...hit, boonSpent: true }, 3, { ignore: 0 }), 0, 'one Boon per roll');
+});
+
+test('a web client character sheet can play', () => {
+  const c = fromSheet({ name: 'Kit', tier: 'I', body: 2, wits: 3, spirit: 1, presence: 1, skills: { Stealth: 2, melee: 1, lore: 0 }, talents: [{ name: 'Backstab', cost: 6 }, 'Iron Skin'], weaponClass: 'light', armorType: 'light', shieldType: 'none' });
+  assert.equal(c.role, 'rogue');
+  assert.deepEqual(c.skills, { stealth: 2, melee: 1 });
+  assert.equal(audit(c).xp, 15 + 6 + 6 + 2 + 6 + 2);
+  seed(1);
+  assert.ok(fight([ready(c, 1)], load('scenarios', 'roadside')).exchanges > 0);
+});
+
+test('a day carries wounds forward, and rest helps', () => {
+  const p = load('parties', 'four-candles');
+  const list = ['bandits', 'knight', 'beasts', 'vessk'].map(s => load('scenarios', s));
+  const rested = day(p, list, { runs: 300 });
+  const tired = day(p, list, { runs: 300, resting: false });
+  assert.ok(rested.reached.every((v, i) => i === 0 || v <= rested.reached[i - 1]));
+  assert.ok(rested.reached[2] > tired.reached[2]);
+});
+
+test('compare reports real moves and ignores noise', () => {
+  const r = (success, scenario = 'x') => ({ party: 'a', scenario, success, margin: 0.02 });
+  assert.deepEqual(compare([r(0.5)], [r(0.52)]), []);
+  assert.deepEqual(compare([r(0.5)], [r(0.6)]), [{ party: 'a', scenario: 'x', was: 0.5, is: 0.6 }]);
+  assert.equal(compare([], [r(0.6)])[0].was, null);
+});
+
+test('the watched rules can all be found in the app', () => {
+  const prints = fingerprints();
+  assert.deepEqual(Object.keys(prints).filter(k => prints[k] === 'missing'), []);
+  assert.ok(Object.keys(prints).filter(k => k.startsWith('talent: ')).length > SUPPORTED_TALENTS.size / 2);
+});
+
+test('the command line refuses typos instead of ignoring them', () => {
+  assert.equal(cli('run', '-p', 'gatewrights', '-s', 'knight', '-n', '5').status, 0);
+  for (const args of [['run', '-p', 'nobody'], ['run', '--swap', 'Pell:-Backstabb'], ['run', '--swap', 'Pel:+Overreach'], ['run', '-n', '0'], ['dance'], ['run', '--parley', 'maybe']]) {
+    const r = cli(...args);
+    assert.equal(r.status, 2, args.join(' '));
+    assert.ok(r.stderr.length > 10);
+  }
+});

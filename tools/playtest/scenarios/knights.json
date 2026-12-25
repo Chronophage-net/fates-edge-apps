@@ -1,0 +1,7 @@
+{
+  "name": "Two Knights",
+  "about": "Heavy armor, twice.",
+  "foes": {
+    "knight": 2
+  }
+}

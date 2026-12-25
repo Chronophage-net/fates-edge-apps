@@ -1,0 +1,73 @@
+{
+  "name": "The Toll Bridge",
+  "tier": "I",
+  "budget": 36,
+  "about": "Three new characters: a talker, a fighter and a scout.",
+  "characters": [
+    {
+      "name": "Emmet",
+      "concept": "Bridge-keeper who would rather talk",
+      "attributes": {
+        "body": 2,
+        "wits": 1,
+        "spirit": 1,
+        "presence": 3
+      },
+      "skills": {
+        "melee": 2,
+        "sway": 1,
+        "insight": 1
+      },
+      "talents": [
+        "Silver Tongue",
+        "Inspire"
+      ],
+      "weapon": "medium",
+      "armor": "light",
+      "role": "support"
+    },
+    {
+      "name": "Brannoch",
+      "concept": "Quarryman",
+      "attributes": {
+        "body": 3,
+        "wits": 1,
+        "spirit": 1,
+        "presence": 2
+      },
+      "skills": {
+        "melee": 2,
+        "athletics": 1,
+        "craft": 1,
+        "endurance": 1
+      },
+      "talents": [
+        "Iron Skin"
+      ],
+      "weapon": "medium",
+      "armor": "light",
+      "role": "striker"
+    },
+    {
+      "name": "Tove",
+      "concept": "Lock-minder and scout",
+      "attributes": {
+        "body": 2,
+        "wits": 3,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "stealth": 2,
+        "insight": 1,
+        "melee": 1
+      },
+      "talents": [
+        "Keen Senses"
+      ],
+      "weapon": "light",
+      "armor": "none",
+      "role": "striker"
+    }
+  ]
+}

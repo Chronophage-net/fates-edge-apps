@@ -1,0 +1,7 @@
+{
+  "name": "Three Guards",
+  "about": "A hard fight at Tier I.",
+  "foes": {
+    "guard": 3
+  }
+}
