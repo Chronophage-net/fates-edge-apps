@@ -1,0 +1,8 @@
+{
+  "name": "Wraith and 3 Cultists",
+  "about": "Half physical Harm, and a chant that ignores armor.",
+  "foes": {
+    "wraith": 1,
+    "cultist": 3
+  }
+}

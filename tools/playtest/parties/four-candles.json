@@ -1,0 +1,128 @@
+{
+  "name": "The Four Candles",
+  "tier": "II",
+  "budget": 80,
+  "about": "Runekeeper, wizard, summoner and Cantor.",
+  "characters": [
+    {
+      "name": "Ansel",
+      "concept": "Runekeeper of the Oath of Flame",
+      "attributes": {
+        "body": 3,
+        "wits": 2,
+        "spirit": 3,
+        "presence": 2
+      },
+      "skills": {
+        "melee": 3,
+        "lore": 2
+      },
+      "talents": [
+        "Familiar",
+        "Codex",
+        "Radiant Smite",
+        "Defensive Survival"
+      ],
+      "weapon": "medium",
+      "armor": "heavy",
+      "role": "runekeeper",
+      "shield": true,
+      "costs": {
+        "Familiar": 2,
+        "Codex": 4,
+        "Radiant Smite": 4
+      },
+      "gear": {
+        "Heavy armor": 4,
+        "Heater shield": 2
+      },
+      "followers": [
+        {
+          "type": "hireling",
+          "cap": 1
+        }
+      ]
+    },
+    {
+      "name": "Ilse",
+      "concept": "Fire wizard",
+      "attributes": {
+        "body": 2,
+        "wits": 4,
+        "spirit": 2,
+        "presence": 1
+      },
+      "skills": {
+        "arcana": 3,
+        "lore": 1,
+        "insight": 1,
+        "endurance": 1
+      },
+      "talents": [
+        "Spellcraft",
+        "Battlemage",
+        "Unweave",
+        "Elemental Focus",
+        "Keen Senses"
+      ],
+      "weapon": "none",
+      "armor": "medium",
+      "role": "wizard",
+      "costs": {
+        "Elemental Focus": 4
+      },
+      "followers": [
+        {
+          "type": "hireling",
+          "cap": 1
+        }
+      ]
+    },
+    {
+      "name": "Oru",
+      "concept": "Summoner",
+      "attributes": {
+        "body": 3,
+        "wits": 2,
+        "spirit": 4,
+        "presence": 1
+      },
+      "skills": {
+        "lore": 2,
+        "ranged": 2,
+        "endurance": 1,
+        "arcana": 2
+      },
+      "talents": [
+        "Pact-Whisperer",
+        "Greater Pactwright",
+        "Patient Binder"
+      ],
+      "weapon": "bow",
+      "armor": "medium",
+      "role": "summoner"
+    },
+    {
+      "name": "Tamsin",
+      "concept": "Cantor",
+      "attributes": {
+        "body": 2,
+        "wits": 2,
+        "spirit": 3,
+        "presence": 4
+      },
+      "skills": {
+        "performance": 3,
+        "lore": 1,
+        "endurance": 1
+      },
+      "talents": [
+        "Cantor's Path",
+        "Steady Voice"
+      ],
+      "weapon": "none",
+      "armor": "medium",
+      "role": "cantor"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Vessk and 3 drowned hands",
+  "about": "A boss with two phases and a ferry to cut loose.",
+  "foes": {
+    "vessk-the-drowned-captain": 1,
+    "bandit": 3
+  },
+  "parley": "refuse"
+}

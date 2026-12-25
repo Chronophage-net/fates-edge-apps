@@ -1,0 +1,117 @@
+{
+  "name": "The Gatewrights",
+  "tier": "II",
+  "budget": 80,
+  "about": "Steel, a rogue and a field medic.",
+  "characters": [
+    {
+      "name": "Dorrin",
+      "concept": "Shield-bearer",
+      "attributes": {
+        "body": 4,
+        "wits": 2,
+        "spirit": 2,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 1,
+        "endurance": 2
+      },
+      "talents": [
+        "Defensive Survival",
+        "Stand Firm",
+        "Iron Skin",
+        "Shield Bearer",
+        "Conditioning"
+      ],
+      "weapon": "medium",
+      "armor": "heavy",
+      "role": "protector",
+      "shield": true,
+      "gear": {
+        "Heater shield": 2,
+        "Heavy armor": 4
+      },
+      "followers": [
+        {
+          "type": "hireling",
+          "cap": 1
+        }
+      ]
+    },
+    {
+      "name": "Yesk",
+      "concept": "Greatsword",
+      "attributes": {
+        "body": 4,
+        "wits": 2,
+        "spirit": 2,
+        "presence": 2
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 2,
+        "endurance": 1,
+        "sway": 1
+      },
+      "talents": [
+        "Weapon Master",
+        "Iron Skin",
+        "Stand Firm"
+      ],
+      "weapon": "heavy",
+      "armor": "medium",
+      "role": "striker",
+      "gear": {
+        "Heavy weapon": 4
+      }
+    },
+    {
+      "name": "Pell",
+      "concept": "Knife in the gap",
+      "attributes": {
+        "body": 3,
+        "wits": 4,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "stealth": 3,
+        "melee": 3,
+        "insight": 1
+      },
+      "talents": [
+        "Backstab",
+        "Exploit Opening",
+        "Keen Senses"
+      ],
+      "weapon": "medium",
+      "armor": "light",
+      "role": "rogue"
+    },
+    {
+      "name": "Maud",
+      "concept": "Medic and captain",
+      "attributes": {
+        "body": 2,
+        "wits": 3,
+        "spirit": 2,
+        "presence": 3
+      },
+      "skills": {
+        "craft": 3,
+        "ranged": 2,
+        "sway": 3
+      },
+      "talents": [
+        "Field Dressing",
+        "Medic's Hand",
+        "Tactical Relay"
+      ],
+      "weapon": "bow",
+      "armor": "light",
+      "role": "support"
+    }
+  ]
+}

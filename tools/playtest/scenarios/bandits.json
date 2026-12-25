@@ -1,0 +1,8 @@
+{
+  "name": "Bandit Leader and 4 Bandits",
+  "about": "A warm-up with a leader worth breaking.",
+  "foes": {
+    "bandit-leader": 1,
+    "bandit": 4
+  }
+}

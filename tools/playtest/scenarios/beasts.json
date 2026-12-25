@@ -1,0 +1,8 @@
+{
+  "name": "Dire Bear and 3 Wolves",
+  "about": "High Harm at low prices.",
+  "foes": {
+    "dire-bear": 1,
+    "wolf": 3
+  }
+}

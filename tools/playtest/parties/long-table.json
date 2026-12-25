@@ -1,0 +1,132 @@
+{
+  "name": "The Long Table",
+  "tier": "II",
+  "budget": 80,
+  "about": "Leaders, Guardians and a hound.",
+  "characters": [
+    {
+      "name": "Hestrel",
+      "concept": "Captain with a Guardian",
+      "attributes": {
+        "body": 3,
+        "wits": 2,
+        "spirit": 2,
+        "presence": 4
+      },
+      "skills": {
+        "sway": 3,
+        "melee": 2
+      },
+      "talents": [],
+      "weapon": "medium",
+      "armor": "medium",
+      "role": "striker",
+      "gear": {
+        "Guardian training": 2,
+        "Follower Stand Firm": 2
+      },
+      "followers": [
+        {
+          "type": "guardian",
+          "cap": 2,
+          "standFirm": true,
+          "passive": "melee"
+        }
+      ]
+    },
+    {
+      "name": "Rook",
+      "concept": "Archer and hound",
+      "attributes": {
+        "body": 3,
+        "wits": 4,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "ranged": 3,
+        "insight": 2,
+        "stealth": 2
+      },
+      "talents": [
+        "Spotter's Mark",
+        "Keen Senses"
+      ],
+      "weapon": "bow",
+      "armor": "light",
+      "role": "archer",
+      "followers": [
+        {
+          "type": "hound",
+          "cap": 3,
+          "harm": 2
+        }
+      ]
+    },
+    {
+      "name": "Liss",
+      "concept": "Envoy and medic",
+      "attributes": {
+        "body": 2,
+        "wits": 3,
+        "spirit": 3,
+        "presence": 3
+      },
+      "skills": {
+        "sway": 2,
+        "craft": 3
+      },
+      "talents": [
+        "Field Dressing",
+        "Medic's Hand",
+        "Inspire",
+        "Silver Tongue"
+      ],
+      "weapon": "bow",
+      "armor": "light",
+      "role": "support",
+      "followers": [
+        {
+          "type": "hireling",
+          "cap": 1
+        }
+      ]
+    },
+    {
+      "name": "Garrick",
+      "concept": "Longsword and Guardian",
+      "attributes": {
+        "body": 4,
+        "wits": 2,
+        "spirit": 2,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 3,
+        "endurance": 2
+      },
+      "talents": [
+        "Weapon Master",
+        "Defensive Survival",
+        "Shield Bearer",
+        "Stand Firm",
+        "Iron Skin"
+      ],
+      "weapon": "medium",
+      "armor": "medium",
+      "role": "protector",
+      "shield": true,
+      "gear": {
+        "Heater shield": 2,
+        "Guardian training": 2
+      },
+      "followers": [
+        {
+          "type": "guardian",
+          "cap": 2,
+          "passive": "melee"
+        }
+      ]
+    }
+  ]
+}

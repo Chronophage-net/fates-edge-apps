@@ -1,0 +1,8 @@
+{
+  "name": "Knight and 2 Guards",
+  "about": "One hard target in plate.",
+  "foes": {
+    "knight": 1,
+    "guard": 2
+  }
+}

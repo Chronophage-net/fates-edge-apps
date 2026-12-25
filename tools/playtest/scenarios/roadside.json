@@ -1,0 +1,7 @@
+{
+  "name": "Three Bandits",
+  "about": "An easy fight at Tier I.",
+  "foes": {
+    "bandit": 3
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Vessk, and the party will bargain",
+  "about": "The same fight, but they take the parley he offers.",
+  "foes": {
+    "vessk-the-drowned-captain": 1,
+    "bandit": 3
+  },
+  "parley": "accept"
+}

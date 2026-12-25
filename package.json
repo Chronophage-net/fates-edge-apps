@@ -11,6 +11,7 @@
     "setup": "node tools/setup.mjs",
     "start": "node tools/start.mjs",
     "doctor": "node tools/doctor.mjs",
+    "playtest": "node tools/playtest/run.mjs",
     "ci": "npm run lint:ci && npm run test:ci",
     "version:bump": "node tools/bump-version.mjs",
     "demo": "bash tools/demo.sh",
