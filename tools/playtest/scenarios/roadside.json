@@ -1,6 +1,7 @@
 {
   "name": "Three Bandits",
   "about": "An easy fight at Tier I.",
+  "players": 3,
   "foes": {
     "bandit": 3
   }

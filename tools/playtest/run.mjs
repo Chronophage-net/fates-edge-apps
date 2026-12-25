@@ -32,7 +32,8 @@ Options
       --talk-from N     the speaker's Position steps from Controlled (default 0)
       --parley accept|refuse
                         what the party does when Vessk offers to talk
-      --sb N            Story Beats the GM starts with (default 2)
+      --sb N            Story Beats the GM opens with (default 2 for each player past three)
+      --as-written      don't fit the foes to the number of players
       --no-rest         no rest between a day's fights
       --save FILE       keep the results as JSON
       --compare FILE    show what moved since a saved run ("baseline" is the one in the repo)
@@ -44,7 +45,7 @@ const { values: o, positionals } = parseArgs({
   options: {
     party: { type: 'string', short: 'p', multiple: true }, scenario: { type: 'string', short: 's', multiple: true },
     runs: { type: 'string', short: 'n', default: '2000' }, swap: { type: 'string', multiple: true, default: [] }, set: { type: 'string', multiple: true, default: [] },
-    talk: { type: 'boolean' }, 'talk-from': { type: 'string' }, parley: { type: 'string' }, sb: { type: 'string' }, 'no-rest': { type: 'boolean' },
+    talk: { type: 'boolean' }, 'talk-from': { type: 'string' }, parley: { type: 'string' }, sb: { type: 'string' }, 'as-written': { type: 'boolean' }, 'no-rest': { type: 'boolean' },
     save: { type: 'string' }, compare: { type: 'string' }, json: { type: 'boolean' }, accept: { type: 'boolean' },
     seed: { type: 'string' }, want: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
@@ -61,6 +62,7 @@ function options() {
   const out = {};
   if (o.talk) out.talk = true;
   if (o['talk-from'] !== undefined) out.talkFrom = Number(o['talk-from']);
+  if (o['as-written']) out.scale = false;
   if (o.sb !== undefined) out.storyBeats = whole(o.sb, 'sb', 0);
   if (o.parley) {
     if (!['accept', 'refuse'].includes(o.parley)) throw new Error('--parley takes accept or refuse.');

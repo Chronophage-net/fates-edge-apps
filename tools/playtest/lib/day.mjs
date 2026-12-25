@@ -37,7 +37,7 @@ export function day(party, scenarios, { runs, resting = true, options = {} }) {
     let carry = 0;
     for (let n = 0; n < scenarios.length; n++) {
       if (n === scenarios.length - 1) { harm += people.reduce((s, p) => s + p.harm, 0); arrivals++; }
-      const r = fight(people, scenarios[n], { ...options, storyBeats: carry + 2 });
+      const r = fight(people, scenarios[n], { ...options, banked: carry });
       if (r.outcome !== 'won' && r.outcome !== 'talked') break;
       reached[n]++;
       carry = r.carry;

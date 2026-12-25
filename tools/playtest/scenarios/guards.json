@@ -1,6 +1,7 @@
 {
   "name": "Three Guards",
   "about": "A hard fight at Tier I.",
+  "players": 3,
   "foes": {
     "guard": 3
   }
