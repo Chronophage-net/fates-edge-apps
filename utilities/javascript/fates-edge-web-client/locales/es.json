@@ -556,6 +556,7 @@
     "characters.editor.valueValue": "{{value0}}{{value1}}",
     "characters.editor.weapon": "Arma",
     "characters.editor.weaponTagsAreCappedAt2": "Las etiquetas de armas se limitan a 2.",
+    "characters.editor.weaponTagsUpTo2": "Etiquetas de armas (hasta 2)",
     "characters.editor.wikiEntryNotFound": "No se encontró la entrada Wiki.",
     "characters.editor.pathNotChanged": "La senda no cambió: {{value0}} necesita {{value1}}. El resto de la hoja se guardó.",
     "characters.editor.pathLearned": "{{value0}}: sus talentos se añadieron por {{value1}} XP.",

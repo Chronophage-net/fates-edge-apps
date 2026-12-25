@@ -556,6 +556,7 @@
     "characters.editor.valueValue": "{{value0}}{{value1}}",
     "characters.editor.weapon": "Weapon",
     "characters.editor.weaponTagsAreCappedAt2": "Weapon Tags are capped at 2.",
+    "characters.editor.weaponTagsUpTo2": "Weapon Tags (up to 2)",
     "characters.editor.wikiEntryNotFound": "Wiki entry not found.",
     "characters.editor.pathNotChanged": "Path not changed: {{value0}} needs {{value1}}. The rest of the sheet was saved.",
     "characters.editor.pathLearned": "{{value0}}: its talents were added for {{value1}} XP.",

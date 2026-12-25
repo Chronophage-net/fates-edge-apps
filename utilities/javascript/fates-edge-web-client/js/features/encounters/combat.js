@@ -295,7 +295,7 @@ const DEFAULT_RANGE = 'near';
 // length, it is harder to survive using. This pipeline works in dice, so
 // -2d stands in for it.
 // A Light or Medium weapon with the Hafted tag also threatens Reach at +0d;
-// the tracker has no per-weapon tag field yet, so a GM sets that by hand.
+// the tracker has no per-weapon tag field (a character sheet does), so a GM sets that by hand.
 //
 // Combatants with no weaponClass set (older saved encounters, imported
 // Factions/abstract entries, etc.) are left unflagged rather than guessed at.

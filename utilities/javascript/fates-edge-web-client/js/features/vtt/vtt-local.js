@@ -175,7 +175,7 @@ function rollLocal(postToChat = true) {
   if (weaponClass && range) {
     const selectedChar = vttStore.getSelectedCharacter();
     const equipMods = collectEquipmentModifiers(
-      { armorType: selectedChar?.armorType, range, weaponClass, shieldType: selectedChar?.shieldType },
+      { armorType: selectedChar?.armorType, range, weaponClass, weaponTags: weaponClass === selectedChar?.weaponClass ? selectedChar.weaponTags : null, shieldType: selectedChar?.shieldType },
       true
     );
     rangeBonus = equipMods.diceBonus || 0;
