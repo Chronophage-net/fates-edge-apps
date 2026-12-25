@@ -3407,6 +3407,8 @@
     "vtt.combatActions.action.shove.label": "Empujar",
     "vtt.combatActions.action.shove.costs": "Acción",
     "vtt.combatActions.action.shove.effect": "Cuerpo + Atletismo enfrentado. Si tienes éxito, empujas al objetivo una banda hacia atrás; recibe –1 a la Posición en su siguiente acción.",
+    "vtt.combatActions.action.trip.label": "Derribar",
+    "vtt.combatActions.action.trip.effect": "Cuerpo + Atletismo o Cuerpo + Cuerpo a cuerpo contra la DV anunciada de un PNJ, o tirada enfrentada de Cuerpo + Atletismo contra otro jugador. Con éxito, el objetivo cae Derribado: el siguiente movimiento del DJ con un adversario Derribado cuesta 1 punto narrativo más. No causa Daño.",
     "vtt.combatActions.action.grapple.label": "Apresar",
     "vtt.combatActions.action.grapple.costs": "Acción",
     "vtt.combatActions.action.grapple.effect": "Cuerpo + Cuerpo a Cuerpo contra Cuerpo + Atletismo. Si tienes éxito, quedáis trabados; el objetivo recibe –1 dado en todas sus acciones hasta que se libere.",

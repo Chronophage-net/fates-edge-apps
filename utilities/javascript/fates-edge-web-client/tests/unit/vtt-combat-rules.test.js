@@ -28,7 +28,7 @@ describe('VTT combat rules', () => {
     it('offers Charge only with Melee and Skirmish and Aim only with Ranged', () => {
         const ids = actionsFor({ melee: 1 }).map(a => a.id);
         assertTrue(ids.includes('charge')); assertFalse(ids.includes('skirmish'));
-        assertTrue(ids.includes('observe') && ids.includes('defend') && ids.includes('shove'));
+        assertTrue(ids.includes('observe') && ids.includes('defend') && ids.includes('shove') && ids.includes('trip'));
         assertFalse(ids.includes('aim'));
         const aim = actionsFor({ ranged: 1 }).find(a => a.id === 'aim');
         assertEqual(aim.costs, 'Action');

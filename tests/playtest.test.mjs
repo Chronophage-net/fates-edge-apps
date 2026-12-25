@@ -117,6 +117,32 @@ test('Iron Fist Way adds 1 Fatigue when armor absorbs an unarmed hit in full', (
   assert.deepEqual(struck(['Disciplined Body', 'Iron Fist Way'], 4), [2, 1], 'not when Harm gets through');
 });
 
+test('a monk chooses between a closed fist and an open hand', () => {
+  const monk = (talents, tactics = {}) => ready({ name: 'A', attributes: { body: 5, wits: 1, spirit: 1, presence: 1 }, skills: { melee: 5 }, talents: ['Disciplined Body', ...talents], tactics, weapon: 'unarmed', armor: 'none', role: 'striker' });
+  const all = ['Hard Hands I', 'Hard Hands II', 'Open Hand Technique', 'Answering Palm'];
+  const swung = tactics => { seed(3); const p = monk(all, tactics), f = new Fight([p], { foes: { knight: 1 } }); f.swing(p, f.foes[0]); return [p, f]; };
+  const [closed, a] = swung({}), [open, b] = swung({ fist: 'open' });
+  assert.equal(a.fist(closed), 3); assert.equal(b.fist(open), 2);
+  assert.ok(!a.foes[0].proneCost, 'a closed fist knocks nobody down'); assert.equal(b.foes[0].proneCost, 1);
+  const hit = (p, f) => { p.fatigue = p.harm = 0; f.hurt(p, 1); return [p.harm, p.fatigue]; };
+  closed.used.discipline = open.used.discipline = true;
+  assert.deepEqual(hit(closed, a), [1, 1], 'no Disciplined Body armor behind a closed fist');
+  assert.deepEqual(hit(open, b), [0, 1]);
+});
+
+test('Answering Palm halves a hit, and Iron Shirt lets it answer for a friend', () => {
+  const sure = (name, talents) => ready({ name, attributes: { body: 5, wits: 1, spirit: 1, presence: 1 }, skills: { melee: 5 }, talents, weapon: 'unarmed', armor: 'none', role: 'striker' });
+  const friend = sure('B', []);
+  for (const [talents, taker] of [[['Disciplined Body', 'Answering Palm'], 1], [['Disciplined Body', 'Answering Palm', 'Iron Shirt'], 0]]) {
+    seed(5); friend.harm = friend.fatigue = 0;
+    const p = sure('A', talents), f = new Fight([p, friend], { foes: { knight: 1 } });
+    f.exchange = 1;
+    f.strike(f.foes[0], friend, 2, 'cuts');
+    assert.equal([p, friend][taker].harm + [p, friend][taker].fatigue > 0, true, talents.join());
+    assert.equal([p, friend][1 - taker].harm, 0);
+  }
+});
+
 test('a web client character sheet can play', () => {
   const c = fromSheet({ name: 'Kit', tier: 'I', body: 2, wits: 3, spirit: 1, presence: 1, skills: { Stealth: 2, melee: 1, lore: 0 }, talents: [{ name: 'Backstab', cost: 6 }, 'Iron Skin'], weaponClass: 'light', armorType: 'light', shieldType: 'none' });
   assert.equal(c.role, 'rogue');

@@ -13,9 +13,9 @@
   ],
   "useLimit": "passive",
   "prerequisites": "Disciplined Body",
-  "effect": "Disciplined Body's Armor Step 1 applies to every hit, not only the first each exchange.",
+  "effect": "Disciplined Body's Armor Step 1 applies to every hit, not only the first each exchange. You may also use Answering Palm when a hit would land on an ally within Close: take the hit in their place, then roll.",
   "effects": [],
-  "description": "Disciplined Body's Armor Step 1 applies to every hit, not only the first each exchange.",
+  "description": "Disciplined Body's Armor Step 1 applies to every hit, not only the first each exchange. You may also use Answering Palm when a hit would land on an ally within Close: take the hit in their place, then roll.",
   "source": "players-guide-talents",
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }

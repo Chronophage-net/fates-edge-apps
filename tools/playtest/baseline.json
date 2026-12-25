@@ -589,66 +589,66 @@
     "party": "monks",
     "scenario": "bandits",
     "runs": 4000,
-    "success": 1,
-    "margin": 0,
+    "success": 0.9988,
+    "margin": 0.0011,
     "outcomes": {
-      "won": 1,
+      "won": 0.9988,
       "talked": 0,
       "escaped": 0,
-      "wiped": 0,
-      "stalled": 0
+      "wiped": 0.0008,
+      "stalled": 0.0005
     },
-    "someoneFalls": 0.205,
-    "exchanges": 3.26,
-    "harm": 1.77,
-    "storyBeats": 10.3,
+    "someoneFalls": 0.2355,
+    "exchanges": 3.48,
+    "harm": 2.17,
+    "storyBeats": 10.8,
     "damage": {
-      "Sefa": 9.38,
-      "Bao": 4.39,
-      "Corvane": 3.13,
-      "Wren": 2.63
+      "Sefa": 8.2,
+      "Bao": 4.41,
+      "Corvane": 3.27,
+      "Wren": 3.13
     },
     "uses": {
-      "Follow-through": 2.02,
-      "Strike deeper": 1.3,
-      "Backstab": 1.17,
-      "Answering Palm": 1.07,
-      "GM Shove": 0.98,
-      "Turns lost to control": 0.88,
-      "GM Disarm": 0.11
+      "Follow-through": 2.25,
+      "Strike deeper": 1.36,
+      "Backstab": 1.27,
+      "GM Shove": 1.06,
+      "Turns lost to control": 0.76,
+      "Answering Palm": 0.63,
+      "GM Disarm": 0.1
     }
   },
   {
     "party": "monks",
     "scenario": "knight",
     "runs": 4000,
-    "success": 0.9985,
-    "margin": 0.0012,
+    "success": 0.9925,
+    "margin": 0.0027,
     "outcomes": {
-      "won": 0.9985,
+      "won": 0.9925,
       "talked": 0,
       "escaped": 0,
-      "wiped": 0.0013,
+      "wiped": 0.0073,
       "stalled": 0.0003
     },
-    "someoneFalls": 0.4425,
-    "exchanges": 3.35,
-    "harm": 3.23,
-    "storyBeats": 10,
+    "someoneFalls": 0.4188,
+    "exchanges": 3.36,
+    "harm": 3.4,
+    "storyBeats": 9.8,
     "damage": {
-      "Sefa": 6.45,
-      "Corvane": 2.94,
-      "Bao": 2.63,
-      "Wren": 1.83
+      "Sefa": 5.78,
+      "Corvane": 3.04,
+      "Bao": 2.84,
+      "Wren": 2.23
     },
     "uses": {
-      "Strike deeper": 1.71,
-      "Follow-through": 1.66,
-      "Answering Palm": 1.13,
-      "GM Shove": 1.12,
-      "Backstab": 1.11,
-      "Turns lost to control": 0.7,
-      "GM Disarm": 0.18,
+      "Strike deeper": 2.05,
+      "Follow-through": 1.87,
+      "Backstab": 1.17,
+      "GM Shove": 1.11,
+      "Answering Palm": 0.6,
+      "Turns lost to control": 0.59,
+      "GM Disarm": 0.2,
       "GM Challenge": 0.17
     }
   },
@@ -656,130 +656,130 @@
     "party": "monks",
     "scenario": "knights",
     "runs": 4000,
-    "success": 0.9895,
-    "margin": 0.0032,
+    "success": 0.9445,
+    "margin": 0.0071,
     "outcomes": {
-      "won": 0.9895,
+      "won": 0.9445,
       "talked": 0,
       "escaped": 0,
-      "wiped": 0.006,
-      "stalled": 0.0045
+      "wiped": 0.0495,
+      "stalled": 0.006
     },
-    "someoneFalls": 0.763,
-    "exchanges": 5.3,
-    "harm": 4.84,
+    "someoneFalls": 0.7348,
+    "exchanges": 5.4,
+    "harm": 5.43,
     "storyBeats": 15.4,
     "damage": {
-      "Sefa": 6.6,
-      "Corvane": 3.45,
-      "Bao": 3.21,
-      "Wren": 2.11
+      "Sefa": 6.3,
+      "Corvane": 3.7,
+      "Bao": 3.17,
+      "Wren": 2.3
     },
     "uses": {
-      "Strike deeper": 3.4,
-      "Follow-through": 2.11,
-      "Answering Palm": 1.34,
-      "Backstab": 1.3,
-      "GM Shove": 1.25,
-      "Turns lost to control": 0.75,
-      "GM Disarm": 0.4,
-      "GM Challenge": 0.36
+      "Strike deeper": 4.25,
+      "Follow-through": 2.73,
+      "Backstab": 1.4,
+      "GM Shove": 1.31,
+      "Turns lost to control": 0.73,
+      "Answering Palm": 0.72,
+      "GM Disarm": 0.45,
+      "GM Challenge": 0.39
     }
   },
   {
     "party": "monks",
     "scenario": "beasts",
     "runs": 4000,
-    "success": 0.942,
-    "margin": 0.0072,
+    "success": 0.8253,
+    "margin": 0.0118,
     "outcomes": {
-      "won": 0.942,
+      "won": 0.8253,
       "talked": 0,
       "escaped": 0,
-      "wiped": 0.0573,
-      "stalled": 0.0008
+      "wiped": 0.1737,
+      "stalled": 0.001
     },
-    "someoneFalls": 0.812,
-    "exchanges": 3.82,
-    "harm": 5.93,
-    "storyBeats": 11.3,
+    "someoneFalls": 0.8605,
+    "exchanges": 4.19,
+    "harm": 7.06,
+    "storyBeats": 11.8,
     "damage": {
-      "Sefa": 8.86,
-      "Bao": 3.98,
-      "Corvane": 2.36,
-      "Wren": 1.2
+      "Sefa": 7.22,
+      "Bao": 4.27,
+      "Corvane": 2.53,
+      "Wren": 1.58
     },
     "uses": {
-      "Follow-through": 1.77,
-      "Answering Palm": 1.71,
-      "Strike deeper": 1.36,
-      "Backstab": 0.9,
-      "GM Shove": 0.39,
-      "Turns lost to control": 0.38,
-      "GM Terrifying Roar": 0.24,
-      "GM Rearing Charge": 0.09
+      "Follow-through": 2.16,
+      "Strike deeper": 1.53,
+      "Backstab": 1,
+      "Answering Palm": 0.94,
+      "Turns lost to control": 0.34,
+      "GM Shove": 0.34,
+      "GM Terrifying Roar": 0.23,
+      "GM Rearing Charge": 0.08
     }
   },
   {
     "party": "monks",
     "scenario": "wraith",
     "runs": 4000,
-    "success": 1,
-    "margin": 0,
+    "success": 0.999,
+    "margin": 0.001,
     "outcomes": {
-      "won": 1,
+      "won": 0.999,
       "talked": 0,
       "escaped": 0,
-      "wiped": 0,
+      "wiped": 0.001,
       "stalled": 0
     },
-    "someoneFalls": 0.3147,
-    "exchanges": 3.73,
-    "harm": 2.88,
-    "storyBeats": 12.4,
+    "someoneFalls": 0.3277,
+    "exchanges": 4.02,
+    "harm": 3.25,
+    "storyBeats": 12.7,
     "damage": {
-      "Sefa": 8.84,
-      "Bao": 3.72,
-      "Wren": 2.54,
-      "Corvane": 1.89
+      "Sefa": 8.04,
+      "Bao": 3.95,
+      "Wren": 2.9,
+      "Corvane": 2.1
     },
     "uses": {
-      "Strike deeper": 3.09,
-      "Backstab": 1.41,
-      "Answering Palm": 1.32
+      "Strike deeper": 3.37,
+      "Backstab": 1.54,
+      "Answering Palm": 0.69
     }
   },
   {
     "party": "monks",
     "scenario": "vessk",
     "runs": 4000,
-    "success": 0.846,
-    "margin": 0.0112,
+    "success": 0.775,
+    "margin": 0.0129,
     "outcomes": {
-      "won": 0.846,
+      "won": 0.775,
       "talked": 0,
-      "escaped": 0.1537,
-      "wiped": 0.0003,
+      "escaped": 0.2223,
+      "wiped": 0.0027,
       "stalled": 0
     },
-    "someoneFalls": 0.3395,
-    "exchanges": 4.43,
-    "harm": 3.06,
-    "storyBeats": 15.2,
+    "someoneFalls": 0.4108,
+    "exchanges": 4.65,
+    "harm": 4.01,
+    "storyBeats": 15.9,
     "damage": {
-      "Sefa": 11.52,
-      "Bao": 5.41,
-      "Corvane": 3.75,
-      "Wren": 3.73
+      "Sefa": 10.09,
+      "Bao": 5.53,
+      "Wren": 4.04,
+      "Corvane": 3.97
     },
     "uses": {
-      "Strike deeper": 3.02,
-      "Follow-through": 2.37,
-      "Answering Palm": 1.51,
-      "Backstab": 1.45,
-      "Turns lost to control": 1.12,
-      "GM Shove": 0.65,
-      "GM Disarm": 0.15
+      "Strike deeper": 3.46,
+      "Follow-through": 2.66,
+      "Backstab": 1.53,
+      "Turns lost to control": 1.13,
+      "GM Shove": 0.83,
+      "Answering Palm": 0.82,
+      "GM Disarm": 0.17
     }
   }
 ]

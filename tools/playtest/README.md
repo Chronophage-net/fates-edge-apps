@@ -55,6 +55,7 @@ Talents that exist only in the Player's Guide have no page in the app, so `check
 ## Adding to it
 
 - **A party:** a JSON file in `parties/`. Copy one. `role` picks the tactics: `striker`, `protector`, `rogue`, `archer`, `support`, `runekeeper`, `wizard`, `summoner` or `cantor`. Give a price in `costs` for any talent the app doesn't list.
+- **Tactics:** `tactics.trip` makes a character Trip tough foes instead of attacking them. `tactics.fist: "open"` keeps a monk with Hard Hands II or III on the open hand. `tactics.snare` uses the hedge-witch's snare.
 - **A fight:** a JSON file in `scenarios/` with `foes` as bestiary ids and counts. Add `players` if it isn't written for four.
 - **A talent:** add its effect to `lib/fight.mjs` and its name to `lib/talents.mjs`. Until then a run lists it as "not simulated".
 

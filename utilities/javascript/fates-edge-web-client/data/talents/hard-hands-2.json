@@ -12,9 +12,9 @@
   ],
   "useLimit": "passive",
   "prerequisites": "Hard Hands I",
-  "effect": "+1 Harm with unarmed attacks, added to Hard Hands I.",
+  "effect": "+1 Harm with unarmed attacks, added to Hard Hands I. Choose whether to use it on each attack. Using it closes your fist until the start of your next turn: you can't use Open Hand Technique or Answering Palm, and you lose Disciplined Body's Armor Step.",
   "effects": [],
-  "description": "+1 Harm with unarmed attacks, added to Hard Hands I.",
+  "description": "+1 Harm with unarmed attacks, added to Hard Hands I. Choose whether to use it on each attack. Using it closes your fist until the start of your next turn: you can't use Open Hand Technique or Answering Palm, and you lose Disciplined Body's Armor Step.",
   "source": "players-guide-talents",
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }
