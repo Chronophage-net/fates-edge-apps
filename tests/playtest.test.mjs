@@ -105,6 +105,18 @@ test('Strike deeper takes a Boon, and Overreach takes 1 Fatigue once a scene', (
   assert.equal(f.strikeDeeper(person, f.foes[0], { ...hit, boonSpent: true }, 3, { ignore: 0 }), 0, 'one Boon per roll');
 });
 
+test('Iron Fist Way adds 1 Fatigue when armor absorbs an unarmed hit in full', () => {
+  const monk = talents => ready({ name: 'A', attributes: { body: 3, wits: 1, spirit: 1, presence: 1 }, skills: {}, talents, weapon: 'unarmed', armor: 'none', role: 'striker' });
+  const struck = (talents, harm) => {
+    const p = monk(talents), f = new Fight([p], { foes: { knight: 1 } });
+    f.damage(f.foes[0], harm, { p });
+    return [f.foes[0].fatigue, f.foes[0].max - f.foes[0].resilience];
+  };
+  assert.deepEqual(struck(['Disciplined Body'], 2), [1, 0]);
+  assert.deepEqual(struck(['Disciplined Body', 'Iron Fist Way'], 2), [2, 0]);
+  assert.deepEqual(struck(['Disciplined Body', 'Iron Fist Way'], 4), [2, 1], 'not when Harm gets through');
+});
+
 test('a web client character sheet can play', () => {
   const c = fromSheet({ name: 'Kit', tier: 'I', body: 2, wits: 3, spirit: 1, presence: 1, skills: { Stealth: 2, melee: 1, lore: 0 }, talents: [{ name: 'Backstab', cost: 6 }, 'Iron Skin'], weaponClass: 'light', armorType: 'light', shieldType: 'none' });
   assert.equal(c.role, 'rogue');

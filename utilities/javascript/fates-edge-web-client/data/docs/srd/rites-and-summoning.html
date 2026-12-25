@@ -94,6 +94,7 @@
 <li><strong>Perform the ritual:</strong> it takes adjusted DV + 1 rounds. Roll Attribute + Lore against the adjusted DV.</li>
 <li><strong>Mark Obligation</strong> to that Patron: the Rite's listed cost, reduced by the Symbol benefit.</li>
 </ol>
+<div id="repeated-invocation"><p><strong>Repeated Invocation.</strong> Each Invoker counts Rites by Patron from the moment invocation begins. For each earlier invocation of that Patron this scene, add 1 Obligation after discounts. The first adds 0, the second adds 1, the third adds 2. Changing Rites or Symbols does not reset the count. Before rolling, you may instead give up a functioning Symbol to waive only this surcharge. Resolve the Rite, then mark the Symbol Compromised even on failure or interruption. All other costs still apply. Borrowed Grace itself does not count. A Rite using a Gift synergy counts normally. Crack the Seal already compromises the Symbol immediately, so it waives the surcharge and keeps its normal cost. Resolved effects continue unless they require a functioning Symbol. At scene end reset counts only. Obligation and Compromised Symbols persist.</p></div>
 </section>
 <section class="level3" id="crack-the-seal">
 <h4>Crack the Seal (Instant Cast)</h4>
@@ -110,6 +111,7 @@
 <li>Restore during downtime with the test below, or pay 1 XP.</li>
 <li>Roll Wits + Arcana or Lore (DV 3).</li>
 <li><strong>Clean Success:</strong> Symbol returns to Maintained.</li>
+<li><strong>Success with SB:</strong> Restore the Symbol to Maintained. Resolve the Story Beats normally without undoing the restoration.</li>
 <li><strong>Partial:</strong> Symbol becomes Neglected (future rituals +1 Obligation).</li>
 <li><strong>Miss:</strong> Symbol remains Compromised; requires a quest or Patron service to restore.</li>
 </ul>
@@ -134,6 +136,7 @@
 </ul>
 <p>Requires visibly displaying your Patron’s Symbol. If the Symbol is Compromised, Borrowed Grace works at –1 die.</p>
 </div>
+<div id="gift-synergies"><p><strong>Gift synergies.</strong> Use a Rite’s Gift synergy if its Patron’s Gift is active on you or an item you bear when you declare the Rite. The Gift remains active. Borrowed Grace offers another way in. After activating Borrowed Grace, you may use one Gift synergy this scene. Declare it with a Rite you can already invoke through the same displayed Symbol. Spend this use on declaration, even if the roll falls short. You can spend the usual Grace bonus before, during or after that Rite if the action qualifies. This grants no other Gift benefits. Keep normal costs, limits and timing except where the synergy changes them. A Compromised Symbol cannot invoke Rites. Gift and Grace never double a synergy.</p></div>
 </section>
 <h3>More Rites</h3>
 <p>Full rite lists for the Traveler and further sample rites by patron are in the Player's Guide (Magic).</p>
@@ -196,7 +199,7 @@
 <li><strong>Upkeep:</strong> the spirit takes a significant action (1 segment). Holding a spirit to work is itself a strain. Favored reductions apply to upkeep; it is not a mandatory tick.</li>
 <li>You command the spirit to act against its nature (1 segment).</li>
 <li>Each spirit has one significant action per exchange, including interposing. Defend, Protect, Move and Reaffirm the Pact are not significant actions for you or the spirit. Extra commands grant no extra actions. Spirits assisting in combat share the Follower limits with other helpers (one helper per roll, normally +3 dice total). A free Quick Command uses the party’s Follower action for significant work. For multiple spirits, see Commanding Spirits below.</li>
-<li>The spirit crosses a <code>[WARD]</code> without dispelling it (DV = its TL; tick segments equal to the ward's DV).</li>
+<li>The spirit crosses a <code>[WARD]</code> without dispelling it (DV = its Cap; tick segments equal to the ward's DV).</li>
 <li>(Optional narrative trigger) A rival contests control, or the spirit moves too far from you.</li>
 </ul>
 </section>
@@ -250,9 +253,9 @@
 <h3>Sample Spirit Templates</h3>
 <div class="grid-2">
 <section class="level3" id="lesser-spirits">
-<h4>Lesser (TL 1)</h4>
+<h4>Lesser (Cap 1)</h4>
 <div class="panel panel-green">
-<p><span class="badge badge-green">TL 1</span></p>
+<p><span class="badge badge-green">Cap 1</span></p>
 <p><strong>Resilience:</strong> 3 (standard)</p>
 <ul>
 <li><strong>Shade:</strong> Stealthy scout; can pass through cracks; Harm 1, Leash = 1+Spirit.</li>
@@ -262,10 +265,10 @@
 </div>
 </section>
 <section class="level3" id="greater-spirits">
-<h4>Greater (TL 3)</h4>
+<h4>Greater (Cap 3)</h4>
 <div class="panel panel-red">
-<p><span class="badge badge-red">TL 3</span></p>
-<p><strong>Resilience:</strong> 3 (standard)</p>
+<p><span class="badge badge-red">Cap 3</span></p>
+<p><strong>Resilience:</strong> 8 (advanced)</p>
 <ul>
 <li><strong>Flame Elemental:</strong> Area fire attack (Harm 2 to all in Close); immune to mundane fire; Leash = 3+Spirit.</li>
 <li><strong>Shadow Hound:</strong> Track any scent; can move silently; attacks with Harm 2 (shadow bite).</li>
@@ -280,7 +283,7 @@
 <p>Choose one specialization when a spirit becomes Favored:</p>
 <ul>
 <li><strong>Combat Specialist:</strong> Add 1 Harm to one target per attack, even in an area. Ignore the first Harm 1 per scene.</li>
-<li><strong>Scout Form:</strong> Stealthy; a TL 1 spirit can carry 2 kg, a TL 3 spirit 10 kg; +2 dice to Stealth.</li>
+<li><strong>Scout Form:</strong> Stealthy; Cap 1 can carry 2 kg, Cap 3 can carry 10 kg; +2 dice to Stealth.</li>
 <li><strong>Utility Spirit:</strong> Can perform simple tasks (opening unlocked doors, carrying light objects, fetching items).</li>
 <li><strong>Shield Guardian:</strong> Once per round, interpose and convert an ally’s Harm 1 into Fatigue on the spirit.</li>
 </ul>

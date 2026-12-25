@@ -241,7 +241,10 @@ export class Fight {
     }
     if (f.incorporeal && !magic) harm = Math.floor(harm / 2);
     const step = noArmor || tens >= 2 ? 0 : Math.max(0, (f.slipped ? 1 : f.armor) - Math.max(ignore, margin >= 2 ? 1 : 0));
-    const { harm: through, fatigue } = convert(harm, step);
+    const hit = convert(harm, step), through = hit.harm;
+    // Resonant Impact: an unarmed hit that armor absorbs in full adds 1 Fatigue.
+    const resonant = p?.weapon === 'unarmed' && !magic && hit.fatigue && !through && p.talents.has('Iron Fist Way');
+    const fatigue = hit.fatigue + (resonant ? 1 : 0);
     const taken = Math.min(through, f.resilience); // overkill isn't work done
     if (through) { f.fatigue = 0; f.resilience -= through; }
     if (f.tl > 3) this.tireFoe(f, fatigue); // minions don't track Fatigue
