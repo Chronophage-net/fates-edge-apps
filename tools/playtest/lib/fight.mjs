@@ -7,12 +7,32 @@ const MAX_EXCHANGES = 14;
 const by = (list, score) => [...list].sort((a, b) => score(b) - score(a));
 
 export const DEFAULTS = {
-  storyBeats: 2,        // what the GM holds when the fight starts
+  storyBeats: null,     // what the GM holds when the fight starts; null follows Scaling a Fight
+  scale: true,          // fit the foes to the number of players
   parley: 'refuse',     // 'accept' an offer a boss makes when his first phase ends
   talk: false,          // the party opens with an offer instead of only fighting
   talkFrom: 0,          // the speaker's Position steps from Controlled
   gm: { control: 0.15, clockPush: 0.5, wrath: 0.35 },
 };
+
+const TOUGH = 4; // TL 4 and up is a tough foe
+const PRINTED_FOR = 4; // players a stat block is written for
+
+/** Scaling a Fight to the Party: 2 opening Story Beats for each player past three. */
+export const openingBeats = players => 2 * Math.max(0, players - 3);
+
+/** The same rule: one minor foe more or fewer for each player away from the number the fight was written for. */
+export function scaleFoes(foes, players, writtenFor = PRINTED_FOR) {
+  const out = { ...foes };
+  const minors = Object.keys(out).filter(id => loadFoe(id).tl < TOUGH);
+  for (let left = players - writtenFor; left && minors.length; left -= Math.sign(left)) {
+    const most = by(minors, id => out[id])[0];
+    const total = Object.values(out).reduce((a, b) => a + b, 0);
+    if (left < 0 && (out[most] === 0 || total === 1)) break; // always leave a foe
+    out[most] += Math.sign(left);
+  }
+  return out;
+}
 
 export class Fight {
   constructor(party, scenario, options = {}) {
@@ -20,10 +40,12 @@ export class Fight {
     this.party = party;
     this.log = options.log || null;
     this.foes = [];
-    for (const [id, count] of Object.entries(scenario.foes)) for (let i = 0; i < count; i++) this.addFoe(id, count > 1 ? ` ${i + 1}` : '');
+    this.players = party.length;
+    const foes = this.o.scale ? scaleFoes(scenario.foes, this.players, scenario.players) : scenario.foes;
+    for (const [id, count] of Object.entries(foes)) for (let i = 0; i < count; i++) this.addFoe(id, count > 1 ? ` ${i + 1}` : '');
     this.topTl = Math.max(...this.foes.map(f => f.tl));
     this.mixed = this.foes.some(f => f.tl !== this.topTl);
-    this.sb = this.o.storyBeats;
+    this.sb = (this.o.storyBeats ?? openingBeats(this.o.scale ? this.players : PRINTED_FOR)) + (this.o.banked || 0);
     this.stats = { spent: 0, falls: 0, damage: {}, uses: {} };
     this.exchange = 0;
     this.offer = null;
@@ -37,6 +59,7 @@ export class Fight {
 
   addFoe(id, suffix = '') {
     const f = loadFoe(id);
+    if (this.o.scale && f.tl >= TOUGH) f.resilience *= this.players / PRINTED_FOR; // 2 per player
     Object.assign(f, { name: f.name + suffix, max: f.resilience, fatigue: 0, phases: f.drownedCaptain ? 2 : 1, slipped: 0, acts: 0 });
     this.foes.push(f);
     return f;
@@ -235,7 +258,7 @@ export class Fight {
   // ─── Harm to a foe ─────────────────────────────────────────────
   damage(target, harm, { p = null, ignore = 0, noArmor = false, margin = 0, tens = 0, magic = false } = {}) {
     let f = target;
-    if (f.max >= 8 && f.resilience <= 4) {
+    if (f.tl >= TOUGH && f.resilience <= 4) {
       const martyr = this.standing.find(z => z !== f && z.moves.Martyr);
       if (martyr && this.pay(martyr.moves.Martyr.cost)) { f = martyr; this.say(`  GM: ${martyr.name} throws themself in the way.`); }
     }
@@ -424,7 +447,7 @@ export class Fight {
     if (this.wrath && this.wrath.on === p && !this.up.some(q => q !== p && (q.role === 'protector' || (q.guardian && !q.guardian.wounds))) && p.role !== 'wizard') {
       p.stance = 'defend'; this.say(` ${p.name} braces for the chain.`); return;
     }
-    if (p.talents.has('Berserker Rage') && !p.used.rage && this.standing.some(f => f.max >= 8)) { p.used.rage = true; p.rage = 3; this.say(` ${p.name} rages.`); }
+    if (p.talents.has('Berserker Rage') && !p.used.rage && this.standing.some(f => f.tl >= TOUGH)) { p.used.rage = true; p.rage = 3; this.say(` ${p.name} rages.`); }
     (this[`play_${p.role}`] || this.play_striker).call(this, p);
   }
 
@@ -486,7 +509,7 @@ export class Fight {
       }
       return;
     }
-    if (p.tactics.snare && p.talents.has('Craft of the Hedge') && big.max >= 8 && !big.proneCost) {
+    if (p.tactics.snare && p.talents.has('Craft of the Hedge') && big.tl >= TOUGH && !big.proneCost) {
       const r = this.test(p, p.wits + (p.skills.lore || 0), 0, 3);
       if (r.outcome === 'hit') { big.proneCost = 2; this.tireFoe(big, 1); } else if (r.outcome === 'miss') this.tire(p, 1);
       this.say(` ${p.name} snares ${big.name}: ${r.outcome}.`);

@@ -31,6 +31,10 @@ npm run playtest -- -p path/to/characters.json -s guards
 
 For a rules change, run with `--save before.json`, make the change, then run with `--compare before.json`. Each run uses the same seeds, and a move is only reported when it is at least 3 points and larger than chance.
 
+## Party size
+
+Fights follow the SRD's *Scaling a Fight to the Party*: tough foes get 2 Resilience per player, one minor foe joins or leaves for each player away from the number the fight is written for, and the GM opens with 2 Story Beats for each player past three. Use `--as-written` to see a fight without it.
+
 ## Staying current
 
 These are read from the web client every time, so they follow the rules by themselves:
@@ -51,7 +55,7 @@ Talents that exist only in the Player's Guide have no page in the app, so `check
 ## Adding to it
 
 - **A party:** a JSON file in `parties/`. Copy one. `role` picks the tactics: `striker`, `protector`, `rogue`, `archer`, `support`, `runekeeper`, `wizard`, `summoner` or `cantor`. Give a price in `costs` for any talent the app doesn't list.
-- **A fight:** a JSON file in `scenarios/` with `foes` as bestiary ids and counts.
+- **A fight:** a JSON file in `scenarios/` with `foes` as bestiary ids and counts. Add `players` if it isn't written for four.
 - **A talent:** add its effect to `lib/fight.mjs` and its name to `lib/talents.mjs`. Until then a run lists it as "not simulated".
 
 ## What the numbers mean

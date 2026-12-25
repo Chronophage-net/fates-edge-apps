@@ -151,7 +151,7 @@ export const muster = party => party.characters.map(c => ready(c, tierNumber(par
 const LOCK = join(HERE, 'rules-lock.json');
 const WATCHED = {
   'combat.html': ['Weapons by Weight Class', 'Ranged Weapons and Ammunition', 'Armor', 'Turn Structure', 'Move', 'Attack', 'Protect', 'Defend', 'Shove', 'Hiding', 'What Stacks', 'Margin Pierce', 'Effect of Fatigue', 'Taking Harm and Fatigue — The Procedure', 'Recovery'],
-  'running-the-game.html': ['Resolving an Adversary', 'Boss Activations and Phase Changes'],
+  'running-the-game.html': ['Scaling a Fight to the Party', 'Resolving an Adversary', 'Boss Activations and Phase Changes'],
 };
 const hash = text => createHash('sha256').update(text).digest('hex').slice(0, 12);
 

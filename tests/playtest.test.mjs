@@ -8,7 +8,7 @@ import { SRD_BESTIARY } from '../utilities/javascript/fates-edge-web-client/js/f
 import { roll, seed, convert } from '../tools/playtest/lib/rules.mjs';
 import { audit, foe, fromSheet, listFiles, load, muster, ready, fingerprints } from '../tools/playtest/lib/data.mjs';
 import { SUPPORTED_TALENTS } from '../tools/playtest/lib/talents.mjs';
-import { Fight, fight } from '../tools/playtest/lib/fight.mjs';
+import { Fight, fight, openingBeats, scaleFoes } from '../tools/playtest/lib/fight.mjs';
 import { compare, matchup } from '../tools/playtest/lib/suite.mjs';
 import { day } from '../tools/playtest/lib/day.mjs';
 
@@ -133,6 +133,22 @@ test('a day carries wounds forward, and rest helps', () => {
   const tired = day(p, list, { runs: 300, resting: false });
   assert.ok(rested.reached.every((v, i) => i === 0 || v <= rested.reached[i - 1]));
   assert.ok(rested.reached[2] > tired.reached[2]);
+});
+
+test('fights scale to the number of players, once, before they start', () => {
+  const four = load('parties', 'monks');
+  const people = n => muster({ ...four, characters: [...four.characters, ...load('parties', 'gatewrights').characters].slice(0, n) });
+  const built = (n, id, options) => { const f = new Fight(people(n), load('scenarios', id), options); return [f.foes.map(x => x.resilience), f.sb]; };
+  assert.deepEqual(built(3, 'beasts'), [[6, 3, 3], 0]);
+  assert.deepEqual(built(4, 'beasts'), [[8, 3, 3, 3], 2]);
+  assert.deepEqual(built(5, 'beasts'), [[10, 3, 3, 3, 3], 4]);
+  assert.deepEqual(built(3, 'beasts', { scale: false }), [[8, 3, 3, 3], 2]);
+  assert.deepEqual(built(5, 'beasts', { banked: 3 })[1], 7, 'carried Story Beats add to the opening grant');
+  assert.equal(new Fight(people(5), load('scenarios', 'vessk')).foes[0].max, 10, 'a boss has it in each phase');
+  assert.deepEqual([2, 3, 4, 5, 6].map(openingBeats), [0, 0, 2, 4, 6]);
+  assert.deepEqual(scaleFoes({ guard: 3 }, 3, 3), { guard: 3 }, 'a fight written for three stays as it is');
+  assert.deepEqual(scaleFoes({ bandit: 1 }, 2), { bandit: 1 }, 'at least one foe is left');
+  assert.deepEqual(scaleFoes({ knight: 2 }, 5), { knight: 2 });
 });
 
 test('compare reports real moves and ignores noise', () => {
