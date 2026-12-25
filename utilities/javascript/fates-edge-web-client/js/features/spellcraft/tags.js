@@ -72,7 +72,7 @@ export const TAGS = [
     T('SUBVERT', 'Mind', 'SRD', 'Coerce obedience or twist existing loyalties.', 2),
 
     // ── Life ──────────────────────────────────────────────────
-    T('HEAL', 'Life', 'SRD', 'Restores Fatigue. [LIFE][HEAL] removes 1 Fatigue; [LIFE][HEAL][HEAL] removes 2 or downgrades Harm 1.'),
+    T('HEAL', 'Life', 'SRD', 'Restores Fatigue and Harm by touch. Alone it removes 1 Fatigue. [LIFE][HEAL] removes all Fatigue, once per patient per scene. [LIFE][HEAL][HEAL] lowers Harm 1 to 0, once per patient per night.'),
     T('PURIFY', 'Life', 'Threadweaver', 'Removes poison, disease, or corruption. Some stains are permanent.'),
     T('STRENGTHEN', 'Life', 'Threadweaver', 'Temporarily enhances a body: a faster sprint, a harder punch, a steadier hand.'),
     T('WAKEN', 'Life', 'Threadweaver', 'Rouses a sleeping or stunned creature.'),
