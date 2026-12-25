@@ -138,8 +138,8 @@ const SPELL_TEMPLATES = [
     },
     {
         name: '🌿 Healing Touch',
-        tags: ['HEAL', 'Strengthen'],
-        description: 'Close wounds and restore vitality. Target clears 1 Fatigue and gains +1 die on their next physical action.',
+        tags: ['LIFE', 'HEAL'],
+        description: 'Restore vitality with a touch. An ally clears all Fatigue, but no Harm. Once per patient per scene.',
         category: 'Support'
     },
     {
