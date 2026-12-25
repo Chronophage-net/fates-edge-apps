@@ -32,6 +32,23 @@ export function pluralTranslator(namespace) {
         tn(`feature.encounters.${namespace}.${key}`, count, params, count === 1 ? one : other);
 }
 
+const F = translator('fit');
+
+/** The preview of a fitted fight, as list items. Plain text; the caller escapes. */
+export function fitLines(fit) {
+    const lines = [
+        ...fit.tough.map(x => x.phases > 1
+            ? F('toughPhases', '{{value0}}: {{value1}} Resilience per phase, not {{value2}}', { value0: x.name, value1: x.is, value2: x.was })
+            : F('tough', '{{value0}}: {{value1}} Resilience, not {{value2}}', { value0: x.name, value1: x.is, value2: x.was })),
+        ...fit.minor.map(x => F('minor', '{{value0}}: {{value1}} in the fight, not {{value2}}', { value0: x.name, value1: x.is, value2: x.was })),
+    ];
+    if (!lines.length) lines.push(F('asWritten', 'The foes stay as written.'));
+    lines.push(fit.openingBeats
+        ? F('openingBeats', 'You gain {{value0}} Story Beats when it starts.', { value0: fit.openingBeats })
+        : F('noOpeningBeats', 'You gain no Story Beats when it starts.'));
+    return lines;
+}
+
 const C = translator('common');
 
 // SRD Threat Level roles. The keys predate this module; keep them.

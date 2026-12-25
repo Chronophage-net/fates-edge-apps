@@ -8,19 +8,22 @@
  */
 
 import { escHtml as esc } from '@core/utils.js';
-import { OBJECTIVE_TYPES, DEFAULT_OBJECTIVE_TYPE } from '@core/objective-types.js';
+import { OBJECTIVE_TYPES, DEFAULT_OBJECTIVE_TYPE, isCombatType } from '@core/objective-types.js';
 import { categoryLabel, filterCreatures } from './workspace.js';
-import { rosterReading } from './npc-rules.js';
+import { rosterReading, rosterToAdversaries } from './npc-rules.js';
 import { usingSrdFallback } from './bestiary-registry.js';
-import { translator, pluralTranslator, roleLabel, sourceLabel, objectiveLabel } from './labels.js';
+import { fitToggle, previewFoes } from './fit-view.js';
+import { fitSummary } from './fight-scaling.js';
+import { translator, pluralTranslator, roleLabel, sourceLabel, objectiveLabel, fitLines } from './labels.js';
 
 const L = translator('builder');
 const P = pluralTranslator('builder');
+const F = translator('fit');
 
 export const BUILDER_STORAGE_KEY = 'fe-encounter-builder';
 
 export function emptyBuilder() {
-    return { title: '', location: '', stakes: '', type: DEFAULT_OBJECTIVE_TYPE, partySize: 4, roster: [], targetId: '', search: '', tl: 'all', category: 'all', source: 'all' };
+    return { title: '', location: '', stakes: '', type: DEFAULT_OBJECTIVE_TYPE, partySize: 4, scaleToParty: true, roster: [], targetId: '', search: '', tl: 'all', category: 'all', source: 'all' };
 }
 
 export function loadBuilder() {
@@ -101,6 +104,7 @@ export function renderBuilderShell(builder, encounters, canEdit) {
                 ${field(esc(L('location', 'Location')), `<input id="builder-location" value="${esc(builder.location)}" maxlength="120" placeholder="${esc(L('locationPlaceholder', 'Where?'))}">`)}
                 ${field(esc(L('partySize', 'Party size')), `<input id="builder-party" type="number" min="1" max="12" value="${esc(builder.partySize)}">`)}
             </div>
+            ${fitToggle('builder-fit', builder.scaleToParty)}
             ${field(esc(L('objectiveType', 'Objective type')), `<select id="builder-type">${Object.entries(OBJECTIVE_TYPES).map(([id, t]) => `<option value="${esc(id)}" ${id === builder.type ? 'selected' : ''}>${esc(t.icon)} ${esc(objectiveLabel(id))}</option>`).join('')}</select>`)}
             ${field(esc(L('stakes', 'Stakes')), `<textarea id="builder-stakes" rows="2" maxlength="4000" placeholder="${esc(L('stakesPlaceholder', 'What the party wants, and what failure costs.'))}">${esc(builder.stakes)}</textarea>`)}
             <div id="builder-roster"></div>
@@ -144,11 +148,17 @@ export function renderReading(builder, lookup) {
     const creatures = builder.roster.flatMap(row => { const c = lookup(row.key); return c ? Array(row.count).fill(c) : []; });
     const r = rosterReading(creatures, { partySize: builder.partySize });
     if (!r.count) return '';
+    const fit = builder.scaleToParty && isCombatType(builder.type) ? fitSummary(previewFoes(rosterToAdversaries(builder.roster, lookup)), builder.partySize) : null;
+    if (fit) {
+        r.count = fit.foes.length;
+        r.resilience = fit.foes.reduce((n, f) => n + (f.puzzle ? 0 : f.resilienceMax * f.phases), 0);
+    }
     return `<h3>${esc(L('readingTitle', 'What this puts on the table'))}</h3><dl class="npc-band">
         <dt>${esc(L('adversaries', 'Adversaries'))}</dt><dd>${esc(L('againstParty', '{{value0}} against a party of {{value1}}', { value0: r.count, value1: builder.partySize }))}</dd>
         <dt>${esc(L('topThreat', 'Top threat'))}</dt><dd>TL ${r.top} · ${esc(roleLabel(r.top))}</dd>
         <dt>${esc(L('resilience', 'Resilience'))}</dt><dd>${esc(r.puzzles ? P('resiliencePuzzles', r.puzzles, '{{value0}} in all, plus {{count}} puzzle', '{{value0}} in all, plus {{count}} puzzles', { value0: r.resilience }) : L('resilienceAll', '{{value0}} in all', { value0: r.resilience }))}</dd>
         <dt>${esc(L('hardestHit', 'Hardest hit'))}</dt><dd>${esc(L('harmValue', 'Harm {{value0}}', { value0: r.harm }))}</dd></dl>
+        ${fit ? `<h4>${esc(F('heading', 'Fitted for {{value0}}', { value0: fit.players }))}</h4><ul class="enc-builder-notes">${fitLines(fit).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
         ${r.notes.length ? `<ul class="enc-builder-notes">${r.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
         <p class="enc-muted">${esc(L('readingNote', 'The SRD rates adversaries, not encounters: this reads the roster, it does not score it. Adversaries take no turns; they act through the Story Beats the players hand over.'))}</p>`;
 }

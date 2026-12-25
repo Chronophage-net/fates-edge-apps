@@ -429,6 +429,8 @@ function saveEditor(baseEncounter, silent = false) {
             customLabel,
             customTickLabel,
             adversaries,
+            partySize: 4,
+            scaleToParty: true,
             created: Date.now()
         };
         state.encounters.push(newEnc);
