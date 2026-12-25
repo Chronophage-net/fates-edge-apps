@@ -42,6 +42,7 @@ import { showToast } from '@components/Toast.js';
 import { loadPatronData } from '@features/patrons/index.js';
 import { openTalentEditor } from './talent-editor.js';
 import { ensureTalentEffects } from '@core/talent-effects.js';
+import { WEAPON_TAGS, MAX_WEAPON_TAGS, normalizeWeaponTags } from '@core/weapon-tags.js';
 import { loadTalentCatalog, collectTalentTags, getTalentFlavor } from '@core/talent-loader.js';
 import { TALENT_CATEGORIES } from './talent-editor.js';
 // The PDF libraries (jsPDF, AutoTable, html2canvas) are ~530 kB, so they load
@@ -112,11 +113,6 @@ const WEAPON_CLASSES = [
     { id: 'ranged-light', label: 'Light Ranged Weapon', close: '+0d', near: '+1d', notes: 'Harm 1, Fast. Throwing knives, hand crossbow, sling: move and shoot; no Far' },
     { id: 'ranged', label: 'Medium Ranged Weapon', close: '-2d', near: '+2d', notes: 'Harm 2, Standard. Longbow, crossbow, musket: Aim for Harm 3; +1d at Far' },
     { id: 'ranged-heavy', label: 'Heavy Ranged Weapon', close: '-2d', near: '+1d', notes: 'Harm 3, Slow. Heavy crossbow, arbalest: Set one turn, shoot the next (Desperate if you moved while loading); +3d at Far' },
-];
-
-const WEAPON_TAGS = [
-    'Reach', 'Close', 'Accurate', 'Brutal', 'Hook',
-    'Concealable', 'Quickdraw', 'Two-Handed', 'Off-Hand'
 ];
 
 const SHIELD_TYPES = [
@@ -1088,6 +1084,10 @@ function updateArmorConversion() {
     recalculateXpBudget();
 }
 
+function weaponTagNotes(tags) {
+    return WEAPON_TAGS.filter(t => tags.includes(t.id)).map(t => `${t.id}: ${t.desc}`).join(' ');
+}
+
 function updateWeaponMods() {
     const weaponId = document.getElementById('ce-weapon-class')?.value || 'light';
     const weapon = WEAPON_CLASSES.find(w => w.id === weaponId);
@@ -1310,6 +1310,10 @@ function buildEditorHTML(c) {
     ).join('');
     const weaponOptions = WEAPON_CLASSES.map(w => 
         `<option value="${w.id}" ${c.weaponClass === w.id ? 'selected' : ''}>${escHtml(w.label)}</option>`
+    ).join('');
+    const weaponTags = normalizeWeaponTags(c.weaponTags);
+    const weaponTagBoxes = WEAPON_TAGS.map(t =>
+        `<label title="${escHtml(t.desc)}" style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.8rem;font-weight:normal;margin:0;"><input type="checkbox" class="ce-weapon-tag" value="${t.id}" style="width:auto;margin:0;" ${weaponTags.includes(t.id) ? 'checked' : ''} />${t.id}</label>`
     ).join('');
     const patronOptions = buildPatronOptionsHTML(c.patron || '');
     const boundPatronOptions = buildPatronOptionsHTML(c.boundPatron || '');
@@ -1541,6 +1545,11 @@ function buildEditorHTML(c) {
                     <div id="ce-weapon-info" style="font-size:0.7rem;color:var(--text3);">${weapon?.notes || ''}</div>
                 </div>
             </div>
+            <fieldset style="border:1px solid var(--border);border-radius:4px;padding:0.4rem 0.6rem;margin:0;">
+                <legend style="font-size:0.8rem;" data-i18n="feature.characters.editor.weaponTagsUpTo2">Weapon Tags (up to 2)</legend>
+                <div style="display:flex;flex-wrap:wrap;gap:0.4rem 0.9rem;">${weaponTagBoxes}</div>
+                <div id="ce-weapon-tag-info" aria-live="polite" style="font-size:0.7rem;color:var(--text3);margin-top:0.3rem;">${escHtml(weaponTagNotes(weaponTags))}</div>
+            </fieldset>
 
             <!-- Talents -->
             <div>
@@ -1866,7 +1875,7 @@ export function saveEditor() {
             showToast(i18nText("feature.characters.editor.aShieldIsCarriedOffHandWith", null, "A shield is carried off-hand with a Light or Medium weapon. Change the weapon or the shield."), 'error');
             return;
         }
-        c.weaponTags = Array.from(document.querySelectorAll('.ce-weapon-tag:checked')).map(cb => cb.value).slice(0, 2);
+        c.weaponTags = Array.from(document.querySelectorAll('.ce-weapon-tag:checked')).map(cb => cb.value).slice(0, MAX_WEAPON_TAGS);
         c.armorConversion = ARMOR_TYPES.find(a => a.id === c.armorType)?.conversion || '';
 
         c.totalXp = Math.max(0, n('#ce-total-xp'));
@@ -2163,11 +2172,12 @@ function attachEditorEvents() {
     document.querySelectorAll('.ce-weapon-tag').forEach(cb => {
         cb.addEventListener('change', () => {
             const checked = document.querySelectorAll('.ce-weapon-tag:checked');
-            if (checked.length > 2) {
+            if (checked.length > MAX_WEAPON_TAGS) {
                 cb.checked = false;
                 showToast(i18nText("feature.characters.editor.weaponTagsAreCappedAt2", null, "Weapon Tags are capped at 2."), 'warning');
             }
-            recalculateXpBudget();
+            const info = document.getElementById('ce-weapon-tag-info');
+            if (info) info.textContent = weaponTagNotes(Array.from(document.querySelectorAll('.ce-weapon-tag:checked')).map(el => el.value));
         });
     });
 }

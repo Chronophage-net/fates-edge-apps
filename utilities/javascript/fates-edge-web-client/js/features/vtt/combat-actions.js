@@ -303,7 +303,7 @@ async function renderForCharacter(container, char) {
         { skill: 'ranged', icon: '🏹', label: 'Ranged', weapon: rangedClass },
     ].filter(a => (skills[a.skill] || 0) > 0);
     const attackButtons = attacks.map(a => {
-        const at = a.weapon ? weaponAtRange(a.weapon, currentRangeKey) : null;
+        const at = a.weapon ? weaponAtRange(a.weapon, currentRangeKey, char.weaponTags) : null;
         const note = at ? (at.blocked ? ` — ${L('outOfReach', 'out of reach')}` : ` ${at.bonus >= 0 ? '+' : ''}${at.bonus}d`) : '';
         return `<button class="btn btn-sm ${at?.blocked ? 'btn-ghost' : 'btn-primary'} combat-attack-btn" data-skill="${a.skill}" data-weapon="${a.weapon}" style="font-size:0.85rem;"
             title="${escHtml(`${SKILL_ATTRIBUTES[a.skill]} + ${a.label} at ${currentRangeKey}${a.weapon ? ` with a ${a.weapon} weapon` : ''}`)}">
@@ -401,7 +401,7 @@ function attachActionEvents(container, char) {
         btn.addEventListener('click', () => {
             const skill = btn.dataset.skill;
             const weapon = btn.dataset.weapon || '';
-            const at = weapon ? weaponAtRange(weapon, currentRangeKey) : null;
+            const at = weapon ? weaponAtRange(weapon, currentRangeKey, char.weaponTags) : null;
             prepareRoll(char, { attr: SKILL_ATTRIBUTES[skill], skill, weaponClass: weapon, range: weapon ? currentRangeKey : '', attack: true });
             flashRollerNote(`${skill} attack prepared${currentTargetName ? ` vs ${currentTargetName}` : ''} at ${currentRangeKey}${at ? (at.blocked ? ' — your weapon cannot reach that band' : ` (${at.bonus >= 0 ? '+' : ''}${at.bonus}d applied by the roller)`) : ''}. The GM sets DV and Position.`);
             scrollToRoller();

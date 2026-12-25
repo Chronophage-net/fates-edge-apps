@@ -30,6 +30,7 @@
 // CONSTANTS
 // ============================================================
 
+import { taggedRangeBonus } from './weapon-tags.js';
 export const EFFECT_TYPES = {
     DIE_BONUS: 'die_bonus',
     POSITION_SHIFT: 'position_shift',
@@ -271,8 +272,7 @@ export function collectTalentModifiers(character, rollContext = {}) {
  * the book. Only Heavy melee (halberd, greatsword) threatens it natively, at
  * +0d — Reach is where such a weapon CAN reach, not where it hits hardest.
  * A Light or Medium weapon threatens it with the Hafted tag, also at +0d;
- * there is no per-weapon tag field in this pipeline yet, so that case is the
- * GM's call. Ranged treats Reach as Near, which is why those two numbers are
+ * see taggedRangeBonus in core/weapon-tags.js. Ranged treats Reach as Near, which is why those two numbers are
  * equal below rather than coincidentally similar.
  *
  * Absent is a state rather than a distance — the scene declining to contain
@@ -345,11 +345,12 @@ const SHIELD_DEFEND_NOTE = {
  * @param {object} opts
  * @param {string} [opts.armorType]
  * @param {string} [opts.weaponClass] - 'light'|'medium'|'heavy'|'ranged-light'|'ranged'|'ranged-heavy' — the single axis that drives the range bonus below (see editor.js's WEAPON_CLASSES).
+ * @param {string[]} [opts.weaponTags] - the sheet's weapon tags; Hafted and Infighting change the range dice.
  * @param {string} [opts.range] - one of close|near|reach|far|absent; the range band the player selected for this roll.
  * @param {string} [opts.shieldType] - 'none'|'buckler'|'heater'|'pavise' (see editor.js's SHIELD_TYPES).
  * @param {number} [opts.ignoredArmor]
  */
-export function collectEquipmentModifiers({ armorType, weaponClass, range, shieldType, ignoredArmor = 0 } = {}, physicalSkill = false) {
+export function collectEquipmentModifiers({ armorType, weaponClass, weaponTags, range, shieldType, ignoredArmor = 0 } = {}, physicalSkill = false) {
     const result = { diceBonus: 0, notes: [] };
 
     const ARMOR_PENALTY = { none: 0, light: 0, medium: 1, heavy: 2, superior: 0, mythic: 0 };
@@ -365,10 +366,10 @@ export function collectEquipmentModifiers({ armorType, weaponClass, range, shiel
     if (weaponClass && range) {
         const table = RANGE_BONUS_TABLE[weaponClass];
         if (table && table[range] !== undefined) {
-            const bonus = table[range];
+            const bonus = taggedRangeBonus(weaponClass, range, table[range], weaponTags);
             result.diceBonus += bonus;
             const bandLabel = RANGE_BAND_LABELS[range] || range;
-            const blocked = BLOCKED_BANDS[weaponClass]?.has(range);
+            const blocked = BLOCKED_BANDS[weaponClass]?.has(range) && bonus <= -3;
             const suffix = blocked ? ' (out of effective reach)' : '';
             const classLabel = WEAPON_CLASS_NAMES[weaponClass] || weaponClass;
             result.notes.push(`${classLabel} weapon @ ${bandLabel}: ${bonus >= 0 ? '+' : ''}${bonus}d${suffix}`);

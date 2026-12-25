@@ -4,6 +4,7 @@
  * Combat Actions panel and the tests.
  */
 import { RANGE_BONUS_TABLE } from '@core/talent-effects.js';
+import { taggedRangeBonus } from '@core/weapon-tags.js';
 
 export const RANGE_BANDS = [
     { key: 'close', label: 'Close', color: 'var(--red)' },
@@ -56,10 +57,11 @@ export function actionsFor(skills = {}, weaponClass = '') {
 }
 
 /** Dice from weapon weight class at a range band, and whether it can reach. */
-export function weaponAtRange(weaponClass, range) {
+export function weaponAtRange(weaponClass, range, tags) {
     const row = RANGE_BONUS_TABLE[weaponClass];
     if (!row || row[range] === undefined) return null;
-    return { bonus: row[range], blocked: row[range] <= -3 };
+    const bonus = taggedRangeBonus(weaponClass, range, row[range], tags);
+    return { bonus, blocked: bonus <= -3 };
 }
 
 const POSITIONS = ['desperate', 'controlled', 'dominant'];
