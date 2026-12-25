@@ -13,9 +13,9 @@
   ],
   "useLimit": "passive",
   "prerequisites": "Disciplined Body",
-  "effect": "When a hit would land on you, spend your Reaction and roll Body + Melee against DV = its Harm. You need not have taken Defend. On a Success you take no Harm, and you choose one: deal your unarmed Harm to an attacker within reach, or knock it Prone. On a Partial, halve the Harm, rounded up. On a Miss, take the hit in full.",
+  "effect": "When a hit would land on you, spend your Reaction and roll Body + Melee against DV = its Harm. You need not have taken Defend. On a Success, halve the Harm, rounded up, and knock an attacker within reach Prone. On a Partial, halve the Harm, rounded up. On a Miss, take the hit in full.",
   "effects": [],
-  "description": "When a hit would land on you, spend your Reaction and roll Body + Melee against DV = its Harm. You need not have taken Defend. On a Success you take no Harm, and you choose one: deal your unarmed Harm to an attacker within reach, or knock it Prone. On a Partial, halve the Harm, rounded up. On a Miss, take the hit in full.",
+  "description": "When a hit would land on you, spend your Reaction and roll Body + Melee against DV = its Harm. You need not have taken Defend. On a Success, halve the Harm, rounded up, and knock an attacker within reach Prone. On a Partial, halve the Harm, rounded up. On a Miss, take the hit in full.",
   "source": "players-guide-talents",
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }

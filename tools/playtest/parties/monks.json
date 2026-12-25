@@ -22,14 +22,12 @@
         "Hard Hands I",
         "Hard Hands II",
         "Flowing Step",
-        "Answering Palm"
+        "Overreach",
+        "Iron Skin"
       ],
       "weapon": "unarmed",
       "armor": "none",
-      "role": "striker",
-      "tactics": {
-        "palm": "strike"
-      }
+      "role": "striker"
     },
     {
       "name": "Bao",
@@ -51,14 +49,11 @@
         "Flowing Step",
         "Sweeping Hand",
         "Answering Palm",
-        "Defensive Survival"
+        "Iron Skin"
       ],
       "weapon": "unarmed",
       "armor": "none",
-      "role": "striker",
-      "tactics": {
-        "palm": "prone"
-      }
+      "role": "striker"
     },
     {
       "name": "Wren",

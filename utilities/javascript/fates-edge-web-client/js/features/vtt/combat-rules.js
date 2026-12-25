@@ -35,6 +35,8 @@ export const SRD_ACTIONS = [
         effect: 'Move one band as part of a melee attack; your Position worsens by one step. Leaving Close provokes an opportunity attack unless you Disengaged.' },
     { id: 'shove', label: 'Shove', icon: '🫸', roll: { attr: 'body', skill: 'athletics' }, costs: 'Action',
         effect: "Opposed Body + Athletics. On success, push the target back one band; they take –1 Position on their next action." },
+    { id: 'trip', label: 'Trip', icon: '🦵', roll: { attr: 'body', skill: 'athletics' }, costs: 'Action',
+        effect: 'Body + Athletics or Body + Melee against the DV for an NPC, or opposed Body + Athletics for a player. On success the target falls Prone: the GM’s next move with a Prone adversary costs 1 SB more. No Harm.' },
     { id: 'grapple', label: 'Grapple', icon: '🤼', roll: { attr: 'body', skill: 'melee' }, costs: 'Action',
         effect: 'Opposed Body + Melee vs. Body + Athletics. On success you are both engaged; the target takes –1 die on all actions until it breaks free.' },
     { id: 'observe', label: 'Observe', icon: '👁️', costs: 'Move', effect: 'Use your Move instead of moving: your Action this turn gets +1 Position (not past Dominant).' },

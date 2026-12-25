@@ -68,7 +68,7 @@ export class Fight {
   startScene(p) {
     Object.assign(p, {
       sceneBoons: 0, boons: Math.min(2, p.boons), used: {}, stance: null, guarding: null, hidden: p.role === 'rogue',
-      set: false, smite: false, prone: false, disarmed: false, pressed: false, shaken: false, away: false, bled: false,
+      set: false, smite: false, prone: false, disarmed: false, pressed: false, shaken: false, away: false, bled: false, closed: false,
       song: null, songs: {}, bonus: 0, relay: false, opening: null, aim: null, rage: 0, challenged: null, lifted: -9, leash: null, reaction: 0,
     });
   }
@@ -124,7 +124,7 @@ export class Fight {
   hurt(p, harm, { ignoreArmor = false, melee = true } = {}) {
     if (harm <= 0) return;
     let armor = p.armor;
-    if (p.talents.has('Disciplined Body') && !p.armor && !p.shield) {
+    if (p.talents.has('Disciplined Body') && !p.armor && !p.shield && !p.closed) {
       if (p.talents.has('Iron Shirt') || p.schooled !== this.exchange) armor = 1;
       p.schooled = this.exchange;
     }
@@ -155,6 +155,10 @@ export class Fight {
     const edge = Math.min(f.fatigue, 3);
     const guard = this.up.find(q => q !== p && q.guarding === p);
     if (guard) return this.protect(guard, p, f, harm, edge);
+    if (harm >= 2 && p.stance !== 'defend') {
+      const monk = this.up.find(q => q !== p && q.talents.has('Iron Shirt') && q.talents.has('Answering Palm') && !q.closed && q.reaction !== this.exchange && q.harm < 2 && q.fatigue < 2);
+      if (monk) { this.count('Iron Shirt'); return this.strike(f, monk, harm, `is met, in place of ${p.name}, by`, { ignoreArmor }); }
+    }
     if (!this.followerActed && harm >= 2) {
       const keeper = this.up.find(q => q.guardian && !q.guardian.wounds && (q.guardian.standFirm || q !== p));
       if (keeper) return this.guardianSteps(keeper, harm, edge);
@@ -167,16 +171,13 @@ export class Fight {
       this.hurt(p, r.outcome === 'partial' ? halfUp(harm) : harm - (p.talents.has('Stand Firm') ? 1 : 0), { ignoreArmor });
       return this.followThrough(p, f, r.outcome);
     }
-    if (p.talents.has('Answering Palm') && p.reaction !== this.exchange) {
+    if (p.talents.has('Answering Palm') && !p.closed && p.reaction !== this.exchange) {
       p.reaction = this.exchange;
       const r = this.test(p, p.body + (p.skills.melee || 0) - this.wounded(p), Math.min(1, -p.fatigue + edge), harm);
       this.count('Answering Palm');
       this.say(`   ${p.name}'s Answering Palm: ${r.successes} vs DV ${harm}, ${r.outcome}.`);
-      if (r.outcome === 'hit') {
-        if (p.tactics.palm === 'prone') f.proneCost = Math.max(1, f.proneCost || 0); else this.damage(f, this.fist(p), { p });
-        return undefined;
-      }
-      if (r.outcome === 'partial') harm = halfUp(harm); else if (p.talents.has('Stand Firm')) harm--;
+      if (r.outcome === 'hit') this.drop(f);
+      if (r.outcome !== 'miss') harm = halfUp(harm); else if (p.talents.has('Stand Firm')) harm--;
     }
     this.hurt(p, harm, { ignoreArmor });
     this.followThrough(p, f, null);
@@ -313,11 +314,15 @@ export class Fight {
   }
 
   // ─── Attacks by the party ──────────────────────────────────────
-  fist(p) { return 1 + ['Hard Hands I', 'Hard Hands II', 'Hard Hands III'].filter(t => p.talents.has(t)).length; }
+  /** Hard Hands II and III close the fist until the monk's next turn: no Palm, no Open Hand, no Disciplined Body armor. */
+  closes(p) { return p.tactics.fist !== 'open' && (p.talents.has('Hard Hands II') || p.talents.has('Hard Hands III')); }
+  fist(p) { return 1 + ['Hard Hands I', ...(p.closed ? ['Hard Hands II', 'Hard Hands III'] : [])].filter(t => p.talents.has(t)).length; }
+  drop(f) { f.proneCost = Math.max(1, f.proneCost || 0); }
 
   swing(p, f, { label = null, harm = null, light = false, ignore = 0, noArmor = false } = {}) {
     if (!f || f.resilience <= 0) return null;
     const unarmed = p.weapon === 'unarmed';
+    if (unarmed) p.closed = this.closes(p);
     const range = unarmed || p.weapon === 'none' ? 0 : light || p.weapon === 'light' ? 2 : p.weapon === 'heavy' ? 3 : 2;
     const training = (p.talents.has('Weapon Master') ? 2 : 0) + (unarmed && p.talents.has('Disciplined Body') ? 1 : 0)
       + (unarmed && p.talents.has('Iron Fist Way') ? 1 : 0) + p.drill + (f.marked && !f[`marked by ${p.name}`] ? 1 : 0);
@@ -335,8 +340,10 @@ export class Fight {
     this.say(` ${p.name} ${label || (p.weapon === 'bow' ? 'shoots at' : unarmed ? 'strikes' : 'swings at')} ${f.name}: [${r.first.join(' ')}]${r.auto ? ` +${r.auto}` : ''} ${r.position}, ${r.successes} vs DV ${dv}, ${r.outcome}.`);
     if (r.outcome !== 'hit') { p.failed = { f, outcome: r.outcome }; return r; }
     let total = (harm ?? (unarmed ? this.fist(p) : { light: 1, medium: 2, bow: 2, heavy: 3 }[p.weapon] || 1)) + (raging ? 1 : 0);
-    if (p.talents.has('Open Hand Technique') && (p.talents.has('Sweeping Hand') ? p.swept !== this.exchange : !p.used.sweep)) {
-      p.used.sweep = true; p.swept = this.exchange; f.proneCost = Math.max(1, f.proneCost || 0);
+    if (p.talents.has('Open Hand Technique') && !p.closed && (p.talents.has('Sweeping Hand') ? p.swept !== this.exchange : !p.used.sweep)) {
+      p.used.sweep = true; p.swept = this.exchange; this.drop(f);
+      const second = p.talents.has('Sweeping Hand') && by(this.visible().filter(z => z !== f && !z.proneCost), z => z.attack.harm / z.attack.cost)[0];
+      if (second) this.drop(second);
     }
     total += this.strikeDeeper(p, f, r, total, { ignore, noArmor });
     this.damage(f, total, { p, ignore, noArmor, margin: r.successes - dv, tens: r.tens });
@@ -418,7 +425,7 @@ export class Fight {
 
   // ─── A character's turn ────────────────────────────────────────
   turn(p) {
-    Object.assign(p, { stance: null, guarding: null, bled: false, away: false, failed: null, moved: false });
+    Object.assign(p, { stance: null, guarding: null, bled: false, away: false, failed: null, moved: false, closed: false });
     if (p.song) this.finishSong(p);
     if (p.rage > 0 && --p.rage === 0) { this.tire(p, 2); this.say(` ${p.name}'s rage burns out.`); }
     if (this.over) return;
@@ -446,6 +453,15 @@ export class Fight {
     }
     if (this.wrath && this.wrath.on === p && !this.up.some(q => q !== p && (q.role === 'protector' || (q.guardian && !q.guardian.wounds))) && p.role !== 'wizard') {
       p.stance = 'defend'; this.say(` ${p.name} braces for the chain.`); return;
+    }
+    if (p.tactics.trip) {
+      const f = by(this.visible().filter(z => !z.proneCost && !z.incorporeal), z => z.attack.harm / z.attack.cost + z.tl / 10)[0];
+      if (f && f.tl >= TOUGH) {
+        const r = this.test(p, p.body + Math.max(p.skills.athletics || 0, p.skills.melee || 0) - this.wounded(p), this.steps(p, f), 3);
+        this.count('Trip'); this.say(` ${p.name} trips ${f.name}: ${r.outcome}.`);
+        if (r.outcome === 'hit') this.drop(f);
+        return;
+      }
     }
     if (p.talents.has('Berserker Rage') && !p.used.rage && this.standing.some(f => f.tl >= TOUGH)) { p.used.rage = true; p.rage = 3; this.say(` ${p.name} rages.`); }
     (this[`play_${p.role}`] || this.play_striker).call(this, p);

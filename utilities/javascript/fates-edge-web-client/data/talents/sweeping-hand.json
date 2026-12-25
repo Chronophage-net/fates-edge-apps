@@ -12,9 +12,9 @@
   ],
   "useLimit": "passive",
   "prerequisites": "Open Hand Technique",
-  "effect": "You may use Open Hand Technique once per exchange instead of once per scene.",
+  "effect": "You may use Open Hand Technique once per exchange instead of once per scene. Each use may also affect a second foe within reach.",
   "effects": [],
-  "description": "You may use Open Hand Technique once per exchange instead of once per scene.",
+  "description": "You may use Open Hand Technique once per exchange instead of once per scene. Each use may also affect a second foe within reach.",
   "source": "players-guide-talents",
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }

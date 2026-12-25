@@ -3407,6 +3407,8 @@
     "vtt.combatActions.action.shove.label": "Shove",
     "vtt.combatActions.action.shove.costs": "Action",
     "vtt.combatActions.action.shove.effect": "Opposed Body + Athletics. On success, push the target back one band; they take –1 Position on their next action.",
+    "vtt.combatActions.action.trip.label": "Trip",
+    "vtt.combatActions.action.trip.effect": "Body + Athletics or Body + Melee against the DV for an NPC, or opposed Body + Athletics for a player. On success the target falls Prone: the GM’s next move with a Prone adversary costs 1 SB more. No Harm.",
     "vtt.combatActions.action.grapple.label": "Grapple",
     "vtt.combatActions.action.grapple.costs": "Action",
     "vtt.combatActions.action.grapple.effect": "Opposed Body + Melee vs. Body + Athletics. On success you are both engaged; the target takes –1 die on all actions until it breaks free.",
