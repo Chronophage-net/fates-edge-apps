@@ -30,6 +30,8 @@ import { canActAsGM } from '@core/feature-toggles.js';
 import { resolveObjectiveType, isCombatType, DEFAULT_OBJECTIVE_TYPE } from '@core/objective-types.js';
 import { logRecordingEvent } from '@core/media.js';
 import { snapshotSession, canResume, parseTrackAmount } from './workspace.js';
+import { fitFoe, fitFoes, fitSummary, fitsParty } from './fight-scaling.js';
+import { translator, fitLines } from './labels.js';
 import { TIMER_KINDS, normalizeTimer, tickAmount, applyTick, fillText } from '../timers/rules.js';
 import { convertHit, adversaryTrack, characterTrack, hitAdversary, hitCharacter, fatigueAdversary, restoreResilience, armorStep, ARMOR_STEPS, HARM_LEVEL_TEXT } from './resolution.js';
 
@@ -570,6 +572,26 @@ function getLinkedRival(name) {
 // MAIN FUNCTIONS
 // ============================================================
 
+const newCombatId = () => 'combat-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+
+/** Say what the fit changed and hand the GM the opening Story Beats. Runs once, when a fight first opens. */
+function openFittedFight(encounter, asWritten) {
+    const fit = fitSummary(asWritten, encounter.partySize);
+    loadSBBank();
+    adjustSB(fit.openingBeats);
+    const F = translator('fit');
+    const title = F('heading', 'Fitted for {{value0}}', { value0: fit.players });
+    const banked = fit.openingBeats ? F('banked', '{{value0}} Story Beats added to your bank.', { value0: fit.openingBeats }) : '';
+    addLog('info', [`${title}.`, ...fitLines(fit).slice(0, -1), banked].filter(Boolean).join(' '));
+    showToast([`${title}.`, banked].filter(Boolean).join(' '), 'info');
+}
+
+/** A foe that joins a fitted fight late: tough foes still get 2 Resilience per player. */
+function fitNewcomer(foe) {
+    const encounter = getState().encounters?.find(e => String(e.id) === String(currentEncounterId));
+    return fitsParty(encounter) ? fitFoe(foe, encounter.partySize) : foe;
+}
+
 export async function openTracker(encounterId) {
     if (!canSetRange()) return showToast(i18nText("feature.encounters.combat.onlyTheGMCanRunEncounters", null, "Only the GM can run encounters."), 'error');
     if (modal) closeTracker();
@@ -642,7 +664,11 @@ export async function openTracker(encounterId) {
     // type: 'obstacle') goes to the obstacles list instead of combatants, so
     // it never picks up a turn. This is a guess, not a rule — the 🧱/👾
     // toggle on each entry lets the GM correct it either direction.
-    combatants = loadedAdversaries.filter(a => a.type !== 'obstacle').map(syncEntry);
+    const fresh = !canResume(encounter.trackerSession);
+    const fitted = fresh && fitsParty(encounter)
+        ? fitFoes(loadedAdversaries, encounter.partySize, a => ({ ...a, id: newCombatId() }))
+        : loadedAdversaries;
+    combatants = fitted.filter(a => a.type !== 'obstacle').map(syncEntry);
     obstacles = loadedAdversaries.filter(a => a.type === 'obstacle');
 
     round = 0;
@@ -661,6 +687,7 @@ export async function openTracker(encounterId) {
         combatLog = session.combatLog || []; rangeMap = session.rangeMap || {};
     }
     encounter.status = 'active';
+    if (fresh && fitsParty(encounter) && combatants.length) openFittedFight(encounter, loadedAdversaries);
 
     renderTracker();
     window.dispatchEvent(new Event('fe-combat-round'));
@@ -1315,7 +1342,7 @@ function addCombatant() {
     const weaponClass = promptWeaponClass('medium');
     const track = adversaryTrack({ tl, armor: step, harm: dealt });
 
-    const newAdversary = {
+    const newAdversary = fitNewcomer({
         ...track,
         id: 'combat-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
         name,
@@ -1335,7 +1362,7 @@ function addCombatant() {
         linkedFollower: getLinkedFollower(name),
         linkedAsset: getLinkedAsset(name),
         linkedRival: getLinkedRival(name)
-    };
+    });
     syncBar(newAdversary);
     combatants.push(newAdversary);
     initRangeForNewCombatant(newAdversary);
@@ -1572,6 +1599,7 @@ async function importFromBestiary() {
                 if (isObstacle) {
                     obstacles.push(newCombatant);
                 } else {
+                    Object.assign(newCombatant, fitNewcomer(newCombatant));
                     syncBar(newCombatant);
                     combatants.push(newCombatant);
                     initRangeForNewCombatant(newCombatant);

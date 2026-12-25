@@ -10,6 +10,7 @@ import { closeEditor } from './editor.js';
 import { renderShell, renderLibrary, renderScene, renderCreatures, cloneEncounter, filterCreatures, listCreatureCategories, categoryLabel } from './workspace.js';
 import { BESTIARY_CHANGED_EVENT, findByKey, deleteCustomCreature } from './bestiary-registry.js';
 import { adversaryFromCreature, rosterToAdversaries, rosterReading, draftFromCreature } from './npc-rules.js';
+import { clampPlayers } from './fight-scaling.js';
 import { translator, pluralTranslator } from './labels.js';
 import { loadBuilder, saveBuilder, emptyBuilder, addToRoster, changeCount, filterBySource, bestiarySourceLine, renderSourceFilter, renderBuilderShell, renderBuilderList, renderRoster, renderReading } from './builder.js';
 
@@ -103,6 +104,7 @@ function encounterFromBuilder() {
         body: '', stakes: builder.stakes.trim(), location: builder.location.trim(),
         difficulty: reading.top || 3, status: 'draft', type: builder.type || 'combat',
         adversaries, created: Date.now(),
+        partySize: builder.partySize, scaleToParty: builder.scaleToParty,
     };
 }
 
@@ -159,7 +161,7 @@ export function attachEvents() {
             builder[builderFields[event.target.id]] = event.target.value; persistBuilder();
             if (event.target.id === 'builder-search') renderBuilderPicks();
         }
-        if (event.target.id === 'builder-party') { builder.partySize = Math.max(1, Math.min(12, Number(event.target.value) || 1)); persistBuilder(); renderBuilderRoster(); }
+        if (event.target.id === 'builder-party') { builder.partySize = clampPlayers(event.target.value); persistBuilder(); renderBuilderRoster(); }
     });
     root.addEventListener('change', event => {
         if (event.target.id === 'encounter-status') { ui.status = event.target.value; renderList(); }
@@ -171,6 +173,17 @@ export function attachEvents() {
         if (builderSelects[event.target.id]) {
             builder[builderSelects[event.target.id]] = event.target.value; persistBuilder();
             if (['tl', 'category', 'source'].includes(builderSelects[event.target.id])) renderBuilderPicks();
+            if (event.target.id === 'builder-type') renderBuilderRoster();
+        }
+        if (event.target.id === 'builder-fit') { builder.scaleToParty = event.target.checked; persistBuilder(); renderBuilderRoster(); }
+        if (event.target.id === 'scene-party' || event.target.id === 'scene-fit') {
+            const encounter = findEncounter(ui.selectedId);
+            if (!isGM() || !encounter || encounter.trackerSession) return;
+            if (event.target.id === 'scene-party') encounter.partySize = clampPlayers(event.target.value);
+            else encounter.scaleToParty = event.target.checked;
+            const id = event.target.id;
+            saveState(); draw();
+            container.querySelector(`#${id}`)?.focus();
         }
     });
     root.addEventListener('submit', event => {

@@ -117,3 +117,9 @@ dialog.npc-wizard:not([open]) { display:none; }
   .npc-row > .btn { grid-row:1; grid-column:2; }
   .npc-wizard-foot > span { display:none; }
 }
+
+/* ── Fit the fight to the party ────────────────────────────────────── */
+.enc-fit-toggle { display:flex; gap:.6rem; align-items:flex-start; margin-block:.5rem .75rem; cursor:pointer; }
+.enc-fit-toggle input { flex:none; inline-size:1.15rem; block-size:1.15rem; margin-block-start:.15rem; }
+.enc-fit-toggle small { display:block; margin-block-start:.15rem; }
+.enc-builder-reading h4 { margin:.75rem 0 0; font-size:.9rem; }

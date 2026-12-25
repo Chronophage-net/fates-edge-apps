@@ -1,11 +1,14 @@
 import { escHtml as esc } from '@core/utils.js';
-import { getObjectiveType } from '@core/objective-types.js';
+import { getObjectiveType, isCombatType } from '@core/objective-types.js';
 import { encounterThreat, resilienceProfile, armorStep, ARMOR_STEPS as STEP_NAMES } from './resolution.js';
-import { translator, pluralTranslator, roleLabel, categoryLabel, statusLabel, objectiveLabel } from './labels.js';
+import { translator, pluralTranslator, roleLabel, categoryLabel, statusLabel, objectiveLabel, fitLines } from './labels.js';
+import { fitToggle, previewFoes } from './fit-view.js';
+import { clampPlayers, fitSummary } from './fight-scaling.js';
 
 // Localised labels (keys under feature.encounters.workspace.*).
 const L = translator('workspace');
 const P = pluralTranslator('workspace');
+const F = translator('fit');
 export { categoryLabel };
 
 export function filterEncounters(encounters, query = '', status = 'all') {
@@ -106,6 +109,14 @@ function sceneTimers(e, timers) {
         ${'%%CAN_EDIT%%'}</article>`;
 }
 
+function sceneFit(e) {
+    const players = clampPlayers(e.partySize);
+    return `<article class="enc-section enc-fit"><h2>${esc(F('partyTitle', 'The party'))}</h2>
+        ${field(esc(F('players', 'Players')), `<input id="scene-party" type="number" min="1" max="12" value="${players}">`)}
+        ${fitToggle('scene-fit', !!e.scaleToParty)}
+        ${e.scaleToParty && (e.adversaries || []).length ? `<ul class="enc-builder-notes">${fitLines(fitSummary(previewFoes(e.adversaries), players)).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</article>`;
+}
+
 export function renderScene(e, canEdit, timers = []) {
     const session = canResume(e.trackerSession) ? e.trackerSession : null;
     const type = getObjectiveType(e.type);
@@ -115,6 +126,7 @@ export function renderScene(e, canEdit, timers = []) {
     <article class="enc-section"><div class="enc-row"><h2 data-i18n="feature.encounters.workspace.castObstacles">Cast & obstacles</h2><span>${esc(L('preparedCount', '{{value0}} prepared', { value0: (e.adversaries || []).length }))}</span></div>${(e.adversaries || []).map(a => `<details class="enc-cast"><summary><strong>${esc(a.name)}</strong> <span class="enc-muted">${esc(castSummary(a))}</span></summary>${a.resolution ? `<p class="enc-prose"><strong>${esc(L('resolutionLabel', 'Resolution:'))}</strong> ${esc(a.resolution)}</p>` : ''}<p class="enc-prose">${esc(a.body || L('noNotes', 'No notes.'))}</p>${(a.sb_spends || []).length ? `<ul class="enc-moves">${a.sb_spends.map(m => `<li><strong>${esc(m.cost ?? '?')} SB</strong> ${esc(m.name || m.label || '')}${m.effect || m.description ? ` — ${esc(m.effect || m.description)}` : ''}</li>`).join('')}</ul>` : ''}</details>`).join('') || `<p class="enc-muted">${esc(L('noCast', 'Add adversaries or obstacles in the editor or from the Bestiary. The tracker can also add players and custom entries.'))}</p>`}</article>
     ${canEdit ? `<article class="enc-section"><h2 data-i18n="feature.encounters.workspace.aftermath">Aftermath</h2><p class="enc-muted">${esc(L('aftermathHint', 'Record the outcome, bargains, costs, and threads for next time.'))}</p><form id="enc-aftermath" data-id="${esc(e.id)}">${field(esc(L('outcomeNotes', 'Outcome & follow-up notes')), `<textarea name="aftermath" rows="5" maxlength="12000">${esc(e.aftermath || '')}</textarea>`)}<div class="enc-row"><button class="btn btn-secondary" type="submit" data-i18n="feature.encounters.workspace.saveNotes">Save notes</button>${!e.archived && e.status !== 'resolved' ? `<button class="btn btn-gold" name="resolve" value="yes" type="submit">${esc(L('saveResolve', 'Save & resolve encounter'))}</button>` : ''}</div></form></article>` : ''}</div>
     <aside><article class="enc-section"><p class="enc-kicker">${esc(L('atTheTable', 'AT THE TABLE'))}</p><h2>${esc(session && canEdit ? L('sessionSaved', 'Session saved') : L('ready', 'Ready when you are'))}</h2>${session && canEdit ? `<p>${esc(L('round', 'Round {{value0}}', { value0: session.round }))}</p><p>${esc(L('sessionCounts', '{{value0}} combatants · {{value1}} obstacles', { value0: session.combatants.length, value1: session.obstacles.length }))}</p>${(timers || []).filter(tm => String(tm.encounterId ?? '') === String(e.id) && tm.active !== false).map(tm => `<p>⏱️ ${esc(tm.name)} · ${tm.current || 0}/${tm.segments || 0}</p>`).join('')}` : `<p>${esc(L('howItRuns', 'No initiative: the spotlight follows the fiction, and ambushers act first. Each PC has 1 Action + 1 Move and one Reaction. Adversaries take no turns — they press through narrated pressure and Story Beat moves. Non-combat objectives use progress and threat timers.'))}</p>`}<p class="enc-muted">${esc(L('autosave', 'Tracker changes save automatically. Closing the tracker pauses your view; it does not reset the scene or resolve it.'))}</p></article>
+    ${canEdit && !session && !e.archived && e.status !== 'resolved' && isCombatType(e.type || 'combat') ? sceneFit(e) : ''}
     ${sceneTimers(e, timers).replace('%%CAN_EDIT%%', canEdit && !e.archived ? button('add-timer', esc(L('addSceneTimer', '+ Timer for this scene')), e.id) : '')}
     ${canEdit ? `<article class="enc-section"><h2 data-i18n="feature.encounters.workspace.gmPreparation">GM preparation</h2><p class="enc-prose">${esc(e.gmNotes || L('noGmNotes', 'No private notes yet. Add reveals, motives, or escalation ideas in the editor.'))}</p></article><details class="enc-section"><summary data-i18n="feature.encounters.workspace.manageEncounter">Manage encounter</summary><div class="enc-manage">${button('clone', esc(L('duplicate', 'Duplicate as a fresh draft')), e.id)}${button('archive', esc(e.archived ? L('restore', 'Restore to library') : L('archive', 'Archive · keep all data')), e.id)}${e.status === 'resolved' ? button('reopen', esc(L('reopen', 'Reopen saved session')), e.id) : ''}</div></details>` : ''}</aside></div></section>`;
 }
