@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- vilikari                   # a load between two laws
 npm run playtest -- viterra                    # a lawsuit, three stones, and friends on a bond
 npm run playtest -- ecktoria                   # a night in masks, and the Vigil taking names
 npm run playtest -- acasia                     # the same crossroads three times, and the dead
@@ -141,6 +142,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Viterra
 
 `viterra` plays the Worldbook's *A Suit in Viterra*: a claim, three sittings of the court, and the judgment. It compares `good-behavior` with other parties, arguing fairly with helping it along, and shows what spying and a Patron of the law are worth. `--seed 7` tells one. The duel is three quick passes and not a whole fight, and the *Justicar's Judgment* Talents and Rites aren't simulated.
+
+## Vilikari
+
+`vilikari` plays the Worldbook's *Between the Marble and the Grass*: a load, three places that take you for somebody else, and the table. It compares `two-collars` with other parties, mixing the answers with leaning on one, and shows what a barbarian and a fox are worth together. `--seed 4` tells one. The Foedus Stone's own timer and the Treaty-Feast's steps aren't simulated.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 

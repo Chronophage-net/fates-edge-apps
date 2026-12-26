@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { crossing, crossings } from '../tools/playtest/lib/vilikari.mjs';
 import { suit, suits } from '../tools/playtest/lib/viterra.mjs';
 import { masque, masques } from '../tools/playtest/lib/ecktoria.mjs';
 import { road as acasian, roads as acasianRuns } from '../tools/playtest/lib/acasia.mjs';
@@ -403,6 +404,18 @@ test('Viterra: the advocate, the spy, the knight and the Runekeeper all matter',
     assert.ok(clean > suits(three, {}, 600).clean + 0.06, four.characters[i].concept);
   }
   assert.ok(clean > suits(four, { patron: false }, 600).clean + 0.1);
+});
+
+test('Vilikari: the barbarian and the fox matter, and matter together', () => {
+  const collars = load('parties', 'two-collars'), [barbarian, , notary] = collars.characters;
+  assert.deepEqual(crossing(collars, {}, 9), crossing(collars, {}, 9));
+  const clean = crossings(collars, {}, 600).clean;
+  for (const [i, other] of [[0, notary], [1, barbarian], [1, notary]]) {
+    const without = structuredClone(collars);
+    without.characters[i] = { ...structuredClone(other), name: 'Another' };
+    assert.ok(clean > crossings(without, {}, 600).clean + 0.06, collars.characters[i].concept);
+  }
+  for (const answer of ['roar', 'fox', 'both']) assert.ok(clean > crossings(collars, { answer, pair: 0 }, 600).clean + 0.2, answer);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
