@@ -34,7 +34,7 @@ export const cost = c => ['presence', 'wits', 'spirit'].reduce((s, a) => s + ATT
  * dv: guarded people and firm minds. position: steps from Controlled.
  * rival: someone works against the party, ticking the other timer every N rounds.
  * block: how often the GM pays to stop a telepath's read when they have Beats to spare.
- * blockPrice, blockLimit, blockTo: what-ifs for that rule (dearer, N a scene, or blur to a Partial).
+ * blockPrice, blockLimit, blockTo: what-ifs for that rule (dearer, more often, or blur to a Partial). The book allows one block a scene.
  * answers: how often someone answers the Uncomfortable Question instead of flinching.
  * partial: what a Partial read is worth, in levers.
  * guard: added DV against psionics (training or wards).
@@ -44,7 +44,7 @@ export const LEVELS = {
   hard: { dv: 4, position: 0, need: 8, limit: 4, rival: 3 },
   hostile: { dv: 4, position: -1, need: 8, limit: 4, rival: 2 },
 };
-export const DEFAULTS = { ...LEVELS.hard, guard: 0, block: 0.5, blockPrice: 0, blockLimit: Infinity, blockTo: 'none', answers: 0.6, partial: 0.5, rounds: 10, storyBeats: 2, people: 4, prepared: false, draw: 'suits', formal: true };
+export const DEFAULTS = { ...LEVELS.hard, guard: 0, block: 0.5, blockPrice: 0, blockLimit: 1, blockTo: 'none', answers: 0.6, partial: 0.5, rounds: 10, storyBeats: 2, people: 4, prepared: false, draw: 'suits', formal: true };
 
 /**
  * What a clairvoyant's card is good for. `draw`:
