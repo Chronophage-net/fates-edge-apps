@@ -1,0 +1,12 @@
+{
+  "name": "The Lamp-Readers",
+  "tier": "II",
+  "budget": 80,
+  "about": "A scholar, a mirror-caster, a Runekeeper of the Witness and a Cantor. Made for Thepyrgos.",
+  "characters": [
+    { "name": "Theon", "concept": "Scholar of the Collegium", "attributes": { "body": 1, "wits": 4, "spirit": 2, "presence": 3 }, "skills": { "lore": 3, "insight": 2, "sway": 2 }, "talents": ["Silver Tongue", "Long Memory"], "costs": { "Long Memory": 3 }, "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Ismene", "concept": "Mirror-caster", "attributes": { "body": 1, "wits": 4, "spirit": 3, "presence": 1 }, "skills": { "arcana": 3, "lore": 2, "insight": 1, "craft": 2 }, "talents": ["Spellcraft", "Unweave"], "weapon": "none", "armor": "light", "role": "wizard" },
+    { "name": "Dion", "concept": "Runekeeper of the Witness", "attributes": { "body": 2, "wits": 3, "spirit": 3, "presence": 2 }, "skills": { "lore": 3, "melee": 2, "endurance": 2 }, "talents": ["Familiar", "Codex"], "costs": { "Familiar": 2, "Codex": 4 }, "weapon": "medium", "armor": "light", "role": "runekeeper", "patron": "The Witness" },
+    { "name": "Kyra", "concept": "Hyro singer", "attributes": { "body": 1, "wits": 2, "spirit": 2, "presence": 4 }, "skills": { "performance": 3, "lore": 2, "stealth": 2, "insight": 1 }, "talents": ["Cantor's Path"], "weapon": "none", "armor": "light", "role": "cantor" }
+  ]
+}
