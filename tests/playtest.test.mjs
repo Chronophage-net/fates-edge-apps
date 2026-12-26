@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { voyage, voyages } from '../tools/playtest/lib/linn.mjs';
 import { run as tideRun, runs as tideRuns } from '../tools/playtest/lib/zakov.mjs';
 import { errand, errands } from '../tools/playtest/lib/vhasia.mjs';
 import { hearing, hearings } from '../tools/playtest/lib/sihai.mjs';
@@ -349,6 +350,16 @@ test('Zakov: the tide matters, and nobody should hold every deck', () => {
   assert.ok(mix.clean > tideRuns(steel, { deck: 'hold' }, 300).clean + 0.1);
   assert.ok(mix.clean > tideRuns(steel, { tide: false }, 300).clean + 0.08);
   assert.ok(tideRuns(light, { deck: 'swing' }, 300).clean > tideRuns(light, { deck: 'hold' }, 300).clean + 0.2);
+});
+
+test('Linns: a skald keeps people in the saga, and so does saying it first', () => {
+  const crew = load('parties', 'long-stroke');
+  const mute = { ...crew, characters: crew.characters.map(c => ({ ...c, skills: { ...c.skills, performance: 0 } })) };
+  assert.deepEqual(voyage(crew, {}, 31), voyage(crew, {}, 31));
+  const loud = voyages(crew, {}, 400);
+  assert.ok(loud.verses <= 8 && loud.clean > voyages(mute, {}, 400).clean + 0.1);
+  assert.ok(loud.everybody > voyages(crew, { boast: 'never' }, 400).everybody + 0.1);
+  assert.ok(loud.clean > voyages(crew, { meet: 'wait' }, 400).clean + 0.2);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
