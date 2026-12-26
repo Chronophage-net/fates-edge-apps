@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { hearing, hearings } from './lib/sihai.mjs';
 import { season as march, seasons } from './lib/banners.mjs';
 import { season, PACES } from './lib/campaign.mjs';
 import { CAST, LEVELS, scene, trial } from './lib/intrigue.mjs';
@@ -41,6 +42,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- sihai                a missing name, a court by day and one by night, from one hand of four cards (--seed N tells one)
   npm run playtest -- banners              a Black Banner season laid over any region, from one hand of four cards (--seed N tells one)
   npm run playtest -- oshiira              a figure, a counter and first light, from one hand of four cards (--seed N tells one)
   npm run playtest -- list                  parties, fights and foes on hand
@@ -407,6 +409,19 @@ const commands = {
     console.log(`## A Black Banner season\n\nPer season, ${runs} seasons each. The first columns use whichever way suits the party: standing there themselves while they're fit to, or going with their own plan. "With Myrmis" makes one of them her follower.\n`);
     console.log(table(rows.map(t => [t.party, t.way, f(t.sessions), f(t.lost), pc(t.broke), pc(t.clean), pc(t.well), pc(t.fight), pc(t.plan), pc(t.matron), pc(t.coldWell), f(t.coldLost)]),
       ['Party', 'Way', 'Sessions', 'Names lost', 'Company breaks', 'Ends clean', 'Ends well', 'Clean, fighting', 'Clean, with the plan', 'Clean, with Myrmis', 'Ends well, sending others', 'Names lost, sending others']));
+    notes(parties);
+  },
+  sihai() {
+    const parties = chosen('parties', o.party, ['second-copy', 'red-thread', 'lamp-readers', 'four-candles', 'grayboars', 'even-scale', 'gatewrights', 'wind-riders', 'crossed-threads', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; hearing(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const quick = hearings(p, { copy: 99 }, runs); return { party: p.name, ...hearings(p, {}, runs), quickSessions: quick.sessions, quickSpared: quick.spared, quickWell: quick.well, quickClean: quick.clean }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## A case in Sihai\n\nPer case, ${runs} cases each, copying before anyone comes and reading the last page as it is. "Spared" is the person who did it for love. The last four columns are the same party in a hurry, with no copying.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.ink), f(t.lost), pc(t.spared), pc(t.clean), pc(t.well), f(t.quickSessions), pc(t.quickSpared), pc(t.quickClean), pc(t.quickWell)]),
+      ['Party', 'Sessions', 'Red Ink', 'Papers lost', 'Spared', 'Ends clean', 'Ends well', 'Sessions, hurried', 'Spared, hurried', 'Clean, hurried', 'Well, hurried']));
     notes(parties);
   },
   narrate() {
