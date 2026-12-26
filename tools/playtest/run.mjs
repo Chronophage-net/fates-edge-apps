@@ -9,6 +9,7 @@ import { matchup, report, compare, pc, table } from './lib/suite.mjs';
 import { day } from './lib/day.mjs';
 import { fight } from './lib/fight.mjs';
 import { seed } from './lib/rules.mjs';
+import { caravan, caravans, STOPS } from './lib/caravan.mjs';
 import { season, PACES } from './lib/campaign.mjs';
 import { CAST, LEVELS, scene, trial } from './lib/intrigue.mjs';
 
@@ -21,6 +22,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- day -p monks          four fights on one set of wounds
   npm run playtest -- intrigue             an inquiry and a hearing: who finds things out, who wins the room
   npm run playtest -- campaign             ten sessions from Tier I, with XP, wounds, Obligation and Corruption carried over
+  npm run playtest -- caravan              ten legs on the Way of Silk: scrip, supplies and a Patron's favors (--seed N tells one)
   npm run playtest -- list                  parties, fights and foes on hand
   npm run playtest -- check                 has the rules text changed since the engine was checked?
 
@@ -41,6 +43,9 @@ Options
       --pace rush|steady|leisure
                         campaign: a night, three days or a week of downtime between sessions
       --crown           campaign: let a Crown Spread's timers decide when the climax comes
+      --scrip N         caravan: size of the Scrip Timer (default 6)
+      --patron none|favors|assets
+                        caravan: what the terrestrial Patron gives (default compares all three)
       --no-rest         no rest between a day's fights
       --save FILE       keep the results as JSON
       --compare FILE    show what moved since a saved run ("baseline" is the one in the repo)
@@ -54,7 +59,7 @@ const { values: o, positionals } = parseArgs({
     runs: { type: 'string', short: 'n', default: '2000' }, swap: { type: 'string', multiple: true, default: [] }, set: { type: 'string', multiple: true, default: [] },
     talk: { type: 'boolean' }, 'talk-from': { type: 'string' }, parley: { type: 'string' }, sb: { type: 'string' }, 'as-written': { type: 'boolean' }, 'no-rest': { type: 'boolean' },
     save: { type: 'string' }, compare: { type: 'string' }, json: { type: 'boolean' }, accept: { type: 'boolean' },
-    pace: { type: 'string' }, crown: { type: 'boolean' },
+    scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' },
     seed: { type: 'string' }, want: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
@@ -225,6 +230,28 @@ const commands = {
       console.log(`\nLast fights lost: ${r.losses.toFixed(1)}. Blooms: ${r.blooms.toFixed(1)}. Sessions ending with no room for Obligation: ${p.characters.map((c, k) => `${c.name} ${r.fullSessions[k].toFixed(1)}`).join(', ')}. XP at the end: ${Math.round(r.earned)}.${o.crown ? ` Climax in session ${r.climax.join('/')} (10th percentile, median, 90th), with ${r.omens.toFixed(1)} omens come true.` : ''}`);
     }
     notes(parties);
+  },
+
+  caravan() {
+    const [party] = chosen('parties', o.party, ['long-cord']);
+    tailor([party]);
+    if (o.patron && !['none', 'favors', 'assets'].includes(o.patron)) throw new Error('--patron takes none, favors or assets.');
+    const set = { ...(o.scrip && { scrip: whole(o.scrip, 'scrip', 2) }) };
+    if (o.seed !== undefined) {
+      const log = [];
+      caravan(party, { ...set, ...(o.patron && { patron: o.patron }), log }, whole(o.seed, 'seed', 1));
+      console.log(log.join('\n'));
+      return;
+    }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1);
+    const all = (o.patron ? [o.patron] : ['none', 'favors', 'assets']).map(patron => ({ patron, ...caravans(party, { ...set, patron }, runs) }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(all, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(all, null, 2)); return; }
+    const f = x => (x || 0).toFixed(1);
+    console.log(`## ${party.name}: ten legs by way of ${STOPS.join(', ')}\n\nPer campaign, ${runs} campaigns each.\n`);
+    console.log(table(all.map(({ patron, total: t }) => [patron, f(t.days), f(t.fights), f(t.lost), f(t.falls), f(t.broke), f(t.flush), f(t.favor), f(t.owed / t.leg * 5.5), f(t.acted), f(t.hungry), f(t.feuds), f(t.exposed), f(t.standing / t.leg * 5.5)]),
+      ['Patron', 'Days', 'Fights', 'Lost', 'Falls', 'Markets left broke', 'Left flush', 'Favors', 'Obligation owed', 'Patron acts', 'Days short of water', 'Feuds due', 'Foreign power acts', 'Standing']));
+    notes([party]);
   },
 
   narrate() {

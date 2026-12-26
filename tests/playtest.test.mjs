@@ -12,6 +12,7 @@ import { Fight, fight, openingBeats, scaleFoes } from '../tools/playtest/lib/fig
 import { compare, matchup } from '../tools/playtest/lib/suite.mjs';
 import { CAST, cost, drawCards, scene, trial } from '../tools/playtest/lib/intrigue.mjs';
 import { day } from '../tools/playtest/lib/day.mjs';
+import { caravan, caravans } from '../tools/playtest/lib/caravan.mjs';
 import { campaign, corrupt, season } from '../tools/playtest/lib/campaign.mjs';
 
 const RUN = join(dirname(fileURLToPath(import.meta.url)), '../tools/playtest/run.mjs');
@@ -233,4 +234,16 @@ test("the Crown Spread's timers bring a climax, and a careful Cantor doesn't Blo
     const c = campaign(party, { pace: 'steady', sessions: 30, crown: { follow } }, 3);
     assert.ok(c.rows.at(-1).last && c.rows.length > 3 && c.rows.length < 20, follow);
   }
+});
+
+test('a caravan keeps its tracks in bounds, and a Patron makes the road safer', () => {
+  const party = load('parties', 'long-cord');
+  for (let i = 1; i <= 40; i++) {
+    const c = caravan(party, {}, i);
+    assert.equal(c.rows.length, 10);
+    for (const r of c.rows) assert.ok(r.scrip >= 0 && r.scrip <= 6 && r.lowest <= 4 && r.standing >= 0 && r.standing <= 6 && r.owed >= 0);
+    assert.ok(c.rows.every(r => r.favor <= 1), 'one favor a leg');
+  }
+  assert.deepEqual(caravan(party, {}, 9), caravan(party, {}, 9));
+  assert.ok(caravans(party, { patron: 'favors' }, 150).total.falls < caravans(party, { patron: 'none' }, 150).total.falls);
 });
