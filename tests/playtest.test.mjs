@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { drove, droves } from '../tools/playtest/lib/ubral.mjs';
 import { crossing, crossings } from '../tools/playtest/lib/vilikari.mjs';
 import { suit, suits } from '../tools/playtest/lib/viterra.mjs';
 import { masque, masques } from '../tools/playtest/lib/ecktoria.mjs';
@@ -416,6 +417,19 @@ test('Vilikari: the barbarian and the fox matter, and matter together', () => {
     assert.ok(clean > crossings(without, {}, 600).clean + 0.06, collars.characters[i].concept);
   }
   for (const answer of ['roar', 'fox', 'both']) assert.ok(clean > crossings(collars, { answer, pair: 0 }, 600).clean + 0.2, answer);
+});
+
+test('Ubral: the table and the herd both matter, and lifting cattle wakes the feud', () => {
+  const party = load('parties', 'the-drove'), [drover, , singer] = party.characters;
+  assert.deepEqual(drove(party, {}, 9), drove(party, {}, 9));
+  const t = droves(party, {}, 1000);
+  for (const [i, other] of [[0, singer], [1, singer], [2, drover]]) {
+    const without = structuredClone(party);
+    without.characters[i] = { ...structuredClone(other), name: 'Another' };
+    assert.ok(t.clean > droves(without, {}, 1000).clean + 0.02, party.characters[i].concept);
+  }
+  assert.ok(t.clean > droves(load('parties', 'wind-riders'), {}, 1000).clean + 0.25);
+  assert.ok(droves(party, { lift: true }, 1000).awake > t.awake + 0.15);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

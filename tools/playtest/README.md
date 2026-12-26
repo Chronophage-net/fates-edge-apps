@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- ubral                      # twenty-one cows, and three nights
 npm run playtest -- vilikari                   # a load between two laws
 npm run playtest -- viterra                    # a lawsuit, three stones, and friends on a bond
 npm run playtest -- ecktoria                   # a night in masks, and the Vigil taking names
@@ -146,6 +147,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Vilikari
 
 `vilikari` plays the Worldbook's *Between the Marble and the Grass*: a load, three places that take you for somebody else, and the table. It compares `two-collars` with other parties, mixing the answers with leaning on one, and shows what a barbarian and a fox are worth together. `--seed 4` tells one. The Foedus Stone's own timer and the Treaty-Feast's steps aren't simulated.
+
+## Ubral
+
+`ubral` plays the Worldbook's *Twenty-One Cows*: the price of a killing, three nights on the road with it, and the counting. It compares `the-drove` with other parties, and going after reivers with letting them go. `--seed 4` tells one. Deaths on the hill, and what they'd cost, aren't simulated.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 
