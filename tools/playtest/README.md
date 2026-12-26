@@ -17,6 +17,7 @@ npm run playtest -- aeler                      # one hand of cards, one adventur
 npm run playtest -- mistlands                  # one hand of cards, one night
 npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
+npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- list                           # parties, fights and foes
 npm run playtest -- check                          # have the rules changed under the engine?
 ```
@@ -81,6 +82,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Ykrul
 
 `ykrul` plays the Worldbook's *Running a Ykrul Ride*: a fire, a long ride with someone behind you, and an ending before witnesses. There is no map. It compares `wind-riders` with other parties, and `--seed 12` tells one. War Mounts, Cavalier and Mounted Archery are on the riders' sheets but not simulated.
+
+## Thepyrgos
+
+`thepyrgos` plays the Worldbook's *Running a Thepyrgos Proof*: a question, three landings to defend an answer on, and the top of the stair. It compares scholars and casters (`lamp-readers`, `four-candles`) with other parties, and `--seed 12` tells one.
 
 ## Staying current
 
