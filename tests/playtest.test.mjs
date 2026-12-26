@@ -12,6 +12,7 @@ import { Fight, fight, openingBeats, scaleFoes } from '../tools/playtest/lib/fig
 import { compare, matchup } from '../tools/playtest/lib/suite.mjs';
 import { CAST, cost, drawCards, scene, trial } from '../tools/playtest/lib/intrigue.mjs';
 import { day } from '../tools/playtest/lib/day.mjs';
+import { expedition, expeditions } from '../tools/playtest/lib/wilds.mjs';
 import { caravan, caravans } from '../tools/playtest/lib/caravan.mjs';
 import { campaign, corrupt, season } from '../tools/playtest/lib/campaign.mjs';
 
@@ -234,6 +235,14 @@ test("the Crown Spread's timers bring a climax, and a careful Cantor doesn't Blo
     const c = campaign(party, { pace: 'steady', sessions: 30, crown: { follow } }, 3);
     assert.ok(c.rows.at(-1).last && c.rows.length > 3 && c.rows.length < 20, follow);
   }
+});
+
+test('the Wilds: careless parties draw more attention, and full legs find more than quick ones', () => {
+  const party = load('parties', 'eighth-cairn');
+  assert.deepEqual(expedition(party, {}, 5), expedition(party, {}, 5));
+  const polite = expeditions(party, {}, 200), rude = expeditions(party, { respect: false }, 200), quick = expeditions(party, { draw: 'one', sought: true }, 200);
+  assert.ok(rude.manifest > polite.manifest && polite.clues > quick.clues);
+  assert.ok(polite.found > 0.95 && polite.home > 0.95);
 });
 
 test('a caravan keeps its tracks in bounds, and a Patron makes the road safer', () => {

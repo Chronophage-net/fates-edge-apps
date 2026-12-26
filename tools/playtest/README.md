@@ -11,6 +11,7 @@ npm run playtest -- day                            # four fights on one set of w
 npm run playtest -- intrigue                       # an inquiry and a hearing, by build
 npm run playtest -- campaign                   # ten sessions from Tier I
 npm run playtest -- caravan                    # ten legs on the Way of Silk
+npm run playtest -- wilds                      # an expedition into the Wilds
 npm run playtest -- list                           # parties, fights and foes
 npm run playtest -- check                          # have the rules changed under the engine?
 ```
@@ -51,6 +52,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Caravan
 
 `caravan` runs a trading party around the Way of Silk twice, on the SRD's travel rules, the caravan sheet, the GM Guide's Scrip Timer and a terrestrial Patron who grants favors and Assets for Obligation. `--seed 27` tells one campaign leg by leg, and `--story` adds a rival every season and a Council Moot at the end. The Way of Silk, the Scrip Timer and terrestrial Patrons live in the Docs books, so `check` can't watch them. `lib/caravan.mjs` lists the calls the books leave to the table.
+
+## The Wilds
+
+`wilds` sends a party to find a lost place and get home, with the Worldbook's Wilds deck on ordinary travel legs. It is meant to feel like a hexcrawl, not to be one: there is no map. `--seed 14` tells one expedition. `lib/wilds.mjs` lists the calls the books leave to the table.
 
 ## Staying current
 
