@@ -12,6 +12,7 @@ npm run playtest -- intrigue                       # an inquiry and a hearing, b
 npm run playtest -- campaign                   # ten sessions from Tier I
 npm run playtest -- caravan                    # ten legs on the Way of Silk
 npm run playtest -- wilds                      # an expedition into the Wilds
+npm run playtest -- delve                      # a dungeon, with no map
 npm run playtest -- list                           # parties, fights and foes
 npm run playtest -- check                          # have the rules changed under the engine?
 ```
@@ -56,6 +57,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## The Wilds
 
 `wilds` sends a party to find a lost place and get home, with the Worldbook's Wilds deck on ordinary travel legs. It is meant to feel like a hexcrawl, not to be one: there is no map. `--seed 14` tells one expedition. `lib/wilds.mjs` lists the calls the books leave to the table.
+
+## Delves
+
+`delve` takes a party down to a dungeon's Heart and out again, on the Worldbook's Dungeons deck. Zones are drawn as they're entered and a Distance timer says how far it still is. `--seed 42` tells one.
 
 ## Staying current
 

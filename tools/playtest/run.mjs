@@ -11,6 +11,7 @@ import { fight } from './lib/fight.mjs';
 import { seed } from './lib/rules.mjs';
 import { caravan, caravans, STOPS } from './lib/caravan.mjs';
 import { expedition, expeditions } from './lib/wilds.mjs';
+import { delve, delves } from './lib/delve.mjs';
 import { season, PACES } from './lib/campaign.mjs';
 import { CAST, LEVELS, scene, trial } from './lib/intrigue.mjs';
 
@@ -25,6 +26,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- campaign             ten sessions from Tier I, with XP, wounds, Obligation and Corruption carried over
   npm run playtest -- caravan              ten legs on the Way of Silk: scrip, supplies and a Patron's favors (--seed N tells one)
   npm run playtest -- wilds                an expedition into the Wilds, by the full leg and the quick one (--seed N tells one)
+  npm run playtest -- delve                down to a dungeon's Heart and out, by lamplight or in foul air (--seed N tells one)
   npm run playtest -- list                  parties, fights and foes on hand
   npm run playtest -- check                 has the rules text changed since the engine was checked?
 
@@ -268,6 +270,19 @@ const commands = {
     console.log(`## ${party.name}: to a lost place and home\n\nPer expedition, ${runs} expeditions each.\n`);
     console.log(table(ways.map(t => [t.way, f(t.legs), f(t.days), f(t.sessions), f(t.scenes / t.legs), f(t.clues), f(t.astray), f(t.hungry + t.starved), f(t.manifest), f(t.fights), f(t.falls), `${Math.round(100 * t.won)}%`]),
       ['Way', 'Legs', 'Days', 'Sessions', 'Scenes a leg', 'Clues', 'Days lost', 'Days short of supply', 'Land manifests', 'Fights', 'Falls', 'Last fight won']));
+    notes([party]);
+  },
+  delve() {
+    const [party] = chosen('parties', o.party, ['gatewrights']);
+    tailor([party]);
+    if (o.seed !== undefined) { const log = []; delve(party, { distance: 8, log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1);
+    const ways = [['Distance 6', {}], ['Distance 8', { distance: 8 }], ['Distance 8, no spare oil', { distance: 8, spare: 0 }], ['Distance 8, foul air', { distance: 8, burn: 'air' }], ['Distance 8, nothing runs down', { distance: 8, burn: 'none' }]].map(([way, set]) => ({ way, ...delves(party, set, runs) }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(ways, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(ways, null, 2)); return; }
+    console.log(`## ${party.name}: to the Heart and out\n\nPer delve, ${runs} delves each.\n`);
+    console.log(table(ways.map(t => [t.way, f(t.zones), f(t.scenes), f(t.sessions), f(t.fights), f(t.falls), f(t.dark), f(t.stifled), f(t.early), `${Math.round(100 * t.talked)}%`, `${Math.round(100 * t.out)}%`]),
+      ['Way', 'Zones', 'Scenes', 'Sessions', 'Fights', 'Falls', 'Zones in the dark', 'Without air', 'Dungeon answers', 'Heart undone without a fight', 'Home']));
     notes([party]);
   },
   narrate() {
