@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { visit as guests, visits as guestRuns } from '../tools/playtest/lib/valewood.mjs';
 import { voyage, voyages } from '../tools/playtest/lib/linn.mjs';
 import { run as tideRun, runs as tideRuns } from '../tools/playtest/lib/zakov.mjs';
 import { errand, errands } from '../tools/playtest/lib/vhasia.mjs';
@@ -360,6 +361,15 @@ test('Linns: a skald keeps people in the saga, and so does saying it first', () 
   assert.ok(loud.verses <= 8 && loud.clean > voyages(mute, {}, 400).clean + 0.1);
   assert.ok(loud.everybody > voyages(crew, { boast: 'never' }, 400).everybody + 0.1);
   assert.ok(loud.clean > voyages(crew, { meet: 'wait' }, 400).clean + 0.2);
+});
+
+test('Valewood: ask, give back, and bring somebody the forest listens to', () => {
+  const cord = load('parties', 'green-cord');
+  assert.deepEqual(guests(cord, {}, 9), guests(cord, {}, 9));
+  const ask = guestRuns(cord, { path: 'ask' }, 400);
+  assert.ok(ask.clean > guestRuns(cord, { path: 'take' }, 400).clean + 0.4);
+  assert.ok(ask.clean > guestRuns(cord, { path: 'ask', heard: false }, 400).clean + 0.1);
+  assert.ok(ask.clean > guestRuns(load('parties', 'gatewrights'), { path: 'ask' }, 400).clean + 0.2);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
