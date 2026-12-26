@@ -475,14 +475,14 @@ function renderMarkdownBold(html) {
     return html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 }
 
-const POSITION_MARKERS = ['🌱', '🏔️', '👑', '🤝', '🌟', '⏱️', '♠️'];
+const POSITION_MARKERS = ['🌱', '🏔️', '👑', '🤝', '⚔️', '🌟', '⏱️', '♠️'];
 
 function looksLikeCrownSpreadText(text) {
     return POSITION_MARKERS.filter(m => text.includes(m)).length >= 3;
 }
 
 function renderCrownSpreadHtml(text) {
-    const splitPattern = /(?=(?:🌱|🏔️|👑|🤝|🌟|⏱️|♠️))/g;
+    const splitPattern = /(?=(?:🌱|🏔️|👑|🤝|⚔️|🌟|⏱️|♠️))/g;
     const rawSegments = text.split(splitPattern).map(s => s.trim()).filter(Boolean);
 
     const blocks = rawSegments.map(seg => {
@@ -1490,8 +1490,9 @@ const CROWN_TEMPLATE_MARKERS = [
     { marker: '🏔️', label: 'Crest', role: 'location' },
     { marker: '👑', label: 'Crown', role: 'complication' },
     { marker: '🤝', label: 'Left Hand', role: 'reward' },
+    { marker: '⚔️', label: 'Right Hand', role: 'rival' },
 ];
-const CROWN_ALL_MARKERS = ['🌱', '🏔️', '👑', '🤝', '🌟', '⏱️', '♠️'];
+const CROWN_ALL_MARKERS = ['🌱', '🏔️', '👑', '🤝', '⚔️', '🌟', '⏱️', '♠️'];
 
 function parseCrownCardSegment(body) {
     const cardLabelMatch = body.match(/^([A-Za-z0-9]+ of [A-Za-z]+)/);
@@ -1511,7 +1512,7 @@ function parseCrownCardSegment(body) {
 }
 
 function parseCrownSpreadSynthesis(text) {
-    const splitPattern = /(?=(?:🌱|🏔️|👑|🤝|🌟|⏱️|♠️))/g;
+    const splitPattern = /(?=(?:🌱|🏔️|👑|🤝|⚔️|🌟|⏱️|♠️))/g;
     const rawSegments = String(text || '').split(splitPattern).map(s => s.trim()).filter(Boolean);
 
     const positions = [];
@@ -1530,7 +1531,7 @@ function parseCrownSpreadSynthesis(text) {
             const body = colonIdx > -1 && colonIdx <= 20 ? rest.slice(colonIdx + 1).trim() : rest;
             positions.push({ ...templateEntry, ...parseCrownCardSegment(body) });
         } else if (marker === '🌟') {
-            wildcardText = rest.replace(/^Wildcard:\s*/i, '').trim();
+            wildcardText = rest.replace(/^(Wildcard|Twist):\s*/i, '').trim();
         } else if (marker === '⏱️') {
             const segMatch = rest.match(/sets a timer of (\d+) segments/i);
             const cardMatch = rest.match(/The Club \(([^)]+)\)/i);
@@ -1550,6 +1551,7 @@ function buildAdventureFromCrownSpread({ parsed, title, tier, region, cardNames 
     const crest = findByRole('location');
     const crown = findByRole('complication');
     const leftHand = findByRole('reward');
+    const rightHand = findByRole('rival');
 
     const makeScene = (label, pos, fallbackTitle, extraDescription) => ({
         id: makeId('scene_'),
@@ -1564,6 +1566,7 @@ function buildAdventureFromCrownSpread({ parsed, title, tier, region, cardNames 
     const scenes = [];
     if (root) scenes.push(makeScene('Root', root, 'The Actor'));
     if (crest) scenes.push(makeScene('Crest', crest, 'The Location'));
+    if (rightHand) scenes.push(makeScene('Right Hand', rightHand, 'The Rival'));
     if (crown) scenes.push(makeScene('Crown', crown, 'The Confrontation', parsed.wildcardText));
     if (leftHand) scenes.push(makeScene('Left Hand', leftHand, 'The Anchor'));
 
@@ -1573,6 +1576,13 @@ function buildAdventureFromCrownSpread({ parsed, title, tier, region, cardNames 
         role: 'Root — Actor (Crown Spread)',
         motivation: root.flavor || ''
     }] : [];
+    // The Right Hand can be any suit; only a Heart is a person by itself.
+    if (rightHand && /\bof Hearts$/i.test(rightHand.cardLabel || '')) npcs.push({
+        id: makeId('npc_'),
+        name: rightHand.title || rightHand.cardLabel,
+        role: 'Right Hand — Rival (Crown Spread)',
+        motivation: rightHand.flavor || ''
+    });
 
     const locations = crest ? [{
         id: makeId('loc_'),
@@ -1599,7 +1609,7 @@ function buildAdventureFromCrownSpread({ parsed, title, tier, region, cardNames 
         acts: [{
             id: makeId('act_'),
             title: 'The Reading Unfolds',
-            description: 'Structured from a Crown Spread: Root sets the actor, Crest sets the place, Crown is the confrontation, Left Hand is what anchors the party through it.',
+            description: 'Structured from a Crown Spread: Root sets the actor, Crest sets the place, Crown is the confrontation, Left Hand is what anchors the party through it, Right Hand is who stands in the way.',
             scenes
         }],
         npcs,

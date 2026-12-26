@@ -232,7 +232,7 @@ class FatesEdgeWsClient:
         await self.send_message("deck-shuffle", {})
 
     async def crown_spread(self, region: str = "Acasia"):
-        """Request a Crown Spread (5-card draw + 4-position narrative) via
+        """Request a Crown Spread (6-card draw + 5-position narrative) via
         the server's dedicated `crown-spread` event. FIXED relative to the
         old client: its `/crown` shell command called `deck_draw(5)`
         instead, which just performs a plain 5-card draw and never

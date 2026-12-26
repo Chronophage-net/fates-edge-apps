@@ -1183,16 +1183,16 @@ async function handleDeckDraw(ws, roomState, data) {
         if (!roomState.deck || roomState.deck.length === 0) roomState.deck = deck.buildDeck();
         if (roomState.deck.length < count) roomState.deck = deck.buildDeck();
 
-        const drawn = [];
-        for (let i = 0; i < count; i++) {
+        const isCrown = count === 5; // asking for five has always meant a Crown Spread
+        const drawn = isCrown ? deck.dealCrownSpread(roomState.deck).cards : [];
+        for (let i = 0; !isCrown && i < count; i++) {
             if (roomState.deck.length === 0) roomState.deck = deck.buildDeck();
             drawn.push(roomState.deck.pop());
         }
 
         const regionData = await deck.loadRegionData(region);
-        const isCrown = count === 5;
         const synthesis = isCrown
-            ? deck.synthesiseCrownSpread(drawn.slice(0,4), drawn[4], regionData)
+            ? deck.synthesiseCrownSpread(drawn.slice(0, 5), drawn[5], regionData)
             : deck.synthesiseConsequence(drawn, regionData);
 
         const result = {
@@ -1235,15 +1235,8 @@ function handleDeckShuffle(ws, roomState) {
 async function handleCrownSpread(ws, roomState, data) {
     try {
         const { region = 'Acasia' } = data;
-        if (!roomState.deck || roomState.deck.length < 5) roomState.deck = deck.buildDeck();
-
-        const cards = [];
-        for (let i = 0; i < 5; i++) {
-            if (roomState.deck.length === 0) roomState.deck = deck.buildDeck();
-            cards.push(roomState.deck.pop());
-        }
-        const mainCards = cards.slice(0,4);
-        const wildcard = cards[4];
+        roomState.deck ||= [];
+        const { cards, mainCards, wildcard } = deck.dealCrownSpread(roomState.deck);
         const regionData = await deck.loadRegionData(region);
         const result = deck.synthesiseCrownSpread(mainCards, wildcard, regionData);
 

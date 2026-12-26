@@ -1536,9 +1536,8 @@ async function handleDeckAction(action, el) {
         lastCrownSpreadReading = { synthesis: result.result.synthesis, cardNames: result.cardNames, region: getSelectedRegion() || 'Acasia' };
         const positions = result.result.positions || [];
         const foreshadow = positions.map(p => ({ position: p.position?.label || '', label: p.isJoker ? 'Joker' : `${p.rankName} of ${p.suitName}`, meaning: p.regionMeaning || '' }));
-        const w = result.wildcard;
-        if (w) foreshadow.push({ position: LQ('twist', 'Twist'), label: w.isJoker ? `${w.rankName || ''} Joker`.trim() : `${w.rankName} of ${w.suitName}`, meaning: '' });
-        lastDeckDraw = { kind: 'crown', count: result.cards?.length || 5, cards: result.cards || [], cardNames: result.cardNames, synthesis: result.result.synthesis, foreshadow, clocksMade: false };
+        // The Twist has no Foreshadow Timer (GM Guide): it turns over when the first of these fills.
+        lastDeckDraw = { kind: 'crown', count: result.cards?.length || 6, cards: result.cards || [], cardNames: result.cardNames, synthesis: result.result.synthesis, foreshadow, clocksMade: false };
         logToSession(`👑 ${result.cardNames}`, 'info');
         return true;
     }

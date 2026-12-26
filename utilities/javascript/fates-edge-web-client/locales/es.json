@@ -1094,8 +1094,7 @@
     "decks.couldNotLoadRegionValueUsingFallback": "⚠️ No podía cargar la región \"{{value0}}\".",
     "decks.creatingTimerFromValueValueSegments": "⏱️ Creando temporizador de {{value0}} ({{value1}} segmentos)",
     "decks.crownSpread": "👑 Tirada de la Corona",
-    "decks.crownSpread41Wildcard": "👑 Tirada de la Corona (4+1 comodín)",
-    "decks.crownSpread4CardsRootCrestCrown": "👑 Tirada de la Corona: 4 cartas (Raíz, Cresta, Corona, Mano Izquierda) + 1 giro de comodín. Cada carta procede del mazo de la región seleccionada.",
+    "decks.crownSpread5CardsAndTwist": "👑 Tirada de la Corona: 5 cartas (Raíz, Cresta, Corona, Mano Izquierda, Mano Derecha) + 1 carta de giro. Cada carta sale del mazo de la región elegida.",
     "decks.crownSpreadValue": "👑 Tirada de la Corona: {{value0}}",
     "decks.deckHistoryCleared": "Historial del mazo borrado.",
     "decks.deckIsGMOnly": "El mazo es exclusivo del DJ",
@@ -1141,7 +1140,7 @@
     "decks.workspace.2SBConsequenceTwist": "2 SB · consecuencia y giro",
     "decks.workspace.3SBChainOfConsequences": "3 SB · cadena de consecuencias",
     "decks.workspace.chooseARegion": "Elige una región",
-    "decks.workspace.crownSpreadFourPositionsTwist": "Tirada de la Corona · cuatro posiciones y giro",
+    "decks.workspace.crownSpreadFivePositionsTwist": "Tirada de la Corona · cinco posiciones + giro",
     "decks.workspace.currentReading": "Lectura actual",
     "decks.workspace.deckOfConsequences": "Mazo de Consecuencias",
     "decks.workspace.deckTools": "Herramientas del mazo",
@@ -4475,14 +4474,8 @@
     "spellcraft.components.rites.costRivalSymbol": "símbolo rival en tu poder: +1",
     "spellcraft.components.rites.costCrack": "Romper el sello: {{value0}}",
     "spellcraft.components.rites.compromisedSymbolCannotInvoke": "Un símbolo Comprometido no puede invocar ritos. Restáuralo primero.",
-    "spellcraft": {
-      "components": {
-        "summoning": {
-          "gift": "Una cosa que hace bien",
-          "giftHelp": "Acuérdalo con el DJ. Ayuda con un problema, pero no lo resuelve."
-        }
-      }
-    }
+    "spellcraft.components.summoning.gift": "Una cosa que hace bien",
+    "spellcraft.components.summoning.giftHelp": "Acuérdalo con el DJ. Ayuda con un problema, pero no lo resuelve."
   },
   "paperImport": {
     "title": "Importar desde papel",

@@ -33,8 +33,8 @@ describe('RTL layout: source guard', () => {
             source.split('\n').forEach((line, index) => {
                 if (!physicalProperty.test(line)) return;
                 if (line.includes('rtl-physical:')) return;
-                // `left` is the semantic name of a Crown Spread card, not CSS.
-                if (/^\s*left:\s*`/.test(line)) return;
+                // `left` and `right` name Crown Spread cards (Left Hand, Right Hand), not CSS.
+                if (/^\s*(left|right):\s*`/.test(line)) return;
                 violations.push(`${file}:${index + 1}: ${line.trim()}`);
             });
         }

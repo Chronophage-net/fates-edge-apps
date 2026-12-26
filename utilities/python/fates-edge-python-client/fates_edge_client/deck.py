@@ -250,12 +250,24 @@ _CROWN_POSITIONS = [
     {'key': 'crest', 'label': 'Crest', 'icon': '🏔️'},
     {'key': 'crown', 'label': 'Crown', 'icon': '👑'},
     {'key': 'left', 'label': 'Left Hand', 'icon': '🤝'},
+    {'key': 'right', 'label': 'Right Hand', 'icon': '⚔️'},
 ]
 
 
+def deal_crown_spread(cards: List[Card]) -> List[Card]:
+    """Take a Crown Spread out of `cards`: the first Heart, Spade, Club and
+    Diamond (Root, Crest, Crown, Left Hand), then the Right Hand and the
+    Twist, which can be any suit. Refills the pile when it can't deal one."""
+    suits = ('hearts', 'spades', 'clubs', 'diamonds')
+    if len(cards) < 6 or any(all(c.suit != suit for c in cards) for suit in suits):
+        cards[:] = build_deck()
+    spread = [cards.pop(next(i for i, c in enumerate(cards) if c.suit == suit)) for suit in suits]
+    return spread + [cards.pop(), cards.pop()]
+
+
 def synthesise_crown_spread(main_cards: List[Card], wildcard: Card, region_data: Dict) -> Dict:
-    """Build a 4-position Crown Spread (Root/Crest/Crown/Left Hand) plus
-    a wildcard twist, returning both the rendered synthesis text and the
+    """Build a Crown Spread (Root/Crest/Crown/Left Hand/Right Hand) plus
+    a Twist, returning both the rendered synthesis text and the
     structured per-position data."""
     position_cards = []
     for pos, card in zip(_CROWN_POSITIONS, main_cards):
@@ -277,11 +289,9 @@ def synthesise_crown_spread(main_cards: List[Card], wildcard: Card, region_data:
     wildcard_meaning = get_wildcard_meaning(wildcard)
 
     synthesis = "The Crown Spread reveals a story of tension and consequence.\n\n"
-    synthesis += f"🌱 Root: {position_cards[0]['meaning']}\n\n"
-    synthesis += f"🏔️ Crest: {position_cards[1]['meaning']}\n\n"
-    synthesis += f"👑 Crown: {position_cards[2]['meaning']}\n\n"
-    synthesis += f"🤝 Left Hand: {position_cards[3]['meaning']}\n\n"
-    synthesis += f"🌟 Wildcard: {wildcard_meaning}"
+    for p in position_cards:
+        synthesis += f"{p['icon']} {p['label']}: {p['meaning']}\n\n"
+    synthesis += f"🌟 Twist: {wildcard_meaning}"
 
     return {
         'synthesis': synthesis,
