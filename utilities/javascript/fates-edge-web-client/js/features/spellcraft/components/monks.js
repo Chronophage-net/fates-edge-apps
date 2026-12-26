@@ -46,7 +46,7 @@ import { getCharacterData, saveCharacter } from '@features/spellcraft/index.js';
 import { escHtml, generateId, safeParseInt } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 import { getState, saveState } from '@core/state.js';
-import { hasTalent as ownsTalent, xpAvailable } from '../path-requirements.js';
+import { hasTalent as ownsTalent, xpAvailable, spendXp } from '../path-requirements.js';
 import { hasResonanceSlot, techniqueTerms } from '../monk-rules.js';
 import { markObligation } from '../mark-obligation.js';
 import { obligationCapacity } from '../rite-rules.js';
@@ -780,7 +780,7 @@ export async function renderMonks(el) {
 // ============================================================
 
 function renderOnboarding(el, char) {
-    const available = Math.max(0, xpAvailable(char) - (char.xpSpent || 0));
+    const available = xpAvailable(char);
 
     el.innerHTML = `
         <div class="monks-container" style="display:flex;flex-direction:column;gap:0.6rem;">
@@ -1307,7 +1307,7 @@ window.monkBuyTalent = function(talentId) {
         return;
     }
 
-    const available = Math.max(0, xpAvailable(char) - (char.xpSpent || 0));
+    const available = xpAvailable(char);
 
     if (available < talent.xp) {
         showToast(i18nText("feature.spellcraft.components.monks.notEnoughXPNeedValueHaveValue", { value0: talent.xp, value1: available }, "Not enough XP. Need {{value0}}, have {{value1}} available."), 'error');
@@ -1320,7 +1320,7 @@ window.monkBuyTalent = function(talentId) {
 
     if (!char.monkTalents) char.monkTalents = [];
     char.monkTalents.push(talentId);
-    char.xpSpent = (char.xpSpent || 0) + talent.xp;
+    const spent = spendXp(char, talent.xp);
 
     // Grant starting Flow Points on first talent
     if (!wasInitiate) {
@@ -1329,7 +1329,7 @@ window.monkBuyTalent = function(talentId) {
 
     saveCharacter({
         monkTalents: char.monkTalents,
-        xpSpent: char.xpSpent,
+        ...spent,
         flowPoints: char.flowPoints
     });
 
@@ -1393,7 +1393,7 @@ window.monkBuyTechnique = async function(traditionId, level) {
         return showToast('Advanced techniques require Tier II and Master techniques require Tier III.', 'error');
     }
     const xpCost = Number(tech.xp) || (level === 'basic' ? 5 : level === 'advanced' ? 8 : 12);
-    const available = Math.max(0, xpAvailable(char) - (char.xpSpent || 0));
+    const available = xpAvailable(char);
 
     if (available < xpCost) {
         showToast(i18nText("feature.spellcraft.components.monks.notEnoughXPNeedValueHaveValue", { value0: xpCost, value1: available }, "Not enough XP. Need {{value0}}, have {{value1}} available."), 'error');
@@ -1405,7 +1405,7 @@ window.monkBuyTechnique = async function(traditionId, level) {
     if (!char.monkTechniques) char.monkTechniques = {};
     if (!char.monkTechniques[traditionId]) char.monkTechniques[traditionId] = [];
     char.monkTechniques[traditionId].push(level);
-    char.xpSpent = (char.xpSpent || 0) + xpCost;
+    const spent = spendXp(char, xpCost);
 
     // Recalculate corruption tier
     const traditionDataFull = await getMonasticTraditionData(char);
@@ -1414,7 +1414,7 @@ window.monkBuyTechnique = async function(traditionId, level) {
 
     saveCharacter({
         monkTechniques: char.monkTechniques,
-        xpSpent: char.xpSpent,
+        ...spent,
         monkCorruptionTier: char.monkCorruptionTier
     });
     showToast(i18nText("feature.spellcraft.components.monks.learnedValue", { value0: tech.name }, "✅ Learned \"{{value0}}\""), 'success');

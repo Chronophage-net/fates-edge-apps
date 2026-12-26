@@ -41,6 +41,7 @@ import { getState, saveState, getCharacter } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
 import { escHtml, getTierFromXp } from '@core/utils.js';
 import patrons, { loadRivalries, cachedRivalries, rivalriesFor, patronNameMatcher } from '@features/patrons/index.js';
+import { xpAvailable, spendXp } from '../path-requirements.js';
 import { markObligation } from '../mark-obligation.js';
 import { riteDv, riteMinimumTier, obligationCapacity, runekeeperRiteXp, runekeeperWritingTime,
     invokerStudy, isFreeLowRite, studyResult, invokerRiteCost } from '../rite-rules.js';
@@ -784,6 +785,7 @@ function invokerCost(state, char, patronId, rite, crack = false) {
         tier: rite.tier,
         spirit: char.spirit,
         priorThisScene: (flags.invocations || {})[patronId] || 0,
+        otherPatronThisScene: Object.keys(flags.invocations || {}).some(id => id !== String(patronId)),
         ritualThisScene: !!flags.invokerRitual,
         symbolCount: (char.symbols || []).length,
         rivalCarried: carriesRivalSymbol(state, char, patronId),
@@ -805,6 +807,7 @@ function costBreakdown(parts) {
         repeat: amount => i18nText('feature.spellcraft.components.rites.costRepeat', { value0: amount }, 'again this scene: +{{value0}}'),
         many: () => i18nText('feature.spellcraft.components.rites.costFourSymbols', null, 'four or more Symbols: +1'),
         rival: () => i18nText('feature.spellcraft.components.rites.costRivalSymbol', null, 'rival Symbol carried: +1'),
+        second: () => i18nText('feature.spellcraft.components.rites.costSecondPatron', null, 'second Patron this scene: +1'),
         crack: amount => i18nText('feature.spellcraft.components.rites.costCrack', { value0: amount }, 'Crack the Seal: {{value0}}'),
     };
     return parts.map(p => label[p.key]?.(p.amount)).filter(Boolean).join(' · ');
@@ -1232,8 +1235,7 @@ window.learnRite = function(patronId, riteIndex, characterId = 'default-characte
         }
     } else {
         const xpCost = terms.xp;
-        const spent = char.xpSpent || 0;
-        const available = (char.totalXp || 0) - spent;
+        const available = xpAvailable(char);
         if (xpCost > 0 && available < xpCost) {
             showToast(i18nText("feature.spellcraft.components.rites.notEnoughXPNeedValueHaveValue", { value0: xpCost, value1: available }, "Not enough XP. Need {{value0}}, have {{value1}} available."), 'error');
             return;
@@ -1243,7 +1245,7 @@ window.learnRite = function(patronId, riteIndex, characterId = 'default-characte
             : i18nText("feature.spellcraft.components.rites.learnValueValueForValueXP", { value0: riteName, value1: rite.tier || '', value2: xpCost }, "Learn \"{{value0}}\" ({{value1}}) for {{value2}} XP?");
         if (!confirm(question)) return;
         char.rites.push(key);
-        char.xpSpent = spent + xpCost;
+        spendXp(char, xpCost);
         saveState();
         showToast(i18nText("feature.spellcraft.components.rites.learnedValueValueXPSpent", { value0: riteName, value1: xpCost }, "📖 Learned \"{{value0}}\" ({{value1}} XP spent)."), 'success');
     }

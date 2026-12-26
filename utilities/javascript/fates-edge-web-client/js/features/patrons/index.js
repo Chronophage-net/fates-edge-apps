@@ -634,9 +634,10 @@ export function clearPatronObligation(characterId, patronId, amount = 1) {
     setPatronObligation(characterId, patronId, current - amount);
 }
 
-/** Obligation summed across every Patron (capacity is checked against this). */
+/** Obligation summed across every Patron, and any owed to no listed Patron (capacity is checked against this). */
 export function getTotalObligation(characterId) {
-    return Object.values(state.obligation[characterId] || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
+    const unnamed = Number((getState().characters || []).find(c => String(c.id) === String(characterId))?.obligation) || 0;
+    return Object.values(state.obligation[characterId] || {}).reduce((sum, value) => sum + (Number(value) || 0), unnamed);
 }
  
 // ============================================================

@@ -14,6 +14,8 @@
 
 import { getCharacterData } from '@features/spellcraft/index.js';
 import { escHtml } from '@core/utils.js';
+import { totalObligation } from '@core/obligation.js';
+import { corruptionSize } from '../cantor-rules.js';
 import { t as i18nText, tn as i18nPlural } from '@core/i18n.js';
 
 // ============================================================
@@ -52,10 +54,10 @@ export function renderTrackers(el) {
     const totalXp = char.totalXp || 0;
 
     // Path-specific
-    const obligation = char.obligation || 0;
+    const obligation = totalObligation(char);
     const obligationMax = (spirit + presence) || 1;
     const corruption = char.corruption || 0;
-    const corruptionMax = char.corruptionMax || spirit;
+    const corruptionMax = corruptionSize(char);
     const leash = char.leash || 0;
     const leashMax = char.leashMax || 4;
     const mentalStrain = char.mentalStrain || 0;

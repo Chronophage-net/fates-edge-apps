@@ -25,6 +25,8 @@ import { showToast } from '@components/Toast.js';
 import { escHtml, generateId, safeParseInt } from '@core/utils.js';
 
 // ─── Import sub‑components ──────────────────────────────────
+import { totalObligation } from '@core/obligation.js';
+import { corruptionSize } from './cantor-rules.js';
 import { renderRites } from './components/rites.js';
 import { renderSpellbook } from './components/spellbook.js';
 import { renderCalculator } from './components/calculator.js';
@@ -1399,14 +1401,14 @@ function getTrackSummary(char) {
     }
 
     if (path === 'runekeeper' || path === 'invoker') {
-        const obligation = char.obligation || 0;
+        const obligation = totalObligation(char);
         const maxObligation = (char.spirit || 1) + (char.presence || 1);
         parts.push(`Obligation ${obligation}/${maxObligation}`);
     }
 
     if (path === 'cantor') {
         const corruption = char.corruption || 0;
-        const maxCorruption = char.corruptionMax || (char.spirit || 1);
+        const maxCorruption = corruptionSize(char);
         parts.push(`Corruption ${corruption}/${maxCorruption}`);
     }
 

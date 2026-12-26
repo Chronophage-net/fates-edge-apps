@@ -1,4 +1,6 @@
 import { maxBoonsForXp, getTierFromXp } from '@core/utils.js';
+import { spendXp } from '../spellcraft/path-requirements.js';
+import { overflowFatigue, obligationCapacity } from '../spellcraft/rite-rules.js';
 import { getCraftState, getCraftedItems, getAttunedItems, availableXp, FLAWS, addToCraftingLog, canForage, recordForageAttempt, upkeepCostFor, intensiveUpkeepCostFor, itemRequiresUpkeep } from './state.js';
 
 // Wonder tiers: XP cost. Cantrip-Infused is the Artificer's Codex's addition —
@@ -81,7 +83,12 @@ export function choosePartial(char, project, choice, flawId) {
     addToCraftingLog(char, { name: `${project.name}: ${choice === 'flaw' ? 'accepted a Flaw' : project.kind === 'provision' ? 'retry in a later scene' : '1 clean segment'}`, quality: 'partial', icon: '🔨' });
 }
 
-export function completeProject(char, project) {
+/**
+ * Finish a project: pay its XP and mark its Obligation. `owed` is what the
+ * character owes in all before this; each segment over capacity marks 1
+ * Fatigue, as with a Rite. Returns the Fatigue marked.
+ */
+export function completeProject(char, project, owed = char.obligation || 0) {
     if (project.status !== 'ready') throw new Error('This project is not ready to finish.');
     if (availableXp(char) < project.cost) throw new Error(`Keep the finished work on the bench until you have ${project.cost} XP.`);
     if (project.kind === 'repair') {
@@ -99,10 +106,27 @@ export function completeProject(char, project) {
             cost: project.cost, tier: project.tier, flaws: project.flaws.map(f => ({ ...f })), quality: project.flaws.length ? 'flawed' : 'standard',
             uses: project.kind === 'provision' ? 1 : null, createdAt: Date.now() });
     }
-    char.xpSpent = (char.xpSpent || 0) + project.cost;
+    spendXp(char, project.cost);
     char.obligation = (char.obligation || 0) + project.obligation;
+    const fatigue = overflowFatigue(owed, owed + project.obligation, obligationCapacity(char));
+    if (fatigue) char.fatigue = Math.min(char.fatigueMax || char.body || 1, (char.fatigue || 0) + fatigue);
     project.status = 'complete'; project.completedAt = Date.now();
     addToCraftingLog(char, { name: `${project.name}: finished (${project.cost} XP, ${project.obligation} Obligation)`, quality: 'standard', icon: '✓' });
+    return fatigue;
+}
+
+/**
+ * Clear 1 Obligation owed for a Wonder (Player's Guide, Downtime): an act of
+ * service for whoever answered, or 1 XP. Neither needs a roll.
+ */
+export function clearWonderObligation(char, mode) {
+    if (!((char.obligation || 0) > 0)) throw new Error('No Obligation is owed for your Wonders.');
+    if (mode === 'xp') {
+        if (availableXp(char) < 1) throw new Error('Not enough XP. Clearing Obligation this way costs 1 XP.');
+        spendXp(char, 1);
+    }
+    char.obligation -= 1;
+    addToCraftingLog(char, { name: `Cleared 1 Obligation (${mode === 'xp' ? '1 XP' : 'act of service'})`, quality: 'standard', icon: '⛓️' });
 }
 
 export function resolveGathering(char, project, result, dv) {
@@ -141,7 +165,7 @@ export function payItemUpkeep(char, itemId, mode) {
     if (item.condition === 'compromised') throw new Error('A Compromised item is inert until repaired. Repair it first, then pay its upkeep.');
     const cost = mode === 'efficient' ? upkeepCostFor(item) : intensiveUpkeepCostFor(item);
     if (availableXp(char) < cost) throw new Error(`Not enough XP. Upkeep needs ${cost} XP.`);
-    char.xpSpent = (char.xpSpent || 0) + cost;
+    spendXp(char, cost);
     item.condition = 'maintained'; item.paidUpkeepThisDowntime = true;
     return cost;
 }

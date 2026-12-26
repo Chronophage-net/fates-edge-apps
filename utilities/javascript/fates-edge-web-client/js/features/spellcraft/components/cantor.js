@@ -51,6 +51,7 @@ import { escHtml, safeParseInt } from '@core/utils.js';
 import { getState, saveState } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
 import { performRoll } from '@core/dice.js';
+import { xpAvailable, spendXp } from '../path-requirements.js';
 import { songDv, songPool, noteSong, bloomReset, corruptionSize, markCorruption } from '../cantor-rules.js';
 import { castingOdds } from '../casting.js';
 import patrons from '@features/patrons/index.js';
@@ -504,7 +505,7 @@ export async function renderCantor(el) {
     // ─── Corruption data ────────────────────────────────────────
     const corruptionTable = isBound ? (boundPatronData.corruption || []) : [];
     const currentCorruption = char.corruption || 0;
-    const corruptionMax = char.corruptionMax || char.spirit || 1;
+    const corruptionMax = corruptionSize(char);
     const corruptionPct = Math.min(100, (currentCorruption / corruptionMax) * 100);
     const bloomCount = char.bloomCount || 0;
     const hasFugalSelf = bloomCount >= 7;
@@ -867,9 +868,7 @@ window.cantorLearnSong = function(riteName, xpCost) {
         return;
     }
 
-    const totalXp = char.totalXp || 0;
-    const spent = char.xpSpent || 0;
-    const available = totalXp - spent;
+    const available = xpAvailable(char);
 
     if (xpCost > 0 && available < xpCost) {
         showToast(i18nText("feature.spellcraft.components.cantor.notEnoughXPNeedValueHaveValue", { value0: xpCost, value1: available }, "Not enough XP. Need {{value0}}, have {{value1}} available."), 'error');
@@ -879,8 +878,7 @@ window.cantorLearnSong = function(riteName, xpCost) {
     if (!confirm(i18nText("feature.spellcraft.components.cantor.addValueToYourRepertoireForValue", { value0: riteName, value1: xpCost }, "Add \"{{value0}}\" to your Repertoire for {{value1}} XP?"))) return;
 
     char.repertoire.push(riteName);
-    char.xpSpent = spent + xpCost;
-    saveCharacter({ repertoire: char.repertoire, xpSpent: char.xpSpent });
+    saveCharacter({ repertoire: char.repertoire, ...spendXp(char, xpCost) });
     showToast(i18nText("feature.spellcraft.components.cantor.valueAddedToYourRepertoireValueXP", { value0: riteName, value1: xpCost }, "🎶 \"{{value0}}\" added to your Repertoire ({{value1}} XP spent)."), 'success');
     window.cantorRefresh();
 };

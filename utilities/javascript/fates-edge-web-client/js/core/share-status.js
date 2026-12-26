@@ -15,6 +15,7 @@
  * This device's copy is kept whatever happens, so a failure loses nothing:
  * the next change, or Retry, sends the whole roster again.
  */
+import { totalObligation } from './obligation.js';
 
 let status = { state: 'idle', at: null, reason: '' };
 const listeners = new Set();
@@ -94,7 +95,7 @@ export function characterUpdates(characters, playerName) {
             attributes: { Body: attr('body'), Wits: attr('wits'), Spirit: attr('spirit'), Presence: attr('presence') },
             harm: c.harm || 0,
             fatigue: c.fatigue || 0,
-            obligation: c.obligation || 0,
+            obligation: totalObligation(c),
             boons: c.boons || 0,
             leash: c.leash || 0,
             corruption: c.corruption || 0,

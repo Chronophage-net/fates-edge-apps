@@ -8,10 +8,10 @@
  *   performance. The list clears at scene end.
  * - Push It: resolve now. Mark 1 Fatigue and 1 Corruption. It still rolls;
  *   rolled 1s still give SB, and pushing grants the GM no extra SB.
- * - Corruption Timer: size = Spirit. Mark a segment for a Push, a Resonant
+ * - Corruption Timer: size = Spirit, minimum 3. Mark a segment for a Push, a Resonant
  *   Rite, or a GM SB spent on your occult activities. When it fills, gain a
  *   boon and a burden from the last Patron whose Rite you performed, then
- *   reset to one mark per Tier above I, leaving at least three empty.
+ *   reset to one mark for every two Tiers above I, leaving at least three empty.
  */
 import { getTierFromXp } from '../../core/tiers.js';
 
@@ -39,7 +39,7 @@ export function noteSong(char, song) {
 }
 
 export function corruptionSize(char) {
-    return Math.max(1, Number(char?.corruptionMax) || Number(char?.spirit) || 1);
+    return Math.max(3, Number(char?.corruptionMax) || Number(char?.spirit) || 1);
 }
 
 /** Tier as a number (I = 1 ... V = 5) from total XP. */
@@ -48,11 +48,11 @@ export function tierNumber(totalXp) {
 }
 
 /**
- * Marks left after a bloom: one per Tier above I, stopping while at least
+ * Marks left after a bloom: one for every two Tiers above I, stopping while at least
  * three segments stay empty. Spirit 3 or less resets to an empty timer.
  */
 export function bloomReset(char) {
-    return Math.max(0, Math.min(tierNumber(char?.totalXp) - 1, corruptionSize(char) - 3));
+    return Math.max(0, Math.min(Math.floor((tierNumber(char?.totalXp) - 1) / 2), corruptionSize(char) - 3));
 }
 
 /**

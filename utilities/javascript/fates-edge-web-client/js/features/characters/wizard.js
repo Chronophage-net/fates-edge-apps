@@ -1630,7 +1630,7 @@ function renderStep3TalentsAndLoadout(d) {
             <h4 style="margin:0.8rem 0 0.2rem;" data-i18n="feature.characters.wizard.followersOptional">🧑‍🤝‍🧑 Followers (Optional)</h4>
             <div class="info-box" style="font-size:0.75rem;">
                 A Follower costs <strong>Cap² XP</strong>: Cap 1 = 1 XP (a hound, a herald, an informant), Cap 2 = 4 XP (a scout, a healer), Cap 3 = 9 XP (a lieutenant).
-                They need upkeep each downtime. You can also take a Bond with a Follower.
+                They need upkeep each downtime: 1 XP, or a scene and no XP. You can also take a Bond with a Follower.
                 Record a thematic skill for each: while it is Faithful, Ready and within Near, it adds 1 free die to your rolls in that skill.
                 A Tier I character keeps up to two (Tier + 1).
             </div>

@@ -42,6 +42,7 @@ import { addTimer } from '@core/state.js';
 import decksModule from '@features/decks/index.js';
 import { Xorshift128 } from '@core/dice.js';
 import {
+    getDeckSeed,
     getSelectedRegion,
     getRegionNames,
     setSelectedRegion
@@ -70,10 +71,10 @@ const SUIT_ORDER = { 'spades': 4, 'hearts': 3, 'diamonds': 2, 'clubs': 1 };
 
 // Travel roles
 const TRAVEL_ROLES = [
-    { key: 'guide', label: 'Guide', icon: '🧭', desc: 'Navigates the route; rolls Wits + Lore to tick Travel Timer.', skill: 'Lore' },
-    { key: 'scout', label: 'Scout', icon: '🔭', desc: 'Avoids surprise; rolls Wits + Stealth to spot threats.', skill: 'Stealth' },
-    { key: 'quartermaster', label: 'Quartermaster', icon: '📦', desc: 'Manages supplies; rolls Wits + Craft to prevent depletion.', skill: 'Craft' },
-    { key: 'watch', label: 'Watch', icon: '👁️', desc: 'Keeps lookout; rolls Presence + Insight for first defense.', skill: 'Insight' }
+    { key: 'guide', label: 'Guide', icon: '🧭', desc: 'Wits + Lore, DV 3, each travel beat. A success or a Partial ticks the leg’s timer +1.', skill: 'Lore' },
+    { key: 'scout', label: 'Scout', icon: '🔭', desc: 'Wits + Stealth, once a leg. The party can’t be surprised on the leg’s first encounter.', skill: 'Stealth' },
+    { key: 'quartermaster', label: 'Quartermaster', icon: '📦', desc: 'Wits + Craft, once a leg. Prevent one Supply drop or recover 1 spent Supply.', skill: 'Craft' },
+    { key: 'watch', label: 'Watch', icon: '👁️', desc: 'Presence + Insight, once a leg. +1 Position on the first defense roll of any ambush.', skill: 'Insight' }
 ];
 
 // ─── The Traveler's Spread (Tulkani three-card journey reading) ───────
@@ -659,31 +660,14 @@ let travelPRNG = null;
 // lived here let the state grow on every call. Re-exported for the tests.
 export { Xorshift128 };
 
-function initTravelSeed() {
-    try {
-        const stored = localStorage.getItem('fates-edge-deck-seed');
-        if (stored) {
-            travelSeed = stored;
-            travelPRNG = new Xorshift128(stored);
-            console.log('[TravelPlanner] Seed loaded from localStorage:', stored.substring(0, 8) + '...');
-            return;
-        }
-        const diceSeed = localStorage.getItem('fates-edge-seed');
-        if (diceSeed) {
-            travelSeed = diceSeed;
-            travelPRNG = new Xorshift128(diceSeed);
-            console.log('[TravelPlanner] Seed shared from dice module:', diceSeed.substring(0, 8) + '...');
-            return;
-        }
-        const fallback = Date.now().toString(36) + Math.random().toString(36).substring(2, 8);
-        travelSeed = fallback;
-        travelPRNG = new Xorshift128(fallback);
-        console.log('[TravelPlanner] Generated fallback seed.');
-    } catch (e) {
-        travelSeed = null;
-        travelPRNG = null;
-        console.warn('[TravelPlanner] Could not initialize seed, using Math.random.');
-    }
+// Follow the Deck's session seed when the GM has set one; otherwise draw at
+// random. This used to read the dice engine's stored seed at page load, so on
+// a site that publishes a seed every reload drew the same journeys again.
+function syncTravelSeed() {
+    const seed = getDeckSeed();
+    if (seed === travelSeed) return;
+    travelSeed = seed;
+    travelPRNG = seed ? new Xorshift128(seed) : null;
 }
 
 function getTravelRandom() {
@@ -700,7 +684,6 @@ function getTravelRandomInt(min, max) {
     return Math.floor(getTravelRandom() * (max - min)) + min;
 }
 
-initTravelSeed();
 
 // ============================================================
 // JOURNEY GENERATION
@@ -727,6 +710,7 @@ export function drawSuitCardForTest(suit) {
 }
 
 function shuffle(deck) {
+    syncTravelSeed();
     for (let i = deck.length - 1; i > 0; i--) {
         const j = getTravelRandomInt(0, i + 1);
         [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -1130,6 +1114,7 @@ export async function render(el) {
     selectedStartRegion = currentRegion;
     selectedDestRegion = regionNames.length > 1 ? regionNames[1] : regionNames[0];
     
+    syncTravelSeed();
     const isDeterministic = !!travelSeed;
     
     container.innerHTML = `
@@ -1142,7 +1127,7 @@ export async function render(el) {
             <div class="panel" style="padding:0.3rem 0.8rem;margin-bottom:0.5rem;background:var(--bg3);border-inline-start:3px solid ${isDeterministic ? 'var(--gold)' : 'var(--text3)'};">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.3rem;">
                     <span style="font-size:0.8rem;color:var(--text2);">
-                        ${isDeterministic ? '🎲 Deterministic RNG (seeded)' : '🔀 Cryptographic RNG (random)'}
+                        ${isDeterministic ? '🎲 Deterministic RNG (seeded)' : '🔀 Random draws'}
                         ${isDeterministic ? `<span style="font-size:0.6rem;color:var(--text3);font-family:monospace;">seed: ${travelSeed.substring(0, 8)}...</span>` : ''}
                     </span>
                 </div>
@@ -1239,12 +1224,22 @@ export async function render(el) {
                 <div id="travel-timer-result" style="margin-top:0.5rem;display:none;background:var(--bg3);padding:0.5rem 1rem;border-radius:var(--radius);border-inline-start:4px solid var(--gold);"></div>
                 <div style="margin-top:0.5rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
                     <button class="btn btn-sm btn-primary" id="travel-add-timer-btn">⏱️ Add Leg Timers</button>
+                    <button class="btn btn-sm btn-secondary" id="travel-add-supply-btn">🎒 Add Supply Timer</button>
                     <button class="btn btn-sm btn-secondary" id="travel-copy-btn" data-i18n="feature.travel-planner.copySummary">📋 Copy Summary</button>
                     <button class="btn btn-sm btn-secondary" id="travel-export-btn" data-i18n="feature.travel-planner.export">📤 Export</button>
                     <button class="btn btn-sm btn-secondary" id="travel-import-btn" data-i18n="feature.travel-planner.import">📥 Import</button>
                 </div>
             </div>
             
+            <details class="panel" id="travel-road-rules">
+                <summary><strong>Running a leg</strong></summary>
+                <p>Bring in the Place, Actor, Pressure and Leverage one at a time as the timer fills, one every 1–2 segments, in any order. Give at least one a full scene.</p>
+                <ul>${TRAVEL_ROLES.map(r => `<li>${r.icon} <strong>${r.label}</strong>: ${r.desc}</li>`).join('')}</ul>
+                <p><strong>Supplies:</strong> one shared timer of 4. Tick it when the Quartermaster fails, when the GM spends SB on scarcity, or on a forced march. Where supplies are there to be had, refill with no roll.</p>
+                <p><strong>Favors:</strong> where a terrestrial Patron has reach, mark 1 Obligation to them, with no roll, to pass one gate, toll or patrol, get an escort or a guide, or fill your packs. One favor per Patron per leg.</p>
+                <p><a href="/data/docs/srd/travel.html" target="_blank" rel="noopener">Travel framework ↗</a></p>
+            </details>
+
             <div class="panel">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
                     <h3 style="margin:0;" data-i18n="feature.travel-planner.journeyHistory">📜 Journey History</h3>
@@ -1286,6 +1281,12 @@ function attachEvents() {
         addTimerBtn.addEventListener('click', handleAddTimer);
     }
     
+    document.getElementById('travel-add-supply-btn')?.addEventListener('click', () => {
+        const timer = addTimer({ name: 'Supply Timer', segments: 4, current: 0 });
+        document.dispatchEvent(new CustomEvent('timer-added', { detail: { timer } }));
+        showToast(i18nText("feature.travel-planner.supplyTimerAdded", null, "🎒 Supply Timer [4] added."), 'success');
+    });
+
     const copyBtn = document.getElementById('travel-copy-btn');
     if (copyBtn) {
         copyBtn.addEventListener('click', handleCopy);
@@ -1365,7 +1366,7 @@ function renderItineraryPreview() {
             <div style="background:var(--bg2);border-radius:var(--radius);padding:0.5rem 0.7rem;margin-bottom:0.4rem;">
                 <strong style="font-size:0.85rem;">Leg ${idx + 1}: ${leg.label}</strong>
                 <div style="font-size:0.75rem;color:var(--text3);margin-top:0.15rem;">
-                    ♠${leg.spade} ♥${leg.heart} ♣${leg.club} ♦${leg.diamond}${leg.clockHint ? ` — base clock ${leg.clockHint} (8 if contested)` : ''}
+                    ♠${leg.spade} ♥${leg.heart} ♣${leg.club} ♦${leg.diamond}${leg.clockHint ? ` — by the book: ${leg.clockHint} segments, 8 if contested; the Club you draw sets the timer` : ''}
                 </div>
                 ${leg.flavor ? `<div style="font-size:0.75rem;font-style:italic;color:var(--text2);margin-top:0.15rem;">${leg.flavor}</div>` : ''}
                 ${leg.variants ? `

@@ -1,4 +1,5 @@
 import { escHtml as esc } from '@core/utils.js';
+import { totalObligation } from '@core/obligation.js';
 import { projectsFor, TIERS, KINDS, OBLIGATION, TIER_TIMER, timersFor, maxDvFor } from './projects.js';
 import { FLAWS, getCraftedItems, getAttunedItems, getCraftingLog, getIngredients, availableXp, canForage } from './state.js';
 import { renderAttunedItem } from './render.js';
@@ -29,9 +30,10 @@ export function renderWorkshop(char, recipes, ui) {
     const tier = Object.hasOwn(TIERS, draft.tier) && !(kind === 'enchantment' && draft.tier === 'cantrip') ? draft.tier : 'minor';
     return `<section class="bench-workspace">
         <header class="bench-intro"><div><p class="bench-eyebrow">THE BENCH · ${esc(char.name)}</p><h2 data-i18n="feature.crafting.workshop.makeSomethingWorthAStory">Make something worth a story.</h2><p>Declare the work. Set the stakes. Let the making leave its mark.</p></div>
-        <div class="bench-stats"><span><strong>${active.length}</strong>on the bench</span><span><strong>${availableXp(char)}</strong>XP available</span><span><strong>${num(char.obligation || 0)}</strong>Obligation</span></div></header>
+        <div class="bench-stats"><span><strong>${active.length}</strong>on the bench</span><span><strong>${availableXp(char)}</strong>XP available</span><span><strong>${totalObligation(char)}</strong>Obligation</span></div></header>
+        ${num(char.obligation) > 0 ? `<div class="bench-reference"><p>Owed for your Wonders: <strong>${num(char.obligation)}</strong> Obligation. Each act of service or 1 XP clears 1, with no roll.</p><button class="btn btn-secondary btn-xs" data-bench-action="clear-service">Act of service · clear 1</button> <button class="btn btn-secondary btn-xs" data-bench-action="clear-xp" ${availableXp(char) < 1 ? 'disabled' : ''}>Pay 1 XP · clear 1</button></div>` : ''}
         <div class="bench-layout ${active.length ? 'bench-has-projects' : ''}"><div>
-        <section class="bench-section"><div class="bench-section-heading"><h3 data-i18n="feature.crafting.workshop.onTheBench">On the bench</h3><span>${active.length ? 'One roll = one action or scene' : 'Your next project starts here'}</span></div>
+        <section class="bench-section"><div class="bench-section-heading"><h3 data-i18n="feature.crafting.workshop.onTheBench">On the bench</h3><span>${active.length ? 'One roll = one of your two downtime actions, or a scene' : 'Your next project starts here'}</span></div>
         ${active.length ? active.map(p => renderProject(p, char)).join('') : `<div class="bench-empty"><span aria-hidden="true">⚒</span><h3 data-i18n="feature.crafting.workshop.aClearBenchANewPossibility">A clear bench, a new possibility.</h3><p>Start with a one-use Provision, a lasting mundane Work, or an enchanted Wonder. Agree its effect and ambition with your GM.</p></div>`}</section>
         <details class="bench-reference"><summary>Shelved projects · ${shelved.length}</summary>${shelved.map(p => `<div data-project="${esc(p.id)}"><p><strong>${esc(p.name)}</strong> · progress and Flaws preserved</p><button class="btn btn-secondary" data-bench-action="resume" data-i18n="feature.crafting.workshop.returnToBench">Return to bench</button></div>`).join('') || '<p>Set aside a project without losing its work.</p>'}</details>
         <details class="bench-reference"><summary>Completed projects · ${completed.length}</summary>${completed.map(p => `<p><strong>${esc(p.name)}</strong> · ${esc(KINDS[p.kind])} · ${num(p.cost)} XP / ${num(p.obligation)} Obligation</p>`).join('') || '<p>Finished projects will stay here as a record.</p>'}</details>

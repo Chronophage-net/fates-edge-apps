@@ -141,8 +141,28 @@ export function xpSpent(char = {}) {
     return spent;
 }
 
+/**
+ * XP spent on things the sheet does not price: Wonders and their upkeep,
+ * Codex Rites, Songs, monk talents and techniques bought in Spellcraft.
+ * It lives in `xpOffSheet`, so editing the sheet cannot lose it. Characters
+ * saved before that field existed carried it inside `xpSpent`.
+ */
+export function xpOffSheet(char = {}) {
+    if (Number.isFinite(char.xpOffSheet)) return char.xpOffSheet;
+    const projects = (char.crafting?.projects || [])
+        .reduce((s, p) => s + (p.status === 'complete' ? Number(p.cost) || 0 : 0), 0);
+    return Math.max(0, projects, (Number(char.xpSpent) || 0) - xpSpent(char));
+}
+
 export function xpAvailable(char = {}) {
-    return Math.max(0, (Number(char.totalXp) || 32) - xpSpent(char));
+    return Math.max(0, (Number(char.totalXp) || 32) - xpSpent(char) - xpOffSheet(char));
+}
+
+/** Spend XP on something off the sheet. Mutates; returns the fields to save. */
+export function spendXp(char, amount) {
+    char.xpOffSheet = xpOffSheet(char) + (Number(amount) || 0);
+    char.xpSpent = xpSpent(char) + char.xpOffSheet;
+    return { xpSpent: char.xpSpent, xpOffSheet: char.xpOffSheet };
 }
 
 /**

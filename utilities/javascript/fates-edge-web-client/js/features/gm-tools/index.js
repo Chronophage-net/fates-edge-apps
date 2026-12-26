@@ -1106,7 +1106,7 @@ function renderSceneCharactersPanel() {
                 ${chars.map(c => {
                     const harm = Number(c.harm) || 0, fatigue = Number(c.fatigue) || 0, boons = Number(c.boons) || 0;
                     const fmax = Math.max(1, Number(c.fatigueMax || c.body || 1));
-                    const obligation = Object.values(ledger[c.id] || {}).reduce((s, v) => s + (Number(v) || 0), 0) || Number(c.obligation) || 0;
+                    const obligation = Object.values(ledger[c.id] || {}).reduce((s, v) => s + (Number(v) || 0), Number(c.obligation) || 0);
                     const cap = (Number(c.spirit) || 1) + (Number(c.presence) || 1);
                     return `
                     <div class="panel flex gap-1 flex-center gm-party-chip${harm >= 3 ? ' is-out' : ''}" style="padding: 0.3rem 0.6rem; background: var(--bg3);">
