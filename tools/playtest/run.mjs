@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { masque, masques } from './lib/ecktoria.mjs';
 import { road as acasian, roads as acasianRuns } from './lib/acasia.mjs';
 import { visit as guests, visits as guestRuns } from './lib/valewood.mjs';
 import { voyage, voyages } from './lib/linn.mjs';
@@ -47,6 +48,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- ecktoria             a night in masks with the Vigil taking names, from one hand of four cards (--seed N tells one)
   npm run playtest -- acasia               the same crossroads three times, and the dead who wait there, from one hand of four cards (--seed N tells one)
   npm run playtest -- valewood             guests in a forest that asks what will be returned, from one hand of four cards (--seed N tells one)
   npm run playtest -- linn                 a boast, a crossing and the telling, from one hand of four cards (--seed N tells one)
@@ -512,6 +514,22 @@ const commands = {
     console.log(`## Walking an Acasian Road\n\nPer road, ${runs} roads each, picking whatever suits them at each crossroads. Then with nobody the dead answer, always resting them, resting them twice and using them once, always giving a word, and always using them (which never ends clean).\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.curse), pc(t.clean), pc(t.well), pc(t.unheard), pc(t.rest), pc(t.last), pc(t.words), `${pc(t.use)} in ${f(t.useSessions)}, Curse ${f(t.useCurse)}`]),
       ['Party', 'Sessions', 'Curse at the end', 'Ends clean', 'Ends well', 'Clean, unanswered', 'Clean, resting', 'Clean, using once', 'Clean, words only', 'Well, always using']));
+    notes(parties);
+  },
+  ecktoria() {
+    const parties = chosen('parties', o.party, ['crossed-threads', 'even-scale', 'lamp-readers', 'red-thread', 'long-stroke', 'green-cord', 'wind-riders', 'four-candles', 'second-copy', 'gatewrights', 'grayboars', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; masque(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => {
+      const [be, truth, blame, steel] = ['be', 'truth', 'blame', 'steel'].map(asked => masques(p, { asked }, runs));
+      return { party: p.name, ...masques(p, {}, runs), be: be.clean, truthful: truth.clean, blame: blame.well, blameList: blame.list, steel: steel.clean, uncovered: masques(p, { mend: false }, runs).clean };
+    });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## A Night in Masks\n\nPer night, ${runs} nights each, answering however suits whoever is asked. Then always keeping the mask on, always taking it off, always drawing steel, never covering for each other, and always putting it on somebody else (which never ends clean).\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.masks), pc(t.vigil), pc(t.clean), pc(t.well), pc(t.be), pc(t.truthful), pc(t.steel), pc(t.uncovered), `${pc(t.blame)}, List ${f(t.blameList)}`]),
+      ['Party', 'Sessions', 'Still masked', 'Vigil comes', 'Ends clean', 'Ends well', 'Clean, lying', 'Clean, truthful', 'Clean, steel', 'Clean, no cover', 'Well, blaming']));
     notes(parties);
   },
   narrate() {
