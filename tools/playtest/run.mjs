@@ -18,6 +18,7 @@ import { affair, affairs } from './lib/silkstrand.mjs';
 import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
+import { figure, figures } from './lib/oshiira.mjs';
 import { season, PACES } from './lib/campaign.mjs';
 import { CAST, LEVELS, scene, trial } from './lib/intrigue.mjs';
 
@@ -39,6 +40,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- oshiira              a figure, a counter and first light, from one hand of four cards (--seed N tells one)
   npm run playtest -- list                  parties, fights and foes on hand
   npm run playtest -- check                 has the rules text changed since the engine was checked?
 
@@ -373,6 +375,19 @@ const commands = {
     console.log(`## A visit to Aelaerem\n\nPer visit, ${runs} visits each. The last two columns are the same party doing everything in the open and keeping the credit.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.open), f(t.missed), f(t.hollow), pc(t.clean), pc(t.well), f(t.keptSessions), pc(t.keptClean)]),
       ['Party', 'Sessions', 'Done in the open', 'Missed', 'Hollow Attention', 'Ends clean', 'Ends well', 'Sessions, credit kept', 'Clean, credit kept']));
+    notes(parties);
+  },
+  oshiira() {
+    const parties = chosen('parties', o.party, ['even-scale', 'red-thread', 'crossed-threads', 'lamp-readers', 'four-candles', 'gatewrights', 'wind-riders', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; figure(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const early = figures(p, { lay: 1 }, runs); return { party: p.name, ...figures(p, {}, runs), earlyWell: early.well, earlyHungry: early.hungry, earlySessions: early.sessions }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## A figure in Oshiira\n\nPer figure, ${runs} figures each, followed to the end. The last three columns are the same party going to the counter as early as they can, when it always lands on somebody they never meant.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.witnesses), pc(t.quiet), pc(t.hungry), pc(t.clean), pc(t.well), f(t.earlySessions), pc(t.earlyHungry), pc(t.earlyWell)]),
+      ['Party', 'Sessions', 'Witnesses left', 'Quiet offer taken', 'District hungry', 'Ends clean', 'Ends well', 'Sessions, early', 'Hungry, early', 'Ends well, early']));
     notes(parties);
   },
   narrate() {
