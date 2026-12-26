@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { errand, errands } from '../tools/playtest/lib/vhasia.mjs';
 import { hearing, hearings } from '../tools/playtest/lib/sihai.mjs';
 import { season as march, seasons } from '../tools/playtest/lib/banners.mjs';
 import { figure, figures } from '../tools/playtest/lib/oshiira.mjs';
@@ -329,6 +330,15 @@ test('Sihai: second copies spare somebody, and hurrying does not', () => {
   assert.ok(copied.spared > hurried.spared + 0.4 && copied.clean > hurried.clean + 0.2);
   assert.ok(hurried.sessions < copied.sessions && kind.spared > 0.99 && kind.clean === 0);
   assert.ok(copied.clean > hearings(load('parties', 'gatewrights'), {}, 400).clean + 0.15);
+});
+
+test('Vhasia: fighters can open the gorget, and talkers should argue', () => {
+  const steel = load('parties', 'gatewrights'), talkers = load('parties', 'red-thread');
+  assert.deepEqual(errand(steel, {}, 12), errand(steel, {}, 12));
+  const open = errands(steel, { gorget: 'open' }, 300), shut = errands(steel, { gorget: 'shut' }, 300);
+  assert.ok(open.clean > 0.6 && open.down > shut.down + 0.3 && open.virtue > 0.2);
+  assert.ok(open.clean > errands(steel, { gorget: 'law' }, 300).clean + 0.2);
+  assert.ok(errands(talkers, { gorget: 'law' }, 300).clean > errands(talkers, { gorget: 'open' }, 300).clean + 0.1);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
