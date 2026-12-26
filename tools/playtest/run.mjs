@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { season as march, seasons } from './lib/banners.mjs';
 import { season, PACES } from './lib/campaign.mjs';
 import { CAST, LEVELS, scene, trial } from './lib/intrigue.mjs';
 
@@ -40,6 +41,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- banners              a Black Banner season laid over any region, from one hand of four cards (--seed N tells one)
   npm run playtest -- oshiira              a figure, a counter and first light, from one hand of four cards (--seed N tells one)
   npm run playtest -- list                  parties, fights and foes on hand
   npm run playtest -- check                 has the rules text changed since the engine was checked?
@@ -388,6 +390,23 @@ const commands = {
     console.log(`## A figure in Oshiira\n\nPer figure, ${runs} figures each, followed to the end. The last three columns are the same party going to the counter as early as they can, when it always lands on somebody they never meant.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.witnesses), pc(t.quiet), pc(t.hungry), pc(t.clean), pc(t.well), f(t.earlySessions), pc(t.earlyHungry), pc(t.earlyWell)]),
       ['Party', 'Sessions', 'Witnesses left', 'Quiet offer taken', 'District hungry', 'Ends clean', 'Ends well', 'Sessions, early', 'Hungry, early', 'Ends well, early']));
+    notes(parties);
+  },
+  banners() {
+    const parties = chosen('parties', o.party, ['grayboars', 'four-candles', 'gatewrights', 'monks', 'wind-riders', 'lamp-readers', 'red-thread', 'crossed-threads']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; march(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const with_ = p => ({ ...p, characters: p.characters.map((c, i) => (i === 1 ? { ...c, patron: 'Myrmis' } : c)) });
+    const rows = parties.map(p => {
+      const [red, both, cold] = ['read', 'both', 'cold'].map(hand => seasons(p, { hand }, runs)), best = red.clean >= both.clean ? red : both;
+      return { party: p.name, ...best, way: best === red ? 'fight' : 'both', fight: red.clean, plan: both.clean, coldWell: cold.well, coldLost: cold.lost, matron: seasons(with_(p), { hand: best === red ? 'read' : 'both' }, runs).clean };
+    });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## A Black Banner season\n\nPer season, ${runs} seasons each. The first columns use whichever way suits the party: standing there themselves while they're fit to, or going with their own plan. "With Myrmis" makes one of them her follower.\n`);
+    console.log(table(rows.map(t => [t.party, t.way, f(t.sessions), f(t.lost), pc(t.broke), pc(t.clean), pc(t.well), pc(t.fight), pc(t.plan), pc(t.matron), pc(t.coldWell), f(t.coldLost)]),
+      ['Party', 'Way', 'Sessions', 'Names lost', 'Company breaks', 'Ends clean', 'Ends well', 'Clean, fighting', 'Clean, with the plan', 'Clean, with Myrmis', 'Ends well, sending others', 'Names lost, sending others']));
     notes(parties);
   },
   narrate() {

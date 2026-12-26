@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { season as march, seasons } from '../tools/playtest/lib/banners.mjs';
 import { figure, figures } from '../tools/playtest/lib/oshiira.mjs';
 import { adventure, adventures } from '../tools/playtest/lib/aeler.mjs';
 import { delve, delves } from '../tools/playtest/lib/delve.mjs';
@@ -308,6 +309,16 @@ test('Oshiira: speaking early feeds people, and only waiting ends clean', () => 
   assert.ok(early.hungry < 0.03 && late.hungry > 0.05);
   assert.ok(early.well > late.well && early.clean === 0 && late.clean > 0.35);
   assert.ok(late.clean > figures(steel, {}, 400).clean + 0.1);
+});
+
+test('Black Banners: sending others keeps the charter and costs the company, and Myrmis helps', () => {
+  const boars = load('parties', 'grayboars'), talkers = load('parties', 'red-thread');
+  const without = { ...boars, characters: boars.characters.map(c => ({ ...c, patron: undefined })) };
+  assert.deepEqual(march(boars, {}, 5), march(boars, {}, 5));
+  const stood = seasons(boars, {}, 400), sent = seasons(boars, { hand: 'cold' }, 400);
+  assert.ok(sent.well > stood.well && sent.clean < 0.05 && stood.clean > 0.55 && sent.lost > stood.lost + 2);
+  assert.ok(stood.clean > seasons(without, {}, 400).clean + 0.05);
+  assert.ok(seasons(talkers, { hand: 'both' }, 400).clean > seasons(talkers, { hand: 'red' }, 400).clean + 0.3);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- banners                    # a Black Banner season, laid over any region
 npm run playtest -- oshiira                    # a figure, a counter and first light
 npm run playtest -- list                           # parties, fights and foes
 npm run playtest -- check                          # have the rules changed under the engine?
@@ -96,6 +97,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Oshiira
 
 `oshiira` plays the Worldbook's *Laying an Oshiiran Figure*: a number that doesn't add up, a counter, and first light. It compares `even-scale` with other parties, and speaking early with following the figure to the end. `--seed 12` tells one.
+
+## Black Banners
+
+`banners` plays the Worldbook's *Running a Black Banner Season*: a charter, a march with three clashes, and the reading of the roll. It's an overlay, so the ground belongs to whatever region the company is in. It compares standing there yourselves, going with your own plan, and sending others, and shows what a follower of Myrmis is worth. `--seed 5` tells one. Shield Bearer is not simulated.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 
