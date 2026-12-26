@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { run as tideRun, runs as tideRuns } from './lib/zakov.mjs';
 import { errand, errands } from './lib/vhasia.mjs';
 import { hearing, hearings } from './lib/sihai.mjs';
 import { season as march, seasons } from './lib/banners.mjs';
@@ -43,6 +44,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- zakov                a prize, a run on the tide and three boardings, from one hand of four cards (--seed N tells one)
   npm run playtest -- vhasia               an errand, three challenges and the lists, from one hand of four cards (--seed N tells one)
   npm run playtest -- sihai                a missing name, a court by day and one by night, from one hand of four cards (--seed N tells one)
   npm run playtest -- banners              a Black Banner season laid over any region, from one hand of four cards (--seed N tells one)
@@ -441,6 +443,23 @@ const commands = {
     console.log(`## An errand in Vhasia\n\nPer errand, ${runs} errands each. The first columns use whichever way suits the party. The last three meet every challenge the same way: gorget open, gorgets shut, or by argument.\n`);
     console.log(table(rows.map(t => [t.party, t.way, f(t.sessions), f(t.low), pc(t.virtue), pc(t.clean), pc(t.well), pc(t.tilt), pc(t.war), pc(t.argue)]),
       ['Party', 'Way', 'Sessions', 'Fewest Virtues', 'Victories by Virtue', 'Ends clean', 'Ends well', 'Clean, open', 'Clean, shut', 'Clean, by law']));
+    notes(parties);
+  },
+  zakov() {
+    const parties = chosen('parties', o.party, ['gatewrights', 'four-candles', 'wind-riders', 'monks', 'grayboars', 'crossed-threads', 'red-thread', 'second-copy', 'lamp-readers']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; tideRun(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const count = o.runs === '2000' ? 600 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => {
+      const each = Object.fromEntries(['read', 'swing', 'hold'].map(deck => [deck, tideRuns(p, { deck }, count)]));
+      const [way, best] = Object.entries(each).sort((a, b) => b[1].clean - a[1].clean)[0];
+      return { party: p.name, ...best, way: way === 'read' ? 'a mix' : way, mix: each.read.clean, swing: each.swing.clean, stand: each.hold.clean, dry: tideRuns(p, { deck: way, tide: false }, count).clean };
+    });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## A run in Zakov\n\nPer run, ${count} runs each. The first columns use whichever way suits the party. Then the same party doing one thing at every boarding, and the best way again with no thought for the tide.\n`);
+    console.log(table(rows.map(t => [t.party, t.way, f(t.sessions), f(t.low), f(t.called), pc(t.clean), pc(t.well), pc(t.mix), pc(t.swing), pc(t.stand), pc(t.dry)]),
+      ['Party', 'Way', 'Sessions', 'Fewest ropes', 'Weight called in', 'Ends clean', 'Ends well', 'Clean, a mix', 'Clean, swinging', 'Clean, holding', 'Clean, ignoring the tide']));
     notes(parties);
   },
   narrate() {
