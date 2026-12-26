@@ -14,6 +14,7 @@ npm run playtest -- caravan                    # ten legs on the Way of Silk
 npm run playtest -- wilds                      # an expedition into the Wilds
 npm run playtest -- delve                      # a dungeon, with no map
 npm run playtest -- aeler                      # one hand of cards, one adventure
+npm run playtest -- mistlands                  # one hand of cards, one night
 npm run playtest -- list                           # parties, fights and foes
 npm run playtest -- check                          # have the rules changed under the engine?
 ```
@@ -66,6 +67,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Aeler
 
 `aeler` plays the Worldbook's *Running an Aeler Adventure*: one hand of four cards makes one story in three acts, and any later trouble is a card already on the table. `--seed 5` tells one.
+
+## Mistlands
+
+`mistlands` plays the Worldbook's *Running a Mistlands Night*: one hand of four cards, and a place to hold until dawn. `--seed 27` tells one.
 
 ## Staying current
 

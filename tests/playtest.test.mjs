@@ -12,6 +12,7 @@ import { Fight, fight, openingBeats, scaleFoes } from '../tools/playtest/lib/fig
 import { compare, matchup } from '../tools/playtest/lib/suite.mjs';
 import { CAST, cost, drawCards, scene, trial } from '../tools/playtest/lib/intrigue.mjs';
 import { day } from '../tools/playtest/lib/day.mjs';
+import { night, nights } from '../tools/playtest/lib/mistlands.mjs';
 import { adventure, adventures } from '../tools/playtest/lib/aeler.mjs';
 import { delve, delves } from '../tools/playtest/lib/delve.mjs';
 import { expedition, expeditions } from '../tools/playtest/lib/wilds.mjs';
@@ -252,6 +253,14 @@ test('an Aeler adventure: more dread than fighting, and oil keeps people alive',
   assert.deepEqual(adventure(party, {}, 5), adventure(party, {}, 5));
   const plain = adventures(party, {}, 300), dark = adventures(party, { spare: 0 }, 300);
   assert.ok(plain.fights < 0.3 && dark.taken > plain.taken);
+  assert.ok(plain.moot > 0.5 && plain.moot < 0.9);
+});
+
+test('a Mistlands night: salt keeps names out of the fog', () => {
+  const party = load('parties', 'gatewrights');
+  assert.deepEqual(night(party, {}, 5), night(party, {}, 5));
+  const plain = nights(party, {}, 300), bare = nights(party, { salt: 0 }, 300);
+  assert.ok(bare.marked > plain.marked && plain.fights < 0.3);
   assert.ok(plain.moot > 0.5 && plain.moot < 0.9);
 });
 
