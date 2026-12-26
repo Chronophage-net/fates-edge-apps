@@ -66,7 +66,7 @@ export function drawCards(mode, dv) {
 export function scene(kind, cast, options = {}) {
   const o = { ...DEFAULTS, ...(LEVELS[options.level] || {}), ...options };
   const hearing = kind === 'hearing';
-  const party = cast.map(c => ({ ...c, boons: 1, oblig: 0, used: 0, reads: 0, listen: 0, gaze: 0, fatigue: 0, busy: 0, share: 0, asked: 0 }));
+  const party = cast.map(c => ({ ...c, boons: 1, oblig: c.oblig || 0, used: 0, reads: 0, listen: 0, gaze: 0, fatigue: 0, busy: 0, share: 0, asked: 0 }));
   const s = { won: 0, against: 0, sb: o.storyBeats, levers: hearing ? 1 : 0, setup: 0, tell: 0, slip: false, round: 0, spentSb: 0, blocks: 0, log: [] };
   const speaker = [...party].sort((a, b) => b.presence + b.sway - a.presence - a.sway)[0];
   const say = text => { if (o.log) s.log.push(text); };

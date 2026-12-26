@@ -1,0 +1,161 @@
+{
+  "name": "The First Company",
+  "tier": "I",
+  "budget": 32,
+  "about": "New characters: shield, rogue, Runekeeper and Cantor. Their plans carry them to Tier III.",
+  "characters": [
+    {
+      "name": "Bram",
+      "concept": "Shield-bearer",
+      "attributes": {
+        "body": 3,
+        "wits": 1,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 2,
+        "endurance": 1
+      },
+      "talents": [
+        "Defensive Survival",
+        "Stand Firm",
+        "Iron Skin"
+      ],
+      "weapon": "medium",
+      "armor": "medium",
+      "role": "protector",
+      "plan": [
+        "melee",
+        "body",
+        "Heavy armor",
+        "Conditioning",
+        "endurance",
+        "Weapon Master",
+        "athletics",
+        "athletics",
+        "wits",
+        "endurance",
+        "spirit",
+        "melee",
+        "body",
+        "athletics"
+      ],
+      "shield": true,
+      "gear": {
+        "Heater shield": 2
+      }
+    },
+    {
+      "name": "Nix",
+      "concept": "Knife in the dark",
+      "attributes": {
+        "body": 2,
+        "wits": 3,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "stealth": 1,
+        "melee": 1
+      },
+      "talents": [
+        "Backstab"
+      ],
+      "weapon": "medium",
+      "armor": "light",
+      "role": "rogue",
+      "plan": [
+        "stealth",
+        "melee",
+        "Exploit Opening",
+        "stealth",
+        "wits",
+        "body",
+        "melee",
+        "Shadow Dance",
+        "Iron Skin",
+        "insight",
+        "insight",
+        "melee",
+        "stealth",
+        "wits"
+      ]
+    },
+    {
+      "name": "Oda",
+      "concept": "Runekeeper of the Oath of Flame",
+      "attributes": {
+        "body": 2,
+        "wits": 1,
+        "spirit": 3,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 1,
+        "lore": 1
+      },
+      "talents": [
+        "Familiar",
+        "Codex"
+      ],
+      "weapon": "medium",
+      "armor": "medium",
+      "role": "runekeeper",
+      "plan": [
+        "presence",
+        "melee",
+        "lore",
+        "Radiant Smite",
+        "body",
+        "Heavy armor",
+        "Heater shield",
+        "melee",
+        "spirit",
+        "Defensive Survival",
+        "lore",
+        "presence",
+        "melee"
+      ],
+      "costs": {
+        "Radiant Smite": 4
+      }
+    },
+    {
+      "name": "Corin",
+      "concept": "Cantor",
+      "attributes": {
+        "body": 1,
+        "wits": 1,
+        "spirit": 2,
+        "presence": 3
+      },
+      "skills": {
+        "performance": 1
+      },
+      "talents": [
+        "Cantor's Path"
+      ],
+      "weapon": "none",
+      "armor": "light",
+      "role": "cantor",
+      "plan": [
+        "performance",
+        "body",
+        "craft",
+        "performance",
+        "spirit",
+        "presence",
+        "Steady Voice",
+        "craft",
+        "wits",
+        "sway",
+        "sway",
+        "performance",
+        "insight",
+        "craft",
+        "spirit"
+      ]
+    }
+  ]
+}

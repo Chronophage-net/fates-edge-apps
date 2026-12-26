@@ -9,6 +9,7 @@ npm run playtest -- -p monks -s vessk              # one matchup, with who did t
 npm run playtest -- narrate -p monks -s vessk      # one fight, blow by blow
 npm run playtest -- day                            # four fights on one set of wounds
 npm run playtest -- intrigue                       # an inquiry and a hearing, by build
+npm run playtest -- campaign                   # ten sessions from Tier I
 npm run playtest -- list                           # parties, fights and foes
 npm run playtest -- check                          # have the rules changed under the engine?
 ```
@@ -40,6 +41,12 @@ Fights follow the SRD's *Scaling a Fight to the Party*: tough foes get 2 Resilie
 
 `intrigue` plays two scenes on timers: an inquiry (Secret against Suspicion) and a hearing (Persuasion against Opposition). It compares seven 80 XP builds alone and beside a Face. `lib/intrigue.mjs` lists the calls the books leave to the table, and has options for trying other versions of a rule, such as how clairvoyance uses cards. Its psionics and Rites come from the Docs books, so `check` can't watch them.
 
+## Campaign
+
+`campaign` takes a Tier I party through ten sessions. Each is a talking scene and two fights, and XP, Harm, Obligation and Corruption carry over. `--pace` sets the time between sessions, and `--crown` lets a Crown Spread's timers decide when the climax comes. The party file needs a `plan` on each character: the order they buy things in. `lib/campaign.mjs` lists the calls the books leave to the table.
+
+The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sing="wounds"'` (repeat a Song only for Harm 2 or worse) and `"careful"` (never take the mark that fills the timer).
+
 ## Staying current
 
 These are read from the web client every time, so they follow the rules by themselves:
@@ -61,6 +68,7 @@ Talents that exist only in the Player's Guide have no page in the app, so `check
 
 - **A party:** a JSON file in `parties/`. Copy one. `role` picks the tactics: `striker`, `protector`, `rogue`, `archer`, `support`, `runekeeper`, `wizard`, `summoner` or `cantor`. Give a price in `costs` for any talent the app doesn't list.
 - **Tactics:** `tactics.trip` makes a character Trip tough foes instead of attacking them. `tactics.fist: "open"` keeps a monk with Hard Hands II or III on the open hand. `tactics.snare` uses the hedge-witch's snare.
+- **A plan:** for `campaign`, an ordered list of attributes, skills, gear and talents, each raised or bought once per mention.
 - **A fight:** a JSON file in `scenarios/` with `foes` as bestiary ids and counts. Add `players` if it isn't written for four.
 - **A talent:** add its effect to `lib/fight.mjs` and its name to `lib/talents.mjs`. Until then a run lists it as "not simulated".
 

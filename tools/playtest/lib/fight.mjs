@@ -46,7 +46,7 @@ export class Fight {
     this.topTl = Math.max(...this.foes.map(f => f.tl));
     this.mixed = this.foes.some(f => f.tl !== this.topTl);
     this.sb = (this.o.storyBeats ?? openingBeats(this.o.scale ? this.players : PRINTED_FOR)) + (this.o.banked || 0);
-    this.stats = { spent: 0, falls: 0, damage: {}, uses: {} };
+    this.stats = { spent: 0, falls: 0, overflows: 0, damage: {}, uses: {} };
     this.exchange = 0;
     this.offer = null;
     const captain = this.foes.find(f => f.drownedCaptain);
@@ -84,6 +84,7 @@ export class Fight {
   test(p, pool, steps, dv, extra = {}) {
     const r = roll(pool, steps, dv, { boonFrom: p, ...extra });
     this.bank(r.sb);
+    if (r.sb >= 3) this.stats.overflows++;
     if (r.outcome !== 'hit' && p.sceneBoons < 2) {
       const gain = Math.min(r.outcome === 'miss' ? 2 : 1, 2 - p.sceneBoons);
       p.sceneBoons += gain;
@@ -581,7 +582,8 @@ export class Fight {
   }
 
   play_summoner(p) {
-    const leash = p.spirit + 3; // Greater spirit, Cap 3
+    const cap = p.talents.has('Greater Pactwright') ? 3 : 1;
+    const leash = p.spirit + cap;
     let free = true;
     if (p.leash === null) { p.leash = 0; free = false; if (p.boons) p.boons--; else this.tire(p, 1); this.say(` ${p.name} calls and binds an elemental.`); }
     if (p.leash >= leash - 2 && !p.used.reaffirm) { p.used.reaffirm = true; p.leash -= 2; free = false; this.say(` ${p.name} Reaffirms the pact.`); }
@@ -589,16 +591,20 @@ export class Fight {
       this.followerActed = true;
       p.leash++;
       const f = this.target(p);
-      const r = roll(4, this.steps(p, f), 3);
+      const r = roll(cap + 1, this.steps(p, f), 3);
       this.bank(r.sb);
       this.say(`  The elemental lashes ${f.name}: ${r.outcome}. Leash ${p.leash}/${leash}.`);
-      if (r.outcome === 'hit') this.damage(f, 3, { margin: r.successes - 3, tens: r.tens, magic: true });
+      if (r.outcome === 'hit') this.damage(f, cap, { margin: r.successes - 3, tens: r.tens, magic: true });
     }
     if (free && !this.over) this.swing(p, this.target(p));
   }
 
   play_cantor(p) {
-    const want = this.party.some(q => q.harm) ? 'lay' : this.up.reduce((n, q) => n + q.fatigue, 0) >= 3 ? 'lull' : null;
+    const worst = Math.max(...this.party.map(q => q.harm));
+    let want = worst ? 'lay' : this.up.reduce((n, q) => n + q.fatigue, 0) >= 3 ? 'lull' : null;
+    // tactics.sing: "wounds" repeats a Song only for Harm 2 or worse; "careful" also never takes the mark that fills the timer.
+    const { sing } = p.tactics;
+    if (sing && want && p.songs[want] && (worst < 2 || (sing === 'careful' && p.corruption + 1 >= Math.max(3, p.spirit)))) want = null;
     if (want) {
       if (p.songs[want]) { // repeating a Song marks Corruption
         p.corruption++;
@@ -812,7 +818,7 @@ export class Fight {
     const force = !this.standing.length && !this.gone;
     return {
       outcome: this.settled ? 'talked' : this.gone ? 'escaped' : force ? 'won' : !this.up.length ? 'wiped' : 'stalled',
-      exchanges: this.exchange, falls: this.stats.falls, out: this.party.filter(p => p.harm >= 3).length,
+      exchanges: this.exchange, falls: this.stats.falls, overflows: this.stats.overflows, out: this.party.filter(p => p.harm >= 3).length,
       harm: this.party.reduce((n, p) => n + p.harm, 0), spent: this.stats.spent, carry: Math.min(4, this.sb),
       damage: this.stats.damage, uses: this.stats.uses,
     };

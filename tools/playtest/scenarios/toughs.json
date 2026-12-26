@@ -1,0 +1,8 @@
+{
+  "name": "Two Guards and 2 Bandits",
+  "about": "A fair fight at Tier I.",
+  "foes": {
+    "guard": 2,
+    "bandit": 2
+  }
+}
