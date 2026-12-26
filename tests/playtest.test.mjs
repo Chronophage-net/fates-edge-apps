@@ -12,6 +12,7 @@ import { Fight, fight, openingBeats, scaleFoes } from '../tools/playtest/lib/fig
 import { compare, matchup } from '../tools/playtest/lib/suite.mjs';
 import { CAST, cost, drawCards, scene, trial } from '../tools/playtest/lib/intrigue.mjs';
 import { day } from '../tools/playtest/lib/day.mjs';
+import { adventure, adventures } from '../tools/playtest/lib/aeler.mjs';
 import { delve, delves } from '../tools/playtest/lib/delve.mjs';
 import { expedition, expeditions } from '../tools/playtest/lib/wilds.mjs';
 import { caravan, caravans } from '../tools/playtest/lib/caravan.mjs';
@@ -244,6 +245,14 @@ test('the Wilds: careless parties draw more attention, and full legs find more t
   const polite = expeditions(party, {}, 200), rude = expeditions(party, { respect: false }, 200), quick = expeditions(party, { draw: 'one', sought: true }, 200);
   assert.ok(rude.manifest > polite.manifest && polite.clues > quick.clues);
   assert.ok(polite.found > 0.95 && polite.home > 0.95);
+});
+
+test('an Aeler adventure: more dread than fighting, and oil keeps people alive', () => {
+  const party = load('parties', 'gatewrights');
+  assert.deepEqual(adventure(party, {}, 5), adventure(party, {}, 5));
+  const plain = adventures(party, {}, 300), dark = adventures(party, { spare: 0 }, 300);
+  assert.ok(plain.fights < 0.3 && dark.taken > plain.taken);
+  assert.ok(plain.moot > 0.5 && plain.moot < 0.9);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

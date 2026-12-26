@@ -12,6 +12,7 @@ import { seed } from './lib/rules.mjs';
 import { caravan, caravans, STOPS } from './lib/caravan.mjs';
 import { expedition, expeditions } from './lib/wilds.mjs';
 import { delve, delves } from './lib/delve.mjs';
+import { adventure, adventures } from './lib/aeler.mjs';
 import { season, PACES } from './lib/campaign.mjs';
 import { CAST, LEVELS, scene, trial } from './lib/intrigue.mjs';
 
@@ -27,6 +28,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- caravan              ten legs on the Way of Silk: scrip, supplies and a Patron's favors (--seed N tells one)
   npm run playtest -- wilds                an expedition into the Wilds, by the full leg and the quick one (--seed N tells one)
   npm run playtest -- delve                down to a dungeon's Heart and out, by lamplight or in foul air (--seed N tells one)
+  npm run playtest -- aeler                an adventure under an Aeler hold, from one hand of four cards (--seed N tells one)
   npm run playtest -- list                  parties, fights and foes on hand
   npm run playtest -- check                 has the rules text changed since the engine was checked?
 
@@ -283,6 +285,19 @@ const commands = {
     console.log(`## ${party.name}: to the Heart and out\n\nPer delve, ${runs} delves each.\n`);
     console.log(table(ways.map(t => [t.way, f(t.zones), f(t.scenes), f(t.sessions), f(t.fights), f(t.falls), f(t.dark), f(t.stifled), f(t.early), `${Math.round(100 * t.talked)}%`, `${Math.round(100 * t.out)}%`]),
       ['Way', 'Zones', 'Scenes', 'Sessions', 'Fights', 'Falls', 'Zones in the dark', 'Without air', 'Dungeon answers', 'Heart undone without a fight', 'Home']));
+    notes([party]);
+  },
+  aeler() {
+    const [party] = chosen('parties', o.party, ['gatewrights']);
+    tailor([party]);
+    if (o.seed !== undefined) { const log = []; adventure(party, { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const ways = [['Diamond saves the hold', {}], ['Diamond goes to a crown', { choice: 'crown' }], ['No spare flask', { spare: 0 }]].map(([way, set]) => ({ ...adventures(party, set, runs), way }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(ways, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(ways, null, 2)); return; }
+    console.log(`## ${party.name}: under the mountain\n\nPer adventure, ${runs} adventures each.\n`);
+    console.log(table(ways.map(t => [t.way, f(t.scenes), f(t.sessions), f(t.fights), f(t.dark), f(t.knocks), pc(t.harvest), f(t.taken), f(t.left), pc(t.moot)]),
+      ['Way', 'Scenes', 'Sessions', 'Fights', 'Rolls in the dark', 'Knocks', 'Harvest', 'Taken', 'Left below', 'Crowns agree']));
     notes([party]);
   },
   narrate() {
