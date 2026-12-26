@@ -2581,7 +2581,7 @@
     "spellcraft.components.rites.valueValueValueCost1ValueObligation": "🎴 {{value0}}: {{value1}} {{value2}} (Costo: 1 {{value3}}, Obligation +1",
     "spellcraft.components.rites.youDoNotCarryASymbolFor": "Usted no lleva un Símbolo para este patrón.",
     "spellcraft.components.rites.youHavenTLearnedValueYetLearn": "No has aprendido \"{{value0}}\" todavía — aprender primero.",
-    "spellcraft.components.rites.youNeedAFamiliarThiasosToUse": "Necesitas un Familiar (Thiasos) o un Códice para usar el Don del Patrón.",
+    "spellcraft.components.rites.youNeedAFamiliarThiasosToUse": "Necesitas un Familiar (Thiasos) para usar el Don del Patrón.",
     "spellcraft.components.spellbook.add": "➕ Añadir",
     "spellcraft.components.spellbook.addSpell": "➕ Añadir hechizo",
     "spellcraft.components.spellbook.allTags": "Todas las etiquetas",

@@ -2581,7 +2581,7 @@
     "spellcraft.components.rites.valueValueValueCost1ValueObligation": "🎴 {{value0}}: {{value1}}{{value2}} (Cost: 1 {{value3}}, Obligation +1)",
     "spellcraft.components.rites.youDoNotCarryASymbolFor": "You do not carry a Symbol for this patron.",
     "spellcraft.components.rites.youHavenTLearnedValueYetLearn": "You haven't learned \"{{value0}}\" yet — learn it first.",
-    "spellcraft.components.rites.youNeedAFamiliarThiasosToUse": "You need a Familiar (Thiasos) or a Codex to use Patron's Gift.",
+    "spellcraft.components.rites.youNeedAFamiliarThiasosToUse": "You need a Familiar (Thiasos) to use Patron's Gift.",
     "spellcraft.components.spellbook.add": "➕ Add",
     "spellcraft.components.spellbook.addSpell": "➕ Add Spell",
     "spellcraft.components.spellbook.allTags": "All Tags",

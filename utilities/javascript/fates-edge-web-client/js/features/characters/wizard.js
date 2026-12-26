@@ -130,7 +130,7 @@ const STARTING_GEAR = [
 const MAGIC_PATHS = [
     { id: 'none', label: 'No Magic Path', cost: 0, note: 'Attributes and Skills are enough to be effective.' },
     { id: 'hedge-gifts', label: 'Hedge Gifts (Craft of the Hedge, 4 XP)', cost: 4, note: '2 no-roll magical abilities. No resource tracking. Retrain later.' },
-    { id: 'familiar-only', label: 'Familiar Only (Familiar, 2 XP)', cost: 2, note: 'Companion + Patron\'s Gift. Obligation per use. Buy Codex later for full Runekeeper.' },
+    { id: 'familiar-only', label: 'Familiar Only (Familiar, 2 XP)', cost: 2, note: 'Companion + Patron\'s Gift, at no Obligation. Buy Codex later for full Runekeeper.' },
     { id: 'runekeeper', label: 'Runekeeper (Familiar 2 XP + Codex 4 XP)', cost: 6, note: 'Structured rites from a Patron: two Low Rites free, more for 2/4/6 XP. Obligation cost per rite. Reliable but accrues debt.' },
     { id: 'free-caster', label: 'Free Caster (Spellcraft, 6 XP)', cost: 6, note: 'Improvised magic via TAGS. Flexible but risky. Backlash on failure.' },
     { id: 'invoker', label: 'Invoker (a Patron\'s Symbol, 4 XP each)', cost: 0, note: 'Ritual magic via Symbols. Slow but flexible. Crack the Seal for emergencies. Add at least one Symbol below; each is a 4 XP Minor Asset with one Low Rite. Learn more Rites by downtime study, no XP.' },
