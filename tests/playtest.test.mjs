@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { suit, suits } from '../tools/playtest/lib/viterra.mjs';
 import { masque, masques } from '../tools/playtest/lib/ecktoria.mjs';
 import { road as acasian, roads as acasianRuns } from '../tools/playtest/lib/acasia.mjs';
 import { visit as guests, visits as guestRuns } from '../tools/playtest/lib/valewood.mjs';
@@ -390,6 +391,18 @@ test('Ecktoria: rogues cover for each other, and blaming somebody is easy and ne
   assert.ok(read.clean > masques(load('parties', 'gatewrights'), {}, 400).clean + 0.2);
   assert.ok(read.clean > masques(threads, { mend: false }, 400).clean + 0.3);
   assert.ok(blame.well > 0.9 && blame.list < read.list - 2 && blame.clean < 0.05);
+});
+
+test('Viterra: the advocate, the spy, the knight and the Runekeeper all matter', () => {
+  const four = load('parties', 'good-behavior'), [advocate, , knight] = four.characters;
+  assert.deepEqual(suit(four, {}, 9), suit(four, {}, 9));
+  const clean = suits(four, {}, 600).clean;
+  for (const [i, other] of [[0, knight], [1, knight], [2, advocate], [3, knight]]) {
+    const three = structuredClone(four);
+    three.characters[i] = { ...structuredClone(other), name: 'Another' };
+    assert.ok(clean > suits(three, {}, 600).clean + 0.06, four.characters[i].concept);
+  }
+  assert.ok(clean > suits(four, { patron: false }, 600).clean + 0.1);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
