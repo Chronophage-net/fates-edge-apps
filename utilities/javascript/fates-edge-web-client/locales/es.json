@@ -4474,7 +4474,15 @@
     "spellcraft.components.rites.costSecondPatron": "segundo Patrón en esta escena: +1",
     "spellcraft.components.rites.costRivalSymbol": "símbolo rival en tu poder: +1",
     "spellcraft.components.rites.costCrack": "Romper el sello: {{value0}}",
-    "spellcraft.components.rites.compromisedSymbolCannotInvoke": "Un símbolo Comprometido no puede invocar ritos. Restáuralo primero."
+    "spellcraft.components.rites.compromisedSymbolCannotInvoke": "Un símbolo Comprometido no puede invocar ritos. Restáuralo primero.",
+    "spellcraft": {
+      "components": {
+        "summoning": {
+          "gift": "Una cosa que hace bien",
+          "giftHelp": "Acuérdalo con el DJ. Ayuda con un problema, pero no lo resuelve."
+        }
+      }
+    }
   },
   "paperImport": {
     "title": "Importar desde papel",

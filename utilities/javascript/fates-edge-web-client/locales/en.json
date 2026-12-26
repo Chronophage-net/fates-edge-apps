@@ -4474,7 +4474,15 @@
     "spellcraft.components.rites.costSecondPatron": "second Patron this scene: +1",
     "spellcraft.components.rites.costRivalSymbol": "rival Symbol carried: +1",
     "spellcraft.components.rites.costCrack": "Crack the Seal: {{value0}}",
-    "spellcraft.components.rites.compromisedSymbolCannotInvoke": "A Compromised Symbol cannot invoke Rites. Restore it first."
+    "spellcraft.components.rites.compromisedSymbolCannotInvoke": "A Compromised Symbol cannot invoke Rites. Restore it first.",
+    "spellcraft": {
+      "components": {
+        "summoning": {
+          "gift": "One thing it does well",
+          "giftHelp": "Agree this with the GM. It helps with a problem but doesn’t settle one."
+        }
+      }
+    }
   },
   "paperImport": {
     "title": "Import from Paper",
