@@ -249,8 +249,8 @@ const commands = {
     if (o.json) { console.log(JSON.stringify(all, null, 2)); return; }
     const f = x => (x || 0).toFixed(1);
     console.log(`## ${party.name}: ten legs by way of ${STOPS.join(', ')}\n\nPer campaign, ${runs} campaigns each.\n`);
-    console.log(table(all.map(({ patron, total: t }) => [patron, f(t.days), f(t.fights), f(t.lost), f(t.falls), f(t.broke), f(t.flush), f(t.favor), f(t.owed / t.leg * 5.5), f(t.acted), f(t.hungry), f(t.starved), f(t.feuds)]),
-      ['Patron', 'Days', 'Fights', 'Lost', 'Falls', 'Markets left broke', 'Left flush', 'Favors', 'Obligation owed', 'Patron acts', 'Days short of water', 'Days without', 'Feuds due']));
+    console.log(table(all.map(({ patron, total: t }) => [patron, f(t.days), f(t.fights), f(t.lost), f(t.falls), f(t.broke), f(t.flush), f(t.favor), f(t.owed / t.leg * 5.5), f(t.acted), f(t.hungry), f(t.feuds), f(t.exposed), f(t.standing / t.leg * 5.5)]),
+      ['Patron', 'Days', 'Fights', 'Lost', 'Falls', 'Markets left broke', 'Left flush', 'Favors', 'Obligation owed', 'Patron acts', 'Days short of water', 'Feuds due', 'Foreign power acts', 'Standing']));
     notes([party]);
   },
 
