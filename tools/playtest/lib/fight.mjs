@@ -83,7 +83,21 @@ export class Fight {
   // ─── Rolls ─────────────────────────────────────────────────────
   /** A character's roll: banks its Story Beats and pays its Boons. */
   test(p, pool, steps, dv, extra = {}) {
-    const r = roll(pool, steps, dv, { boonFrom: p, ...extra });
+    // A compact party in Near. A hex can also help the witch herself.
+    const { thread, ...options } = extra;
+    const witch = thread && steps < 1 && !p.away && this.up.find(w =>
+      !w.away && w.talents.has('Craft of the Hedge') && w.used.thread !== this.exchange &&
+      (w !== p || thread === 'hex') &&
+      (w.tactics.thread === 'always' || (w.tactics.thread === 'speaker' && extra.argument) || (w.tactics.thread === 'danger' && steps < 0)));
+    if (witch) {
+      witch.used.thread = this.exchange;
+      this.count('Turn the Thread');
+      this.say(thread === 'hex'
+        ? ` ${witch.name} twists the foe's shadow around a finger for ${p.name}.`
+        : ` ${witch.name} knots a strand of red wool for ${p.name}.`);
+    }
+    const r = roll(pool, steps + Number(!!witch), dv, { boonFrom: p, ...options });
+    if (witch) this.bank(1);
     this.bank(r.sb);
     if (r.sb >= 3) this.stats.overflows++;
     if (r.outcome !== 'hit' && p.sceneBoons < 2) {
@@ -167,7 +181,7 @@ export class Fight {
     }
     if (p.stance === 'defend') {
       const pool = p.body + Math.max(p.skills.melee || 0, p.skills.endurance || 0) + (p.shield ? 1 : 0) + (p.talents.has('Defensive Survival') ? 1 : 0) - this.wounded(p);
-      const r = this.test(p, pool, Math.min(2, 1 - p.fatigue + edge), harm);
+      const r = this.test(p, pool, Math.min(2, 1 - p.fatigue + edge), harm, { thread: 'hex' });
       this.say(`   ${p.name} defends: ${r.successes} vs DV ${harm}, ${r.outcome}.`);
       if (r.outcome === 'hit') return undefined;
       this.hurt(p, r.outcome === 'partial' ? halfUp(harm) : harm - (p.talents.has('Stand Firm') ? 1 : 0), { ignoreArmor });
@@ -175,7 +189,7 @@ export class Fight {
     }
     if (p.talents.has('Answering Palm') && !p.closed && p.reaction !== this.exchange) {
       p.reaction = this.exchange;
-      const r = this.test(p, p.body + (p.skills.melee || 0) - this.wounded(p), Math.min(1, -p.fatigue + edge), harm);
+      const r = this.test(p, p.body + (p.skills.melee || 0) - this.wounded(p), Math.min(1, -p.fatigue + edge), harm, { thread: 'hex' });
       this.count('Answering Palm');
       this.say(`   ${p.name}'s Answering Palm: ${r.successes} vs DV ${harm}, ${r.outcome}.`);
       if (r.outcome === 'hit') this.drop(f);
@@ -189,7 +203,7 @@ export class Fight {
 
   protect(guard, p, f, harm, edge) {
     guard.guarding = null;
-    const r = this.test(guard, guard.body + (guard.skills.melee || 0) + (guard.shield ? 1 : 0) - this.wounded(guard), Math.min(1, -guard.fatigue + edge), harm);
+    const r = this.test(guard, guard.body + (guard.skills.melee || 0) + (guard.shield ? 1 : 0) - this.wounded(guard), Math.min(1, -guard.fatigue + edge), harm, { thread: 'hex' });
     this.count('Protect');
     this.say(`   ${guard.name} steps in: ${r.successes} vs DV ${harm}, ${r.outcome}.`);
     if (r.outcome === 'hit') {
@@ -338,7 +352,7 @@ export class Fight {
     p.relay = false;
     const dv = f.exposed ? 2 : 3;
     f.exposed = false;
-    const r = this.test(p, pool, steps, dv, { afterCap: raging ? 2 : 0 });
+    const r = this.test(p, pool, steps, dv, { thread: 'hex', afterCap: raging ? 2 : 0 });
     this.say(` ${p.name} ${label || (p.weapon === 'bow' ? 'shoots at' : unarmed ? 'strikes' : 'swings at')} ${f.name}: [${r.first.join(' ')}]${r.auto ? ` +${r.auto}` : ''} ${r.position}, ${r.successes} vs DV ${dv}, ${r.outcome}.`);
     if (r.outcome !== 'hit') { p.failed = { f, outcome: r.outcome }; return r; }
     let total = (harm ?? (unarmed ? this.fist(p) : { light: 1, medium: 2, bow: 2, heavy: 3 }[p.weapon] || 1)) + (raging ? 1 : 0);
@@ -376,12 +390,18 @@ export class Fight {
 
   // ─── The exchange ──────────────────────────────────────────────
   run() {
-    if (this.o.talk) this.openOffer();
+    if (this.clock) this.say(' Vessk wants the ferry loose. At eight ticks it leaves with whoever is aboard.');
+    if (this.clock && this.o.parley === 'offer') {
+      this.parleyOpen = true;
+      this.openOffer();
+      this.say(' The party brings a signed release for the ferry. They ask for time to get everyone ashore first.');
+    } else if (this.o.talk) this.openOffer();
     while (!this.over && this.exchange < MAX_EXCHANGES) {
       this.exchange++;
       this.say(`Exchange ${this.exchange}`);
       this.followerActed = false;
       this.linesHeld = false;
+      this.linesTried = false;
       this.clockPushed = false;
       this.rolled = 0;
       for (const f of this.foes) { f.acts = 0; f.followsUp = null; if (f.slipped) f.slipped--; if (!f.slipped) f.exposed = false; }
@@ -390,7 +410,8 @@ export class Fight {
         if (p.harm >= 3) continue;
         if (this.parleyOpen) { this.parley(); break; }
         this.turn(p);
-        if (!this.parleyOpen) this.gmSpends();
+        if (this.parleyOpen) break; // begin talks next exchange, with fresh actions
+        this.gmSpends();
         if (this.o.terms && !this.over && this.up.length === 1 && this.players > 1) { this.yielded = true; this.say(`  They offer ${this.up[0].name} terms.`); }
       }
       this.endExchange();
@@ -446,7 +467,7 @@ export class Fight {
     if (this.offer && this.speaker() === p) { this.plead(p); return; }
     const caster = ['cantor', 'runekeeper', 'wizard', 'summoner'].includes(p.role);
     if (p.harm === 2 && !caster && chance(0.5)) { p.stance = 'defend'; this.say(` ${p.name} drops back and Defends.`); return; }
-    if (this.clock && !this.linesHeld && !p.prone && !p.song && this.clock.filled >= this.clock.size - 2 && ['support', 'cantor', 'protector'].includes(p.role)) { this.haulLines(p); return; }
+    if (this.clock && !this.linesTried && !p.prone && !p.song && this.clock.filled >= this.clock.size - 2 && ['support', 'cantor', 'protector'].includes(p.role)) { this.haulLines(p); return; }
     if (this.armed(p) && (p.prone || p.disarmed)) {
       this.count('Turns lost to control');
       this.say(` ${p.name} ${p.disarmed ? 'recovers the weapon' : 'gets up and Defends'}.`);
@@ -474,7 +495,9 @@ export class Fight {
   }
 
   haulLines(p) {
-    const r = this.test(p, Math.max(this.athletics(p), p.wits + (p.skills.craft || 0)) - this.wounded(p), Math.min(1, 1 - p.fatigue), 3);
+    if (this.linesTried) return;
+    this.linesTried = true;
+    const r = this.test(p, Math.max(this.athletics(p), p.wits + (p.skills.craft || 0)) - this.wounded(p), -p.fatigue, 3, { thread: 'bless' });
     if (r.outcome !== 'miss') this.linesHeld = true;
     if (r.outcome === 'hit') this.clock.filled = Math.max([0, this.clock.first, this.clock.last][this.stage()], this.clock.filled - 1);
     this.count('Hold the Lines');
@@ -669,14 +692,16 @@ export class Fight {
 
   argue(p, steps) {
     const o = this.offer;
-    const r = this.test(p, this.sway(p), steps, 3);
+    const knot = this.knot && !this.knot.spent.has(p) && this.knot.owner !== p && !p.away;
+    if (knot) { this.knot.spent.add(p); this.count('Knot of Favor'); }
+    const r = this.test(p, this.sway(p) + Number(!!knot), steps, 3, { thread: 'bless', argument: true });
     o.won += r.outcome === 'hit' ? 2 : r.outcome === 'partial' ? 1 : 0;
     if (Number.isFinite(o.limit)) {
       if (r.outcome === 'miss') o.against++;
       if (r.outcome !== 'hit' && this.pay(1)) o.against++;
     }
     this.say(` ${p.name} argues: ${r.outcome}. Persuasion ${o.won}/${o.need}${Number.isFinite(o.limit) ? `, Opposition ${o.against}/${o.limit}` : ''}.`);
-    if (o.won >= o.need) { this.settled = true; this.say('  They take the offer.'); }
+    if (o.won >= o.need) { this.settled = true; this.say(this.clock && this.o.parley === 'offer' ? '  Everyone goes ashore. Vessk gets the empty ferry.' : '  They take the offer.'); }
     else if (o.against >= o.limit) { this.offer = null; this.parleyOpen = false; this.o.parley = 'refuse'; this.say('  They will not hear it again this scene.'); }
   }
   plead(p) { this.argue(p, Math.min(1, this.o.talkFrom - p.fatigue)); }
@@ -685,13 +710,24 @@ export class Fight {
   parley() {
     this.offer ||= { need: 4, won: 0, against: 0, limit: 4 };
     const speaker = this.speaker();
-    const [helper, ...rest] = this.up.filter(q => q !== speaker);
-    let steps = -speaker.fatigue;
+    const crew = this.up.filter(q => q !== speaker);
+    const witch = !this.knot && crew.find(q => q.tactics.knot && q.talents.has('Craft of the Hedge') && !q.away);
+    if (witch) {
+      this.knot = { owner: witch, spent: new Set() };
+      this.say(` ${witch.name} ties a Knot of Favor for persuasion.`);
+    }
+    const [helper, lineKeeper] = crew.filter(q => q !== witch);
+    let steps = (this.offer.need === 8 ? -1 : 0) - speaker.fatigue;
     if (helper) {
       const best = Math.max(...['insight', 'lore', 'craft', 'stealth'].map(s => helper.wits + (helper.skills[s] || 0)), helper.presence + (helper.skills.performance || 0), helper.body + (helper.skills.athletics || 0));
       if (this.test(helper, best, -helper.fatigue, 2).outcome === 'hit') steps++;
     }
-    if (this.clock) for (const q of rest) if (!this.linesHeld) this.haulLines(q);
+    if (this.clock && lineKeeper) this.haulLines(lineKeeper);
+    if (this.clock && !this.clockPushed && chance(this.o.gm.clockPush) && this.pay(1)) {
+      this.clockPushed = true;
+      this.tick('Vessk eases a line while listening');
+      if (this.over) return;
+    }
     this.argue(speaker, steps);
   }
 

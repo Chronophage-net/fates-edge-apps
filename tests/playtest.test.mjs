@@ -481,3 +481,43 @@ test('a caravan keeps its tracks in bounds, and a Patron makes the road safer', 
   assert.ok(kind.moot > hard.moot && kind.moot < 0.95, 'kindness on the road helps at the moot, and does not settle it');
   assert.ok(caravans(party, { patron: 'favors' }, 150).total.falls < caravans(party, { patron: 'none' }, 150).total.falls);
 });
+
+test('a miss still spends the only Hold the Lines attempt', () => {
+  const f = new Fight(muster(load('parties', 'red-thread')), load('scenarios', 'vessk'));
+  f.test = () => ({ outcome: 'miss' });
+  f.haulLines(f.party[0]);
+  f.haulLines(f.party[1]);
+  assert.equal(f.stats.uses['Hold the Lines'], 1);
+  assert.equal(f.linesHeld, undefined);
+});
+
+test('Thread respects Dominant, one use each exchange and held area Beats', () => {
+  seed(37);
+  const f = new Fight(muster(load('parties', 'red-thread')), load('scenarios', 'vessk'));
+  const [nan, ally] = f.party;
+  nan.tactics.thread = 'always';
+  f.exchange = 1;
+  const check = steps => f.test(ally, 4, steps, 3, { thread: 'bless' });
+  check(1);
+  const before = f.sb;
+  f.held = { sb: 0 };
+  const r = check(-1);
+  assert.equal(r.position, 'controlled');
+  assert.equal(f.held.sb, r.sb + 1);
+  assert.equal(f.sb, before);
+  assert.equal(check(0).position, 'controlled');
+  f.exchange++;
+  assert.equal(check(0).position, 'dominant');
+});
+
+test('early ferry offer uses long clocks, spends on the ferry and ties one persuasion knot', () => {
+  seed(1);
+  const party = muster(load('parties', 'red-thread')), log = [];
+  party[0].tactics.knot = true;
+  party[0].tactics.thread = 'speaker';
+  const result = fight(party, load('scenarios', 'vessk'), { log, parley: 'offer', gm: { clockPush: 1 } });
+  assert.match(log.join('\n'), /Persuasion \d+\/8, Opposition \d+\/6/);
+  assert.ok(log.some(line => line.includes('eases a line')));
+  assert.equal(result.uses['Knot of Favor'], 1);
+  assert.ok(result.uses['Turn the Thread'] > 0);
+});

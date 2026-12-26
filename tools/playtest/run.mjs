@@ -80,8 +80,8 @@ Options
                         change a sheet, e.g. "Tove:weapon=medium" or "Yesk:tactics.snare=true" (repeatable)
       --talk            the party's best speaker makes an offer instead of fighting
       --talk-from N     the speaker's Position steps from Controlled (default 0)
-      --parley accept|refuse
-                        what the party does when Vessk offers to talk
+      --parley accept|refuse|offer
+                        accept after phase one, refuse, or offer Vessk an empty ferry up front
       --sb N            Story Beats the GM opens with (default 2 for each player past three)
       --as-written      don't fit the foes to the number of players
       --pace rush|steady|leisure
@@ -123,7 +123,7 @@ function options() {
   if (o['as-written']) out.scale = false;
   if (o.sb !== undefined) out.storyBeats = whole(o.sb, 'sb', 0);
   if (o.parley) {
-    if (!['accept', 'refuse'].includes(o.parley)) throw new Error('--parley takes accept or refuse.');
+    if (!['accept', 'refuse', 'offer'].includes(o.parley)) throw new Error('--parley takes accept, refuse or offer.');
     out.parley = o.parley;
   }
   return out;

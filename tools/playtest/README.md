@@ -198,3 +198,22 @@ They compare builds and rules. They don't predict a table. Both sides play simpl
 - The GM spends Story Beats as they come, sometimes on a Shove, Disarm or named move, and pays the printed price.
 - With `--talk`, the best speaker spends every turn on one offer that covers the whole group, while the others keep fighting. The timer is 4, 6 or 8 by the highest TL.
 - Not modeled: range bands and cover as positions, Setup, Assist, Aim by anyone but a Called Shot archer, psionics and most Patron Rites in a fight, witchcraft beyond the snare, mounted charges and the grid rules.
+
+## A bargain on the ferry
+
+Run these from the apps repository. Compare the same seeds and check the narration before interpreting the totals.
+
+```bash
+npm run playtest -- narrate -p red-thread -s vessk --parley offer --set Nan:tactics.knot=true --set Nan:tactics.thread=speaker
+npm run playtest -- run -p monks -s vessk --parley accept --set Corvane:tactics.thread=danger
+npm run playtest -- run -p red-thread -s bandits --talk
+```
+
+With `offer`, the party has already secured a signed release for the ferry. Vessk can have it if everyone gets ashore first. Obtaining the release happens offscreen. Use the longer early parley from Desperate. With `accept`, fight through phase one and begin the shorter parley next exchange. The crew holds fire during talks. Vessk can still spend a Beat to advance Cast Loose. Only one character may try Hold the Lines per exchange, even on a miss.
+
+Two optional tactics require Craft of the Hedge.
+
+- `knot=true` uses a nonspeaking witch's first ferry parley action for Knot of Favor. Each other nearby speaker gets one extra die once. The model assumes the knot stays tied.
+- `thread=always` tries the proposed Turn the Thread on the first eligible roll below Dominant. Use `danger` for Desperate rolls, `speaker` for persuasion or omit it to disable. A blessing helps an ally argue or haul. A hex helps a PC attack or defend against a foe, including using Protect. One witch can help once per exchange. Each use gives the GM one extra Beat. The model approximates Near with the fight's away flag and assumes a usable sympathetic link. It skips Setup and area rolls.
+
+The ordinary `--talk` tactic sends the speaker to negotiate while allies keep acting. A settlement can come after bloodshed. Report bargains, force wins, escapes, stalls, wipes and Harm separately. Compare parties within the same scenario. The simulator does not price the release or follow the passengers after landfall.
