@@ -66,6 +66,9 @@ export function spiritsFromBestiary(payload) {
 
 export const spiritCap = tl => Math.max(1, Math.ceil((Number(tl) || 1) / 2));
 
+/** Harm a bound creature deals: its bestiary Harm, up to its Cap. Its Story Beat moves stay with the GM. */
+export const boundHarm = (harm, tl) => Math.min(spiritCap(tl), Math.max(1, Number.parseInt(harm, 10) || 1));
+
 export function summonerProfile(char) {
     const ranks = (char.talents || []).filter(t => hasTalent({ talents: [t] }, 'dual-pactwright')).length;
     const slots = Math.min(Number(char.spirit) || 1, 1 + (ranks || Number(hasTalent(char, 'dual-pactwright'))));

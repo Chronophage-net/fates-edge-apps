@@ -27,7 +27,7 @@
  */
 
 import { loadBestiary as loadSharedBestiary } from '../../encounters/bestiary-registry.js';
-import { summonerProfile, splitFocus, spiritCap, BIND_COSTS, LEASH_TICKS, leashCapacity, classForTl, boonFinesse, spiritsFromBestiary } from '../summoning-rules.js';
+import { summonerProfile, splitFocus, spiritCap, boundHarm, BIND_COSTS, LEASH_TICKS, leashCapacity, classForTl, boonFinesse, spiritsFromBestiary } from '../summoning-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacterData, saveCharacter } from '@features/spellcraft/index.js';
 import { escHtml, generateId, safeParseInt } from '@core/utils.js';
@@ -481,6 +481,8 @@ function renderBestiaryEntry(spirit, char) {
 
 function renderBoundSpirit(spirit, char) {
     const args = callArgs(spirit.id);
+    const giftLabel = i18nText('feature.spellcraft.components.summoning.gift', null, 'One thing it does well');
+    const giftHelp = i18nText('feature.spellcraft.components.summoning.giftHelp', null, 'Agree this with the GM. It helps with a problem but doesn’t settle one.');
     const focus = (char.boundSpirits || []).length > 1 ? `<label>Focus
         <select class="summoner-focus" data-spirit="${escHtml(spirit.id)}">
             <option value="">Outside group</option><option value="primary">Primary</option>
@@ -488,7 +490,9 @@ function renderBoundSpirit(spirit, char) {
             ${summonerProfile(char).link ? '<option value="spared">Spirit Link (+0)</option>' : ''}
         </select></label>` : '';
     return `<div class="panel"><strong>${escHtml(spirit.name)}</strong> · Cap ${spiritCap(spirit.tl)}
-        · Leash ${spirit.currentLeash || 0}/${spirit.leashMax} ${focus}
+        · Harm ${boundHarm(spirit.harm, spirit.tl)} · Leash ${spirit.currentLeash || 0}/${spirit.leashMax} ${focus}
+        <input class="summoner-gift" data-spirit="${escHtml(spirit.id)}" value="${escHtml(spirit.gift || '')}" maxlength="80"
+            aria-label="${escHtml(giftLabel)}" placeholder="${escHtml(giftLabel)}" title="${escHtml(giftHelp)}">
         <button class="btn btn-xs btn-primary" data-call="summonerCommandSpirit" data-args="${args}">Command</button>
         <button class="btn btn-xs btn-secondary" data-call="summonerTickSpiritLeash" data-args="${callArgs(spirit.id, 1)}">+1</button>
         <button class="btn btn-xs btn-secondary" data-call="summonerTickSpiritLeash" data-args="${callArgs(spirit.id, -1)}">−1</button>
@@ -498,7 +502,16 @@ function renderBoundSpirit(spirit, char) {
 }
 
 function attachSummoningEvents(el) {
-    for (const input of el.querySelectorAll('input, select[id$="-filter"]')) {
+    for (const input of el.querySelectorAll('.summoner-gift')) {
+        input.onchange = () => {
+            const char = getCharacterData();
+            const spirit = char?.boundSpirits?.find(s => s.id === input.dataset.spirit);
+            if (!spirit) return;
+            spirit.gift = input.value.trim();
+            saveCharacter({ boundSpirits: char.boundSpirits });
+        };
+    }
+    for (const input of el.querySelectorAll('input:not(.summoner-gift), select[id$="-filter"]')) {
         input.onchange = () => {
             const key = input.id.replace(/-(\w+)-filter$/, '-filter-$1');
             sessionStorage.setItem('fates-edge-' + key, input.value);
@@ -610,6 +623,8 @@ window.summonerBindFromBestiaryWithCost = async function(bestiaryId, cost) {
         nature: spiritData.nature || 'Unknown',
         services: spiritData.services || [],
         price: spiritData.price || 'None',
+        harm: boundHarm(spiritData.harm, tl),
+        gift: '',
         lore: spiritData.lore || '',
         tl,
         leashMax: leashCapacity(char.spirit, tl),
@@ -829,7 +844,7 @@ window.summonerCommandSpirit = function(spiritId) {
     const spirit = char.boundSpirits.find(s => s.id === spiritId);
     if (!spirit) return showToast(i18nText("feature.spellcraft.components.summoning.spiritNotFound", null, "Spirit not found."), 'error');
 
-    const services = (Array.isArray(spirit.services) ? spirit.services : [spirit.services || ""]).join('\n• ');
+    const services = spirit.gift || (Array.isArray(spirit.services) ? spirit.services : [spirit.services || ""]).join('\n• ');
     const command = prompt(
         i18nText("feature.spellcraft.components.summoning.commandValueValueServicesValueEnterYour", {
             value0: spirit.name,
