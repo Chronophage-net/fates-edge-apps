@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- vhasia                     # an errand, three challenges and the lists
 npm run playtest -- sihai                      # a missing name, two courts and a verdict
 npm run playtest -- banners                    # a Black Banner season, laid over any region
 npm run playtest -- oshiira                    # a figure, a counter and first light
@@ -106,6 +107,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Sihai
 
 `sihai` plays the Worldbook's *Hearing a Sihai Case*: a missing name, a court by day, a court by night, and a verdict. It compares `second-copy` with other parties, and copying the papers with hurrying. `--seed 14` tells one.
+
+## Vhasia
+
+`vhasia` plays the Worldbook's *Carrying a Vhasian Errand*: a road, three challenges, and the lists. The Gatewrights are at home here. It compares meeting a challenge with the gorget open, with gorgets shut, and by argument. `--seed 12` tells one. Shield Bearer and War Mounts are not simulated.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 
