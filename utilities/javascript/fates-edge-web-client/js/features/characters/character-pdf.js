@@ -12,6 +12,8 @@ import { autoTable } from 'jspdf-autotable';
 
 import { ALL_SKILLS, HERITAGES, getTierFromXp } from './editor.js';
 import { showToast } from '@components/Toast.js';
+import { totalObligation } from '@core/obligation.js';
+import { corruptionSize } from '@features/spellcraft/cantor-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacterSheetLayouts } from './sheet-layouts.js';
 
@@ -334,7 +336,7 @@ function addRunekeeperPage(doc, c, meta) {
     let b = box(doc, 'Patron and companions', 30, 122, 245, 151);
     [['Patron', displayName(c.patron)], ['Codex', c.codex], ['Thiasos', c.thiasos], ['What the Thiasos wants', ''], ['How we disagree', ''], ['Visible sign', '']].forEach(([label, value], i) => labeledLine(doc, label, value, b.x, b.y + i * 20, b.width, { labelWidth: 92 }));
     b = box(doc, 'Obligation', 30, 280, 245, 112);
-    tracker(doc, 'Current', c.obligation, c.obligationCapacity, b.x, b.y, 10);
+    tracker(doc, 'Current', totalObligation(c), c.obligationCapacity, b.x, b.y, 10);
     labeledLine(doc, 'Capacity', c.obligationCapacity, b.x, b.y + 25, b.width, { labelWidth: 54 });
     labeledLine(doc, 'What is owed now', c.backgroundObligation, b.x, b.y + 45, b.width, { labelWidth: 88 });
     labeledLine(doc, 'What I will not surrender', '', b.x, b.y + 65, b.width, { labelWidth: 117 });
@@ -357,7 +359,7 @@ function addInvokerPage(doc, c, meta) {
         return [displayName(patron), text(symbol?.description), text(c.symbolStates?.[patron] || symbol?.state || 'active')];
     }, 4).slice(0, 5), { rowHeight: 30 });
     let b = box(doc, 'Obligation by Patron', 30, 313, 285, 148);
-    tracker(doc, 'Total', c.obligation, c.obligationCapacity, b.x, b.y, 10);
+    tracker(doc, 'Total', totalObligation(c), c.obligationCapacity, b.x, b.y, 10);
     labeledLine(doc, 'Capacity', c.obligationCapacity, b.x, b.y + 26, b.width, { labelWidth: 55 });
     ['What the claim means', 'Promise nearest to breaking', 'What would answer it', 'Symbol most at risk'].forEach((label, i) => labeledLine(doc, label, '', b.x, b.y + 48 + i * 20, b.width, { labelWidth: 115 }));
     table(doc, 327, 122, 435, [
@@ -376,7 +378,7 @@ function addCantorPage(doc, c, meta) {
     let b = box(doc, 'The voice', 30, 122, 250, 125);
     [['Bound Patron', displayName(c.boundPatron || c.patron)], ['Instrument / tradition', ''], ['What listeners remember', ''], ['The note I fear', ''], ['How the voice has changed', '']].forEach(([label, value], i) => labeledLine(doc, label, value, b.x, b.y + i * 19, b.width, { labelWidth: 105 }));
     b = box(doc, 'Corruption and blooms', 30, 254, 250, 135);
-    tracker(doc, 'Corruption', c.corruption, c.corruptionMax, b.x, b.y, 8);
+    tracker(doc, 'Corruption', c.corruption, corruptionSize(c), b.x, b.y, 8);
     labeledLine(doc, 'Floor / blooms', `${text(c.corruptionTier, 0)} / ${text(c.bloomCount, 0)}`, b.x, b.y + 25, b.width, { labelWidth: 72 });
     ['Last Patron voiced', 'Boon gained', 'Burden carried', 'Permanent mark'].forEach((label, i) => labeledLine(doc, label, '', b.x, b.y + 47 + i * 19, b.width, { labelWidth: 92 }));
     table(doc, 292, 122, 470, [

@@ -34,7 +34,7 @@ describe('travel planner: every clock is a legal clock', () => {
         // A GM reading "suggested clock 6" will use 6. Reading "base clock 6
         // (8 if contested)" gets the book's actual reading, which is the
         // information the averaging destroyed.
-        assert(/base clock \$\{leg\.clockHint\}/.test(SRC),
+        assert(/by the book: \$\{leg\.clockHint\} segments, 8 if contested; the Club/.test(SRC),
             'the leg summary should present clockHint as a base with an escalation');
     });
 });

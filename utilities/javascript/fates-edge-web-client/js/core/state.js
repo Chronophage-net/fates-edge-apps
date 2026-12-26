@@ -13,7 +13,7 @@
 
 import { generateId, getBaseUrl as utilsGetBaseUrl, getStorage, setStorage, removeStorage } from './utils.js';
 import { t as i18nText } from './i18n.js';
-import { stripFreePathTalents } from '../features/spellcraft/path-requirements.js';
+import { stripFreePathTalents, xpOffSheet } from '../features/spellcraft/path-requirements.js';
 
 // ============================================================
 // CONSTANTS
@@ -371,6 +371,8 @@ export function ensureCharacterDefaults(char) {
     if (char.repertoire === undefined) char.repertoire = [];
     // ---- Symbols (Invoker) ----
     if (char.symbols === undefined) char.symbols = [];
+    // ---- XP spent off the sheet (Wonders, upkeep, Rites, Songs) ----
+    if (!Number.isFinite(char.xpOffSheet)) char.xpOffSheet = xpOffSheet(char);
     // (mind→wits / soul→spirit / attributes mirror migration now handled above,
     // in the Attributes section, against the canonical flat fields.)
     return char;

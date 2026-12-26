@@ -1,9 +1,10 @@
 /** Crafting: project-based bench, collection, and Codex. Rules live in both Downtime guides. */
 import { renderWorkshop, renderCollection } from './workshop.js';
-import { projectsFor, createProject, resolveProjectRoll, choosePartial, completeProject, resolveGathering, toggleOwnedAttunement, payItemUpkeep, repairItem, REPAIRS } from './projects.js';
+import { projectsFor, createProject, resolveProjectRoll, choosePartial, completeProject, clearWonderObligation, resolveGathering, toggleOwnedAttunement, payItemUpkeep, repairItem, REPAIRS } from './projects.js';
 import { t as i18nText } from '@core/i18n.js';
 import { vttStore } from '@core/vtt-store.js';
 import { getState, getCharacter, updateCharacter } from '@core/state.js';
+import { totalObligation } from '@core/obligation.js';
 import { generateId } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 import { performRoll } from '@core/dice.js';
@@ -177,7 +178,7 @@ function toggleAttune(char, codex, entryId) {
 function payUpkeep(char, itemId, mode) {
     try {
         const cost = payItemUpkeep(char, itemId, mode);
-        saveCharacter({ xpSpent: char.xpSpent, crafting: char.crafting });
+        saveCharacter({ xpSpent: char.xpSpent, xpOffSheet: char.xpOffSheet, crafting: char.crafting });
         showToast((mode === 'intensive'
             ? i18nText("feature.crafting.upkeepPaidIntensive", { value0: cost }, "Upkeep paid: {{value0}} XP and a downtime scene.")
             : i18nText("feature.crafting.upkeepPaid", { value0: cost }, "Upkeep paid: {{value0}} XP.")), 'success');
@@ -283,7 +284,7 @@ function currentChar() {
 }
 
 function persistBench(char) {
-    saveCharacter({ crafting: char.crafting, xpSpent: char.xpSpent || 0, obligation: char.obligation || 0, boons: char.boons || 0 });
+    saveCharacter({ crafting: char.crafting, xpSpent: char.xpSpent || 0, xpOffSheet: char.xpOffSheet || 0, fatigue: char.fatigue || 0, obligation: char.obligation || 0, boons: char.boons || 0 });
     refreshPanel();
 }
 
@@ -361,7 +362,12 @@ function attachEvents() {
                 }
                 if (action === 'partial-clean') choosePartial(char, project, 'clean');
                 if (action === 'partial-flaw') choosePartial(char, project, 'flaw', card.querySelector('[name="flaw"]').value);
-                if (action === 'finish') completeProject(char, project);
+                if (action === 'finish') {
+                    const fatigue = completeProject(char, project, totalObligation(char));
+                    if (fatigue) showToast(i18nText("feature.crafting.wonderOverCapacity", { value0: fatigue }, "Obligation is over your capacity: +{{value0}} Fatigue. No new Rites until it is reduced."), 'warning');
+                }
+                if (action === 'clear-service') clearWonderObligation(char, 'service');
+                if (action === 'clear-xp') clearWonderObligation(char, 'xp');
                 if (action === 'shelve') project.shelved = true;
                 if (action === 'resume') project.shelved = false;
                 if (action === 'attune') toggleOwnedAttunement(char, item.id);

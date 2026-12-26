@@ -19,6 +19,7 @@
  *   Seal waives this and pays double the listed cost instead). Carrying four
  *   or more Symbols adds 1 to the first ritual each scene. Carrying a rival
  *   Patron's Symbol adds 1 to the first Rite of each rival Patron each scene.
+ *   Calling on a second Patron in the same scene adds 1 to that Patron (SRD 10).
  */
 
 const TIER_RANK = { cantrip: 1, basic: 1, low: 1, standard: 2, advanced: 2, high: 3, epic: 3, master: 3 };
@@ -100,13 +101,14 @@ export function studyResult(outcomeCode) {
  *   priorThisScene   earlier invocations of this Patron this scene
  *   ritualThisScene  whether any Invoker ritual has been performed this scene
  *   symbolCount      Symbols carried
+ *   otherPatronThisScene  whether another Patron was already invoked this scene
  *   rivalCarried     whether a rival Patron's Symbol is carried
  *   crack            Crack the Seal instead of the ritual
  * Returns { obligation, dv, parts }: dv is null for Crack the Seal, and parts
- * lists each charge as { key, amount } with key symbol | repeat | many | rival | crack.
+ * lists each charge as { key, amount } with key symbol | repeat | many | rival | second | crack.
  */
 export function invokerRiteCost({ listedCost = 0, tier, spirit, priorThisScene = 0, ritualThisScene = false,
-                                  symbolCount = 0, rivalCarried = false, crack = false } = {}) {
+                                  symbolCount = 0, rivalCarried = false, otherPatronThisScene = false, crack = false } = {}) {
     const listed = Math.max(0, Number(listedCost) || 0);
     const prior = Math.max(0, Number(priorThisScene) || 0);
     const parts = [];
@@ -123,5 +125,6 @@ export function invokerRiteCost({ listedCost = 0, tier, spirit, priorThisScene =
         if (symbolCount >= 4 && !ritualThisScene) { obligation += 1; parts.push({ key: 'many', amount: 1 }); }
     }
     if (rivalCarried && prior === 0) { obligation += 1; parts.push({ key: 'rival', amount: 1 }); }
+    if (otherPatronThisScene && prior === 0) { obligation += 1; parts.push({ key: 'second', amount: 1 }); }
     return { obligation, dv, parts };
 }

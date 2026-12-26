@@ -127,7 +127,7 @@ export function renderAttunedItem(item) {
                 ` : `
                     <span class="attuned-upkeep-cost">Upkeep: ${upkeepCostFor(item)} XP</span>
                     <button class="btn btn-gold btn-xs" data-pay-upkeep="${escHtml(item.id)}" ${item.paidUpkeepThisDowntime ? 'disabled' : ''}>${item.paidUpkeepThisDowntime ? 'Paid this downtime' : 'Pay XP'}</button>
-                    <button class="btn btn-secondary btn-xs" data-scene-upkeep="${escHtml(item.id)}" ${item.paidUpkeepThisDowntime ? 'disabled' : ''}>1 XP + scene</button>
+                    ${upkeepCostFor(item) > 1 ? `<button class="btn btn-secondary btn-xs" data-scene-upkeep="${escHtml(item.id)}" title="The scene uses one of your two downtime actions" ${item.paidUpkeepThisDowntime ? 'disabled' : ''}>1 XP + scene</button>` : ''}
                 `) : ''}
                 <button class="btn btn-ghost btn-xs attuned-retire" data-retire-item="${escHtml(item.id)}">Release · quiet scene</button>
             </div>

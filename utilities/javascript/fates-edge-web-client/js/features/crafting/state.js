@@ -9,6 +9,8 @@
  * caller's job — see js/features/crafting/index.js's action functions.
  */
 
+import { xpAvailable } from '../spellcraft/path-requirements.js';
+
 // ============================================================
 // CHARACTER-SIDE STATE ACCESSORS
 // ============================================================
@@ -54,7 +56,7 @@ export function addToCraftingLog(char, entry) {
 }
 
 export function availableXp(char) {
-    return (char.totalXp || 0) - (char.xpSpent || 0);
+    return char.totalXp ? xpAvailable(char) : 0;
 }
 
 // ============================================================

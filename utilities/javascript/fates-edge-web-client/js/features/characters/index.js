@@ -39,6 +39,9 @@ import { renderChains } from './talent-chains.js';
  */
 
 import { followerCost } from './creation-rules.js';
+import { xpOffSheet } from '@features/spellcraft/path-requirements.js';
+import { corruptionSize } from '@features/spellcraft/cantor-rules.js';
+import { totalObligation } from '@core/obligation.js';
 import { followerSummary } from './follower-row.js';
 import { heritageSummary } from './heritage-rules.js';
 import { t as i18nText, tn as i18nPlural } from '@core/i18n.js';
@@ -603,7 +606,7 @@ function createCharacterSummary(char) {
     // ─── Cantor: corruption, bound patron, bloom ──────────────────
     if (char.magicPath === 'cantor') {
         const corr = char.corruption || 0;
-        const maxCorr = char.corruptionMax || char.spirit || 1;
+        const maxCorr = corruptionSize(char);
         const tierLabel = getCantorCorruptionTier(corr, maxCorr);
         const blooms = char.bloomCount || 0;
         const bound = char.boundPatron ? `bound to ${escHtml(char.boundPatron)}` : 'unbound';
@@ -1435,13 +1438,14 @@ function calculateXpSpent(char) {
     }
 
     (char.followers || []).forEach(f => { spent += followerCost(f.cap); });
+    spent += xpOffSheet(char);
     
     return spent;
 }
 
 function getObligationInfo(char) {
     const capacity = (char.spirit || 1) + (char.presence || 1);
-    const current = char.obligation || 0;
+    const current = totalObligation(char);
     const overCapacity = current > capacity;
     const doubleCapacity = current > capacity * 2;
     

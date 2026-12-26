@@ -28,7 +28,7 @@ export function characterTracks(c = {}) {
     const pathTrack = {
         runekeeper: ['obligation', Math.max(1, n(c.obligationCapacity) || n(c.spirit) + n(c.presence))],
         invoker: ['obligation', Math.max(1, n(c.obligationCapacity) || n(c.spirit) + n(c.presence))],
-        cantor: ['corruption', Math.max(1, n(c.corruptionMax))],
+        cantor: ['corruption', Math.max(3, n(c.corruptionMax))],
         summoner: ['leash', Math.max(1, n(c.leashCapacity) || n(c.leashMax) || 4)],
         psion: ['mentalStrain', Math.max(1, n(c.mentalStrainMax) || n(c.spirit) || 1)],
     }[path];

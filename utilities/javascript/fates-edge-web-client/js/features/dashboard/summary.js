@@ -34,7 +34,7 @@ export function encountersInPlay(encounters = []) {
 export function obligationRows(state = {}) {
     const ledger = state.patrons?.obligation || {};
     return (state.characters || []).map(c => {
-        const total = Object.values(ledger[c.id] || {}).reduce((s, v) => s + n(v), 0) || n(c.obligation);
+        const total = Object.values(ledger[c.id] || {}).reduce((s, v) => s + n(v), n(c.obligation));
         const capacity = n(c.spirit || 1) + n(c.presence || 1);
         return { id: c.id, name: c.name, total, capacity, over: total > capacity };
     }).filter(r => r.total > 0);

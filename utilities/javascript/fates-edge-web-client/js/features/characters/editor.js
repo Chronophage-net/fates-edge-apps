@@ -58,7 +58,7 @@ function loadCharacterPDF() {
     return pdfModulePromise;
 }
 import { mountCharacterSheetLayouts } from './sheet-layouts.js';
-import { checkPath, planPath } from '@features/spellcraft/path-requirements.js';
+import { checkPath, planPath, xpOffSheet } from '@features/spellcraft/path-requirements.js';
 
 console.log('[Editor] Module loaded');
 
@@ -223,8 +223,7 @@ function getPatronOptions() {
     const appState = getState();
     const cosmicPatrons = appState.patrons?.cosmic || [];
     if (cosmicPatrons.length === 0) {
-        patronOptionsCache = [{ id: '', label: 'None — No Patron' }];
-        return patronOptionsCache;
+        return [{ id: '', label: 'None — No Patron' }]; // not loaded yet; don't cache
     }
     const options = cosmicPatrons.map(p => ({
         id: p.id,
@@ -237,7 +236,10 @@ function getPatronOptions() {
 }
 
 function buildPatronOptionsHTML(selectedId) {
-    const options = getPatronOptions();
+    let options = getPatronOptions();
+    // A Patron this list doesn't know (not loaded, or homebrew) must still be
+    // an option, or saving the sheet would drop it.
+    if (selectedId && !options.some(p => p.id === selectedId)) options = [...options, { id: escHtml(selectedId), label: selectedId }];
     return options.map(p => 
         `<option value="${p.id}" ${selectedId === p.id ? 'selected' : ''}>${escHtml(p.label)}</option>`
     ).join('');
@@ -370,6 +372,8 @@ function calculateTotalXpSpent(c) {
     if (c.followers) {
         c.followers.forEach(f => spent += followerCost(f.cap));
     }
+    // Rites, Songs, Wonders, upkeep: spent, but not priced on this sheet.
+    spent += Number(c.xpOffSheet) || 0;
     return spent;
 }
 
@@ -985,6 +989,7 @@ function recalculateXpBudget() {
             presence: safeParseInt(document.getElementById('ce-presence')?.value, 1),
             skills: {},
             talents: liveChar?.talents || [],
+            xpOffSheet: liveChar ? xpOffSheet(liveChar) : 0,
             assets: readDynamicList('asset'),
             equipment: readDynamicList('equipment'),
             followers: readDynamicList('follower')
@@ -1572,7 +1577,7 @@ function buildEditorHTML(c) {
             <!-- Followers -->
             <div>
                 <h4 style="margin:0.3rem 0;" data-i18n="feature.characters.editor.followers">🧑‍🤝‍🧑 Followers</h4>
-                <div class="field-hint" style="margin-bottom:0.2rem;" data-i18n="feature.characters.editor.capXPEachCap11Cap">Cap² XP each (Cap 1 = 1, Cap 2 = 4, Cap 3 = 9); upkeep each downtime.</div>
+                <div class="field-hint" style="margin-bottom:0.2rem;" data-i18n="feature.characters.editor.capXPEachCap11Cap">Cap² XP each (Cap 1 = 1, Cap 2 = 4, Cap 3 = 9); upkeep each downtime: 1 XP, or a scene and no XP.</div>
                 <div id="ce-follower-limit" class="field-hint" style="margin-bottom:0.2rem;">${followerLimitHTML(c.followers || [], getTierFromXp(c.totalXp || 32))}</div>
                 <div id="ce-follower-list">${(c.followers || []).map((f, i) => dynamicRowHTML('follower', i, f)).join('')}</div>
                 <button class="btn btn-sm btn-secondary" data-editor-add="follower" data-i18n="feature.characters.editor.addFollower">+ Add Follower</button>
@@ -1883,14 +1888,21 @@ export function saveEditor() {
         c.tier = tier;
         c.tierName = tierName;
 
-        c.harm = clamp(n('#ce-harm'), 0, 3);
-        c.fatigue = clamp(n('#ce-fatigue'), 0, c.fatigueMax);
-        c.boons = clamp(n('#ce-boons'), 0, 5);
-        c.obligation = Math.max(0, n('#ce-obligation'));
-        c.corruption = clamp(n('#ce-corruption'), 0, c.corruptionMax);
-        c.corruptionTier = Math.max(0, n('#ce-corruption-tier'));
-        c.leash = Math.max(0, n('#ce-leash'));
-        c.mentalStrain = clamp(n('#ce-mental-strain'), 0, c.mentalStrainMax);
+        // The sheet's tracks and the magic lists below have no fields in this
+        // editor (they live on the character card and in Spellcraft), so a
+        // missing field means "leave it alone", never zero.
+        const track = (sel, current) => (g(sel) ? n(sel) : Number(current) || 0);
+        const list = (type, current, map = rows => rows.map(row => row.name).filter(Boolean)) =>
+            (document.getElementById(`ce-${type}-list`) ? map(readDynamicList(type)) : current || []);
+
+        c.harm = clamp(track('#ce-harm', c.harm), 0, 3);
+        c.fatigue = clamp(track('#ce-fatigue', c.fatigue), 0, c.fatigueMax);
+        c.boons = clamp(track('#ce-boons', c.boons), 0, 5);
+        c.obligation = Math.max(0, track('#ce-obligation', c.obligation));
+        c.corruption = Math.max(0, track('#ce-corruption', c.corruption));
+        c.corruptionTier = Math.max(0, track('#ce-corruption-tier', c.corruptionTier));
+        c.leash = Math.max(0, track('#ce-leash', c.leash));
+        c.mentalStrain = Math.max(0, track('#ce-mental-strain', c.mentalStrain));
         c.vtt = document.getElementById('ce-vtt')?.checked || false;
 
         // ─── Read symbols from DOM (Invoker Symbols section) ──────────
@@ -1898,15 +1910,15 @@ export function saveEditor() {
         c.symbols = symbolRows.map(s => s.patron);
         c.symbolStates = symbolRows.reduce((acc, s) => { acc[s.patron] = s.state || 'active'; return acc; }, {});
 
-        c.rites = readDynamicList('rite').map(row => row.name).filter(Boolean);
-        c.repertoire = readDynamicList('repertoire').map(row => row.name).filter(Boolean);
-        c.hedgeGifts = readDynamicList('hedge-gift').map(row => row.name).filter(Boolean);
-        c.psionicArts = readDynamicList('psionic-art').map(row => row.name).filter(Boolean);
-        c.boundSpirits = readDynamicList('bound-spirit').filter(s => s.name);
-        c.monasticTradition = v('#ce-monastic-tradition');
-        c.breathState = v('#ce-breath-state') || 'entering';
-        c.monkCorruptionTier = Math.max(0, n('#ce-monk-corruption-tier'));
-        c.knownTags = readDynamicList('known-tag').map(row => row.name).filter(Boolean);
+        c.rites = list('rite', c.rites);
+        c.repertoire = list('repertoire', c.repertoire);
+        c.hedgeGifts = list('hedge-gift', c.hedgeGifts);
+        c.psionicArts = list('psionic-art', c.psionicArts);
+        c.boundSpirits = list('bound-spirit', c.boundSpirits, rows => rows.filter(s => s.name));
+        c.monasticTradition = g('#ce-monastic-tradition') ? v('#ce-monastic-tradition') : c.monasticTradition;
+        c.breathState = v('#ce-breath-state') || c.breathState || 'entering';
+        c.monkCorruptionTier = Math.max(0, track('#ce-monk-corruption-tier', c.monkCorruptionTier));
+        c.knownTags = list('known-tag', c.knownTags);
 
         // NOTE: c.talents is intentionally NOT re-read from the DOM here. Talents are
         // now added/edited/removed directly against state (addTalentFromCatalog,
@@ -1963,6 +1975,7 @@ export function saveEditor() {
             }
         }
 
+        c.xpSpent = calculateTotalXpSpent(c);
         updateCharacter(editorState.currentId, c);
         editorState.saved = true;
         closeEditor();

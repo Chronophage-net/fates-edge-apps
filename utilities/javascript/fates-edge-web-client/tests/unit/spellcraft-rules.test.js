@@ -174,15 +174,15 @@ describe('cantor: Songs and the Corruption bloom', () => {
         assertEqual(char.corruption, 0);
         assertEqual(char.bloomCount, 1);
         assertEqual(char.lastSongPatron, 'ikasha');
-        const low = { spirit: 2, corruption: 1, totalXp: 0 };
+        const low = { spirit: 2, corruption: 2, totalXp: 0 }; // minimum size 3
         markCorruption(low, 1);
         assertEqual(low.corruption, 0);
     });
-    it('resets to one mark per Tier above I, up to Spirit - 3', () => {
+    it('resets to one mark for every two Tiers above I, leaving three empty', () => {
         const xp = [0, 60, 120, 200, 300];
         xp.forEach((totalXp, i) => {
             for (let spirit = 1; spirit <= 6; spirit++) {
-                assertEqual(bloomReset({ spirit, totalXp }), Math.max(0, Math.min(i, spirit - 3)), `Tier ${i + 1}, Spirit ${spirit}`);
+                assertEqual(bloomReset({ spirit, totalXp }), Math.max(0, Math.min(Math.floor(i / 2), spirit - 3)), `Tier ${i + 1}, Spirit ${spirit}`);
             }
         });
     });
