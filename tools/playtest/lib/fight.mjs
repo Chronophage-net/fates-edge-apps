@@ -464,6 +464,9 @@ export class Fight {
         return;
       }
     }
+    // tactics.gift: an action to imbue the weapon with the Patron's Gift, +1 Melee for the scene.
+    // "ready" did it before the fight; "paid" also marks 1 Obligation (what the books used to charge).
+    if (p.tactics.gift && p.talents.has('Familiar') && !p.used.gift && this.gifted(p)) return;
     if (p.talents.has('Berserker Rage') && !p.used.rage && this.standing.some(f => f.tl >= TOUGH)) { p.used.rage = true; p.rage = 3; this.say(` ${p.name} rages.`); }
     (this[`play_${p.role}`] || this.play_striker).call(this, p);
   }
@@ -555,17 +558,21 @@ export class Fight {
     this.swing(p, this.target(p));
   }
 
+  /** True when waking the Gift takes this turn. */
+  gifted(p) {
+    const how = p.tactics.gift, cost = String(how).startsWith('paid') ? 1 : 0;
+    if (cost && p.obligation + 3 > p.spirit + p.presence) return false; // keep 2 back for healing
+    const ready = String(how).endsWith('ready');
+    if (!ready && !this.standing.some(f => f.tl >= TOUGH)) return false; // not worth a turn against bandits
+    p.used.gift = true; p.obligation += cost; this.count("Patron's Gift");
+    this.say(` ${p.name}'s weapon wakes with the Patron's Gift.`);
+    return !ready;
+  }
+
   play_runekeeper(p) {
     const cap = p.spirit + p.presence;
     const worst = by(this.party, q => q.harm)[0];
     const big = this.strongest();
-    // tactics.gift: lead with the Patron's Gift (+1 Melee for the scene, 1 Obligation) when a tough foe is
-    // worth it, and keep the last 2 Obligation for healing.
-    if (p.tactics.gift && !p.used.gift && worst.harm < 2 && big.tl >= TOUGH && p.obligation + 3 <= cap) {
-      p.used.gift = true; p.obligation++; this.count("Patron's Gift");
-      this.say(` ${p.name} imbues a blade with the Patron's Gift. Obligation ${p.obligation}/${cap}.`);
-      return;
-    }
     if (worst.harm >= 2 && p.obligation < cap) {
       p.obligation++;
       const r = this.test(p, p.spirit + (p.skills.lore || 0), -p.fatigue, 1);
@@ -573,7 +580,7 @@ export class Fight {
       this.count('Healing');
       this.say(` ${p.name} Lays on Hands: ${worst.name} at Harm ${worst.harm}. Obligation ${p.obligation}/${cap}.`);
     } else if (p.smite) { p.smite = false; this.swing(p, big, { harm: 3, noArmor: true, label: 'brings the Radiant Smite down on' }); }
-    else if (p.talents.has('Radiant Smite') && big.armor >= 2 && this.standing.length <= 2 && p.obligation + (p.tactics.gift ? 5 : 3) <= cap) { p.obligation += 3; p.smite = true; this.say(` ${p.name} readies a pushed Radiant Smite. Obligation ${p.obligation}/${cap}.`); }
+    else if (p.talents.has('Radiant Smite') && big.armor >= 2 && this.standing.length <= 2 && p.obligation + 3 <= cap) { p.obligation += 3; p.smite = true; this.say(` ${p.name} readies a pushed Radiant Smite. Obligation ${p.obligation}/${cap}.`); }
     else this.swing(p, this.target(p));
   }
 
