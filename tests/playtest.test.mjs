@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { run as tideRun, runs as tideRuns } from '../tools/playtest/lib/zakov.mjs';
 import { errand, errands } from '../tools/playtest/lib/vhasia.mjs';
 import { hearing, hearings } from '../tools/playtest/lib/sihai.mjs';
 import { season as march, seasons } from '../tools/playtest/lib/banners.mjs';
@@ -339,6 +340,15 @@ test('Vhasia: fighters can open the gorget, and talkers should argue', () => {
   assert.ok(open.clean > 0.6 && open.down > shut.down + 0.3 && open.virtue > 0.2);
   assert.ok(open.clean > errands(steel, { gorget: 'law' }, 300).clean + 0.2);
   assert.ok(errands(talkers, { gorget: 'law' }, 300).clean > errands(talkers, { gorget: 'open' }, 300).clean + 0.1);
+});
+
+test('Zakov: the tide matters, and nobody should hold every deck', () => {
+  const steel = load('parties', 'gatewrights'), light = load('parties', 'red-thread');
+  assert.deepEqual(tideRun(steel, {}, 21), tideRun(steel, {}, 21));
+  const mix = tideRuns(steel, {}, 300);
+  assert.ok(mix.clean > tideRuns(steel, { deck: 'hold' }, 300).clean + 0.1);
+  assert.ok(mix.clean > tideRuns(steel, { tide: false }, 300).clean + 0.08);
+  assert.ok(tideRuns(light, { deck: 'swing' }, 300).clean > tideRuns(light, { deck: 'hold' }, 300).clean + 0.2);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
