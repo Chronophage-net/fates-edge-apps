@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { suit, suits } from './lib/viterra.mjs';
 import { masque, masques } from './lib/ecktoria.mjs';
 import { road as acasian, roads as acasianRuns } from './lib/acasia.mjs';
 import { visit as guests, visits as guestRuns } from './lib/valewood.mjs';
@@ -48,6 +49,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- viterra              a lawsuit with three stones and friends standing surety, from one hand of four cards (--seed N tells one)
   npm run playtest -- ecktoria             a night in masks with the Vigil taking names, from one hand of four cards (--seed N tells one)
   npm run playtest -- acasia               the same crossroads three times, and the dead who wait there, from one hand of four cards (--seed N tells one)
   npm run playtest -- valewood             guests in a forest that asks what will be returned, from one hand of four cards (--seed N tells one)
@@ -530,6 +532,19 @@ const commands = {
     console.log(`## A Night in Masks\n\nPer night, ${runs} nights each, answering however suits whoever is asked. Then always keeping the mask on, always taking it off, always drawing steel, never covering for each other, and always putting it on somebody else (which never ends clean).\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.masks), pc(t.vigil), pc(t.clean), pc(t.well), pc(t.be), pc(t.truthful), pc(t.steel), pc(t.uncovered), `${pc(t.blame)}, List ${f(t.blameList)}`]),
       ['Party', 'Sessions', 'Still masked', 'Vigil comes', 'Ends clean', 'Ends well', 'Clean, lying', 'Clean, truthful', 'Clean, steel', 'Clean, no cover', 'Well, blaming']));
+    notes(parties);
+  },
+  viterra() {
+    const parties = chosen('parties', o.party, ['good-behavior', 'second-copy', 'even-scale', 'lamp-readers', 'crossed-threads', 'monks', 'wind-riders', 'red-thread', 'grayboars', 'gatewrights', 'green-cord', 'long-stroke', 'four-candles']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; suit(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => ({ party: p.name, ...suits(p, {}, runs), fair: suits(p, { buy: 'never' }, runs).clean, bribed: suits(p, { buy: 'always' }, runs).clean, unspied: suits(p, { spy: false }, runs).clean, unsworn: suits(p, { patron: false }, runs).clean }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## A Suit in Viterra\n\nPer suit, ${runs} suits each, helping a stone along only when they'd likely lose it. Clean is all three stones, no treason, and no bond called. Then always arguing fairly, always helping it along, never finding out what's coming, and with no Patron of the law.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), pc(t.precedent), pc(t.equity), pc(t.force), f(t.called), pc(t.treason), pc(t.clean), pc(t.well), pc(t.fair), pc(t.bribed), pc(t.unspied), pc(t.unsworn)]),
+      ['Party', 'Sessions', 'Precedent', 'Equity', 'Force', 'Bonds called', 'Treason', 'Ends clean', 'Ends well', 'Clean, fair', 'Clean, bought', 'Clean, no spying', 'Clean, no Patron']));
     notes(parties);
   },
   narrate() {

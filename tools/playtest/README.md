@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- viterra                    # a lawsuit, three stones, and friends on a bond
 npm run playtest -- ecktoria                   # a night in masks, and the Vigil taking names
 npm run playtest -- acasia                     # the same crossroads three times, and the dead
 npm run playtest -- valewood                   # guests, six leaves, and what will be returned
@@ -136,6 +137,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Ecktoria
 
 `ecktoria` plays the Worldbook's *A Night in Masks*: an invitation, three rooms, and the unmasking. It compares keeping the mask on, taking it off, drawing steel and putting the blame on somebody else, and shows what covering for each other is worth. `--seed 8` tells one. Heresy, the patricians' factions and what the gift costs later aren't simulated.
+
+## Viterra
+
+`viterra` plays the Worldbook's *A Suit in Viterra*: a claim, three sittings of the court, and the judgment. It compares `good-behavior` with other parties, arguing fairly with helping it along, and shows what spying and a Patron of the law are worth. `--seed 7` tells one. The duel is three quick passes and not a whole fight, and the *Justicar's Judgment* Talents and Rites aren't simulated.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 

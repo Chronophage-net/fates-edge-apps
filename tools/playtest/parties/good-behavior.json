@@ -1,0 +1,12 @@
+{
+  "name": "The Good Behavior",
+  "tier": "II",
+  "budget": 80,
+  "about": "An advocate, a spy, a dawn-knight and a Runekeeper of Mykkiel. Made for a Viterran suit.",
+  "characters": [
+    { "name": "Philippa", "concept": "Advocate", "attributes": { "body": 1, "wits": 3, "spirit": 2, "presence": 4 }, "skills": { "sway": 3, "lore": 3, "insight": 2 }, "talents": ["Silver Tongue"], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Wat", "concept": "Spy", "attributes": { "body": 2, "wits": 4, "spirit": 1, "presence": 2 }, "skills": { "stealth": 3, "deception": 2, "insight": 2, "melee": 1, "craft": 1 }, "talents": ["Exploit Opening"], "weapon": "light", "armor": "light", "role": "rogue" },
+    { "name": "Ser Isolde", "concept": "Dawn-knight", "attributes": { "body": 4, "wits": 2, "spirit": 2, "presence": 1 }, "skills": { "melee": 3, "endurance": 2, "athletics": 1 }, "talents": ["Weapon Master", "Defensive Survival"], "weapon": "medium", "armor": "heavy", "gear": { "Heavy armor": 4 }, "role": "striker" },
+    { "name": "Brother Anselm", "concept": "Runekeeper of Mykkiel", "attributes": { "body": 2, "wits": 2, "spirit": 4, "presence": 2 }, "skills": { "lore": 3, "insight": 2, "melee": 1, "endurance": 1 }, "talents": ["Familiar", "Codex"], "costs": { "Familiar": 2, "Codex": 4 }, "weapon": "medium", "armor": "light", "role": "runekeeper", "patron": "Mykkiel" }
+  ]
+}
