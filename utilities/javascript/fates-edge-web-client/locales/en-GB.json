@@ -1094,8 +1094,7 @@
     "decks.couldNotLoadRegionValueUsingFallback": "⚠️ Could not load region \"{{value0}}\". Using fallback.",
     "decks.creatingTimerFromValueValueSegments": "⏱️ Creating timer from {{value0}} ({{value1}} segments)",
     "decks.crownSpread": "👑 Crown Spread",
-    "decks.crownSpread41Wildcard": "👑 Crown Spread (4+1 wildcard)",
-    "decks.crownSpread4CardsRootCrestCrown": "👑 Crown Spread: 4 cards (Root, Crest, Crown, Left Hand) + 1 wildcard twist. Each card draws from the selected region's deck.",
+    "decks.crownSpread5CardsAndTwist": "👑 Crown Spread: 5 cards (Root, Crest, Crown, Left Hand, Right Hand) + 1 twist card. Each card draws from the selected region's deck.",
     "decks.crownSpreadValue": "👑 Crown Spread: {{value0}}",
     "decks.deckHistoryCleared": "Deck history cleared.",
     "decks.deckIsGMOnly": "Deck is GM‑only",
@@ -1141,7 +1140,7 @@
     "decks.workspace.2SBConsequenceTwist": "2 SB · consequence + twist",
     "decks.workspace.3SBChainOfConsequences": "3 SB · chain of consequences",
     "decks.workspace.chooseARegion": "Choose a region",
-    "decks.workspace.crownSpreadFourPositionsTwist": "Crown Spread · four positions + twist",
+    "decks.workspace.crownSpreadFivePositionsTwist": "Crown Spread · five positions + twist",
     "decks.workspace.currentReading": "Current reading",
     "decks.workspace.deckOfConsequences": "Deck of Consequences",
     "decks.workspace.deckTools": "Deck tools",
@@ -2582,7 +2581,7 @@
     "spellcraft.components.rites.valueValueValueCost1ValueObligation": "🎴 {{value0}}: {{value1}}{{value2}} (Cost: 1 {{value3}}, Obligation +1)",
     "spellcraft.components.rites.youDoNotCarryASymbolFor": "You do not carry a Symbol for this patron.",
     "spellcraft.components.rites.youHavenTLearnedValueYetLearn": "You haven't learned \"{{value0}}\" yet — learn it first.",
-    "spellcraft.components.rites.youNeedAFamiliarThiasosToUse": "You need a Familiar (Thiasos) or a Codex to use Patron's Gift.",
+    "spellcraft.components.rites.youNeedAFamiliarThiasosToUse": "You need a Familiar (Thiasos) to use Patron's Gift.",
     "spellcraft.components.spellbook.add": "➕ Add",
     "spellcraft.components.spellbook.addSpell": "➕ Add Spell",
     "spellcraft.components.spellbook.allTags": "All Tags",
@@ -4475,14 +4474,8 @@
     "spellcraft.components.rites.costRivalSymbol": "rival Symbol carried: +1",
     "spellcraft.components.rites.costCrack": "Crack the Seal: {{value0}}",
     "spellcraft.components.rites.compromisedSymbolCannotInvoke": "A Compromised Symbol cannot invoke Rites. Restore it first.",
-    "spellcraft": {
-      "components": {
-        "summoning": {
-          "gift": "One thing it does well",
-          "giftHelp": "Agree this with the GM. It helps with a problem but doesn’t settle one."
-        }
-      }
-    }
+    "spellcraft.components.summoning.gift": "One thing it does well",
+    "spellcraft.components.summoning.giftHelp": "Agree this with the GM. It helps with a problem but doesn’t settle one."
   },
   "paperImport": {
     "title": "Import from Paper",

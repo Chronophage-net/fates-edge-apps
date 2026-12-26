@@ -1,6 +1,6 @@
 /**
  * Decks feature - Deck of Consequences and Crown Spread
- * Supports single draw, multiple draw, and Crown Spread (4+1 twist).
+ * Supports single draw, multiple draw, and Crown Spread (5 positions + twist).
  * Loads region data dynamically from /data/regions/.
  * Region discovery is done without a manifest.json – we test known slugs.
  *
@@ -124,6 +124,7 @@ const CROWN_POSITIONS = [
     { key: 'crest', label: 'Crest', icon: '🏔️', desc: 'A key faction, patron, or influence that will rise.', interpretive: 'What power is gathering strength? Who or what will demand your attention—and what will they ask of you?' },
     { key: 'crown', label: 'Crown', icon: '👑', desc: 'The climax image or major confrontation.', interpretive: 'What is the shape of the storm that awaits? What must you face, and what will it cost to meet it?' },
     { key: 'left', label: 'Left Hand', icon: '🤝', desc: 'A bond, ally, or relationship that anchors play.', interpretive: 'Who stands with you? What connection will be tested—and what will it take to keep it whole?' },
+    { key: 'right', label: 'Right Hand', icon: '⚔️', desc: 'A rival, betrayer, or challenger who presses the party.', interpretive: 'Who wants you to fail? What would it take to turn them, or stop them?' },
 ];
 
 // ============================================================
@@ -723,25 +724,18 @@ function getAceEffect(region, card) {
     return effects[idx];
 }
 
-function drawOneOfEachSuit() {
+/**
+ * GM Guide, Dealing the Crown Spread: the first Heart, Spade, Club and Diamond fill
+ * Root, Crest, Crown and Left Hand. The next card is the Right Hand, and the one after
+ * is the Twist; either can be any suit, or a joker.
+ */
+function dealCrownSpread() {
     const suits = ['hearts', 'spades', 'clubs', 'diamonds'];
-    const cards = [];
-    if (deck.length < 4) buildDeck();
-    for (const suit of suits) {
-        let index = -1;
-        for (let i = 0; i < deck.length; i++) {
-            if (deck[i].suit === suit && !isJokerCard(deck[i])) {
-                index = i;
-                break;
-            }
-        }
-        if (index === -1) {
-            buildDeck();
-            return drawOneOfEachSuit();
-        }
-        cards.push(deck.splice(index, 1)[0]);
-    }
-    return cards;
+    if (deck.length < 6 || !suits.every(suit => deck.some(c => c.suit === suit && !isJokerCard(c)))) buildDeck();
+    const mainCards = suits.map(suit => deck.splice(deck.findIndex(c => c.suit === suit && !isJokerCard(c)), 1)[0]);
+    mainCards.push(deck.pop());
+    const wildcard = deck.pop();
+    return { mainCards, wildcard, cards: [...mainCards, wildcard] };
 }
 
 // ============================================================
@@ -767,7 +761,8 @@ function interpretCrownCard(card, position, regionData) {
         root: `This is what has been growing beneath the surface—the root of the matter.`,
         crest: `This is what is gathering strength—the rising force you cannot ignore.`,
         crown: `This is the shape of the storm that awaits—the confrontation you must face.`,
-        left: `This is what anchors you—the bond, ally, or resource that will see you through.`
+        left: `This is what anchors you—the bond, ally, or resource that will see you through.`,
+        right: `This is who stands in your way—the rival, betrayer, or challenger.`
     };
     const description = `${positionFraming[position.key]}\n\n${regionMeaning}`;
     return {
@@ -802,7 +797,7 @@ function synthesiseCrownSpread(mainCards, wildcard, regionData) {
         </div>
     `).join('');
 
-    // The fifth card is an ordinary draw from the deck. It is NOT guaranteed
+    // The Twist is an ordinary draw from the deck. It is NOT guaranteed
     // to be a Joker, and the display should not pretend otherwise. Derive
     // colour/symbol/rank/suit from the actual card so a Seven of Clubs
     // renders as a Seven of Clubs, not a 🃏.
@@ -870,13 +865,10 @@ function synthesiseCrownSpread(mainCards, wildcard, regionData) {
     `;
 
     let synthesis = `The Crown Spread reveals a story of tension and consequence.\n\n`;
-    synthesis += `🌱 Root: ${positionCards[0].regionMeaning || positionCards[0].description}\n\n`;
-    synthesis += `🏔️ Crest: ${positionCards[1].regionMeaning || positionCards[1].description}\n\n`;
-    synthesis += `👑 Crown: ${positionCards[2].regionMeaning || positionCards[2].description}\n\n`;
-    synthesis += `🤝 Left Hand: ${positionCards[3].regionMeaning || positionCards[3].description}\n\n`;
+    for (const p of positionCards) synthesis += `${p.position.icon} ${p.position.label}: ${p.regionMeaning || p.description}\n\n`;
     synthesis += `${wildcardMeaning}`;
 
-    const timer = getTimerFromClubCard(mainCards.find(card => card.suit === 'clubs'));
+    const timer = getTimerFromClubCard(mainCards[2]); // the Crown is always a Club
 
     if (timer) {
         synthesis += `\n\n⏱️ The Club (${timer.card}) sets a timer of ${timer.segments} segments—a pressure that will build until it breaks.`;
@@ -1175,7 +1167,7 @@ function updateSpreadDescription() {
     const descEl = document.getElementById('spread-description');
     if (!descEl) return;
     if (type === 'crown') {
-        descEl.textContent = i18nText("feature.decks.crownSpread4CardsRootCrestCrown", null, "👑 Crown Spread: 4 cards (Root, Crest, Crown, Left Hand) + 1 twist card. Each card draws from the selected region's deck.");
+        descEl.textContent = i18nText("feature.decks.crownSpread5CardsAndTwist", null, "👑 Crown Spread: 5 cards (Root, Crest, Crown, Left Hand, Right Hand) + 1 twist card. Each card draws from the selected region's deck.");
     } else if (type === '2') {
         descEl.textContent = i18nText("feature.decks.twoDrawsAComplicationWithAnAdditional", null, "Two draws: a complication with an additional twist.");
     } else if (type === '3') {
@@ -1220,14 +1212,11 @@ async function performConsequenceDraw() {
 
     if (type === 'crown') {
         isCrown = true;
-        if (deck.length < 5) {
+        if (deck.length < 6) {
             showToast(i18nText("feature.decks.deckRunningLowReshuffling", null, "Deck running low! Reshuffling..."), 'warning');
             buildDeck();
         }
-        const mainCards = drawOneOfEachSuit();
-        if (deck.length === 0) buildDeck();
-        const wildcard = deck.pop();
-        cards = [...mainCards, wildcard];
+        ({ cards } = dealCrownSpread());
     } else {
         const count = parseInt(type, 10) || 1;
         if (deck.length < count) {
@@ -1254,8 +1243,8 @@ async function performConsequenceDraw() {
     }
 
     if (isCrown) {
-        const mainCards = cards.slice(0, 4);
-        const wildcard = cards[4];
+        const mainCards = cards.slice(0, 5);
+        const wildcard = cards[5];
         const result = synthesiseCrownSpread(mainCards, wildcard, data);
         synthesis = result.synthesis;
         details = result.details;
@@ -1636,11 +1625,7 @@ export function openCrownSpread() {
         padding: 1rem 0; animation: fadeIn 0.3s ease;
     `;
 
-    if (deck.length < 5) buildDeck();
-    const mainCards = drawOneOfEachSuit();
-    if (deck.length === 0) buildDeck();
-    const wildcard = deck.pop();
-    const cards = [...mainCards, wildcard];
+    const { mainCards, wildcard, cards } = dealCrownSpread();
     updateDeckCount();
 
     const regionName = selectedRegion || 'Acasia';
@@ -1652,7 +1637,7 @@ export function openCrownSpread() {
             logRecordingEvent('crown_spread_modal', `Crown Spread (modal): ${cardNames} | Twist: ${isJokerCard(wildcard) ? 'Joker' : `${wildcard.rankName} of ${wildcard.suitName}`} | Region: ${regionName}`);
         }
 
-        // The fifth card is an ordinary draw and may or may not be a Joker.
+        // The Twist is an ordinary draw and may or may not be a Joker.
         // Derive its real colour / symbol / rank / suit for the modal's
         // display so a Seven of Clubs renders as a Seven of Clubs.
         const _wfIsJoker = isJokerCard(wildcard);
@@ -1698,7 +1683,7 @@ export function openCrownSpread() {
 
                 <div style="background:var(--bg3);border-radius:var(--radius);padding:1rem;border-inline-start:4px solid var(--gold);">
                     ${result.positions.map((p, i) => `
-                        <div style="margin-bottom:0.5rem;padding-bottom:0.5rem;${i < 3 ? 'border-bottom:1px solid var(--border);' : ''}">
+                        <div style="margin-bottom:0.5rem;padding-bottom:0.5rem;${i < 4 ? 'border-bottom:1px solid var(--border);' : ''}">
                             <div style="display:flex;align-items:center;gap:0.5rem;">
                                 <span style="color:${p.isJoker ? 'var(--gold)' : p.color};">${p.position.icon}</span>
                                 <strong style="color:${p.isJoker ? 'var(--gold)' : p.color};">${p.position.label}</strong>
@@ -1955,14 +1940,11 @@ export async function quickCrownSpread(regionName = null) {
     }
     const data = await fetchRegionData(selectedRegion);
     if (!data) return null;
-    if (deck.length < 5) {
+    if (deck.length < 6) {
         showToast(i18nText("feature.decks.deckRunningLowReshuffling", null, "Deck running low! Reshuffling..."), 'warning');
         buildDeck();
     }
-    const mainCards = drawOneOfEachSuit();
-    if (deck.length === 0) buildDeck();
-    const wildcard = deck.pop();
-    const cards = [...mainCards, wildcard];
+    const { mainCards, wildcard, cards } = dealCrownSpread();
     updateDeckCount();
 
     const result = synthesiseCrownSpread(mainCards, wildcard, data);

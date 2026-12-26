@@ -573,16 +573,16 @@ function setupSocketIO(io, appConfig) {
                 if (!r.deck || r.deck.length === 0) r.deck = deck.buildDeck();
                 if (r.deck.length < count) r.deck = deck.buildDeck();
 
-                const drawn = [];
-                for (let i = 0; i < count; i++) {
+                const isCrown = count === 5; // asking for five has always meant a Crown Spread
+                const drawn = isCrown ? deck.dealCrownSpread(r.deck).cards : [];
+                for (let i = 0; !isCrown && i < count; i++) {
                     if (r.deck.length === 0) r.deck = deck.buildDeck();
                     drawn.push(r.deck.pop());
                 }
 
                 const regionData = await deck.loadRegionData(region);
-                const isCrown = count === 5;
                 const synthesis = isCrown
-                    ? deck.synthesiseCrownSpread(drawn.slice(0,4), drawn[4], regionData)
+                    ? deck.synthesiseCrownSpread(drawn.slice(0, 5), drawn[5], regionData)
                     : deck.synthesiseConsequence(drawn, regionData);
 
                 const result = {
@@ -654,14 +654,8 @@ function setupSocketIO(io, appConfig) {
             if (!r) return socket.emit('error', { message: 'Room not found' });
             try {
                 const { region = 'Acasia' } = data || {};
-                if (!r.deck || r.deck.length < 5) r.deck = deck.buildDeck();
-                const cards = [];
-                for (let i = 0; i < 5; i++) {
-                    if (r.deck.length === 0) r.deck = deck.buildDeck();
-                    cards.push(r.deck.pop());
-                }
-                const mainCards = cards.slice(0,4);
-                const wildcard = cards[4];
+                r.deck ||= [];
+                const { cards, mainCards, wildcard } = deck.dealCrownSpread(r.deck);
                 const regionData = await deck.loadRegionData(region);
                 const result = deck.synthesiseCrownSpread(mainCards, wildcard, regionData);
 

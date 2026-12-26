@@ -64,6 +64,7 @@ const CROWN_POSITIONS = [
     { key: 'crest', label: 'Crest', icon: '🏔️', desc: 'A key faction, patron, or influence that will rise.', interpretive: 'What power is gathering strength?' },
     { key: 'crown', label: 'Crown', icon: '👑', desc: 'The climax image or major confrontation.', interpretive: 'What is the shape of the storm that awaits?' },
     { key: 'left', label: 'Left Hand', icon: '🤝', desc: 'A bond, ally, or relationship that anchors play.', interpretive: 'Who stands with you?' },
+    { key: 'right', label: 'Right Hand', icon: '⚔️', desc: 'A rival, betrayer, or challenger who presses the party.', interpretive: 'Who wants you to fail?' },
 ];
 
 const ACE_EFFECTS = {
@@ -357,51 +358,21 @@ function synthesiseCrownSpread(mainCards, wildcard, regionData) {
     const wildcardMeaning = getWildcardMeaning(wildcard, regionData);
 
     let synthesis = `The Crown Spread reveals a story of tension and consequence.\n\n`;
-    synthesis += `🌱 Root: ${positionCards[0].regionMeaning || positionCards[0].description}\n\n`;
-    synthesis += `🏔️ Crest: ${positionCards[1].regionMeaning || positionCards[1].description}\n\n`;
-    synthesis += `👑 Crown: ${positionCards[2].regionMeaning || positionCards[2].description}\n\n`;
-    synthesis += `🤝 Left Hand: ${positionCards[3].regionMeaning || positionCards[3].description}\n\n`;
-    synthesis += `🌟 Wildcard: ${wildcardMeaning}`;
+    for (const p of positionCards) synthesis += `${p.position.icon} ${p.position.label}: ${p.regionMeaning || p.description}\n\n`;
+    synthesis += `🌟 Twist: ${wildcardMeaning}`;
 
-    // Determine highest card for timer
-    const nonWildcards = mainCards.filter(c => !c.isJoker);
-    let highest = null;
-    if (nonWildcards.length > 0) {
-        highest = nonWildcards.reduce((a, b) => {
-            const rankA = POKER_RANK[a.rank] || 0;
-            const rankB = POKER_RANK[b.rank] || 0;
-            if (rankA !== rankB) return rankA > rankB ? a : b;
-            const suitA = SUIT_ORDER[a.suit] || 0;
-            const suitB = SUIT_ORDER[b.suit] || 0;
-            return suitA > suitB ? a : b;
-        });
-    } else {
-        highest = mainCards[0];
-    }
-
+    // The Crown's Club sets the pressure clock, as on a travel leg; no other suit does.
+    const club = mainCards[2]?.suit === 'clubs' ? mainCards[2] : mainCards.find(c => c.suit === 'clubs' && !c.isJoker);
     let timer = null;
-    let timerCard = '';
-    if (highest && !highest.isJoker) {
-        const rankVal = POKER_RANK[highest.rank] || 0;
-        let segments = 4;
-        if (rankVal === 14) segments = 10;
-        else if (rankVal >= 10) segments = 8;
-        else if (rankVal >= 6) segments = 6;
-        else segments = 4;
-        timer = segments;
-        timerCard = `${highest.rankName} of ${highest.suitName}`;
-    } else if (highest) {
-        timer = 4;
-        timerCard = 'Joker (Wildcard)';
-    }
-
-    if (timer) {
-        synthesis += `\n\n⏱️ The highest card (${timerCard}) suggests a timer of ${timer} segments—a pressure that will build until it breaks.`;
+    if (club) {
+        const rankVal = POKER_RANK[club.rank] || 0;
+        timer = rankVal === 14 ? 10 : rankVal >= 11 ? 8 : rankVal >= 6 ? 6 : 4;
+        synthesis += `\n\n⏱️ The Club (${club.rankName} of ${club.suitName}) sets a timer of ${timer} segments—a pressure that will build until it breaks.`;
     }
 
     return {
         synthesis,
-        timer: timer ? { segments: timer, card: timerCard } : null,
+        timer: timer ? { segments: timer, card: `${club.rankName} of ${club.suitName}` } : null,
         positions: positionCards,
         wildcard: wildcardMeaning
     };
@@ -424,7 +395,8 @@ function interpretCrownCard(card, position, regionData) {
         root: `This is what has been growing beneath the surface—the root of the matter.`,
         crest: `This is what is gathering strength—the rising force you cannot ignore.`,
         crown: `This is the shape of the storm that awaits—the confrontation you must face.`,
-        left: `This is what anchors you—the bond, ally, or resource that will see you through.`
+        left: `This is what anchors you—the bond, ally, or resource that will see you through.`,
+        right: `This is who stands in your way—the rival, betrayer, or challenger.`
     };
     const description = `${positionFraming[position.key]}\n\n${regionMeaning}`;
     return {
@@ -464,25 +436,21 @@ function buildDeck(rng = Math.random) {
     return deck;
 }
 
-// ─── Draw one of each suit (for Crown Spread) ──────────────────────
-function drawOneOfEachSuit(deck) {
+// ─── Deal a Crown Spread ────────────────────────────────────────────
+/**
+ * GM Guide: the first Heart, Spade, Club and Diamond fill Root, Crest, Crown and Left
+ * Hand; the next card is the Right Hand and the one after is the Twist, of any suit.
+ * Takes the cards out of `deck` in place, rebuilding it when it can't deal a spread.
+ */
+function dealCrownSpread(deck, rng = Math.random) {
     const suits = ['hearts', 'spades', 'clubs', 'diamonds'];
-    const cards = [];
-    for (const suit of suits) {
-        let index = -1;
-        for (let i = 0; i < deck.length; i++) {
-            if (deck[i].suit === suit && !deck[i].isJoker) {
-                index = i;
-                break;
-            }
-        }
-        if (index === -1) {
-            // Not enough cards; rebuild deck and retry
-            return null;
-        }
-        cards.push(deck.splice(index, 1)[0]);
+    if (deck.length < 6 || !suits.every(suit => deck.some(c => c.suit === suit && !c.isJoker))) {
+        deck.splice(0, deck.length, ...buildDeck(rng));
     }
-    return cards;
+    const mainCards = suits.map(suit => deck.splice(deck.findIndex(c => c.suit === suit && !c.isJoker), 1)[0]);
+    mainCards.push(deck.pop());
+    const wildcard = deck.pop();
+    return { cards: [...mainCards, wildcard], mainCards, wildcard };
 }
 
 // ─── Public API ──────────────────────────────────────────────────────
@@ -526,27 +494,10 @@ function drawCards(deck, count, regionName) {
 }
 
 /**
- * Draw a Crown Spread (5 cards: 4 suits + wildcard).
+ * Draw a Crown Spread (6 cards: one of each suit, the Right Hand and the Twist).
  */
 function drawCrownSpread(deck, regionName) {
-    if (!deck || deck.length < 5) {
-        const newDeck = buildDeck();
-        deck.splice(0, deck.length, ...newDeck);
-    }
-    let mainCards = drawOneOfEachSuit(deck);
-    if (!mainCards) {
-        // If drawOneOfEachSuit fails, rebuild and retry once
-        const newDeck = buildDeck();
-        deck.splice(0, deck.length, ...newDeck);
-        const retry = drawOneOfEachSuit(deck);
-        if (!retry) throw new Error('Failed to draw one of each suit even after rebuild.');
-        mainCards = retry;
-    }
-    if (deck.length === 0) {
-        const newDeck = buildDeck();
-        deck.splice(0, deck.length, ...newDeck);
-    }
-    const wildcard = deck.pop();
+    const { mainCards, wildcard } = dealCrownSpread(deck);
     const regionData = regionName ? loadRegionData(regionName) : null;
     const result = regionData ? synthesiseCrownSpread(mainCards, wildcard, regionData) : {
         synthesis: 'Crown Spread requires a region.',
@@ -584,6 +535,7 @@ module.exports = {
     loadRegionData,
     drawCards,
     drawCrownSpread,
+    dealCrownSpread,
     buildDeck,
     resetDeck,
     shuffleArray,

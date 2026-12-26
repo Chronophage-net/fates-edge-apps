@@ -48,9 +48,9 @@ def run(args, store: DataStore) -> None:
     if args.crown:
         region = args.region or "Acasia"
 
-        drawn = deck_logic.draw_cards(store.deck, 5)
-        main_cards = drawn[:4]
-        wildcard = drawn[4]
+        drawn = deck_logic.deal_crown_spread(store.deck.cards)
+        main_cards = drawn[:5]
+        wildcard = drawn[5]
         region_data = deck_logic.load_region_data(region)
         result = deck_logic.synthesise_crown_spread(main_cards, wildcard, region_data)
 
@@ -65,7 +65,7 @@ def run(args, store: DataStore) -> None:
         print("👑 Crown Spread:")
         for pos in result['positions']:
             print(f"   {pos['icon']} {pos['label']}: {pos['meaning']}")
-        print(f"\n🌟 Wildcard: {result['wildcard']}")
+        print(f"\n🌟 Twist: {result['wildcard']}")
         return
 
     if args.history:

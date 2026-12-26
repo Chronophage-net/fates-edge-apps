@@ -550,16 +550,16 @@ function createApiRouter(appConfig) {
             if (!r.deck || r.deck.length === 0) r.deck = deck.buildDeck(rng);
             if (r.deck.length < count) r.deck = deck.buildDeck(rng);
 
-            const drawn = [];
-            for (let i = 0; i < count; i++) {
+            const isCrown = count === 5; // asking for five has always meant a Crown Spread
+            const drawn = isCrown ? deck.dealCrownSpread(r.deck, rng).cards : [];
+            for (let i = 0; !isCrown && i < count; i++) {
                 if (r.deck.length === 0) r.deck = deck.buildDeck(rng);
                 drawn.push(r.deck.pop());
             }
 
             const regionData = await deck.loadRegionData(region);
-            const isCrown = count === 5;
             const synthesis = isCrown
-                ? deck.synthesiseCrownSpread(drawn.slice(0, 4), drawn[4], regionData, region)
+                ? deck.synthesiseCrownSpread(drawn.slice(0, 5), drawn[5], regionData, region)
                 : deck.synthesiseConsequence(drawn, regionData);
 
             const result = {
@@ -594,15 +594,8 @@ function createApiRouter(appConfig) {
             const r = room.getRoom(req.params.code);
             const { region = 'Acasia' } = req.body;
             const rng = deckRng.getRoomRng(r);
-            if (!r.deck || r.deck.length < 5) r.deck = deck.buildDeck(rng);
-
-            const cards = [];
-            for (let i = 0; i < 5; i++) {
-                if (r.deck.length === 0) r.deck = deck.buildDeck(rng);
-                cards.push(r.deck.pop());
-            }
-            const mainCards = cards.slice(0, 4);
-            const wildcard = cards[4];
+            r.deck ||= [];
+            const { cards, mainCards, wildcard } = deck.dealCrownSpread(r.deck, rng);
 
             const regionData = await deck.loadRegionData(region);
             const result = deck.synthesiseCrownSpread(mainCards, wildcard, regionData, region);

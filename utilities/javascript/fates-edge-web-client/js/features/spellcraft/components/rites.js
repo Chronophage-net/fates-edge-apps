@@ -13,7 +13,7 @@
  * (used by Cantors), while remaining backward‑compatible with older tier
  * names (Basic, Advanced, Master, Epic, Cantrip).
  * 
- * NEW: Patron's Gifts (Imbuement) for Runekeepers with a Familiar (Thiasos) or a Codex,
+ * NEW: Patron's Gifts (Imbuement) for Runekeepers with a Familiar (Thiasos),
  * and Borrowed Grace for Invokers carrying Symbols.
  *
  * ────────────────────────────────────────────────────────────────────────
@@ -245,6 +245,9 @@ function getPatronGift(patronData) {
     return patronData.patrons_gift || null;
 }
 
+/** The Gift costs no Obligation. Malachai's is the only one that can be Pushed, and only the Push does. */
+export const canPushGift = gift => /can be Pushed/i.test(`${gift?.effect || ''} ${gift?.description || ''}`);
+
 // ─── Rite Obligation cost parsing (for Crack the Seal) ──────
 function parseRiteBaseObligationCost(rite) {
     const costStr = safeString(rite?.cost || '');
@@ -313,9 +316,8 @@ function isRiteKnown(char, patronId, riteName) {
 function hasAccessToPatronGifts(char) {
     if (!char) return false;
     if (char.magicPath === 'runekeeper') {
-        // A Familiar alone or a Codex alone grants the Patron's Gift.
-        const talents = char.learnedTalents || [];
-        return talents.includes('familiar') || talents.includes('codex');
+        // A Thiasos is all the Patron's Gift needs; a Codex alone doesn't grant it.
+        return (char.learnedTalents || []).includes('familiar');
     }
     if (char.magicPath === 'invoker') {
         return (char.symbols || []).length > 0;
@@ -592,7 +594,8 @@ function renderPatronGiftsForSinglePatron(char, patronData, path, characterId) {
     const name = safeString(gift.name || 'Patron\'s Gift');
     const description = safeString(gift.description || '');
     const effect = safeString(gift.effect || '');
-    const costDesc = safeString(gift.cost || '+1 Obligation');
+    const pushable = canPushGift(gift);
+    const costDesc = isRunekeeper ? (pushable ? '1 action. Pushed, +1 Obligation' : '1 action') : '1 Boon or 1 Fatigue, and +1 Obligation';
 
     const costOptionsHtml = `
         <option value="boon" data-i18n="feature.spellcraft.components.rites.1Boon">1 Boon</option>
@@ -622,6 +625,7 @@ function renderPatronGiftsForSinglePatron(char, patronData, path, characterId) {
                     <span style="font-size:0.65rem;color:var(--text3);">Cost: ${escHtml(costDesc)}</span>
                     ${isRunekeeper ? `
                         <button class="btn btn-xs btn-primary" data-call="usePatronGift" data-args="${callArgs(String(patronId), String(characterId))}" style="font-size:0.6rem;">Use Gift</button>
+                        ${pushable ? `<button class="btn btn-xs btn-secondary" data-call="usePatronGift" data-args="${callArgs(String(patronId), String(characterId), true)}" style="font-size:0.6rem;">Push it (+1 Obligation)</button>` : ''}
                     ` : `
                         <select id="gift-${patronId}-cost" style="font-size:0.6rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:0.05rem 0.2rem;" ${borrowedGraceUsed ? 'disabled' : ''}>
                             ${costOptionsHtml}
@@ -633,7 +637,7 @@ function renderPatronGiftsForSinglePatron(char, patronData, path, characterId) {
                 </div>
             </div>
             <div style="font-size:0.55rem;color:var(--text3);margin-top:0.1rem;">
-                ${isRunekeeper ? 'Patron\'s Gift is an Imbuement: once per scene, touch an item to gain +1 die to a thematic skill and a special benefit. Needs a Familiar or a Codex. Costs +1 Obligation.' : 'Borrowed Grace: once per scene, spend 1 Boon or 1 Fatigue, mark +1 Obligation, and gain the Symbol\'s Gift effect. Works at −1 die if the Symbol is Compromised. Use "🎬 New Scene" above to reset.'}
+                ${isRunekeeper ? 'Patron\'s Gift is an Imbuement: once per scene, touch an item to gain +1 die to a thematic skill and a special benefit. Needs only a Familiar. Costs no Obligation.' : 'Borrowed Grace: once per scene, spend 1 Boon or 1 Fatigue, mark +1 Obligation, and gain the Symbol\'s Gift effect. Works at −1 die if the Symbol is Compromised. Use "🎬 New Scene" above to reset.'}
             </div>
         </div>
     `;
@@ -968,7 +972,7 @@ function attachRiteToggleEvents(el) {
 // GLOBAL FUNCTIONS: Patron's Gift (Runekeeper) — WITH VTT
 // ============================================================
 
-window.usePatronGift = async function(patronId, characterId) {
+window.usePatronGift = async function(patronId, characterId, push = false) {
     const char = getState().characters?.find(c => c.id === characterId);
     if (!char) {
         showToast(i18nText("feature.spellcraft.components.rites.characterNotFound", null, "Character not found."), 'error');
@@ -979,7 +983,7 @@ window.usePatronGift = async function(patronId, characterId) {
         return;
     }
     if (!hasAccessToPatronGifts(char)) {
-        showToast(i18nText("feature.spellcraft.components.rites.youNeedAFamiliarThiasosToUse", null, "You need a Familiar (Thiasos) or a Codex to use Patron's Gift."), 'error');
+        showToast(i18nText("feature.spellcraft.components.rites.youNeedAFamiliarThiasosToUse", null, "You need a Familiar (Thiasos) to use Patron's Gift."), 'error');
         return;
     }
 
@@ -995,16 +999,19 @@ window.usePatronGift = async function(patronId, characterId) {
         return;
     }
 
-    // Apply cost: +1 Obligation
-    const currentObligation = getPatronObligation(char.id, patronId);
-    setPatronObligation(char.id, patronId, currentObligation + 1);
-    savePatronData();
+    const pushed = push && canPushGift(gift);
+    if (pushed) {
+        setPatronObligation(char.id, patronId, getPatronObligation(char.id, patronId) + 1);
+        savePatronData();
+    }
 
     const name = safeString(gift.name || 'Patron\'s Gift');
     const effect = safeString(gift.effect || 'The item glows with patron\'s favor.');
-    const costDetails = `Obligation +1 (now ${currentObligation + 1})`;
+    const costDetails = pushed ? `Pushed: Obligation +1 (now ${getPatronObligation(char.id, patronId)})` : 'No Obligation';
 
-    showToast(i18nText("feature.spellcraft.components.rites.valueValueObligation1", { value0: name, value1: effect }, "✨ {{value0}}: {{value1}} (Obligation +1)"), 'success');
+    showToast(pushed
+        ? i18nText("feature.spellcraft.components.rites.valueValueObligation1", { value0: name, value1: effect }, "✨ {{value0}}: {{value1}} (Obligation +1)")
+        : `✨ ${name}: ${effect}`, 'success');
 
     // Send VTT card
     const cardHtml = buildGiftCardHtml(
