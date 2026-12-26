@@ -14,6 +14,7 @@
  * - Combat Tracker integration uses tl for default difficulty/HP
  */
 
+import { commonWant } from './common-wants.js';
 import { loadBestiary, SOURCE_LABELS } from './bestiary-registry.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState } from '@core/state.js';
@@ -644,6 +645,8 @@ export function showCreatureDetail(entry, { readOnly = false, gm = !readOnly } =
     for (const [key, label] of [['wants', 'Wants'], ['carries', 'Carries'], ['debt', 'Bound by'], ['timer', 'Timer']]) {
         if (entry[key]) extraHtml += `<p><strong>${label}:</strong> ${escHtml(entry[key])}</p>`;
     }
+    const want = gm && commonWant(entry);
+    if (want) extraHtml += `<p><strong>Often wants:</strong> ${escHtml(want.wants)}. <strong>Offers that fit:</strong> ${escHtml(want.offers)}. <span style="font-size:0.75rem;color:var(--text3);">(${escHtml(want.name)}; make it personal)</span></p>`;
     if (typeof entry.price === 'string' && entry.price && !entry.nature) extraHtml += `<p><strong>Price:</strong> ${escHtml(entry.price)}</p>`;
     if (entry.secret && gm) extraHtml += `<p style="border-inline-start:3px solid var(--red);padding-inline-start:0.5rem;"><strong>GM secret:</strong> ${formatText(entry.secret)}</p>`;
     if (entry.source?.label) extraHtml += `<p style="font-size:0.75rem;color:var(--text3);">Source: ${escHtml(SOURCE_LABELS[entry.source.kind] === entry.source.label ? entry.source.label : `${SOURCE_LABELS[entry.source.kind] || ''} · ${entry.source.label}`)}${entry.origin?.card ? ` · drawn from the ${escHtml(entry.origin.card)}${entry.origin.region ? ` (${escHtml(entry.origin.region)})` : ''}` : ''}</p>`;
