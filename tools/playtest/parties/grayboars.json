@@ -1,0 +1,12 @@
+{
+  "name": "The Grayboars",
+  "tier": "II",
+  "budget": 80,
+  "about": "A shield captain, a Runekeeper of Myrmis, a surgeon and a scout. Made for a Black Banner season.",
+  "characters": [
+    {"name": "Zoya", "concept": "Shield captain", "attributes": {"body": 4, "wits": 2, "spirit": 1, "presence": 2}, "skills": {"melee": 3, "endurance": 1, "sway": 2}, "talents": ["Defensive Survival", "Stand Firm", "Iron Skin", "Shield Bearer"], "weapon": "medium", "armor": "heavy", "shield": true, "gear": {"Heater shield": 2, "Heavy armor": 4}, "role": "protector"},
+    {"name": "Dragan", "concept": "Runekeeper of Myrmis", "attributes": {"body": 4, "wits": 2, "spirit": 3, "presence": 1}, "skills": {"melee": 3, "lore": 2}, "talents": ["Familiar", "Codex", "Iron Skin", "Defensive Survival"], "costs": {"Familiar": 2, "Codex": 4}, "weapon": "heavy", "armor": "medium", "role": "striker", "patron": "Myrmis", "tactics": {"gift": "free"}},
+    {"name": "Mira", "concept": "Surgeon", "attributes": {"body": 2, "wits": 4, "spirit": 2, "presence": 2}, "skills": {"craft": 3, "insight": 2, "ranged": 1, "endurance": 1}, "talents": ["Field Dressing", "Medic's Hand", "Tactical Relay"], "weapon": "bow", "armor": "light", "role": "support"},
+    {"name": "Temur", "concept": "Scout and archer", "attributes": {"body": 3, "wits": 4, "spirit": 1, "presence": 1}, "skills": {"ranged": 3, "stealth": 2, "athletics": 1, "lore": 1}, "talents": ["Spotter's Mark", "Called Shot"], "weapon": "bow", "armor": "light", "role": "archer"}
+  ]
+}
