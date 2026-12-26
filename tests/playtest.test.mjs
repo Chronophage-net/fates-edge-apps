@@ -245,5 +245,7 @@ test('a caravan keeps its tracks in bounds, and a Patron makes the road safer', 
     assert.ok(c.rows.every(r => r.favor <= 1), 'one favor a leg');
   }
   assert.deepEqual(caravan(party, {}, 9), caravan(party, {}, 9));
+  const kind = caravans(party, { story: true }, 300).total, hard = caravans(party, { story: true, kind: false }, 300).total;
+  assert.ok(kind.moot > hard.moot && kind.moot < 0.95, 'kindness on the road helps at the moot, and does not settle it');
   assert.ok(caravans(party, { patron: 'favors' }, 150).total.falls < caravans(party, { patron: 'none' }, 150).total.falls);
 });

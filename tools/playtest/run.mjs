@@ -46,6 +46,7 @@ Options
       --scrip N         caravan: size of the Scrip Timer (default 6)
       --patron none|favors|assets
                         caravan: what the terrestrial Patron gives (default compares all three)
+      --story           caravan: a rival every season and a Council Moot to finish
       --no-rest         no rest between a day's fights
       --save FILE       keep the results as JSON
       --compare FILE    show what moved since a saved run ("baseline" is the one in the repo)
@@ -59,7 +60,7 @@ const { values: o, positionals } = parseArgs({
     runs: { type: 'string', short: 'n', default: '2000' }, swap: { type: 'string', multiple: true, default: [] }, set: { type: 'string', multiple: true, default: [] },
     talk: { type: 'boolean' }, 'talk-from': { type: 'string' }, parley: { type: 'string' }, sb: { type: 'string' }, 'as-written': { type: 'boolean' }, 'no-rest': { type: 'boolean' },
     save: { type: 'string' }, compare: { type: 'string' }, json: { type: 'boolean' }, accept: { type: 'boolean' },
-    scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' },
+    scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' }, story: { type: 'boolean' },
     seed: { type: 'string' }, want: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
@@ -236,7 +237,7 @@ const commands = {
     const [party] = chosen('parties', o.party, ['long-cord']);
     tailor([party]);
     if (o.patron && !['none', 'favors', 'assets'].includes(o.patron)) throw new Error('--patron takes none, favors or assets.');
-    const set = { ...(o.scrip && { scrip: whole(o.scrip, 'scrip', 2) }) };
+    const set = { ...(o.story && { story: true }), ...(o.scrip && { scrip: whole(o.scrip, 'scrip', 2) }) };
     if (o.seed !== undefined) {
       const log = [];
       caravan(party, { ...set, ...(o.patron && { patron: o.patron }), log }, whole(o.seed, 'seed', 1));
@@ -249,8 +250,8 @@ const commands = {
     if (o.json) { console.log(JSON.stringify(all, null, 2)); return; }
     const f = x => (x || 0).toFixed(1);
     console.log(`## ${party.name}: ten legs by way of ${STOPS.join(', ')}\n\nPer campaign, ${runs} campaigns each.\n`);
-    console.log(table(all.map(({ patron, total: t }) => [patron, f(t.days), f(t.fights), f(t.lost), f(t.falls), f(t.broke), f(t.flush), f(t.favor), f(t.owed / t.leg * 5.5), f(t.acted), f(t.hungry), f(t.feuds), f(t.exposed), f(t.standing / t.leg * 5.5)]),
-      ['Patron', 'Days', 'Fights', 'Lost', 'Falls', 'Markets left broke', 'Left flush', 'Favors', 'Obligation owed', 'Patron acts', 'Days short of water', 'Feuds due', 'Foreign power acts', 'Standing']));
+    console.log(table(all.map(({ patron, total: t }) => [patron, f(t.days), f(t.fights), f(t.lost), f(t.falls), f(t.broke), f(t.flush), f(t.favor), f(t.owed / t.leg * 5.5), f(t.acted), f(t.hungry), f(t.feuds), f(t.exposed), f(t.standing / t.leg * 5.5), ...(o.story ? [`${Math.round(100 * t.moot)}%`] : [])]),
+      ['Patron', 'Days', 'Fights', 'Lost', 'Falls', 'Markets left broke', 'Left flush', 'Favors', 'Obligation owed', 'Patron acts', 'Days short of water', 'Feuds due', 'Foreign power acts', 'Standing', ...(o.story ? ['Moot won'] : [])]));
     notes([party]);
   },
 

@@ -50,7 +50,7 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 
 ## Caravan
 
-`caravan` runs a trading party around the Way of Silk twice, on the SRD's travel rules, the caravan sheet, the GM Guide's Scrip Timer and a terrestrial Patron who grants favors and Assets for Obligation. `--seed 27` tells one campaign leg by leg. The Way of Silk, the Scrip Timer and terrestrial Patrons live in the Docs books, so `check` can't watch them. `lib/caravan.mjs` lists the calls the books leave to the table.
+`caravan` runs a trading party around the Way of Silk twice, on the SRD's travel rules, the caravan sheet, the GM Guide's Scrip Timer and a terrestrial Patron who grants favors and Assets for Obligation. `--seed 27` tells one campaign leg by leg, and `--story` adds a rival every season and a Council Moot at the end. The Way of Silk, the Scrip Timer and terrestrial Patrons live in the Docs books, so `check` can't watch them. `lib/caravan.mjs` lists the calls the books leave to the table.
 
 ## Staying current
 

@@ -10,6 +10,7 @@ export const DEFAULTS = {
   storyBeats: null,     // what the GM holds when the fight starts; null follows Scaling a Fight
   scale: true,          // fit the foes to the number of players
   parley: 'refuse',     // 'accept' an offer a boss makes when his first phase ends
+  terms: false,         // when one character is left standing, the foes offer terms and they take them
   talk: false,          // the party opens with an offer instead of only fighting
   talkFrom: 0,          // the speaker's Position steps from Controlled
   gm: { control: 0.15, clockPush: 0.5, wrath: 0.35 },
@@ -76,7 +77,7 @@ export class Fight {
   // ─── Who is still in it ────────────────────────────────────────
   get up() { return this.party.filter(p => p.harm < 3); }
   get standing() { return this.foes.filter(f => f.resilience > 0); }
-  get over() { return !this.up.length || !this.standing.length || this.gone || this.settled; }
+  get over() { return !this.up.length || !this.standing.length || this.gone || this.settled || this.yielded; }
   stage() { const c = this.clock; return !c ? 0 : c.filled >= c.last ? 2 : c.filled >= c.first ? 1 : 0; }
 
   // ─── Rolls ─────────────────────────────────────────────────────
@@ -390,6 +391,7 @@ export class Fight {
         if (this.parleyOpen) { this.parley(); break; }
         this.turn(p);
         if (!this.parleyOpen) this.gmSpends();
+        if (this.o.terms && !this.over && this.up.length === 1 && this.players > 1) { this.yielded = true; this.say(`  They offer ${this.up[0].name} terms.`); }
       }
       this.endExchange();
     }
@@ -831,7 +833,7 @@ export class Fight {
   result() {
     const force = !this.standing.length && !this.gone;
     return {
-      outcome: this.settled ? 'talked' : this.gone ? 'escaped' : force ? 'won' : !this.up.length ? 'wiped' : 'stalled',
+      outcome: this.settled ? 'talked' : this.yielded ? 'yielded' : this.gone ? 'escaped' : force ? 'won' : !this.up.length ? 'wiped' : 'stalled',
       exchanges: this.exchange, falls: this.stats.falls, overflows: this.stats.overflows, out: this.party.filter(p => p.harm >= 3).length,
       harm: this.party.reduce((n, p) => n + p.harm, 0), spent: this.stats.spent, carry: Math.min(4, this.sb),
       damage: this.stats.damage, uses: this.stats.uses,
