@@ -10,6 +10,7 @@ import { day } from './lib/day.mjs';
 import { fight } from './lib/fight.mjs';
 import { seed } from './lib/rules.mjs';
 import { caravan, caravans, STOPS } from './lib/caravan.mjs';
+import { expedition, expeditions } from './lib/wilds.mjs';
 import { season, PACES } from './lib/campaign.mjs';
 import { CAST, LEVELS, scene, trial } from './lib/intrigue.mjs';
 
@@ -23,6 +24,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- intrigue             an inquiry and a hearing: who finds things out, who wins the room
   npm run playtest -- campaign             ten sessions from Tier I, with XP, wounds, Obligation and Corruption carried over
   npm run playtest -- caravan              ten legs on the Way of Silk: scrip, supplies and a Patron's favors (--seed N tells one)
+  npm run playtest -- wilds                an expedition into the Wilds, by the full leg and the quick one (--seed N tells one)
   npm run playtest -- list                  parties, fights and foes on hand
   npm run playtest -- check                 has the rules text changed since the engine was checked?
 
@@ -255,6 +257,19 @@ const commands = {
     notes([party]);
   },
 
+  wilds() {
+    const [party] = chosen('parties', o.party, ['eighth-cairn']);
+    tailor([party]);
+    if (o.seed !== undefined) { const log = []; expedition(party, { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1);
+    const ways = [['full legs', {}], ['full legs, no offerings', { respect: false }], ['quick legs', { draw: 'one', sought: true }]].map(([way, set]) => ({ way, ...expeditions(party, set, runs) }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(ways, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(ways, null, 2)); return; }
+    console.log(`## ${party.name}: to a lost place and home\n\nPer expedition, ${runs} expeditions each.\n`);
+    console.log(table(ways.map(t => [t.way, f(t.legs), f(t.days), f(t.sessions), f(t.scenes / t.legs), f(t.clues), f(t.astray), f(t.hungry + t.starved), f(t.manifest), f(t.fights), f(t.falls), `${Math.round(100 * t.won)}%`]),
+      ['Way', 'Legs', 'Days', 'Sessions', 'Scenes a leg', 'Clues', 'Days lost', 'Days short of supply', 'Land manifests', 'Fights', 'Falls', 'Last fight won']));
+    notes([party]);
+  },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);
     const [scenario] = chosen('scenarios', o.scenario, ['vessk']);

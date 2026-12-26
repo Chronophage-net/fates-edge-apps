@@ -1,0 +1,16 @@
+{
+  "name": "The Eighth Cairn",
+  "tier": "I",
+  "budget": 32,
+  "about": "Wilds rangers: scout, storyteller, shield and forager. Made for the Wilds expedition.",
+  "characters": [
+    { "name": "Brannoch", "concept": "Scout and archer", "attributes": { "body": 2, "wits": 3, "spirit": 1, "presence": 1 }, "skills": { "lore": 1, "ranged": 2, "stealth": 1 }, "talents": [], "weapon": "bow", "armor": "light", "role": "archer",
+      "plan": ["lore", "Spotter's Mark", "stealth", "wits", "ranged", "insight", "Called Shot", "body", "lore", "stealth", "ranged", "wits"] },
+    { "name": "Maren", "concept": "Storyteller", "attributes": { "body": 1, "wits": 2, "spirit": 1, "presence": 3 }, "skills": { "sway": 2, "insight": 1 }, "talents": ["Silver Tongue"], "weapon": "bow", "armor": "light", "role": "support",
+      "plan": ["insight", "ranged", "wits", "ranged", "presence", "sway", "body", "Tactical Relay", "Inspire", "insight", "spirit"] },
+    { "name": "Odd", "concept": "Shield", "attributes": { "body": 3, "wits": 1, "spirit": 1, "presence": 1 }, "skills": { "melee": 2, "endurance": 1 }, "talents": ["Defensive Survival", "Stand Firm", "Iron Skin"], "weapon": "medium", "armor": "medium", "shield": true, "gear": { "Heater shield": 2 }, "role": "protector",
+      "plan": ["melee", "athletics", "body", "endurance", "athletics", "Heavy armor", "Conditioning", "Weapon Master", "melee", "body"] },
+    { "name": "Sefa", "concept": "Forager and healer", "attributes": { "body": 1, "wits": 3, "spirit": 1, "presence": 2 }, "skills": { "craft": 2 }, "talents": ["Field Dressing"], "weapon": "light", "armor": "light", "role": "support",
+      "plan": ["craft", "insight", "melee", "body", "melee", "insight", "Weapon Master", "wits", "body", "Iron Skin", "craft"] }
+  ]
+}
