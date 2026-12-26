@@ -103,7 +103,7 @@ const BOON_SPEND_OPTIONS = [
     'Improve Position by 1 step before a roll',
     'Activate an on-screen Asset (1 Boon)',
     'Power certain Rites or abilities',
-    'Convert to XP: 2 Boons → 1 XP (during downtime, up to 2 XP per session)'
+    'Convert to XP: 2 Boons → 1 XP (during downtime, once per session)'
 ];
 
 const FATIGUE_RULES = 'Each Fatigue step worsens Position: Dominant → Controlled → Desperate. If already Desperate, apply −1 die per Fatigue instead. Taking Harm clears all Fatigue (the "roller-coaster" effect).';

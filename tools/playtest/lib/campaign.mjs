@@ -31,7 +31,7 @@ export const DEFAULTS = {
   marks: 0,       // Corruption a session from Pushes, Resonant Rites and the GM's Story Beats
   upkeep: 'tend', // 'pay' spends 1 XP a holding; 'tend' spends one main action for the lot
 };
-const FIGHTS = {
+export const FIGHTS = {
   1: { warm: ['roadside'], main: ['toughs'], end: ['guards'] },
   2: { warm: ['bandits', 'guards'], main: ['knight', 'beasts', 'wraith'], end: ['knights'] },
   3: { warm: ['bandits', 'knight'], main: ['knights', 'beasts', 'wraith'], end: ['knights'] },
@@ -62,10 +62,10 @@ export function train(c, tier) {
   }
 }
 
-const numeral = t => ['I', 'II', 'III', 'IV', 'V'].indexOf(t) + 1;
+export const numeral = t => ['I', 'II', 'III', 'IV', 'V'].indexOf(t) + 1;
 const symbols = c => c.talents.filter(t => t.startsWith('Symbol:')).length;
 const holdings = c => symbols(c) + (c.followers || []).length;
-const capacity = p => p.spirit + p.presence;
+export const capacity = p => p.spirit + p.presence;
 const hands = p => p.wits + (p.skills.craft || 0);
 
 /** Mark Corruption one segment at a time. Returns the Blooms. */
@@ -89,7 +89,7 @@ function invokerHeals(people, sheets) {
 }
 
 /** A night: full rest, one go at medical care each, and magic up to two levels a patient. */
-function night(people, sheets) {
+export function night(people, sheets) {
   const healed = people.map(() => 0);
   const heal = i => { if (healed[i] < 2 && people[i].harm) { people[i].harm--; healed[i]++; } };
   for (const p of people) p.fatigue = 0;

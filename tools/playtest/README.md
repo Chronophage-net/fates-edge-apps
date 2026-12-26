@@ -10,6 +10,7 @@ npm run playtest -- narrate -p monks -s vessk      # one fight, blow by blow
 npm run playtest -- day                            # four fights on one set of wounds
 npm run playtest -- intrigue                       # an inquiry and a hearing, by build
 npm run playtest -- campaign                   # ten sessions from Tier I
+npm run playtest -- caravan                    # ten legs on the Way of Silk
 npm run playtest -- list                           # parties, fights and foes
 npm run playtest -- check                          # have the rules changed under the engine?
 ```
@@ -46,6 +47,10 @@ Fights follow the SRD's *Scaling a Fight to the Party*: tough foes get 2 Resilie
 `campaign` takes a Tier I party through ten sessions. Each is a talking scene and two fights, and XP, Harm, Obligation and Corruption carry over. `--pace` sets the time between sessions, and `--crown` lets a Crown Spread's timers decide when the climax comes. The party file needs a `plan` on each character: the order they buy things in. `lib/campaign.mjs` lists the calls the books leave to the table.
 
 The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sing="wounds"'` (repeat a Song only for Harm 2 or worse) and `"careful"` (never take the mark that fills the timer).
+
+## Caravan
+
+`caravan` runs a trading party around the Way of Silk twice, on the SRD's travel rules, the caravan sheet, the GM Guide's Scrip Timer and a terrestrial Patron who grants favors and Assets for Obligation. `--seed 7` tells one campaign leg by leg. The Way of Silk, the Scrip Timer and terrestrial Patrons live in the Docs books, so `check` can't watch them. `lib/caravan.mjs` lists the calls the books leave to the table.
 
 ## Staying current
 

@@ -1,0 +1,149 @@
+{
+  "name": "The Long Cord",
+  "tier": "I",
+  "budget": 32,
+  "about": "A caravan's crew: guide, speaker, guard and water-keeper. Made for the caravan campaign.",
+  "characters": [
+    {
+      "name": "Temur",
+      "concept": "Guide and archer",
+      "attributes": {
+        "body": 2,
+        "wits": 3,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "lore": 1,
+        "ranged": 2,
+        "stealth": 1
+      },
+      "talents": [],
+      "weapon": "bow",
+      "armor": "light",
+      "role": "archer",
+      "plan": [
+        "lore",
+        "Spotter's Mark",
+        "ranged",
+        "wits",
+        "stealth",
+        "Called Shot",
+        "body",
+        "lore",
+        "insight",
+        "ranged",
+        "wits"
+      ]
+    },
+    {
+      "name": "Samira",
+      "concept": "Speaker",
+      "attributes": {
+        "body": 1,
+        "wits": 2,
+        "spirit": 1,
+        "presence": 3
+      },
+      "skills": {
+        "sway": 2,
+        "insight": 1
+      },
+      "talents": [
+        "Silver Tongue"
+      ],
+      "weapon": "bow",
+      "armor": "light",
+      "role": "support",
+      "plan": [
+        "insight",
+        "sway",
+        "presence",
+        "ranged",
+        "ranged",
+        "body",
+        "Tactical Relay",
+        "Inspire",
+        "insight",
+        "wits",
+        "spirit",
+        "sway"
+      ]
+    },
+    {
+      "name": "Bashir",
+      "concept": "Caravan guard",
+      "attributes": {
+        "body": 3,
+        "wits": 1,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 2,
+        "endurance": 1
+      },
+      "talents": [
+        "Defensive Survival",
+        "Stand Firm",
+        "Iron Skin"
+      ],
+      "weapon": "medium",
+      "armor": "medium",
+      "role": "protector",
+      "plan": [
+        "melee",
+        "endurance",
+        "body",
+        "Heavy armor",
+        "Conditioning",
+        "Weapon Master",
+        "athletics",
+        "athletics",
+        "wits",
+        "body",
+        "melee"
+      ],
+      "shield": true,
+      "gear": {
+        "Heater shield": 2
+      }
+    },
+    {
+      "name": "Nahid",
+      "concept": "Water-keeper, with a Thiasos of the Traveler",
+      "attributes": {
+        "body": 1,
+        "wits": 3,
+        "spirit": 1,
+        "presence": 2
+      },
+      "skills": {
+        "craft": 2
+      },
+      "talents": [
+        "Field Dressing",
+        "Familiar"
+      ],
+      "weapon": "light",
+      "armor": "light",
+      "role": "support",
+      "plan": [
+        "craft",
+        "melee",
+        "ranged",
+        "body",
+        "melee",
+        "Weapon Master",
+        "body",
+        "Iron Skin",
+        "craft",
+        "wits",
+        "insight",
+        "spirit",
+        "presence"
+      ],
+      "patron": "The Traveler"
+    }
+  ]
+}
