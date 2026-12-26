@@ -14,6 +14,7 @@ import { expedition, expeditions } from './lib/wilds.mjs';
 import { delve, delves } from './lib/delve.mjs';
 import { adventure, adventures } from './lib/aeler.mjs';
 import { night, nights } from './lib/mistlands.mjs';
+import { affair, affairs } from './lib/silkstrand.mjs';
 import { season, PACES } from './lib/campaign.mjs';
 import { CAST, LEVELS, scene, trial } from './lib/intrigue.mjs';
 
@@ -31,6 +32,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- delve                down to a dungeon's Heart and out, by lamplight or in foul air (--seed N tells one)
   npm run playtest -- aeler                an adventure under an Aeler hold, from one hand of four cards (--seed N tells one)
   npm run playtest -- mistlands            one night in the fog, from one hand of four cards (--seed N tells one)
+  npm run playtest -- silkstrand           three nights and a bridge, from one hand of four cards (--seed N tells one)
   npm run playtest -- list                  parties, fights and foes on hand
   npm run playtest -- check                 has the rules text changed since the engine was checked?
 
@@ -314,6 +316,19 @@ const commands = {
     console.log(table(ways.map(t => [t.way, f(t.scenes), f(t.sessions), f(t.fights), f(t.marked), f(t.called), f(t.ninth), (t.taken || 0).toFixed(2), pc(t.early), pc(t.well)]),
       ['Way', 'Scenes', 'Sessions', 'Fights', 'Marked', 'Called', 'Ninth Bell', 'Answered', 'Diamond spent early', 'Ends well']));
     notes([party]);
+  },
+  silkstrand() {
+    const parties = chosen('parties', o.party, ['crossed-threads', 'gatewrights', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; affair(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => ({ party: p.name, ...affairs(p, {}, runs) }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## An affair in Silkstrand\n\nPer affair, ${runs} affairs each.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.bodies), f(t.raids), f(t.threads), f(t.held), pc(t.ragman), pc(t.clean), pc(t.well)]),
+      ['Party', 'Sessions', 'Blood', 'Watch raids', 'Threads owed', 'Threads earned', 'Ragman', 'Ends clean', 'Ends well']));
+    notes(parties);
   },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);

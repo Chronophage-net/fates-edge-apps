@@ -15,6 +15,7 @@ npm run playtest -- wilds                      # an expedition into the Wilds
 npm run playtest -- delve                      # a dungeon, with no map
 npm run playtest -- aeler                      # one hand of cards, one adventure
 npm run playtest -- mistlands                  # one hand of cards, one night
+npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- list                           # parties, fights and foes
 npm run playtest -- check                          # have the rules changed under the engine?
 ```
@@ -71,6 +72,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Mistlands
 
 `mistlands` plays the Worldbook's *Running a Mistlands Night*: one hand of four cards, and a place to hold until dawn. `--seed 27` tells one.
+
+## Silkstrand
+
+`silkstrand` plays the Worldbook's *Running a Silkstrand Affair*: three nights and a bridge. It compares a crew of thieves and talkers (`crossed-threads`) with parties built for fighting. `--seed 7` tells one.
 
 ## Staying current
 
