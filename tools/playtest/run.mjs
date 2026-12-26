@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { drove, droves } from './lib/ubral.mjs';
 import { crossing, crossings } from './lib/vilikari.mjs';
 import { suit, suits } from './lib/viterra.mjs';
 import { masque, masques } from './lib/ecktoria.mjs';
@@ -50,6 +51,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- ubral                twenty-one cows and three nights on the road, from one hand of four cards (--seed N tells one)
   npm run playtest -- vilikari             a load between two laws, with everybody wanting a share, from one hand of four cards (--seed N tells one)
   npm run playtest -- viterra              a lawsuit with three stones and friends standing surety, from one hand of four cards (--seed N tells one)
   npm run playtest -- ecktoria             a night in masks with the Vigil taking names, from one hand of four cards (--seed N tells one)
@@ -560,6 +562,19 @@ const commands = {
     console.log(`## Between the Marble and the Grass\n\nPer crossing, ${runs} crossings each, answering however suits the place and the Dial, with the barbarian and the fox together at the last. Clean is five shares, the Dial within a step of the middle, and nobody's people. Then with no pair, and always the barbarian, always the fox, or always both laws.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.load), f(t.off), pc(t.claimed), pc(t.clean), pc(t.well), pc(t.alone), pc(t.roaring), pc(t.foxing), pc(t.lawful)]),
       ['Party', 'Sessions', 'Shares left', 'Dial off middle', 'Other law comes', 'Ends clean', 'Ends well', 'Clean, no pair', 'Clean, barbarian', 'Clean, fox', 'Clean, both laws']));
+    notes(parties);
+  },
+  ubral() {
+    const parties = chosen('parties', o.party, ['the-drove', 'long-stroke', 'good-behavior', 'second-copy', 'red-thread', 'crossed-threads', 'two-collars', 'four-candles', 'green-cord', 'even-scale', 'lamp-readers', 'grayboars', 'gatewrights', 'monks', 'wind-riders']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; drove(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const t = droves(p, {}, runs), lifted = droves(p, { lift: true }, runs); return { party: p.name, ...t, always: droves(p, { chase: 'always' }, runs).clean, never: droves(p, { chase: 'never' }, runs).clean, liftAwake: lifted.awake }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Twenty-One Cows\n\nPer drove, ${runs} droves each. Clean is all twenty-one, the feud asleep, and none of them somebody else's. Then always going after the reivers, never going after them, and how often the feud wakes if they take the herd on the next hill.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), Math.round(t.herd * 3), f(t.gifts), pc(t.awake), pc(t.clean), pc(t.well), pc(t.always), pc(t.never), pc(t.liftAwake)]),
+      ['Party', 'Sessions', 'Cows at the end', 'Good tables', 'Feud wakes', 'Ends clean', 'Ends well', 'Clean, always chasing', 'Clean, never chasing', 'Feud wakes, lifting']));
     notes(parties);
   },
   narrate() {

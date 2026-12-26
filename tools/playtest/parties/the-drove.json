@@ -1,0 +1,12 @@
+{
+  "name": "The Drove",
+  "tier": "II",
+  "budget": 80,
+  "about": "A drover, a shield from Khaz-Vurim, an oath-singer and a cairn-keeper. Made for Ubral.",
+  "characters": [
+    { "name": "Bran", "concept": "Drover and archer", "attributes": { "body": 3, "wits": 4, "spirit": 2, "presence": 1 }, "skills": { "ranged": 3, "insight": 2, "athletics": 2, "stealth": 1 }, "talents": ["Spotter's Mark"], "weapon": "bow", "armor": "light", "role": "archer" },
+    { "name": "Hilde Ironring", "concept": "Shield, an exile from under the mountain", "attributes": { "body": 4, "wits": 2, "spirit": 2, "presence": 2 }, "skills": { "melee": 3, "endurance": 3, "craft": 1 }, "talents": ["Defensive Survival", "Stand Firm", "Iron Skin"], "weapon": "medium", "armor": "medium", "role": "protector" },
+    { "name": "Lilias", "concept": "Oath-singer", "attributes": { "body": 1, "wits": 2, "spirit": 3, "presence": 4 }, "skills": { "performance": 3, "sway": 2, "insight": 1, "endurance": 1 }, "talents": ["Silver Tongue"], "weapon": "light", "armor": "light", "role": "support" },
+    { "name": "Tegid", "concept": "Cairn-keeper and hedge-witch", "attributes": { "body": 2, "wits": 3, "spirit": 4, "presence": 1 }, "skills": { "lore": 3, "insight": 2, "craft": 2 }, "talents": [], "weapon": "light", "armor": "light", "role": "support" }
+  ]
+}
