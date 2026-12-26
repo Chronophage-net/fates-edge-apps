@@ -1,0 +1,155 @@
+{
+  "name": "The Second Company",
+  "tier": "I",
+  "budget": 32,
+  "about": "New characters: monk, summoner, Invoker and archer. Their plans carry them to Tier III.",
+  "characters": [
+    {
+      "name": "Hale",
+      "concept": "Open-hand monk",
+      "attributes": {
+        "body": 3,
+        "wits": 1,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 2
+      },
+      "talents": [
+        "Disciplined Body",
+        "Hard Hands I",
+        "Open Hand Technique",
+        "Iron Skin"
+      ],
+      "weapon": "unarmed",
+      "armor": "none",
+      "role": "striker",
+      "plan": [
+        "Answering Palm",
+        "melee",
+        "Flowing Step",
+        "body",
+        "athletics",
+        "athletics",
+        "Sweeping Hand",
+        "Iron Fist Way",
+        "Stand Firm",
+        "melee",
+        "wits",
+        "body"
+      ]
+    },
+    {
+      "name": "Oru",
+      "concept": "Summoner",
+      "attributes": {
+        "body": 2,
+        "wits": 1,
+        "spirit": 3,
+        "presence": 1
+      },
+      "skills": {
+        "ranged": 2
+      },
+      "talents": [
+        "Pact-Whisperer"
+      ],
+      "weapon": "bow",
+      "armor": "light",
+      "role": "summoner",
+      "plan": [
+        "Greater Pactwright",
+        "wits",
+        "Patient Binder",
+        "wits",
+        "ranged",
+        "spirit",
+        "lore",
+        "endurance",
+        "body",
+        "wits",
+        "ranged"
+      ]
+    },
+    {
+      "name": "Ysolde",
+      "concept": "Invoker of the Oath of Flame",
+      "attributes": {
+        "body": 1,
+        "wits": 2,
+        "spirit": 2,
+        "presence": 2
+      },
+      "skills": {
+        "lore": 1,
+        "sway": 1,
+        "insight": 1,
+        "ranged": 1,
+        "craft": 1
+      },
+      "talents": [
+        "Symbol: Oath of Flame"
+      ],
+      "weapon": "bow",
+      "armor": "light",
+      "role": "support",
+      "plan": [
+        "Symbol: The Witness",
+        "lore",
+        "wits",
+        "Symbol: Silent Choir",
+        "insight",
+        "sway",
+        "ranged",
+        "presence",
+        "Borrowed Grace",
+        "spirit",
+        "wits",
+        "insight",
+        "sway",
+        "lore"
+      ],
+      "costs": {
+        "Symbol: Oath of Flame": 4,
+        "Symbol: The Witness": 4,
+        "Symbol: Silent Choir": 4,
+        "Borrowed Grace": 3
+      }
+    },
+    {
+      "name": "Wren",
+      "concept": "Archer and field medic",
+      "attributes": {
+        "body": 2,
+        "wits": 3,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "ranged": 2,
+        "craft": 1
+      },
+      "talents": [
+        "Field Dressing"
+      ],
+      "weapon": "bow",
+      "armor": "light",
+      "role": "archer",
+      "plan": [
+        "Spotter's Mark",
+        "Called Shot",
+        "ranged",
+        "craft",
+        "wits",
+        "stealth",
+        "presence",
+        "craft",
+        "body",
+        "ranged",
+        "insight",
+        "wits"
+      ]
+    }
+  ]
+}
