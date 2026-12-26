@@ -1,0 +1,12 @@
+{
+  "name": "The Even Scale",
+  "tier": "II",
+  "budget": 80,
+  "about": "A tally-clerk, a barge pilot, a grain-assayer and a district speaker. Made for Oshiira.",
+  "characters": [
+    { "name": "Adwoa", "concept": "Tally-clerk", "attributes": { "body": 1, "wits": 4, "spirit": 2, "presence": 3 }, "skills": { "lore": 3, "insight": 3, "sway": 1, "craft": 1 }, "talents": ["Silver Tongue"], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Kwame", "concept": "Barge pilot", "attributes": { "body": 4, "wits": 3, "spirit": 1, "presence": 1 }, "skills": { "athletics": 3, "melee": 2, "endurance": 2, "insight": 1, "craft": 1, "lore": 1 }, "talents": ["Defensive Survival", "Stand Firm"], "weapon": "medium", "armor": "light", "role": "protector" },
+    { "name": "Zuri", "concept": "Grain-assayer", "attributes": { "body": 2, "wits": 4, "spirit": 2, "presence": 2 }, "skills": { "craft": 3, "insight": 2, "lore": 2, "stealth": 1, "endurance": 1, "sway": 1 }, "talents": ["Field Dressing", "Keen Senses"], "weapon": "light", "armor": "light", "role": "support" },
+    { "name": "Imani", "concept": "District speaker", "attributes": { "body": 1, "wits": 2, "spirit": 3, "presence": 4 }, "skills": { "sway": 2, "insight": 3, "performance": 2, "lore": 2 }, "talents": ["Silver Tongue"], "weapon": "light", "armor": "light", "role": "support" }
+  ]
+}

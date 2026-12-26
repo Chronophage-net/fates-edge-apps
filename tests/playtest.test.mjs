@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { figure, figures } from '../tools/playtest/lib/oshiira.mjs';
 import { adventure, adventures } from '../tools/playtest/lib/aeler.mjs';
 import { delve, delves } from '../tools/playtest/lib/delve.mjs';
 import { expedition, expeditions } from '../tools/playtest/lib/wilds.mjs';
@@ -298,6 +299,15 @@ test('Aelaerem: keeping the credit is quicker, and the hill is worse for it', ()
   const quiet = visits(menders, {}, 400), kept = visits(menders, { loud: 'always', quieten: false }, 400);
   assert.ok(kept.sessions < quiet.sessions && kept.clean < quiet.clean - 0.1);
   assert.ok(quiet.clean > visits(steel, {}, 400).clean + 0.15);
+});
+
+test('Oshiira: speaking early feeds people, and only waiting ends clean', () => {
+  const clerks = load('parties', 'even-scale'), steel = load('parties', 'gatewrights');
+  assert.deepEqual(figure(clerks, {}, 5), figure(clerks, {}, 5));
+  const early = figures(clerks, { lay: 1 }, 400), late = figures(clerks, {}, 400);
+  assert.ok(early.hungry < 0.03 && late.hungry > 0.05);
+  assert.ok(early.well > late.well && early.clean === 0 && late.clean > 0.35);
+  assert.ok(late.clean > figures(steel, {}, 400).clean + 0.1);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
