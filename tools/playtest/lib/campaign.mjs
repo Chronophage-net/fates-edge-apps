@@ -160,8 +160,8 @@ export function campaign(party, options = {}, n = 1) {
     const talkers = [...people].sort((a, b) => able(b) - able(a)).slice(0, 2); // the rest keep quiet: a Miss costs
     const cast = talkers.map(p => {
       const c = asCast(p, sheets[people.indexOf(p)]);
-      if (c.path !== 'runekeeper' || !p.tactics.gift || c.oblig + 1 > capacity(p)) return c;
-      return { ...c, path: undefined, oblig: c.oblig + 1, insightDice: 1 }; // the Witness's Gift: +1 Insight all scene, in place of a Rite each round
+      if (c.path !== 'runekeeper' || !p.tactics.gift) return c;
+      return { ...c, path: undefined, insightDice: 1 }; // the Witness's Gift: +1 Insight all scene, in place of a Rite each round
     });
     const talk = scene(kind, cast, { level: foes === 3 ? 'hard' : 'easy' });
     talk.party.forEach((q, i) => { talkers[i].obligation = q.oblig; });
