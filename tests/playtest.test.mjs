@@ -10,6 +10,7 @@ import { audit, foe, fromSheet, listFiles, load, muster, ready, fingerprints } f
 import { SUPPORTED_TALENTS } from '../tools/playtest/lib/talents.mjs';
 import { Fight, fight, openingBeats, scaleFoes } from '../tools/playtest/lib/fight.mjs';
 import { compare, matchup } from '../tools/playtest/lib/suite.mjs';
+import { CAST, cost, drawCards, scene, trial } from '../tools/playtest/lib/intrigue.mjs';
 import { day } from '../tools/playtest/lib/day.mjs';
 
 const RUN = join(dirname(fileURLToPath(import.meta.url)), '../tools/playtest/run.mjs');
@@ -197,4 +198,13 @@ test('the command line refuses typos instead of ignoring them', () => {
     assert.equal(r.status, 2, args.join(' '));
     assert.ok(r.stderr.length > 10);
   }
+});
+
+test('intrigue: legal builds, repeatable scenes, and cards of different suits', () => {
+  for (const c of Object.values(CAST)) assert.ok(cost(c) <= 80, `${c.name} costs ${cost(c)} XP`);
+  const play = () => { seed(3); return scene('hearing', [CAST.telepath, CAST.face], { log: true }).log; };
+  assert.deepEqual(play(), play());
+  for (const dv of [2, 3, 4, 5]) assert.equal(new Set(drawCards('suits', dv)).size, dv - 1);
+  const duo = [CAST.telepath, CAST.face];
+  assert.ok(trial('hearing', duo, 1500, { block: 0 }).won > trial('hearing', duo, 1500).won, 'a closed mind should cost the telepath');
 });

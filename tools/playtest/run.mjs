@@ -9,6 +9,7 @@ import { matchup, report, compare, pc, table } from './lib/suite.mjs';
 import { day } from './lib/day.mjs';
 import { fight } from './lib/fight.mjs';
 import { seed } from './lib/rules.mjs';
+import { CAST, LEVELS, scene, trial } from './lib/intrigue.mjs';
 
 const HELP = `Fate's Edge playtest suite
 
@@ -17,6 +18,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- narrate -p monks -s vessk
                                             one fight, blow by blow (--seed N, --want won|wiped|...)
   npm run playtest -- day -p monks          four fights on one set of wounds
+  npm run playtest -- intrigue             an inquiry and a hearing: who finds things out, who wins the room
   npm run playtest -- list                  parties, fights and foes on hand
   npm run playtest -- check                 has the rules text changed since the engine was checked?
 
@@ -136,6 +138,21 @@ const commands = {
       ['Id', 'Name', 'About', folder === 'parties' ? 'Tier, XP each' : 'Foes']);
     console.log(`${show('parties', p => `${p.tier}: ${p.characters.map(c => `${c.name} ${audit(c).xp}`).join(', ')}`)}\n\n${show('scenarios', s => Object.entries(s.foes).map(([k, n]) => `${n} ${k}`).join(', '))}`);
     console.log(`\n${table(SRD_BESTIARY.map(e => foe(e.id)).map((f, i) => [SRD_BESTIARY[i].id.replace(/^srd-/, ''), f.tl, f.armor, f.resilience, `${f.attack.name}: Harm ${f.attack.harm}, ${f.attack.cost} SB`]), ['Foe', 'TL', 'Armor', 'Resilience', 'Ordinary attack'])}`);
+  },
+
+  intrigue() {
+    const runs = whole(o.runs, 'runs', 1), pct = x => `${Math.round(100 * x)}%`;
+    const others = { alone: [], 'with a Face': [CAST.face], 'with a Face and an Investigator': [CAST.face, CAST.investigator] };
+    const rows = (friends, level) => [...Object.values(CAST), { ...CAST.invoker, name: 'Invoker, Rites ready', prepared: true }].map(c => {
+      const set = { level, prepared: !!c.prepared };
+      const a = trial('inquiry', [c, ...friends], runs, set), b = trial('hearing', [c, ...friends], runs, set);
+      return [c.name, c.about, pct(a.won), pct(b.won), a.rounds.toFixed(1), b.rounds.toFixed(1), (a.oblig + b.oblig).toFixed(1), (a.strain + b.strain).toFixed(1)];
+    });
+    for (const level of Object.keys(LEVELS)) for (const [who, friends] of Object.entries(others)) {
+      console.log(`\n${level}, ${who}\n${table(rows(friends, level), ['Build', 'About', 'Inquiry', 'Hearing', 'Rounds', 'Rounds', 'Obligation', 'Strain'])}`);
+    }
+    seed(whole(o.seed || '1', 'seed', 0));
+    console.log(`\nOne hearing:\n${scene('hearing', [CAST.telepath, CAST.face], { log: true }).log.join('\n')}`);
   },
 
   check() {
