@@ -106,50 +106,35 @@ function night(people, sheets) {
 const asCast = (p, c) => ({
   name: p.name, presence: p.presence, wits: p.wits, spirit: p.spirit, sway: p.skills.sway || 0, insight: p.skills.insight || 0, lore: p.skills.lore || 0,
   swayDice: p.talents.has('Silver Tongue') ? 1 : 0, oblig: p.obligation,
-  path: symbols(c) > 1 ? 'invoker' : p.role === 'runekeeper' ? 'runekeeper' : undefined,
+  path: symbols(c) > 1 ? 'invoker' : p.role === 'runekeeper' && c.patron === 'The Witness' ? 'runekeeper' : undefined,
 });
 
 /**
- * The Crown Spread's timers (GM Guide). The guide has two versions:
- *   suits      Rival [6], Pressure [8], Leverage [6], Hidden Force [4]. Tick on failed
- *              rolls that touch them, or when ignored. The climax is the Pressure filling.
- *   positions  Root, Crest, Crown, Left Hand, Right Hand, each a Foreshadow Timer [4], and
- *              a Campaign Timer [8]. It moves when three 1s come up on one roll, when someone
- *              is brought to Harm 2, and when an omen comes true. The climax is it filling.
- * Our reading: each session puts one card in front of the party, for 1 tick, and a lost scene
- * or fight ticks it again. `strict` moves the Campaign Timer once a session for each cause;
- * `every` moves it for every roll with three 1s. `follow: 'one'` stays with a card until it
- * comes true instead of taking them in turn.
+ * The Crown Spread's timers (GM Guide): a Foreshadow Timer [4] for each card but the
+ * Twist, and a Campaign Timer [8]. The Campaign Timer moves for three 1s on one roll and
+ * for someone brought to Harm 2, each once a session at most, and whenever an omen comes
+ * true. The climax is it filling.
+ * Our reading: a session gives its card 1 tick, and a lost scene or fight 1 more each.
+ * `follow: 'turns'` takes the cards in turn, to show why the guide says to follow one.
  */
 export class Crown {
-  constructor({ kind = 'positions', count = 'strict', follow = 'turns' } = {}) {
-    Object.assign(this, { kind, count, follow, n: 0, due: false });
-    this.timers = kind === 'suits' ? [['Rival', 6], ['Pressure', 8], ['Leverage', 6], ['Hidden Force', 4]] : ['Root', 'Crest', 'Crown', 'Left Hand', 'Right Hand'].map(k => [k, 4]);
-    this.timers = this.timers.map(([name, size]) => ({ name, size, filled: 0 }));
+  constructor({ follow = 'one' } = {}) {
+    this.follow = follow;
+    this.timers = ['Root', 'Crest', 'Crown', 'Left Hand', 'Right Hand'].map(name => ({ name, size: 4, filled: 0 }));
     this.campaign = 0;
+    this.n = 0;
   }
-  tick(t, by = 1) { const was = t.filled; t.filled = Math.min(t.size, t.filled + by); return was < t.size && t.filled === t.size; }
+  get due() { return this.campaign >= 8; }
   turn(row) {
     const open = this.timers.filter(t => t.filled < t.size);
     const card = this.follow === 'one' ? open[0] : open[this.n++ % Math.max(1, open.length)];
-    const events = [];
-    const hit = (t, by, why) => { if (t && this.tick(t, by)) events.push(`${t.name} fills${why ? ` (${why})` : ''}`); };
-    const bad = Number(!row.scene) + Number(!row.main);
-    if (this.kind === 'suits') {
-      const [rival, pressure, leverage, hidden] = this.timers;
-      hit(pressure, 1 + Number(!row.main)); // left alone, it spreads
-      if (card !== pressure) hit(card, 1);
-      if (!row.scene) hit(row.session % 2 ? leverage : rival, 1);
-      if (row.overflows) hit(hidden, 1);
-      this.due = pressure.filled >= pressure.size;
-    } else {
-      const before = events.length;
-      hit(card, 1 + bad);
-      const ones = this.count === 'every' ? row.overflows : Math.min(1, row.overflows);
-      this.campaign += ones + Number(row.hurt) + (events.length - before);
-      this.due = this.campaign >= 8;
+    let omen = null;
+    if (card) {
+      card.filled = Math.min(card.size, card.filled + 1 + Number(!row.scene) + Number(!row.main));
+      if (card.filled === card.size) omen = card.name;
     }
-    return { card: card?.name, events, timers: this.timers.map(t => `${t.name} ${t.filled}/${t.size}`), campaign: this.campaign };
+    this.campaign += Number(row.overflows > 0) + Number(row.hurt) + Number(!!omen);
+    return { card: card?.name, omen, timers: this.timers.map(t => `${t.name} ${t.filled}/${t.size}`), campaign: this.campaign };
   }
 }
 
@@ -161,7 +146,7 @@ export function campaign(party, options = {}, n = 1) {
   const sheets = structuredClone(party.characters).map(c => ({ ...c, plan: [...(c.plan || [])], bank: Math.max(0, party.budget - audit(c).xp) }));
   const carry = sheets.map(() => ({ harm: 0, obligation: 0, corruption: 0, blooms: 0 }));
   let earned = party.budget, trained = party.budget;
-  const crown = o.crown ? new Crown(o.crown) : null;
+  const crown = o.crown ? new Crown(o.crown === true ? {} : o.crown) : null;
   const rows = [];
   for (let s = 1; s <= o.sessions; s++) {
     const tier = numeral(getTierFromXp(earned).tier);
@@ -171,9 +156,14 @@ export function campaign(party, options = {}, n = 1) {
     const owedAtStart = people.map(p => p.obligation);
 
     const kind = s % 2 ? 'inquiry' : 'hearing';
-    const able = p => Math.max(kind === 'hearing' ? p.presence + (p.skills.sway || 0) : 0, p.wits + (p.skills.insight || 0), p.role === 'runekeeper' && p.obligation < capacity(p) ? 6 : 0);
+    const able = p => Math.max(kind === 'hearing' ? p.presence + (p.skills.sway || 0) : 0, p.wits + (p.skills.insight || 0), p.role === 'runekeeper' && sheets[people.indexOf(p)].patron === 'The Witness' && p.obligation < capacity(p) ? 6 : 0);
     const talkers = [...people].sort((a, b) => able(b) - able(a)).slice(0, 2); // the rest keep quiet: a Miss costs
-    const talk = scene(kind, talkers.map(p => asCast(p, sheets[people.indexOf(p)])), { level: foes === 3 ? 'hard' : 'easy' });
+    const cast = talkers.map(p => {
+      const c = asCast(p, sheets[people.indexOf(p)]);
+      if (c.path !== 'runekeeper' || !p.tactics.gift || c.oblig + 1 > capacity(p)) return c;
+      return { ...c, path: undefined, oblig: c.oblig + 1, insightDice: 1 }; // the Witness's Gift: +1 Insight all scene, in place of a Rite each round
+    });
+    const talk = scene(kind, cast, { level: foes === 3 ? 'hard' : 'easy' });
     talk.party.forEach((q, i) => { talkers[i].obligation = q.oblig; });
     row.scene = talk.won;
 
@@ -233,12 +223,12 @@ export function season(party, options = {}, runs = 500) {
   const blank = () => ({ played: 0, tier: 0, startHarm: 0, scene: 0, warm: 0, main: 0, wiped: 0, falls: 0, blooms: 0, endHarm: 0, owed: party.characters.map(() => 0), full: party.characters.map(() => 0), marked: party.characters.map(() => 0), service: party.characters.map(() => 0) });
   const total = Array.from({ length: n }, blank);
   const blooms = [], ends = [];
-  let earned = 0, fullAtAll = party.characters.map(() => 0), losses = 0, clean = 0;
+  let earned = 0, fullAtAll = party.characters.map(() => 0), losses = 0, clean = 0, omens = 0;
   for (let i = 1; i <= runs; i++) {
     const c = campaign(party, options, i);
     earned += c.earned; ends.push(c.rows.length);
     blooms.push(c.rows.reduce((t, r) => t + r.blooms, 0));
-    const lost = c.rows.filter(r => !r.main).length; losses += lost; clean += lost === 0;
+    const lost = c.rows.filter(r => !r.main).length; losses += lost; clean += lost === 0; omens += c.rows.filter(r => r.crown?.omen).length;
     fullAtAll = fullAtAll.map((v, k) => v + c.rows.filter(r => r.full[k]).length);
     c.rows.forEach((r, s) => {
       r.played = 1;
@@ -251,6 +241,6 @@ export function season(party, options = {}, runs = 500) {
     sessions: total.filter(t => t.played).map((t, s) => ({ session: s + 1, ...Object.fromEntries(Object.entries(t).map(([k, v]) => [k, k === 'played' ? v / runs : Array.isArray(v) ? v.map(x => x / t.played) : v / t.played])) })),
     climax: [0.1, 0.5, 0.9].map(q => ends.sort((a, b) => a - b)[Math.floor(runs * q)]),
     earned: earned / runs, blooms: blooms.reduce((a, b) => a + b, 0) / runs, bloomsHigh: blooms[Math.floor(runs * 0.9)],
-    fullSessions: fullAtAll.map(v => v / runs), losses: losses / runs, clean: clean / runs,
+    fullSessions: fullAtAll.map(v => v / runs), losses: losses / runs, clean: clean / runs, omens: omens / runs,
   };
 }

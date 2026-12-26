@@ -119,6 +119,10 @@
       ],
       "costs": {
         "Radiant Smite": 4
+      },
+      "patron": "Oath of Flame & Light",
+      "tactics": {
+        "gift": true
       }
     },
     {

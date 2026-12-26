@@ -326,7 +326,7 @@ export class Fight {
     if (unarmed) p.closed = this.closes(p);
     const range = unarmed || p.weapon === 'none' ? 0 : light || p.weapon === 'light' ? 2 : p.weapon === 'heavy' ? 3 : 2;
     const training = (p.talents.has('Weapon Master') ? 2 : 0) + (unarmed && p.talents.has('Disciplined Body') ? 1 : 0)
-      + (unarmed && p.talents.has('Iron Fist Way') ? 1 : 0) + p.drill + (f.marked && !f[`marked by ${p.name}`] ? 1 : 0);
+      + (unarmed && p.talents.has('Iron Fist Way') ? 1 : 0) + p.drill + (p.used.gift ? 1 : 0) + (f.marked && !f[`marked by ${p.name}`] ? 1 : 0);
     f[`marked by ${p.name}`] = true;
     const raging = p.rage > 0;
     const pool = this.weaponSkill(p) + range + Math.min(3, training) - (raging ? 0 : this.wounded(p)) - (p.shaken ? 1 : 0);
@@ -559,6 +559,13 @@ export class Fight {
     const cap = p.spirit + p.presence;
     const worst = by(this.party, q => q.harm)[0];
     const big = this.strongest();
+    // tactics.gift: lead with the Patron's Gift (+1 Melee for the scene, 1 Obligation) when a tough foe is
+    // worth it, and keep the last 2 Obligation for healing.
+    if (p.tactics.gift && !p.used.gift && worst.harm < 2 && big.tl >= TOUGH && p.obligation + 3 <= cap) {
+      p.used.gift = true; p.obligation++; this.count("Patron's Gift");
+      this.say(` ${p.name} imbues a blade with the Patron's Gift. Obligation ${p.obligation}/${cap}.`);
+      return;
+    }
     if (worst.harm >= 2 && p.obligation < cap) {
       p.obligation++;
       const r = this.test(p, p.spirit + (p.skills.lore || 0), -p.fatigue, 1);
@@ -566,7 +573,7 @@ export class Fight {
       this.count('Healing');
       this.say(` ${p.name} Lays on Hands: ${worst.name} at Harm ${worst.harm}. Obligation ${p.obligation}/${cap}.`);
     } else if (p.smite) { p.smite = false; this.swing(p, big, { harm: 3, noArmor: true, label: 'brings the Radiant Smite down on' }); }
-    else if (p.talents.has('Radiant Smite') && big.armor >= 2 && this.standing.length <= 2 && p.obligation + 3 <= cap) { p.obligation += 3; p.smite = true; this.say(` ${p.name} readies a pushed Radiant Smite. Obligation ${p.obligation}/${cap}.`); }
+    else if (p.talents.has('Radiant Smite') && big.armor >= 2 && this.standing.length <= 2 && p.obligation + (p.tactics.gift ? 5 : 3) <= cap) { p.obligation += 3; p.smite = true; this.say(` ${p.name} readies a pushed Radiant Smite. Obligation ${p.obligation}/${cap}.`); }
     else this.swing(p, this.target(p));
   }
 

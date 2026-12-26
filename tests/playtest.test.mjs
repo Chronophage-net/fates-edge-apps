@@ -229,8 +229,8 @@ test("the Crown Spread's timers bring a climax, and a careful Cantor doesn't Blo
   const party = load('parties', 'first-company');
   for (const c of party.characters) c.tactics = { sing: 'careful' };
   assert.equal(season(party, { pace: 'steady' }, 40).blooms, 0);
-  for (const kind of ['suits', 'positions']) {
-    const c = campaign(party, { pace: 'steady', sessions: 30, crown: { kind } }, 3);
-    assert.ok(c.rows.at(-1).last && c.rows.length > 3 && c.rows.length < 20, kind);
+  for (const follow of ['one', 'turns']) {
+    const c = campaign(party, { pace: 'steady', sessions: 30, crown: { follow } }, 3);
+    assert.ok(c.rows.at(-1).last && c.rows.length > 3 && c.rows.length < 20, follow);
   }
 });

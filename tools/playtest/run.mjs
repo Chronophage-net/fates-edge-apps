@@ -40,8 +40,7 @@ Options
       --as-written      don't fit the foes to the number of players
       --pace rush|steady|leisure
                         campaign: a night, three days or a week of downtime between sessions
-      --crown suits|positions
-                        campaign: let a Crown Spread's timers decide when the climax comes
+      --crown           campaign: let a Crown Spread's timers decide when the climax comes
       --no-rest         no rest between a day's fights
       --save FILE       keep the results as JSON
       --compare FILE    show what moved since a saved run ("baseline" is the one in the repo)
@@ -55,7 +54,7 @@ const { values: o, positionals } = parseArgs({
     runs: { type: 'string', short: 'n', default: '2000' }, swap: { type: 'string', multiple: true, default: [] }, set: { type: 'string', multiple: true, default: [] },
     talk: { type: 'boolean' }, 'talk-from': { type: 'string' }, parley: { type: 'string' }, sb: { type: 'string' }, 'as-written': { type: 'boolean' }, 'no-rest': { type: 'boolean' },
     save: { type: 'string' }, compare: { type: 'string' }, json: { type: 'boolean' }, accept: { type: 'boolean' },
-    pace: { type: 'string' }, crown: { type: 'string' },
+    pace: { type: 'string' }, crown: { type: 'boolean' },
     seed: { type: 'string' }, want: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
 });
@@ -213,10 +212,9 @@ const commands = {
     const parties = chosen('parties', o.party, ['first-company', 'second-company']);
     tailor(parties);
     for (const p of parties) if (!p.characters.every(c => c.plan)) throw new Error(`${p.name} has no "plan" for spending XP. Try first-company or second-company.`);
-    if (o.crown && !['suits', 'positions'].includes(o.crown)) throw new Error('--crown takes suits or positions.');
     const runs = o.runs === '2000' ? 500 : whole(o.runs, 'runs', 1);
     const paces = o.pace ? [o.pace] : Object.keys(PACES);
-    const all = parties.flatMap(p => paces.map(pace => ({ party: p.id, pace, ...season(p, { pace, ...(o.crown && { crown: { kind: o.crown }, sessions: 30, arcs: [3, 6, 9, 12, 15, 18, 21, 24, 27] }) }, runs) })));
+    const all = parties.flatMap(p => paces.map(pace => ({ party: p.id, pace, ...season(p, { pace, ...(o.crown && { crown: true, sessions: 30, arcs: [3, 6, 9, 12, 15, 18, 21, 24, 27] }) }, runs) })));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(all, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(all, null, 2)); return; }
     for (const [i, r] of all.entries()) {
@@ -224,7 +222,7 @@ const commands = {
       console.log(`\n## ${p.name}, ${r.pace}: ${PACES[r.pace].about}\n`);
       console.log(table(r.sessions.filter(s => s.played >= 0.05).map(s => [s.session, s.tier.toFixed(1), pc(s.scene), pc(s.warm), pc(s.main), s.falls.toFixed(1), `${s.startHarm.toFixed(1)} to ${s.endHarm.toFixed(1)}`, s.marked.map(v => v.toFixed(1)).join(' / '), s.blooms.toFixed(1), ...(o.crown ? [pc(s.played)] : [])]),
         ['Session', 'Tier', 'Scene won', 'First fight', 'Last fight', 'Falls', 'Party Harm', `Obligation marked (${p.characters.map(c => c.name).join(' / ')})`, 'Blooms', ...(o.crown ? ['Reached'] : [])]));
-      console.log(`\nLast fights lost: ${r.losses.toFixed(1)}. Blooms: ${r.blooms.toFixed(1)}. Sessions ending with no room for Obligation: ${p.characters.map((c, k) => `${c.name} ${r.fullSessions[k].toFixed(1)}`).join(', ')}. XP at the end: ${Math.round(r.earned)}.${o.crown ? ` Climax in session ${r.climax.join('/')} (10th percentile, median, 90th).` : ''}`);
+      console.log(`\nLast fights lost: ${r.losses.toFixed(1)}. Blooms: ${r.blooms.toFixed(1)}. Sessions ending with no room for Obligation: ${p.characters.map((c, k) => `${c.name} ${r.fullSessions[k].toFixed(1)}`).join(', ')}. XP at the end: ${Math.round(r.earned)}.${o.crown ? ` Climax in session ${r.climax.join('/')} (10th percentile, median, 90th), with ${r.omens.toFixed(1)} omens come true.` : ''}`);
     }
     notes(parties);
   },
