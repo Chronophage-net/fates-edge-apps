@@ -16,6 +16,7 @@ import { night, nights } from '../tools/playtest/lib/mistlands.mjs';
 import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
+import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
 import { adventure, adventures } from '../tools/playtest/lib/aeler.mjs';
 import { delve, delves } from '../tools/playtest/lib/delve.mjs';
 import { expedition, expeditions } from '../tools/playtest/lib/wilds.mjs';
@@ -289,6 +290,14 @@ test('a Thepyrgos proof: scholars win arguments, and showing magic brings a swee
   const a = proofs(scholars, {}, 300), b = proofs(steel, {}, 300), shown = proofs(casters, {}, 300), quiet = proofs(casters, { demo: false }, 300);
   assert.ok(a.clean > b.clean + 0.15);
   assert.ok(shown.buts < quiet.buts && shown.sweeps > quiet.sweeps);
+});
+
+test('Aelaerem: keeping the credit is quicker, and the hill is worse for it', () => {
+  const menders = load('parties', 'red-thread'), steel = load('parties', 'gatewrights');
+  assert.deepEqual(visit(menders, {}, 5), visit(menders, {}, 5));
+  const quiet = visits(menders, {}, 400), kept = visits(menders, { loud: 'always', quieten: false }, 400);
+  assert.ok(kept.sessions < quiet.sessions && kept.clean < quiet.clean - 0.1);
+  assert.ok(quiet.clean > visits(steel, {}, 400).clean + 0.15);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

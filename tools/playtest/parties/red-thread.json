@@ -1,0 +1,12 @@
+{
+  "name": "The Red Thread",
+  "tier": "II",
+  "budget": 80,
+  "about": "A hedge-witch, a healer, a hedge-layer and a listener. Made for Aelaerem.",
+  "characters": [
+    { "name": "Nan", "concept": "Hedge-witch", "attributes": { "body": 1, "wits": 3, "spirit": 4, "presence": 2 }, "skills": { "lore": 3, "craft": 2, "insight": 2, "endurance": 1 }, "talents": ["Craft of the Hedge"], "weapon": "light", "armor": "none", "role": "support", "costs": { "Craft of the Hedge": 4 } },
+    { "name": "Tobin", "concept": "Healer and cook", "attributes": { "body": 2, "wits": 4, "spirit": 2, "presence": 2 }, "skills": { "craft": 3, "insight": 2, "lore": 2, "endurance": 2, "stealth": 1 }, "talents": ["Field Dressing"], "weapon": "light", "armor": "light", "role": "support" },
+    { "name": "Marl", "concept": "Hedge-layer", "attributes": { "body": 4, "wits": 2, "spirit": 2, "presence": 1 }, "skills": { "endurance": 3, "craft": 2, "melee": 2, "athletics": 2, "insight": 1 }, "talents": ["Iron Skin", "Defensive Survival", "Stand Firm"], "weapon": "medium", "armor": "light", "role": "protector" },
+    { "name": "Ivy", "concept": "Listener and teller", "attributes": { "body": 1, "wits": 2, "spirit": 2, "presence": 4 }, "skills": { "insight": 3, "performance": 2, "sway": 2, "stealth": 2, "lore": 2 }, "talents": ["Silver Tongue"], "weapon": "light", "armor": "light", "role": "support" }
+  ]
+}

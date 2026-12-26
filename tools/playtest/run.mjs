@@ -17,6 +17,7 @@ import { night, nights } from './lib/mistlands.mjs';
 import { affair, affairs } from './lib/silkstrand.mjs';
 import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
+import { visit, visits } from './lib/aelaerem.mjs';
 import { season, PACES } from './lib/campaign.mjs';
 import { CAST, LEVELS, scene, trial } from './lib/intrigue.mjs';
 
@@ -37,6 +38,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- silkstrand           three nights and a bridge, from one hand of four cards (--seed N tells one)
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
+  npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
   npm run playtest -- list                  parties, fights and foes on hand
   npm run playtest -- check                 has the rules text changed since the engine was checked?
 
@@ -358,6 +360,19 @@ const commands = {
     console.log(`## A proof in Thepyrgos\n\nPer proof, ${runs} proofs each.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.buts), f(t.down), f(t.demos), f(t.sweeps), f(t.memories), pc(t.clean), pc(t.well)]),
       ['Party', 'Sessions', 'Buts', 'Walked back down', 'Magic shown', 'Sweeps', 'Memories given', 'Ends clean', 'Ends well']));
+    notes(parties);
+  },
+  aelaerem() {
+    const parties = chosen('parties', o.party, ['red-thread', 'crossed-threads', 'lamp-readers', 'four-candles', 'gatewrights', 'wind-riders', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; visit(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const kept = visits(p, { loud: 'always', quieten: false }, runs); return { party: p.name, ...visits(p, {}, runs), keptClean: kept.clean, keptSessions: kept.sessions }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## A visit to Aelaerem\n\nPer visit, ${runs} visits each. The last two columns are the same party doing everything in the open and keeping the credit.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.open), f(t.missed), f(t.hollow), pc(t.clean), pc(t.well), f(t.keptSessions), pc(t.keptClean)]),
+      ['Party', 'Sessions', 'Done in the open', 'Missed', 'Hollow Attention', 'Ends clean', 'Ends well', 'Sessions, credit kept', 'Clean, credit kept']));
     notes(parties);
   },
   narrate() {
