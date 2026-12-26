@@ -1,0 +1,12 @@
+{
+  "name": "The Two Collars",
+  "tier": "II",
+  "budget": 80,
+  "about": "A barbarian, a fox of a swordsman, a runaway notary and a horse-reeve. Made for the Vilikari marches.",
+  "characters": [
+    { "name": "Gunda", "concept": "Barbarian", "attributes": { "body": 4, "wits": 1, "spirit": 3, "presence": 2 }, "skills": { "melee": 3, "endurance": 3, "performance": 1 }, "talents": ["Iron Skin", "Defensive Survival"], "weapon": "heavy", "armor": "light", "role": "striker" },
+    { "name": "Rurik the Fox", "concept": "Crafty warrior", "attributes": { "body": 3, "wits": 4, "spirit": 1, "presence": 2 }, "skills": { "melee": 2, "deception": 2, "stealth": 3, "insight": 1 }, "talents": ["Exploit Opening"], "weapon": "medium", "armor": "light", "role": "rogue" },
+    { "name": "Theodora", "concept": "Runaway notary", "attributes": { "body": 1, "wits": 3, "spirit": 2, "presence": 4 }, "skills": { "sway": 3, "lore": 3, "insight": 1 }, "talents": ["Silver Tongue"], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Vidar", "concept": "Horse-reeve", "attributes": { "body": 4, "wits": 3, "spirit": 2, "presence": 1 }, "skills": { "athletics": 3, "ranged": 2, "craft": 2, "lore": 1 }, "talents": ["Keen Senses"], "weapon": "bow", "armor": "light", "role": "archer" }
+  ]
+}
