@@ -2,7 +2,7 @@
 // is drawn after that; when the story needs trouble, a card on the table comes back worse.
 //
 //   Spade    the place to hold until dawn   Heart    who asks, and what they haven't said
-//   Club     what comes out of the fog      Diamond  what would settle it, and both sides want it
+//   Club     what comes out of the fog      Diamond  what they come away with, for next time
 //
 // Three acts: Before Dark (find out what they're hiding), the Night, and the Morning.
 //
@@ -23,15 +23,18 @@
 //     DV 4 or marks 1 Fatigue and is Marked. Then it goes back to 3
 //   - at midnight both sides offer help: the Legate's salt, or the wardens' bells. The other
 //     side remembers, and starts Opposition at 1 in the Morning
-//   - `choice`: in the Morning, spend the Diamond on whoever the fog took, or give it to a side
+//   - the first answer is free. `ask`: spend 1 Ward-Salt on a second, which gets them past the
+//     Club once. Someone the fog took is called home at dawn, or for the Diamond spent early
+//   - it ends as the highest card says; only an Event looks for someone to blame
 import { roll, seed, rnd, pick } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
 import { rest } from './day.mjs';
 import { FIGHTS, asCast } from './campaign.mjs';
 import { scene } from './intrigue.mjs';
+import { ending, kindOf } from './hand.mjs';
 
-export const DEFAULTS = { choice: 'people', salt: 3, beats: 2, scenes: 5, log: null };
+export const DEFAULTS = { ask: true, salt: 3, beats: 2, scenes: 5, log: null };
 export const NAMES = {
   spade: ['the Reed-Fen Causeway', 'the Bell-Line Levee', 'the Ghost-Ferry Slip', 'the Pall Watch-Tower', 'a Mist-Chapel', 'the Dead-Cut Canal', 'the Drowned Copse', 'Fogmill Ridge', 'the Salt-Pan Terraces', 'the Fort-Stair', 'Witchlight Bridge', 'the High-Mist Pass', 'the Weeping Gate'],
   heart: ['a reed-cutter', 'a salt-monk', 'a bell-warden', 'an oath-ferryman', 'a lantern acolyte', 'a mist-pilot', 'a Protectorate clerk', 'a shroud-diver', 'a Direwood refugee', 'a fog-knight', 'the Legate of Mists', 'the Lord Warden', 'a mist-seer'],
@@ -48,10 +51,10 @@ export function night(party, options = {}, n = 1) {
   seed(n);
   const say = t => { if (o.log) o.log.push(t); };
   const hand = o.hand || Object.fromEntries(['spade', 'heart', 'club', 'diamond'].map(s => [s, Math.floor(rnd() * 13)]));
-  const the = s => NAMES[s][hand[s]], cap = s => the(s)[0].toUpperCase() + the(s).slice(1), [ta, ts, cost] = THREAT[hand.club];
+  const the = s => NAMES[s][hand[s]], kind = kindOf(hand), cap = s => the(s)[0].toUpperCase() + the(s).slice(1), [ta, ts, cost] = THREAT[hand.club];
   const people = muster(party), foes = FIGHTS[TIERS[party.tier] || 2], long = size(hand.club);
   const w = { salt: o.salt, fog: 0, worse: 0, proof: [], against: 0, helped: false };
-  const t = { long, watches: 0, scenes: 0, truth: 0, fights: 0, falls: 0, bare: 0, marked: 0, called: 0, taken: 0, left: 0, ninth: 0, returns: 0, dawn: 0, lost: 0, moot: 0, close: 0, proof: 0 };
+  const t = { long, watches: 0, scenes: 0, truth: 0, fights: 0, falls: 0, bare: 0, marked: 0, called: 0, taken: 0, left: 0, ninth: 0, returns: 0, dawn: 0, lost: 0, early: 0, kept: 0, well: 0, proof: 0 };
   let sb = 0, over = false;
   const up = () => people.filter(p => p.harm < 3 && !p.gone);
   const best = (a, s, not) => [...up()].filter(p => p !== not).sort((x, y) => y[a] + (y.skills[s] || 0) - x[a] - (x.skills[s] || 0))[0] || up()[0] || people[0];
@@ -94,8 +97,8 @@ export function night(party, options = {}, n = 1) {
 
   say(`♠ ${the('spade')}. ♥ ${the('heart')}. ♣ ${the('club')}. ♦ ${the('diamond')}.`);
   say('Before Dark.');
-  const ask = scene('inquiry', cast(), { dv: 4, position: 0, need: 6, limit: 4, rival: 3 }); // they are hiding it
-  t.truth = Number(ask.won); t.scenes += 2; if (ask.won) proof(`what ${the('heart')} hadn't said`); say(ask.won ? `  You learn what ${the('heart')} hadn't said: someone was promised to the fog.` : '  Nobody will tell you, and they stop talking when you come in.');
+  t.scenes += 2; proof(`what ${the('heart')} hadn't said`); say(`  Someone here was promised to the fog, and ${the('heart')} knows who.`); // the first answer is free
+  if (o.ask && w.salt) { w.salt--; t.truth = 1; say('  You ask how to stop it. It costs a handful of salt to hear.'); }
 
   say(`The Night, at ${the('spade')}. ${long} watches.`);
   let at = 0, thirds = 0, midnight = false;
@@ -112,12 +115,19 @@ export function night(party, options = {}, n = 1) {
   }
   if (!over) {
     t.dawn = 1; t.scenes += 2; const back = people.filter(p => p.gone);
-    say(`The Morning. ${cap('diamond')} is yours to spend.`);
-    if (o.choice === 'people') { if (back.length) { const r = test('presence', 'sway', 3); if (r !== 'miss') { for (const p of back) p.gone = false; say(`    You spend it, and say their names until ${back.map(p => p.name).join(' and ')} answer${back.length > 1 ? '' : 's'}.`); } else say('    You spend it. Nothing answers.'); } else say('    You spend it on the one the village had promised away.'); if (!back.length || back.some(p => !p.gone)) proof('a name, given back'); } else proof(the('diamond'));
-    const moot = scene('hearing', cast(), { dv: 4, position: w.against > 1 ? -1 : 0, need: 6, limit: 3, // the side you turned down has already marked 1
-      rival: 2, levers: w.proof.length, log: !!o.log });
-    t.moot = Number(moot.won); t.close = Number(moot.won && moot.against >= 2); t.scenes += 2;
-    say(`  Legate and wardens both want to know whose fault it was. You have: ${w.proof.join('; ')}.`); for (const l of moot.log) say(`    ${l}`); say(`  ${moot.won ? 'They keep the Line together' : 'They blame each other, and the Line stays broken'}. Opposition ${moot.against + 1}/4.`);
+    say(`The Morning. This was ${{ spade: 'a Place', heart: 'a Person', club: 'an Event', diamond: 'an Idea' }[kind]}.`);
+    if (back.length) {
+      const names = back.map(p => p.name).join(' and ');
+      if (test('presence', 'sway', 3) !== 'miss') { for (const p of back) p.gone = false; say(`    They say the names until ${names} answer${back.length > 1 ? '' : 's'}.`); }
+      else { t.early = 1; for (const p of back) p.gone = false; say(`    Nothing answers. You spend ${the('diamond')} before its time, and ${names} come${back.length > 1 ? '' : 's'} home.`); }
+    }
+    proof('a name, given back'); // the one who was promised is still here, whoever else was called
+    t.well = Number(ending(kind, { test, best, hearing: () => {
+      const moot = scene('hearing', cast(), { dv: 4, position: w.against > 1 ? -1 : 0, need: 6, limit: 3, rival: 2, levers: w.proof.length, log: !!o.log }); // the slighted side has marked 1
+      say(`  Someone has to be blamed. You have ${w.proof.join('; ')}.`); for (const l of moot.log) say(`    ${l}`); say(`  Opposition ${moot.against + 1}/4.`); return moot.won;
+    } }));
+    say(`  ${{ spade: ['The fog lifts, and they can leave.', 'The fog lifts, but not off everyone.'], heart: [`${cap('heart')} takes back the promise.`, `${cap('heart')} keeps the promise.`], club: ['They mend the Line together.', 'They blame each other, and the Line stays broken.'], diamond: ['Someone says aloud what the village never would.', 'It is said, and the village will not hear it.'] }[kind][1 - t.well]}`);
+    t.kept = Number(!t.early); if (t.kept) say(`  You still have ${the('diamond')}. That's the next story.`);
   }
   t.left = people.filter(p => p.gone).length; t.lost = Number(over); t.proof = w.proof.length; t.sessions = t.scenes / o.scenes;
   return t;

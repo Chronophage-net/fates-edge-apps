@@ -2,7 +2,7 @@
 // needs trouble, a card already on the table comes back worse.
 //
 //   Spade    where it went wrong      Heart    who asks for help, and whose crown they serve
-//   Club     what is killing the hold  Diamond  what would settle it, and both crowns want it
+//   Club     what is killing the hold  Diamond  what they come away with, for next time
 //
 // Three acts: the Hall (find out what's true), the Dark (go there), the Reckoning (the crowns).
 //
@@ -19,10 +19,11 @@
 //   - the Club comes back at each third of the way, and on a Miss, a step worse each time
 //   - halfway, two bells: heed the crown that sent you and they stand by you later, or the rival
 //     and they do; the other's guards wait on the stair
-//   - someone the Knock takes can be won back at the place itself, or bought back with the Diamond
+//   - someone the Knock takes can be won back at the place itself, or for the Diamond spent early
 //   - a rest marks 1 on Grain Reserves
-//   - `choice`: spend the Diamond below to save the hold, or carry it up to the crown that asked
-//   - the Kingsmoot is Persuasion [6] at DV 4 against Opposition [4], the rival
+//   - the first answer is free. `ask`: spend 1 Light on a second, which gets them past the Club once
+//   - it ends as the highest card says; only an Event goes before the crowns
+//   - the crowns' hearing is Persuasion [6] at DV 4 against Opposition [4], the rival
 //     crown ticking it every other round
 import { roll, seed, rnd, pick } from './rules.mjs';
 import { load, muster } from './data.mjs';
@@ -30,8 +31,9 @@ import { fight } from './fight.mjs';
 import { rest } from './day.mjs';
 import { FIGHTS, asCast } from './campaign.mjs';
 import { scene } from './intrigue.mjs';
+import { ending, kindOf } from './hand.mjs';
 
-export const DEFAULTS = { choice: 'people', spare: null, // a flask of oil carried when the timer is 8 or more
+export const DEFAULTS = { ask: true, spare: null, // a flask of oil carried when the timer is 8 or more
   moot: { need: 6, dv: 4 }, grain: 3, beats: 2, scenes: 5, log: null };
 export const NAMES = {
   spade: ['a Vaultmouth Gate', 'a Crown-Crypt Porch', 'the Under-Market', 'a Smoke-Shaft Stair', 'the Gloam Cistern', "the Lamplighter's Mile", 'the Measure Vault', 'a Reliquary Arcade', 'the Twin-Throne Gate', 'the Deep Archive', "the Queen's Descent", 'the Kingsmoot Cavern', 'the Spine Underway'],
@@ -49,10 +51,10 @@ export function adventure(party, options = {}, n = 1) {
   seed(n);
   const say = t => { if (o.log) o.log.push(t); };
   const hand = o.hand || Object.fromEntries(['spade', 'heart', 'club', 'diamond'].map(s => [s, Math.floor(rnd() * 13)]));
-  const the = s => NAMES[s][hand[s]], [ta, ts, law] = THREAT[hand.club];
+  const kind = kindOf(hand), the = s => NAMES[s][hand[s]], [ta, ts, law] = THREAT[hand.club];
   const people = muster(party), foes = FIGHTS[TIERS[party.tier] || 2], way = size(hand.club);
   const w = { light: 6, spare: o.spare ?? (way >= 8 ? 1 : 0), deep: 0, phase: 0, grain: o.grain, worse: 0, lit: true, proof: [], against: 0, sided: null, helped: false };
-  const t = { law: Number(!!law), way, beats: 0, scenes: 0, rolls: 0, truth: 0, fights: 0, falls: 0, dark: 0, returns: 0, worst: 0, hurtBy: 0, knocks: 0, taken: 0, left: 0, harvest: 0, rests: 0, there: 0, saved: 0, out: 0, lost: 0, traded: 0, moot: 0, close: 0, grain: 0 };
+  const t = { law: Number(!!law), way, beats: 0, scenes: 0, rolls: 0, truth: 0, fights: 0, falls: 0, dark: 0, returns: 0, worst: 0, hurtBy: 0, knocks: 0, taken: 0, left: 0, harvest: 0, rests: 0, there: 0, saved: 0, out: 0, lost: 0, early: 0, kept: 0, well: 0, grain: 0 };
   let sb = 0, over = false;
   const up = () => people.filter(p => p.harm < 3 && !p.gone);
   const best = (a, s, not) => [...up()].filter(p => p !== not).sort((x, y) => y[a] + (y.skills[s] || 0) - x[a] - (x.skills[s] || 0))[0] || up()[0] || people[0];
@@ -88,7 +90,7 @@ export function adventure(party, options = {}, n = 1) {
   const again = why => { // the Club comes back, a step worse
     if (over) return; w.worse = Math.min(3, w.worse + 1); t.returns++; t.scenes++; t.worst = w.worse;
     const dv = 2 + w.worse; say(`  ♣ ${why}: ${the('club')} again, ${['a warning', 'closer', 'all of it'][w.worse - 1]} (DV ${dv}).`);
-    if (!w.helped && w.worse >= 2) { w.helped = true; say(`    What ${the('heart')} told you gets you through.`); return; }
+    if (!w.helped && w.knows && w.worse >= 2) { w.helped = true; say(`    What ${the('heart')} told you gets you through.`); return; }
     if (law) { const r = test(ta, ts, dv); if (r === 'miss') { w.against++; if (w.worse >= 2) battle(`Guards, over ${the('club')}`); else say('    They write it down.'); } else if (r === 'partial') { w.grain = Math.min(8, w.grain + 1); say(`    A day lost at a sealed door. Grain Reserves ${w.grain}/8.`); } return; }
     for (const p of [...up()]) { const r = test(ta, ts, dv, p); if (r === 'miss') { hurt(p); say(`    ${p.name} is hurt.`); } }
     if (w.worse >= 2) light(-1);
@@ -99,9 +101,8 @@ export function adventure(party, options = {}, n = 1) {
   say('The Hall.');
   const able = (a, s) => [...up()].sort((x, y) => y[a] + (y.skills[s] || 0) - x[a] - (x.skills[s] || 0));
   const cast = () => { const one = able('presence', 'sway')[0], two = able('wits', 'insight').find(p => p !== one); return [one, two].filter(Boolean).map(p => asCast(p, party.characters[people.indexOf(p)])); };
-  const inquiry = scene('inquiry', cast(), { dv: 3, position: 0, need: 6, limit: 4, rival: 3 });
-  t.truth = Number(inquiry.won); t.scenes += 2; if (inquiry.won) proof(`the truth about ${the('club')}`); else w.against++;
-  say(inquiry.won ? `  You learn how ${the('club')} really began, and who gained by it.` : '  The rival crown hears you asking first.');
+  t.scenes += 2; proof(`the truth about ${the('club')}`); say(`  You learn how ${the('club')} really began.`); // the first answer is free
+  if (o.ask) { w.light--; w.knows = true; say('  You stay to ask who gained by it, and burn an hour of oil.'); }
 
   // ─── The Dark ───
   say(`The Dark. To ${the('spade')}, a timer of ${way}.`);
@@ -128,10 +129,13 @@ export function adventure(party, options = {}, n = 1) {
   if (!over) {
     t.there = 1; t.scenes += 2; w.lit = w.light > 0;
     say(`${the('spade')[0].toUpperCase()}${the('spade').slice(1)}. ${the('diamond')[0].toUpperCase()}${the('diamond').slice(1)} is here, and so are the people who stayed.`);
-    const back = people.filter(p => p.gone); let traded = false;
-    if (back.length) { const r = test('presence', 'sway', 3); if (r !== 'miss') { for (const p of back) { p.gone = false; } say(`    You tell it a true regret. ${back.map(p => p.name).join(' and ')} stand${back.length > 1 ? '' : 's'} up.`); } else { traded = true; for (const p of back) p.gone = false; say(`    It wants more than that. You give it ${the('diamond')}, and ${back.map(p => p.name).join(' and ')} stand${back.length > 1 ? '' : 's'} up.`); } }
-    t.traded = Number(traded);
-    if (traded) { proof('the living, walked up behind you'); } else if (o.choice === 'people') { say(`    You spend ${the('diamond')} here. It holds long enough.`); const r = test(ta === 'presence' ? 'presence' : 'wits', ta === 'presence' ? 'sway' : 'craft', 4); t.saved = Number(r !== 'miss'); if (t.saved) { proof('the living, walked up behind you'); if (r === 'hit') proof(`${the('spade')}, still standing`); } else say('    Not long enough.'); } else { say(`    You take ${the('diamond')} and go. Nobody shouts after you.`); proof(the('diamond')); }
+    const back = people.filter(p => p.gone), names = back.map(p => p.name).join(' and '), stand = `stand${back.length > 1 ? '' : 's'} up`;
+    if (back.length) {
+      if (test('presence', 'sway', 3) !== 'miss') { for (const p of back) p.gone = false; say(`    You tell it a true regret. ${names} ${stand}.`); }
+      else { t.early = 1; for (const p of back) p.gone = false; say(`    It wants more than that. You spend ${the('diamond')} before its time, and ${names} ${stand}.`); }
+    }
+    const r = test('wits', 'craft', 4); t.saved = Number(r !== 'miss');
+    if (t.saved) { proof('the living, walked up behind you'); if (r === 'hit') proof(`${the('spade')}, still standing`); } else say('    You cannot bring them all.');
     let left = Math.ceil(way / 2); say('Up.');
     while (left-- > 0 && !over) beat(true);
     t.out = Number(!over);
@@ -140,10 +144,13 @@ export function adventure(party, options = {}, n = 1) {
 
   // ─── The Reckoning ───
   if (t.out) {
-    const moot = scene('hearing', cast(), { dv: o.moot.dv, position: w.against > 2 ? -1 : 0, need: o.moot.need, limit: 4, rival: 2, levers: w.proof.length, log: !!o.log });
-    t.moot = Number(moot.won); t.close = Number(moot.won && moot.against >= 3); t.scenes += 2;
-    say(`The Reckoning. Your arguments: ${w.proof.join('; ') || 'only your word'}. Grain Reserves ${w.grain}/8.`); for (const l of moot.log) say(`    ${l}`);
-    say(`  The crowns ${moot.won ? 'move together' : 'do not move'}. Opposition ${moot.against}/4.`);
+    t.scenes += 2; say(`The Reckoning. This was ${{ spade: 'a Place', heart: 'a Person', club: 'an Event', diamond: 'an Idea' }[kind]}. Grain Reserves ${w.grain}/8.`);
+    t.well = Number(ending(kind, { test, best, hearing: () => {
+      const moot = scene('hearing', cast(), { dv: o.moot.dv, position: w.against > 2 ? -1 : 0, need: o.moot.need, limit: 4, rival: 2, levers: w.proof.length, log: !!o.log });
+      say(`  Before the crowns, with ${w.proof.join('; ')}.`); for (const l of moot.log) say(`    ${l}`); say(`  Opposition ${moot.against}/4.`); return moot.won;
+    } }));
+    say(`  ${{ spade: ['They stand in lamplight again.', 'They come out by the wrong gate, days late, and changed.'], heart: [`${the('heart')} owns up.`, `${the('heart')} can't say it.`], club: ['The crowns move together.', 'The crowns do not move.'], diamond: ['You know why it went silent, and choose who to tell.', 'You know, and it reaches the wrong ears first.'] }[kind][1 - t.well]}`);
+    t.kept = Number(!t.early); if (t.kept) say(`  You still have ${the('diamond')}. That's the next story.`);
   }
   t.proof = w.proof.length; t.sessions = t.scenes / o.scenes;
   return t;
