@@ -294,12 +294,12 @@ const commands = {
     tailor([party]);
     if (o.seed !== undefined) { const log = []; adventure(party, { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
     const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
-    const ways = [['Diamond saves the hold', {}], ['Diamond goes to a crown', { choice: 'crown' }], ['No spare flask', { spare: 0 }]].map(([way, set]) => ({ ...adventures(party, set, runs), way }));
+    const ways = [['As written', {}], ['No second question', { ask: false }], ['No spare flask', { spare: 0 }]].map(([way, set]) => ({ ...adventures(party, set, runs), way }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(ways, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(ways, null, 2)); return; }
     console.log(`## ${party.name}: under the mountain\n\nPer adventure, ${runs} adventures each.\n`);
-    console.log(table(ways.map(t => [t.way, f(t.scenes), f(t.sessions), f(t.fights), f(t.dark), f(t.knocks), pc(t.harvest), f(t.taken), f(t.left), pc(t.moot)]),
-      ['Way', 'Scenes', 'Sessions', 'Fights', 'Rolls in the dark', 'Knocks', 'Harvest', 'Taken', 'Left below', 'Crowns agree']));
+    console.log(table(ways.map(t => [t.way, f(t.scenes), f(t.sessions), f(t.fights), f(t.dark), f(t.knocks), pc(t.harvest), f(t.taken), pc(t.early), pc(t.well)]),
+      ['Way', 'Scenes', 'Sessions', 'Fights', 'Rolls in the dark', 'Knocks', 'Harvest', 'Taken', 'Diamond spent early', 'Ends well']));
     notes([party]);
   },
   mistlands() {
@@ -307,12 +307,12 @@ const commands = {
     tailor([party]);
     if (o.seed !== undefined) { const log = []; night(party, { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
     const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
-    const ways = [['Diamond buys back a name', {}], ['Diamond goes to a side', { choice: 'side' }], ['No ward-salt', { salt: 0 }]].map(([way, set]) => ({ ...nights(party, set, runs), way }));
+    const ways = [['As written', {}], ['No second question', { ask: false }], ['No ward-salt', { salt: 0 }]].map(([way, set]) => ({ ...nights(party, set, runs), way }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(ways, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(ways, null, 2)); return; }
     console.log(`## ${party.name}: one night in the Mistlands\n\nPer night, ${runs} nights each.\n`);
-    console.log(table(ways.map(t => [t.way, f(t.scenes), f(t.sessions), f(t.fights), f(t.marked), f(t.called), f(t.ninth), (t.taken || 0).toFixed(2), (t.left || 0).toFixed(2), pc(t.moot)]),
-      ['Way', 'Scenes', 'Sessions', 'Fights', 'Marked', 'Called', 'Ninth Bell', 'Answered', 'Not called home', 'Line holds']));
+    console.log(table(ways.map(t => [t.way, f(t.scenes), f(t.sessions), f(t.fights), f(t.marked), f(t.called), f(t.ninth), (t.taken || 0).toFixed(2), pc(t.early), pc(t.well)]),
+      ['Way', 'Scenes', 'Sessions', 'Fights', 'Marked', 'Called', 'Ninth Bell', 'Answered', 'Diamond spent early', 'Ends well']));
     notes([party]);
   },
   narrate() {

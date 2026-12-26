@@ -253,7 +253,7 @@ test('an Aeler adventure: more dread than fighting, and oil keeps people alive',
   assert.deepEqual(adventure(party, {}, 5), adventure(party, {}, 5));
   const plain = adventures(party, {}, 300), dark = adventures(party, { spare: 0 }, 300);
   assert.ok(plain.fights < 0.3 && dark.taken > plain.taken);
-  assert.ok(plain.moot > 0.5 && plain.moot < 0.9);
+  assert.ok(plain.well > 0.5 && plain.well < 0.95);
 });
 
 test('a Mistlands night: salt keeps names out of the fog', () => {
@@ -261,7 +261,7 @@ test('a Mistlands night: salt keeps names out of the fog', () => {
   assert.deepEqual(night(party, {}, 5), night(party, {}, 5));
   const plain = nights(party, {}, 300), bare = nights(party, { salt: 0 }, 300);
   assert.ok(bare.marked > plain.marked && plain.fights < 0.3);
-  assert.ok(plain.moot > 0.5 && plain.moot < 0.9);
+  assert.ok(plain.well > 0.5 && plain.well < 0.95);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
