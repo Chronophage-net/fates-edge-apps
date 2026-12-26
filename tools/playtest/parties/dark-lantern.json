@@ -1,0 +1,12 @@
+{
+  "name": "The Dark Lantern",
+  "tier": "II",
+  "budget": 80,
+  "about": "A pilot, a reader of codes, a wrecker's daughter and a harbor spy. Made for Kahfagia.",
+  "characters": [
+    { "name": "Idris", "concept": "Channel pilot", "attributes": { "body": 3, "wits": 4, "spirit": 1, "presence": 2 }, "skills": { "athletics": 2, "craft": 2, "lore": 2, "insight": 1, "endurance": 1 }, "talents": ["Keen Senses"], "weapon": "light", "armor": "light", "role": "support" },
+    { "name": "Aisha", "concept": "Reader of codes", "attributes": { "body": 1, "wits": 4, "spirit": 3, "presence": 2 }, "skills": { "lore": 3, "insight": 3, "craft": 1 }, "talents": ["Long Memory"], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Salma", "concept": "Wrecker's daughter", "attributes": { "body": 4, "wits": 3, "spirit": 2, "presence": 1 }, "skills": { "athletics": 3, "stealth": 2, "melee": 2 }, "talents": ["Exploit Opening"], "weapon": "medium", "armor": "light", "role": "rogue" },
+    { "name": "Tarik", "concept": "Harbor spy", "attributes": { "body": 1, "wits": 3, "spirit": 2, "presence": 4 }, "skills": { "deception": 3, "insight": 3, "sway": 1, "stealth": 1 }, "talents": ["Silver Tongue"], "weapon": "light", "armor": "light", "role": "rogue" }
+  ]
+}

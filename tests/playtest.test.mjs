@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { run as lights, runs as lightRuns } from '../tools/playtest/lib/kahfagia.mjs';
 import { wake, wakes } from '../tools/playtest/lib/theona.mjs';
 import { drove, droves } from '../tools/playtest/lib/ubral.mjs';
 import { crossing, crossings } from '../tools/playtest/lib/vilikari.mjs';
@@ -444,6 +445,19 @@ test('Theona: the priest, the midwife and the keener matter, and so do the old c
   }
   assert.ok(clean > wakes(house, { hush: false }, 1000).clean + 0.1);
   assert.ok(wakes(house, { back: true }, 200).clean === 0);
+});
+
+test('Kahfagia: the house matters, moving a light costs somebody, and help fills the chair', () => {
+  const party = load('parties', 'dark-lantern'), wrecker = party.characters[2];
+  assert.deepEqual(lights(party, {}, 9), lights(party, {}, 9));
+  const t = lightRuns(party, {}, 1000);
+  for (const i of [1, 3]) {
+    const without = structuredClone(party);
+    without.characters[i] = { ...structuredClone(wrecker), name: 'Another' };
+    assert.ok(t.clean > lightRuns(without, {}, 1000).clean + 0.03, party.characters[i].concept);
+  }
+  assert.ok(t.clean > lightRuns(party, { house: false }, 400).clean + 0.3);
+  assert.ok(lightRuns(party, { light: 'move' }, 400).rocks > 0.8 && lightRuns(party, { light: 'mirror' }, 400).full > 0.8);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
