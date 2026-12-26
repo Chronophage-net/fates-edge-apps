@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { wake, wakes } from './lib/theona.mjs';
 import { drove, droves } from './lib/ubral.mjs';
 import { crossing, crossings } from './lib/vilikari.mjs';
 import { suit, suits } from './lib/viterra.mjs';
@@ -51,6 +52,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- theona               three nights of a wake, with three faiths at the door, from one hand of four cards (--seed N tells one)
   npm run playtest -- ubral                twenty-one cows and three nights on the road, from one hand of four cards (--seed N tells one)
   npm run playtest -- vilikari             a load between two laws, with everybody wanting a share, from one hand of four cards (--seed N tells one)
   npm run playtest -- viterra              a lawsuit with three stones and friends standing surety, from one hand of four cards (--seed N tells one)
@@ -575,6 +577,19 @@ const commands = {
     console.log(`## Twenty-One Cows\n\nPer drove, ${runs} droves each. Clean is all twenty-one, the feud asleep, and none of them somebody else's. Then always going after the reivers, never going after them, and how often the feud wakes if they take the herd on the next hill.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), Math.round(t.herd * 3), f(t.gifts), pc(t.awake), pc(t.clean), pc(t.well), pc(t.always), pc(t.never), pc(t.liftAwake)]),
       ['Party', 'Sessions', 'Cows at the end', 'Good tables', 'Feud wakes', 'Ends clean', 'Ends well', 'Clean, always chasing', 'Clean, never chasing', 'Feud wakes, lifting']));
+    notes(parties);
+  },
+  theona() {
+    const parties = chosen('parties', o.party, ['the-quiet-house', 'even-scale', 'red-thread', 'good-behavior', 'lamp-readers', 'second-copy', 'the-drove', 'long-stroke', 'two-collars', 'crossed-threads', 'green-cord', 'four-candles', 'wind-riders', 'grayboars', 'gatewrights', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; wake(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => ({ party: p.name, ...wakes(p, {}, runs), roomy: wakes(p, { answer: 'room' }, runs).clean, loud: wakes(p, { answer: 'say' }, runs).clean, unhushed: wakes(p, { hush: false }, runs).clean }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## A Theonan Wake\n\nPer wake, ${runs} wakes each, making room for them unless it's likely to go badly. Clean is at least two candles burning and none out, a count under eight, and nothing slipping out at the grave. Then always making room, always saying the true thing, and never bringing the count down.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.count), pc(t.host), f(t.said), f(t.out), pc(t.clean), pc(t.well), pc(t.roomy), pc(t.loud), pc(t.unhushed)]),
+      ['Party', 'Sessions', 'The count', 'Hooves', 'Said aloud', 'Candles out', 'Ends clean', 'Ends well', 'Clean, making room', 'Clean, saying it all', 'Clean, no courtesies']));
     notes(parties);
   },
   narrate() {

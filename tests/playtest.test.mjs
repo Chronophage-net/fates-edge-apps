@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { wake, wakes } from '../tools/playtest/lib/theona.mjs';
 import { drove, droves } from '../tools/playtest/lib/ubral.mjs';
 import { crossing, crossings } from '../tools/playtest/lib/vilikari.mjs';
 import { suit, suits } from '../tools/playtest/lib/viterra.mjs';
@@ -430,6 +431,19 @@ test('Ubral: the table and the herd both matter, and lifting cattle wakes the fe
   }
   assert.ok(t.clean > droves(load('parties', 'wind-riders'), {}, 1000).clean + 0.25);
   assert.ok(droves(party, { lift: true }, 1000).awake > t.awake + 0.15);
+});
+
+test('Theona: the priest, the midwife and the keener matter, and so do the old courtesies', () => {
+  const house = load('parties', 'the-quiet-house'), digger = house.characters[3];
+  assert.deepEqual(wake(house, {}, 9), wake(house, {}, 9));
+  const clean = wakes(house, {}, 1000).clean;
+  for (const i of [0, 1, 2]) {
+    const without = structuredClone(house);
+    without.characters[i] = { ...structuredClone(digger), name: 'Another' };
+    assert.ok(clean > wakes(without, {}, 1000).clean + 0.04, house.characters[i].concept);
+  }
+  assert.ok(clean > wakes(house, { hush: false }, 1000).clean + 0.1);
+  assert.ok(wakes(house, { back: true }, 200).clean === 0);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
