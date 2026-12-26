@@ -15,6 +15,7 @@ import { delve, delves } from './lib/delve.mjs';
 import { adventure, adventures } from './lib/aeler.mjs';
 import { night, nights } from './lib/mistlands.mjs';
 import { affair, affairs } from './lib/silkstrand.mjs';
+import { ridden, rides } from './lib/ykrul.mjs';
 import { season, PACES } from './lib/campaign.mjs';
 import { CAST, LEVELS, scene, trial } from './lib/intrigue.mjs';
 
@@ -33,6 +34,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- aeler                an adventure under an Aeler hold, from one hand of four cards (--seed N tells one)
   npm run playtest -- mistlands            one night in the fog, from one hand of four cards (--seed N tells one)
   npm run playtest -- silkstrand           three nights and a bridge, from one hand of four cards (--seed N tells one)
+  npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- list                  parties, fights and foes on hand
   npm run playtest -- check                 has the rules text changed since the engine was checked?
 
@@ -328,6 +330,19 @@ const commands = {
     console.log(`## An affair in Silkstrand\n\nPer affair, ${runs} affairs each.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.bodies), f(t.raids), f(t.threads), f(t.held), pc(t.ragman), pc(t.clean), pc(t.well)]),
       ['Party', 'Sessions', 'Blood', 'Watch raids', 'Threads owed', 'Threads earned', 'Ragman', 'Ends clean', 'Ends well']));
+    notes(parties);
+  },
+  ykrul() {
+    const parties = chosen('parties', o.party, ['wind-riders', 'gatewrights', 'monks', 'crossed-threads']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; ridden(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => ({ party: p.name, ...rides(p, {}, runs) }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## A Ykrul ride\n\nPer ride, ${runs} rides each.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.caught), f(t.fights), f(t.falls), f(t.tired), pc(t.hostage), pc(t.clean), pc(t.well)]),
+      ['Party', 'Sessions', 'Caught', 'Fights', 'Someone falls', 'Scenes on tired horses', 'Hostage left', 'Ends clean', 'Ends well']));
     notes(parties);
   },
   narrate() {

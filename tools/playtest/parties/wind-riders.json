@@ -1,0 +1,12 @@
+{
+  "name": "The Wind-Riders",
+  "tier": "II",
+  "budget": 80,
+  "about": "A horse archer, a lancer, a herder and a banner captain. Made for the Ykrul steppe.",
+  "characters": [
+    { "name": "Altan", "concept": "Horse archer", "attributes": { "body": 3, "wits": 4, "spirit": 1, "presence": 1 }, "skills": { "ranged": 3, "athletics": 2, "insight": 1, "stealth": 1, "lore": 2 }, "talents": ["Mounted Archery", "Called Shot", "Spotter's Mark"], "costs": { "Mounted Archery": 1 }, "weapon": "bow", "armor": "light", "role": "archer" },
+    { "name": "Checheg", "concept": "Lancer", "attributes": { "body": 4, "wits": 2, "spirit": 1, "presence": 1 }, "skills": { "melee": 3, "athletics": 2, "endurance": 2, "insight": 1 }, "talents": ["Weapon Master", "Iron Skin", "Cavalier"], "weapon": "medium", "armor": "medium", "role": "striker", "costs": { "Cavalier": 4 }, "gear": { "War Mount": 8 } },
+    { "name": "Bortu", "concept": "Herder and horse-doctor", "attributes": { "body": 3, "wits": 4, "spirit": 2, "presence": 1 }, "skills": { "craft": 3, "lore": 2, "ranged": 2, "athletics": 2 }, "talents": ["Field Dressing"], "weapon": "bow", "armor": "light", "role": "support" },
+    { "name": "Khulan", "concept": "Banner captain", "attributes": { "body": 4, "wits": 2, "spirit": 1, "presence": 2 }, "skills": { "melee": 3, "endurance": 2, "sway": 1, "athletics": 2, "lore": 1 }, "talents": ["Defensive Survival", "Stand Firm", "Iron Skin", "Shield Bearer"], "weapon": "medium", "armor": "medium", "shield": true, "gear": { "Heater shield": 2 }, "role": "protector" }
+  ]
+}

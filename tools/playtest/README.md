@@ -16,6 +16,7 @@ npm run playtest -- delve                      # a dungeon, with no map
 npm run playtest -- aeler                      # one hand of cards, one adventure
 npm run playtest -- mistlands                  # one hand of cards, one night
 npm run playtest -- silkstrand                 # three nights and a bridge
+npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- list                           # parties, fights and foes
 npm run playtest -- check                          # have the rules changed under the engine?
 ```
@@ -76,6 +77,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Silkstrand
 
 `silkstrand` plays the Worldbook's *Running a Silkstrand Affair*: three nights and a bridge. It compares a crew of thieves and talkers (`crossed-threads`) with parties built for fighting. `--seed 7` tells one.
+
+## Ykrul
+
+`ykrul` plays the Worldbook's *Running a Ykrul Ride*: a fire, a long ride with someone behind you, and an ending before witnesses. There is no map. It compares `wind-riders` with other parties, and `--seed 12` tells one. War Mounts, Cavalier and Mounted Archery are on the riders' sheets but not simulated.
 
 ## Staying current
 

@@ -14,6 +14,7 @@ import { CAST, cost, drawCards, scene, trial } from '../tools/playtest/lib/intri
 import { day } from '../tools/playtest/lib/day.mjs';
 import { night, nights } from '../tools/playtest/lib/mistlands.mjs';
 import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
+import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { adventure, adventures } from '../tools/playtest/lib/aeler.mjs';
 import { delve, delves } from '../tools/playtest/lib/delve.mjs';
 import { expedition, expeditions } from '../tools/playtest/lib/wilds.mjs';
@@ -271,6 +272,14 @@ test('Silkstrand: quiet work beats steel, and debts come due', () => {
   const a = affairs(quiet, {}, 400), b = affairs(loud, {}, 400), unpaid = affairs(loud, { payback: false }, 400);
   assert.ok(a.clean > b.clean + 0.05 && b.raids > 2 * a.raids);
   assert.ok(unpaid.ragman > b.ragman);
+});
+
+test('a Ykrul ride: riders do better here than in the city, and thieves do worse', () => {
+  const riders = load('parties', 'wind-riders'), thieves = load('parties', 'crossed-threads');
+  assert.deepEqual(ridden(riders, {}, 5), ridden(riders, {}, 5));
+  const a = rides(riders, {}, 300), b = rides(thieves, {}, 300);
+  assert.ok(a.clean > affairs(riders, {}, 300).clean && b.clean < affairs(thieves, {}, 300).clean);
+  assert.ok(b.falls > 2 * a.falls && a.caught > 0.7);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
