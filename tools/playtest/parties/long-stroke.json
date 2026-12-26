@@ -1,0 +1,12 @@
+{
+  "name": "The Long Stroke",
+  "tier": "II",
+  "budget": 80,
+  "about": "A skald, a shield-woman, a steersman and an axe. Made for a Linn voyage.",
+  "characters": [
+    {"name": "Hallveig", "concept": "Skald and Cantor", "attributes": {"body": 2, "wits": 2, "spirit": 3, "presence": 4}, "skills": {"performance": 3, "insight": 1, "endurance": 1}, "talents": ["Cantor's Path", "Steady Voice"], "weapon": "none", "armor": "medium", "role": "cantor"},
+    {"name": "Bera", "concept": "Shield-woman", "attributes": {"body": 4, "wits": 2, "spirit": 2, "presence": 1}, "skills": {"melee": 3, "endurance": 2, "athletics": 1}, "talents": ["Defensive Survival", "Stand Firm", "Iron Skin", "Shield Bearer"], "weapon": "medium", "armor": "medium", "shield": true, "gear": {"Heater shield": 2}, "role": "protector"},
+    {"name": "Ketil", "concept": "Steersman and shipwright", "attributes": {"body": 3, "wits": 4, "spirit": 1, "presence": 1}, "skills": {"craft": 3, "insight": 2, "athletics": 1, "ranged": 1}, "talents": ["Keen Senses", "Field Dressing"], "weapon": "bow", "armor": "light", "role": "support"},
+    {"name": "Ulla", "concept": "Axe in each hand", "attributes": {"body": 4, "wits": 1, "spirit": 2, "presence": 2}, "skills": {"melee": 3, "athletics": 2, "endurance": 1, "sway": 1}, "talents": ["Weapon Master", "Iron Skin", "Stand Firm"], "weapon": "heavy", "armor": "medium", "gear": {"Heavy weapon": 4}, "role": "striker"}
+  ]
+}

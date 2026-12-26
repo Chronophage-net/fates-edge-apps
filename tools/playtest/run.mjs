@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { voyage, voyages } from './lib/linn.mjs';
 import { run as tideRun, runs as tideRuns } from './lib/zakov.mjs';
 import { errand, errands } from './lib/vhasia.mjs';
 import { hearing, hearings } from './lib/sihai.mjs';
@@ -44,6 +45,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- linn                 a boast, a crossing and the telling, from one hand of four cards (--seed N tells one)
   npm run playtest -- zakov                a prize, a run on the tide and three boardings, from one hand of four cards (--seed N tells one)
   npm run playtest -- vhasia               an errand, three challenges and the lists, from one hand of four cards (--seed N tells one)
   npm run playtest -- sihai                a missing name, a court by day and one by night, from one hand of four cards (--seed N tells one)
@@ -460,6 +462,20 @@ const commands = {
     console.log(`## A run in Zakov\n\nPer run, ${count} runs each. The first columns use whichever way suits the party. Then the same party doing one thing at every boarding, and the best way again with no thought for the tide.\n`);
     console.log(table(rows.map(t => [t.party, t.way, f(t.sessions), f(t.low), f(t.called), pc(t.clean), pc(t.well), pc(t.mix), pc(t.swing), pc(t.stand), pc(t.dry)]),
       ['Party', 'Way', 'Sessions', 'Fewest ropes', 'Weight called in', 'Ends clean', 'Ends well', 'Clean, a mix', 'Clean, swinging', 'Clean, holding', 'Clean, ignoring the tide']));
+    notes(parties);
+  },
+  linn() {
+    const parties = chosen('parties', o.party, ['long-stroke', 'four-candles', 'lamp-readers', 'gatewrights', 'crossed-threads', 'monks', 'grayboars', 'red-thread', 'wind-riders', 'second-copy']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; voyage(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 600 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const mute = p => ({ ...p, characters: p.characters.map(c => ({ ...c, skills: { ...c.skills, performance: 0 } })) });
+    const rows = parties.map(p => ({ party: p.name, ...voyages(p, {}, runs), quiet: voyages(p, { boast: 'never' }, runs).everybody, wait: voyages(p, { meet: 'wait' }, runs).clean, mute: voyages(mute(p), {}, runs).clean }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## A Linn saga\n\nPer voyage, ${runs} voyages each, boasting until they're in it and rowing out to meet what comes. Then the same crew keeping quiet, waiting things out, and with nobody who can sing.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.verses), f(t.good), pc(t.everybody), pc(t.clean), pc(t.well), pc(t.quiet), pc(t.wait), pc(t.mute)]),
+      ['Party', 'Sessions', 'Verses', 'Good ones', 'Everybody in it', 'Ends clean', 'Ends well', 'Everybody in it, keeping quiet', 'Clean, waiting', 'Clean, no singer']));
     notes(parties);
   },
   narrate() {
