@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { hearing, hearings } from '../tools/playtest/lib/sihai.mjs';
 import { season as march, seasons } from '../tools/playtest/lib/banners.mjs';
 import { figure, figures } from '../tools/playtest/lib/oshiira.mjs';
 import { adventure, adventures } from '../tools/playtest/lib/aeler.mjs';
@@ -319,6 +320,15 @@ test('Black Banners: sending others keeps the charter and costs the company, and
   assert.ok(sent.well > stood.well && sent.clean < 0.05 && stood.clean > 0.55 && sent.lost > stood.lost + 2);
   assert.ok(stood.clean > seasons(without, {}, 400).clean + 0.05);
   assert.ok(seasons(talkers, { hand: 'both' }, 400).clean > seasons(talkers, { hand: 'red' }, 400).clean + 0.3);
+});
+
+test('Sihai: second copies spare somebody, and hurrying does not', () => {
+  const clerks = load('parties', 'second-copy');
+  assert.deepEqual(hearing(clerks, {}, 14), hearing(clerks, {}, 14));
+  const copied = hearings(clerks, {}, 400), hurried = hearings(clerks, { copy: 99 }, 400), kind = hearings(clerks, { copy: 99, page: 'kind' }, 400);
+  assert.ok(copied.spared > hurried.spared + 0.4 && copied.clean > hurried.clean + 0.2);
+  assert.ok(hurried.sessions < copied.sessions && kind.spared > 0.99 && kind.clean === 0);
+  assert.ok(copied.clean > hearings(load('parties', 'gatewrights'), {}, 400).clean + 0.15);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

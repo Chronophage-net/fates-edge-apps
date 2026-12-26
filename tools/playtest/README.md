@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- sihai                      # a missing name, two courts and a verdict
 npm run playtest -- banners                    # a Black Banner season, laid over any region
 npm run playtest -- oshiira                    # a figure, a counter and first light
 npm run playtest -- list                           # parties, fights and foes
@@ -101,6 +102,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Black Banners
 
 `banners` plays the Worldbook's *Running a Black Banner Season*: a charter, a march with three clashes, and the reading of the roll. It's an overlay, so the ground belongs to whatever region the company is in. It compares standing there yourselves, going with your own plan, and sending others, and shows what a follower of Myrmis is worth. `--seed 5` tells one. Shield Bearer is not simulated.
+
+## Sihai
+
+`sihai` plays the Worldbook's *Hearing a Sihai Case*: a missing name, a court by day, a court by night, and a verdict. It compares `second-copy` with other parties, and copying the papers with hurrying. `--seed 14` tells one.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 
