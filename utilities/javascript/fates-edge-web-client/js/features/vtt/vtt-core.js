@@ -157,7 +157,7 @@ function renderChatMarkdownBold(html) {
 }
 
 // Crown Spread / deck synthesis text always uses these emoji markers.
-const CHAT_POSITION_MARKERS = ['🌱', '🏔️', '👑', '🤝', '🌟', '⏱️', '♠️'];
+const CHAT_POSITION_MARKERS = ['🌱', '🏔️', '👑', '🤝', '⚔️', '🌟', '⏱️', '♠️'];
 
 function looksLikeCrownSpreadText(text) {
     return CHAT_POSITION_MARKERS.filter(m => text.includes(m)).length >= 3;
@@ -166,7 +166,7 @@ function looksLikeCrownSpreadText(text) {
 // Splits Crown Spread synthesis text into one compact styled block per
 // position/wildcard/timer/ace-effect segment.
 function renderCrownSpreadChatHtml(text) {
-    const splitPattern = /(?=(?:🌱|🏔️|👑|🤝|🌟|⏱️|♠️))/g;
+    const splitPattern = /(?=(?:🌱|🏔️|👑|🤝|⚔️|🌟|⏱️|♠️))/g;
     const rawSegments = text.split(splitPattern).map(s => s.trim()).filter(Boolean);
 
     return rawSegments.map(seg => {

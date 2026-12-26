@@ -5,6 +5,7 @@ from fates_edge_client.deck import (
     get_wildcard_meaning,
     load_region_data,
     synthesise_consequence,
+    deal_crown_spread,
     synthesise_crown_spread,
     _map_numeric_rank,
     _transform_region_data,
@@ -97,10 +98,21 @@ def test_synthesise_consequence_multiple_cards_numbered():
 def test_synthesise_crown_spread_shape():
     region_data = load_region_data('Acasia')
     main_cards = [Card(suit='hearts', rank='A'), Card(suit='spades', rank='K'),
-                  Card(suit='clubs', rank='7'), Card(suit='diamonds', rank='3')]
+                  Card(suit='clubs', rank='7'), Card(suit='diamonds', rank='3'),
+                  Card(suit='hearts', rank='9')]
     wildcard = Card(suit='joker', rank='Black', is_joker=True, symbol='🃏', suit_name='Joker', rank_name='Black')
     result = synthesise_crown_spread(main_cards, wildcard, region_data)
-    assert len(result['positions']) == 4
+    assert len(result['positions']) == 5
+    assert result['positions'][4]['label'] == 'Right Hand'
     assert result['positions'][0]['label'] == 'Root'
     assert result['positions'][2]['label'] == 'Crown'
     assert 'synthesis' in result and 'wildcard' in result
+
+
+def test_deal_crown_spread_gives_one_of_each_suit_then_two():
+    pile = build_deck()
+    spread = deal_crown_spread(pile)
+    assert [c.suit for c in spread[:4]] == ['hearts', 'spades', 'clubs', 'diamonds']
+    assert len(spread) == 6 and len(pile) == 48
+    empty = []
+    assert len(deal_crown_spread(empty)) == 6 and len(empty) == 48

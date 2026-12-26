@@ -371,13 +371,25 @@ def synthesise_consequence(cards: List[Card], region_data: Dict) -> str:
     else:
         return "\n\n".join(f"{i+1}. {e}" for i, e in enumerate(entries))
 
+def deal_crown_spread(cards: List[Card]) -> List[Card]:
+    """Take a Crown Spread out of `cards`: the first Heart, Spade, Club and
+    Diamond (Root, Crest, Crown, Left Hand), then the Right Hand and the
+    Twist, which can be any suit. Refills the pile when it can't deal one."""
+    suits = ('hearts', 'spades', 'clubs', 'diamonds')
+    if len(cards) < 6 or any(all(c.suit != suit for c in cards) for suit in suits):
+        cards[:] = build_deck()
+    spread = [cards.pop(next(i for i, c in enumerate(cards) if c.suit == suit)) for suit in suits]
+    return spread + [cards.pop(), cards.pop()]
+
+
 def synthesise_crown_spread(main_cards: List[Card], wildcard: Card, region_data: Dict) -> Dict:
     """Synthesise a crown spread."""
     positions = [
         {'key': 'root', 'label': 'Root', 'icon': '🌱'},
         {'key': 'crest', 'label': 'Crest', 'icon': '🏔️'},
         {'key': 'crown', 'label': 'Crown', 'icon': '👑'},
-        {'key': 'left', 'label': 'Left Hand', 'icon': '🤝'}
+        {'key': 'left', 'label': 'Left Hand', 'icon': '🤝'},
+        {'key': 'right', 'label': 'Right Hand', 'icon': '⚔️'},
     ]
     
     position_cards = []
@@ -402,11 +414,9 @@ def synthesise_crown_spread(main_cards: List[Card], wildcard: Card, region_data:
     wildcard_meaning = get_wildcard_meaning(wildcard)
     
     synthesis = "The Crown Spread reveals a story of tension and consequence.\n\n"
-    synthesis += f"🌱 Root: {position_cards[0]['meaning']}\n\n"
-    synthesis += f"🏔️ Crest: {position_cards[1]['meaning']}\n\n"
-    synthesis += f"👑 Crown: {position_cards[2]['meaning']}\n\n"
-    synthesis += f"🤝 Left Hand: {position_cards[3]['meaning']}\n\n"
-    synthesis += f"🌟 Wildcard: {wildcard_meaning}"
+    for p in position_cards:
+        synthesis += f"{p['icon']} {p['label']}: {p['meaning']}\n\n"
+    synthesis += f"🌟 Twist: {wildcard_meaning}"
     
     return {
         'synthesis': synthesis,
@@ -1060,18 +1070,9 @@ def cmd_deck(args, store: DataStore):
     if args.crown:
         region = args.region or "Acasia"
         
-        if not store.deck.cards or len(store.deck.cards) < 5:
-            print("⚠️ Deck running low, rebuilding...")
-            store.deck.cards = build_deck()
-        
-        drawn = []
-        for _ in range(5):
-            if not store.deck.cards:
-                store.deck.cards = build_deck()
-            drawn.append(store.deck.cards.pop())
-        
-        main_cards = drawn[:4]
-        wildcard = drawn[4]
+        drawn = deal_crown_spread(store.deck.cards)
+        main_cards = drawn[:5]
+        wildcard = drawn[5]
         region_data = {}  # Placeholder
         result = synthesise_crown_spread(main_cards, wildcard, region_data)
         
