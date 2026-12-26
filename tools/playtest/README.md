@@ -8,6 +8,7 @@ npm run playtest -- --compare baseline             # and what moved since the sa
 npm run playtest -- -p monks -s vessk              # one matchup, with who did the work
 npm run playtest -- narrate -p monks -s vessk      # one fight, blow by blow
 npm run playtest -- day                            # four fights on one set of wounds
+npm run playtest -- intrigue                       # an inquiry and a hearing, by build
 npm run playtest -- list                           # parties, fights and foes
 npm run playtest -- check                          # have the rules changed under the engine?
 ```
@@ -34,6 +35,10 @@ For a rules change, run with `--save before.json`, make the change, then run wit
 ## Party size
 
 Fights follow the SRD's *Scaling a Fight to the Party*: tough foes get 2 Resilience per player, one minor foe joins or leaves for each player away from the number the fight is written for, and the GM opens with 2 Story Beats for each player past three. Use `--as-written` to see a fight without it.
+
+## Intrigue
+
+`intrigue` plays two scenes on timers: an inquiry (Secret against Suspicion) and a hearing (Persuasion against Opposition). It compares seven 80 XP builds alone and beside a Face. `lib/intrigue.mjs` lists the calls the books leave to the table, and has options for trying other versions of a rule, such as how clairvoyance uses cards. Its psionics and Rites come from the Docs books, so `check` can't watch them.
 
 ## Staying current
 
@@ -66,4 +71,4 @@ They compare builds and rules. They don't predict a table. Both sides play simpl
 - "Won" is by force. "Foe got away" is Vessk's ferry breaking loose. "Stalled" is 14 exchanges without an end.
 - The GM spends Story Beats as they come, sometimes on a Shove, Disarm or named move, and pays the printed price.
 - With `--talk`, the best speaker spends every turn on one offer that covers the whole group, while the others keep fighting. The timer is 4, 6 or 8 by the highest TL.
-- Not modeled: range bands and cover as positions, Setup, Assist, Aim by anyone but a Called Shot archer, psionics, most Patron Rites, witchcraft beyond the snare, mounted charges and the grid rules.
+- Not modeled: range bands and cover as positions, Setup, Assist, Aim by anyone but a Called Shot archer, psionics and most Patron Rites in a fight, witchcraft beyond the snare, mounted charges and the grid rules.
