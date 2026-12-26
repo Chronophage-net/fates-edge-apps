@@ -773,7 +773,8 @@ function newSession() {
     for (const c of getState().characters || []) {
         c.talentUses = resetTalentCharges(c, 'once-session');
         c.talentUses = resetTalentCharges(c, 'once-scene');
-        c.songsThisScene = [];
+        c.refrainPatron = null;
+        c.droneUsed = false;
         c.boons = Math.max(0, Math.min(2, Number(c.boons) || 0));
     }
     saveState();

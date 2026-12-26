@@ -158,13 +158,18 @@ describe('cantor: Songs and the Corruption bloom', () => {
         const pool = songPool({ presence: 4, skills: { lore: 1, performance: 2 }, bloomCount: 7 });
         assertEqual(pool.presence + pool.performance, 7);
     });
-    it('marks a Repeated Refrain only when a Song comes round again', () => {
+    it('checks only the last Patron and waives one repeat with Drone', () => {
         const char = {};
-        assertFalse(noteSong(char, 'Lay on Hands'));
-        assertFalse(noteSong(char, 'Stay the Tide'));
-        assertTrue(noteSong(char, 'Lay on Hands'));
-        char.songsThisScene = [];
-        assertFalse(noteSong(char, 'Lay on Hands'));
+        assertFalse(noteSong(char, 'a'));
+        assertTrue(noteSong(char, 'a'));
+        assertFalse(noteSong(char, 'b'));
+        assertFalse(noteSong(char, 'a'));
+        assertFalse(noteSong(char, 'a', true));
+        assertTrue(noteSong(char, 'a', true));
+        char.refrainPatron = null;
+        assertFalse(noteSong(char, 'a'));
+        assertFalse(noteSong(char, null));
+        assertTrue(noteSong(char, undefined));
     });
     it('blooms when the timer fills and resets, leaving at least three empty segments', () => {
         const char = { spirit: 3, corruption: 2, totalXp: 100 };

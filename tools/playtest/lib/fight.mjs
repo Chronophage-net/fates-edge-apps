@@ -70,7 +70,7 @@ export class Fight {
     Object.assign(p, {
       sceneBoons: 0, boons: Math.min(2, p.boons), used: {}, stance: null, guarding: null, hidden: p.role === 'rogue',
       set: false, smite: false, prone: false, disarmed: false, pressed: false, shaken: false, away: false, bled: false, closed: false,
-      song: null, songs: {}, bonus: 0, relay: false, opening: null, aim: null, rage: 0, challenged: null, lifted: -9, leash: null, reaction: 0,
+      song: null, refrainPatron: null, bonus: 0, relay: false, opening: null, aim: null, rage: 0, challenged: null, lifted: -9, leash: null, reaction: 0,
     });
   }
 
@@ -641,15 +641,19 @@ export class Fight {
   play_cantor(p) {
     const worst = Math.max(...this.party.map(q => q.harm));
     let want = worst ? 'lay' : this.up.reduce((n, q) => n + q.fatigue, 0) >= 3 ? 'lull' : null;
-    // tactics.sing: "wounds" repeats a Song only for Harm 2 or worse; "careful" also never takes the mark that fills the timer.
+    // tactics.sing: "wounds" risks a repeat mark only for Harm 2 or worse; "careful" also never takes the mark that fills the timer.
     const { sing } = p.tactics;
-    if (sing && want && p.songs[want] && (worst < 2 || (sing === 'careful' && p.corruption + 1 >= Math.max(3, p.spirit)))) want = null;
+    const patron = want && (p.tactics[want + 'Patron'] ?? want);
+    const repeat = !!want && p.refrainPatron === patron;
+    const drone = repeat && p.tactics.drone && !p.used.drone;
+    if (sing && repeat && !drone && (worst < 2 || (sing === 'careful' && p.corruption + 1 >= Math.max(3, p.spirit)))) want = null;
     if (want) {
-      if (p.songs[want]) { // repeating a Song marks Corruption
+      if (repeat && !drone) {
         p.corruption++;
         if (p.corruption >= Math.max(3, p.spirit)) { p.corruption = Math.floor((p.tier - 1) / 2); this.count('Bloom'); this.say(` ${p.name} Blooms.`); }
       }
-      p.songs[want] = true;
+      if (drone) p.used.drone = true;
+      p.refrainPatron = patron;
       p.song = want;
       if (!p.used.chorus && this.up.filter(q => q.fatigue > 0).length >= 2) { p.used.chorus = true; for (const q of this.up) q.lifted = this.exchange; }
       this.say(` ${p.name} begins a ${want === 'lay' ? 'healing song' : 'lullaby'}.`);

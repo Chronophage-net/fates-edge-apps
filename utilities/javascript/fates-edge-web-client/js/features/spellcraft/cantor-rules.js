@@ -3,9 +3,8 @@
  *
  * - Sing: 1 action; the Song resolves at the start of your next turn.
  *   Test Presence + Performance against DV 2-3 (Low 2, Standard 3).
- * - Repeated Refrain: each repeat of a Song already sung this scene marks
- *   1 Corruption, whatever the target or outcome; a Miss still counts as a
- *   performance. The list clears at scene end.
+ * - Consecutive Songs of one Patron mark 1 Corruption, even on a Miss.
+ *   Drone may waive one repeat per scene. Bloom attribution is separate.
  * - Push It: resolve now. Mark 1 Fatigue and 1 Corruption. It still rolls;
  *   rolled 1s still give SB, and pushing grants the GM no extra SB.
  * - Corruption Timer: size = Spirit, minimum 3. Mark a segment for a Push, a Resonant
@@ -27,15 +26,16 @@ export function songPool(char) {
     };
 }
 
-/**
- * Note a performance. Returns true when the Song was already sung this scene,
- * which marks 1 Corruption (Repeated Refrain).
- */
-export function noteSong(char, song) {
-    const sung = Array.isArray(char.songsThisScene) ? char.songsThisScene : [];
-    if (sung.includes(song)) return true;
-    char.songsThisScene = [...sung, song];
-    return false;
+/** Returns whether this performance costs a Repeated Refrain mark. */
+export function noteSong(char, patronId, useDrone = false) {
+    const patron = patronId || 'unbound';
+    const repeat = char.refrainPatron === patron;
+    char.refrainPatron = patron;
+    if (repeat && useDrone && !char.droneUsed) {
+        char.droneUsed = true;
+        return false;
+    }
+    return repeat;
 }
 
 export function corruptionSize(char) {

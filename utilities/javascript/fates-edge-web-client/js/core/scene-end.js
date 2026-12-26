@@ -1,6 +1,6 @@
 /**
  * What the end of a scene does to a character (SRD): Boons drop to 2,
- * once-per-scene talents come back, and a Cantor's repeated-Song list clears.
+ * once-per-scene talents come back, and a Cantor's last Patron clears.
  *
  * Sheets live on each player's own device, so at a shared table the GM's
  * button also tells the room ('scene-ended', GM side only on the server) and
@@ -17,7 +17,8 @@ export function sceneEndChanges(char) {
     return {
         boons: Math.max(0, Math.min(SCENE_END_BOONS, Number(char?.boons) || 0)),
         talentUses: resetTalentCharges(char || {}, 'once-scene'),
-        songsThisScene: [],
+        refrainPatron: null,
+        droneUsed: false,
     };
 }
 

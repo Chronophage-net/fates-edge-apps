@@ -2004,7 +2004,8 @@ function newSession() {
     (state.characters || []).forEach(c => {
         c.talentUses = resetTalentCharges(c, 'once-session');
         c.talentUses = resetTalentCharges(c, 'once-scene');
-        c.songsThisScene = [];
+        c.refrainPatron = null;
+        c.droneUsed = false;
     });
     saveState();
     // SRD: the Deck of Consequences is reshuffled when the session ends.

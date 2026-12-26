@@ -68,7 +68,9 @@ Fights follow the SRD's *Scaling a Fight to the Party*: tough foes get 2 Resilie
 
 `campaign` takes a Tier I party through ten sessions. Each is a talking scene and two fights, and XP, Harm, Obligation and Corruption carry over. `--pace` sets the time between sessions, and `--crown` lets a Crown Spread's timers decide when the climax comes. The party file needs a `plan` on each character: the order they buy things in. `lib/campaign.mjs` lists the calls the books leave to the table.
 
-The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sing="wounds"'` (repeat a Song only for Harm 2 or worse) and `"careful"` (never take the mark that fills the timer).
+Repeated Refrain marks 1 Corruption for consecutive Songs of the same Patron within a scene. Lay and lull default to distinct Patrons. To model one Patron use `--set 'Corin:tactics.layPatron="sea"' --set 'Corin:tactics.lullPatron="sea"'`. Add `--set 'Corin:tactics.drone=true'` to waive the first repeat each scene.
+
+The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sing="wounds"'` (risk a repeat mark only for Harm 2 or worse) and `"careful"` (never take the mark that fills the timer).
 
 ## Caravan
 
@@ -217,3 +219,9 @@ Two optional tactics require Craft of the Hedge.
 - `thread=always` tries the proposed Turn the Thread on the first eligible roll below Dominant. Use `danger` for Desperate rolls, `speaker` for persuasion or omit it to disable. A blessing helps an ally argue or haul. A hex helps a PC attack or defend against a foe, including using Protect. One witch can help once per exchange. Each use gives the GM one extra Beat. The model approximates Near with the fight's away flag and assumes a usable sympathetic link. It skips Setup and area rolls.
 
 The ordinary `--talk` tactic sends the speaker to negotiate while allies keep acting. A settlement can come after bloodshed. Report bargains, force wins, escapes, stalls, wipes and Harm separately. Compare parties within the same scenario. The simulator does not price the release or follow the passengers after landfall.
+
+### Invoker timing check
+
+Run `node tools/playtest/invoker.mjs` from the apps root. The CSV compares 10,000 paired trials per tier and loadout. A bailiff removes two witnesses after one round. A companion's 6d DV 3 diversion buys a second round on a Hit. In this scene a Hit saves one witness and +1 Effect covers both. The table counts full rescues only. Base has neither talent, efficient has Efficient Invocation, resonant has Symbol Resonance, both combines them, and fourSymbols adds Crack the Seal Mastery and a fourth Symbol.
+
+Use Controlled, Tier + 4 dice, and the highest available Rite (Low, Standard, then High). Listed costs are 1, 1 and 2. Cast through the same Patron, with no rivals, no Boons and no emergency cracks. The caster knows the deadline before starting. Only completed rolls generate costs and SB in the table. The script checks multi-Symbol cracking separately. This measures timing and resource pressure with illustrative builds, without XP matching or a complete fight.

@@ -521,3 +521,21 @@ test('early ferry offer uses long clocks, spends on the ferry and ties one persu
   assert.equal(result.uses['Knot of Favor'], 1);
   assert.ok(result.uses['Turn the Thread'] > 0);
 });
+
+test('Cantor checks consecutive Patrons across different Songs and refreshes Drone each scene', () => {
+  const f = new Fight(muster(load('parties', 'first-company')), load('scenarios', 'bandits'));
+  const p = f.party.find(q => q.role === 'cantor');
+  p.tactics = { layPatron: 'sea', lullPatron: 'sea', drone: true };
+  f.party[0].harm = 1;
+  f.play_cantor(p);
+  f.party[0].harm = 0;
+  f.party[0].fatigue = 3;
+  f.play_cantor(p);
+  assert.equal(p.used.drone, true);
+  assert.equal(p.corruption, 0);
+  f.play_cantor(p);
+  assert.equal(p.corruption, 1);
+  f.startScene(p);
+  assert.equal(p.refrainPatron, null);
+  assert.ok(!p.used.drone);
+});

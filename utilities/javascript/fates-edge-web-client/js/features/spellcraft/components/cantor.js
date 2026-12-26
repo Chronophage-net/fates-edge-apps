@@ -815,7 +815,11 @@ function renderRiteItem(rite, char) {
                 <div style="display:flex;gap:0.2rem;flex-wrap:wrap;">
                     ${cost ? `<span style="font-size:0.6rem;color:var(--text3);">${escHtml(cost)}</span>` : ''}
                     ${isKnown ? `
-                        <button class="btn btn-xs btn-gold" data-call="cantorSingRite" data-args="${callArgs(String(name))}" title="Sing (1 action): Presence + Performance vs DV ${songDv(tier)}; the Song resolves at the start of your next turn">
+                        ${char.refrainPatron === (rite.patronId || 'unbound') ? `
+                            <span>Repeated Refrain +1 Corruption</span>
+                            ${char.droneUsed ? '' : '<label><input type="checkbox" class="use-drone"> Use Drone to waive this mark</label>'}
+                        ` : ''}
+                        <button class="btn btn-xs btn-gold" data-call="cantorSingRite" data-args="${callArgs(String(name), THIS)}" title="Sing (1 action): Presence + Performance vs DV ${songDv(tier)}; the Song resolves at the start of your next turn">
                             🎵 Sing
                         </button>
                         <button class="btn btn-xs btn-primary push-btn" data-rite-name="${escHtml(name)}" data-call="cantorPushRite" data-args="${callArgs(String(name), THIS)}" title="Push It: roll and resolve now. Mark 1 Fatigue and 1 Corruption.">
@@ -908,7 +912,7 @@ function announceBloom(char, riteName, resetTo) {
     `, 'success');
 }
 
-function singSong(riteName, pushed) {
+function singSong(riteName, pushed, button) {
     const char = getCharacterData();
     if (!char) return;
     const rite = window._cantorRiteCache?.get(riteName);
@@ -933,7 +937,7 @@ function singSong(riteName, pushed) {
     const boons = outcome === 'Partial' ? 1 : outcome === 'Miss' ? 2 : 0;
     if (boons) char.boons = (char.boons || 0) + boons;
 
-    const repeated = noteSong(char, riteName);
+    const repeated = noteSong(char, rite.patronId, button?.parentElement?.querySelector('.use-drone')?.checked);
     const marks = (pushed ? 1 : 0) + (repeated ? 1 : 0);
     let bloom = null;
     if (pushed) char.fatigue = (char.fatigue || 0) + 1;
@@ -945,7 +949,7 @@ function singSong(riteName, pushed) {
     if (!marks && rite.patronId) {
         char.lastSongPatron = rite.patronId;
     }
-    saveCharacter({ fatigue: char.fatigue || 0, corruption: char.corruption || 0, bloomCount: char.bloomCount || 0, songsThisScene: char.songsThisScene, lastSongPatron: char.lastSongPatron, boons: char.boons || 0 });
+    saveCharacter({ fatigue: char.fatigue || 0, corruption: char.corruption || 0, bloomCount: char.bloomCount || 0, refrainPatron: char.refrainPatron, droneUsed: !!char.droneUsed, lastSongPatron: char.lastSongPatron, boons: char.boons || 0 });
 
     const effect = pushed ? (rite.push_it || rite.effect || '') : (rite.effect || '');
     const timing = pushed ? 'Pushed — resolves now.' : 'Resolves at the start of your next turn.';
@@ -968,8 +972,8 @@ function singSong(riteName, pushed) {
     window.cantorRefresh();
 }
 
-window.cantorSingRite = function(riteName) { singSong(riteName, false); };
-window.cantorPushRite = function(riteName) { singSong(riteName, true); };
+window.cantorSingRite = function(riteName, button) { singSong(riteName, false, button); };
+window.cantorPushRite = function(riteName, button) { singSong(riteName, true, button); };
 
 // ─── Simulate Roll ────────────────────────────────────────────
 // Exact odds for a Song's Presence + Performance test at DV 2 (Low) and 3 (Standard).
