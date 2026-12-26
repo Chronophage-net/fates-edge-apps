@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { road as acasian, roads as acasianRuns } from '../tools/playtest/lib/acasia.mjs';
 import { visit as guests, visits as guestRuns } from '../tools/playtest/lib/valewood.mjs';
 import { voyage, voyages } from '../tools/playtest/lib/linn.mjs';
 import { run as tideRun, runs as tideRuns } from '../tools/playtest/lib/zakov.mjs';
@@ -370,6 +371,15 @@ test('Valewood: ask, give back, and bring somebody the forest listens to', () =>
   assert.ok(ask.clean > guestRuns(cord, { path: 'take' }, 400).clean + 0.4);
   assert.ok(ask.clean > guestRuns(cord, { path: 'ask', heard: false }, 400).clean + 0.1);
   assert.ok(ask.clean > guestRuns(load('parties', 'gatewrights'), { path: 'ask' }, 400).clean + 0.2);
+});
+
+test('Acasia: the dead answer a summoner, and using them is quick and costs the country', () => {
+  const cord = load('parties', 'green-cord');
+  assert.deepEqual(acasian(cord, {}, 9), acasian(cord, {}, 9));
+  const read = acasianRuns(cord, {}, 400), use = acasianRuns(cord, { dead: 'use', living: 'talk' }, 400);
+  assert.ok(read.clean > acasianRuns(cord, { heard: false }, 400).clean + 0.2);
+  assert.ok(use.sessions < read.sessions && use.well > 0.8 && use.curse > read.curse + 4);
+  assert.ok(acasianRuns(load('parties', 'gatewrights'), { living: 'fight' }, 400).clean > acasianRuns(load('parties', 'gatewrights'), { dead: 'rest', living: 'talk' }, 400).clean + 0.2);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

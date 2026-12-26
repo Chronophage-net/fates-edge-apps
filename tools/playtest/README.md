@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- acasia                     # the same crossroads three times, and the dead
 npm run playtest -- valewood                   # guests, six leaves, and what will be returned
 npm run playtest -- linn                       # a boast, a crossing and the telling
 npm run playtest -- zakov                      # a prize, the tide and three boardings
@@ -126,6 +127,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## The Valewood
 
 `valewood` plays the Worldbook's *Guests of the Valewood*: a threshold, a path on which the forest asks three times, and the way out. It compares asking with taking, and shows what a summoner, a witch or a Familiar is worth. `--seed 9` tells one. What a bound spirit can do beyond being listened to isn't simulated.
+
+## Acasia
+
+`acasia` plays the Worldbook's *Walking an Acasian Road*: something to carry, the same crossroads three times, and what was never paid. It compares laying the dead to rest with putting them to work, and shows what a summoner, a witch or a Familiar is worth. `--seed 4` tells one. The Curse Stirrs table is played as 1 off the timer, and feuds aren't simulated.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 
