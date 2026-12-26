@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { visit as guests, visits as guestRuns } from './lib/valewood.mjs';
 import { voyage, voyages } from './lib/linn.mjs';
 import { run as tideRun, runs as tideRuns } from './lib/zakov.mjs';
 import { errand, errands } from './lib/vhasia.mjs';
@@ -45,6 +46,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- valewood             guests in a forest that asks what will be returned, from one hand of four cards (--seed N tells one)
   npm run playtest -- linn                 a boast, a crossing and the telling, from one hand of four cards (--seed N tells one)
   npm run playtest -- zakov                a prize, a run on the tide and three boardings, from one hand of four cards (--seed N tells one)
   npm run playtest -- vhasia               an errand, three challenges and the lists, from one hand of four cards (--seed N tells one)
@@ -476,6 +478,22 @@ const commands = {
     console.log(`## A Linn saga\n\nPer voyage, ${runs} voyages each, boasting until they're in it and rowing out to meet what comes. Then the same crew keeping quiet, waiting things out, and with nobody who can sing.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.verses), f(t.good), pc(t.everybody), pc(t.clean), pc(t.well), pc(t.quiet), pc(t.wait), pc(t.mute)]),
       ['Party', 'Sessions', 'Verses', 'Good ones', 'Everybody in it', 'Ends clean', 'Ends well', 'Everybody in it, keeping quiet', 'Clean, waiting', 'Clean, no singer']));
+    notes(parties);
+  },
+  valewood() {
+    const parties = chosen('parties', o.party, ['green-cord', 'four-candles', 'red-thread', 'lamp-readers', 'second-copy', 'crossed-threads', 'grayboars', 'gatewrights', 'monks', 'wind-riders']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; guests(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => {
+      const [mix, ask, take] = ['read', 'ask', 'take'].map(path => guestRuns(p, { path }, runs));
+      return { party: p.name, ...ask, mix: mix.clean, mixSessions: mix.sessions, take: take.clean, takeSessions: take.sessions, unheard: guestRuns(p, { path: 'ask', heard: false }, runs).clean, cutClean: guestRuns(p, { answer: 'cut' }, runs).clean };
+    });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Guests of the Valewood\n\nPer visit, ${runs} visits each, asking for everything. Then taking when there's leaf to spare, taking everything, asking with nobody the forest listens to, and cutting through whenever it asks.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.low), pc(t.woke), pc(t.clean), pc(t.well), `${pc(t.mix)} in ${f(t.mixSessions)}`, `${pc(t.take)} in ${f(t.takeSessions)}`, pc(t.unheard), pc(t.cutClean)]),
+      ['Party', 'Sessions', 'Fewest green', 'Forest wakes', 'Ends clean', 'Ends well', 'Clean, a mix', 'Clean, taking', 'Clean, unheard', 'Clean, cutting through']));
     notes(parties);
   },
   narrate() {

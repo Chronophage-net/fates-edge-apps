@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- valewood                   # guests, six leaves, and what will be returned
 npm run playtest -- linn                       # a boast, a crossing and the telling
 npm run playtest -- zakov                      # a prize, the tide and three boardings
 npm run playtest -- vhasia                     # an errand, three challenges and the lists
@@ -121,6 +122,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## The Linns
 
 `linn` plays the Worldbook's *Telling a Linn Saga*: a boast in the hall, a crossing with three meetings on it, a deed, and the telling. It compares `long-stroke` with other parties, boasting with keeping quiet, and having a singer with having none. `--seed 31` tells one. The Cantor's Guide's verse duels aren't simulated.
+
+## The Valewood
+
+`valewood` plays the Worldbook's *Guests of the Valewood*: a threshold, a path on which the forest asks three times, and the way out. It compares asking with taking, and shows what a summoner, a witch or a Familiar is worth. `--seed 9` tells one. What a bound spirit can do beyond being listened to isn't simulated.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 
