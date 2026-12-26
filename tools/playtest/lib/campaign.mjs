@@ -103,7 +103,7 @@ export function night(people, sheets) {
   people.forEach((p, i) => { healed[i] += before[i] - p.harm; });
 }
 
-const asCast = (p, c) => ({
+export const asCast = (p, c) => ({
   name: p.name, presence: p.presence, wits: p.wits, spirit: p.spirit, sway: p.skills.sway || 0, insight: p.skills.insight || 0, lore: p.skills.lore || 0,
   swayDice: p.talents.has('Silver Tongue') ? 1 : 0, oblig: p.obligation,
   path: symbols(c) > 1 ? 'invoker' : p.role === 'runekeeper' && c.patron === 'The Witness' ? 'runekeeper' : undefined,

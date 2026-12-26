@@ -20,13 +20,21 @@
 //     when raiders take the goods; the Patron's sealed goods raise Exposure on an odd Diamond
 //   - Standing rises, once a leg, when the Patron's goods arrive or a feud is settled
 //   - at Feud 2 or more the speaker offers blood-silver, if the party can spare 2 scrip
+//   - with `story`, as in Give the Road a Story: the rival has a scene at the end of each season
+//     they haven't already had one, his people offer terms to the last one standing, a party
+//     stuck at the same scrip is offered a captive's freedom for 2, and the year ends at a
+//     Council Moot. Each of those that goes well is an argument to use there: Persuasion [8]
+//     at DV 4 against Opposition [4], one step up at Standing 5 and one down at 1, with the
+//     rival ticking Opposition every other round. A party stuck at 0 or 1 scrip is offered
+//     well-paid work with a catch: 2 scrip for 1 Exposure
 //   - three days at each market, two weeks when a circuit ends
 import { roll, seed, rnd, pick } from './rules.mjs';
 import { audit, load, ready } from './data.mjs';
 import { getTierFromXp } from '../../../utilities/javascript/fates-edge-web-client/js/core/tiers.js';
 import { fight } from './fight.mjs';
 import { rest } from './day.mjs';
-import { FIGHTS, capacity, night, numeral, train } from './campaign.mjs';
+import { scene } from './intrigue.mjs';
+import { FIGHTS, asCast, capacity, night, numeral, train } from './campaign.mjs';
 
 export const STOPS = ['Fhara', 'the Sidhi coast', 'Pereshi', 'Kuvani', 'the Tulkani circles'];
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
@@ -37,6 +45,9 @@ export const DEFAULTS = {
   stock: 1,       // scrip to buy the next leg's goods; without them there's little to sell
   gift: true,     // the Traveler's Gift, woken on the road each day
   xp: 8, arcXp: 10, roadBeats: 0.5, // share of the road's Story Beats the GM spends on scarcity
+  story: false,   // a rival every season, and a Council Moot to finish
+  moot: { need: 8, firm: true, rival: 2 }, // Persuasion's size, DV 4 whatever the Exposure, and how often the rival ticks Opposition
+  kind: true,     // with story: share water with the rival, and turn down his silver
   log: null, blows: false, // tell each fight blow by blow too
 };
 const card = () => 2 + Math.floor(rnd() * 13);
@@ -51,7 +62,7 @@ export function caravan(party, options = {}, n = 1) {
   const sheets = structuredClone(party.characters).map(c => ({ ...c, plan: [...(c.plan || [])], bank: Math.max(0, party.budget - audit(c).xp) }));
   const carry = sheets.map(() => ({ harm: 0, fatigue: 0, obligation: 0 }));
   const has = { camels: o.patron === 'assets', guide: o.patron === 'assets' };
-  const w = { scrip: Math.floor(o.scrip / 2), supply: 0, standing: 2, feud: 0, exposure: 0, mounts: 0, goods: true, seen: true, boost: '' };
+  const w = { scrip: Math.floor(o.scrip / 2), supply: 0, standing: 2, feud: 0, exposure: 0, mounts: 0, goods: true, seen: true, boost: '', still: 0, met: false, witnesses: [] };
   let earned = party.budget, trained = party.budget;
   const rows = [];
 
@@ -61,7 +72,7 @@ export function caravan(party, options = {}, n = 1) {
     const season = SEASONS[Math.floor((leg - 1) / 2.5) % 4];
     const to = STOPS[leg % 5];
     const row = { leg, tier, season, to, days: 0, fights: 0, lost: 0, falls: 0, broke: 0, flush: 0, favor: 0, acted: 0, hungry: 0, starved: 0, feuds: 0, exposed: 0, sold: 0, unpaid: 0, lowest: 0, settled: 0 };
-    if (leg > 1 && season !== SEASONS[Math.floor((leg - 2) / 2.5) % 4]) { if (!w.seen) { w.standing = Math.max(0, w.standing - 1); say('  The season turns, and nobody has seen you keep a promise.'); } w.seen = false; }
+    if (leg > 1 && season !== SEASONS[Math.floor((leg - 2) / 2.5) % 4]) { if (!w.seen) { w.standing = Math.max(0, w.standing - 1); say('  The season turns, and nobody has seen you keep a promise.'); } w.seen = false; w.met = false; }
     let sb = 0, favorLeft = o.patron !== 'none';
     const owed = () => people.reduce((t, p) => t + p.obligation, 0);
     const owe = k => { // whoever has the most room takes the debt
@@ -74,11 +85,11 @@ export function caravan(party, options = {}, n = 1) {
     const test = (p, a, s, dv = 3, extra = 0, steps = 0) => { const r = roll(pool(p, a, s) + extra, steps - p.fatigue, dv, { boonFrom: p }); sb += r.sb; if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome; };
     const hungry = k => { w.supply = Math.min(4, w.supply + k); row.lowest = Math.max(row.lowest, w.supply); };
     const pay = k => { if (w.scrip < k) return false; w.scrip -= k; return true; };
-    const battle = (kind, why) => {
+    const battle = (kind, why, terms = false) => {
       const id = pick(FIGHTS[foes][kind]);
-      const r = fight(people, load('scenarios', id), { banked: Math.min(4, sb), log: o.blows ? o.log : null }); sb = 0;
+      const r = fight(people, load('scenarios', id), { banked: Math.min(4, sb), terms, log: o.blows ? o.log : null }); sb = 0;
       row.fights++; row.falls += r.falls; const won = r.outcome === 'won'; row.lost += !won;
-      say(`  ${why}: ${id}, ${won ? 'won' : 'lost'} in ${r.exchanges} exchanges${r.falls ? `, ${r.falls} down` : ''}.`);
+      say(`  ${why}: ${id}, ${won ? 'won' : r.outcome === 'yielded' ? 'terms taken' : 'lost'} in ${r.exchanges} exchanges${r.falls ? `, ${r.falls} down` : ''}.`);
       for (const p of people) p.harm = Math.min(2, p.harm);
       if (!won) { w.scrip = Math.max(0, w.scrip - 1); w.mounts++; w.standing = Math.max(0, w.standing - 1); }
       rest(people);
@@ -116,7 +127,7 @@ export function caravan(party, options = {}, n = 1) {
           if (rank % 2) {
             const hard = rank >= 7;
             if (hard && favor('an escort')) battle('warm', 'Raiders, with an escort at your side'); else battle(hard ? 'main' : 'warm', 'Raiders');
-            if (++w.feud >= 4) { row.feuds++; w.feud = 0; say('  The feud comes due.'); if (!pay(2)) battle('main', 'Blood-price'); }
+            if (++w.feud >= 4) { row.feuds++; w.feud = 0; say('  The feud comes due.'); w.met = true; if (!pay(2) && battle('main', 'Blood-price', o.story) && o.story) w.witnesses.push('beat him fairly'); }
           } else if (favor('past the toll')) { /* waved through */ } else if (!(w.scrip > 1 && pay(1))) {
             const out = test(best(people, 'presence', 'sway'), 'presence', 'sway');
             if (out === 'miss') { row.days++; w.exposure++; }
@@ -161,11 +172,38 @@ export function caravan(party, options = {}, n = 1) {
       pay(2); const out = test(seller, 'presence', 'sway'); w.feud = Math.max(0, w.feud - (out === 'hit' ? 2 : out === 'partial' ? 1 : 0)); row.settled++; if (out === 'hit') kept = true;
       say(`  Blood-silver offered: ${out}. Feud ${w.feud}/4.`);
     }
+    if (o.story && leg < o.legs) {
+      const next = SEASONS[Math.floor(leg / 2.5) % 4];
+      if (next !== season && !w.met) { // the rival's scene for the season
+        w.met = true; row.rival = 1;
+        if (season === 'spring') {
+          const out = test(seller, 'presence', 'sway'); say(`  The rival says the contract was his, in front of everyone. You answer: ${out}.`);
+          if (out === 'hit') w.witnesses.push('answered him in public'); else if (out === 'miss') w.feud = Math.min(3, w.feud + 1);
+        } else if (season === 'summer') {
+          if (o.kind) { w.supply = 0; if (!pay(1)) row.days += 3; w.feud = Math.max(0, w.feud - 1); w.witnesses.push('shared water with him'); kept = true; say('  The rival is stranded at a dry well. You share your water.'); }
+          else { w.feud = Math.min(3, w.feud + 1); say('  The rival is stranded at a dry well. You ride on.'); }
+        } else if (o.kind) { w.witnesses.push('turned down his silver'); kept = true; say('  The rival offers 3 scrip for the sealed goods. You turn him down.'); }
+        else { w.scrip = Math.min(o.scrip, w.scrip + 3); w.sold = true; w.standing = Math.max(0, w.standing - 1); say('  The rival offers 3 scrip for the sealed goods. You take it.'); }
+      }
+      if (w.still >= 2 && w.scrip >= 2 && !w.freed) { pay(2); w.freed = true; w.still = 0; w.witnesses.push('freed a captive'); kept = true; say('  A captive for sale. You spend what would have bought your goods.'); }
+    }
+    if (o.story && w.still >= 2 && w.scrip <= 1) { w.still = 0; w.scrip += 2; w.exposure = Math.min(5, w.exposure + 1); row.odd = 1; say('  Well-paid work with a catch: 2 scrip, and a foreign officer who knows your names.'); }
     if (kept) { w.standing = Math.min(6, w.standing + 1); w.seen = true; }
-    if (o.stock) w.goods = pay(o.stock);
+    const was = w.last; if (o.stock) w.goods = pay(o.stock);
+    w.still = w.scrip === was ? w.still + 1 : 0; w.last = w.scrip;
     row.empty = Number(!w.goods);
     if (!w.scrip) row.broke = 1;
     say(`  Sold for ${got} (${deal}). Scrip ${w.scrip}/${o.scrip}, Standing ${w.standing}/6, Feud ${w.feud}/4, Exposure ${w.exposure}/6, Obligation ${owed()}.`);
+    if (o.story && leg === o.legs) {
+      if (!w.sold && o.patron !== 'none') w.witnesses.push("the Patron's goods, seals whole");
+      for (const p of people) if (p.harm) p.harm--; // days pass before the moot sits
+      const able = p => p.presence + (p.skills.sway || 0), wise = p => p.wits + (p.skills.insight || 0);
+      const talkers = [seller, [...people].filter(p => p !== seller).sort((a, b) => wise(b) - wise(a) || able(b) - able(a))[0]];
+      const moot = scene('hearing', talkers.map(p => asCast(p, sheets[people.indexOf(p)])), { dv: w.exposure >= 4 || o.moot.firm ? 4 : 3, position: w.standing >= 5 ? 1 : w.standing <= 1 ? -1 : 0, need: o.moot.need, limit: 4, rival: o.moot.rival, levers: w.witnesses.length, log: !!o.log });
+      Object.assign(row, { moot: Number(moot.won), witnesses: w.witnesses.length, against: moot.against });
+      say(`  Council Moot. You bring: ${w.witnesses.join('; ') || 'your word'}.`); for (const t of moot.log) say(`    ${t}`);
+      say(`  The moot ${moot.won ? 'finds for you' : 'finds against you'} in ${moot.rounds} rounds, Opposition ${moot.against}/4.`);
+    }
     const arc = leg % 5 === 0 || leg === o.legs;
     earned += o.xp + (arc ? o.arcXp : 0);
     for (const c of sheets) c.bank += o.xp + (arc ? o.arcXp : 0);
