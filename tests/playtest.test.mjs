@@ -13,6 +13,7 @@ import { compare, matchup } from '../tools/playtest/lib/suite.mjs';
 import { CAST, cost, drawCards, scene, trial } from '../tools/playtest/lib/intrigue.mjs';
 import { day } from '../tools/playtest/lib/day.mjs';
 import { night, nights } from '../tools/playtest/lib/mistlands.mjs';
+import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { adventure, adventures } from '../tools/playtest/lib/aeler.mjs';
 import { delve, delves } from '../tools/playtest/lib/delve.mjs';
 import { expedition, expeditions } from '../tools/playtest/lib/wilds.mjs';
@@ -262,6 +263,14 @@ test('a Mistlands night: salt keeps names out of the fog', () => {
   const plain = nights(party, {}, 300), bare = nights(party, { salt: 0 }, 300);
   assert.ok(bare.marked > plain.marked && plain.fights < 0.3);
   assert.ok(plain.well > 0.5 && plain.well < 0.95);
+});
+
+test('Silkstrand: quiet work beats steel, and debts come due', () => {
+  const quiet = load('parties', 'crossed-threads'), loud = load('parties', 'gatewrights');
+  assert.deepEqual(affair(quiet, {}, 5), affair(quiet, {}, 5));
+  const a = affairs(quiet, {}, 400), b = affairs(loud, {}, 400), unpaid = affairs(loud, { payback: false }, 400);
+  assert.ok(a.clean > b.clean + 0.05 && b.raids > 2 * a.raids);
+  assert.ok(unpaid.ragman > b.ragman);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

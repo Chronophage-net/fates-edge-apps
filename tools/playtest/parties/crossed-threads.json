@@ -1,0 +1,12 @@
+{
+  "name": "The Crossed Threads",
+  "tier": "II",
+  "budget": 80,
+  "about": "A face, a burglar, a duelist and a forger. Made for Silkstrand.",
+  "characters": [
+    { "name": "Livia", "concept": "Salon face", "attributes": { "body": 1, "wits": 3, "spirit": 2, "presence": 4 }, "skills": { "sway": 3, "insight": 2, "deception": 2, "performance": 2 }, "talents": ["Silver Tongue"], "weapon": "light", "armor": "light", "role": "support" },
+    { "name": "Tace", "concept": "Cat burglar", "attributes": { "body": 3, "wits": 4, "spirit": 1, "presence": 1 }, "skills": { "stealth": 3, "melee": 3, "athletics": 1 }, "talents": ["Backstab", "Exploit Opening"], "weapon": "light", "armor": "light", "role": "rogue" },
+    { "name": "Corso", "concept": "Bridge duelist", "attributes": { "body": 4, "wits": 2, "spirit": 1, "presence": 3 }, "skills": { "melee": 3, "sway": 2, "athletics": 2 }, "talents": ["Weapon Master"], "weapon": "medium", "armor": "light", "role": "striker" },
+    { "name": "Fia", "concept": "Forger", "attributes": { "body": 1, "wits": 4, "spirit": 2, "presence": 2 }, "skills": { "craft": 3, "lore": 2, "insight": 2, "stealth": 2 }, "talents": ["Field Dressing"], "weapon": "light", "armor": "light", "role": "support" }
+  ]
+}
