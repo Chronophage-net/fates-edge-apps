@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- ecktoria                   # a night in masks, and the Vigil taking names
 npm run playtest -- acasia                     # the same crossroads three times, and the dead
 npm run playtest -- valewood                   # guests, six leaves, and what will be returned
 npm run playtest -- linn                       # a boast, a crossing and the telling
@@ -131,6 +132,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Acasia
 
 `acasia` plays the Worldbook's *Walking an Acasian Road*: something to carry, the same crossroads three times, and what was never paid. It compares laying the dead to rest with putting them to work, and shows what a summoner, a witch or a Familiar is worth. `--seed 4` tells one. The Curse Stirrs table is played as 1 off the timer, and feuds aren't simulated.
+
+## Ecktoria
+
+`ecktoria` plays the Worldbook's *A Night in Masks*: an invitation, three rooms, and the unmasking. It compares keeping the mask on, taking it off, drawing steel and putting the blame on somebody else, and shows what covering for each other is worth. `--seed 8` tells one. Heresy, the patricians' factions and what the gift costs later aren't simulated.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 
