@@ -1,0 +1,12 @@
+{
+  "name": "The Quiet House",
+  "tier": "II",
+  "budget": 80,
+  "about": "A missionary with doubts, a midwife who keeps a well, a keener and a gravedigger. Made for Theona.",
+  "characters": [
+    { "name": "Father Lorcan", "concept": "Missionary with doubts", "attributes": { "body": 1, "wits": 3, "spirit": 2, "presence": 4 }, "skills": { "sway": 3, "lore": 3, "insight": 1 }, "talents": ["Silver Tongue"], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Gobnait", "concept": "Midwife and well-keeper, a hedge-witch when she has to be", "attributes": { "body": 2, "wits": 4, "spirit": 3, "presence": 1 }, "skills": { "craft": 3, "lore": 2, "insight": 2, "endurance": 1 }, "talents": ["Field Dressing"], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Maire", "concept": "Keener", "attributes": { "body": 1, "wits": 1, "spirit": 4, "presence": 3 }, "skills": { "performance": 3, "insight": 3, "endurance": 1 }, "talents": ["Steady Voice"], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Turlough", "concept": "Gravedigger", "attributes": { "body": 4, "wits": 2, "spirit": 3, "presence": 1 }, "skills": { "endurance": 3, "melee": 2, "stealth": 2, "athletics": 1 }, "talents": ["Iron Skin", "Defensive Survival"], "weapon": "heavy", "armor": "light", "role": "protector" }
+  ]
+}

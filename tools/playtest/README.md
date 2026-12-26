@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- theona                     # three nights of a wake
 npm run playtest -- ubral                      # twenty-one cows, and three nights
 npm run playtest -- vilikari                   # a load between two laws
 npm run playtest -- viterra                    # a lawsuit, three stones, and friends on a bond
@@ -151,6 +152,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Ubral
 
 `ubral` plays the Worldbook's *Twenty-One Cows*: the price of a killing, three nights on the road with it, and the counting. It compares `the-drove` with other parties, and going after reivers with letting them go. `--seed 4` tells one. Deaths on the hill, and what they'd cost, aren't simulated.
+
+## Theona
+
+`theona` plays the Worldbook's *A Theonan Wake*: three nights with him in the house, and the burying. It compares `the-quiet-house` with other parties, making room with saying the true thing, and shows what the old courtesies are worth. `--seed 4` tells one. What happens after somebody says yes to the neighbor in borrowed boots isn't simulated.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 
