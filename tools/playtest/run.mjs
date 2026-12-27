@@ -24,6 +24,7 @@ import { evening, evenings } from './lib/aelinnel.mjs';
 import { tide, tides } from './lib/inland.mjs';
 import { week, weeks } from './lib/rota.mjs';
 import { cord, cords } from './lib/cord.mjs';
+import { circuit, circuits } from './lib/crossroads.mjs';
 import { weaving, weavings } from './lib/crimson.mjs';
 import { migration, migrations } from './lib/ngomebe.mjs';
 import { harvest, harvests } from './lib/sekogo.mjs';
@@ -78,6 +79,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- inland               a spring tide, and which places to let it into, from one hand of four cards (--seed N tells one)
   npm run playtest -- rota                 a week of jobs, written up before anybody rolls, from one hand of four cards (--seed N tells one)
   npm run playtest -- cord                 one promise, two people who heard it differently, from one hand of four cards (--seed N tells one)
+  npm run playtest -- crossroads           three duels where the loser carries the winner's burden, from one hand of four cards (--seed N tells one)
   npm run playtest -- crimson              a bridge between dusk and dawn, from one hand of four cards (--seed N tells one)
   npm run playtest -- ngomebe              the last stretch of a walking city, from one hand of four cards (--seed N tells one)
   npm run playtest -- sekogo               more honey promised than there is, from one hand of four cards (--seed N tells one)
@@ -896,6 +898,18 @@ const commands = {
     console.log(`## As It Was Said\n\nPer cord, ${runs} cords each, always saying it as it was. Clean is a new promise, a hand that still closes, and nothing round anybody else's wrist. Blood is the hand. Then clean, and blood, if they're careful, or never sure, or improve it.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.fingers), pc(t.clean), pc(t.well), pc(t.blood), `${pc(t.careful)}, ${pc(t.carefulBlood)}`, `${pc(t.omit)}, ${pc(t.omitBlood)}`, `${pc(t.improve)}, ${pc(t.improveBlood)}`]),
       ['Party', 'Sessions', 'Fingers', 'Clean', 'Well', 'Blood', 'Careful', 'Never sure', 'Improve it']));
+  },
+  crossroads() {
+    const parties = chosen('parties', o.party, ['four-carts', 'black-goat', 'advance-party', 'empty-cushion', 'east-thread', 'spring-tide', 'four-umbrellas', 'noon-lamp', 'crossed-threads', 'stair-sitters', 'seconds', 'one-rope', 'fourth-guest', 'long-stroke', 'story-sellers', 'wind-riders', 'even-hands', 'grayboars', 'seed-boat', 'gatewrights', 'monks', 'two-hammers', 'lamp-readers']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; circuit(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const [win, lose] = ['win', 'lose'].map(plan => circuits(p, { plan }, runs)); return { party: p.name, ...circuits(p, {}, runs), win: win.clean, winHeavier: win.heavier, lose: lose.clean, loseLifted: lose.lifted }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Lose Well\n\nPer stretch of road, ${runs} each, losing on purpose to the tired ones and trying to beat the proud ones. Clean is every name still on its shell. Lifted is how many tired people put it down. Then clean, and how many of them went on with more than they had, if they always try to win; and clean, and lifted, if they always lose.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.wet), f(t.bled), pc(t.clean), pc(t.well), f(t.lifted), `${pc(t.win)}, ${f(t.winHeavier)}`, `${pc(t.lose)}, ${f(t.loseLifted)}`]),
+      ['Party', 'Sessions', 'Wet', 'Bled', 'Clean', 'Well', 'Lifted', 'Always win', 'Always lose']));
   },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);
