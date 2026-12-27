@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { census, censuses } from '../tools/playtest/lib/kuvani.mjs';
 import { contest, contests } from '../tools/playtest/lib/nihori.mjs';
 import { sowing, sowings } from '../tools/playtest/lib/ayokha.mjs';
 import { procession, processions } from '../tools/playtest/lib/dhahara.mjs';
@@ -580,6 +581,14 @@ test('Nihori: the storm can be turned, and knowing when to stop helps', () => {
   assert.ok(run.clean > contests(party, { call: 'first' }, 800).clean + 0.05 && run.clean > contests(party, { call: 'last' }, 800).clean + 0.3);
   assert.equal(contests(party, { rough: true }, 800).clean, 0);
   assert.ok(run.clean > contests(load('parties', 'monks'), {}, 800).clean + 0.05);
+});
+
+test('Kuvani: write "about" when somebody needs it', () => {
+  const party = load('parties', 'spare-horse'), run = censuses(party, {}, 800);
+  assert.deepEqual(census(party, {}, 5), census(party, {}, 5));
+  for (const write of ['save', 'exact', 'skip']) assert.ok(run.clean > censuses(party, { write }, 800).clean + 0.1, write);
+  assert.ok(run.lost < censuses(party, { write: 'exact' }, 800).lost);
+  assert.ok(run.clean > censuses(load('parties', 'gatewrights'), {}, 800).clean + 0.15, 'people who can turn a hand to things are home');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
