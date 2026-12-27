@@ -86,7 +86,7 @@ export const DOC_DESCRIPTIONS = {
   // Silkstrand and the Velvet Court
   'novels/Fates_-_Edge_-_-Blood-_-and-_-Silk.html': "The Silk Coin. Sariel, Kestra, and Elena leave the Dye Yards for the road and learn to scout, fight, and hear one another call a retreat.",
   'novels/Fates_-_Edge_-_-Beyond-_-Millhaven.html': "The Silk Coin. The young company’s first commission takes them west to a damaged bridge and a disputed crossing, where repair and negotiation set the stakes.",
-  'novels/Fates_-_Edge_-_-The-_-Brass-_-Gate.html': "The Silk Coin. A letter about sickness in the west calls the five from their Millhaven home to Casta Ferrum, a city with a new ceremony at its gate.",
+  'novels/Fates_-_Edge_-_-The-_-Brass-_-Gate.html': "The Silk Coin. A letter about sickness in the west calls the five from their Millhaven home to Castra Ferrum, a city with a new ceremony at its gate.",
   'novels/Fates_-_Edge_-_-Silk-_-and-_-Velvet-_-The-_-Crimson-_-Masque-_-The-_-Silk-_-Coin.html': "The Silk Coin, decades on. Back in Silkstrand to help a woman trapped in another person’s body, they meet the Countess’s Irregulars; the Masque from the Coin’s side.",
   'novels/Fates_-_Edge_-_-The-_-Lady-_-Under-_-the-_-Waves.html': "Lyra’s Silkstrand trilogy I. Maeron offers Lyra a place at his table and help with the healing Gyllan taught her; the Salt Prince has work for a merchant who can keep boats moving.",
   'novels/Fates_-_Edge_-_-The-_-House-_-of-_-Borrowed-_-Voices.html': "Lyra’s Silkstrand trilogy II. Tesset and Lyra see the same arrangements from opposite sides of an employer’s desk, and Ada needs people willing to search for a missing man.",
