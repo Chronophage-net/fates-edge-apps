@@ -5,6 +5,8 @@
  *  - Spend menu: 1 minor pressure · 2 moderate setback · 3 serious trouble ·
  *    4+ scene-shaping turn.
  *  - No per-scene limit: the players' dice set the pace.
+ *  - A session opens with 1 SB for each player, plus 1 for each unresolved
+ *    starting Complication.
  *  - Unspent SB may carry into the next scene, at most 4.
  *
  * Region files carry a flavoured table for the same tiers (sb_spend_table).
@@ -27,6 +29,15 @@ export function spendBeats({ bank = 0, spent = 0 } = {}, cost = 1) {
     const n = Math.max(1, Math.trunc(Number(cost) || 1));
     if (n > bank) return { ok: false, bank, spent, reason: 'bank' };
     return { ok: true, bank: bank - n, spent: spent + n };
+}
+
+/**
+ * A new session: 1 SB for each player, plus their unresolved starting Complications.
+ * It replaces whatever was left. If the session opens on a fight scaled to the party,
+ * the GM uses that fight's Opening SB in place of the 1 for each player.
+ */
+export function openingSessionBeats(characters = []) {
+    return (characters || []).reduce((sum, c) => sum + 1 + Math.max(0, Math.trunc(Number(c?.complicationSbPerScene) || 0)), 0);
 }
 
 /** End of scene: keep at most 4 unspent SB; the scene's spending resets. */
