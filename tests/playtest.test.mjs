@@ -22,6 +22,7 @@ import { evening, evenings } from '../tools/playtest/lib/aelinnel.mjs';
 import { tide, tides } from '../tools/playtest/lib/inland.mjs';
 import { week, weeks } from '../tools/playtest/lib/rota.mjs';
 import { cord, cords } from '../tools/playtest/lib/cord.mjs';
+import { circuit, circuits } from '../tools/playtest/lib/crossroads.mjs';
 import { weaving, weavings } from '../tools/playtest/lib/crimson.mjs';
 import { migration, migrations } from '../tools/playtest/lib/ngomebe.mjs';
 import { harvest, harvests } from '../tools/playtest/lib/sekogo.mjs';
@@ -664,6 +665,14 @@ test('Ayokha: say it as it was', () => {
   assert.ok(plain.clean > omit.clean + 0.08 && careful.blood < plain.blood - 0.1, 'the truth works better, and costs the hand more');
   assert.ok(improve.blood < 0.05 && improve.clean < 0.25, 'a kind lie saves the hand, and ends up on somebody else');
   assert.ok(plain.clean > cords(load('parties', 'gatewrights'), {}, 800).clean + 0.12, 'this one wants listeners');
+});
+
+test('Nihori\'s Lethai-al: lose well', () => {
+  const party = load('parties', 'four-carts'), of = plan => circuits(party, { plan }, 800), [kind, win, lose] = ['kind', 'win', 'lose'].map(of);
+  assert.deepEqual(circuit(party, {}, 5), circuit(party, {}, 5));
+  assert.ok(win.clean > kind.clean + 0.05 && kind.clean > lose.clean + 0.05, 'winning gets the names there');
+  assert.ok(kind.lifted > win.lifted + 1 && win.heavier > 0.6 && kind.heavier < 0.2, 'and somebody pays for it');
+  assert.ok(kind.clean > circuits(load('parties', 'lamp-readers'), {}, 800).clean + 0.12, 'this one wants swordsmen, and dancers');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
