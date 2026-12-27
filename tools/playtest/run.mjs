@@ -25,6 +25,7 @@ import { tide, tides } from './lib/inland.mjs';
 import { week, weeks } from './lib/rota.mjs';
 import { cord, cords } from './lib/cord.mjs';
 import { circuit, circuits } from './lib/crossroads.mjs';
+import { palace, palaces } from './lib/copies.mjs';
 import { weaving, weavings } from './lib/crimson.mjs';
 import { migration, migrations } from './lib/ngomebe.mjs';
 import { harvest, harvests } from './lib/sekogo.mjs';
@@ -80,6 +81,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- rota                 a week of jobs, written up before anybody rolls, from one hand of four cards (--seed N tells one)
   npm run playtest -- cord                 one promise, two people who heard it differently, from one hand of four cards (--seed N tells one)
   npm run playtest -- crossroads           three duels where the loser carries the winner's burden, from one hand of four cards (--seed N tells one)
+  npm run playtest -- copies               a leak in a library, and scrolls with mistakes in, from one hand of four cards (--seed N tells one)
   npm run playtest -- crimson              a bridge between dusk and dawn, from one hand of four cards (--seed N tells one)
   npm run playtest -- ngomebe              the last stretch of a walking city, from one hand of four cards (--seed N tells one)
   npm run playtest -- sekogo               more honey promised than there is, from one hand of four cards (--seed N tells one)
@@ -910,6 +912,18 @@ const commands = {
     console.log(`## Lose Well\n\nPer stretch of road, ${runs} each, losing on purpose to the tired ones and trying to beat the proud ones. Clean is every name still on its shell. Lifted is how many tired people put it down. Then clean, and how many of them went on with more than they had, if they always try to win; and clean, and lifted, if they always lose.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.wet), f(t.bled), pc(t.clean), pc(t.well), f(t.lifted), `${pc(t.win)}, ${f(t.winHeavier)}`, `${pc(t.lose)}, ${f(t.loseLifted)}`]),
       ['Party', 'Sessions', 'Wet', 'Bled', 'Clean', 'Well', 'Lifted', 'Always win', 'Always lose']));
+  },
+  copies() {
+    const parties = chosen('parties', o.party, ['water-writers', 'four-umbrellas', 'crossed-threads', 'black-goat', 'advance-party', 'empty-cushion', 'fourth-guest', 'spring-tide', 'noon-lamp', 'east-thread', 'monks', 'dark-lantern', 'gatewrights', 'second-copy', 'stair-sitters', 'story-sellers', 'one-rope', 'four-carts', 'grayboars', 'wind-riders', 'two-hammers', 'even-hands', 'lamp-readers']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; palace(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const [watch, leave] = ['watch', 'leave'].map(plan => palaces(p, { plan }, runs)); return { party: p.name, ...palaces(p, {}, runs), watch: watch.clean, watchKnew: watch.knew, leave: leave.knew, leaveLoose: leave.loose }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Which Copy Came Back\n\nPer leak, ${runs} each, letting out copies with mistakes in and then getting them back. Clean is a safe scroll, knowing who it was, with nothing loose. Then clean, and how often they know, if they only watch people; and how often they know, and how many copies are loose, if they never get any back.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.interest), f(t.made), pc(t.clean), pc(t.well), pc(t.knew), `${pc(t.watch)}, ${pc(t.watchKnew)}`, `${pc(t.leave)}, ${f(t.leaveLoose)}`]),
+      ['Party', 'Sessions', 'Interest', 'Copies', 'Clean', 'Well', 'Knew', 'Only watch', 'Leave them out']));
   },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);

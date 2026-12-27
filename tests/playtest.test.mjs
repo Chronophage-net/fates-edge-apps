@@ -23,6 +23,7 @@ import { tide, tides } from '../tools/playtest/lib/inland.mjs';
 import { week, weeks } from '../tools/playtest/lib/rota.mjs';
 import { cord, cords } from '../tools/playtest/lib/cord.mjs';
 import { circuit, circuits } from '../tools/playtest/lib/crossroads.mjs';
+import { palace, palaces } from '../tools/playtest/lib/copies.mjs';
 import { weaving, weavings } from '../tools/playtest/lib/crimson.mjs';
 import { migration, migrations } from '../tools/playtest/lib/ngomebe.mjs';
 import { harvest, harvests } from '../tools/playtest/lib/sekogo.mjs';
@@ -673,6 +674,14 @@ test('Nihori\'s Lethai-al: lose well', () => {
   assert.ok(win.clean > kind.clean + 0.05 && kind.clean > lose.clean + 0.05, 'winning gets the names there');
   assert.ok(kind.lifted > win.lifted + 1 && win.heavier > 0.6 && kind.heavier < 0.2, 'and somebody pays for it');
   assert.ok(kind.clean > circuits(load('parties', 'lamp-readers'), {}, 800).clean + 0.12, 'this one wants swordsmen, and dancers');
+});
+
+test('Sihai\'s Lethai-thora: which copy came back', () => {
+  const party = load('parties', 'water-writers'), of = plan => palaces(party, { plan }, 800), [copy, watch, leave] = ['copy', 'watch', 'leave'].map(of);
+  assert.deepEqual(palace(party, {}, 5), palace(party, {}, 5));
+  assert.ok(copy.knew > watch.knew + 0.2 && watch.loose === 0, 'mistakes are quicker, and watching is cleaner');
+  assert.ok(leave.knew > 0.95 && leave.clean < 0.05 && leave.loose > 3, 'and they don\'t come back by themselves');
+  assert.ok(copy.clean > palaces(load('parties', 'lamp-readers'), {}, 800).clean + 0.08, 'this one wants copyists, and burglars');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
