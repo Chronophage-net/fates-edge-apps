@@ -22,6 +22,7 @@ npm run playtest -- aelaerem                   # supper, three days and the hill
 npm run playtest -- midh                       # one thing to steal, and four people paying for it
 npm run playtest -- aelinnel                   # an evening where nobody will tell you the rules
 npm run playtest -- inland                     # a spring tide, and which places to let it into
+npm run playtest -- rota                       # a week of jobs, and something polite that would like to help
 npm run playtest -- crimson                    # a bridge between dusk and dawn, and putting it all back
 npm run playtest -- ngomebe                    # the last stretch of a walking city, two to each job
 npm run playtest -- sekogo                     # more honey promised than there is
@@ -225,6 +226,8 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 `aelinnel` plays the Worldbook's *It Would Be Rude to Say*: one evening at a table with three rules that nobody explains. It compares `stair-sitters` with other parties, and asking what the rule is with watching, copying everybody else, or doing as you like. `--seed N` tells one.
 
 `inland` plays the Worldbook's *Put the Plank Down*: one spring tide on the Inland Sea, and a row of places to keep it out of. It compares `spring-tide` with other parties, and opening about a third of the line on purpose with opening none, opening most, or letting somebody helpful close one. `--seed N` tells one.
+
+`rota` plays the Worldbook's *Whose Turn Is It*: a week on the board in Yatsuno, with every job given a name before anybody rolls. It compares `east-thread` with other parties, and planning the board with going round in order, or letting something else do it. `--seed N` tells one.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 

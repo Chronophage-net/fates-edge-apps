@@ -1,0 +1,12 @@
+{
+  "name": "The East Thread",
+  "tier": "II",
+  "budget": 80,
+  "about": "Four neighbors who turn up. A thread-binder, a salt-hauler, a bell-warden who hasn't slept, and a cook who knows how everybody takes their tea. Made for the Aelaerem of the Eastern Realms.",
+  "characters": [
+    { "name": "Miya", "concept": "Thread-binder, writes neatly", "attributes": { "body": 1, "wits": 5, "spirit": 2, "presence": 2 }, "skills": { "craft": 3, "lore": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Haru", "concept": "Salt-hauler, talks to the load", "attributes": { "body": 4, "wits": 2, "spirit": 3, "presence": 1 }, "skills": { "endurance": 3, "athletics": 3 }, "talents": [], "weapon": "medium", "armor": "light", "role": "protector" },
+    { "name": "Shun", "concept": "Bell-warden, light on his feet", "attributes": { "body": 2, "wits": 4, "spirit": 3, "presence": 1 }, "skills": { "stealth": 3, "endurance": 2, "insight": 1 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Tsuru", "concept": "Cook, notices who hasn't eaten", "attributes": { "body": 1, "wits": 3, "spirit": 3, "presence": 4 }, "skills": { "sway": 2, "insight": 3 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" }
+  ]
+}

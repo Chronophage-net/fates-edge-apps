@@ -20,6 +20,7 @@ import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
 import { caper, capers } from '../tools/playtest/lib/midh.mjs';
 import { evening, evenings } from '../tools/playtest/lib/aelinnel.mjs';
 import { tide, tides } from '../tools/playtest/lib/inland.mjs';
+import { week, weeks } from '../tools/playtest/lib/rota.mjs';
 import { weaving, weavings } from '../tools/playtest/lib/crimson.mjs';
 import { migration, migrations } from '../tools/playtest/lib/ngomebe.mjs';
 import { harvest, harvests } from '../tools/playtest/lib/sekogo.mjs';
@@ -646,6 +647,14 @@ test('the Inland Sea: the gap belongs in the design', () => {
   assert.ok(third.clean > plank.clean + 0.05 && plank.dry > third.dry, 'the plank looks wonderful');
   assert.ok(most.dry < third.dry - 1, 'opening most of it is safe, and wet');
   assert.ok(third.clean > tides(load('parties', 'fourth-guest'), {}, 800).clean + 0.2, 'this one wants people who mend things');
+});
+
+test('Yatsuno: write it down, and do it yourselves', () => {
+  const party = load('parties', 'east-thread'), of = x => weeks(party, x, 800), [own, order, once, bed] = [{}, { plan: false }, { again: false }, { leave: 0, again: false }].map(of);
+  assert.deepEqual(week(party, {}, 5), week(party, {}, 5));
+  assert.ok(own.clean > order.clean + 0.08, 'planning the board is worth it');
+  assert.ok(own.clean > once.clean + 0.15 && bed.clean < 0.05, 'the help isn\'t free');
+  assert.ok(own.clean > weeks(load('parties', 'grayboars'), {}, 800).clean + 0.25, 'this one wants people who can each do something different');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
