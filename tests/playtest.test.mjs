@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { sowing, sowings } from '../tools/playtest/lib/ayokha.mjs';
 import { procession, processions } from '../tools/playtest/lib/dhahara.mjs';
 import { monsoon, monsoons } from '../tools/playtest/lib/brass.mjs';
 import { homeward, homewards } from '../tools/playtest/lib/sidhi.mjs';
@@ -560,6 +561,15 @@ test('Nine Kingdoms: hear them out', () => {
   assert.ok(run.clean > sulk.clean + 0.12 && run.kings > sulk.kings);
   assert.ok(promise.well > 0.85 && promise.clean < 0.15, 'promises get a Pact, and somebody has to break them');
   assert.ok(run.clean > processions(load('parties', 'wind-riders'), {}, 800).clean + 0.15, 'patient parties are home');
+});
+
+test('Ayokha: look at the sky', () => {
+  const party = load('parties', 'seed-boat'), run = sowings(party, {}, 800);
+  assert.deepEqual(sowing(party, {}, 5), sowing(party, {}, 5));
+  const palace = sowings(party, { trust: 'calendar' }, 800), wait = sowings(party, { trust: 'wait' }, 800);
+  assert.ok(run.clean > palace.clean + 0.3 && run.clean > wait.clean + 0.3);
+  assert.ok(wait.well > 0.9 && wait.good > 3.5, 'waiting is safe, and it is about half a harvest');
+  assert.ok(run.clean > sowings(load('parties', 'gatewrights'), {}, 800).clean + 0.1, 'people who notice things are home');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

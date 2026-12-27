@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { sowing, sowings } from './lib/ayokha.mjs';
 import { procession, processions } from './lib/dhahara.mjs';
 import { monsoon, monsoons } from './lib/brass.mjs';
 import { homeward, homewards } from './lib/sidhi.mjs';
@@ -62,6 +63,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- ayokha               eight baskets of seed and a late monsoon, from one hand of four cards (--seed N tells one)
   npm run playtest -- dhahara              eight kings on one road, and two helpful neighbors, from one hand of four cards (--seed N tells one)
   npm run playtest -- brass                three tempers and the days before the rain, from one hand of four cards (--seed N tells one)
   npm run playtest -- sidhi                six places in a boat, three beaches and a cutter, from one hand of four cards (--seed N tells one)
@@ -740,6 +742,19 @@ const commands = {
     console.log(`## Eight Kings on One Road\n\nPer procession, ${runs} processions each, hearing out every king who's slighted. Clean is the Pact renewed with at least seven of the eight, and no more than one promise to break. Well is the Pact, with five or more. Then how clean it is if they're left to sulk. Then how much is promised, how often there's a Pact, and how clean it is, if every king is promised something.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.slights), f(t.kings), pc(t.clean), pc(t.well), pc(t.sulk), f(t.owed), pc(t.pact), pc(t.bought)]),
       ['Party', 'Sessions', 'Slights', 'Kings', 'Ends clean', 'Ends well', 'Clean, let them sulk', 'Promises', 'Pact, on promises', 'Clean, on promises']));
+    notes(parties);
+  },
+  ayokha() {
+    const parties = chosen('parties', o.party, ['seed-boat', 'even-scale', 'dark-lantern', 'lamp-readers', 'advance-party', 'red-thread', 'good-behavior', 'the-quiet-house', 'one-rope', 'fourth-guest', 'night-watch', 'second-copy', 'empty-cushion', 'the-drove', 'story-sellers', 'three-knocks', 'green-cord', 'grayboars', 'four-umbrellas', 'lighthouse-boat', 'four-candles', 'wind-riders', 'two-collars', 'crossed-threads', 'long-stroke', 'monks', 'gatewrights']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; sowing(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const wait = sowings(p, { trust: 'wait' }, runs); return { party: p.name, ...sowings(p, {}, runs), palace: sowings(p, { trust: 'calendar' }, runs).clean, late: wait.clean, half: wait.good }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Eight Baskets of Seed\n\nPer season, ${runs} seasons each, putting the seed out on the night they think it'll rain. Good is baskets in the ground, or kept if it never rained. Clean is six or more. Well is three or more. Then how clean it is if they follow the palace's date, and if they never put any out until it's raining, with how many baskets that saves.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.signs), f(t.knew), f(t.stolen), f(t.good), pc(t.clean), pc(t.well), pc(t.palace), pc(t.late), f(t.half)]),
+      ['Party', 'Sessions', 'Signs', 'Nights they knew', 'Baskets lost', 'Good', 'Ends clean', 'Ends well', 'Clean, palace date', 'Clean, wait for it', 'Good, wait for it']));
     notes(parties);
   },
   narrate() {
