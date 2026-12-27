@@ -1,0 +1,12 @@
+{
+  "name": "The Spare Horse",
+  "tier": "II",
+  "budget": 80,
+  "about": "A carter, a wind-singer, a miller's daughter who keeps the books, and a hired rider. Made for the Kuvani country.",
+  "characters": [
+    { "name": "Batu", "concept": "Carter, three generations off a horse", "attributes": { "body": 4, "wits": 3, "spirit": 2, "presence": 2 }, "skills": { "endurance": 3, "craft": 3 }, "talents": [], "weapon": "light", "armor": "light", "role": "protector" },
+    { "name": "Otgon", "concept": "Wind-singer between seasons", "attributes": { "body": 1, "wits": 2, "spirit": 4, "presence": 3 }, "skills": { "performance": 3, "lore": 3 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Selin", "concept": "A miller's daughter who keeps the books", "attributes": { "body": 1, "wits": 4, "spirit": 2, "presence": 3 }, "skills": { "insight": 3, "craft": 2, "lore": 1 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Toghrul", "concept": "Hired rider, home for the first time in years", "attributes": { "body": 4, "wits": 2, "spirit": 3, "presence": 2 }, "skills": { "athletics": 3, "melee": 2, "stealth": 1 }, "talents": [], "weapon": "medium", "armor": "light", "role": "striker" }
+  ]
+}

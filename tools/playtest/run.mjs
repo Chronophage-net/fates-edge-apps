@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { census, censuses } from './lib/kuvani.mjs';
 import { contest, contests } from './lib/nihori.mjs';
 import { sowing, sowings } from './lib/ayokha.mjs';
 import { procession, processions } from './lib/dhahara.mjs';
@@ -64,6 +65,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- kuvani               a book, a lot of camps and six abouts, from one hand of four cards (--seed N tells one)
   npm run playtest -- nihori               a quarrel over three bells, and a storm offshore, from one hand of four cards (--seed N tells one)
   npm run playtest -- ayokha               eight baskets of seed and a late monsoon, from one hand of four cards (--seed N tells one)
   npm run playtest -- dhahara              eight kings on one road, and two helpful neighbors, from one hand of four cards (--seed N tells one)
@@ -770,6 +772,18 @@ const commands = {
     console.log(`## Who Calls the End\n\nPer quarrel, ${runs} quarrels each, calling the end once the sky's clear. Clean is a good ending with a clear sky. Well is a good ending with the storm still offshore. Then how clean it is if they always stop at the first bell, or always go to the third, and how often it goes well if somebody just draws.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.bells), pc(t.ashore), pc(t.clean), pc(t.well), pc(t.first), pc(t.last), pc(t.draw)]),
       ['Party', 'Sessions', 'Bells', 'Storm ashore', 'Clean', 'Well', 'Clean, first bell', 'Clean, third bell', 'Well, just draws']));
+  },
+  kuvani() {
+    const parties = chosen('parties', o.party, ['spare-horse', 'even-scale', 'advance-party', 'seconds', 'empty-cushion', 'lighthouse-boat', 'one-rope', 'story-sellers', 'the-drove', 'dark-lantern', 'the-quiet-house', 'red-thread', 'fourth-guest', 'three-knocks', 'crossed-threads', 'second-copy', 'seed-boat', 'good-behavior', 'four-umbrellas', 'night-watch', 'long-stroke', 'lamp-readers', 'two-collars', 'green-cord', 'grayboars', 'four-candles', 'wind-riders', 'gatewrights', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; census(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => ({ party: p.name, ...censuses(p, {}, runs), save: censuses(p, { write: 'save' }, runs).clean, exact: censuses(p, { write: 'exact' }, runs).clean, skip: censuses(p, { write: 'skip' }, runs).clean }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## About Forty\n\nPer round, ${runs} rounds each, writing "about" whenever somebody needs it. Clean is a good ending with nobody lost and nobody left out. Well is a good ending. Then how clean it is if they stop at three abouts, if they never use one, and if they leave people out instead.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.abouts), f(t.lost), pc(t.clean), pc(t.well), pc(t.save), pc(t.exact), pc(t.skip)]),
+      ['Party', 'Sessions', 'Abouts left', 'Households lost', 'Clean', 'Well', 'Clean, three abouts', 'Clean, exact', 'Clean, left out']));
   },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);
