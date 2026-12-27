@@ -1,0 +1,12 @@
+{
+  "name": "The Seconds",
+  "tier": "II",
+  "budget": 80,
+  "about": "A masterless sword, a shrine maiden, a court poet and a wrestler who learned from a kappa. Made for Nihori.",
+  "characters": [
+    { "name": "Renji", "concept": "Masterless, and hired as somebody's second", "attributes": { "body": 4, "wits": 2, "spirit": 3, "presence": 2 }, "skills": { "melee": 3, "endurance": 2, "insight": 1 }, "talents": [], "weapon": "medium", "armor": "light", "role": "striker" },
+    { "name": "Sora", "concept": "Shrine maiden with a bell", "attributes": { "body": 1, "wits": 3, "spirit": 4, "presence": 2 }, "skills": { "lore": 3, "insight": 3 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Nami", "concept": "Court poet, and nobody's fool", "attributes": { "body": 1, "wits": 3, "spirit": 2, "presence": 4 }, "skills": { "performance": 3, "sway": 3 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Jiro", "concept": "Wrestler, taught at a ford", "attributes": { "body": 4, "wits": 2, "spirit": 3, "presence": 2 }, "skills": { "athletics": 3, "endurance": 3 }, "talents": [], "weapon": "light", "armor": "light", "role": "protector" }
+  ]
+}
