@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { migration, migrations } from '../tools/playtest/lib/ngomebe.mjs';
 import { harvest, harvests } from '../tools/playtest/lib/sekogo.mjs';
 import { census, censuses } from '../tools/playtest/lib/kuvani.mjs';
 import { contest, contests } from '../tools/playtest/lib/nihori.mjs';
@@ -598,6 +599,15 @@ test('Sekogo: tell somebody', () => {
   assert.ok(run.clean > harvests(party, { way: 'honey' }, 800).clean + 0.3);
   assert.ok(bloom.well > run.well && bloom.clean < run.clean, 'the offer is a real one, and it costs what she says');
   assert.ok(run.clean > harvests(load('parties', 'gatewrights'), {}, 800).clean + 0.15, 'people who can say a hard thing kindly are home');
+});
+
+test('Ngomebe: stop before she rings', () => {
+  const party = load('parties', 'two-hammers'), run = migrations(party, {}, 800), of = pace => migrations(party, { pace }, 800);
+  assert.deepEqual(migration(party, {}, 5), migration(party, {}, 5));
+  const ring = of('ring'), push = of('push');
+  assert.ok(run.clean > ring.clean + 0.05 && ring.clean > push.clean + 0.2);
+  assert.ok(of('share').clean >= run.clean - 0.02, 'taking a turn is worth it');
+  assert.ok(run.clean > migrations(load('parties', 'monks'), {}, 800).clean + 0.08);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { migration, migrations } from './lib/ngomebe.mjs';
 import { harvest, harvests } from './lib/sekogo.mjs';
 import { census, censuses } from './lib/kuvani.mjs';
 import { contest, contests } from './lib/nihori.mjs';
@@ -66,6 +67,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- ngomebe              the last stretch of a walking city, from one hand of four cards (--seed N tells one)
   npm run playtest -- sekogo               more honey promised than there is, from one hand of four cards (--seed N tells one)
   npm run playtest -- kuvani               a book, a lot of camps and six abouts, from one hand of four cards (--seed N tells one)
   npm run playtest -- nihori               a quarrel over three bells, and a storm offshore, from one hand of four cards (--seed N tells one)
@@ -798,6 +800,18 @@ const commands = {
     console.log(`## Promised in a Good Year\n\nPer harvest, ${runs} harvests each, telling two people early and then doing whatever's likeliest. Clean is a good ending with no cords left on, and the trees all right. Well is a good ending with one cord left on, at most. Then how clean it is if they leave the telling until late, and if they never tell anybody. Last, how often it goes well if they'd say yes to the Waker, and how often they need to.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.pots), f(t.off), f(t.dug), pc(t.clean), pc(t.well), pc(t.late), pc(t.honey), pc(t.blossom), pc(t.cost)]),
       ['Party', 'Sessions', 'Pots', 'Told', 'Ground opened', 'Clean', 'Well', 'Clean, told late', 'Clean, told nobody', 'Well, with the Waker', 'Took the offer']));
+  },
+  ngomebe() {
+    const parties = chosen('parties', o.party, ['two-hammers', 'even-scale', 'one-rope', 'the-quiet-house', 'seconds', 'seed-boat', 'advance-party', 'red-thread', 'long-stroke', 'spare-horse', 'dark-lantern', 'second-copy', 'the-drove', 'empty-cushion', 'lamp-readers', 'story-sellers', 'crossed-threads', 'wind-riders', 'four-umbrellas', 'night-watch', 'lighthouse-boat', 'three-knocks', 'fourth-guest', 'good-behavior', 'two-collars', 'gatewrights', 'grayboars', 'green-cord', 'long-ladder', 'monks', 'four-candles']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; migration(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => ({ party: p.name, ...migrations(p, {}, runs), ring: migrations(p, { pace: 'ring' }, runs).clean, push: migrations(p, { pace: 'push' }, runs).clean, beside: migrations(p, { pace: 'share' }, runs).clean }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Two to a Stone\n\nPer walk, ${runs} walks each, stopping before she has to ring. Clean is a good ending with no years lost. Well is a good ending with one, at most. Then how clean it is if they wait until she rings, if they never stop, and if they take turns under the stone beside her.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.stands), f(t.sunk), f(t.years), pc(t.clean), pc(t.well), pc(t.ring), pc(t.push), pc(t.beside)]),
+      ['Party', 'Sessions', 'Stands', 'Sunk', 'Years', 'Clean', 'Well', 'Clean, when she rings', 'Clean, never stops', 'Clean, taking turns']));
   },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);
