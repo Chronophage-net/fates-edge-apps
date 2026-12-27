@@ -11,9 +11,9 @@
   ],
   "useLimit": "once-scene",
   "prerequisites": "",
-  "effect": "Once per scene, spend 1 Boon to choose one: Bonded Ally: That ally gains +1 Boon and +1d on their next roll. Self: Gain +1d on your next roll. Rally: Each other PC in Near gains +1d on their next roll. Tactical Coordination: All allies currently acting gain +1 Position.",
+  "effect": "Once/scene, spend 1 Boon and choose: a bonded ally gains +1 Boon and +1 die on their next roll; or all allies in Near gain +1 die on their next roll.",
   "effects": [],
-  "description": "Once per scene, spend 1 Boon to choose one: Bonded Ally: That ally gains +1 Boon and +1d on their next roll. Self: Gain +1d on your next roll. Rally: Each other PC in Near gains +1d on their next roll. Tactical Coordination: All allies currently acting gain +1 Position.",
-  "source": "players-guide-enhanced-play",
+  "description": "Once/scene, spend 1 Boon and choose: a bonded ally gains +1 Boon and +1 die on their next roll; or all allies in Near gain +1 die on their next roll.",
+  "source": "srd-talents",
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }

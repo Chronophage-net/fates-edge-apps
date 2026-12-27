@@ -11,9 +11,9 @@
   ],
   "useLimit": "passive",
   "prerequisites": "",
-  "effect": "Aim a target (1 action). Until end of scene, allies in Near may claim +1d or +1 Effect once vs. that target.",
+  "effect": "Aim a target (1 action). Until end of scene or until target breaks line of sight, each PC in Near may claim +1 die or +1 Effect once vs that target. Once/scene you may spend 1 Boon to refresh the mark.",
   "effects": [],
-  "description": "Aim a target (1 action). Until end of scene, allies in Near may claim +1d or +1 Effect once vs. that target.",
-  "source": "players-guide-enhanced-play",
+  "description": "Aim a target (1 action). Until end of scene or until target breaks line of sight, each PC in Near may claim +1 die or +1 Effect once vs that target. Once/scene you may spend 1 Boon to refresh the mark.",
+  "source": "srd-talents",
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }
