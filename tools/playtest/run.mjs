@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { caper, capers } from './lib/midh.mjs';
 import { weaving, weavings } from './lib/crimson.mjs';
 import { migration, migrations } from './lib/ngomebe.mjs';
 import { harvest, harvests } from './lib/sekogo.mjs';
@@ -68,6 +69,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- midh                 one thing to steal and four people paying, from one hand of four cards (--seed N tells one)
   npm run playtest -- crimson              a bridge between dusk and dawn, from one hand of four cards (--seed N tells one)
   npm run playtest -- ngomebe              the last stretch of a walking city, from one hand of four cards (--seed N tells one)
   npm run playtest -- sekogo               more honey promised than there is, from one hand of four cards (--seed N tells one)
@@ -826,6 +828,18 @@ const commands = {
     console.log(`## One Night's Bridge\n\nPer night, ${runs} nights each, asking for one or two to help, and putting it back as they go. Clean is the bridge up, a good ending, and nothing left over. Well is one or two stones left over, at most. Then how clean it is if they never ask, if they always ask for three, and if they leave the putting back until the bridge is up.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), pc(t.up), f(t.asked), f(t.backs), f(t.stones), pc(t.clean), pc(t.well), pc(t.none), pc(t.all), pc(t.late)]),
       ['Party', 'Sessions', 'Bridge up', 'Asked for', 'Hours putting back', 'Left over', 'Clean', 'Well', 'Clean, never asks', 'Clean, asks for three', 'Clean, puts back late']));
+  },
+  midh() {
+    const parties = chosen('parties', o.party, ['black-goat', 'crossed-threads', 'dark-lantern', 'four-umbrellas', 'grayboars', 'seconds', 'even-scale', 'monks', 'gatewrights', 'lighthouse-boat', 'second-copy', 'long-stroke', 'two-collars', 'good-behavior', 'spare-horse', 'the-drove', 'long-ladder', 'wind-riders', 'three-knocks', 'green-cord', 'red-thread', 'empty-cushion', 'the-quiet-house', 'two-hammers', 'one-rope', 'seed-boat', 'four-candles', 'even-hands', 'story-sellers', 'night-watch', 'advance-party', 'fourth-guest', 'lamp-readers']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; caper(parties[0], { log, purses: 3 }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const [a, c, d] = [1, 3, 4].map(purses => capers(p, { purses }, runs)); return { party: p.name, ...capers(p, {}, runs), one: a.kept, three: c.clean, threeKept: c.kept, four: d.clean, fourKept: d.kept }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Everybody's Money\n\nPer night, ${runs} nights each, taking two people's money. Clean is getting away with it and keeping both purses. Well is getting away with it. Then how many purses they end up with if they take one, two, three or four, and how clean three and four are.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.noise), f(t.harm), pc(t.clean), pc(t.well), f(t.one), f(t.kept), f(t.threeKept), f(t.fourKept), pc(t.three), pc(t.four)]),
+      ['Party', 'Sessions', 'Noise', 'Harm', 'Clean', 'Well', 'Took 1, kept', 'Took 2, kept', 'Took 3, kept', 'Took 4, kept', 'Clean, three', 'Clean, four']));
   },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);
