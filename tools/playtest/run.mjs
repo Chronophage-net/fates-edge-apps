@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { watch as vigil, watches as vigils } from './lib/pereshi.mjs';
 import { walk as skulls, walks as skullNights } from './lib/ashaan.mjs';
 import { climb, climbs } from './lib/taharka.mjs';
 import { well, wells } from './lib/fhara.mjs';
@@ -56,6 +57,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- pereshi              three nights, two flames and a guest who was sent, from one hand of four cards (--seed N tells one)
   npm run playtest -- ashaan               a struck name, two doors and a barge, from one hand of four cards (--seed N tells one)
   npm run playtest -- taharka              a guest, three old houses and a monsoon, from one hand of four cards (--seed N tells one)
   npm run playtest -- fhara                eight cups of water, three guests and three pots of coffee, from one hand of four cards (--seed N tells one)
@@ -650,6 +652,19 @@ const commands = {
     console.log(`## The Night of the Skulls\n\nPer night, ${runs} nights each, knocking when the Attention stands at 3 or more. Clean is the barge away and nobody struck. Unknown is that with no door ever opened. Then always keeping them company, always knocking while there are doors, and never looking for the one in the Hand who is still a person.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.fights), f(t.opened), f(t.struck), pc(t.clean), pc(t.unknown), pc(t.well), pc(t.out), pc(t.knock), pc(t.unseen)]),
       ['Party', 'Sessions', 'Fights', 'Doors', 'Struck', 'Ends clean', 'Unknown', 'Ends well', 'Clean, always walking', 'Clean, always knocking', 'Clean, trusting nobody']));
+    notes(parties);
+  },
+  pereshi() {
+    const parties = chosen('parties', o.party, ['night-watch', 'three-knocks', 'even-scale', 'dark-lantern', 'red-thread', 'crossed-threads', 'fourth-guest', 'empty-cushion', 'the-quiet-house', 'lamp-readers', 'the-drove', 'two-collars', 'good-behavior', 'green-cord', 'second-copy', 'four-candles', 'grayboars', 'wind-riders', 'long-stroke', 'monks', 'gatewrights']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; vigil(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => ({ party: p.name, ...vigils(p, {}, runs), one: vigils(p, { flame: 'first' }, runs).clean, two: vigils(p, { flame: 'second' }, runs).clean, mixed: vigils(p, { flame: 'mixed' }, runs), deaf: vigils(p, { flame: 'first', listen: false }, runs).clean }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Two Bowls\n\nPer watch, ${runs} watches each, keeping to the flame that suits them. Clean is everything in one bowl, three answers, and a fire that never burned lower. Then keeping to the first flame, keeping to the second, doing whatever is easiest, and keeping to the first without ever listening to anybody.\n`);
+    console.log(table(rows.map(t => [t.party, t.liars ? 'second' : 'first', f(t.sessions), f(t.told), f(t.lower), f(t.answers), pc(t.clean), pc(t.well), pc(t.one), pc(t.two), pc(t.mixed.clean), pc(t.deaf)]),
+      ['Party', 'Flame', 'Sessions', 'Told', 'Burned lower', 'Answers', 'Ends clean', 'Ends well', 'Clean, first', 'Clean, second', 'Clean, easiest', 'Clean, not listening']));
     notes(parties);
   },
   narrate() {
