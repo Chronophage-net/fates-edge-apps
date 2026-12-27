@@ -1,0 +1,12 @@
+{
+  "name": "The Spring Tide Crew",
+  "tier": "II",
+  "budget": 80,
+  "about": "A boat's worth of people who mend things in bad weather. A joiner who doesn't use nails, a pilot, a porter who can carry a stove, and the one who does the asking. Made for the Aelinnel of the Inland Sea.",
+  "characters": [
+    { "name": "Nori", "concept": "Joiner, hums the measurements", "attributes": { "body": 2, "wits": 5, "spirit": 2, "presence": 1 }, "skills": { "craft": 3, "lore": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Kellen", "concept": "Pilot, reads water", "attributes": { "body": 2, "wits": 4, "spirit": 3, "presence": 1 }, "skills": { "survival": 3, "insight": 2, "endurance": 1 }, "talents": [], "weapon": "light", "armor": "light", "role": "support" },
+    { "name": "Rinn", "concept": "Porter, can carry a stove", "attributes": { "body": 4, "wits": 2, "spirit": 3, "presence": 1 }, "skills": { "athletics": 3, "endurance": 3 }, "talents": [], "weapon": "medium", "armor": "light", "role": "protector" },
+    { "name": "Suki", "concept": "Spirit-negotiator, brings plums", "attributes": { "body": 1, "wits": 3, "spirit": 3, "presence": 4 }, "skills": { "sway": 3, "lore": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" }
+  ]
+}

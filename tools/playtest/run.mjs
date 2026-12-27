@@ -21,6 +21,7 @@ import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
 import { caper, capers } from './lib/midh.mjs';
 import { evening, evenings } from './lib/aelinnel.mjs';
+import { tide, tides } from './lib/inland.mjs';
 import { weaving, weavings } from './lib/crimson.mjs';
 import { migration, migrations } from './lib/ngomebe.mjs';
 import { harvest, harvests } from './lib/sekogo.mjs';
@@ -72,6 +73,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
   npm run playtest -- midh                 one thing to steal and four people paying, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelinnel             an evening where nobody will tell you the rules, from one hand of four cards (--seed N tells one)
+  npm run playtest -- inland               a spring tide, and which places to let it into, from one hand of four cards (--seed N tells one)
   npm run playtest -- crimson              a bridge between dusk and dawn, from one hand of four cards (--seed N tells one)
   npm run playtest -- ngomebe              the last stretch of a walking city, from one hand of four cards (--seed N tells one)
   npm run playtest -- sekogo               more honey promised than there is, from one hand of four cards (--seed N tells one)
@@ -854,6 +856,18 @@ const commands = {
     console.log(`## It Would Be Rude to Say\n\nPer evening, ${runs} evenings each, asking some of the time and watching the rest. Clean is getting what they came for with nobody out of quiet. Well is getting what they came for. Then clean if they always ask, always watch, only copy, or just do as they like.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.thorns), f(t.stairs), pc(t.clean), pc(t.well), pc(t.ask), pc(t.watch), pc(t.copy), pc(t.blunder)]),
       ['Party', 'Sessions', 'Thorns', 'Stairs', 'Clean', 'Well', 'Always ask', 'Always watch', 'Only copy', 'As they like']));
+  },
+  inland() {
+    const parties = chosen('parties', o.party, ['spring-tide', 'two-hammers', 'even-hands', 'seed-boat', 'stair-sitters', 'black-goat', 'four-umbrellas', 'wind-riders', 'crossed-threads', 'one-rope', 'empty-cushion', 'advance-party', 'gatewrights', 'lighthouse-boat', 'grayboars', 'lamp-readers', 'story-sellers', 'monks', 'long-ladder', 'fourth-guest']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; tide(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const [none, most, plank] = [{ open: 0 }, { open: 0.7 }, { plank: true }].map(x => tides(p, x, runs)); return { party: p.name, ...tides(p, {}, runs), none: none.clean, noneDry: none.dry, most: most.clean, mostDry: most.dry, plank: plank.clean, plankDry: plank.dry }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Put the Plank Down\n\nPer night, ${runs} nights each, opening about a third of the line. Clean is nothing gone that they hadn't chosen. Then clean, and how many places are dry in the morning, if they open none, open most, or leave the plank up.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.harm), pc(t.clean), f(t.dry), f(t.wet), f(t.lost), `${pc(t.none)}, ${f(t.noneDry)}`, `${pc(t.most)}, ${f(t.mostDry)}`, `${pc(t.plank)}, ${f(t.plankDry)}`]),
+      ['Party', 'Sessions', 'Harm', 'Clean', 'Dry', 'Wet', 'Gone', 'Open none', 'Open most', 'With the plank']));
   },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);
