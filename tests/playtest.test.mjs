@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { watch as vigil, watches as vigils } from '../tools/playtest/lib/pereshi.mjs';
 import { walk as skulls, walks as skullNights } from '../tools/playtest/lib/ashaan.mjs';
 import { climb, climbs } from '../tools/playtest/lib/taharka.mjs';
 import { well, wells } from '../tools/playtest/lib/fhara.mjs';
@@ -495,6 +496,16 @@ test('Ashaan: knock when you must, and keep them company when you can', () => {
   assert.ok(clean > skullNights(party, { way: 'knock' }, 1500).clean + 0.05);
   assert.ok(clean > skullNights(party, { seam: false }, 800).clean + 0.15, 'the Hand is human');
   assert.ok(clean > skullNights(load('parties', 'grayboars'), {}, 800).clean + 0.25, 'nobody muscles their way across');
+});
+
+test('Pereshi: either flame will do, but not both', () => {
+  const party = load('parties', 'night-watch'), liars = load('parties', 'three-knocks');
+  assert.deepEqual(vigil(party, {}, 9), vigil(party, {}, 9));
+  const first = vigils(party, { flame: 'first' }, 1000).clean;
+  assert.ok(first > vigils(party, { flame: 'second' }, 1000).clean + 0.15);
+  assert.ok(vigils(liars, { flame: 'second' }, 1000).clean > vigils(liars, { flame: 'first' }, 1000).clean + 0.1);
+  assert.ok(vigils(liars, { flame: 'mixed' }, 500).clean < 0.1, 'polite, and nothing true');
+  assert.ok(first > vigils(party, { flame: 'first', listen: false }, 1000).clean + 0.15, 'somebody has to listen');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

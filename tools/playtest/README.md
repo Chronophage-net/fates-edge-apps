@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- pereshi                    # three nights, two flames, and a guest who was sent
 npm run playtest -- ashaan                     # a struck name, two doors and a barge
 npm run playtest -- taharka                    # a guest, three old houses and a monsoon
 npm run playtest -- fhara                      # eight cups, three guests, three pots
@@ -176,6 +177,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Ashaan
 
 `ashaan` plays the Worldbook's *The Night of the Skulls*: a walk across the city with somebody who was struck from the rolls that morning. It compares `three-knocks` with other parties, and knocking at a door with keeping the Hand company. `--seed 14` tells one. Offering a Sister a name of your own isn't simulated.
+
+## Pereshi
+
+`pereshi` plays the Worldbook's *Two Bowls*: three nights in a fire-house, where every choice is handed to one flame or the other. It compares `night-watch` with other parties, and honesty with lying and with doing whatever is easiest. `--seed 4` tells one. What the one who was sent decides isn't simulated.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 
