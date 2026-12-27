@@ -27,6 +27,8 @@ npm run playtest -- cord                       # one promise, heard two ways, an
 npm run playtest -- crossroads                 # three duels where the loser carries the winner's burden
 npm run playtest -- copies                     # a leak in a library, and scrolls with mistakes in
 npm run playtest -- stove                      # an errand in the Ways Between, and what's waiting at home
+npm run playtest -- learns                     # a trip down a dungeon that learns, and back
+npm run playtest -- leave                      # a walk in the Wilds, and what's left behind
 npm run playtest -- crimson                    # a bridge between dusk and dawn, and putting it all back
 npm run playtest -- ngomebe                    # the last stretch of a walking city, two to each job
 npm run playtest -- sekogo                     # more honey promised than there is
@@ -240,6 +242,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 `copies` plays the Worldbook's *Which Copy Came Back*: a few days between a Lethai-thora pavilion and the palace in Sihai, with somebody at home telling. It compares `water-writers` with other parties, and letting out copies with mistakes in with only watching people, or never getting the copies back. `--seed N` tells one.
 
 `stove` plays the Worldbook's *You Left the Stove On*: an errand in the Ways Between, with an open door at each third and a list each of what's waiting at home. It compares `back-by-thursday` with other parties, and staying for one afternoon with staying for none, two or three. `--seed N` tells one.
+
+`learns` plays the Worldbook's *It's Seen You Do That*: a trip down into a dungeon that writes down how you do things, and the trip back. It's one evening and one hand, where `delve` is the open-ended crawl with a fresh draw each zone. It compares going all the way with turning round sooner, and varying what they do with doing what they're best at every time. `--seed N` tells one.
+
+`leave` plays the Worldbook's *Leave the Kettle*: a walk in the Wilds to a place somebody's told them about, with five good things in the pack. It's one evening and one hand, where `wilds` is the long expedition. It compares never leaving anything, always leaving something, and judging it. `--seed N` tells one.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 

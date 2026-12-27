@@ -1,0 +1,12 @@
+{
+  "name": "Over the Next Hill",
+  "tier": "II",
+  "budget": 80,
+  "about": "Four people who can't leave a hill alone. A tracker, a mule-woman, a bird-watcher with opinions about weather, and a peddler who's never met a stranger. Made for the Wilds.",
+  "characters": [
+    { "name": "Rowan", "concept": "Tracker", "attributes": { "body": 3, "wits": 5, "spirit": 1, "presence": 1 }, "skills": { "survival": 3, "athletics": 2 }, "talents": [], "weapon": "medium", "armor": "light", "role": "striker" },
+    { "name": "Bess", "concept": "Mule-woman, carries what the mule won't", "attributes": { "body": 4, "wits": 2, "spirit": 3, "presence": 1 }, "skills": { "endurance": 3, "athletics": 2 }, "talents": [], "weapon": "medium", "armor": "light", "role": "protector" },
+    { "name": "Tansy", "concept": "Bird-watcher, right about weather", "attributes": { "body": 1, "wits": 4, "spirit": 4, "presence": 1 }, "skills": { "lore": 3, "insight": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Jory", "concept": "Peddler, has never met a stranger", "attributes": { "body": 2, "wits": 3, "spirit": 2, "presence": 4 }, "skills": { "sway": 3, "survival": 1 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" }
+  ]
+}

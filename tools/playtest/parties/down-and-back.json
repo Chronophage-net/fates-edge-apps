@@ -1,0 +1,12 @@
+{
+  "name": "Down and Back",
+  "tier": "II",
+  "budget": 80,
+  "about": "Four people who each do it differently, on purpose. A climber, a lockwright, a burglar who talks to things, and an old soldier who's read a great deal. Made for the Dungeons.",
+  "characters": [
+    { "name": "Hob", "concept": "Climber, strong back", "attributes": { "body": 5, "wits": 2, "spirit": 3, "presence": 1 }, "skills": { "athletics": 3, "endurance": 1 }, "talents": [], "weapon": "medium", "armor": "light", "role": "protector" },
+    { "name": "Sela", "concept": "Lockwright, counts under her breath", "attributes": { "body": 2, "wits": 5, "spirit": 2, "presence": 1 }, "skills": { "craft": 3, "insight": 1, "lore": 1 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Pim", "concept": "Burglar, polite to doors", "attributes": { "body": 1, "wits": 4, "spirit": 2, "presence": 3 }, "skills": { "stealth": 3, "sway": 2, "deception": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Aldous", "concept": "Old soldier, has read about this", "attributes": { "body": 3, "wits": 3, "spirit": 3, "presence": 1 }, "skills": { "melee": 3, "lore": 3 }, "talents": [], "weapon": "medium", "armor": "light", "role": "striker" }
+  ]
+}

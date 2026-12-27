@@ -27,6 +27,8 @@ import { cord, cords } from './lib/cord.mjs';
 import { circuit, circuits } from './lib/crossroads.mjs';
 import { palace, palaces } from './lib/copies.mjs';
 import { wayfare, wayfares } from './lib/stove.mjs';
+import { descent, descents } from './lib/learns.mjs';
+import { trek, treks } from './lib/leave.mjs';
 import { weaving, weavings } from './lib/crimson.mjs';
 import { migration, migrations } from './lib/ngomebe.mjs';
 import { harvest, harvests } from './lib/sekogo.mjs';
@@ -84,6 +86,8 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- crossroads           three duels where the loser carries the winner's burden, from one hand of four cards (--seed N tells one)
   npm run playtest -- copies               a leak in a library, and scrolls with mistakes in, from one hand of four cards (--seed N tells one)
   npm run playtest -- stove                an errand in the Ways Between, and what's waiting at home, from one hand of four cards (--seed N tells one)
+  npm run playtest -- learns               a trip down a dungeon that learns, and back, from one hand of four cards (--seed N tells one)
+  npm run playtest -- leave                a walk in the Wilds, and what's left behind, from one hand of four cards (--seed N tells one)
   npm run playtest -- crimson              a bridge between dusk and dawn, from one hand of four cards (--seed N tells one)
   npm run playtest -- ngomebe              the last stretch of a walking city, from one hand of four cards (--seed N tells one)
   npm run playtest -- sekogo               more honey promised than there is, from one hand of four cards (--seed N tells one)
@@ -938,6 +942,30 @@ const commands = {
     console.log(`## You Left the Stove On\n\nPer errand, ${runs} each, staying for one afternoon. Clean is delivered, and everybody going home to something of their own. Early is going home without having delivered it. Then clean if they don't stop at all; clean, and early, if they stay twice; and early if they stay three times.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.lost), f(t.given), pc(t.clean), pc(t.well), pc(t.early), pc(t.none), `${pc(t.two)}, ${pc(t.twoEarly)}`, pc(t.threeEarly)]),
       ['Party', 'Sessions', 'Lost', 'Given', 'Clean', 'Well', 'Early', 'No stops', 'Two stops', 'Three stops, early']));
+  },
+  learns() {
+    const parties = chosen('parties', o.party, ['down-and-back', 'over-the-next-hill', 'back-by-thursday', 'spring-tide', 'stair-sitters', 'four-carts', 'water-writers', 'east-thread', 'advance-party', 'one-rope', 'noon-lamp', 'crossed-threads', 'four-umbrellas', 'fourth-guest', 'black-goat', 'wind-riders', 'two-hammers', 'gatewrights', 'grayboars', 'story-sellers', 'lamp-readers', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; descent(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const [one, two, plain, habit] = [{ deep: 1 }, { deep: 2 }, { bluff: false }, { habit: true }].map(x => descents(p, x, runs)); return { party: p.name, ...descents(p, {}, runs), one: one.clean, two: two.clean, twoHaul: two.haul, plain: plain.clean, habit: habit.clean }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## It's Seen You Do That\n\nPer trip, ${runs} each, going all the way to the Heart. Clean is getting out with everything they took, and nobody on a shoulder. Haul is how many of the three things they got out with. Then clean if they turn round after the first, or the second (and the haul); and going all the way without ever putting on a show for it, or doing what they're best at every time.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.harm), f(t.haul), pc(t.clean), pc(t.one), `${pc(t.two)}, ${f(t.twoHaul)}`, pc(t.plain), pc(t.habit)]),
+      ['Party', 'Sessions', 'Harm', 'Haul', 'Clean', 'Turn at one', 'Turn at two', 'No show', 'Same trick']));
+  },
+  leave() {
+    const parties = chosen('parties', o.party, ['over-the-next-hill', 'down-and-back', 'back-by-thursday', 'spring-tide', 'stair-sitters', 'four-carts', 'water-writers', 'east-thread', 'advance-party', 'one-rope', 'noon-lamp', 'crossed-threads', 'four-umbrellas', 'fourth-guest', 'black-goat', 'wind-riders', 'two-hammers', 'gatewrights', 'grayboars', 'story-sellers', 'lamp-readers', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; trek(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const [never, always] = ['never', 'always'].map(plan => treks(p, { plan }, runs)); return { party: p.name, ...treks(p, {}, runs), never: never.clean, always: always.clean }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Leave the Kettle\n\nPer walk, ${runs} each, leaving something when the Wilds Timer's at 2 or more. Clean is finding it, with something left to leave there, and the land never having had to say anything. Found is finding it at all. Then clean if they never leave anything, and if they always do.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.tired), f(t.left), f(t.spoke), pc(t.clean), pc(t.well), pc(t.never), pc(t.always)]),
+      ['Party', 'Sessions', 'Fatigue', 'Left', 'Land spoke', 'Clean', 'Found', 'Never leave', 'Always leave']));
   },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);

@@ -25,6 +25,8 @@ import { cord, cords } from '../tools/playtest/lib/cord.mjs';
 import { circuit, circuits } from '../tools/playtest/lib/crossroads.mjs';
 import { palace, palaces } from '../tools/playtest/lib/copies.mjs';
 import { wayfare, wayfares } from '../tools/playtest/lib/stove.mjs';
+import { descent, descents } from '../tools/playtest/lib/learns.mjs';
+import { trek, treks } from '../tools/playtest/lib/leave.mjs';
 import { weaving, weavings } from '../tools/playtest/lib/crimson.mjs';
 import { migration, migrations } from '../tools/playtest/lib/ngomebe.mjs';
 import { harvest, harvests } from '../tools/playtest/lib/sekogo.mjs';
@@ -691,6 +693,20 @@ test('the Ways Between: an afternoon, and home', () => {
   assert.ok(none.clean > one.clean + 0.1 && one.clean > two.clean + 0.25, 'every afternoon costs something');
   assert.ok(one.well > 0.85 && three.early > 0.9, 'one is about what they can afford');
   assert.ok(one.clean > wayfares(load('parties', 'lamp-readers'), {}, 800).clean + 0.25, 'this one wants people who know the way');
+});
+
+test('a dungeon that learns: the same trick stops working, and going home early is safer', () => {
+  const party = load('parties', 'down-and-back'), [two, all, same] = [{ deep: 2 }, {}, { habit: true }].map(x => descents(party, x, 800));
+  assert.deepEqual(descent(party, {}, 5), descent(party, {}, 5));
+  assert.ok(two.clean > all.clean + 0.08 && all.haul > two.haul + 0.3, 'going deeper is worth more, and costs more');
+  assert.ok(all.clean > same.clean + 0.1, 'it learns');
+});
+
+test('a walk in the Wilds: leave some of it, and keep some', () => {
+  const party = load('parties', 'over-the-next-hill'), [never, some, always] = ['never', 'some', 'always'].map(plan => treks(party, { plan }, 800));
+  assert.deepEqual(trek(party, {}, 5), trek(party, {}, 5));
+  assert.ok(some.clean > never.clean + 0.3 && some.clean > always.clean + 0.2, 'judging it beats a rule');
+  assert.ok(some.clean > treks(load('parties', 'grayboars'), {}, 800).clean + 0.15, 'this one wants walkers');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
