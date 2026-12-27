@@ -112,7 +112,7 @@ export function figure(party, options = {}, n = 1) {
     const [p, w] = kind === 'spade' ? best(people, [ride, haul, count]) : kind === 'heart' ? best(others, [['presence', 'insight'], ['spirit', 'insight']]) : best(people, [read, tell]);
     const r = test(p, w, 4, position); t.well = Number(r !== 'miss'); t.clean = Number(r === 'hit' && !t.hungry && !t.open); say(`  ${p.name}: ${r}.`);
   }
-  say(`  ${{ spade: ['The barge ties up where it was owed, and the count comes out.', 'The barge is found. It is empty.'], heart: [`${cap('heart')} puts their own mark beside the figure.`, `${cap('heart')} lets you stand there alone.`], club: ['It is argued in public, and the figure stands.', 'It is argued in public, and nobody will look at you afterward.'], diamond: ['It is read out in the square, and the rule that let it happen is changed.', 'It is read out in the square, and entered, and forgotten.'] }[kind][1 - t.well]}`);
+  say(`  ${{ spade: ['The barge ties up where it was owed, and the count comes out.', 'The barge is found. It is empty.'], heart: [`${cap('heart')} puts their own mark beside the figure.`, `${cap('heart')} lets you stand there alone.`], club: ['It is argued in public, and the figure stands.', 'It is argued in public, and nobody will look at you afterward.'], diamond: ['It is read out in the square, and three more people come up to the counter with figures of their own.', 'It is read out in the square, and entered, and forgotten.'] }[kind][1 - t.well]}`);
   say(`  You have ${the('diamond')}. That's the next story.`);
   t.sessions = t.scenes / o.perSession; t.share = share.map((x, i) => (tries[i] ? x / tries[i] : 0)); t.ways = ways;
   return t;

@@ -117,7 +117,7 @@ export function season(party, options = {}, n = 1) {
     const r = test(p, w, 4, position); t.well = Number(r !== 'miss'); if (r === 'partial') strike(1, ''); say(`  ${p.name}: ${r}.`);
   }
   t.clean = Number(t.well && !t.broke && t.lost <= people.length / 2);
-  say(`  ${{ spade: ['The ground is held, and the ones who held it walk off it.', 'The ground is lost, and you know what it cost.'], heart: [`${cap('heart')} says the order was theirs, and picks up a stone.`, `${cap('heart')} pays you, and doesn't ask who is missing.`], club: ['The other banner goes down, and nobody cheers for long.', 'Your banner goes down.'], diamond: ['The charter is torn up, and the next one has a line in it that was never there before.', 'The charter is renewed as written.'] }[kind][1 - t.well]}`);
+  say(`  ${{ spade: ['The ground is held, and the ones who held it walk off it.', 'The ground is lost, and you know what it cost.'], heart: [`${cap('heart')} says the order was theirs, and picks up a stone.`, `${cap('heart')} pays you, and doesn't ask who is missing.`], club: ['The other banner goes down, and nobody cheers for long.', 'Your banner goes down.'], diamond: ['The other side sends to ask how you did it, and the company argues about telling them.', 'The other side sends to ask how you did it. They\'re laughing.'] }[kind][1 - t.well]}`);
   say(`  The roster is read out: ${t.roster} answer, and ${t.lost} don't. You have ${the('diamond')}. That's the next story.`);
   t.sessions = t.scenes / o.perSession + t.red * 0.2; t.share = share.map((x, i) => (tries[i] ? x / tries[i] : 0)); t.ways = ways;
   return t;
