@@ -647,9 +647,9 @@ const commands = {
     const rows = parties.map(p => ({ party: p.name, ...skullNights(p, {}, runs), out: skullNights(p, { way: 'out' }, runs).clean, knock: skullNights(p, { way: 'knock' }, runs).clean, unseen: skullNights(p, { seam: false }, runs).clean }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
-    console.log(`## The Night of the Skulls\n\nPer night, ${runs} nights each, knocking when the Attention stands at 3 or more. Clean is the barge away and nobody struck. Unknown is that with no door ever opened. Then always staying out, always knocking while there are doors, and never looking for the one in the Hand who is still a person.\n`);
+    console.log(`## The Night of the Skulls\n\nPer night, ${runs} nights each, knocking when the Attention stands at 3 or more. Clean is the barge away and nobody struck. Unknown is that with no door ever opened. Then always keeping them company, always knocking while there are doors, and never looking for the one in the Hand who is still a person.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.fights), f(t.opened), f(t.struck), pc(t.clean), pc(t.unknown), pc(t.well), pc(t.out), pc(t.knock), pc(t.unseen)]),
-      ['Party', 'Sessions', 'Fights', 'Doors', 'Struck', 'Ends clean', 'Unknown', 'Ends well', 'Clean, staying out', 'Clean, always knocking', 'Clean, trusting nobody']));
+      ['Party', 'Sessions', 'Fights', 'Doors', 'Struck', 'Ends clean', 'Unknown', 'Ends well', 'Clean, always walking', 'Clean, always knocking', 'Clean, trusting nobody']));
     notes(parties);
   },
   narrate() {
