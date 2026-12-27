@@ -1,0 +1,12 @@
+{
+  "name": "The Water-Writers",
+  "tier": "II",
+  "budget": 80,
+  "about": "Four people who can keep a straight face. A copyist who never makes the same mistake twice unless she means to, a courtier, a listener, and somebody who's good on roofs. Made for the Lethai-thora of Sihai.",
+  "characters": [
+    { "name": "Yue", "concept": "Copyist, makes her mistakes on purpose", "attributes": { "body": 1, "wits": 5, "spirit": 3, "presence": 1 }, "skills": { "craft": 3, "lore": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Jin", "concept": "Courtier, late of the Inner Gate", "attributes": { "body": 1, "wits": 3, "spirit": 2, "presence": 5 }, "skills": { "sway": 3, "performance": 1 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Nuan", "concept": "Listener, can kneel all day", "attributes": { "body": 2, "wits": 4, "spirit": 4, "presence": 1 }, "skills": { "insight": 3, "endurance": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Chen", "concept": "Silent guard, good on roofs", "attributes": { "body": 4, "wits": 3, "spirit": 2, "presence": 1 }, "skills": { "stealth": 3, "athletics": 2 }, "talents": [], "weapon": "medium", "armor": "none", "role": "protector" }
+  ]
+}
