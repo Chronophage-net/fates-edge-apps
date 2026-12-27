@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- himadri                    # a climb, a closing pass, and a voice that offers warmth
 npm run playtest -- pereshi                    # three nights, two flames, and a guest who was sent
 npm run playtest -- ashaan                     # a struck name, two doors and a barge
 npm run playtest -- taharka                    # a guest, three old houses and a monsoon
@@ -181,6 +182,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Pereshi
 
 `pereshi` plays the Worldbook's *Two Bowls*: three nights in a fire-house, where every choice is handed to one flame or the other. It compares `night-watch` with other parties, and honesty with lying and with doing whatever is easiest. `--seed 4` tells one. What the one who was sent decides isn't simulated.
+
+## Himadri
+
+`himadri` plays the Worldbook's *A Promise of Warmth*: taking relief up to the Ninth Seal while the pass closes. It compares `one-rope` with other parties, and refusing the voice with listening to it. `--seed 11` tells one. Turning back while you still can isn't simulated, and it's allowed.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 

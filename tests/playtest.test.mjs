@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { ascent, ascents } from '../tools/playtest/lib/himadri.mjs';
 import { watch as vigil, watches as vigils } from '../tools/playtest/lib/pereshi.mjs';
 import { walk as skulls, walks as skullNights } from '../tools/playtest/lib/ashaan.mjs';
 import { climb, climbs } from '../tools/playtest/lib/taharka.mjs';
@@ -506,6 +507,17 @@ test('Pereshi: either flame will do, but not both', () => {
   assert.ok(vigils(liars, { flame: 'second' }, 1000).clean > vigils(liars, { flame: 'first' }, 1000).clean + 0.1);
   assert.ok(vigils(liars, { flame: 'mixed' }, 500).clean < 0.1, 'polite, and nothing true');
   assert.ok(first > vigils(party, { flame: 'first', listen: false }, 1000).clean + 0.15, 'somebody has to listen');
+});
+
+test('Himadri: stay on one rope, and mind the voice', () => {
+  const party = load('parties', 'one-rope'), monks = load('parties', 'monks'), frail = load('parties', 'four-candles');
+  assert.deepEqual(ascent(party, {}, 9), ascent(party, {}, 9));
+  const clean = ascents(party, {}, 800).clean;
+  assert.ok(clean > ascents(party, { rope: false }, 800).clean + 0.25);
+  assert.ok(clean > ascents(party, { camp: false }, 800).clean + 0.1);
+  assert.equal(ascents(party, { voice: 'always' }, 200).clean, 0);
+  assert.ok(ascents(frail, {}, 800).well > ascents(frail, { voice: 'never' }, 800).well + 0.08, 'it does keep its word');
+  assert.ok(ascents(monks, {}, 800).clean > ascents(load('parties', 'three-knocks'), {}, 800).clean + 0.3, 'the monks are home');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
