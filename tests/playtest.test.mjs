@@ -21,6 +21,7 @@ import { caper, capers } from '../tools/playtest/lib/midh.mjs';
 import { evening, evenings } from '../tools/playtest/lib/aelinnel.mjs';
 import { tide, tides } from '../tools/playtest/lib/inland.mjs';
 import { week, weeks } from '../tools/playtest/lib/rota.mjs';
+import { cord, cords } from '../tools/playtest/lib/cord.mjs';
 import { weaving, weavings } from '../tools/playtest/lib/crimson.mjs';
 import { migration, migrations } from '../tools/playtest/lib/ngomebe.mjs';
 import { harvest, harvests } from '../tools/playtest/lib/sekogo.mjs';
@@ -655,6 +656,14 @@ test('Yatsuno: write it down, and do it yourselves', () => {
   assert.ok(own.clean > order.clean + 0.08, 'planning the board is worth it');
   assert.ok(own.clean > once.clean + 0.15 && bed.clean < 0.05, 'the help isn\'t free');
   assert.ok(own.clean > weeks(load('parties', 'grayboars'), {}, 800).clean + 0.25, 'this one wants people who can each do something different');
+});
+
+test('Ayokha: say it as it was', () => {
+  const party = load('parties', 'noon-lamp'), of = tell => cords(party, { tell }, 800), [plain, careful, omit, improve] = ['plain', 'careful', 'omit', 'improve'].map(of);
+  assert.deepEqual(cord(party, {}, 5), cord(party, {}, 5));
+  assert.ok(plain.clean > omit.clean + 0.08 && careful.blood < plain.blood - 0.1, 'the truth works better, and costs the hand more');
+  assert.ok(improve.blood < 0.05 && improve.clean < 0.25, 'a kind lie saves the hand, and ends up on somebody else');
+  assert.ok(plain.clean > cords(load('parties', 'gatewrights'), {}, 800).clean + 0.12, 'this one wants listeners');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

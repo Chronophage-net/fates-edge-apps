@@ -1,0 +1,12 @@
+{
+  "name": "The Noon Lamp",
+  "tier": "II",
+  "budget": 80,
+  "about": "Four people who say what they heard. A Vigil's assistant, a cord-dyer, a medium who's on good terms with the ford, and a ferry-hauler with thick fingers. Made for the Lethai-ar of Ayokha.",
+  "characters": [
+    { "name": "Thiri", "concept": "Vigil's assistant, repeats things exactly", "attributes": { "body": 1, "wits": 5, "spirit": 2, "presence": 2 }, "skills": { "insight": 3, "lore": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Visna", "concept": "Cord-dyer, knows whose knot it is", "attributes": { "body": 2, "wits": 4, "spirit": 3, "presence": 1 }, "skills": { "craft": 3, "endurance": 2, "survival": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Nwe", "concept": "Medium, sings to the ford", "attributes": { "body": 1, "wits": 2, "spirit": 4, "presence": 4 }, "skills": { "performance": 3, "lore": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Kyaw", "concept": "Ferry-hauler, thick fingers", "attributes": { "body": 4, "wits": 2, "spirit": 3, "presence": 1 }, "skills": { "athletics": 3, "endurance": 3 }, "talents": [], "weapon": "medium", "armor": "light", "role": "protector" }
+  ]
+}

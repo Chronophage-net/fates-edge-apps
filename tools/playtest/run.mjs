@@ -23,6 +23,7 @@ import { caper, capers } from './lib/midh.mjs';
 import { evening, evenings } from './lib/aelinnel.mjs';
 import { tide, tides } from './lib/inland.mjs';
 import { week, weeks } from './lib/rota.mjs';
+import { cord, cords } from './lib/cord.mjs';
 import { weaving, weavings } from './lib/crimson.mjs';
 import { migration, migrations } from './lib/ngomebe.mjs';
 import { harvest, harvests } from './lib/sekogo.mjs';
@@ -76,6 +77,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- aelinnel             an evening where nobody will tell you the rules, from one hand of four cards (--seed N tells one)
   npm run playtest -- inland               a spring tide, and which places to let it into, from one hand of four cards (--seed N tells one)
   npm run playtest -- rota                 a week of jobs, written up before anybody rolls, from one hand of four cards (--seed N tells one)
+  npm run playtest -- cord                 one promise, two people who heard it differently, from one hand of four cards (--seed N tells one)
   npm run playtest -- crimson              a bridge between dusk and dawn, from one hand of four cards (--seed N tells one)
   npm run playtest -- ngomebe              the last stretch of a walking city, from one hand of four cards (--seed N tells one)
   npm run playtest -- sekogo               more honey promised than there is, from one hand of four cards (--seed N tells one)
@@ -882,6 +884,18 @@ const commands = {
     console.log(`## Whose Turn Is It\n\nPer week, ${runs} weeks each, planning the board and doing it all themselves. Clean is caught up, with no new column. Well is a good ending. Then clean if they just go round in order, or let it stand when it's been done for them once; and clean and well if they stay in bed.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.drift), f(t.tired), pc(t.clean), pc(t.well), pc(t.order), pc(t.once), `${pc(t.often)}, ${pc(t.oftenWell)}`]),
       ['Party', 'Sessions', 'Drift', 'Tired', 'Clean', 'Well', 'In order', 'Let it stand', 'Stay in bed']));
+  },
+  cord() {
+    const parties = chosen('parties', o.party, ['noon-lamp', 'spring-tide', 'four-umbrellas', 'empty-cushion', 'advance-party', 'even-hands', 'stair-sitters', 'crossed-threads', 'lighthouse-boat', 'seed-boat', 'two-hammers', 'east-thread', 'lamp-readers', 'the-quiet-house', 'story-sellers', 'fourth-guest', 'long-ladder', 'one-rope', 'wind-riders', 'monks', 'black-goat', 'grayboars', 'gatewrights']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; cord(parties[0], { log, tell: 'careful' }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const [careful, omit, improve] = ['careful', 'omit', 'improve'].map(tell => cords(p, { tell }, runs)); return { party: p.name, ...cords(p, {}, runs), careful: careful.clean, carefulBlood: careful.blood, omit: omit.clean, omitBlood: omit.blood, improve: improve.clean, improveBlood: improve.blood }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## As It Was Said\n\nPer cord, ${runs} cords each, always saying it as it was. Clean is a new promise, a hand that still closes, and nothing round anybody else's wrist. Blood is the hand. Then clean, and blood, if they're careful, or never sure, or improve it.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.fingers), pc(t.clean), pc(t.well), pc(t.blood), `${pc(t.careful)}, ${pc(t.carefulBlood)}`, `${pc(t.omit)}, ${pc(t.omitBlood)}`, `${pc(t.improve)}, ${pc(t.improveBlood)}`]),
+      ['Party', 'Sessions', 'Fingers', 'Clean', 'Well', 'Blood', 'Careful', 'Never sure', 'Improve it']));
   },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);
