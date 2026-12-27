@@ -29,6 +29,7 @@
 //     spared and the ending is a DV easier, but it's never clean
 //   - a Partial at the ending gets the name back with a line in red beside it
 //   - Red Ink full: the household has a line against it, and the ending is 1 Position worse
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { muster } from './data.mjs';
 import { kindOf } from './hand.mjs';
@@ -63,6 +64,7 @@ export function hearing(party, options = {}, n = 1) {
   const twice = k => { const got = slips.splice(0, k); for (const c of got) proof[c]++; t.single -= got.length; t.safe += got.length; };
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0);
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('sihai', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, dv, { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -88,8 +90,9 @@ export function hearing(party, options = {}, n = 1) {
     say(`  By ${choice.court}, ${p.name} ${TOLD[choice.k]}: ${r}. ${done()}/${need}, ${t.single} with no second copy.`);
     if (r === 'miss') red(); spill();
     if (done() >= stage * need / 3) {
-      t.scenes++; const [q, w] = best(people, [WAYS.day.borrow, WAYS.day.pose, WAYS.day.ask, GUARD]), c = test(q, w, dv);
-      const gone = c === 'hit' ? 0 : c === 'partial' ? Math.min(1, t.single) : t.single; t.single -= gone; slips.splice(slips.length - gone, gone); t.lost += gone;
+      t.scenes++; const [q, w] = best(people, [WAYS.day.borrow, WAYS.day.pose, WAYS.day.ask, GUARD]), c = test(q, w, dv, cover(stage, q));
+      const atRisk = c === 'hit' ? 0 : c === 'partial' ? Math.min(1, t.single) : t.single;
+      const gone = atRisk - Number(atRisk > 0 && cover.use(stage, 'A surviving duplicate saves one slip')); t.single -= gone; slips.splice(slips.length - gone, gone); t.lost += gone;
       say(`  ♣ ${cap('club')}, and somebody comes for the papers. ${q.name}: ${c}. ${gone ? `${gone} gone.` : 'Nothing they can use.'}`); for (let j = 0; j < gone; j++) red(); spill();
       if (stage === 2) {
         t.scenes++; const take = t.ink >= o.fox; if (take) { t.fox = 1; t.safe += 2; t.night += 2; proof.night += 2; t.ink = Math.max(0, t.ink - 2); }

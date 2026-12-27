@@ -22,6 +22,7 @@
 //   - halfway, a camp offers 3 fresh horses for a hostage. `hostage`: taken when they have 1 or fewer
 //   - Banked Fear is worth 1 Position at the end, where a Person's ending belongs to someone who
 //     isn't the party's talker
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
@@ -58,6 +59,7 @@ export function ridden(party, options = {}, n = 1) {
   const up = () => { const on = people.filter(p => p.harm < 3); return on.length ? on : people; };
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
   const tired = () => (t.horses > 0 ? 0 : 1);
+  const cover = parallelJobs('ykrul', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - tired() - p.fatigue, dv, { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -98,9 +100,9 @@ export function ridden(party, options = {}, n = 1) {
     if (sb >= o.beats) { sb -= o.beats; say('    2 Story Beats: dust behind you.'); close(); }
     if (!half && t.done >= need / 2) { half = true; const take = o.hostage && t.horses <= 1; t.scenes++; if (take) { t.hostage = 1; t.horses += 3; } say(`  A camp offers three fresh horses, and wants a hostage until it's settled. ${take ? `You leave someone at their fire. ${t.horses} fresh` : 'You ride on'}.`); }
     if (t.done >= stage * need / 3) {
-      const [q, v] = best(up(), THREAT[hand.club]), c = test(q, v, dv); t.scenes++;
+      const [q, v] = best(up(), THREAT[hand.club]), c = test(q, v, dv, cover(stage, q)); t.scenes++;
       say(`  ♣ ${cap('club')}, ${['a warning', 'closer', 'all of it'][stage - 1]} (DV ${dv}). ${q.name}: ${c}.`);
-      if (c === 'partial') spendHorse(); if (c === 'miss') { close(); if (v[0] === 'body') q.harm = Math.min(3, q.harm + 1); }
+      if (c === 'partial' && !cover.use(stage, 'The rearguard spots a shortcut and spares a horse')) spendHorse(); if (c === 'miss') { close(); if (v[0] === 'body') q.harm = Math.min(3, q.harm + 1); }
       if (o.gain) close(); // they rode through it too
       stage++; used = new Set(); rest(people);
     }

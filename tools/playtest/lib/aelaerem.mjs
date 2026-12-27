@@ -19,6 +19,7 @@
 //   - the hill is 1 Position worse if anyone is Missed, 2 if half of them are, and 1 if the Hollow
 //     has filled
 //   - a Partial, a Miss and 2 Story Beats each mark Hollow Attention. Butter clears 1, once a day
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
@@ -51,6 +52,7 @@ export function visit(party, options = {}, n = 1) {
   let sb = 0, hushed = false;
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0);
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('aelaerem', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, dv, { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -83,9 +85,9 @@ export function visit(party, options = {}, n = 1) {
     if (sb >= o.beats) { sb -= o.beats; hollow(); say(`    2 Story Beats: a child points at an empty chair. Hollow Attention ${t.hollow}/8.`); }
     if (t.done >= need) quieten();
     while (day <= 3 && t.done >= day * need / 3) {
-      const known = people.filter(x => !missed.has(x)), d = 2 + day + Number(!known.length), [q, v] = best(known.length ? known : people, THREAT[hand.club]), c = test(q, v, d); t.scenes++;
+      const known = people.filter(x => !missed.has(x)), d = 2 + day + Number(!known.length), [q, v] = best(known.length ? known : people, THREAT[hand.club]), c = test(q, v, d, cover(day, q)); t.scenes++;
       say(`  Evening. ♣ ${cap('club')}, ${['a long way off', 'at the end of the lane', 'at the door'][day - 1]} (DV ${d}). ${q.name}: ${c}.`);
-      if (c !== 'hit') hollow(); if (c === 'miss') { hollow(); q.fatigue = Math.min(4, q.fatigue + 1); }
+      if (c !== 'hit' && !cover.use(day, 'The household bars the door before the hill hears')) hollow(); if (c === 'miss') { hollow(); q.fatigue = Math.min(4, q.fatigue + 1); }
       if (day === 2) { t.scenes++; say('  A door opens, and everyone inside is kind, and there is cake. They tell you who is going up the hill this year. You have eaten with them.'); }
       if (o.butter && t.hollow > 0) { t.butter++; t.hollow--; }
       day++; rest(people); if (day <= 3) say(`Day ${day}. Butter at the cup-mark. Hollow Attention ${t.hollow}/8.`);

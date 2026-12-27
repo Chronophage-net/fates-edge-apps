@@ -34,6 +34,7 @@
 //   - `clean` is at least two burning and none out, a count under eight, nothing slipped, and it's him
 //   - the burying is DV 4, 1 Position better with all three burning, 1 worse for each one that's out,
 //     and 1 worse at a count of eight
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
@@ -67,6 +68,7 @@ export function wake(party, options = {}, n = 1) {
   const HUSH = [['spirit', 'lore'], ['spirit', 'insight'], ['presence', 'performance'], ['wits', 'craft']]; let sb = 0;
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0) - (p.harm ? 1 : 0);
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('theona', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, dv, { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -101,7 +103,9 @@ export function wake(party, options = {}, n = 1) {
       if (how === 'say') { t.said++; say(`    ${q.name} says so. Out loud, in front of everybody. They go home.`); burn(f, -1); mark(2); }
       else {
         if (how === 'night') { t.night++; say(`    ${q.name} gives them the night.`); burn(f, 1); for (const x of Object.keys(candle)) if (x !== f) burn(x, -1); }
-        else { t.room++; const r2 = test(q, v, d); say(`    ${q.name} makes room for them: ${r2}.`); if (r2 === 'hit') burn(f, 1); else if (r2 === 'partial') burn(other(f), -1); else { burn(f, -1); burn(other(f), -1); mark(1); } }
+        else { t.room++; const r2 = test(q, v, d, cover(stage, q)); say(`    ${q.name} makes room for them: ${r2}.`); if (r2 === 'hit') burn(f, 1); else if (r2 === 'partial') {
+          if (!cover.use(stage, 'A mourner shields the other candle')) burn(other(f), -1);
+        } else { burn(f, -1); burn(other(f), -1); mark(1); } }
         const free = people.filter(z => !carried.some(c => c.p === z)), c = best(free, HOLD); carried.push({ p: c[0], w: c[1], f }); say(`    ${c[0].name} knows, and says nothing.`); mark(1);
       }
       spill(); rest(people);

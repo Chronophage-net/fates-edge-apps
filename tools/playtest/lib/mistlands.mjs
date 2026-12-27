@@ -26,6 +26,7 @@
 //   - the first answer is free. `ask`: spend 1 Ward-Salt on a second, which gets them past the
 //     Club once. Someone the fog took is called home at dawn, or for the Diamond spent early
 //   - it ends as the highest card says; only an Event looks for someone to blame
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd, pick } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
@@ -58,8 +59,9 @@ export function night(party, options = {}, n = 1) {
   let sb = 0, over = false;
   const up = () => people.filter(p => p.harm < 3 && !p.gone);
   const best = (a, s, not) => [...up()].filter(p => p !== not).sort((x, y) => y[a] + (y.skills[s] || 0) - x[a] - (x.skills[s] || 0))[0] || up()[0] || people[0];
-  const test = (a, s, dv = 3, p = best(a, s)) => {
-    const r = roll(p[a] + (p.skills[s] || 0) - (p.harm ? 1 : 0), -p.fatigue - (p.marked && a === 'spirit' ? 1 : 0), dv, { boonFrom: p });
+  const cover = parallelJobs('mistlands', people, t, o, say, () => sb, beats => { sb += beats; });
+  const test = (a, s, dv = 3, p = best(a, s), shift = 0) => {
+    const r = roll(p[a] + (p.skills[s] || 0) - (p.harm ? 1 : 0), shift - p.fatigue - (p.marked && a === 'spirit' ? 1 : 0), dv, { boonFrom: p });
     sb += r.sb; if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
   };
   const check = () => { if (!up().length) over = true; };
@@ -107,7 +109,7 @@ export function night(party, options = {}, n = 1) {
     const free = up().filter(p => !p.marked), p = pick(free.length ? free : up()); // someone walks the Line
     if (w.salt > 0) w.salt--; else { t.bare++; say(`    ${p.name} walks the Line with no salt.`); if (test('spirit', 'endurance', 3, p) === 'miss') mark(p); }
     if (over) break;
-    const r = test('wits', 'craft', 3, p); if (r === 'miss') fog(1); at++; // the night passes either way
+    const r = test('wits', 'craft', 3, p, cover(thirds, p)); if (r === 'miss' && !cover.use(thirds, 'The salt carrier repairs the gap before the fog enters')) fog(1); at++; // the night passes either way
     if (sb >= o.beats && !over) { sb -= 2; if (rnd() < 0.5 && w.salt) { w.salt--; say(`    2 Story Beats: damp in the salt. ${w.salt} left.`); } else fog(1); }
     say(`  Watch ${at}/${long}. Ward-Salt ${w.salt}, Fog Attention ${w.fog}/6.`);
     if (at >= (thirds + 1) * long / 3 && thirds < 3) { thirds++; again(['Out of the fog', 'After midnight', 'Just before dawn'][thirds - 1]); }

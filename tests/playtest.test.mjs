@@ -22,6 +22,7 @@ import { wake, wakes } from '../tools/playtest/lib/theona.mjs';
 import { drove, droves } from '../tools/playtest/lib/ubral.mjs';
 import { crossing, crossings } from '../tools/playtest/lib/vilikari.mjs';
 import { suit, suits } from '../tools/playtest/lib/viterra.mjs';
+import { parallelJobs } from '../tools/playtest/lib/cover.mjs';
 import { masque, masques } from '../tools/playtest/lib/ecktoria.mjs';
 import { road as acasian, roads as acasianRuns } from '../tools/playtest/lib/acasia.mjs';
 import { visit as guests, visits as guestRuns } from '../tools/playtest/lib/valewood.mjs';
@@ -538,4 +539,109 @@ test('Cantor checks consecutive Patrons across different Songs and refreshes Dro
   f.startScene(p);
   assert.equal(p.refrainPatron, null);
   assert.ok(!p.used.drone);
+});
+
+test('cover requires a paid threat and an available helper, once per phase', () => {
+  const people = muster(load('parties', 'schools'));
+  const [lead, busy, guard, gone] = people;
+  gone.gone = true;
+  const stats = {};
+  let bank = 0;
+  const cover = parallelJobs('viterra', people, stats, {}, () => {}, () => bank,
+    beats => { bank += beats; }, () => ({ outcome: 'hit', sb: 0 }));
+  assert.equal(cover(1, lead), 0);
+  bank = 2;
+  assert.equal(cover(1, lead, busy, guard), 0);
+  assert.equal(cover(1, lead, busy), 1);
+  assert.equal(cover(1, lead), 0);
+  assert.equal(stats.contributions[0].helper, guard.name);
+  assert.equal(bank, 1);
+  guard.harm = 3;
+  assert.equal(cover(2, lead, busy), 0);
+  assert.equal(stats.coverAttempts, 1);
+});
+
+test('forcing a way out makes noise and a miss worsens Position', () => {
+  const people = muster(load('parties', 'schools'));
+  let bank = 1;
+  const stats = {};
+  const cover = parallelJobs('zakov', people, stats, {}, () => {}, () => bank,
+    beats => { bank += beats; }, () => ({ outcome: 'miss', sb: 1 }));
+  assert.equal(cover(1, people[0]), -1);
+  assert.equal(bank, 2);
+  assert.equal(stats.coverMisses, 1);
+  assert.equal(stats.coverSB, 2);
+  assert.equal(stats.contributions[0].noise, 1);
+});
+
+test('Viterra records the escort separately from the advocate and replays without cover', () => {
+  const party = load('parties', 'schools'), log = [];
+  const result = suit(party, { log }, 1);
+  assert.deepEqual(result, suit(party, {}, 1));
+  assert.ok(log.some(line => line.includes('escorts the witness')));
+  assert.ok(result.contributions.every(job => job.helper !== job.lead));
+  assert.equal(result.coverAttempts, result.contributions.length);
+  const original = suit(party, { cover: false }, 1);
+  assert.equal(original.contributions, undefined);
+  assert.deepEqual(original, suit(party, { cover: false }, 1));
+});
+
+test('prior protection is only available later, once, in the same adventure', () => {
+  const people = muster(load('parties', 'schools')), t = {};
+  const cover = parallelJobs('theona', people, t, {}, () => {}, () => 2,
+    () => {}, () => ({ outcome: 'hit', sb: 0 }));
+  cover(1, people[0]);
+  assert.equal(cover.use(1, 'same phase'), false);
+  assert.equal(cover.use(2, 'shelter a candle'), true);
+  assert.equal(cover.use(3, 'again'), false);
+  assert.equal(t.followUps, 1);
+  assert.deepEqual(t.contributions[0].later, { phase: 2, reason: 'shelter a candle' });
+});
+
+test('Viterra calls the escorted witness at a later sitting', () => {
+  const party = load('parties', 'good-behavior');
+  const before = suit(party, { followUp: false }, 1);
+  const after = suit(party, {}, 1);
+  assert.equal(after.stones, before.stones + 1);
+  assert.equal(before.followUps, 0);
+  const escort = after.contributions.find(x => x.later);
+  assert.equal(escort.phase, 2);
+  assert.equal(escort.later.phase, 3);
+  assert.match(escort.later.reason, /corroborate/);
+  assert.deepEqual(suit(party, {}, 1), after);
+});
+
+test('Zakov spends a beat for returning attackers without another cover roll', () => {
+  const party = load('parties', 'schools');
+  const result = tideRun(party, {}, 4);
+  const first = result.contributions.find(x => x.noise && x.later);
+  assert.equal(first.action, 'skirmish');
+  assert.equal(first.later.phase, 2);
+  assert.ok(!result.contributions.some(x => x.phase === 2));
+  assert.equal(tideRun(party, { followUp: false }, 4).alarms, 0);
+});
+
+test('a breach only draws the watch if the GM can afford it', () => {
+  const people = muster(load('parties', 'schools')), stats = {};
+  let bank = 1;
+  const cover = parallelJobs('aeler', people, stats, {}, () => {}, () => bank,
+    beats => { bank += beats; }, () => ({ outcome: 'partial', sb: 0 }));
+  for (const p of people) { p.skills.athletics = 5; p.skills.stealth = 0; }
+  cover(0, people[0]);
+  assert.equal(stats.contributions[0].action, 'force');
+  bank = 0;
+  assert.equal(cover(1, people[1]), 0);
+  bank = 1;
+  assert.equal(cover(2, people[1]), -1);
+  assert.equal(bank, 0);
+  assert.equal(stats.alarms, 1);
+  assert.equal(cover.use(3, 'not a success'), false);
+});
+
+test('a witness can establish facts but cannot settle legal precedent', () => {
+  const p = load('parties', 'schools');
+  const trial = suit(p, {}, 6);
+  assert.ok(trial.coverHits > 0);
+  assert.equal(trial.followUps, 0);
+  assert.equal(trial.stones, suit(p, { followUp: false }, 6).stones);
 });

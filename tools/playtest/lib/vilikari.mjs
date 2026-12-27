@@ -33,6 +33,7 @@
 //     again, and the Dial goes to an end and stays there
 //   - `clean` is 5 shares or more, the Dial within 1 of the middle, and nobody's people
 //   - the table is DV 4, 1 Position better with the Dial in the middle, 1 worse at 2 or an end
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
@@ -67,6 +68,7 @@ export function crossing(party, options = {}, n = 1) {
   let sb = 0, beaten = false;
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0) - (p.harm ? 1 : 0);
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('vilikari', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, Math.max(2, dv), { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -108,9 +110,9 @@ export function crossing(party, options = {}, n = 1) {
         const f = fight(people, load('scenarios', foes[stage - 1]), { banked: Math.min(4, sb), terms: true }); sb = 0; t.falls += f.falls; for (const z of people) z.harm = Math.min(2, z.harm);
         const won = f.outcome === 'won' || f.outcome === 'talked'; beaten = !won; say(`    You take it off them instead: ${won ? 'and somebody makes a song of it' : 'or you try'}.`); if (won) { t.won++; t.load = Math.min(6, t.load + 2); } else pay(2); move(1);
       } else {
-        const as = how === 'raid' ? 'roar' : how, [q, v] = { roar: [a, aw], fox: [b, bw], both: [c, cw] }[as]; t[as]++; spent.add(q); const r2 = test(q, v, d - (as === easy ? 1 : 0)), way = as === 'roar' ? 1 : as === 'fox' ? -1 : 0;
+        const as = how === 'raid' ? 'roar' : how, [q, v] = { roar: [a, aw], fox: [b, bw], both: [c, cw] }[as]; t[as]++; spent.add(q); const r2 = test(q, v, d - (as === easy ? 1 : 0), cover(stage, q)), way = as === 'roar' ? 1 : as === 'fox' ? -1 : 0;
         say(`    ${q.name} ${{ roar: 'gives them the barbarian they were expecting, and then some', fox: 'lets them think so, and is round the other side of it by supper', both: 'goes by both laws, one hand on the oak and one on the marble' }[as]}: ${r2}.`);
-        if (r2 === 'hit') { if (!way) { if (t.dial) move(-t.dial); } else { t.done++; if (t.dial * way < 0) move(way); } } else { pay(r2 === 'miss' ? 2 : 1); if (way) move(way); else out(); }
+        if (r2 === 'hit') { if (!way) { if (t.dial) move(-t.dial); } else { t.done++; if (t.dial * way < 0) move(way); } } else { if (r2 === 'miss' || !cover.use(stage, 'The porters recover the dropped load')) pay(r2 === 'miss' ? 2 : 1); if (way) move(way); else out(); }
       }
       spill(); rest(people);
       if (stage === 2) { t.scenes++; if (o.side) { t.dial = -3; t.side = 1; t.far = 3; } say(`  A purple sash, from the south. A knot in a string, from the north. Be ours, they both say. ${o.side ? 'You put on the sash, and nobody asks for a share again.' : 'You say you will think about it, and they both know what that means.'}`); }

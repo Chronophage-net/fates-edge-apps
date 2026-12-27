@@ -225,3 +225,35 @@ The ordinary `--talk` tactic sends the speaker to negotiate while allies keep ac
 Run `node tools/playtest/invoker.mjs` from the apps root. The CSV compares 10,000 paired trials per tier and loadout. A bailiff removes two witnesses after one round. A companion's 6d DV 3 diversion buys a second round on a Hit. In this scene a Hit saves one witness and +1 Effect covers both. The table counts full rescues only. Base has neither talent, efficient has Efficient Invocation, resonant has Symbol Resonance, both combines them, and fourSymbols adds Crack the Seal Mastery and a fourth Symbol.
 
 Use Controlled, Tier + 4 dice, and the highest available Rite (Low, Standard, then High). Listed costs are 1, 1 and 2. Cast through the same Patron, with no rivals, no Boons and no emergency cracks. The caster knows the deadline before starting. Only completed rolls generate costs and SB in the table. The script checks multi-Symbol cracking separately. This measures timing and resource pressure with illustrative builds, without XP matching or a complete fight.
+
+### Parallel jobs during regional crises
+
+Run from the apps repository root with Node. No database or client build is needed.
+
+```sh
+node tools/playtest/run.mjs viterra -p schools --seed 1
+node tools/playtest/regional-cover.mjs 1000 theona,viterra schools,intro
+node tools/playtest/regional-cover.mjs 300 > regional-cover.jsonl
+```
+
+The comparison runs both policies for each seed. The default roster is the four-person parties with an 80 XP budget plus intro (Dorrin, Corvane, Tamsin and Ilse). The optional second and third arguments select comma-separated regions and parties. Results are counts per pairing. Aeler and Mistlands have no separate clean result. Each region keeps its own ending conditions. A seed fixes the opening hand. Extra rolls change the subsequent random sequence.
+
+At selected crises the GM can spend one banked SB on a local threat. A different available party member can take a job alongside the lead, such as escorting a Viterran witness or holding a passage for Theonan mourners. One attempt per phase. No job if nobody qualifies or the bank is empty. The simulator chooses the best relevant attribute plus skill after wounds and fatigue, requiring at least four. It excludes absent characters, Harm 3 and anyone explicitly committed to the simultaneous task. Jobs use no Boons and add no scene. Force and skirmishing use DV 4 and generate one extra SB on a non-Hit for noise. Other jobs use DV 3. Rolled SB enter the regional pool. A Hit improves the lead's Position one step, a Partial holds it steady, and a Miss worsens it one step. These are simulator assumptions for a GM ruling. They never award a verdict or resolve the main objective directly.
+
+Individual runs expose contributions with helper, lead, phase, target, action, outcome, Position shift, rolled SB and noise. Aggregate regional results report coverAttempts, coverHits, coverMisses and coverSB per adventure. The GM spends one SB per attempt, and may spend another on a later alarm. The comparison also totals individual helpers. A Hit records a Position assist, not proof that an outcome was reversed. Pass { cover: false } to a region function for the previous behavior.
+
+### Consequences in later phases
+
+A successful job can also protect its objective once in a later phase of the same adventure. The first eligible earlier Hit is consumed when a specific consequence would occur. In Viterra a returning witness corroborates a Partial in an equity hearing before a bond is called. This cannot resolve a question of precedent, a duel or a bribe. In Theona a mourner guards a candle. In Sihai a duplicate preserves one slip. Each region chooses its own trigger. Unused opportunities expire at the end of the adventure.
+
+A noisy breach or skirmish leaves a risk. At a later crisis the GM can spend one available SB to bring the watch or reinforcements. That reaction takes the phase's job slot and worsens the lead's Position one step. It cannot repeat for the same incident. Records attach the reason and later phase to the original job. Subtract both attempts and alarms from generated SB for net job-related SB. The simulator uses no extra player-facing tracker.
+
+From the apps root run these examples to see a witness return, replay pursuit and compare the two policies.
+
+```sh
+node tools/playtest/run.mjs viterra -p good-behavior --seed 1
+node tools/playtest/run.mjs zakov -p schools --seed 4
+node tools/playtest/regional-cover.mjs 300 '' '' immediate > consequences.jsonl
+```
+
+The fourth argument selects the comparison baseline. The default `original` disables jobs. Use `immediate` to retain jobs and suppress later consequences only, equivalent to passing `{ followUp: false }` to one region. The after column always includes both. FollowUps and alarms are counts of resolved later events, attributed to the original helper. Do not infer a saved adventure from each event.

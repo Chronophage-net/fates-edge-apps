@@ -26,6 +26,7 @@
 //     many ropes or fewer. It clears Weight and finds 2 ropes, and it isn't free
 //   - at the end two ropes get off everybody and the prize. With one it's people or prize, and they
 //     choose the people. With none the ending is 1 Position worse as well
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
@@ -63,6 +64,7 @@ export function run(party, options = {}, n = 1) {
   let sb = 0, beaten = false, water = 0; const led = new Set();
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0) - (p.harm ? 1 : 0);
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('zakov', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, dv, { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -96,8 +98,8 @@ export function run(party, options = {}, n = 1) {
       say(`  ♣ ${cap('club')}, and they come over the rail. Boarding ${stage}.`);
       if (hold) { t.held++; const won = deck(stage - 1); beaten = !won; if (won) { t.won++; say("    You hold the deck, and somebody's cousin is in the water."); owe(); if (t.won > 1) owe(); } else { t.done = Math.max(0, t.done - 2); rope(-1, 'You lose the deck, and go over the side.'); } }
       else {
-        t.swung++; led.add(q); const c = test(q, w, 2 + stage); say(`    ${q.name} ${w[1] === 'athletics' ? 'cuts the halyard, and everybody goes' : w[1] === 'stealth' ? 'has you over the far side before the lantern swings back' : 'tells them it was the other ship'}: ${c}.`);
-        if (c === 'hit') { t.weight = Math.max(0, t.weight - 1); } else rope(-1, "That rope won't be there again."); if (c === 'miss') { t.done = Math.max(0, t.done - 1); t.left++; q.harm = Math.min(3, q.harm + 1); say('    Something is left behind on the deck.'); }
+        t.swung++; led.add(q); const c = test(q, w, 2 + stage, cover(stage, q)); say(`    ${q.name} ${w[1] === 'athletics' ? 'cuts the halyard, and everybody goes' : w[1] === 'stealth' ? 'has you over the far side before the lantern swings back' : 'tells them it was the other ship'}: ${c}.`);
+        if (c === 'hit') { t.weight = Math.max(0, t.weight - 1); } else if (!cover.use(stage, 'The escape crew keeps a rope open')) rope(-1, "That rope won't be there again."); if (c === 'miss') { t.done = Math.max(0, t.done - 1); t.left++; q.harm = Math.min(3, q.harm + 1); say('    Something is left behind on the deck.'); }
       }
       spill(); rest(people);
       if (stage === 2) { t.scenes++; const take = t.ropes <= o.coin; if (take) { t.coin = 1; t.weight = 0; rope(2, 'You take the coin. It tastes of brine.'); } else say("  Somebody offers a coin that tastes of brine. You let it lie."); }

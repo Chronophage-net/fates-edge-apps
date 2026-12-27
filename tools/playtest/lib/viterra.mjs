@@ -34,6 +34,7 @@
 //     from the North, and no bond called
 //   - the ending is DV 4, 1 Position better with three stones, and DV 5 and 1 worse with fewer than
 //     two. If the Shadow has filled it's treason, and 1 Position worse
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
@@ -66,6 +67,7 @@ export function suit(party, options = {}, n = 1) {
   let sb = 0;
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0) + (s === 'melee' && p.talents.has('Weapon Master') ? 1 : 0) - (p.harm ? 1 : 0);
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('viterra', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, Math.max(2, dv), { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -95,9 +97,11 @@ export function suit(party, options = {}, n = 1) {
     const buy = o.buy === 'always' || (o.buy === 'read' && pool(q, v) < d + 1 && pool(z, x) > pool(q, v)); let c;
     say(`  ♣ ${cap('club')}, and the court sits. ${s[0].toUpperCase()}${s.slice(1)}.${known ? ' You know what\'s coming.' : ''}`);
     if (buy) { t.bought++; mark(1); used.add(z); c = test(z, x, d - 2); say(`    ${z.name} helps it along: ${c}.`); if (c === 'partial') call(1); if (c === 'miss') call(2); }
-    else { used.add(q); c = s === 'force' ? duel(q, d) : test(q, v, d); if (s !== 'force') say(`    ${q.name} ${s === 'precedent' ? 'argues it from the book' : 'shows the court what was really done'}: ${c}.`); }
+    else { used.add(q); c = s === 'force' ? duel(q, d) : test(q, v, d, cover(stage, q)); if (s !== 'force') say(`    ${q.name} ${s === 'precedent' ? 'argues it from the book' : 'shows the court what was really done'}: ${c}.`); }
     const judge = people.find(y => y.sworn);
     const hung = c === 'partial' && !buy; if ((c === 'miss' || hung) && judge && !t.appeal) { t.appeal = 1; c = s === 'force' ? duel(best(people, FAIR.force)[0], d) : test(...best(people, FAIR[s]), d); say(`    ${judge.name} calls on somebody who outranks the bench, and it's heard again: ${c}.`); if (t.bought) { say('    They heard about the other thing, too.'); call(1); } }
+    if (c === 'partial' && !buy && s === 'equity' &&
+        cover.use(stage, 'The witness returns to corroborate the disputed point')) c = 'hit';
     if (c === 'partial' && !buy) { if (o.pledge && t.called < people.length && t.stones < 2 && (t.stones === 1 || stage >= 2)) { call(1); c = 'hit'; } else { say('    The stone stays in the middle.'); c = 'hung'; } }
     if (c === 'hung') t.hung++; else if (c !== 'miss') { t.stones++; t[s] = 1; say(`    The stone is yours. ${t.stones} of ${stage}.`); } else { say('    The stone goes the other way.'); }
     left.splice(left.indexOf(s), 1); known = false; spill(); rest(people);

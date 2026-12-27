@@ -29,6 +29,7 @@
 //   - landfall is DV 4, 1 Position better with three threads, 1 worse with none, and DV 5 and 1 worse if
 //     the Web has filled
 //   - `clean` is the ship in, three threads or more, nobody else on the rocks, and the Web not full
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
@@ -61,6 +62,7 @@ export function run(party, options = {}, n = 1) {
   let sb = 0;
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0) - (p.harm ? 1 : 0);
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('kahfagia', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, Math.max(2, dv), { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -89,8 +91,8 @@ export function run(party, options = {}, n = 1) {
       const how = o.light !== 'read-it' ? o.light : pool(b, bw) >= d + 2 && t.threads < stage && pool(b, bw) > pool(a, aw) ? 'move' : pool(a, aw) >= d ? 'read' : t.signals ? 'signal' : 'read';
       if (how === 'mirror') { t.mirror++; say('    A gray-robed stranger offers to see to it, for nothing. It is a very good adjustment.'); t.signals++; web(2); }
       else if (how === 'signal' && t.signals) { t.signal++; say('    You ask it, in the old code, and it answers.'); spend(); web(1); }
-      else if (how === 'move') { t.move++; used.add(b); const r2 = test(b, bw, d - 1); say(`    ${b.name} goes up and puts it back by hand: ${r2}.`); if (r2 === 'hit') { t.done++; thread(); } else { t.rocks++; say('    Somebody else was steering by that.'); if (r2 === 'miss') t.done = Math.max(0, t.done - 1); } }
-      else { t.read++; used.add(a); const r2 = test(a, aw, d); say(`    ${a.name} works out where it ought to be: ${r2}.`); if (r2 === 'hit') thread(); else { spend(); if (r2 === 'miss') t.done = Math.max(0, t.done - 1); } }
+      else if (how === 'move') { t.move++; used.add(b); const r2 = test(b, bw, d - 1, cover(stage, b)); say(`    ${b.name} goes up and puts it back by hand: ${r2}.`); if (r2 === 'hit') { t.done++; thread(); } else { t.rocks++; say('    Somebody else was steering by that.'); if (r2 === 'miss') t.done = Math.max(0, t.done - 1); } }
+      else { t.read++; used.add(a); const r2 = test(a, aw, d, cover(stage, a)); say(`    ${a.name} works out where it ought to be: ${r2}.`); if (r2 === 'hit') thread(); else { if (!cover.use(stage, 'The signal crew identifies the decoy light')) spend(); if (r2 === 'miss') t.done = Math.max(0, t.done - 1); } }
       spill(); rest(people); looked = false; stage++;
     }
   }

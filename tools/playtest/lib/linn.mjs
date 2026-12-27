@@ -31,6 +31,7 @@
 //   - the telling: Presence + Performance at DV 3, and 1 more for each of them who isn't in it (5 at
 //     most). A Success tells it all. A Partial keeps the good verses and one plain one, and a Miss
 //     only the good ones. Presence + Sway or Spirit + Lore will do, but a Success is only a Partial
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
@@ -63,6 +64,7 @@ export function voyage(party, options = {}, n = 1) {
   let sb = 0; const stood = new Set();
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0) - (p.harm ? 1 : 0);
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('linn', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, dv, { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -101,11 +103,11 @@ export function voyage(party, options = {}, n = 1) {
         t.met++; const won = battle(stage - 1), two = [...out(), ...people.filter(sung)].slice(0, 1); if (won) t.won++; say(`    You row out to meet them, and ${won ? 'they turn' : "they don't turn"}.`);
         for (const q of two) verse(q, !won); if (!won) { t.done = Math.max(0, t.done - 2); rough(); }
       } else if (go) {
-        t.met++; const free = people.filter(q => !stood.has(q) && q.harm < 2), [q, v] = best(free.length ? free : people, [WAYS.row, WAYS.stroke, WAYS.read]), c = test(q, v, 2 + stage, 1); stood.add(q);
+        t.met++; const free = people.filter(q => !stood.has(q) && q.harm < 2), [q, v] = best(free.length ? free : people, [WAYS.row, WAYS.stroke, WAYS.read]), c = test(q, v, 2 + stage, 1 + cover(stage, q)); stood.add(q);
         say(`    ${q.name} stands in the bow${v[1] === 'performance' ? ' and sings at it' : ''}: ${c}.`); verse(q, c !== 'hit');
-        if (c === 'hit') t.rough = Math.max(0, t.rough - 1); else hurt(q, c === 'miss' ? 2 : 1); if (c === 'miss') rough();
+        if (c === 'hit') t.rough = Math.max(0, t.rough - 1); else if (c === 'miss' || !cover.use(stage, 'The landing party pulls the speaker clear')) hurt(q, c === 'miss' ? 2 : 1); if (c === 'miss') rough();
       } else {
-        const [q, v] = best(people, [WAYS.steer, WAYS.caulk, WAYS.rig]), c = test(q, v, 2 + stage); say(`    You wait it out behind a skerry, and ${q.name} keeps her off the rocks: ${c}.`);
+        const [q, v] = best(people, [WAYS.steer, WAYS.caulk, WAYS.rig]), c = test(q, v, 2 + stage, cover(stage, q)); say(`    You wait it out behind a skerry, and ${q.name} keeps her off the rocks: ${c}.`);
         if (c !== 'hit') rough(); if (c === 'miss') t.done = Math.max(0, t.done - 1);
       }
       spill(); rest(people);

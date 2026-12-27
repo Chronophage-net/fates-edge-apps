@@ -30,6 +30,7 @@
 //     counters and 2 on the Smoke, and they're somebody else's
 //   - the counting: with seven or more it's DV 4, with five or six DV 5, and with fewer it's DV 5 and 1
 //     Position worse. 1 Position worse if the feud is awake
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
@@ -65,6 +66,7 @@ export function drove(party, options = {}, n = 1) {
   let sb = 0;
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0) - (p.harm ? 1 : 0);
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).filter(([p, w]) => w[1] !== 'arcana' || p.talents.has('Spellcraft')).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('ubral', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, dv, { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -90,9 +92,9 @@ export function drove(party, options = {}, n = 1) {
     if (t.done >= stage * need / 3) {
       t.scenes += 2; const d = dv, x = left.splice(Math.floor(rnd() * left.length), 1)[0], { a, b, f, g } = plan(x, left); led.add(b);
       say(`  ♣ Night. ${cap('club')}. ${a.name} sits down at ${HOSTS[stage - 1]}. ${b.name} stays out, and ${SAID[x]}.`);
-      const r1 = o.split ? test(a, f, d) : 'miss', r2 = test(b, g, d);
+      const r1 = o.split ? test(a, f, d, cover(stage, a, b)) : 'miss', r2 = test(b, g, d);
       say(`    At the table: ${r1}.`); t.table += r1 === 'hit' ? 1 : 0;
-      if (r1 === 'hit') { t.herd++; t.gifts++; say(`    In the morning there are three more than there were, and nobody mentions it. ${cows()}.`); } else if (r1 === 'miss') { lose(1); smoke(1); }
+      if (r1 === 'hit') { t.herd++; t.gifts++; say(`    In the morning there are three more than there were, and nobody mentions it. ${cows()}.`); } else if (r1 === 'miss') { if (!cover.use(stage, 'The guarded herd stays together')) lose(1); smoke(1); }
       say(`    With the herd: ${r2}.`);
       if (r2 === 'hit') { if (t.smoke && !t.awake) { t.smoke = Math.max(0, t.smoke - 2); say(`    The hills are quiet. Feud-Smoke ${t.smoke}/4.`); } } else {
         const k2 = r2 === 'miss' ? 3 : 2, steel = people.map(q => pool(q, ['body', 'melee'])).sort((m, q) => q - m)[1], hurt = people.reduce((q, z) => q + z.harm, 0);
