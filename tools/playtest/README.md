@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- sidhi                      # six places in a boat, and three beaches
 npm run playtest -- tulkani                    # an old cord, a broken wheel, nine nights
 npm run playtest -- himadri                    # a climb, a closing pass, and a voice that offers warmth
 npm run playtest -- pereshi                    # three nights, two flames, and a guest who was sent
@@ -189,6 +190,8 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 `himadri` plays the Worldbook's *A Promise of Warmth*: taking relief up to the Ninth Seal while the pass closes. It compares `one-rope` with other parties, and refusing the voice with listening to it. `--seed 11` tells one. Turning back while you still can isn't simulated, and it's allowed.
 
 `tulkani` plays the Worldbook's *The Oldest Cord*: a few nights in a Tulkani circle that has decided to wait. It compares `story-sellers` with other parties, and telling the visitor something of your own with letting the judge untie a knot. `--seed 5` tells one. The stories themselves are the table's. The suite only rolls for them.
+
+`sidhi` plays the Worldbook's *Room in the Boat*: bringing one person home by sea, with others waiting at every green light. It compares `lighthouse-boat` with other parties, and making room with keeping what's useful. `--seed 7` tells one. Going back for somebody isn't simulated, and the table should.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 

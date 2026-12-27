@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { homeward, homewards } from '../tools/playtest/lib/sidhi.mjs';
 import { circle, circles } from '../tools/playtest/lib/tulkani.mjs';
 import { ascent, ascents } from '../tools/playtest/lib/himadri.mjs';
 import { watch as vigil, watches as vigils } from '../tools/playtest/lib/pereshi.mjs';
@@ -529,6 +530,16 @@ test('Tulkani: tell it something of your own', () => {
   assert.ok(untie.well > 0.85, 'it still goes away satisfied');
   assert.ok(circles(party, {}, 400).knots > 6 && untie.knots < 4, 'and the cord is what pays');
   assert.ok(clean > circles(load('parties', 'gatewrights'), {}, 800).clean + 0.3, 'the storytellers are home');
+});
+
+test('Sidhi: make room in the boat', () => {
+  const party = load('parties', 'lighthouse-boat'), run = homewards(party, {}, 800);
+  assert.deepEqual(homeward(party, {}, 7), homeward(party, {}, 7));
+  const keep = homewards(party, { room: 'keep' }, 800);
+  assert.ok(keep.left > 3 && run.left < 0.2, 'what you keep, somebody else pays for');
+  assert.ok(run.clean > keep.clean + 0.4);
+  assert.ok(run.clean > homewards(party, { room: 'bare' }, 800).clean + 0.2, 'and the things were useful');
+  assert.ok(run.clean > homewards(load('parties', 'long-stroke'), {}, 800).clean + 0.15, 'the sailors are home');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
