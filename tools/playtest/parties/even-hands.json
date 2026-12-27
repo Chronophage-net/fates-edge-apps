@@ -1,0 +1,12 @@
+{
+  "name": "Even Hands",
+  "tier": "II",
+  "budget": 80,
+  "about": "A rigger, a cook, a witness and somebody who's stopped counting. Made for the Crimson Valley.",
+  "characters": [
+    { "name": "Nira", "concept": "Rigger, never looks down", "attributes": { "body": 3, "wits": 4, "spirit": 2, "presence": 1 }, "skills": { "athletics": 3, "craft": 3 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Kofi", "concept": "Trail cook, feeds whoever's there", "attributes": { "body": 4, "wits": 2, "spirit": 2, "presence": 3 }, "skills": { "endurance": 3, "performance": 2, "craft": 1 }, "talents": [], "weapon": "none", "armor": "light", "role": "protector" },
+    { "name": "Mira", "concept": "Witness, and has a good memory for it", "attributes": { "body": 1, "wits": 3, "spirit": 4, "presence": 2 }, "skills": { "lore": 3, "insight": 3 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Veth", "concept": "Woven, and has never thanked anyone at home", "attributes": { "body": 2, "wits": 3, "spirit": 2, "presence": 3 }, "skills": { "insight": 3, "craft": 3 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" }
+  ]
+}
