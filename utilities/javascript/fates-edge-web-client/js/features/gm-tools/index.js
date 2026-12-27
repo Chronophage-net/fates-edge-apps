@@ -1152,9 +1152,10 @@ function spendStoryBeats(cost, text = '') {
 function endScene() {
     sceneEndTrimBoons();
     const gm = getGmState();
-    const { bank, dropped } = endSceneBeats(gm.sbBank);
+    const { bank, dropped, kept, added } = endSceneBeats(gm.sbBank, getState().characters);
     updateGmState({ sbBank: bank, sbSpentThisScene: 0 });
-    if (dropped) logToSession(`🎲 ${LS('sbCarry', 'Scene over: {{value0}} SB carried over, {{value1}} let go.', { value0: bank, value1: dropped })}`, 'info');
+    if (dropped) logToSession(`🎲 ${LS('sbCarry', 'Scene over: {{value0}} SB carried over, {{value1}} let go.', { value0: kept, value1: dropped })}`, 'info');
+    if (added) logToSession(`🎲 ${LS('sbComplications', 'Unresolved Complications add {{value0}} SB. Bank: {{value1}}.', { value0: added, value1: bank })}`, 'info');
 }
 
 function handleSceneAction(e) {

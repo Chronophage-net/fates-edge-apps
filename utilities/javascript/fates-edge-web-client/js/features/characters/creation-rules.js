@@ -22,6 +22,18 @@ export function startingHooks(bonds = [], complications = []) {
     return { bonds: counted.filter(k => k === 'bond').length, complications: counted.filter(k => k === 'complication').length, counted: counted.length, extra: Math.max(0, checked.length - 2) };
 }
 
+/**
+ * Story Beats this character's starting Complications bank for the GM at the start
+ * of a scene: 1 for each that counted at creation and isn't resolved yet.
+ * A sheet that lists no Complications falls back to its stored number.
+ */
+export function complicationBeats(char) {
+    const list = (char?.complications || []).filter(c => c && c.name);
+    if (!list.length) return Math.max(0, Math.trunc(Number(char?.complicationSbPerScene) || 0));
+    const counted = startingHooks(char.bonds || [], list).complications;
+    return list.filter(c => c.start).slice(0, counted).filter(c => !c.resolved).length;
+}
+
 export function startingXp(bonds = [], complications = []) {
     return 32 + startingHooks(bonds, complications).counted * 2;
 }

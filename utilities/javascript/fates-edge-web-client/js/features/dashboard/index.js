@@ -748,7 +748,7 @@ function endScene() {
     const trimmed = endSceneFor(state.characters);
     // Story Beats: up to 4 unspent carry into the next scene; the scene's spending resets.
     const gm = getGmState();
-    const { bank } = endSceneBeats(gm.sbBank);
+    const { bank, added } = endSceneBeats(gm.sbBank, state.characters);
     updateGmState({ sbBank: bank, sbSpentThisScene: 0 });
     saveState();
     announceSceneEnd();
@@ -756,6 +756,7 @@ function endScene() {
     showToast(trimmed
         ? L('sceneEndTrimmed', 'Scene ended: {{value0}} Boons trimmed; once-per-scene talents refreshed.', { value0: trimmed })
         : L('sceneEndClean', 'Scene ended: once-per-scene talents refreshed.'), 'success');
+    if (added) showToast(L('complicationBeats', 'Unresolved Complications add {{value0}} SB. Bank: {{value1}}.', { value0: added, value1: bank }), 'info');
 }
 
 function newSession() {
