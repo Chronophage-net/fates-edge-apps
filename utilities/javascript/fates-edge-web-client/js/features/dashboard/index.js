@@ -10,7 +10,7 @@
 
 import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState, addArchive, clearChatHistory, clearDiceHistory, getGmState, updateGmState } from '@core/state.js';
-import { endSceneBeats } from '../gm-tools/story-beats.js';
+import { endSceneBeats, openingSessionBeats } from '../gm-tools/story-beats.js';
 import { resetTalentCharges } from '@core/talent-effects.js';
 import { endSceneFor, announceSceneEnd } from '@core/scene-end.js';
 import { escHtml } from '@core/utils.js';
@@ -776,8 +776,10 @@ function newSession() {
         c.songsThisScene = [];
         c.boons = Math.max(0, Math.min(2, Number(c.boons) || 0));
     }
+    const beats = openingSessionBeats(getState().characters);
+    updateGmState({ sbBank: beats, sbSpentThisScene: 0 });
     saveState();
-    showToast(L('newSessionStarted', 'New session: the last one is archived and talents are refreshed.'), 'success');
+    showToast(L('newSessionStarted', 'New session: the last one is archived, talents are refreshed, and the GM opens with {{value0}} SB.', { value0: beats }), 'success');
 }
 
 function tick(id, result) {

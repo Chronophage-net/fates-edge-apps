@@ -69,7 +69,7 @@ import {
     getRecordingStatus,
     isLiveTranscriptionSupported
 } from '@core/media.js';
-import { SB_MENU, spendBeats, endSceneBeats, regionSpends, regionName } from './story-beats.js';
+import { SB_MENU, spendBeats, endSceneBeats, openingSessionBeats, regionSpends, regionName } from './story-beats.js';
 import { TIMER_KINDS, TIMER_LOAD, tickAmount, applyTick, fillText, migrateCampaignTimers } from '../timers/rules.js';
 import { clocksInPlay, encountersInPlay } from '../dashboard/summary.js';
 import { SUIT_THEMES, SEVERITY, JOKERS, MAX_DRAW, drawCues, severityOf, highestCard, crownSpreadClocks, deckTextHtml } from './consequences.js';
@@ -2007,9 +2007,11 @@ function newSession() {
         c.songsThisScene = [];
     });
     saveState();
+    const beats = openingSessionBeats(state.characters);
+    updateGmState({ sbBank: beats, sbSpentThisScene: 0 });
     // SRD: the Deck of Consequences is reshuffled when the session ends.
     try { resetDeck(); lastDeckDraw = null; updateGmState({ sbLastSpend: 0 }); } catch {}
-    showToast(i18nText("feature.gm-tools.newSessionStartedPreviousArchivedRefreshedOnce", null, "New session started; previous archived; refreshed once/session (and once/scene) talents."), 'success');
+    showToast(i18nText("feature.gm-tools.newSessionStartedPreviousArchivedRefreshedOnce", { value0: beats }, "New session started; previous archived; refreshed once/session (and once/scene) talents. You open with {{value0}} SB."), 'success');
 }
 
 // ============================================================
