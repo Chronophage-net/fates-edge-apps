@@ -1,0 +1,12 @@
+{
+  "name": "The Fourth Guest",
+  "tier": "II",
+  "budget": 80,
+  "about": "A chant-singer, a keeper of old grants, a horse-riddler and a dhow captain. Made for Taharka.",
+  "characters": [
+    { "name": "Tsion", "concept": "Chant-singer from a rock-chapel", "attributes": { "body": 1, "wits": 2, "spirit": 3, "presence": 4 }, "skills": { "performance": 3, "sway": 2, "lore": 1, "insight": 1 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Hirut", "concept": "Keeper of old grants", "attributes": { "body": 1, "wits": 4, "spirit": 3, "presence": 2 }, "skills": { "lore": 3, "sway": 2, "insight": 1 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Tamru", "concept": "Horse-riddler", "attributes": { "body": 3, "wits": 4, "spirit": 2, "presence": 1 }, "skills": { "insight": 3, "lore": 2, "ranged": 2 }, "talents": [], "weapon": "medium", "armor": "light", "role": "striker" },
+    { "name": "Bahati", "concept": "Dhow captain, ashore until the wind turns", "attributes": { "body": 3, "wits": 2, "spirit": 1, "presence": 4 }, "skills": { "endurance": 3, "sway": 3, "melee": 1 }, "talents": [], "weapon": "medium", "armor": "light", "role": "protector" }
+  ]
+}
