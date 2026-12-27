@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- midh                       # one thing to steal, and four people paying for it
 npm run playtest -- crimson                    # a bridge between dusk and dawn, and putting it all back
 npm run playtest -- ngomebe                    # the last stretch of a walking city, two to each job
 npm run playtest -- sekogo                     # more honey promised than there is
@@ -216,6 +217,8 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 `ngomebe` plays the Worldbook's *Two to a Stone*: getting a walking city to hard ground, two people to each job, with somebody carrying it. It compares `two-hammers` with other parties, and stopping before she rings with stopping when she does, never stopping, or taking turns beside her. `--seed N` tells one.
 
 `crimson` plays the Worldbook's *One Night's Bridge*: weaving a bridge by morning in the Crimson Valley, and giving back exactly as much help as they took. It compares `even-hands` with other parties, and asking for one or two people with asking for nobody or three. `--seed N` tells one.
+
+`midh` plays the Worldbook's *Everybody's Money*: one theft in Midh Ahkaz, and up to four people who've paid for it. It compares `black-goat` with other parties, and taking two people's money with taking one, three or four. `--seed N` tells one.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 

@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { caper, capers } from '../tools/playtest/lib/midh.mjs';
 import { weaving, weavings } from '../tools/playtest/lib/crimson.mjs';
 import { migration, migrations } from '../tools/playtest/lib/ngomebe.mjs';
 import { harvest, harvests } from '../tools/playtest/lib/sekogo.mjs';
@@ -617,6 +618,15 @@ test('Crimson Valley: ask for some help, and not all of it', () => {
   assert.ok(run.clean > weavings(party, { ask: 0 }, 800).clean + 0.2, 'nobody can do it alone');
   assert.ok(run.clean > weavings(party, { ask: 3 }, 800).clean + 0.05, 'and it all has to go back');
   assert.ok(run.clean > weavings(load('parties', 'gatewrights'), {}, 800).clean + 0.12);
+});
+
+test('Midh Ahkaz: greed pays, up to a point', () => {
+  const party = load('parties', 'black-goat'), of = purses => capers(party, { purses }, 800), [one, two, three, four] = [1, 2, 3, 4].map(of);
+  assert.deepEqual(caper(party, {}, 5), caper(party, {}, 5));
+  assert.ok(two.kept > one.kept + 0.5 && three.kept < two.kept + 0.5 && four.kept < two.kept);
+  assert.ok(four.clean < 0.05, 'nobody keeps four');
+  assert.ok(two.well > 0.9, 'and they nearly always get away with it');
+  assert.ok(two.clean > capers(load('parties', 'lamp-readers'), {}, 800).clean + 0.3, 'this one wants people with swords, and hair');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
