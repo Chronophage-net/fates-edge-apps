@@ -22,6 +22,7 @@ import { figure, figures } from './lib/oshiira.mjs';
 import { caper, capers } from './lib/midh.mjs';
 import { evening, evenings } from './lib/aelinnel.mjs';
 import { tide, tides } from './lib/inland.mjs';
+import { week, weeks } from './lib/rota.mjs';
 import { weaving, weavings } from './lib/crimson.mjs';
 import { migration, migrations } from './lib/ngomebe.mjs';
 import { harvest, harvests } from './lib/sekogo.mjs';
@@ -74,6 +75,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- midh                 one thing to steal and four people paying, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelinnel             an evening where nobody will tell you the rules, from one hand of four cards (--seed N tells one)
   npm run playtest -- inland               a spring tide, and which places to let it into, from one hand of four cards (--seed N tells one)
+  npm run playtest -- rota                 a week of jobs, written up before anybody rolls, from one hand of four cards (--seed N tells one)
   npm run playtest -- crimson              a bridge between dusk and dawn, from one hand of four cards (--seed N tells one)
   npm run playtest -- ngomebe              the last stretch of a walking city, from one hand of four cards (--seed N tells one)
   npm run playtest -- sekogo               more honey promised than there is, from one hand of four cards (--seed N tells one)
@@ -868,6 +870,18 @@ const commands = {
     console.log(`## Put the Plank Down\n\nPer night, ${runs} nights each, opening about a third of the line. Clean is nothing gone that they hadn't chosen. Then clean, and how many places are dry in the morning, if they open none, open most, or leave the plank up.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.harm), pc(t.clean), f(t.dry), f(t.wet), f(t.lost), `${pc(t.none)}, ${f(t.noneDry)}`, `${pc(t.most)}, ${f(t.mostDry)}`, `${pc(t.plank)}, ${f(t.plankDry)}`]),
       ['Party', 'Sessions', 'Harm', 'Clean', 'Dry', 'Wet', 'Gone', 'Open none', 'Open most', 'With the plank']));
+  },
+  rota() {
+    const parties = chosen('parties', o.party, ['east-thread', 'one-rope', 'seed-boat', 'empty-cushion', 'spring-tide', 'even-hands', 'lighthouse-boat', 'two-hammers', 'crossed-threads', 'advance-party', 'the-drove', 'four-umbrellas', 'long-ladder', 'wind-riders', 'fourth-guest', 'story-sellers', 'stair-sitters', 'gatewrights', 'monks', 'lamp-readers', 'black-goat', 'grayboars']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; week(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const [order, once, often] = [{ plan: false }, { again: false }, { leave: 0, again: false }].map(x => weeks(p, x, runs)); return { party: p.name, ...weeks(p, {}, runs), order: order.clean, once: once.clean, often: often.clean, oftenWell: often.well }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Whose Turn Is It\n\nPer week, ${runs} weeks each, planning the board and doing it all themselves. Clean is caught up, with no new column. Well is a good ending. Then clean if they just go round in order, or let it stand when it's been done for them once; and clean and well if they stay in bed.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.drift), f(t.tired), pc(t.clean), pc(t.well), pc(t.order), pc(t.once), `${pc(t.often)}, ${pc(t.oftenWell)}`]),
+      ['Party', 'Sessions', 'Drift', 'Tired', 'Clean', 'Well', 'In order', 'Let it stand', 'Stay in bed']));
   },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);
