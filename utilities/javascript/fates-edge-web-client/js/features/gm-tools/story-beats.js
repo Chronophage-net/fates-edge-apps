@@ -12,6 +12,8 @@
  * Region files carry a flavoured table for the same tiers (sb_spend_table).
  * Pure (no DOM).
  */
+import { complicationBeats } from '../characters/creation-rules.js';
+
 export const SB_MENU = [
     { cost: 1, key: 'minor', label: 'Minor pressure', text: 'Noise, a trace, tick a 4–6 segment timer +1, or worsen Position one step.', table: 'minor_complications' },
     { cost: 2, key: 'moderate', label: 'Moderate setback', text: 'Alarm raised, cover or advantage lost, a lesser foe appears, the party is split briefly.', table: 'moderate_setbacks' },
@@ -37,13 +39,17 @@ export function spendBeats({ bank = 0, spent = 0 } = {}, cost = 1) {
  * the GM uses that fight's Opening SB in place of the 1 for each player.
  */
 export function openingSessionBeats(characters = []) {
-    return (characters || []).reduce((sum, c) => sum + 1 + Math.max(0, Math.trunc(Number(c?.complicationSbPerScene) || 0)), 0);
+    return (characters || []).reduce((sum, c) => sum + 1 + complicationBeats(c), 0);
 }
 
-/** End of scene: keep at most 4 unspent SB; the scene's spending resets. */
-export function endSceneBeats(bank = 0) {
+/**
+ * End of scene: keep at most 4 unspent SB; the scene's spending resets. Then the
+ * next scene opens, and each unresolved starting Complication adds 1.
+ */
+export function endSceneBeats(bank = 0, characters = []) {
     const kept = Math.min(Math.max(0, Number(bank) || 0), SB_CARRY_MAX);
-    return { bank: kept, spent: 0, dropped: Math.max(0, (Number(bank) || 0) - kept) };
+    const added = (characters || []).reduce((sum, c) => sum + complicationBeats(c), 0);
+    return { bank: kept + added, spent: 0, kept, added, dropped: Math.max(0, (Number(bank) || 0) - kept) };
 }
 
 /** Plain text from the region tables' light markdown ("**Noise:** …"). */

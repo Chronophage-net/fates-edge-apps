@@ -32,7 +32,7 @@ import { renderChains } from './talent-chains.js';
  * ────────────────────────────────────────────────────────────────────────
  */
 
-import { followerCost, skillCapViolations, shieldConflict } from './creation-rules.js';
+import { followerCost, skillCapViolations, shieldConflict, complicationBeats } from './creation-rules.js';
 import { followerRowHTML, readFollowerRow, followerLimitHTML } from './follower-row.js';
 import { heritageSummary } from './heritage-rules.js';
 import { t as i18nText } from '@core/i18n.js';
@@ -801,6 +801,9 @@ function dynamicRowHTML(type, idx, item = {}) {
                     <label style="font-size:0.8rem;display:flex;align-items:center;gap:0.2rem;">
                         <input type="checkbox" class="ce-complication-start" ${item?.start ? 'checked' : ''} /> +2 XP
                     </label>
+                    <label style="font-size:0.8rem;display:flex;align-items:center;gap:0.2rem;" title="Settled in play. It stops giving the GM a Story Beat each scene." data-i18n-attr="title:feature.characters.editor.complicationResolvedHelp">
+                        <input type="checkbox" class="ce-complication-resolved" ${item?.resolved ? 'checked' : ''} /> <span data-i18n="feature.characters.editor.complicationResolved">Resolved</span>
+                    </label>
                     <button class="btn btn-xs editor-remove-btn">✕</button>
                 </div>
             `;
@@ -889,13 +892,15 @@ function readDynamicList(type) {
             const nameInput = row.querySelector('.ce-complication-name');
             const descInput = row.querySelector('.ce-complication-desc');
             const startCheck = row.querySelector('.ce-complication-start');
+            const resolvedCheck = row.querySelector('.ce-complication-resolved');
             if (!nameInput) continue;
             const name = nameInput.value?.trim() || '';
             if (!name) continue;
             items.push({
                 name,
                 desc: descInput ? descInput.value.trim() : '',
-                start: startCheck ? startCheck.checked : false
+                start: startCheck ? startCheck.checked : false,
+                resolved: resolvedCheck ? resolvedCheck.checked : false
             });
         }
         else if (type === 'symbol') {
@@ -1931,6 +1936,7 @@ export function saveEditor() {
         c.equipment = readDynamicList('equipment').filter(e => e.name);
         c.bonds = readDynamicList('bond').filter(b => b.name);
         c.complications = readDynamicList('complication').filter(cp => cp.name);
+        c.complicationSbPerScene = c.complications.length ? complicationBeats(c) : 0;
 
         if (!c.learnedTalents) c.learnedTalents = [];
         // Taking a path means owning what it needs (SRD "Six Paths at a Glance").

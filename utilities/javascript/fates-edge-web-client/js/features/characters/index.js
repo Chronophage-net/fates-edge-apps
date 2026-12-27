@@ -38,7 +38,7 @@ import { renderChains } from './talent-chains.js';
  * ────────────────────────────────────────────────────────────────────────
  */
 
-import { followerCost } from './creation-rules.js';
+import { followerCost, complicationBeats } from './creation-rules.js';
 import { xpOffSheet } from '@features/spellcraft/path-requirements.js';
 import { corruptionSize } from '@features/spellcraft/cantor-rules.js';
 import { totalObligation } from '@core/obligation.js';
@@ -699,7 +699,7 @@ function createCharacterSummary(char) {
         ${boons > 0 ? `<span style="color:var(--gold);" title="Boons (cap ${maxBoonsForXp(xpTotal)} at this Tier). Spend: +1 Position before a roll, assist, Asset, 2 → 1 XP">⭐ ${boons}/${maxBoonsForXp(xpTotal)}</span>` : ''}
         ${char.heritage ? `<span style="color:var(--text2);" title="${escHtml(char.heritage === 'mixed' && char.heritageAffinity?.attr ? `Affinity: ${char.heritageAffinity.attr}${char.heritageAffinity.skill ? ' or ' + char.heritageAffinity.skill : ''} • Limit: ${char.heritageLimit || '—'}` : heritageSummary(char.heritage))} — ±1 Position, never dice">🧬 ${escHtml(char.heritage)}</span>` : ''}
         ${(char.followers || []).length ? `<span style="color:var(--text2);" title="${escHtml(char.followers.map(f => followerSummary(f)).join(', '))}">🧑‍🤝‍🧑 ${char.followers.length}</span>` : ''}
-        ${char.complicationSbPerScene ? `<span style="color:var(--red);" title="Unresolved starting Complications: the GM banks this many SB at the start of every scene" data-i18n-attr="title:feature.characters.unresolvedStartingComplicationsTheGMBanksThis">⚠️ +${char.complicationSbPerScene} SB/scene</span>` : ''}
+        ${complicationBeats(char) ? `<span style="color:var(--red);" title="Unresolved starting Complications: the GM banks this many SB at the start of every scene" data-i18n-attr="title:feature.characters.unresolvedStartingComplicationsTheGMBanksThis">⚠️ +${complicationBeats(char)} SB/scene</span>` : ''}
         ${obligInfo.current > 0 ? `<span style="color:${obligColor};" title="Obligation (capacity = Spirit + Presence). Over cap: 1 Fatigue/segment. Double: Patron intrusion">⛓️ ${obligInfo.current}/${obligInfo.capacity}</span>` : ''}
         ${char.vtt ? `<span style="color:var(--green);" title="Pushed to VTT" data-i18n-attr="title:feature.characters.pushedToVTT">📡</span>` : ''}
     `;
