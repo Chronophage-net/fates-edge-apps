@@ -11,9 +11,9 @@
   ],
   "useLimit": "once-scene",
   "prerequisites": "",
-  "effect": "Once per scene, establish silent signals. On the next coordinated action where at least two PCs act, those PCs gain +1 Position.",
+  "effect": "Once/scene, establish silent signals. On the next coordinated action where at least two PCs act on the same beat, those PCs gain +1 Position. Spend 1 Boon to include a third PC.",
   "effects": [],
-  "description": "Once per scene, establish silent signals. On the next coordinated action where at least two PCs act, those PCs gain +1 Position.",
-  "source": "players-guide-enhanced-play",
+  "description": "Once/scene, establish silent signals. On the next coordinated action where at least two PCs act on the same beat, those PCs gain +1 Position. Spend 1 Boon to include a third PC.",
+  "source": "srd-talents",
   "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
 }
