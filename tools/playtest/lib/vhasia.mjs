@@ -119,7 +119,7 @@ export function errand(party, options = {}, n = 1) {
     const r = test(p, w, 4, position); ok = r !== 'miss'; say(`  ${p.name}: ${r}.`); if (r === 'partial') bend(null, ' at the last');
   }
   t.well = Number(ok); t.clean = Number(ok && !t.sealed && !t.shut && t.whole >= 3);
-  say(`  ${{ spade: [`Both banners cross ${the('spade')} the same evening, and nobody draws.`, 'The gate stays shut, and somebody is on the wrong side of it.'], heart: [`${cap('heart')} undoes a buckle nobody has seen undone.`, `${cap('heart')} thanks you, buckled to the chin.`], club: ['The marshal lowers his baton on your side.', 'The marshal lowers his baton on the other side.'], diamond: ['A line is written in the Chivalric Roll that was blank this morning.', 'The Roll is closed, and the page is still blank.'] }[kind][1 - t.well]}`);
+  say(`  ${{ spade: [`Both banners cross ${the('spade')} the same evening, and nobody draws.`, 'The gate stays shut, and somebody is on the wrong side of it.'], heart: [`${cap('heart')} undoes a buckle nobody has seen undone.`, `${cap('heart')} thanks you, buckled to the chin.`], club: ['The marshal lowers his baton on your side.', 'The marshal lowers his baton on the other side.'], diamond: ['Somebody with every right to strike lowers their lance, and the whole field sees why.', 'Somebody with every right to strike does.'] }[kind][1 - t.well]}`);
   say(`  You have ${the('diamond')}. That's the next story.`);
   t.sessions = t.scenes / o.perSession + t.closed * 0.2; t.share = share.map((x, i) => (tries[i] ? x / tries[i] : 0)); t.ways = ways;
   return t;

@@ -119,7 +119,7 @@ export function hearing(party, options = {}, n = 1) {
     const r = test(p, w, dv, position); ok = r !== 'miss'; sure = r === 'hit'; say(`  ${p.name}: ${r}.`);
   }
   t.spared = Number(t.both || t.kind); t.well = Number(ok); t.clean = Number(sure && !t.fox && !t.kind && !t.inked && t.both);
-  say(`  ${{ spade: [`Somebody sits down at ${the('spade')} as the bell goes, and answers to their name.`, 'The bell goes, and the place is still empty.'], heart: [`${cap('heart')} says why, and writes the name back.`, `${cap('heart')} says it was a clerical error.`], club: ['The magistrate finds for the living.', 'The magistrate finds for the file.'], diamond: ['There is a new line in the margin: two copies, in two hands, from now on.', 'The rule stays as it was, and so does the gap.'] }[kind][1 - t.well]}`);
+  say(`  ${{ spade: [`Somebody sits down at ${the('spade')} as the bell goes, and answers to their name.`, 'The bell goes, and the place is still empty.'], heart: [`${cap('heart')} says why, and writes the name back.`, `${cap('heart')} says it was a clerical error.`], club: ['The magistrate finds for the living.', 'The magistrate finds for the file.'], diamond: ['A clerk reaches for the wrong column out of habit, and stops, and puts down the brush.', 'A clerk reaches for the wrong column out of habit.'] }[kind][1 - t.well]}`);
   say(`  You have ${the('diamond')}. That's the next story.`);
   t.sessions = t.scenes / o.perSession; t.share = share.map((x, i) => (tries[i] ? x / tries[i] : 0)); t.ways = ways;
   return t;
