@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { circle, circles } from './lib/tulkani.mjs';
 import { ascent, ascents } from './lib/himadri.mjs';
 import { watch as vigil, watches as vigils } from './lib/pereshi.mjs';
 import { walk as skulls, walks as skullNights } from './lib/ashaan.mjs';
@@ -58,6 +59,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- tulkani              an old cord, a broken wheel and nine nights, from one hand of four cards (--seed N tells one)
   npm run playtest -- himadri              a climb, a closing pass and a voice that offers warmth, from one hand of four cards (--seed N tells one)
   npm run playtest -- pereshi              three nights, two flames and a guest who was sent, from one hand of four cards (--seed N tells one)
   npm run playtest -- ashaan               a struck name, two doors and a barge, from one hand of four cards (--seed N tells one)
@@ -680,6 +682,19 @@ const commands = {
     console.log(`## A Promise of Warmth\n\nPer climb, ${runs} climbs each, saying yes to the voice only when somebody has nothing left. Clean is the relief delivered, nothing taken, and everybody warm enough to walk down. Well is the relief delivered. Then how often they get there if they never say yes, and if they always do, and how clean it is if nobody takes the cold for anybody else, or if they never stop.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.lost), f(t.shared), f(t.left), f(t.taken), pc(t.clean), pc(t.well), pc(t.arrive), pc(t.always), pc(t.unroped), pc(t.unrested)]),
       ['Party', 'Sessions', 'Warmth lost', 'Taken for others', 'Left', 'Said yes', 'Ends clean', 'Ends well', 'Well, never yes', 'Well, always yes', 'Clean, unroped', 'Clean, no rest']));
+    notes(parties);
+  },
+  tulkani() {
+    const parties = chosen('parties', o.party, ['story-sellers', 'night-watch', 'fourth-guest', 'good-behavior', 'red-thread', 'the-drove', 'even-scale', 'three-knocks', 'the-quiet-house', 'dark-lantern', 'lamp-readers', 'empty-cushion', 'second-copy', 'green-cord', 'four-candles', 'crossed-threads', 'two-collars', 'long-stroke', 'one-rope', 'grayboars', 'wind-riders', 'monks', 'gatewrights']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; circle(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const untie = circles(p, { answer: 'untie' }, runs); return { party: p.name, ...circles(p, {}, runs), untied: untie.knots, cordPays: untie.clean, careful: circles(p, { answer: 'read' }, runs).clean }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## The Oldest Cord\n\nPer visit, ${runs} visits each, always going out to the edge. The cord starts with 6 knots. Clean is all three strands tied, the visitor satisfied, and the cord no shorter than when they came. Well is the visitor satisfied. Then the cord, and how clean it is, if the judge always unties a knot instead, and if only a good teller ever goes.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.asked), f(t.tied), f(t.knots), pc(t.clean), pc(t.well), f(t.untied), pc(t.cordPays), pc(t.careful)]),
+      ['Party', 'Sessions', 'Visits', 'Strands tied', 'Knots', 'Ends clean', 'Ends well', 'Knots, cord pays', 'Clean, cord pays', 'Clean, good tellers only']));
     notes(parties);
   },
   narrate() {

@@ -1,0 +1,12 @@
+{
+  "name": "Four at the Fire",
+  "tier": "II",
+  "budget": 80,
+  "about": "A story-seller, a cord-reader, a wheelwright and an outrider who listens. Made for the Tulkani.",
+  "characters": [
+    { "name": "Gulzada", "concept": "Story-seller", "attributes": { "body": 1, "wits": 2, "spirit": 2, "presence": 4 }, "skills": { "performance": 3, "sway": 2, "insight": 2 }, "talents": ["Silver Tongue"], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Nergui", "concept": "Reads other people's cords", "attributes": { "body": 1, "wits": 3, "spirit": 4, "presence": 2 }, "skills": { "lore": 3, "insight": 3 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Orkhon", "concept": "Wheelwright", "attributes": { "body": 3, "wits": 4, "spirit": 2, "presence": 1 }, "skills": { "craft": 3, "endurance": 2, "lore": 1 }, "talents": [], "weapon": "medium", "armor": "light", "role": "support" },
+    { "name": "Batbayar", "concept": "Outrider who tells it badly, and makes them laugh", "attributes": { "body": 3, "wits": 2, "spirit": 2, "presence": 3 }, "skills": { "performance": 2, "insight": 2, "melee": 2, "stealth": 1 }, "talents": ["Iron Skin"], "weapon": "medium", "armor": "light", "role": "protector" }
+  ]
+}
