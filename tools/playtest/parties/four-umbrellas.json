@@ -1,0 +1,12 @@
+{
+  "name": "Four Umbrellas",
+  "tier": "II",
+  "budget": 80,
+  "about": "A harbor clerk, a pepper broker, a hill cousin and a smuggler with an honest face. Made for the Brass Coast.",
+  "characters": [
+    { "name": "Anjali", "concept": "Lighthouse clerk who can read all three sets of rules", "attributes": { "body": 1, "wits": 4, "spirit": 3, "presence": 2 }, "skills": { "lore": 3, "craft": 2, "insight": 2 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Kalyani", "concept": "Pepper broker who has fed everybody", "attributes": { "body": 1, "wits": 2, "spirit": 2, "presence": 4 }, "skills": { "sway": 3, "insight": 2, "performance": 2 }, "talents": ["Silver Tongue"], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Senthil", "concept": "Somebody's cousin, from the hills", "attributes": { "body": 4, "wits": 2, "spirit": 3, "presence": 2 }, "skills": { "athletics": 3, "melee": 2, "insight": 2 }, "talents": [], "weapon": "medium", "armor": "light", "role": "protector" },
+    { "name": "Muthu", "concept": "Smuggler with an honest face", "attributes": { "body": 2, "wits": 3, "spirit": 2, "presence": 4 }, "skills": { "deception": 3, "stealth": 2, "sway": 1 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" }
+  ]
+}

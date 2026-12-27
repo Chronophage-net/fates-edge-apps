@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { monsoon, monsoons } from './lib/brass.mjs';
 import { homeward, homewards } from './lib/sidhi.mjs';
 import { circle, circles } from './lib/tulkani.mjs';
 import { ascent, ascents } from './lib/himadri.mjs';
@@ -60,6 +61,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- brass                three tempers and the days before the rain, from one hand of four cards (--seed N tells one)
   npm run playtest -- sidhi                six places in a boat, three beaches and a cutter, from one hand of four cards (--seed N tells one)
   npm run playtest -- tulkani              an old cord, a broken wheel and nine nights, from one hand of four cards (--seed N tells one)
   npm run playtest -- himadri              a climb, a closing pass and a voice that offers warmth, from one hand of four cards (--seed N tells one)
@@ -710,6 +712,19 @@ const commands = {
     console.log(`## Room in the Boat\n\nPer crossing, ${runs} crossings each, leaving a thing on the beach whenever somebody needs its place. Six people ask to come, and the cutter starts 3 lengths back. Clean is all of them home, and the cutter no nearer. Well is a safe landing. Then how many are left behind if the crew never gives a thing up, and how clean it is that way, or if they leave everything on the first beach.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.seen), f(t.used), f(t.ashore), f(t.gap), pc(t.clean), pc(t.well), f(t.kept), pc(t.keep), pc(t.bare)]),
       ['Party', 'Sessions', 'Times seen', 'Things used', 'Left on beaches', 'Cutter', 'Ends clean', 'Ends well', 'People left, keeping things', 'Clean, keeping things', 'Clean, bare boat']));
+    notes(parties);
+  },
+  brass() {
+    const parties = chosen('parties', o.party, ['four-umbrellas', 'even-scale', 'lighthouse-boat', 'crossed-threads', 'red-thread', 'dark-lantern', 'the-quiet-house', 'story-sellers', 'good-behavior', 'the-drove', 'second-copy', 'night-watch', 'empty-cushion', 'one-rope', 'lamp-readers', 'three-knocks', 'fourth-guest', 'green-cord', 'two-collars', 'grayboars', 'wind-riders', 'long-stroke', 'four-candles', 'gatewrights', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; monsoon(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const pass = monsoons(p, { blame: 'pass' }, runs); return { party: p.name, ...monsoons(p, {}, runs), ride: monsoons(p, { blame: 'none' }, runs).clean, quiet: pass.well, framed: pass.passed, pass: pass.clean }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Before the Rain\n\nPer season, ${runs} seasons each, saying "it was me" when they can. All three tempers start at 3, and at 5 somebody fires. Clean is no shots, all three cooler than they started, and nobody blamed who didn't offer. Well is no shots and a good ending. Then how clean it is if they let it ride. Then how well it goes, how many people get blamed, and how clean it is, if they always say it was somebody else.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.took), f(t.hottest), pc(t.clean), pc(t.well), pc(t.ride), pc(t.quiet), f(t.framed), pc(t.pass)]),
+      ['Party', 'Sessions', 'Owned up', 'Hottest', 'Ends clean', 'Ends well', 'Clean, let it ride', 'Well, blame others', 'Blamed', 'Clean, blame others']));
     notes(parties);
   },
   narrate() {
