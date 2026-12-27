@@ -1,0 +1,12 @@
+{
+  "name": "The Empty Cushion",
+  "tier": "II",
+  "budget": 80,
+  "about": "A coffee-house poet, a water-finder, a way-house reader and a camel-breeder. Made for the Fhara.",
+  "characters": [
+    { "name": "Layla", "concept": "Coffee-house poet", "attributes": { "body": 1, "wits": 2, "spirit": 2, "presence": 4 }, "skills": { "sway": 3, "performance": 3, "insight": 2 }, "talents": ["Silver Tongue"], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Zubayda", "concept": "Water-finder, on good terms with the neighbors", "attributes": { "body": 2, "wits": 3, "spirit": 4, "presence": 1 }, "skills": { "lore": 3, "craft": 2, "endurance": 2 }, "talents": [], "weapon": "light", "armor": "light", "role": "support" },
+    { "name": "Hakim", "concept": "Way-house reader", "attributes": { "body": 1, "wits": 4, "spirit": 2, "presence": 3 }, "skills": { "insight": 3, "lore": 3, "sway": 1 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Mansur", "concept": "Camel-breeder", "attributes": { "body": 4, "wits": 2, "spirit": 2, "presence": 2 }, "skills": { "endurance": 3, "melee": 2, "sway": 2, "athletics": 1 }, "talents": ["Iron Skin", "Stand Firm"], "weapon": "medium", "armor": "light", "role": "protector" }
+  ]
+}
