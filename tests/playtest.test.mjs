@@ -18,6 +18,7 @@ import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
 import { caper, capers } from '../tools/playtest/lib/midh.mjs';
+import { evening, evenings } from '../tools/playtest/lib/aelinnel.mjs';
 import { weaving, weavings } from '../tools/playtest/lib/crimson.mjs';
 import { migration, migrations } from '../tools/playtest/lib/ngomebe.mjs';
 import { harvest, harvests } from '../tools/playtest/lib/sekogo.mjs';
@@ -627,6 +628,14 @@ test('Midh Ahkaz: greed pays, up to a point', () => {
   assert.ok(four.clean < 0.05, 'nobody keeps four');
   assert.ok(two.well > 0.9, 'and they nearly always get away with it');
   assert.ok(two.clean > capers(load('parties', 'lamp-readers'), {}, 800).clean + 0.3, 'this one wants people with swords, and hair');
+});
+
+test('Aelinnel: ask what the rule is', () => {
+  const party = load('parties', 'stair-sitters'), of = plan => evenings(party, { plan }, 800), [mix, ask, copy, blunder] = ['mix', 'ask', 'copy', 'blunder'].map(of);
+  assert.deepEqual(evening(party, {}, 5), evening(party, {}, 5));
+  assert.ok(copy.well > 0.9 && copy.clean < 0.35, 'copying gets it, and costs them');
+  assert.ok(ask.clean > copy.clean + 0.25 && ask.clean > blunder.clean + 0.15);
+  assert.ok(mix.clean > evenings(load('parties', 'gatewrights'), {}, 800).clean + 0.2, 'this one wants people with a subject');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
