@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { harvest, harvests } from '../tools/playtest/lib/sekogo.mjs';
 import { census, censuses } from '../tools/playtest/lib/kuvani.mjs';
 import { contest, contests } from '../tools/playtest/lib/nihori.mjs';
 import { sowing, sowings } from '../tools/playtest/lib/ayokha.mjs';
@@ -589,6 +590,14 @@ test('Kuvani: write "about" when somebody needs it', () => {
   for (const write of ['save', 'exact', 'skip']) assert.ok(run.clean > censuses(party, { write }, 800).clean + 0.1, write);
   assert.ok(run.lost < censuses(party, { write: 'exact' }, 800).lost);
   assert.ok(run.clean > censuses(load('parties', 'gatewrights'), {}, 800).clean + 0.15, 'people who can turn a hand to things are home');
+});
+
+test('Sekogo: tell somebody', () => {
+  const party = load('parties', 'long-ladder'), run = harvests(party, {}, 800), bloom = harvests(party, { way: 'bloom' }, 800);
+  assert.deepEqual(harvest(party, {}, 5), harvest(party, {}, 5));
+  assert.ok(run.clean > harvests(party, { way: 'honey' }, 800).clean + 0.3);
+  assert.ok(bloom.well > run.well && bloom.clean < run.clean, 'the offer is a real one, and it costs what she says');
+  assert.ok(run.clean > harvests(load('parties', 'gatewrights'), {}, 800).clean + 0.15, 'people who can say a hard thing kindly are home');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

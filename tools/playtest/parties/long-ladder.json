@@ -1,0 +1,12 @@
+{
+  "name": "The Long Ladder",
+  "tier": "II",
+  "budget": 80,
+  "about": "A honey-gatherer, a hunter with a mask, a nganga's niece and somebody from the quays. Made for Sekogo.",
+  "characters": [
+    { "name": "Adaeze", "concept": "Honey-gatherer, sings to the hives", "attributes": { "body": 3, "wits": 2, "spirit": 3, "presence": 3 }, "skills": { "athletics": 3, "performance": 3 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Okon", "concept": "Hunter for the Leopard Society", "attributes": { "body": 4, "wits": 3, "spirit": 2, "presence": 1 }, "skills": { "stealth": 3, "melee": 3 }, "talents": [], "weapon": "light", "armor": "light", "role": "striker" },
+    { "name": "Zola", "concept": "A nganga's niece, who listens", "attributes": { "body": 1, "wits": 3, "spirit": 4, "presence": 2 }, "skills": { "insight": 3, "lore": 2, "craft": 1 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Femi", "concept": "Quay clerk, home for the harvest", "attributes": { "body": 1, "wits": 3, "spirit": 2, "presence": 4 }, "skills": { "insight": 3, "sway": 3 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" }
+  ]
+}
