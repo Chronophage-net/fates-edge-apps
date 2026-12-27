@@ -26,6 +26,7 @@ import { week, weeks } from './lib/rota.mjs';
 import { cord, cords } from './lib/cord.mjs';
 import { circuit, circuits } from './lib/crossroads.mjs';
 import { palace, palaces } from './lib/copies.mjs';
+import { wayfare, wayfares } from './lib/stove.mjs';
 import { weaving, weavings } from './lib/crimson.mjs';
 import { migration, migrations } from './lib/ngomebe.mjs';
 import { harvest, harvests } from './lib/sekogo.mjs';
@@ -82,6 +83,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- cord                 one promise, two people who heard it differently, from one hand of four cards (--seed N tells one)
   npm run playtest -- crossroads           three duels where the loser carries the winner's burden, from one hand of four cards (--seed N tells one)
   npm run playtest -- copies               a leak in a library, and scrolls with mistakes in, from one hand of four cards (--seed N tells one)
+  npm run playtest -- stove                an errand in the Ways Between, and what's waiting at home, from one hand of four cards (--seed N tells one)
   npm run playtest -- crimson              a bridge between dusk and dawn, from one hand of four cards (--seed N tells one)
   npm run playtest -- ngomebe              the last stretch of a walking city, from one hand of four cards (--seed N tells one)
   npm run playtest -- sekogo               more honey promised than there is, from one hand of four cards (--seed N tells one)
@@ -924,6 +926,18 @@ const commands = {
     console.log(`## Which Copy Came Back\n\nPer leak, ${runs} each, letting out copies with mistakes in and then getting them back. Clean is a safe scroll, knowing who it was, with nothing loose. Then clean, and how often they know, if they only watch people; and how often they know, and how many copies are loose, if they never get any back.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.interest), f(t.made), pc(t.clean), pc(t.well), pc(t.knew), `${pc(t.watch)}, ${pc(t.watchKnew)}`, `${pc(t.leave)}, ${f(t.leaveLoose)}`]),
       ['Party', 'Sessions', 'Interest', 'Copies', 'Clean', 'Well', 'Knew', 'Only watch', 'Leave them out']));
+  },
+  stove() {
+    const parties = chosen('parties', o.party, ['back-by-thursday', 'spring-tide', 'stair-sitters', 'four-carts', 'water-writers', 'east-thread', 'empty-cushion', 'advance-party', 'one-rope', 'noon-lamp', 'even-hands', 'crossed-threads', 'four-umbrellas', 'fourth-guest', 'the-quiet-house', 'black-goat', 'wind-riders', 'two-hammers', 'gatewrights', 'grayboars', 'story-sellers', 'lamp-readers', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; wayfare(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const [none, two, three] = [0, 2, 3].map(stay => wayfares(p, { stay }, runs)); return { party: p.name, ...wayfares(p, {}, runs), none: none.clean, two: two.clean, twoEarly: two.early, threeEarly: three.early }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## You Left the Stove On\n\nPer errand, ${runs} each, staying for one afternoon. Clean is delivered, and everybody going home to something of their own. Early is going home without having delivered it. Then clean if they don't stop at all; clean, and early, if they stay twice; and early if they stay three times.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.lost), f(t.given), pc(t.clean), pc(t.well), pc(t.early), pc(t.none), `${pc(t.two)}, ${pc(t.twoEarly)}`, pc(t.threeEarly)]),
+      ['Party', 'Sessions', 'Lost', 'Given', 'Clean', 'Well', 'Early', 'No stops', 'Two stops', 'Three stops, early']));
   },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);

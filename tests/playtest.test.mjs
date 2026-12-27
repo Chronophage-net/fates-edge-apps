@@ -24,6 +24,7 @@ import { week, weeks } from '../tools/playtest/lib/rota.mjs';
 import { cord, cords } from '../tools/playtest/lib/cord.mjs';
 import { circuit, circuits } from '../tools/playtest/lib/crossroads.mjs';
 import { palace, palaces } from '../tools/playtest/lib/copies.mjs';
+import { wayfare, wayfares } from '../tools/playtest/lib/stove.mjs';
 import { weaving, weavings } from '../tools/playtest/lib/crimson.mjs';
 import { migration, migrations } from '../tools/playtest/lib/ngomebe.mjs';
 import { harvest, harvests } from '../tools/playtest/lib/sekogo.mjs';
@@ -682,6 +683,14 @@ test('Sihai\'s Lethai-thora: which copy came back', () => {
   assert.ok(copy.knew > watch.knew + 0.2 && watch.loose === 0, 'mistakes are quicker, and watching is cleaner');
   assert.ok(leave.knew > 0.95 && leave.clean < 0.05 && leave.loose > 3, 'and they don\'t come back by themselves');
   assert.ok(copy.clean > palaces(load('parties', 'lamp-readers'), {}, 800).clean + 0.08, 'this one wants copyists, and burglars');
+});
+
+test('the Ways Between: an afternoon, and home', () => {
+  const party = load('parties', 'back-by-thursday'), [none, one, two, three] = [0, 1, 2, 3].map(stay => wayfares(party, { stay }, 800));
+  assert.deepEqual(wayfare(party, {}, 5), wayfare(party, {}, 5));
+  assert.ok(none.clean > one.clean + 0.1 && one.clean > two.clean + 0.25, 'every afternoon costs something');
+  assert.ok(one.well > 0.85 && three.early > 0.9, 'one is about what they can afford');
+  assert.ok(one.clean > wayfares(load('parties', 'lamp-readers'), {}, 800).clean + 0.25, 'this one wants people who know the way');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
