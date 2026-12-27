@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { weaving, weavings } from './lib/crimson.mjs';
 import { migration, migrations } from './lib/ngomebe.mjs';
 import { harvest, harvests } from './lib/sekogo.mjs';
 import { census, censuses } from './lib/kuvani.mjs';
@@ -67,6 +68,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- crimson              a bridge between dusk and dawn, from one hand of four cards (--seed N tells one)
   npm run playtest -- ngomebe              the last stretch of a walking city, from one hand of four cards (--seed N tells one)
   npm run playtest -- sekogo               more honey promised than there is, from one hand of four cards (--seed N tells one)
   npm run playtest -- kuvani               a book, a lot of camps and six abouts, from one hand of four cards (--seed N tells one)
@@ -812,6 +814,18 @@ const commands = {
     console.log(`## Two to a Stone\n\nPer walk, ${runs} walks each, stopping before she has to ring. Clean is a good ending with no years lost. Well is a good ending with one, at most. Then how clean it is if they wait until she rings, if they never stop, and if they take turns under the stone beside her.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.stands), f(t.sunk), f(t.years), pc(t.clean), pc(t.well), pc(t.ring), pc(t.push), pc(t.beside)]),
       ['Party', 'Sessions', 'Stands', 'Sunk', 'Years', 'Clean', 'Well', 'Clean, when she rings', 'Clean, never stops', 'Clean, taking turns']));
+  },
+  crimson() {
+    const parties = chosen('parties', o.party, ['even-hands', 'spare-horse', 'two-hammers', 'even-scale', 'red-thread', 'dark-lantern', 'four-umbrellas', 'story-sellers', 'the-quiet-house', 'one-rope', 'seconds', 'seed-boat', 'lighthouse-boat', 'the-drove', 'long-stroke', 'advance-party', 'crossed-threads', 'empty-cushion', 'second-copy', 'two-collars', 'lamp-readers', 'wind-riders', 'good-behavior', 'long-ladder', 'three-knocks', 'night-watch', 'fourth-guest', 'grayboars', 'green-cord', 'four-candles', 'gatewrights', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; weaving(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => ({ party: p.name, ...weavings(p, {}, runs), none: weavings(p, { ask: 0 }, runs).clean, all: weavings(p, { ask: 3 }, runs).clean, late: weavings(p, { back: 9 }, runs).clean }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## One Night's Bridge\n\nPer night, ${runs} nights each, asking for one or two to help, and putting it back as they go. Clean is the bridge up, a good ending, and nothing left over. Well is one or two stones left over, at most. Then how clean it is if they never ask, if they always ask for three, and if they leave the putting back until the bridge is up.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), pc(t.up), f(t.asked), f(t.backs), f(t.stones), pc(t.clean), pc(t.well), pc(t.none), pc(t.all), pc(t.late)]),
+      ['Party', 'Sessions', 'Bridge up', 'Asked for', 'Hours putting back', 'Left over', 'Clean', 'Well', 'Clean, never asks', 'Clean, asks for three', 'Clean, puts back late']));
   },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);

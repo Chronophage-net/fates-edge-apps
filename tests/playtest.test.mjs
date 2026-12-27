@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { weaving, weavings } from '../tools/playtest/lib/crimson.mjs';
 import { migration, migrations } from '../tools/playtest/lib/ngomebe.mjs';
 import { harvest, harvests } from '../tools/playtest/lib/sekogo.mjs';
 import { census, censuses } from '../tools/playtest/lib/kuvani.mjs';
@@ -608,6 +609,14 @@ test('Ngomebe: stop before she rings', () => {
   assert.ok(run.clean > ring.clean + 0.05 && ring.clean > push.clean + 0.2);
   assert.ok(of('share').clean >= run.clean - 0.02, 'taking a turn is worth it');
   assert.ok(run.clean > migrations(load('parties', 'monks'), {}, 800).clean + 0.08);
+});
+
+test('Crimson Valley: ask for some help, and not all of it', () => {
+  const party = load('parties', 'even-hands'), run = weavings(party, {}, 800);
+  assert.deepEqual(weaving(party, {}, 5), weaving(party, {}, 5));
+  assert.ok(run.clean > weavings(party, { ask: 0 }, 800).clean + 0.2, 'nobody can do it alone');
+  assert.ok(run.clean > weavings(party, { ask: 3 }, 800).clean + 0.05, 'and it all has to go back');
+  assert.ok(run.clean > weavings(load('parties', 'gatewrights'), {}, 800).clean + 0.12);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
