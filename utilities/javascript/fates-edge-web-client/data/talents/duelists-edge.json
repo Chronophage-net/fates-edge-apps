@@ -1,0 +1,29 @@
+{
+  "id": "duelists-edge",
+  "name": "Duelist's Edge",
+  "cost": 6,
+  "tier": "major",
+  "activation": "passive",
+  "category": "combat",
+  "tags": [
+    "passive",
+    "melee",
+    "combat",
+    "major",
+    "one-on-one"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "Melee 3+, Wits 3+",
+  "effect": "Passive + Active. When engaged with a single opponent: +1 die to all melee rolls. Once per scene, ignore first Harm 1 or 2 from that opponent.",
+  "effects": [
+    {
+      "type": "die_bonus",
+      "scope": "skill",
+      "key": "melee",
+      "amount": 1
+    }
+  ],
+  "description": "Passive + Active. When engaged with a single opponent: +1 die to all melee rolls. Once per scene, ignore first Harm 1 or 2 from that opponent.From the Book of Talents (Talents and Special Abilities).",
+  "source": "builds-archetypes-and-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

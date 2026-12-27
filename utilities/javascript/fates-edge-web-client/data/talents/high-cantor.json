@@ -1,0 +1,19 @@
+{
+  "id": "high-cantor",
+  "name": "High Cantor",
+  "cost": 18,
+  "tier": "epic",
+  "activation": "passive",
+  "category": "magic-access",
+  "tags": [
+    "passive",
+    "magic-access"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "",
+  "effect": "Learn Standard Rites as songs; resolve instantly (as described above).",
+  "effects": [],
+  "description": "Learn Standard Rites as songs; resolve instantly (as described above).",
+  "source": "players-guide-magic",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

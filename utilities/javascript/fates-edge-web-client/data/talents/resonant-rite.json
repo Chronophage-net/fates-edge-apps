@@ -1,0 +1,19 @@
+{
+  "id": "resonant-rite",
+  "name": "Resonant Rite",
+  "cost": 3,
+  "tier": "minor",
+  "activation": "active",
+  "category": "magic-access",
+  "tags": [
+    "active",
+    "magic-access"
+  ],
+  "useLimit": "once-session",
+  "prerequisites": "Cantor's Path",
+  "effect": "Once per session, a Song you perform before as few as 3 attentive witnesses counts as a Resonant Rite.",
+  "effects": [],
+  "description": "Once per session, a Song you perform before as few as 3 attentive witnesses counts as a Resonant Rite.",
+  "source": "srd-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

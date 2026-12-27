@@ -1,0 +1,21 @@
+{
+  "id": "field-dressing",
+  "name": "Field Dressing",
+  "cost": 2,
+  "tier": "minor",
+  "activation": "active",
+  "category": "healer",
+  "tags": [
+    "active",
+    "healer",
+    "healing",
+    "stabilize"
+  ],
+  "useLimit": "once-scene",
+  "prerequisites": "Craft 1+",
+  "effect": "Active, once per scene. When a character within Touch range would take Harm that would reduce them to Harm 3 (Incapacitated or dying), you may use your reaction to stabilize them. They remain at Harm 2 (instead of Harm 3) and will not die from this wound for the rest of the scene. You must describe how you apply pressure, a tourniquet, or a makeshift bandage.",
+  "effects": [],
+  "description": "Active, once per scene. When a character within Touch range would take Harm that would reduce them to Harm 3 (Incapacitated or dying), you may use your reaction to stabilize them. They remain at Harm 2 (instead of Harm 3) and will not die from this wound for the rest of the scene. You must describe how you apply pressure, a tourniquet, or a makeshift bandage.",
+  "source": "players-guide-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

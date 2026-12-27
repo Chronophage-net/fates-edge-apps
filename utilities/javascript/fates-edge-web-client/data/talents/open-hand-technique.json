@@ -1,0 +1,21 @@
+{
+  "id": "open-hand-technique",
+  "name": "Open Hand Technique",
+  "cost": 2,
+  "tier": "minor",
+  "activation": "active",
+  "category": "monk-unarmed",
+  "tags": [
+    "active",
+    "monk-unarmed",
+    "control",
+    "strike"
+  ],
+  "useLimit": "once-scene",
+  "prerequisites": "Melee 1+, Body 2+",
+  "effect": "Active, once per scene. When you hit with an unarmed attack, you may choose one: knock the target prone, push them back one range band, or force them to drop a held item.",
+  "effects": [],
+  "description": "Active, once per scene. When you hit with an unarmed attack, you may choose one: knock the target prone, push them back one range band, or force them to drop a held item.",
+  "source": "players-guide-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

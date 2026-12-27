@@ -1,0 +1,20 @@
+{
+  "id": "silk-palms",
+  "name": "Silk Palms",
+  "cost": 2,
+  "tier": "minor",
+  "activation": "active",
+  "category": "rogue-thief",
+  "tags": [
+    "active",
+    "rogue-thief",
+    "influence"
+  ],
+  "useLimit": "unlimited",
+  "prerequisites": "",
+  "effect": "Active. When you bribe or gift a minor official, you gain a temporary String: Bought Silence. Once, you may activate this String to reduce DV by 1 on a Petition or Broker action involving that official. The String is consumed afterward.",
+  "effects": [],
+  "description": "Active. When you bribe or gift a minor official, you gain a temporary String: Bought Silence. Once, you may activate this String to reduce DV by 1 on a Petition or Broker action involving that official. The String is consumed afterward.",
+  "source": "players-guide-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

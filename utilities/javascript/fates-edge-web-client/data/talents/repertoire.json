@@ -1,0 +1,19 @@
+{
+  "id": "repertoire",
+  "name": "Repertoire",
+  "cost": 4,
+  "tier": "minor",
+  "activation": "passive",
+  "category": "magic-access",
+  "tags": [
+    "passive",
+    "magic-access"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "Cantor's Path",
+  "effect": "Track a Repertoire Timer [6]; mark 1 segment at the end of each session in which you sang at least three different Songs. At 2 segments, reduce base DV of all Songs by 1 (min 2). At 4 segments, +1 die to Performance rolls. At 6 segments, learn one Standard Rite as a Song.",
+  "effects": [],
+  "description": "Track a Repertoire Timer [6]; mark 1 segment at the end of each session in which you sang at least three different Songs. At 2 segments, reduce base DV of all Songs by 1 (min 2). At 4 segments, +1 die to Performance rolls. At 6 segments, learn one Standard Rite as a Song.",
+  "source": "srd-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

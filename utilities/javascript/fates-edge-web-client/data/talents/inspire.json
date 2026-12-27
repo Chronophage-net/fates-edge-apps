@@ -1,0 +1,19 @@
+{
+  "id": "inspire",
+  "name": "Inspire",
+  "cost": 3,
+  "tier": "minor",
+  "activation": "active",
+  "category": "combat",
+  "tags": [
+    "active",
+    "combat"
+  ],
+  "useLimit": "once-scene",
+  "prerequisites": "",
+  "effect": "Once per scene, spend 1 Boon to choose one: Bonded Ally: That ally gains +1 Boon and +1d on their next roll. Self: Gain +1d on your next roll. Rally: Each other PC in Near gains +1d on their next roll. Tactical Coordination: All allies currently acting gain +1 Position.",
+  "effects": [],
+  "description": "Once per scene, spend 1 Boon to choose one: Bonded Ally: That ally gains +1 Boon and +1d on their next roll. Self: Gain +1d on your next roll. Rally: Each other PC in Near gains +1d on their next roll. Tactical Coordination: All allies currently acting gain +1 Position.",
+  "source": "players-guide-enhanced-play",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

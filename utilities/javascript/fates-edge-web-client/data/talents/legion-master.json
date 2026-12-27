@@ -1,0 +1,19 @@
+{
+  "id": "legion-master",
+  "name": "Legion Master",
+  "cost": 18,
+  "tier": "epic",
+  "activation": "passive",
+  "category": "magic-access",
+  "tags": [
+    "passive",
+    "magic-access"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "Pact-Whisperer",
+  "effect": "May maintain a number of spirits simultaneously equal to your Presence (minimum 2). Each spirit tracked separately.",
+  "effects": [],
+  "description": "May maintain a number of spirits simultaneously equal to your Presence (minimum 2). Each spirit tracked separately.",
+  "source": "srd-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

@@ -1,0 +1,19 @@
+{
+  "id": "bonded-summoner",
+  "name": "Bonded Summoner",
+  "cost": 3,
+  "tier": "minor",
+  "activation": "passive",
+  "category": "magic-access",
+  "tags": [
+    "passive",
+    "magic-access"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "Pact-Whisperer",
+  "effect": "Favored spirits (Spirit Bond Timer completed) gain an additional −1 tick per command (stacks with other reductions).",
+  "effects": [],
+  "description": "Favored spirits (Spirit Bond Timer completed) gain an additional −1 tick per command (stacks with other reductions).",
+  "source": "srd-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

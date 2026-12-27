@@ -1,0 +1,19 @@
+{
+  "id": "true-name-keeper",
+  "name": "True Name Keeper",
+  "cost": 15,
+  "tier": "epic",
+  "activation": "passive",
+  "category": "magic-access",
+  "tags": [
+    "passive",
+    "magic-access"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "",
+  "effect": "Call any previously encountered spirit by true name; reduce Leash Capacity by 2.",
+  "effects": [],
+  "description": "Call any previously encountered spirit by true name; reduce Leash Capacity by 2.",
+  "source": "players-guide-magic",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

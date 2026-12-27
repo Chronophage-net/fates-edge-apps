@@ -1,0 +1,22 @@
+{
+  "id": "monastic-resonance",
+  "name": "Monastic Resonance",
+  "cost": 4,
+  "tier": "major",
+  "activation": "passive",
+  "category": "monk-unarmed",
+  "tags": [
+    "passive",
+    "unarmed",
+    "monk",
+    "patron",
+    "major"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "Disciplined Body",
+  "effect": "Choose one Patron that has a monastic tradition. You train in its discipline: you gain the tradition's Resonance, if it lists one, and may learn its techniques at their listed XP costs, meeting each technique's own prerequisites. No Rite, Song, or Symbol is needed; the Patron flavors what your body learns. Spend one Action to use a technique or ready it for its next trigger this scene. Before rolling, mark at least 1 Obligation to that Patron for Basic or Advanced, 2 for Master. Count printed Obligation once and pay other costs too. Apply Runekeeper Capacity and overflow across all Patrons. Roll the relevant Attribute + Skill at the corresponding Rite DV (Low, Standard, High). Keep any higher cost, DV or longer timing of a Rite you reproduce. An ongoing benefit without a duration lasts one scene. Extra strikes and redirections use your Reaction. Take this talent again for each further tradition.",
+  "effects": [],
+  "description": "Choose one Patron that has a monastic tradition. You train in its discipline: you gain the tradition's Resonance, if it lists one, and may learn its techniques at their listed XP costs, meeting each technique's own prerequisites. No Rite, Song, or Symbol is needed; the Patron flavors what your body learns. Spend one Action to use a technique or ready it for its next trigger this scene. Before rolling, mark at least 1 Obligation to that Patron for Basic or Advanced, 2 for Master. Count printed Obligation once and pay other costs too. Apply Runekeeper Capacity and overflow across all Patrons. Roll the relevant Attribute + Skill at the corresponding Rite DV (Low, Standard, High). Keep any higher cost, DV or longer timing of a Rite you reproduce. An ongoing benefit without a duration lasts one scene. Extra strikes and redirections use your Reaction. Take this talent again for each further tradition.",
+  "source": "builds-archetypes-and-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

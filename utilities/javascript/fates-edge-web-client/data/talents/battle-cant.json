@@ -1,0 +1,19 @@
+{
+  "id": "battle-cant",
+  "name": "Battle Cant",
+  "cost": 2,
+  "tier": "minor",
+  "activation": "active",
+  "category": "combat",
+  "tags": [
+    "active",
+    "combat"
+  ],
+  "useLimit": "once-scene",
+  "prerequisites": "",
+  "effect": "Once per scene, establish silent signals. On the next coordinated action where at least two PCs act, those PCs gain +1 Position.",
+  "effects": [],
+  "description": "Once per scene, establish silent signals. On the next coordinated action where at least two PCs act, those PCs gain +1 Position.",
+  "source": "players-guide-enhanced-play",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

@@ -1,0 +1,19 @@
+{
+  "id": "shield-wall",
+  "name": "Shield Wall",
+  "cost": 4,
+  "tier": "major",
+  "activation": "passive",
+  "category": "combat",
+  "tags": [
+    "passive",
+    "combat"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "",
+  "effect": "If you and at least one ally each wield a shield and are adjacent: as your action, grant +1d to the Reaction roll of all in the Wall and convert the first incoming Harm to Fatigue.",
+  "effects": [],
+  "description": "If you and at least one ally each wield a shield and are adjacent: as your action, grant +1d to the Reaction roll of all in the Wall and convert the first incoming Harm to Fatigue.",
+  "source": "players-guide-enhanced-play",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

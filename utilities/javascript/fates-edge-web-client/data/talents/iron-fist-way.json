@@ -1,0 +1,21 @@
+{
+  "id": "iron-fist-way",
+  "name": "Iron Fist Technique",
+  "cost": 6,
+  "tier": "major",
+  "activation": "passive",
+  "category": "monk-unarmed",
+  "tags": [
+    "passive",
+    "unarmed",
+    "monk",
+    "major"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "Disciplined Body, Melee 2+",
+  "effect": "Gain +1 die to unarmed attacks. Your strikes count as enchanted for harming supernatural creatures. Resonant Impact. After any Armor adjustments, if Armor fully absorbs a successful unarmed hit, add 1 Fatigue to the normal conversion before checking overflow once. Apply this to each qualifying hit, including both hits of Flurry Strike.",
+  "effects": [],
+  "description": "Gain +1 die to unarmed attacks. Your strikes count as enchanted for harming supernatural creatures. Resonant Impact. After any Armor adjustments, if Armor fully absorbs a successful unarmed hit, add 1 Fatigue to the normal conversion before checking overflow once. Apply this to each qualifying hit, including both hits of Flurry Strike. From the Book of Talents (Talents and Special Abilities).",
+  "source": "builds-archetypes-and-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

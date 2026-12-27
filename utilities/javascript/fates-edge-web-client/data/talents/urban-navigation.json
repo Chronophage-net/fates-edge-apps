@@ -1,0 +1,20 @@
+{
+  "id": "urban-navigation",
+  "name": "Urban Navigation",
+  "cost": 2,
+  "tier": "minor",
+  "activation": "passive",
+  "category": "general",
+  "tags": [
+    "passive",
+    "general",
+    "direction"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "",
+  "effect": "Passive. Never get lost in cities.",
+  "effects": [],
+  "description": "Passive. Never get lost in cities.",
+  "source": "players-guide-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

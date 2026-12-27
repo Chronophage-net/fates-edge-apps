@@ -1,0 +1,21 @@
+{
+  "id": "stubborn-pursuer",
+  "name": "Stubborn Pursuer",
+  "cost": 6,
+  "tier": "major",
+  "activation": "reactive",
+  "category": "combat",
+  "tags": [
+    "reactive",
+    "combat",
+    "movement",
+    "reaction"
+  ],
+  "useLimit": "once-round",
+  "prerequisites": "Body 3+, Athletics 2+",
+  "effect": "Reactive. When an opponent within Close range uses the Disengage action (or any movement intended to leave your engagement without provoking an opportunity attack), you may use your reaction to move with them, staying in Close range. This movement does not cost an action and does not provoke opportunity attacks. You move the same number of range bands as they do (e.g., Close → Near, or Near → Far), up to your normal movement limit for the round. You cannot use this talent if you have already taken a Move action or Dash this round. Once per round.",
+  "effects": [],
+  "description": "Reactive. When an opponent within Close range uses the Disengage action (or any movement intended to leave your engagement without provoking an opportunity attack), you may use your reaction to move with them, staying in Close range. This movement does not cost an action and does not provoke opportunity attacks. You move the same number of range bands as they do (e.g., Close → Near, or Near → Far), up to your normal movement limit for the round. You cannot use this talent if you have already taken a Move action or Dash this round. Once per round.",
+  "source": "players-guide-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

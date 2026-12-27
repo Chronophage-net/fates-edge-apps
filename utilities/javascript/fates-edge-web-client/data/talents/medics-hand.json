@@ -1,0 +1,21 @@
+{
+  "id": "medics-hand",
+  "name": "Medic's Hand",
+  "cost": 3,
+  "tier": "minor",
+  "activation": "active",
+  "category": "healer",
+  "tags": [
+    "active",
+    "healer",
+    "healing",
+    "stabilize"
+  ],
+  "useLimit": "once-scene",
+  "prerequisites": "",
+  "effect": "When you stabilize an ally, also clear 1 Fatigue or downgrade Harm 2 → 1. Spend 1 Boon to do both.",
+  "effects": [],
+  "description": "When you stabilize an ally, also clear 1 Fatigue or downgrade Harm 2 → 1. Spend 1 Boon to do both.",
+  "source": "srd-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

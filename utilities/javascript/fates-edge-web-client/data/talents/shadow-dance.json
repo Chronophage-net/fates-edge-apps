@@ -1,0 +1,20 @@
+{
+  "id": "shadow-dance",
+  "name": "Shadow Dance",
+  "cost": 6,
+  "tier": "prestige",
+  "activation": "active",
+  "category": "combat",
+  "tags": [
+    "active",
+    "move",
+    "stealth"
+  ],
+  "useLimit": "once-exchange",
+  "prerequisites": "Tier II, Stealth 2+",
+  "effect": "After a successful melee hit from Hidden, if the target could not see you strike, test Stealth DV 3 for free. This grants no movement. On Success, become Hidden and either clear 1 Fatigue or improve Position one step on your next action this scene. On a Partial, remain visible but improve Position one step on your next attempt to hide this scene. On a Miss, become Exposed and lose Shadow Dance for the scene. Only one attempt to hide per attack. While Hidden, gain +1 die to maintain concealment, never to regain it.",
+  "effects": [],
+  "description": "After a successful melee hit from Hidden, if the target could not see you strike, test Stealth DV 3 for free. This grants no movement. On Success, become Hidden and either clear 1 Fatigue or improve Position one step on your next action this scene. On a Partial, remain visible but improve Position one step on your next attempt to hide this scene. On a Miss, become Exposed and lose Shadow Dance for the scene. Only one attempt to hide per attack. While Hidden, gain +1 die to maintain concealment, never to regain it.",
+  "source": "players-guide-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

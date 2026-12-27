@@ -1,0 +1,19 @@
+{
+  "id": "spotters-mark",
+  "name": "Spotter's Mark",
+  "cost": 3,
+  "tier": "minor",
+  "activation": "passive",
+  "category": "combat",
+  "tags": [
+    "passive",
+    "combat"
+  ],
+  "useLimit": "passive",
+  "prerequisites": "",
+  "effect": "Aim a target (1 action). Until end of scene, allies in Near may claim +1d or +1 Effect once vs. that target.",
+  "effects": [],
+  "description": "Aim a target (1 action). Until end of scene, allies in Near may claim +1d or +1 Effect once vs. that target.",
+  "source": "players-guide-enhanced-play",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}

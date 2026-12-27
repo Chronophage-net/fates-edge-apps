@@ -1,0 +1,21 @@
+{
+  "id": "camouflage",
+  "name": "Camouflage",
+  "cost": 4,
+  "tier": "major",
+  "activation": "active",
+  "category": "ranger-tracker",
+  "tags": [
+    "active",
+    "ranger-tracker",
+    "stealth",
+    "terrain"
+  ],
+  "useLimit": "once-scene",
+  "prerequisites": "Insight 2+, Stealth 1+",
+  "effect": "Active, once per scene. When you are in natural terrain (forest, jungle, swamp, rocky hills, snow), you may spend an action to blend into the environment. For the remainder of the scene, you gain +2 dice to Stealth rolls while remaining still, and pursuers suffer −1 die to detect you. Moving at more than a slow crawl breaks the camouflage.",
+  "effects": [],
+  "description": "Active, once per scene. When you are in natural terrain (forest, jungle, swamp, rocky hills, snow), you may spend an action to blend into the environment. For the remainder of the scene, you gain +2 dice to Stealth rolls while remaining still, and pursuers suffer −1 die to detect you. Moving at more than a slow crawl breaks the camouflage. Wilds, Hinterlands and Hearthfires offers an alternative. Improve the first Hide Sign roll by one Position when using Hide and gain +1 die to avoid nonmagical sentries in natural terrain.",
+  "source": "players-guide-talents",
+  "_license": "Fate's Edge Copyright – © 2024 - 2026 Nicholas A. Gasper. Used with permission, All rights reserved."
+}
