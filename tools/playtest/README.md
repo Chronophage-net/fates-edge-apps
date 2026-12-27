@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- sekogo                     # more honey promised than there is
 npm run playtest -- kuvani                     # a book, a lot of camps, and six abouts
 npm run playtest -- nihori                     # a quarrel over three bells, and a storm offshore
 npm run playtest -- ayokha                     # eight baskets of seed, and a late monsoon
@@ -207,6 +208,8 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 `nihori` plays the Worldbook's *Who Calls the End*: three bells, a marker on a line, and choosing when to stop. It compares `seconds` with other parties, and stopping when the sky's clear with always stopping at the first bell, always going to the third, or just drawing. `--seed N` tells one.
 
 `kuvani` plays the Worldbook's *About Forty*: carrying a count from camp to camp, with six uses of the word "about". It compares `spare-horse` with other parties, and writing "about" whenever somebody needs it with stopping at three, writing everybody down exactly, or leaving people out. `--seed N` tells one.
+
+`sekogo` plays the Worldbook's *Promised in a Good Year*: a honey harvest with more promised than there is. It compares `long-ladder` with other parties, and telling people it'll be short with telling them late, telling nobody, or taking a Waker's offer. `--seed N` tells one.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 
