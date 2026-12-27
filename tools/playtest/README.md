@@ -175,7 +175,7 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 
 ## Ashaan
 
-`ashaan` plays the Worldbook's *The Night of the Skulls*: a walk across the city with somebody who was struck from the rolls that morning. It compares `three-knocks` with other parties, and knocking at a door with staying out in the street. `--seed 14` tells one. Offering a Sister a name of your own isn't simulated.
+`ashaan` plays the Worldbook's *The Night of the Skulls*: a walk across the city with somebody who was struck from the rolls that morning. It compares `three-knocks` with other parties, and knocking at a door with keeping the Hand company. `--seed 14` tells one. Offering a Sister a name of your own isn't simulated.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 

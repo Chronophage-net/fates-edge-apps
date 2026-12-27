@@ -18,18 +18,18 @@
 //   - `seam`: once in each stretch, somebody finds the one in the Hand who's still a person: Presence +
 //     Insight, Presence + Sway, Wits + Insight or Presence + Deception at the night's DV. A different
 //     one each time. A Success takes 2 off the Attention, a Partial does nothing, and a Miss marks it
-//   - at each return of the Club the Hand sweeps the street, and that marks 1. `way`: they knock at a
-//     door, or stay out
+//   - at each return of the Club somebody from the Hand falls in beside them, and that marks 1.
+//     `way`: they knock at a door, or keep walking
 //   - to knock needs no roll, and takes 2 off the Attention. Then somebody who hasn't yet leaves the
 //     house as if nobody had been there: Wits + Stealth, Wits + Craft, Presence + Deception or Wits +
 //     Insight at DV 5. On a Success nobody will ever know. On a Partial they left something, and if the
 //     Attention stands at 3 or more at dawn, whoever opened that door is struck from the rolls. On a
 //     Miss they're struck whatever happens
-//   - to stay out, somebody who hasn't yet gets everybody through: Wits + Stealth, Presence + Deception,
-//     Body + Athletics or Spirit + Lore at DV 4/5/5. A Success takes 1 off, a Partial marks 1, a Miss 2
-//   - at 5 Attention between sweeps, they may knock at a door then and there
+//   - to keep walking, somebody who hasn't yet is good company and gives nothing away: Presence +
+//     Deception, Presence + Performance, Wits + Insight or Wits + Stealth at DV 4/5/5. A Success takes 1 off, a Partial marks 1, a Miss 2
+//   - at 5 Attention at any other time, they may knock at a door then and there
 //   - when the Attention fills, a Sister comes, and somebody is struck. Then it stands at 3
-//   - `read` knocks at 3 Attention or more, and stays out otherwise
+//   - `read` knocks at 3 Attention or more, and keeps walking otherwise
 //   - the ending is DV 4, 1 Position better if nobody was struck, and 1 worse for each person who was
 //   - `clean` is the barge, and nobody struck. `unknown` is that with no door ever opened
 import { roll, seed, rnd } from './rules.mjs';
@@ -45,10 +45,11 @@ export const NAMES = {
   diamond: ['a true name', 'a spirit-lamp', 'a brass seal', 'a veil-clip', 'a page with a name struck through', 'a cipher', 'a hound-whistle', 'a dream', 'a Hand mask', "the cage-maker's flaw", 'the way to a library', 'a dead Sister\'s veil', "the prince's map"],
 };
 const DOORS = ['the baker', 'the midwife'];
+const COMPANY = ['A singer falls in beside them, and asks where they learned the second verse.', 'An old friend of the family, delighted, takes somebody by the arm.', 'A woman shares her lamp. She knows one of their names, and says it nicely.'];
 export const WAYS = { papers: ['presence', 'sway'], mourner: ['presence', 'performance'], lie: ['presence', 'deception'], silence: ['wits', 'insight'], rolls: ['wits', 'lore'], tags: ['wits', 'craft'], roofs: ['wits', 'stealth'], lamps: ['wits', 'ranged'], cages: ['spirit', 'lore'], steady: ['spirit', 'insight'], carry: ['body', 'endurance'], wall: ['body', 'athletics'], fight: ['body', 'melee'], glamour: ['wits', 'arcana'] };
 const TOLD = { papers: 'has papers, and offers a second set, and does not mention the third', mourner: 'walks with the mourners, and knows the words', lie: 'is somebody\'s cousin, up from the delta', silence: 'hears the street go quiet, and turns left', rolls: 'knows which office is shut for the Flood', tags: 'makes a brass tag that will do until morning', roofs: 'goes by the roofs', lamps: 'puts out a lamp from across the square', cages: 'whispers to a cage, and the cage looks the other way', steady: 'keeps a hand on his arm, and talks about bread', carry: 'carries him in a grain sack', wall: 'takes the wall by the canal', fight: 'puts somebody in the canal', glamour: 'borrows a face' };
 const NEEDS = { glamour: 'Spellcraft' };
-const SEAM = [['presence', 'insight'], ['presence', 'sway'], ['wits', 'insight'], ['presence', 'deception']], SWEEP = [['wits', 'stealth'], ['wits', 'craft'], ['presence', 'deception'], ['wits', 'insight']], OUT = [['wits', 'stealth'], ['presence', 'deception'], ['body', 'athletics'], ['spirit', 'lore']];
+const SEAM = [['presence', 'insight'], ['presence', 'sway'], ['wits', 'insight'], ['presence', 'deception']], SWEEP = [['wits', 'stealth'], ['wits', 'craft'], ['presence', 'deception'], ['wits', 'insight']], OUT = [['presence', 'deception'], ['presence', 'performance'], ['wits', 'insight'], ['wits', 'stealth']];
 const size = r => (r === 12 ? 10 : r >= 9 ? 8 : r >= 4 ? 6 : 4);
 
 export function walk(party, options = {}, n = 1) {
@@ -76,11 +77,11 @@ export function walk(party, options = {}, n = 1) {
   };
   const spill = () => { while (sb >= o.beats) { sb -= o.beats; eye(1, 'A bell rings, and there is no wind.'); } };
   const knock = () => {
-    const who = DOORS[t.opened++]; say(`    They knock. It's ${who}, and the door opens.`); eye(-2, 'It goes by outside.');
+    const who = DOORS[t.opened++]; say(`    They knock. It's ${who}, and the door opens.`); eye(-2, 'Outside, somebody goes on humming.');
     if (!o.clean) { t.struck++; say('    They leave in a hurry, and there are nine cups on the table.'); return; }
     const [q, w] = best(fresh(swept), SWEEP), r = test(q, w, 5); swept.add(q); say(`    ${q.name} leaves the house as if nobody had been there: ${r}.`);
     if (r === 'partial') { shaky.push(who); say('    There was a cup. It might not matter.'); }
-    else if (r === 'miss') { t.struck++; say(`    There was a cup, and a neighbor. By morning nobody on the street can remember ${who}.`); }
+    else if (r === 'miss') { t.struck++; say(`    There was a cup, and a neighbor who writes things down. By morning nobody on the street can remember ${who}.`); }
     spill();
   };
 
@@ -89,19 +90,19 @@ export function walk(party, options = {}, n = 1) {
   let stage = 1, go = 0, sought = false;
   while (stage <= 3 && go < 90) {
     const i = go++ % people.length, p = people[i], dv = 2 + stage; t.scenes++;
-    if (o.seam && !sought) { sought = true; go--; const [q, w] = best(fresh(found), SEAM), r = test(q, w, dv); found.add(q); say(`  ${q.name} looks for the one in the Hand who is still a person: ${r}.`); if (r === 'hit') eye(-2, 'He has a daughter. He looks at the river.'); else if (r === 'partial') say('    He looks at you for a while, and walks on.'); else eye(1, 'It was not him.'); spill(); continue; }
+    if (o.seam && !sought) { sought = true; go--; const [q, w] = best(fresh(found), SEAM), r = test(q, w, dv); found.add(q); say(`  ${q.name} looks for the one in the Hand who is still a person: ${r}.`); if (r === 'hit') eye(-2, 'He has a daughter. He looks at the river.'); else if (r === 'partial') say('    He looks at you for a while, and goes on singing.'); else eye(1, 'It was not him.'); spill(); continue; }
     if (o.way !== 'out' && t.eye >= 5 && t.opened < o.doors) { t.scenes--; go--; say('  Too close.'); knock(); continue; }
     const [k, w] = Object.entries(WAYS).filter(([x]) => !NEEDS[x] || p.talents.has(NEEDS[x])).sort((a, b) => worth(p, b) - worth(p, a))[0], r = test(p, w, dv);
     ways[k] = (ways[k] || 0) + 1; tries[i]++; if (r !== 'miss') { t.done++; share[i]++; }
     say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (r === 'miss') eye(1, 'Somebody looked up.'); else if (r === 'partial' && w[0] === 'body' && k !== 'fight') eye(1, 'That was a lot of man for one sack.'); else if (k === 'fight') { t.fights++; eye(1, 'They heard that.'); } spill();
     if (t.done >= stage * need / 3) {
-      t.scenes++; say('  ♣ The drums stop, and the Hand comes down the street.'); eye(1, 'Every lamp turns.');
+      t.scenes++; say(`  ♣ ${COMPANY[stage - 1]}`); eye(1, 'It goes in the file.');
       if (t.opened < o.doors && (o.way === 'knock' || (o.way === 'read' && t.eye >= o.at))) knock();
-      else { const [q, v] = best(fresh(led), OUT), r2 = test(q, v, Math.min(5, 3 + stage)); led.add(q); say(`    They stay out. ${q.name} gets them through: ${r2}.`); if (r2 === 'hit') eye(-1, 'It goes by.'); else if (r2 === 'partial') eye(1, 'Nearly.'); else eye(2, 'They run.'); spill(); }
+      else { const [q, v] = best(fresh(led), OUT), r2 = test(q, v, Math.min(5, 3 + stage)); led.add(q); say(`    They keep walking. ${q.name} is good company, and tells them nothing: ${r2}.`); if (r2 === 'hit') eye(-1, 'They are bored, and drift off to somebody else.'); else if (r2 === 'partial') eye(1, 'They laugh at something that was not a joke.'); else eye(2, 'They have what they came for, and say good night.'); spill(); }
       rest(people); sought = false; stage++;
     }
   }
-  if (t.eye >= 3) for (const who of shaky) { t.struck++; say(`  The Hand is still awake, and somebody goes back for the cup. By morning nobody on the street can remember ${who}.`); }
+  if (t.eye >= 3) for (const who of shaky) { t.struck++; say(`  Somebody reads the file again, and goes back for the cup. By morning nobody on the street can remember ${who}.`); }
   t.scenes++; const position = (t.struck ? 0 : 1) - t.struck;
   say(`Masktime, by the Brass Gate. This was ${{ spade: 'a Place', heart: 'a Person', club: 'an Event', diamond: 'an Idea' }[kind]}. ${t.struck ? `${t.struck} struck tonight.` : 'Nobody was struck tonight.'}`);
   const talker = best(people, [WAYS.lie, WAYS.papers])[0], others = people.filter(p => p !== talker);

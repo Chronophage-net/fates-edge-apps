@@ -487,7 +487,7 @@ test('Taharka: ask how the founder came before you ask the house', () => {
   assert.ok(all.clean > climbs(load('parties', 'gatewrights'), {}, 500).clean + 0.3, 'mules alone will not do it');
 });
 
-test('Ashaan: knock when you must, and stay out when you can', () => {
+test('Ashaan: knock when you must, and keep them company when you can', () => {
   const party = load('parties', 'three-knocks');
   assert.deepEqual(skulls(party, {}, 9), skulls(party, {}, 9));
   const clean = skullNights(party, {}, 1500).clean;
