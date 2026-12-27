@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { well, wells } from './lib/fhara.mjs';
 import { run as lights, runs as lightRuns } from './lib/kahfagia.mjs';
 import { wake, wakes } from './lib/theona.mjs';
 import { drove, droves } from './lib/ubral.mjs';
@@ -53,6 +54,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- fhara                eight cups of water, three guests and three pots of coffee, from one hand of four cards (--seed N tells one)
   npm run playtest -- kahfagia             a ship coming in dark past three moved lights, from one hand of four cards (--seed N tells one)
   npm run playtest -- theona               three nights of a wake, with three faiths at the door, from one hand of four cards (--seed N tells one)
   npm run playtest -- ubral                twenty-one cows and three nights on the road, from one hand of four cards (--seed N tells one)
@@ -605,6 +607,19 @@ const commands = {
     console.log(`## Three Lights\n\nPer night, ${runs} nights each, dealing with each light however suits them. Clean is the ship in, three threads, nobody else on the rocks, and the chair still empty. Then always reading the light, always moving it (and crews lost), how often the chair fills if they always take the help, and never going to the house.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.threads), f(t.rocks), pc(t.full), pc(t.clean), pc(t.well), pc(t.reading), `${pc(t.moving)}, ${f(t.movedRocks)} lost`, pc(t.helped), pc(t.unhoused)]),
       ['Party', 'Sessions', 'Threads', 'Crews lost', 'Chair fills', 'Ends clean', 'Ends well', 'Clean, reading', 'Clean, moving', 'Chair fills, helped', 'Clean, no house']));
+    notes(parties);
+  },
+  fhara() {
+    const parties = chosen('parties', o.party, ['empty-cushion', 'even-scale', 'the-quiet-house', 'red-thread', 'lamp-readers', 'dark-lantern', 'good-behavior', 'the-drove', 'second-copy', 'crossed-threads', 'green-cord', 'two-collars', 'long-stroke', 'four-candles', 'grayboars', 'wind-riders', 'gatewrights', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; well(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => ({ party: p.name, ...wells(p, {}, runs), never: wells(p, { third: 'never' }, runs).clean, trust: wells(p, { third: 'trust' }, runs).clean, unwatched: wells(p, { watch: false }, runs).clean, unsought: wells(p, { look: false }, runs).clean }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Three Cups\n\nPer well, ${runs} wells each, pouring the third only for somebody they know will keep it. Clean is everybody watered, a cup for the cushion, and no third cup broken. Settled is that with the other two bound for good. Then always stopping at two, trusting anybody they aren't sure of, never watching the guests, and never looking for water.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.found), f(t.spilled), f(t.dry), pc(t.clean), pc(t.settled), pc(t.well), pc(t.never), pc(t.trust), pc(t.unwatched), pc(t.unsought)]),
+      ['Party', 'Sessions', 'Found', 'Lost', 'Went without', 'Ends clean', 'Settled', 'Ends well', 'Clean, never a third', 'Clean, trusting', 'Clean, not watching', 'Clean, not looking']));
     notes(parties);
   },
   narrate() {

@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- fhara                      # eight cups, three guests, three pots
 npm run playtest -- kahfagia                   # one ship, three moved lights
 npm run playtest -- theona                     # three nights of a wake
 npm run playtest -- ubral                      # twenty-one cows, and three nights
@@ -161,6 +162,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Kahfagia
 
 `kahfagia` plays the Worldbook's *Three Lights*: a ship that has to come in dark, three lights somebody has moved, and landfall. It compares `dark-lantern` with other parties, and reading a light with moving it or taking the help that's offered. `--seed 4` tells one. Accusing somebody without proof, and what the Silk Vigil does next, aren't simulated.
+
+## Fhara
+
+`fhara` plays the Worldbook's *Three Cups*: one well, three guests, and three pots of coffee. It compares `empty-cushion` with other parties, and pouring the third cup with stopping at two or trusting to luck. `--seed 4` tells one. A quarrel at the well, and what an offended neighbor does about it, aren't simulated.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 

@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { well, wells } from '../tools/playtest/lib/fhara.mjs';
 import { run as lights, runs as lightRuns } from '../tools/playtest/lib/kahfagia.mjs';
 import { wake, wakes } from '../tools/playtest/lib/theona.mjs';
 import { drove, droves } from '../tools/playtest/lib/ubral.mjs';
@@ -458,6 +459,19 @@ test('Kahfagia: the house matters, moving a light costs somebody, and help fills
   }
   assert.ok(t.clean > lightRuns(party, { house: false }, 400).clean + 0.3);
   assert.ok(lightRuns(party, { light: 'move' }, 400).rocks > 0.8 && lightRuns(party, { light: 'mirror' }, 400).full > 0.8);
+});
+
+test('Fhara: watch the guest before you pour the third cup', () => {
+  const party = load('parties', 'empty-cushion'), camels = party.characters[3];
+  assert.deepEqual(well(party, {}, 9), well(party, {}, 9));
+  const clean = wells(party, {}, 1000).clean;
+  assert.ok(clean > wells(party, { third: 'never' }, 500).clean + 0.3);
+  assert.ok(clean > wells(party, { third: 'trust' }, 1000).clean + 0.08);
+  assert.ok(clean > wells(party, { watch: false }, 500).clean + 0.3);
+  assert.equal(wells(party, { third: 'always' }, 200).clean, 0);
+  const without = structuredClone(party);
+  without.characters[2] = { ...structuredClone(camels), name: 'Another' };
+  assert.ok(clean > wells(without, {}, 1000).clean + 0.03, 'the reader matters');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
