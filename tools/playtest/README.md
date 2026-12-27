@@ -26,6 +26,7 @@ npm run playtest -- rota                       # a week of jobs, and something p
 npm run playtest -- cord                       # one promise, heard two ways, and a cord that's tightening
 npm run playtest -- crossroads                 # three duels where the loser carries the winner's burden
 npm run playtest -- copies                     # a leak in a library, and scrolls with mistakes in
+npm run playtest -- stove                      # an errand in the Ways Between, and what's waiting at home
 npm run playtest -- crimson                    # a bridge between dusk and dawn, and putting it all back
 npm run playtest -- ngomebe                    # the last stretch of a walking city, two to each job
 npm run playtest -- sekogo                     # more honey promised than there is
@@ -237,6 +238,8 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 `crossroads` plays the Worldbook's *Lose Well*: a stretch of the circuit with the Lethai-al of Nihori, and three duels to first blood. It compares `four-carts` with other parties, and losing on purpose to somebody who can't carry what he has with always trying to win, or always losing. `--seed N` tells one.
 
 `copies` plays the Worldbook's *Which Copy Came Back*: a few days between a Lethai-thora pavilion and the palace in Sihai, with somebody at home telling. It compares `water-writers` with other parties, and letting out copies with mistakes in with only watching people, or never getting the copies back. `--seed N` tells one.
+
+`stove` plays the Worldbook's *You Left the Stove On*: an errand in the Ways Between, with an open door at each third and a list each of what's waiting at home. It compares `back-by-thursday` with other parties, and staying for one afternoon with staying for none, two or three. `--seed N` tells one.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 
