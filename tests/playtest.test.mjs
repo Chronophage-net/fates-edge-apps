@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { procession, processions } from '../tools/playtest/lib/dhahara.mjs';
 import { monsoon, monsoons } from '../tools/playtest/lib/brass.mjs';
 import { homeward, homewards } from '../tools/playtest/lib/sidhi.mjs';
 import { circle, circles } from '../tools/playtest/lib/tulkani.mjs';
@@ -550,6 +551,15 @@ test('Brass Coast: say it was you', () => {
   assert.ok(run.clean > ride.clean + 0.25);
   assert.ok(pass.well > 0.85 && pass.clean < 0.3, 'blaming somebody else works, and somebody else gets the blame');
   assert.ok(run.clean > monsoons(load('parties', 'monks'), {}, 800).clean + 0.15, 'mixed parties are home');
+});
+
+test('Nine Kingdoms: hear them out', () => {
+  const party = load('parties', 'advance-party'), run = processions(party, {}, 800);
+  assert.deepEqual(procession(party, {}, 5), procession(party, {}, 5));
+  const sulk = processions(party, { soothe: 'sulk' }, 800), promise = processions(party, { soothe: 'promise' }, 800);
+  assert.ok(run.clean > sulk.clean + 0.12 && run.kings > sulk.kings);
+  assert.ok(promise.well > 0.85 && promise.clean < 0.15, 'promises get a Pact, and somebody has to break them');
+  assert.ok(run.clean > processions(load('parties', 'wind-riders'), {}, 800).clean + 0.15, 'patient parties are home');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

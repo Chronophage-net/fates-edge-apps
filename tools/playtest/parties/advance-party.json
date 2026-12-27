@@ -1,0 +1,12 @@
+{
+  "name": "The Advance Party",
+  "tier": "II",
+  "budget": 80,
+  "about": "A mahout, a genealogist, a herald and somebody who knows what the cooks are saying. Made for the Nine Kingdoms.",
+  "characters": [
+    { "name": "Rajendra", "concept": "Mahout, third generation", "attributes": { "body": 3, "wits": 2, "spirit": 4, "presence": 2 }, "skills": { "insight": 3, "athletics": 2, "endurance": 2 }, "talents": [], "weapon": "medium", "armor": "light", "role": "protector" },
+    { "name": "Lakshmi", "concept": "Genealogist, who knows and doesn't always say", "attributes": { "body": 1, "wits": 4, "spirit": 3, "presence": 2 }, "skills": { "lore": 3, "insight": 3 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Karna", "concept": "Herald", "attributes": { "body": 2, "wits": 2, "spirit": 2, "presence": 4 }, "skills": { "performance": 3, "sway": 3 }, "talents": ["Silver Tongue"], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Gaura", "concept": "Quartermaster, on good terms with every cook", "attributes": { "body": 2, "wits": 3, "spirit": 2, "presence": 3 }, "skills": { "craft": 3, "insight": 2, "stealth": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" }
+  ]
+}
