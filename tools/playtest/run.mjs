@@ -20,6 +20,7 @@ import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
 import { caper, capers } from './lib/midh.mjs';
+import { evening, evenings } from './lib/aelinnel.mjs';
 import { weaving, weavings } from './lib/crimson.mjs';
 import { migration, migrations } from './lib/ngomebe.mjs';
 import { harvest, harvests } from './lib/sekogo.mjs';
@@ -70,6 +71,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
   npm run playtest -- midh                 one thing to steal and four people paying, from one hand of four cards (--seed N tells one)
+  npm run playtest -- aelinnel             an evening where nobody will tell you the rules, from one hand of four cards (--seed N tells one)
   npm run playtest -- crimson              a bridge between dusk and dawn, from one hand of four cards (--seed N tells one)
   npm run playtest -- ngomebe              the last stretch of a walking city, from one hand of four cards (--seed N tells one)
   npm run playtest -- sekogo               more honey promised than there is, from one hand of four cards (--seed N tells one)
@@ -840,6 +842,18 @@ const commands = {
     console.log(`## Everybody's Money\n\nPer night, ${runs} nights each, taking two people's money. Clean is getting away with it and keeping both purses. Well is getting away with it. Then how many purses they end up with if they take one, two, three or four, and how clean three and four are.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.noise), f(t.harm), pc(t.clean), pc(t.well), f(t.one), f(t.kept), f(t.threeKept), f(t.fourKept), pc(t.three), pc(t.four)]),
       ['Party', 'Sessions', 'Noise', 'Harm', 'Clean', 'Well', 'Took 1, kept', 'Took 2, kept', 'Took 3, kept', 'Took 4, kept', 'Clean, three', 'Clean, four']));
+  },
+  aelinnel() {
+    const parties = chosen('parties', o.party, ['stair-sitters', 'black-goat', 'advance-party', 'lamp-readers', 'the-drove', 'grayboars', 'second-copy', 'wind-riders', 'story-sellers', 'crossed-threads', 'the-quiet-house', 'even-hands', 'empty-cushion', 'two-hammers', 'night-watch', 'four-umbrellas', 'fourth-guest', 'long-ladder', 'gatewrights', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; evening(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const [ask, watch, copy, blunder] = ['ask', 'watch', 'copy', 'blunder'].map(plan => evenings(p, { plan }, runs).clean); return { party: p.name, ...evenings(p, {}, runs), ask, watch, copy, blunder }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## It Would Be Rude to Say\n\nPer evening, ${runs} evenings each, asking some of the time and watching the rest. Clean is getting what they came for with nobody out of quiet. Well is getting what they came for. Then clean if they always ask, always watch, only copy, or just do as they like.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.thorns), f(t.stairs), pc(t.clean), pc(t.well), pc(t.ask), pc(t.watch), pc(t.copy), pc(t.blunder)]),
+      ['Party', 'Sessions', 'Thorns', 'Stairs', 'Clean', 'Well', 'Always ask', 'Always watch', 'Only copy', 'As they like']));
   },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);
