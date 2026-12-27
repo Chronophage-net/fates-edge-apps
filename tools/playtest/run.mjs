@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { homeward, homewards } from './lib/sidhi.mjs';
 import { circle, circles } from './lib/tulkani.mjs';
 import { ascent, ascents } from './lib/himadri.mjs';
 import { watch as vigil, watches as vigils } from './lib/pereshi.mjs';
@@ -59,6 +60,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- sidhi                six places in a boat, three beaches and a cutter, from one hand of four cards (--seed N tells one)
   npm run playtest -- tulkani              an old cord, a broken wheel and nine nights, from one hand of four cards (--seed N tells one)
   npm run playtest -- himadri              a climb, a closing pass and a voice that offers warmth, from one hand of four cards (--seed N tells one)
   npm run playtest -- pereshi              three nights, two flames and a guest who was sent, from one hand of four cards (--seed N tells one)
@@ -695,6 +697,19 @@ const commands = {
     console.log(`## The Oldest Cord\n\nPer visit, ${runs} visits each, always going out to the edge. The cord starts with 6 knots. Clean is all three strands tied, the visitor satisfied, and the cord no shorter than when they came. Well is the visitor satisfied. Then the cord, and how clean it is, if the judge always unties a knot instead, and if only a good teller ever goes.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.asked), f(t.tied), f(t.knots), pc(t.clean), pc(t.well), f(t.untied), pc(t.cordPays), pc(t.careful)]),
       ['Party', 'Sessions', 'Visits', 'Strands tied', 'Knots', 'Ends clean', 'Ends well', 'Knots, cord pays', 'Clean, cord pays', 'Clean, good tellers only']));
+    notes(parties);
+  },
+  sidhi() {
+    const parties = chosen('parties', o.party, ['lighthouse-boat', 'one-rope', 'even-scale', 'two-collars', 'dark-lantern', 'red-thread', 'three-knocks', 'the-quiet-house', 'green-cord', 'the-drove', 'empty-cushion', 'second-copy', 'lamp-readers', 'night-watch', 'monks', 'good-behavior', 'crossed-threads', 'fourth-guest', 'story-sellers', 'wind-riders', 'gatewrights', 'grayboars', 'long-stroke', 'four-candles']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; homeward(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const keep = homewards(p, { room: 'keep' }, runs); return { party: p.name, ...homewards(p, {}, runs), kept: keep.left, keep: keep.clean, bare: homewards(p, { room: 'bare' }, runs).clean }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Room in the Boat\n\nPer crossing, ${runs} crossings each, leaving a thing on the beach whenever somebody needs its place. Six people ask to come, and the cutter starts 3 lengths back. Clean is all of them home, and the cutter no nearer. Well is a safe landing. Then how many are left behind if the crew never gives a thing up, and how clean it is that way, or if they leave everything on the first beach.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.seen), f(t.used), f(t.ashore), f(t.gap), pc(t.clean), pc(t.well), f(t.kept), pc(t.keep), pc(t.bare)]),
+      ['Party', 'Sessions', 'Times seen', 'Things used', 'Left on beaches', 'Cutter', 'Ends clean', 'Ends well', 'People left, keeping things', 'Clean, keeping things', 'Clean, bare boat']));
     notes(parties);
   },
   narrate() {

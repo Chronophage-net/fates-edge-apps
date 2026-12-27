@@ -1,0 +1,12 @@
+{
+  "name": "The Lighthouse Boat",
+  "tier": "II",
+  "budget": 80,
+  "about": "A pilot, a boatwright, a keeper's daughter and a freedman who can talk to anybody. Made for the Sidhi.",
+  "characters": [
+    { "name": "Anat", "concept": "Pilot who works without lights", "attributes": { "body": 2, "wits": 4, "spirit": 2, "presence": 2 }, "skills": { "stealth": 3, "lore": 2, "athletics": 2 }, "talents": [], "weapon": "light", "armor": "light", "role": "support" },
+    { "name": "Zuriel", "concept": "Boatwright", "attributes": { "body": 4, "wits": 3, "spirit": 2, "presence": 1 }, "skills": { "athletics": 3, "craft": 3, "endurance": 1 }, "talents": [], "weapon": "medium", "armor": "light", "role": "support" },
+    { "name": "Hodaya", "concept": "Keeper's daughter, who writes the names", "attributes": { "body": 1, "wits": 3, "spirit": 4, "presence": 2 }, "skills": { "insight": 3, "lore": 2, "endurance": 2 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Mahir", "concept": "Freedman, with a seal and a great deal to say", "attributes": { "body": 2, "wits": 2, "spirit": 2, "presence": 4 }, "skills": { "sway": 3, "deception": 2, "insight": 1, "melee": 1 }, "talents": ["Silver Tongue"], "weapon": "medium", "armor": "light", "role": "support" }
+  ]
+}
