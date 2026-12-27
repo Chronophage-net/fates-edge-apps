@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { circle, circles } from '../tools/playtest/lib/tulkani.mjs';
 import { ascent, ascents } from '../tools/playtest/lib/himadri.mjs';
 import { watch as vigil, watches as vigils } from '../tools/playtest/lib/pereshi.mjs';
 import { walk as skulls, walks as skullNights } from '../tools/playtest/lib/ashaan.mjs';
@@ -518,6 +519,16 @@ test('Himadri: stay on one rope, and mind the voice', () => {
   assert.equal(ascents(party, { voice: 'always' }, 200).clean, 0);
   assert.ok(ascents(frail, {}, 800).well > ascents(frail, { voice: 'never' }, 800).well + 0.08, 'it does keep its word');
   assert.ok(ascents(monks, {}, 800).clean > ascents(load('parties', 'three-knocks'), {}, 800).clean + 0.3, 'the monks are home');
+});
+
+test('Tulkani: tell it something of your own', () => {
+  const party = load('parties', 'story-sellers'), clean = circles(party, {}, 800).clean;
+  assert.deepEqual(circle(party, {}, 5), circle(party, {}, 5));
+  const untie = circles(party, { answer: 'untie' }, 800);
+  assert.ok(clean > untie.clean + 0.4);
+  assert.ok(untie.well > 0.85, 'it still goes away satisfied');
+  assert.ok(circles(party, {}, 400).knots > 6 && untie.knots < 4, 'and the cord is what pays');
+  assert.ok(clean > circles(load('parties', 'gatewrights'), {}, 800).clean + 0.3, 'the storytellers are home');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
