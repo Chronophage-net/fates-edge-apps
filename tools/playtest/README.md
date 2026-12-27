@@ -257,3 +257,30 @@ node tools/playtest/regional-cover.mjs 300 '' '' immediate > consequences.jsonl
 ```
 
 The fourth argument selects the comparison baseline. The default `original` disables jobs. Use `immediate` to retain jobs and suppress later consequences only, equivalent to passing `{ followUp: false }` to one region. The after column always includes both. FollowUps and alarms are counts of resolved later events, attributed to the original helper. Do not infer a saved adventure from each event.
+
+### Martial encounters
+
+From tools/playtest run these commands.
+
+```sh
+node run.mjs narrate -p gatewrights -s knight --approach rough --drilled --screen
+node martial.mjs
+```
+
+- `--approach open|rough` puts melee strikers, rogues and protectors one band short of striking distance. Heavy weapons begin in reach and still need Set. Bows have a clear shot. Ordinary rough ground takes two Moves. The slow policy Defends on the first turn. Battlefield Footwork lets a character with Body 3+, Athletics 2+ and Melee or Ranged 2+ move in and act immediately. Moving spends the opportunity to Observe. This models a single approach. It does not track a map, flanking, blocked doors or hazards.
+- `--drilled` lets two or more guards or knights call one visible target in reach per exchange for a paid ordinary attack. Wounds, fatigue, light protection, weaving and loss of footing or weapon attract attention. Other attacks use normal selection.
+- `--screen` asks protectors to anticipate that choice and spend their Action on Protect. An interception consumes the screen. The normal Protect roll decides the counterattack.
+- In all modes a wizard without Battlemage spends an Action weaving before a strike. A Battlemage can strike immediately. This is a timing model for the wizard role, without automatic interruption on a hit.
+
+The benchmark uses Kwame, Yesk, Ilse and Maud with seeds 1–1000 per row. Ordinary, drilled and screen add tactics in sequence. Open, slow and trained use both tactics and vary the approach. Slow disables Footwork. Trip adds repeated Trip attempts by Yesk against tough foes. Sword and swordSlow swap his heavy weapon for a medium weapon, with and without Footwork for the whole party. Fall means at least one party member fell. Calls and Trips are means per fight. The final table samples 10,000 first rolls per cell using illustrative attribute and skill progressions. It excludes resources, armor, Observe and talent bonuses. These are accuracy checks only.
+
+### What trained opponents spend for
+
+Run `node tactics.mjs` for paired comparisons or `node run.mjs narrate -p gatewrights -s lance-road` for one example. Both new scenarios enable drilled tactics. Existing scenes accept `--drilled` for comparison.
+
+- In `watch-gate`, one Hold the Line payment covers visible attempts to cross that guard's lane in the exchange. A stopped melee fighter can still strike the guard. Patrol Training discounts spotting at this watched gate. Outnumbered guards ring an accessible bell for 1 SB per tick. Four ticks bring two guards. Set `bell: false` to model a cut rope.
+- In `lance-road`, a bow user starts at Far while companions hold the front. The mounted knight saves 3 SB for a clear lane, announces the target, and commits to the approach. At the end of the following exchange, resolve the warning without another payment. The target normally Defends. Compare `chargeResponse: 'ignore'`, nearby `cover: true` at the cost of the shot, or `lane: false` from the outset. The scene provides one approach from Far.
+- Along the road, outnumbered bandits check Cowardly. Two can Pile On an unscreened opponent. A leader can spend 1 SB for grit and 2 for a sword cut against a defending target. The grit affects one defense die. Rally can bring a fleeing bandit back.
+- These are policies for particular situations. They grant no new spending limits. The simulations use abstract distance, a shared GM budget and combat outcomes. Arrest via Grapple, the terms of a duel, safe passage, withdrawal with loot and the Varkh squad remain table adjudications. A far target is approximated by weapon type. The model does not track each soldier's position.
+
+The tactics CSV uses 1,000 seeds per row. Success and Fall are fractions. The remaining numeric columns are mean uses per fight, including the number of times the reserve arrived. A warned rider can be defeated before impact.

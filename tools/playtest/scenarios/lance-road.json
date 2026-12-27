@@ -1,0 +1,8 @@
+{
+  "name": "The escort on the causeway",
+  "about": "A mounted knight can charge down a clear lane toward a bow user at Far. The escort will accept a witnessed duel.",
+  "foes": { "knight": 1, "guard": 2 },
+  "mounted": true,
+  "lane": true,
+  "drilled": true
+}

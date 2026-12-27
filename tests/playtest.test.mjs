@@ -645,3 +645,143 @@ test('a witness can establish facts but cannot settle legal precedent', () => {
   assert.equal(trial.followUps, 0);
   assert.equal(trial.stones, suit(p, { followUp: false }, 6).stones);
 });
+
+import { crossing as moveCost, exposed } from '../tools/playtest/lib/footwork.mjs';
+
+test('Footwork preserves one Action on rough ground, never opens blocked routes', () => {
+  const archer = { body: 3, skills: { athletics: 2, ranged: 2 } };
+  assert.equal(moveCost(archer, 'rough'), 1);
+  assert.equal(moveCost(archer, 'blocked'), Infinity);
+  assert.equal(moveCost({ ...archer, body: 2 }, 'rough'), 2);
+  assert.equal(moveCost({ body: 3, skills: { athletics: 3 } }, 'rough'), 2);
+  for (const athletics of [1, 2]) {
+    const f = new Fight(muster(load('parties', 'gatewrights')), load('scenarios', 'guards'), { approach: 'rough' });
+    const p = f.party[0];
+    p.role = 'striker';
+    p.skills.athletics = athletics;
+    let swings = 0;
+    f.swing = () => swings++;
+    f.turn(p);
+    assert.equal(swings, athletics - 1);
+    if (athletics === 1) f.turn(p);
+    assert.equal(swings, 1);
+    assert.equal(p.moved, true);
+  }
+});
+
+test('Ordinary wizard weaves before striking, Battlemage can strike immediately', () => {
+  for (const fast of [false, true]) {
+    const f = new Fight(muster(load('parties', 'four-candles')), load('scenarios', 'guards'));
+    const p = f.party[1];
+    if (!fast) p.talents.delete('Battlemage');
+    f.play_wizard(p);
+    assert.equal(p.weaving, !fast);
+    if (!fast) f.play_wizard(p);
+    assert.equal(p.weaving, false);
+  }
+});
+
+test('Drilled soldiers pay for a called attack and consume the screen once', () => {
+  seed(42);
+  const f = new Fight(muster(load('parties', 'gatewrights')), load('scenarios', 'guards'), { drilled: true, screen: true, storyBeats: 6 });
+  f.exchange = 1;
+  const [guard, away, hidden, ally] = f.party;
+  away.away = true;
+  hidden.hidden = true;
+  hidden.harm = away.harm = 2;
+  ally.weaving = true;
+  assert.equal(exposed(f.up), ally);
+  f.play_protector(guard);
+  assert.equal(guard.guarding, ally);
+  const before = f.sb;
+  const strike = f.strike.bind(f);
+  f.strike = (enemy, ...args) => {
+    assert.equal(f.sb, before - enemy.attack.cost);
+    return strike(enemy, ...args);
+  };
+  assert.ok(f.ordinaryAttack(f.standing));
+  assert.equal(f.calledAt, 1);
+  assert.equal(guard.guarding, null);
+});
+
+test('A barred gate costs once per exchange and a silenced bell cannot summon help', () => {
+  const f = new Fight(muster(load('parties','gatewrights')), load('scenarios','watch-gate'), { storyBeats: 10 });
+  f.exchange = 1;
+  f.answer = () => 'partial';
+  const p = f.party[0];
+  assert.equal(f.passGate(p), true);
+  assert.equal(p.fatigue, 1);
+  assert.equal(f.passGate(f.party[1]), true);
+  assert.equal(f.sb, 9);
+  f.o.bell = false;
+  assert.equal(f.martialSpend(f.standing), false);
+  f.o.bell = true;
+  for (const q of f.up) q.used.crossed = true;
+  for (let tick = 0; tick < 4; tick++) assert.ok(f.martialSpend(f.standing));
+  assert.equal(f.martialSpend(f.standing), false);
+  assert.equal(f.sb, 5);
+  assert.equal(f.standing.length, 4);
+});
+
+test('A rider saves three beats, warns once and loses the charge if the lane closes', () => {
+  for (const open of [false, true]) {
+    const f = new Fight(muster(load('parties','gatewrights')), load('scenarios','lance-road'), { storyBeats: 2 });
+    f.exchange = 1;
+    f.gmSpends();
+    assert.equal(f.sb, 2);
+    f.sb++;
+    f.gmSpends();
+    assert.equal(f.sb, 0);
+    assert.equal(f.stats.uses['GM Lance Charge'], 1);
+    let harm = 0;
+    f.strike = (rider, target, n) => { harm += n; };
+    f.rolled = 10;
+    f.endExchange();
+    assert.equal(harm, 0);
+    f.exchange++;
+    f.o.lane = open;
+    f.endExchange();
+    assert.equal(harm, open ? 4 : 0);
+    assert.equal(f.stats.spent, 3);
+  }
+});
+
+test('Dirty Fighting pays for grit and sword and reduces the defense pool by one', () => {
+  const f = new Fight(muster(load('parties','gatewrights')), load('scenarios','bandits'), { drilled: true, storyBeats: 3 });
+  f.exchange = 1;
+  const p = f.party[0];
+  assert.equal(f.martialSpend(f.standing), false);
+  p.stance = 'defend';
+  const pools = [];
+  f.test = (_, pool) => { pools.push(pool); return { outcome: 'hit' }; };
+  assert.ok(f.martialSpend(f.standing));
+  f.strike(f.foes[0], p, 3, 'attacks');
+  assert.equal(pools[0], pools[1] - 1);
+  assert.equal(f.sb, 0);
+});
+
+test('A warned bow user can give up a shot to Defend or break the lane', () => {
+  for (const cover of [false, true]) {
+    const f = new Fight(muster(load('parties','gatewrights')), load('scenarios','lance-road'), { storyBeats: 3, cover });
+    f.exchange = 1;
+    f.gmSpends();
+    f.exchange++;
+    const archer = f.party.find(p => p.weapon === 'bow');
+    f.turn(archer);
+    assert.equal(archer.stance, 'defend');
+    assert.equal(archer.away, cover);
+    assert.equal(f.stats.damage[archer.name], undefined);
+  }
+});
+
+test('Bandits cannot buy courage twice or use Pile On with only one fighter', () => {
+  const f = new Fight(muster(load('parties','gatewrights')), load('scenarios','roadside'), { storyBeats: 1, drilled: true, scale: false });
+  f.checkNumbers();
+  assert.equal(f.standing.length, 1);
+  f.sb = 2;
+  f.checkNumbers();
+  assert.equal(f.sb, 2);
+  assert.equal(f.standing[0].steeled, true);
+  f.o.gm.control = 0;
+  assert.equal(f.specialMove(f.standing), false);
+});
