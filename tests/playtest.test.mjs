@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { climb, climbs } from '../tools/playtest/lib/taharka.mjs';
 import { well, wells } from '../tools/playtest/lib/fhara.mjs';
 import { run as lights, runs as lightRuns } from '../tools/playtest/lib/kahfagia.mjs';
 import { wake, wakes } from '../tools/playtest/lib/theona.mjs';
@@ -472,6 +473,17 @@ test('Fhara: watch the guest before you pour the third cup', () => {
   const without = structuredClone(party);
   without.characters[2] = { ...structuredClone(camels), name: 'Another' };
   assert.ok(clean > wells(without, {}, 1000).clean + 0.03, 'the reader matters');
+});
+
+test('Taharka: ask how the founder came before you ask the house', () => {
+  const party = load('parties', 'fourth-guest');
+  assert.deepEqual(climb(party, {}, 9), climb(party, {}, 9));
+  const all = climbs(party, {}, 1000);
+  assert.ok(all.clean > climbs(party, { ask: false }, 1000).clean + 0.1);
+  assert.ok(all.clean > climbs(party, { horse: false }, 1000).clean + 0.3);
+  assert.ok(all.clean > climbs(party, { way: 'guest' }, 1000).clean + 0.2, 'one house as family is no shame');
+  assert.equal(climbs(party, { way: 'family' }, 200).clean, 0);
+  assert.ok(all.clean > climbs(load('parties', 'gatewrights'), {}, 500).clean + 0.3, 'mules alone will not do it');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

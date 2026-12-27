@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- taharka                    # a guest, three old houses and a monsoon
 npm run playtest -- fhara                      # eight cups, three guests, three pots
 npm run playtest -- kahfagia                   # one ship, three moved lights
 npm run playtest -- theona                     # three nights of a wake
@@ -166,6 +167,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Fhara
 
 `fhara` plays the Worldbook's *Three Cups*: one well, three guests, and three pots of coffee. It compares `empty-cushion` with other parties, and pouring the third cup with stopping at two or trusting to luck. `--seed 4` tells one. A quarrel at the well, and what an offended neighbor does about it, aren't simulated.
+
+## Taharka
+
+`taharka` plays the Worldbook's *The Fourth Guest*: a climb from the wharf to the Council before the wind turns. It compares `fourth-guest` with other parties, and coming to an old house as a guest with coming in as family. `--seed 3` tells one. What the guest believes, and the homeland's delegation, aren't simulated.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 
