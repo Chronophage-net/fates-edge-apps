@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { monsoon, monsoons } from '../tools/playtest/lib/brass.mjs';
 import { homeward, homewards } from '../tools/playtest/lib/sidhi.mjs';
 import { circle, circles } from '../tools/playtest/lib/tulkani.mjs';
 import { ascent, ascents } from '../tools/playtest/lib/himadri.mjs';
@@ -540,6 +541,15 @@ test('Sidhi: make room in the boat', () => {
   assert.ok(run.clean > keep.clean + 0.4);
   assert.ok(run.clean > homewards(party, { room: 'bare' }, 800).clean + 0.2, 'and the things were useful');
   assert.ok(run.clean > homewards(load('parties', 'long-stroke'), {}, 800).clean + 0.15, 'the sailors are home');
+});
+
+test('Brass Coast: say it was you', () => {
+  const party = load('parties', 'four-umbrellas'), run = monsoons(party, {}, 800);
+  assert.deepEqual(monsoon(party, {}, 6), monsoon(party, {}, 6));
+  const ride = monsoons(party, { blame: 'none' }, 800), pass = monsoons(party, { blame: 'pass' }, 800);
+  assert.ok(run.clean > ride.clean + 0.25);
+  assert.ok(pass.well > 0.85 && pass.clean < 0.3, 'blaming somebody else works, and somebody else gets the blame');
+  assert.ok(run.clean > monsoons(load('parties', 'monks'), {}, 800).clean + 0.15, 'mixed parties are home');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
