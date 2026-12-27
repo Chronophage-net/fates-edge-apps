@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { walk as skulls, walks as skullNights } from './lib/ashaan.mjs';
 import { climb, climbs } from './lib/taharka.mjs';
 import { well, wells } from './lib/fhara.mjs';
 import { run as lights, runs as lightRuns } from './lib/kahfagia.mjs';
@@ -55,6 +56,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- ashaan               a struck name, two doors and a barge, from one hand of four cards (--seed N tells one)
   npm run playtest -- taharka              a guest, three old houses and a monsoon, from one hand of four cards (--seed N tells one)
   npm run playtest -- fhara                eight cups of water, three guests and three pots of coffee, from one hand of four cards (--seed N tells one)
   npm run playtest -- kahfagia             a ship coming in dark past three moved lights, from one hand of four cards (--seed N tells one)
@@ -635,6 +637,19 @@ const commands = {
     console.log(`## The Fourth Guest\n\nPer climb, ${runs} climbs each, coming in as family at one house at most. Clean is all three houses speaking, at least two things kept, and the ship not gone. Whole is that with all three things kept. Then always as a guest, always as family, never asking about the founders, and never answering a horse.\n`);
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.days), f(t.speak), f(t.taken), pc(t.gone), pc(t.clean), pc(t.whole), pc(t.well), pc(t.guest), pc(t.family), pc(t.unasked), pc(t.unridden)]),
       ['Party', 'Sessions', 'Days left', 'Houses', 'Given up', 'Ship gone', 'Ends clean', 'Whole', 'Ends well', 'Clean, always a guest', 'Clean, always family', 'Clean, not asking', 'Clean, no horses']));
+    notes(parties);
+  },
+  ashaan() {
+    const parties = chosen('parties', o.party, ['three-knocks', 'crossed-threads', 'dark-lantern', 'red-thread', 'even-scale', 'fourth-guest', 'good-behavior', 'green-cord', 'lamp-readers', 'empty-cushion', 'the-drove', 'the-quiet-house', 'second-copy', 'two-collars', 'gatewrights', 'monks', 'four-candles', 'long-stroke', 'wind-riders', 'grayboars']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; skulls(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => ({ party: p.name, ...skullNights(p, {}, runs), out: skullNights(p, { way: 'out' }, runs).clean, knock: skullNights(p, { way: 'knock' }, runs).clean, unseen: skullNights(p, { seam: false }, runs).clean }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## The Night of the Skulls\n\nPer night, ${runs} nights each, knocking when the Attention stands at 3 or more. Clean is the barge away and nobody struck. Unknown is that with no door ever opened. Then always staying out, always knocking while there are doors, and never looking for the one in the Hand who is still a person.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.fights), f(t.opened), f(t.struck), pc(t.clean), pc(t.unknown), pc(t.well), pc(t.out), pc(t.knock), pc(t.unseen)]),
+      ['Party', 'Sessions', 'Fights', 'Doors', 'Struck', 'Ends clean', 'Unknown', 'Ends well', 'Clean, staying out', 'Clean, always knocking', 'Clean, trusting nobody']));
     notes(parties);
   },
   narrate() {

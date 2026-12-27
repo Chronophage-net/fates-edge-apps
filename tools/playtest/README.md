@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- ashaan                     # a struck name, two doors and a barge
 npm run playtest -- taharka                    # a guest, three old houses and a monsoon
 npm run playtest -- fhara                      # eight cups, three guests, three pots
 npm run playtest -- kahfagia                   # one ship, three moved lights
@@ -171,6 +172,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 ## Taharka
 
 `taharka` plays the Worldbook's *The Fourth Guest*: a climb from the wharf to the Council before the wind turns. It compares `fourth-guest` with other parties, and coming to an old house as a guest with coming in as family. `--seed 3` tells one. What the guest believes, and the homeland's delegation, aren't simulated.
+
+## Ashaan
+
+`ashaan` plays the Worldbook's *The Night of the Skulls*: a walk across the city with somebody who was struck from the rolls that morning. It compares `three-knocks` with other parties, and knocking at a door with staying out in the street. `--seed 14` tells one. Offering a Sister a name of your own isn't simulated.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 

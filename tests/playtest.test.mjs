@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { walk as skulls, walks as skullNights } from '../tools/playtest/lib/ashaan.mjs';
 import { climb, climbs } from '../tools/playtest/lib/taharka.mjs';
 import { well, wells } from '../tools/playtest/lib/fhara.mjs';
 import { run as lights, runs as lightRuns } from '../tools/playtest/lib/kahfagia.mjs';
@@ -484,6 +485,16 @@ test('Taharka: ask how the founder came before you ask the house', () => {
   assert.ok(all.clean > climbs(party, { way: 'guest' }, 1000).clean + 0.2, 'one house as family is no shame');
   assert.equal(climbs(party, { way: 'family' }, 200).clean, 0);
   assert.ok(all.clean > climbs(load('parties', 'gatewrights'), {}, 500).clean + 0.3, 'mules alone will not do it');
+});
+
+test('Ashaan: knock when you must, and stay out when you can', () => {
+  const party = load('parties', 'three-knocks');
+  assert.deepEqual(skulls(party, {}, 9), skulls(party, {}, 9));
+  const clean = skullNights(party, {}, 1500).clean;
+  assert.ok(clean > skullNights(party, { way: 'out' }, 1500).clean + 0.07);
+  assert.ok(clean > skullNights(party, { way: 'knock' }, 1500).clean + 0.05);
+  assert.ok(clean > skullNights(party, { seam: false }, 800).clean + 0.15, 'the Hand is human');
+  assert.ok(clean > skullNights(load('parties', 'grayboars'), {}, 800).clean + 0.25, 'nobody muscles their way across');
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {

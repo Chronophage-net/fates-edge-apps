@@ -1,0 +1,12 @@
+{
+  "name": "Three Knocks",
+  "tier": "II",
+  "budget": 80,
+  "about": "A cellar-runner, a washerwoman nobody sees, a bribed scribe and a boatman. Made for Ashaan.",
+  "characters": [
+    { "name": "Iman", "concept": "Cellar-runner", "attributes": { "body": 2, "wits": 4, "spirit": 2, "presence": 2 }, "skills": { "stealth": 3, "insight": 2, "athletics": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "rogue" },
+    { "name": "Neferet", "concept": "Washerwoman nobody looks at", "attributes": { "body": 1, "wits": 4, "spirit": 3, "presence": 2 }, "skills": { "craft": 3, "stealth": 2, "deception": 1 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Dawud", "concept": "Scribe who used to work for the scrolls", "attributes": { "body": 1, "wits": 3, "spirit": 2, "presence": 4 }, "skills": { "insight": 3, "deception": 2, "sway": 1, "lore": 1 }, "talents": [], "weapon": "none", "armor": "none", "role": "rogue" },
+    { "name": "Seti", "concept": "Boatman on the grain barges", "attributes": { "body": 4, "wits": 2, "spirit": 2, "presence": 3 }, "skills": { "endurance": 2, "deception": 2, "stealth": 1, "melee": 2 }, "talents": ["Iron Skin"], "weapon": "medium", "armor": "light", "role": "protector" }
+  ]
+}
