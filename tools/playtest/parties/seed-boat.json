@@ -1,0 +1,12 @@
+{
+  "name": "The Seed Boat",
+  "tier": "II",
+  "budget": 80,
+  "about": "A spirit-medium, a rice farmer, a lapsed astrologer and a bell-ringer's sister. Made for Ayokha.",
+  "characters": [
+    { "name": "Thiri", "concept": "Spirit-medium with a bowl of water", "attributes": { "body": 1, "wits": 3, "spirit": 4, "presence": 2 }, "skills": { "insight": 3, "lore": 3 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Sophal", "concept": "Rice farmer, thirty seasons", "attributes": { "body": 4, "wits": 3, "spirit": 2, "presence": 1 }, "skills": { "endurance": 3, "craft": 3, "insight": 1 }, "talents": [], "weapon": "medium", "armor": "light", "role": "support" },
+    { "name": "Visna", "concept": "Left the observatory, kept the notes", "attributes": { "body": 1, "wits": 4, "spirit": 2, "presence": 3 }, "skills": { "lore": 3, "insight": 2, "sway": 2 }, "talents": [], "weapon": "none", "armor": "none", "role": "support" },
+    { "name": "Nwe", "concept": "Bell-ringer's sister, never late", "attributes": { "body": 3, "wits": 3, "spirit": 2, "presence": 2 }, "skills": { "athletics": 3, "insight": 3, "endurance": 1 }, "talents": [], "weapon": "light", "armor": "light", "role": "support" }
+  ]
+}

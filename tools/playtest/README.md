@@ -19,6 +19,7 @@ npm run playtest -- silkstrand                 # three nights and a bridge
 npm run playtest -- ykrul                      # a long ride with someone behind you
 npm run playtest -- thepyrgos                  # an argument on three landings
 npm run playtest -- aelaerem                   # supper, three days and the hill
+npm run playtest -- ayokha                     # eight baskets of seed, and a late monsoon
 npm run playtest -- dhahara                    # eight kings, one road, two helpful neighbors
 npm run playtest -- brass                      # three tempers, and the days before the rain
 npm run playtest -- sidhi                      # six places in a boat, and three beaches
@@ -198,6 +199,8 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 `brass` plays the Worldbook's *Before the Rain*: keeping three powers off each other's throats until the monsoon. It compares `four-umbrellas` with other parties, and owning up with letting it ride or blaming somebody else. `--seed 6` tells one. What happens after the rain to whoever owned up isn't simulated.
 
 `dhahara` plays the Worldbook's *Eight Kings on One Road*: getting the Nine Kingdoms' courts to one well, together. It compares `advance-party` with other parties, and hearing a slighted king out with promising him something or letting him sulk. `--seed 5` tells one. What the promises were, and what breaking them costs, is the table's.
+
+`ayokha` plays the Worldbook's *Eight Baskets of Seed*: deciding which night to believe it'll rain. It compares `seed-boat` with other parties, and reading the sky with following the palace's date or waiting until it's wet. `--seed 5` tells one.
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 
