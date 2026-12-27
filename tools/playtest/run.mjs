@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { contest, contests } from './lib/nihori.mjs';
 import { sowing, sowings } from './lib/ayokha.mjs';
 import { procession, processions } from './lib/dhahara.mjs';
 import { monsoon, monsoons } from './lib/brass.mjs';
@@ -63,6 +64,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- nihori               a quarrel over three bells, and a storm offshore, from one hand of four cards (--seed N tells one)
   npm run playtest -- ayokha               eight baskets of seed and a late monsoon, from one hand of four cards (--seed N tells one)
   npm run playtest -- dhahara              eight kings on one road, and two helpful neighbors, from one hand of four cards (--seed N tells one)
   npm run playtest -- brass                three tempers and the days before the rain, from one hand of four cards (--seed N tells one)
@@ -756,6 +758,18 @@ const commands = {
     console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.signs), f(t.knew), f(t.stolen), f(t.good), pc(t.clean), pc(t.well), pc(t.palace), pc(t.late), f(t.half)]),
       ['Party', 'Sessions', 'Signs', 'Nights they knew', 'Baskets lost', 'Good', 'Ends clean', 'Ends well', 'Clean, palace date', 'Clean, wait for it', 'Good, wait for it']));
     notes(parties);
+  },
+  nihori() {
+    const parties = chosen('parties', o.party, ['seconds', 'the-quiet-house', 'empty-cushion', 'the-drove', 'red-thread', 'dark-lantern', 'even-scale', 'good-behavior', 'lighthouse-boat', 'crossed-threads', 'lamp-readers', 'fourth-guest', 'second-copy', 'seed-boat', 'four-umbrellas', 'advance-party', 'two-collars', 'story-sellers', 'night-watch', 'three-knocks', 'green-cord', 'four-candles', 'gatewrights', 'long-stroke', 'grayboars', 'wind-riders', 'one-rope', 'monks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; contest(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => ({ party: p.name, ...contests(p, {}, runs), first: contests(p, { call: 'first' }, runs).clean, last: contests(p, { call: 'last' }, runs).clean, draw: contests(p, { rough: true }, runs).well }));
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## Who Calls the End\n\nPer quarrel, ${runs} quarrels each, calling the end once the sky's clear. Clean is a good ending with a clear sky. Well is a good ending with the storm still offshore. Then how clean it is if they always stop at the first bell, or always go to the third, and how often it goes well if somebody just draws.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.bells), pc(t.ashore), pc(t.clean), pc(t.well), pc(t.first), pc(t.last), pc(t.draw)]),
+      ['Party', 'Sessions', 'Bells', 'Storm ashore', 'Clean', 'Well', 'Clean, first bell', 'Clean, third bell', 'Well, just draws']));
   },
   narrate() {
     const [party] = chosen('parties', o.party, ['gatewrights']);

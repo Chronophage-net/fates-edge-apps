@@ -17,6 +17,7 @@ import { affair, affairs } from '../tools/playtest/lib/silkstrand.mjs';
 import { ridden, rides } from '../tools/playtest/lib/ykrul.mjs';
 import { proof, proofs } from '../tools/playtest/lib/thepyrgos.mjs';
 import { visit, visits } from '../tools/playtest/lib/aelaerem.mjs';
+import { contest, contests } from '../tools/playtest/lib/nihori.mjs';
 import { sowing, sowings } from '../tools/playtest/lib/ayokha.mjs';
 import { procession, processions } from '../tools/playtest/lib/dhahara.mjs';
 import { monsoon, monsoons } from '../tools/playtest/lib/brass.mjs';
@@ -570,6 +571,15 @@ test('Ayokha: look at the sky', () => {
   assert.ok(run.clean > palace.clean + 0.3 && run.clean > wait.clean + 0.3);
   assert.ok(wait.well > 0.9 && wait.good > 3.5, 'waiting is safe, and it is about half a harvest');
   assert.ok(run.clean > sowings(load('parties', 'gatewrights'), {}, 800).clean + 0.1, 'people who notice things are home');
+});
+
+test('Nihori: the storm can be turned, and knowing when to stop helps', () => {
+  const party = load('parties', 'seconds'), run = contests(party, {}, 800);
+  assert.deepEqual(contest(party, {}, 5), contest(party, {}, 5));
+  assert.ok(run.ashore > 0.2 && run.ashore < 0.7, 'it matters, and it is not certain');
+  assert.ok(run.clean > contests(party, { call: 'first' }, 800).clean + 0.05 && run.clean > contests(party, { call: 'last' }, 800).clean + 0.3);
+  assert.equal(contests(party, { rough: true }, 800).clean, 0);
+  assert.ok(run.clean > contests(load('parties', 'monks'), {}, 800).clean + 0.05);
 });
 
 test('a delve: the lamp matters, and spare oil helps', () => {
