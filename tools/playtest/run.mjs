@@ -19,6 +19,7 @@ import { ridden, rides } from './lib/ykrul.mjs';
 import { proof, proofs } from './lib/thepyrgos.mjs';
 import { visit, visits } from './lib/aelaerem.mjs';
 import { figure, figures } from './lib/oshiira.mjs';
+import { ascent, ascents } from './lib/himadri.mjs';
 import { watch as vigil, watches as vigils } from './lib/pereshi.mjs';
 import { walk as skulls, walks as skullNights } from './lib/ashaan.mjs';
 import { climb, climbs } from './lib/taharka.mjs';
@@ -57,6 +58,7 @@ const HELP = `Fate's Edge playtest suite
   npm run playtest -- ykrul                a long ride with someone behind you, from one hand of four cards (--seed N tells one)
   npm run playtest -- thepyrgos            an argument on three landings, from one hand of four cards (--seed N tells one)
   npm run playtest -- aelaerem             supper, three days and the hill, from one hand of four cards (--seed N tells one)
+  npm run playtest -- himadri              a climb, a closing pass and a voice that offers warmth, from one hand of four cards (--seed N tells one)
   npm run playtest -- pereshi              three nights, two flames and a guest who was sent, from one hand of four cards (--seed N tells one)
   npm run playtest -- ashaan               a struck name, two doors and a barge, from one hand of four cards (--seed N tells one)
   npm run playtest -- taharka              a guest, three old houses and a monsoon, from one hand of four cards (--seed N tells one)
@@ -665,6 +667,19 @@ const commands = {
     console.log(`## Two Bowls\n\nPer watch, ${runs} watches each, keeping to the flame that suits them. Clean is everything in one bowl, three answers, and a fire that never burned lower. Then keeping to the first flame, keeping to the second, doing whatever is easiest, and keeping to the first without ever listening to anybody.\n`);
     console.log(table(rows.map(t => [t.party, t.liars ? 'second' : 'first', f(t.sessions), f(t.told), f(t.lower), f(t.answers), pc(t.clean), pc(t.well), pc(t.one), pc(t.two), pc(t.mixed.clean), pc(t.deaf)]),
       ['Party', 'Flame', 'Sessions', 'Told', 'Burned lower', 'Answers', 'Ends clean', 'Ends well', 'Clean, first', 'Clean, second', 'Clean, easiest', 'Clean, not listening']));
+    notes(parties);
+  },
+  himadri() {
+    const parties = chosen('parties', o.party, ['one-rope', 'monks', 'the-drove', 'wind-riders', 'long-stroke', 'two-collars', 'the-quiet-house', 'second-copy', 'green-cord', 'empty-cushion', 'gatewrights', 'night-watch', 'dark-lantern', 'red-thread', 'fourth-guest', 'good-behavior', 'grayboars', 'even-scale', 'crossed-threads', 'four-candles', 'lamp-readers', 'three-knocks']);
+    tailor(parties);
+    if (o.seed !== undefined) { const log = []; ascent(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
+    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const rows = parties.map(p => { const never = ascents(p, { voice: 'never' }, runs); return { party: p.name, ...ascents(p, {}, runs), never: never.clean, arrive: never.well, always: ascents(p, { voice: 'always' }, runs).well, unroped: ascents(p, { rope: false }, runs).clean, unrested: ascents(p, { camp: false }, runs).clean }; });
+    if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+    if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+    console.log(`## A Promise of Warmth\n\nPer climb, ${runs} climbs each, saying yes to the voice only when somebody has nothing left. Clean is the relief delivered, nothing taken, and everybody warm enough to walk down. Well is the relief delivered. Then how often they get there if they never say yes, and if they always do, and how clean it is if nobody takes the cold for anybody else, or if they never stop.\n`);
+    console.log(table(rows.map(t => [t.party, f(t.sessions), f(t.lost), f(t.shared), f(t.left), f(t.taken), pc(t.clean), pc(t.well), pc(t.arrive), pc(t.always), pc(t.unroped), pc(t.unrested)]),
+      ['Party', 'Sessions', 'Warmth lost', 'Taken for others', 'Left', 'Said yes', 'Ends clean', 'Ends well', 'Well, never yes', 'Well, always yes', 'Clean, unroped', 'Clean, no rest']));
     notes(parties);
   },
   narrate() {
