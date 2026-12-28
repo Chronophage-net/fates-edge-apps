@@ -622,9 +622,9 @@ export class Fight {
     const { sing } = p.tactics;
     if (sing && want && p.songs[want] && (worst < 2 || (sing === 'careful' && p.corruption + 1 >= Math.max(3, p.spirit)))) want = null;
     if (want) {
-      if (p.songs[want]) { // repeating a Song marks Corruption
+      if (p.songs[want]) { // singing a ticked Song marks Corruption
         p.corruption++;
-        if (p.corruption >= Math.max(3, p.spirit)) { p.corruption = Math.floor((p.tier - 1) / 2); this.count('Bloom'); this.say(` ${p.name} Blooms.`); }
+        if (p.corruption >= Math.max(3, p.spirit)) { p.corruption = Math.max(0, Math.min(Math.floor((p.tier - 1) / 2), Math.max(3, p.spirit) - 3)); this.count('Bloom'); this.say(` ${p.name} Blooms.`); }
       }
       p.songs[want] = true;
       p.song = want;

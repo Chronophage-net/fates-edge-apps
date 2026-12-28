@@ -382,12 +382,12 @@ function addCantorPage(doc, c, meta) {
     labeledLine(doc, 'Floor / blooms', `${text(c.corruptionTier, 0)} / ${text(c.bloomCount, 0)}`, b.x, b.y + 25, b.width, { labelWidth: 72 });
     ['Last Patron voiced', 'Boon gained', 'Burden carried', 'Permanent mark'].forEach((label, i) => labeledLine(doc, label, '', b.x, b.y + 47 + i * 19, b.width, { labelWidth: 92 }));
     table(doc, 292, 122, 470, [
-        { label: 'Song', width: 115 }, { label: 'Patron / source', width: 105 }, { label: 'DV', width: 34 }, { label: 'Effect / refrain / visible sign' }
-    ], rows(c.repertoire, item => [itemName(item), displayName(item?.patron), text(item?.dv), itemDetail(item)], 7).slice(0, 8), { rowHeight: 28 });
+        { label: 'Sung', width: 26 }, { label: 'Song', width: 105 }, { label: 'Patron / source', width: 95 }, { label: 'DV', width: 34 }, { label: 'Effect / refrain / visible sign' }
+    ], rows(c.repertoire, item => ['', itemName(item), displayName(item?.patron), text(item?.dv), itemDetail(item)], 7).slice(0, 8), { rowHeight: 28 });
     table(doc, 30, 399, 250, [{ label: 'Resonant rites' }], rows(c.resonantRites, item => [itemName(item)], 2).slice(0, 3), { rowHeight: 19 });
     let q = box(doc, 'Quick rule', 292, 370, 470, 91);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...COLORS.ink);
-    doc.text(truncate(doc, 'Begin a Song as an action; it resolves at the start of your next turn. Push It to resolve immediately, mark 1 Fatigue, and advance Corruption. When Corruption fills, the last Patron sung through leaves both a boon and a burden.', q.width, 5), q.x, q.y);
+    doc.text(truncate(doc, 'Begin a Song as an action; it resolves at the start of your next turn. Push It to resolve immediately, mark 1 Fatigue, and advance Corruption. Tick a Song when you sing it; singing a ticked Song marks 1 Corruption, even on a Miss. Clear the ticks at scene end. When Corruption fills, the last Patron sung through leaves both a boon and a burden.', q.width, 5), q.x, q.y);
     addPracticeTalents(doc, c, 30, 472, 732, 3);
 }
 

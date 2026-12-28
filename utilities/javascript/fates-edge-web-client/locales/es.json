@@ -2458,6 +2458,8 @@
     "spellcraft.components.cantor.refresh": "🔄 Actualizar",
     "spellcraft.components.cantor.reloadingPatronDataFromDisk": "🔄 Recargar los datos de los clientes del disco …",
     "spellcraft.components.cantor.reloadsPatronDataFromDiskBypassingAny": "Recarga los datos del patrón del disco, bypassing any cached copy",
+    "spellcraft.components.cantor.repeatedRefrainHint": "☑ Estribillo repetido: cada Canción se marca al cantarla. Cantar una Canción marcada suma 1 de Corrupción. Las marcas se borran al final de la escena.",
+    "spellcraft.components.cantor.songTicked": "☑ Cantada en esta escena: repetirla marca 1 de Corrupción",
     "spellcraft.components.cantor.reset": "✕ resetear",
     "spellcraft.components.cantor.resetCorruptionResonantRitesAndBloomCount": "¿Reiniciar la corrupción, los ritos resonantes y Bloom cuentan?",
     "spellcraft.components.cantor.resonantRite": "🔮 Rito resonante",

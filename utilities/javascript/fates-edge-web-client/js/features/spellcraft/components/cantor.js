@@ -52,7 +52,7 @@ import { getState, saveState } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
 import { performRoll } from '@core/dice.js';
 import { xpAvailable, spendXp } from '../path-requirements.js';
-import { songDv, songPool, noteSong, bloomReset, corruptionSize, markCorruption } from '../cantor-rules.js';
+import { songDv, songPool, noteSong, isTicked, bloomReset, corruptionSize, markCorruption } from '../cantor-rules.js';
 import { castingOdds } from '../casting.js';
 import patrons from '@features/patrons/index.js';
 import { THIS, callArgs } from '@core/inline-actions.js';
@@ -688,6 +688,7 @@ export async function renderCantor(el) {
                     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;font-size:0.6rem;color:var(--text3);border-top:1px solid var(--border);padding-top:0.15rem;">
                         <span><strong>Inspire Chorus (included in Cantor’s Path).</strong> Once per scene, when you begin a Song, you may improve the Position of all allies within Near by one step for one exchange, up to Controlled. The benefit starts immediately, even if the Song later fails. Multiple uses of Inspire Chorus never stack.</span>
                         <span>💡 <strong>Push It:</strong> Resolves now instead of next turn — still rolls; mark 1 Fatigue + 1 Corruption</span>
+                        <span data-i18n="feature.spellcraft.components.cantor.repeatedRefrainHint">☑ Repeated Refrain: each Song is ticked when you sing it. Singing a ticked Song marks 1 Corruption. Ticks clear at scene end.</span>
                         ${isBound ? `<span>🌸 <strong>Bloom:</strong> When Corruption is full, perform a Resonant Rite to transform</span>` : `<span>🌿 <strong>Unbound:</strong> No bloom – corruption is unfocused</span>`}
                         <span>🎵 <strong>Voice:</strong> Your larynx is older than any tree</span>
                         ${isHighCantor ? `<span>✨ <strong>High Cantor:</strong> Can sing Standard Rites</span>` : ''}
@@ -810,6 +811,7 @@ function renderRiteItem(rite, char) {
                     ${isKnown
                         ? `<span style="font-size:0.55rem;color:var(--green);">✓ In Repertoire</span>`
                         : `<span style="font-size:0.55rem;color:var(--text3);">📖 Not yet learned</span>`}
+                    ${isKnown && isTicked(char, name) ? `<span class="song-ticked" style="font-size:0.6rem;color:var(--orange);font-weight:600;" data-i18n="feature.spellcraft.components.cantor.songTicked">☑ Sung this scene: again marks 1 Corruption</span>` : ''}
                     ${isResonant ? `<span style="font-size:0.55rem;color:var(--gold);">🔮 Resonant</span>` : ''}
                 </div>
                 <div style="display:flex;gap:0.2rem;flex-wrap:wrap;">

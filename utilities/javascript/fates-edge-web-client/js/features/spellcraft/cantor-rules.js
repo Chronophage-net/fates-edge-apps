@@ -3,9 +3,9 @@
  *
  * - Sing: 1 action; the Song resolves at the start of your next turn.
  *   Test Presence + Performance against DV 2-3 (Low 2, Standard 3).
- * - Repeated Refrain: each repeat of a Song already sung this scene marks
- *   1 Corruption, whatever the target or outcome; a Miss still counts as a
- *   performance. The list clears at scene end.
+ * - Repeated Refrain: tick each Song the first time you sing it in a scene.
+ *   Singing a ticked Song marks 1 Corruption, even on a Miss or a change of
+ *   target. The ticks clear at scene end.
  * - Push It: resolve now. Mark 1 Fatigue and 1 Corruption. It still rolls;
  *   rolled 1s still give SB, and pushing grants the GM no extra SB.
  * - Corruption Timer: size = Spirit, minimum 3. Mark a segment for a Push, a Resonant
@@ -27,14 +27,18 @@ export function songPool(char) {
     };
 }
 
+/** Whether a Song is ticked: already sung this scene. */
+export function isTicked(char, song) {
+    return Array.isArray(char?.songsThisScene) && char.songsThisScene.includes(song);
+}
+
 /**
  * Note a performance. Returns true when the Song was already sung this scene,
  * which marks 1 Corruption (Repeated Refrain).
  */
 export function noteSong(char, song) {
-    const sung = Array.isArray(char.songsThisScene) ? char.songsThisScene : [];
-    if (sung.includes(song)) return true;
-    char.songsThisScene = [...sung, song];
+    if (isTicked(char, song)) return true;
+    char.songsThisScene = [...(Array.isArray(char.songsThisScene) ? char.songsThisScene : []), song];
     return false;
 }
 

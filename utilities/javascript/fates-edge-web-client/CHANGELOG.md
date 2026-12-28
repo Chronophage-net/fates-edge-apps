@@ -2,6 +2,11 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-28 — Cantor: ticked Songs
+
+- **Repeated Refrain** is now worded as ticks, as in the books: a Song is ticked the first time you sing it in a scene, and singing a ticked Song marks 1 Corruption. The app already counted it this way; the Cantor panel now shows which Songs are ticked.
+- The Cantor PDF sheet has a "Sung" column to tick, and its quick rule covers repeats.
+
 ## 2026-12-24 — Witchcraft per the unified rules
 
 - **Hedge Gifts** list all seven from the books, adding Knot of Mercy. Knot of Favor gives each ally one +1 die roll of the chosen kind; Salt Line is crossed only if the GM spends 1 SB per creature.

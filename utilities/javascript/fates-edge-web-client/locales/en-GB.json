@@ -2458,6 +2458,8 @@
     "spellcraft.components.cantor.refresh": "🔄 Refresh",
     "spellcraft.components.cantor.reloadingPatronDataFromDisk": "🔄 Reloading patron data from disk…",
     "spellcraft.components.cantor.reloadsPatronDataFromDiskBypassingAny": "Reloads patron data from disk, bypassing any cached copy",
+    "spellcraft.components.cantor.repeatedRefrainHint": "☑ Repeated Refrain: each Song is ticked when you sing it. Singing a ticked Song marks 1 Corruption. Ticks clear at scene end.",
+    "spellcraft.components.cantor.songTicked": "☑ Sung this scene: again marks 1 Corruption",
     "spellcraft.components.cantor.reset": "✕ Reset",
     "spellcraft.components.cantor.resetCorruptionResonantRitesAndBloomCount": "Reset Corruption, Resonant Rites, and Bloom count?",
     "spellcraft.components.cantor.resonantRite": "🔮 Resonant Rite",

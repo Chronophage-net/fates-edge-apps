@@ -98,7 +98,7 @@ describe('witchcraft: the Three Prices', () => {
 
 import { summonerProfile, splitFocus, leashCapacity, boonFinesse, classForTl } from '../../js/features/spellcraft/summoning-rules.js';
 import { riteDv, riteTierRank, obligationCapacity, overflowFatigue } from '../../js/features/spellcraft/rite-rules.js';
-import { songDv, songPool, noteSong, markCorruption, bloomReset, tierNumber } from '../../js/features/spellcraft/cantor-rules.js';
+import { songDv, songPool, noteSong, isTicked, markCorruption, bloomReset, tierNumber } from '../../js/features/spellcraft/cantor-rules.js';
 import { strainMax, payStrain, unpaidCost, psionicDv, fatiguePenalty, psionicStrainCost, restStrain, availableStrikes, dvScaledStrain, artSb, sbText } from '../../js/features/spellcraft/psionics-rules.js';
 
 describe('summoning: the Leash', () => {
@@ -163,6 +163,9 @@ describe('cantor: Songs and the Corruption bloom', () => {
         assertFalse(noteSong(char, 'Lay on Hands'));
         assertFalse(noteSong(char, 'Stay the Tide'));
         assertTrue(noteSong(char, 'Lay on Hands'));
+        assertTrue(isTicked(char, 'Stay the Tide'));
+        assertFalse(isTicked(char, 'Kindle Vow'));
+        assertFalse(isTicked({}, 'Lay on Hands'));
         char.songsThisScene = [];
         assertFalse(noteSong(char, 'Lay on Hands'));
     });
