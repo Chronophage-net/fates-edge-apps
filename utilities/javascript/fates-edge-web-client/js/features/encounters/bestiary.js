@@ -645,6 +645,7 @@ export function showCreatureDetail(entry, { readOnly = false, gm = !readOnly } =
     for (const [key, label] of [['wants', 'Wants'], ['carries', 'Carries'], ['debt', 'Bound by'], ['timer', 'Timer']]) {
         if (entry[key]) extraHtml += `<p><strong>${label}:</strong> ${escHtml(entry[key])}</p>`;
     }
+    if (gm && entry.weakness) extraHtml += `<p><strong>Weakness:</strong> ${escHtml(entry.weakness)}</p>`;
     const want = gm && commonWant(entry);
     if (want) extraHtml += `<p><strong>Often wants:</strong> ${escHtml(want.wants)}. <strong>Offers that fit:</strong> ${escHtml(want.offers)}. <span style="font-size:0.75rem;color:var(--text3);">(${escHtml(want.name)}; make it personal)</span></p>`;
     if (typeof entry.price === 'string' && entry.price && !entry.nature) extraHtml += `<p><strong>Price:</strong> ${escHtml(entry.price)}</p>`;
