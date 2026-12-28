@@ -16,7 +16,7 @@
 //       watch  Wits + Insight, Wits + Lore or Wits + Craft, at the DV of the third. On a Success they know. On a
 //              Partial they know, and there's 1 thorn. On a Miss there's 1 thorn. It hasn't been said aloud
 //   - then they get on with the evening, and nobody leads again until everybody who can has. DV 3/4/5
-//       own    the thing they know too much about: Wits + Lore, Wits + Craft, Spirit + Survival or Presence +
+//       own    the thing they know too much about: Wits + Lore, Wits + Craft, Spirit + Insight or Presence +
 //              Performance. If they know the rule, a Success gives them 1 quiet back, and their Story Beats don't
 //              count. If they don't, it's 1 DV harder, it gives nothing back, and a Partial is 1 thorn
 //       copy   they do what everybody else does: Presence + Performance, Presence + Sway, Presence + Deception or
@@ -47,7 +47,7 @@ export const NAMES = {
   diamond: ['a hazel token', 'a salt license', 'a carving-right', 'a guest-bough', 'a quarry allotment', 'a voucher for one truth', 'an oath-bead', 'a tide-path key', 'a leaf', 'an escort', 'an audience', 'a pebble', 'a silver bell'],
 };
 export const RULES = ['nobody says thank you, because it sounds as if they\'re leaving', 'if you like a thing, you praise the thing next to it', 'nobody answers till they\'ve been asked twice', 'when you\'re told to make yourself at home, you don\'t', 'the best chair\'s for somebody who isn\'t coming', 'when you\'re asked how you are, there\'s one answer', 'nobody mentions the weather indoors'];
-const OWN = { facts: ['wits', 'lore'], mends: ['wits', 'craft'], moths: ['spirit', 'survival'], sings: ['presence', 'performance'] };
+const OWN = { facts: ['wits', 'lore'], mends: ['wits', 'craft'], moths: ['spirit', 'insight'], sings: ['presence', 'performance'] };
 const COPY = { acts: ['presence', 'performance'], charms: ['presence', 'sway'], lies: ['presence', 'deception'], mirrors: ['wits', 'insight'] };
 const WATCH = [['wits', 'insight'], ['wits', 'lore'], ['wits', 'craft']];
 const STAND = [['spirit', 'endurance'], ['body', 'athletics'], ['wits', 'insight']];

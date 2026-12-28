@@ -36,11 +36,10 @@ function _persistCharacterRelease(roomObj, userId) {
 const DEFAULT_ATTRIBUTES = { Body: 2, Wits: 2, Spirit: 2, Presence: 2 };
 
 const ALL_SKILLS = [
-  'Melee', 'Ranged', 'Unarmed',
+  'Melee', 'Ranged',
   'Athletics', 'Stealth', 'Endurance', 'Craft',
-  'Sway', 'Deception', 'Subterfuge', 'Performance', 'Insight',
-  'Lore', 'Investigation', 'Medicine',
-  'Arcana'
+  'Sway', 'Deception', 'Performance', 'Insight',
+  'Lore', 'Arcana'
 ];
 
 const DEFAULT_SKILLS = Object.fromEntries(ALL_SKILLS.map(s => [s, 0]));

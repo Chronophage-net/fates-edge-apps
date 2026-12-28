@@ -21,7 +21,7 @@
 //   - `pace`: `early` stands at 2 strain. `ring` waits until she rings, at `most` - 1. `push` never stands.
 //     `share` is `early`, but doesn't stand while there's somebody who hasn't had a turn under the stone beside her.
 //     That takes her strain off, and they mark 1 Fatigue and miss the next pull
-//   - the Club returns at each third: Body + Athletics, Wits + Craft, Spirit + Endurance or Presence + Command,
+//   - the Club returns at each third: Body + Athletics, Wits + Craft, Spirit + Endurance or Presence + Sway,
 //     a different one of them each time, at DV 4/5/5. On a Partial she feels it. On a Miss the city sinks by 1
 //   - the ending is DV 4, and 1 Position worse for each it's sunk
 //   - `clean` is a good ending with no years lost. `well` is a good ending with one, at most
@@ -40,7 +40,7 @@ export const NAMES = {
 export const STONE = { hold: ['body', 'endurance'], read: ['wits', 'lore'], hear: ['spirit', 'insight'] };
 export const GEAR = { tune: ['wits', 'craft'], haul: ['body', 'athletics'], call: ['presence', 'performance'] };
 const TOLD = { hold: 'holds the wedge', read: 'reads the tally-marks', hear: 'listens with one palm flat', tune: 'eases the screw', haul: 'takes the rope', call: 'calls the teams in' };
-const STAND = [['body', 'athletics'], ['wits', 'craft'], ['spirit', 'endurance'], ['presence', 'command']];
+const STAND = [['body', 'athletics'], ['wits', 'craft'], ['spirit', 'endurance'], ['presence', 'sway']];
 const size = r => (r === 12 ? 10 : r >= 9 ? 8 : r >= 4 ? 6 : 4);
 
 export function migration(party, options = {}, n = 1) {

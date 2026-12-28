@@ -6,6 +6,9 @@
 ### Fixed
 - Playtest suite: after a Bloom in a fight, a Cantor's Corruption timer keeps at least three segments empty, as the rules say. A Spirit 3 Cantor at Tier III used to restart with one mark.
 
+- Retired skill names: new characters on the socket server start with the twelve core skills (no Unarmed, Subterfuge, Investigation or Medicine). Ten regional playtests and six of their parties use Insight and Sway in place of Survival and Command.
+- Shelf descriptions for the five standalone Weepers stories, which the full-library build requires.
+
 ## [5.17.0] - 2026-12-24
 
 Tier II playtest rules, a Player view, Solo Play, the encounter builder and more reliable shared tables. Update the socket server and the clients together.

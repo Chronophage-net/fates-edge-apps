@@ -16,7 +16,7 @@
 //     marks 1 Fatigue, and it's 1 on the Wilds Timer
 //   - then the place asks. They leave something, and the next leg is 1 DV easier. Or they don't, and it's 1 on the
 //     Wilds Timer. `plan` is `never`, `always`, or `some`, which is when the timer's at 2 or more
-//   - the Club returns at each third: Body + Endurance, Wits + Survival, Spirit + Endurance or Wits + Lore, a
+//   - the Club returns at each third: Body + Endurance, Wits + Insight, Spirit + Endurance or Wits + Lore, a
 //     different one of them each time, DV 5. It's DV 3 if the thing that would help is still in the pack. On a
 //     Partial 1 Fatigue, and on a Miss 1 each, and 1 on the Wilds Timer
 //   - camp at each third takes 1 Fatigue off everybody
@@ -36,9 +36,9 @@ export const NAMES = {
   club: ['weather', 'the path doubling back', 'something following', 'a slide across the road', 'a quarantine flag', 'something with a territory', 'a front coming in', 'somebody with a claim', 'short rations', 'riders', 'a bad omen', 'horns', 'the hill coming down'],
   diamond: ['a cache', 'a right-of-pass', 'a warden\'s favor', 'three clear days', 'a water deed', 'a route-song', 'horses', 'a cord', 'a toll they needn\'t pay', 'a favor owed', 'an audience', 'a commission', 'the earth looking the other way'],
 };
-export const LEG = { track: ['wits', 'survival'], climb: ['body', 'athletics'], trudge: ['body', 'endurance'], ask: ['presence', 'sway'], read: ['wits', 'lore'] };
+export const LEG = { track: ['wits', 'insight'], climb: ['body', 'athletics'], trudge: ['body', 'endurance'], ask: ['presence', 'sway'], read: ['wits', 'lore'] };
 const SIGHT = [['a line of smoke', ['ask', 'track']], ['a ridge', ['climb', 'read']], ['a cairn', ['read', 'track']], ['a ford', ['trudge', 'climb']], ['a wood', ['track', 'read']], ['a roof', ['ask', 'read']], ['a long moor', ['trudge', 'track']], ['a goat path', ['climb', 'ask']], ['a dry river', ['track', 'trudge']], ['some standing stones', ['read', 'ask']]];
-const STAND = [['body', 'endurance'], ['wits', 'survival'], ['spirit', 'endurance'], ['wits', 'lore']];
+const STAND = [['body', 'endurance'], ['wits', 'insight'], ['spirit', 'endurance'], ['wits', 'lore']];
 const TOLD = { track: 'finds the way through', climb: 'goes up and has a look', trudge: 'puts their head down', ask: 'gets talking to somebody', read: 'reads the marks' };
 const size = r => (r === 12 ? 10 : r >= 9 ? 8 : r >= 4 ? 6 : 4);
 

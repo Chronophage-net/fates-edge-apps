@@ -4,7 +4,7 @@
   "budget": 80,
   "about": "Four people who deliver things to the dead, and come home. A postwoman with a very good sense of direction, a gravedigger, a priest who doesn't mind silences, and a man who can talk to anybody. Made for the Ways Between.",
   "characters": [
-    { "name": "Ines", "concept": "Postwoman, never lost", "attributes": { "body": 2, "wits": 5, "spirit": 2, "presence": 1 }, "skills": { "survival": 3, "insight": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
+    { "name": "Ines", "concept": "Postwoman, never lost", "attributes": { "body": 2, "wits": 5, "spirit": 2, "presence": 1 }, "skills": { "insight": 3, "lore": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
     { "name": "Colm", "concept": "Gravedigger, does the next job", "attributes": { "body": 4, "wits": 2, "spirit": 3, "presence": 1 }, "skills": { "endurance": 3, "athletics": 2, "craft": 1 }, "talents": [], "weapon": "medium", "armor": "light", "role": "protector" },
     { "name": "Marta", "concept": "Priest, doesn't mind silences", "attributes": { "body": 1, "wits": 3, "spirit": 5, "presence": 1 }, "skills": { "lore": 3, "insight": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
     { "name": "Wick", "concept": "Barber, can talk to anybody", "attributes": { "body": 2, "wits": 3, "spirit": 2, "presence": 4 }, "skills": { "sway": 3, "craft": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" }
