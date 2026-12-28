@@ -47,6 +47,7 @@ import { wake, wakes } from '../tools/playtest/lib/theona.mjs';
 import { drove, droves } from '../tools/playtest/lib/ubral.mjs';
 import { crossing, crossings } from '../tools/playtest/lib/vilikari.mjs';
 import { suit, suits } from '../tools/playtest/lib/viterra.mjs';
+import { parallelJobs } from '../tools/playtest/lib/cover.mjs';
 import { masque, masques } from '../tools/playtest/lib/ecktoria.mjs';
 import { road as acasian, roads as acasianRuns } from '../tools/playtest/lib/acasia.mjs';
 import { visit as guests, visits as guestRuns } from '../tools/playtest/lib/valewood.mjs';
@@ -729,4 +730,305 @@ test('a caravan keeps its tracks in bounds, and a Patron makes the road safer', 
   const kind = caravans(party, { story: true }, 300).total, hard = caravans(party, { story: true, kind: false }, 300).total;
   assert.ok(kind.moot > hard.moot && kind.moot < 0.95, 'kindness on the road helps at the moot, and does not settle it');
   assert.ok(caravans(party, { patron: 'favors' }, 150).total.falls < caravans(party, { patron: 'none' }, 150).total.falls);
+});
+
+test('a miss still spends the only Hold the Lines attempt', () => {
+  const f = new Fight(muster(load('parties', 'red-thread')), load('scenarios', 'vessk'));
+  f.test = () => ({ outcome: 'miss' });
+  f.haulLines(f.party[0]);
+  f.haulLines(f.party[1]);
+  assert.equal(f.stats.uses['Hold the Lines'], 1);
+  assert.equal(f.linesHeld, undefined);
+});
+
+test('Thread respects Dominant, one use each exchange and held area Beats', () => {
+  seed(37);
+  const f = new Fight(muster(load('parties', 'red-thread')), load('scenarios', 'vessk'));
+  const [nan, ally] = f.party;
+  nan.tactics.thread = 'always';
+  f.exchange = 1;
+  const check = steps => f.test(ally, 4, steps, 3, { thread: 'bless' });
+  check(1);
+  const before = f.sb;
+  f.held = { sb: 0 };
+  const r = check(-1);
+  assert.equal(r.position, 'controlled');
+  assert.equal(f.held.sb, r.sb + 1);
+  assert.equal(f.sb, before);
+  assert.equal(check(0).position, 'controlled');
+  f.exchange++;
+  assert.equal(check(0).position, 'dominant');
+});
+
+test('early ferry offer uses long clocks, spends on the ferry and ties one persuasion knot', () => {
+  seed(1);
+  const party = muster(load('parties', 'red-thread')), log = [];
+  party[0].tactics.knot = true;
+  party[0].tactics.thread = 'speaker';
+  const result = fight(party, load('scenarios', 'vessk'), { log, parley: 'offer', gm: { clockPush: 1 } });
+  assert.match(log.join('\n'), /Persuasion \d+\/8, Opposition \d+\/6/);
+  assert.ok(log.some(line => line.includes('eases a line')));
+  assert.equal(result.uses['Knot of Favor'], 1);
+  assert.ok(result.uses['Turn the Thread'] > 0);
+});
+
+test('Cantor ticks each Song, marks Corruption on a repeat, and clears the ticks each scene', () => {
+  const f = new Fight(muster(load('parties', 'first-company')), load('scenarios', 'bandits'));
+  const p = f.party.find(q => q.role === 'cantor');
+  p.tactics = {};
+  f.party[0].harm = 1;
+  f.play_cantor(p);
+  f.party[0].harm = 0;
+  f.party[0].fatigue = 3;
+  f.play_cantor(p);
+  assert.equal(p.corruption, 0);
+  f.play_cantor(p);
+  assert.equal(p.corruption, 1);
+  f.startScene(p);
+  assert.deepEqual(p.songs, {});
+});
+
+test('cover requires a paid threat and an available helper, once per phase', () => {
+  const people = muster(load('parties', 'schools'));
+  const [lead, busy, guard, gone] = people;
+  gone.gone = true;
+  const stats = {};
+  let bank = 0;
+  const cover = parallelJobs('viterra', people, stats, {}, () => {}, () => bank,
+    beats => { bank += beats; }, () => ({ outcome: 'hit', sb: 0 }));
+  assert.equal(cover(1, lead), 0);
+  bank = 2;
+  assert.equal(cover(1, lead, busy, guard), 0);
+  assert.equal(cover(1, lead, busy), 1);
+  assert.equal(cover(1, lead), 0);
+  assert.equal(stats.contributions[0].helper, guard.name);
+  assert.equal(bank, 1);
+  guard.harm = 3;
+  assert.equal(cover(2, lead, busy), 0);
+  assert.equal(stats.coverAttempts, 1);
+});
+
+test('forcing a way out makes noise and a miss worsens Position', () => {
+  const people = muster(load('parties', 'schools'));
+  let bank = 1;
+  const stats = {};
+  const cover = parallelJobs('zakov', people, stats, {}, () => {}, () => bank,
+    beats => { bank += beats; }, () => ({ outcome: 'miss', sb: 1 }));
+  assert.equal(cover(1, people[0]), -1);
+  assert.equal(bank, 2);
+  assert.equal(stats.coverMisses, 1);
+  assert.equal(stats.coverSB, 2);
+  assert.equal(stats.contributions[0].noise, 1);
+});
+
+test('Viterra records the escort separately from the advocate and replays without cover', () => {
+  const party = load('parties', 'schools'), log = [];
+  const result = suit(party, { log }, 1);
+  assert.deepEqual(result, suit(party, {}, 1));
+  assert.ok(log.some(line => line.includes('escorts the witness')));
+  assert.ok(result.contributions.every(job => job.helper !== job.lead));
+  assert.equal(result.coverAttempts, result.contributions.length);
+  const original = suit(party, { cover: false }, 1);
+  assert.equal(original.contributions, undefined);
+  assert.deepEqual(original, suit(party, { cover: false }, 1));
+});
+
+test('prior protection is only available later, once, in the same adventure', () => {
+  const people = muster(load('parties', 'schools')), t = {};
+  const cover = parallelJobs('theona', people, t, {}, () => {}, () => 2,
+    () => {}, () => ({ outcome: 'hit', sb: 0 }));
+  cover(1, people[0]);
+  assert.equal(cover.use(1, 'same phase'), false);
+  assert.equal(cover.use(2, 'shelter a candle'), true);
+  assert.equal(cover.use(3, 'again'), false);
+  assert.equal(t.followUps, 1);
+  assert.deepEqual(t.contributions[0].later, { phase: 2, reason: 'shelter a candle' });
+});
+
+test('Viterra calls the escorted witness at a later sitting', () => {
+  const party = load('parties', 'good-behavior');
+  const before = suit(party, { followUp: false }, 1);
+  const after = suit(party, {}, 1);
+  assert.equal(after.stones, before.stones + 1);
+  assert.equal(before.followUps, 0);
+  const escort = after.contributions.find(x => x.later);
+  assert.equal(escort.phase, 2);
+  assert.equal(escort.later.phase, 3);
+  assert.match(escort.later.reason, /corroborate/);
+  assert.deepEqual(suit(party, {}, 1), after);
+});
+
+test('Zakov spends a beat for returning attackers without another cover roll', () => {
+  const party = load('parties', 'schools');
+  const result = tideRun(party, {}, 4);
+  const first = result.contributions.find(x => x.noise && x.later);
+  assert.equal(first.action, 'skirmish');
+  assert.equal(first.later.phase, 2);
+  assert.ok(!result.contributions.some(x => x.phase === 2));
+  assert.equal(tideRun(party, { followUp: false }, 4).alarms, 0);
+});
+
+test('a breach only draws the watch if the GM can afford it', () => {
+  const people = muster(load('parties', 'schools')), stats = {};
+  let bank = 1;
+  const cover = parallelJobs('aeler', people, stats, {}, () => {}, () => bank,
+    beats => { bank += beats; }, () => ({ outcome: 'partial', sb: 0 }));
+  for (const p of people) { p.skills.athletics = 5; p.skills.stealth = 0; }
+  cover(0, people[0]);
+  assert.equal(stats.contributions[0].action, 'force');
+  bank = 0;
+  assert.equal(cover(1, people[1]), 0);
+  bank = 1;
+  assert.equal(cover(2, people[1]), -1);
+  assert.equal(bank, 0);
+  assert.equal(stats.alarms, 1);
+  assert.equal(cover.use(3, 'not a success'), false);
+});
+
+test('a witness can establish facts but cannot settle legal precedent', () => {
+  const p = load('parties', 'schools');
+  const trial = suit(p, {}, 6);
+  assert.ok(trial.coverHits > 0);
+  assert.equal(trial.followUps, 0);
+  assert.equal(trial.stones, suit(p, { followUp: false }, 6).stones);
+});
+
+import { crossing as moveCost, exposed } from '../tools/playtest/lib/footwork.mjs';
+
+test('Footwork preserves one Action on rough ground, never opens blocked routes', () => {
+  const archer = { body: 3, skills: { athletics: 2, ranged: 2 } };
+  assert.equal(moveCost(archer, 'rough'), 1);
+  assert.equal(moveCost(archer, 'blocked'), Infinity);
+  assert.equal(moveCost({ ...archer, body: 2 }, 'rough'), 2);
+  assert.equal(moveCost({ body: 3, skills: { athletics: 3 } }, 'rough'), 2);
+  for (const athletics of [1, 2]) {
+    const f = new Fight(muster(load('parties', 'gatewrights')), load('scenarios', 'guards'), { approach: 'rough' });
+    const p = f.party[0];
+    p.role = 'striker';
+    p.skills.athletics = athletics;
+    let swings = 0;
+    f.swing = () => swings++;
+    f.turn(p);
+    assert.equal(swings, athletics - 1);
+    if (athletics === 1) f.turn(p);
+    assert.equal(swings, 1);
+    assert.equal(p.moved, true);
+  }
+});
+
+test('Ordinary wizard weaves before striking, Battlemage can strike immediately', () => {
+  for (const fast of [false, true]) {
+    const f = new Fight(muster(load('parties', 'four-candles')), load('scenarios', 'guards'));
+    const p = f.party[1];
+    if (!fast) p.talents.delete('Battlemage');
+    f.play_wizard(p);
+    assert.equal(p.weaving, !fast);
+    if (!fast) f.play_wizard(p);
+    assert.equal(p.weaving, false);
+  }
+});
+
+test('Drilled soldiers pay for a called attack and consume the screen once', () => {
+  seed(42);
+  const f = new Fight(muster(load('parties', 'gatewrights')), load('scenarios', 'guards'), { drilled: true, screen: true, storyBeats: 6 });
+  f.exchange = 1;
+  const [guard, away, hidden, ally] = f.party;
+  away.away = true;
+  hidden.hidden = true;
+  hidden.harm = away.harm = 2;
+  ally.weaving = true;
+  assert.equal(exposed(f.up), ally);
+  f.play_protector(guard);
+  assert.equal(guard.guarding, ally);
+  const before = f.sb;
+  const strike = f.strike.bind(f);
+  f.strike = (enemy, ...args) => {
+    assert.equal(f.sb, before - enemy.attack.cost);
+    return strike(enemy, ...args);
+  };
+  assert.ok(f.ordinaryAttack(f.standing));
+  assert.equal(f.calledAt, 1);
+  assert.equal(guard.guarding, null);
+});
+
+test('A barred gate costs once per exchange and a silenced bell cannot summon help', () => {
+  const f = new Fight(muster(load('parties','gatewrights')), load('scenarios','watch-gate'), { storyBeats: 10 });
+  f.exchange = 1;
+  f.answer = () => 'partial';
+  const p = f.party[0];
+  assert.equal(f.passGate(p), true);
+  assert.equal(p.fatigue, 1);
+  assert.equal(f.passGate(f.party[1]), true);
+  assert.equal(f.sb, 9);
+  f.o.bell = false;
+  assert.equal(f.martialSpend(f.standing), false);
+  f.o.bell = true;
+  for (const q of f.up) q.used.crossed = true;
+  for (let tick = 0; tick < 4; tick++) assert.ok(f.martialSpend(f.standing));
+  assert.equal(f.martialSpend(f.standing), false);
+  assert.equal(f.sb, 5);
+  assert.equal(f.standing.length, 4);
+});
+
+test('A rider saves three beats, warns once and loses the charge if the lane closes', () => {
+  for (const open of [false, true]) {
+    const f = new Fight(muster(load('parties','gatewrights')), load('scenarios','lance-road'), { storyBeats: 2 });
+    f.exchange = 1;
+    f.gmSpends();
+    assert.equal(f.sb, 2);
+    f.sb++;
+    f.gmSpends();
+    assert.equal(f.sb, 0);
+    assert.equal(f.stats.uses['GM Lance Charge'], 1);
+    let harm = 0;
+    f.strike = (rider, target, n) => { harm += n; };
+    f.rolled = 10;
+    f.endExchange();
+    assert.equal(harm, 0);
+    f.exchange++;
+    f.o.lane = open;
+    f.endExchange();
+    assert.equal(harm, open ? 4 : 0);
+    assert.equal(f.stats.spent, 3);
+  }
+});
+
+test('Dirty Fighting pays for grit and sword and reduces the defense pool by one', () => {
+  const f = new Fight(muster(load('parties','gatewrights')), load('scenarios','bandits'), { drilled: true, storyBeats: 3 });
+  f.exchange = 1;
+  const p = f.party[0];
+  assert.equal(f.martialSpend(f.standing), false);
+  p.stance = 'defend';
+  const pools = [];
+  f.test = (_, pool) => { pools.push(pool); return { outcome: 'hit' }; };
+  assert.ok(f.martialSpend(f.standing));
+  f.strike(f.foes[0], p, 3, 'attacks');
+  assert.equal(pools[0], pools[1] - 1);
+  assert.equal(f.sb, 0);
+});
+
+test('A warned bow user can give up a shot to Defend or break the lane', () => {
+  for (const cover of [false, true]) {
+    const f = new Fight(muster(load('parties','gatewrights')), load('scenarios','lance-road'), { storyBeats: 3, cover });
+    f.exchange = 1;
+    f.gmSpends();
+    f.exchange++;
+    const archer = f.party.find(p => p.weapon === 'bow');
+    f.turn(archer);
+    assert.equal(archer.stance, 'defend');
+    assert.equal(archer.away, cover);
+    assert.equal(f.stats.damage[archer.name], undefined);
+  }
+});
+
+test('Bandits cannot buy courage twice or use Pile On with only one fighter', () => {
+  const f = new Fight(muster(load('parties','gatewrights')), load('scenarios','roadside'), { storyBeats: 1, drilled: true, scale: false });
+  f.checkNumbers();
+  assert.equal(f.standing.length, 1);
+  f.sb = 2;
+  f.checkNumbers();
+  assert.equal(f.sb, 2);
+  assert.equal(f.standing[0].steeled, true);
+  f.o.gm.control = 0;
+  assert.equal(f.specialMove(f.standing), false);
 });

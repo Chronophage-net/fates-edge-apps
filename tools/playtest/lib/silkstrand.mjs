@@ -23,6 +23,7 @@
 //   - the bridge is 1 Position worse with the timer unfilled, and again with 4 threads owed
 //   - a duel is the first to two of three passes, each won by blade, by form or by reading them.
 //     The duelist takes the first, and a second may take one
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd, pick } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
@@ -58,6 +59,7 @@ export function affair(party, options = {}, n = 1) {
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0) - (p.harm ? 1 : 0);
   const up = () => { const on = people.filter(p => p.harm < 3); return on.length ? on : people; };
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('silkstrand', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, way, dv, position = 0) => {
     const r = roll(pool(p, way), position - p.fatigue, dv, { boonFrom: p }); sb += r.sb; quiet = r.outcome === 'hit' && !r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -87,15 +89,15 @@ export function affair(party, options = {}, n = 1) {
     const how = THREAT[hand.club]; t.scenes++;
     say(`  ♣ ${cap('club')}, ${['a warning', 'closer', 'all of it'][nightNo - 1]} (DV ${dv}).`);
     if (how === 'duel') {
-      if (nightNo === 1) { const [p, w] = best(up(), [WAYS.watching, WAYS.salon]); if (test(p, w, dv) === 'miss') owe(1); } // first it's only a name on a door
+      if (nightNo === 1) { const [p, w] = best(up(), [WAYS.watching, WAYS.salon]); if (test(p, w, dv, cover(nightNo, p)) === 'miss') owe(1); } // first it's only a name on a door
       else if (nightNo === 2) { t.scenes--; if (!duel(dv)) owe(2); }
       else {
         const [p, w] = best(up(), [WAYS.window, WAYS.salon]);
-        if (test(p, w, dv) === 'miss') knives();
+        if (test(p, w, dv, cover(nightNo, p)) === 'miss') knives();
       }
     } else {
-      const [p, w] = best(up(), how), r = test(p, w, dv, nightNo > 1 ? favor() : 0);
-      say(`    ${p.name}: ${r}.`); if (r === 'partial') owe(1); if (r === 'miss') { owe(1); watch(1); if (w[0] === 'body') p.harm = Math.min(3, p.harm + 1); }
+      const [p, w] = best(up(), how), r = test(p, w, dv, (nightNo > 1 ? favor() : 0) + cover(nightNo, p));
+      say(`    ${p.name}: ${r}.`); if (r === 'partial' && !cover.use(nightNo, 'The informant names the employer and cancels the favor')) owe(1); if (r === 'miss') { owe(1); watch(1); if (w[0] === 'body') p.harm = Math.min(3, p.harm + 1); }
     }
     if (nightNo === 2) { t.scenes++; const take = t.owed >= o.turnAt; say(`  A mask offers to pay off three threads if you change sides. ${take ? 'You take it' : 'You say no'}.`); if (take) { t.turned = 1; owe(-3); sour = 1; } }
     rest(people); t.harm = Math.max(t.harm, ...people.map(p => p.harm));

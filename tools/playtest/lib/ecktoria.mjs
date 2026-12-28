@@ -29,6 +29,7 @@
 //   - at 6 the Vigil comes for somebody whose mask is off, or cracked
 //   - the ending is DV 4, or DV 5 with fewer than half of them still in a mask. If the Vigil has come
 //     it's DV 5 and 1 Position worse. A Partial marks the List once more
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
@@ -63,6 +64,7 @@ export function masque(party, options = {}, n = 1) {
   let sb = 0;
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0) - (p.harm ? 1 : 0);
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('ecktoria', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, dv, { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -100,7 +102,7 @@ export function masque(party, options = {}, n = 1) {
       } else if (how === 'blame') {
         const [z, x] = best(people, BLAME), r2 = test(z, x, d); if (r2 !== 'miss') { t.blamed++; if (r2 === 'hit') t.done++; } say(`    ${z.name} sees to it that they're looking at somebody else: ${r2}.`); if (r2 !== 'miss') list(-3); else { crack(z); list(2); }
       } else if (how === 'be' || bare) {
-        const r2 = test(q, v, hard); asked.push(q); t.kept++; say(`    ${q.name} is ${q.as}, and is hurt that you'd ask: ${r2}.`); if (r2 !== 'hit') { crack(q); list(r2 === 'miss' ? 2 : 1); }
+        const r2 = test(q, v, hard, cover(stage, q)); asked.push(q); t.kept++; say(`    ${q.name} is ${q.as}, and is hurt that you'd ask: ${r2}.`); if (r2 !== 'hit') { if (!cover.use(stage, 'The guest vouches for the mask')) crack(q); list(r2 === 'miss' ? 2 : 1); }
       } else { const z = [...(left.length ? left : pickFrom)].sort((a, b) => a.mask - b.mask || pool(a, best([a], BE)[1]) - pool(b, best([b], BE)[1]))[0]; asked.push(z); z.mask = 0; t.truth++; t.done += 2; say(`    ${z.name} takes it off, and says their own name out loud. It's the most interesting thing that's happened all season.`); list(1); }
       spill(); rest(people);
       if (stage === 2) { t.scenes++; if (o.gift) { t.gift = 1; for (const z of people) z.mask = 2; list(-6); } say(`  A patrician would like you to have something. ${o.gift ? 'You say thank you. Every mask is whole, and nobody has a list, and you can\'t remember what you agreed to.' : 'You ask what it costs, out loud, and the whole room hears you ask.'}`); }

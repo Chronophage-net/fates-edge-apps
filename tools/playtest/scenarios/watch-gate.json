@@ -1,0 +1,9 @@
+{
+  "name": "The watch at the gate",
+  "about": "Two guards need a lawful pass or a surety. A bell brings two more after four ticks. The party is crossing broken ground to get through the gate.",
+  "foes": { "guard": 2 },
+  "approach": "rough",
+  "gate": true,
+  "bell": true,
+  "drilled": true
+}

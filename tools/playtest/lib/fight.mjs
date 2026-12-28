@@ -1,3 +1,4 @@
+import { crossing, exposed, soldier } from './footwork.mjs';
 // One fight, played by simple tactics for both sides. See README.md for what
 // is modeled and what is assumed.
 import { roll, rnd, pick, chance, convert, halfUp } from './rules.mjs';
@@ -68,7 +69,7 @@ export class Fight {
 
   startScene(p) {
     Object.assign(p, {
-      sceneBoons: 0, boons: Math.min(2, p.boons), used: {}, stance: null, guarding: null, hidden: p.role === 'rogue',
+      approachMoves: 0, weaving: false, sceneBoons: 0, boons: Math.min(2, p.boons), used: {}, stance: null, guarding: null, hidden: p.role === 'rogue',
       set: false, smite: false, prone: false, disarmed: false, pressed: false, shaken: false, away: false, bled: false, closed: false,
       song: null, songs: {}, bonus: 0, relay: false, opening: null, aim: null, rage: 0, challenged: null, lifted: -9, leash: null, reaction: 0,
     });
@@ -83,7 +84,21 @@ export class Fight {
   // ─── Rolls ─────────────────────────────────────────────────────
   /** A character's roll: banks its Story Beats and pays its Boons. */
   test(p, pool, steps, dv, extra = {}) {
-    const r = roll(pool, steps, dv, { boonFrom: p, ...extra });
+    // A compact party in Near. A hex can also help the witch herself.
+    const { thread, ...options } = extra;
+    const witch = thread && steps < 1 && !p.away && this.up.find(w =>
+      !w.away && w.talents.has('Craft of the Hedge') && w.used.thread !== this.exchange &&
+      (w !== p || thread === 'hex') &&
+      (w.tactics.thread === 'always' || (w.tactics.thread === 'speaker' && extra.argument) || (w.tactics.thread === 'danger' && steps < 0)));
+    if (witch) {
+      witch.used.thread = this.exchange;
+      this.count('Turn the Thread');
+      this.say(thread === 'hex'
+        ? ` ${witch.name} twists the foe's shadow around a finger for ${p.name}.`
+        : ` ${witch.name} knots a strand of red wool for ${p.name}.`);
+    }
+    const r = roll(pool, steps + Number(!!witch), dv, { boonFrom: p, ...options });
+    if (witch) this.bank(1);
     this.bank(r.sb);
     if (r.sb >= 3) this.stats.overflows++;
     if (r.outcome !== 'hit' && p.sceneBoons < 2) {
@@ -105,6 +120,7 @@ export class Fight {
   steps(p, f, extra = 0, observe = true) {
     let s = Math.min(1, -p.fatigue + Math.min(f.fatigue, p.fatigue + 1));
     if (p.pressed) s--;
+    if (p.challengePenalty?.resilience > 0 && p.challengePenalty !== f) s--;
     if (s < 0 && this.exchange - p.lifted <= 1) s++;
     if (observe && !p.moved && !p.prone && s < 1) s++;
     return s + extra + (p.relay ? 1 : 0);
@@ -152,7 +168,7 @@ export class Fight {
   }
 
   /** An adversary's announced hit, with every defense the party has ready. */
-  strike(f, p, harm, label, { ignoreArmor = false } = {}) {
+  strike(f, p, harm, label, { ignoreArmor = false, dirty = false } = {}) {
     this.say(`  GM: ${f.name} ${label} ${p.name} for Harm ${harm}.`);
     const edge = Math.min(f.fatigue, 3);
     const guard = this.up.find(q => q !== p && q.guarding === p);
@@ -167,7 +183,7 @@ export class Fight {
     }
     if (p.stance === 'defend') {
       const pool = p.body + Math.max(p.skills.melee || 0, p.skills.endurance || 0) + (p.shield ? 1 : 0) + (p.talents.has('Defensive Survival') ? 1 : 0) - this.wounded(p);
-      const r = this.test(p, pool, Math.min(2, 1 - p.fatigue + edge), harm);
+      const r = this.test(p, pool - Number(dirty), Math.min(2, 1 - p.fatigue + edge), harm, { thread: 'hex' });
       this.say(`   ${p.name} defends: ${r.successes} vs DV ${harm}, ${r.outcome}.`);
       if (r.outcome === 'hit') return undefined;
       this.hurt(p, r.outcome === 'partial' ? halfUp(harm) : harm - (p.talents.has('Stand Firm') ? 1 : 0), { ignoreArmor });
@@ -175,7 +191,7 @@ export class Fight {
     }
     if (p.talents.has('Answering Palm') && !p.closed && p.reaction !== this.exchange) {
       p.reaction = this.exchange;
-      const r = this.test(p, p.body + (p.skills.melee || 0) - this.wounded(p), Math.min(1, -p.fatigue + edge), harm);
+      const r = this.test(p, p.body + (p.skills.melee || 0) - this.wounded(p), Math.min(1, -p.fatigue + edge), harm, { thread: 'hex' });
       this.count('Answering Palm');
       this.say(`   ${p.name}'s Answering Palm: ${r.successes} vs DV ${harm}, ${r.outcome}.`);
       if (r.outcome === 'hit') this.drop(f);
@@ -189,7 +205,7 @@ export class Fight {
 
   protect(guard, p, f, harm, edge) {
     guard.guarding = null;
-    const r = this.test(guard, guard.body + (guard.skills.melee || 0) + (guard.shield ? 1 : 0) - this.wounded(guard), Math.min(1, -guard.fatigue + edge), harm);
+    const r = this.test(guard, guard.body + (guard.skills.melee || 0) + (guard.shield ? 1 : 0) - this.wounded(guard), Math.min(1, -guard.fatigue + edge), harm, { thread: 'hex' });
     this.count('Protect');
     this.say(`   ${guard.name} steps in: ${r.successes} vs DV ${harm}, ${r.outcome}.`);
     if (r.outcome === 'hit') {
@@ -218,7 +234,7 @@ export class Fight {
   followThrough(p, f, failed) {
     if (p.harm >= 3 || this.freeMove === this.exchange || p.prone || p.disarmed || failed === 'hit') return;
     const has = g => ['Shove', 'Disarm'].filter(m => g.moves[m] && (m !== 'Disarm' || this.armed(p)));
-    const g = f && f.resilience > 0 && has(f).length ? f : failed ? this.standing.find(z => has(z).length) : null;
+    const g = f && f.resilience > 0 && has(f).length ? f : failed ? this.standing.find(z => !z.charge && has(z).length) : null;
     if (!g) return;
     const move = pick(has(g));
     this.freeMove = this.exchange;
@@ -284,6 +300,7 @@ export class Fight {
     this.say(`   ${f.name}: ${through ? `${taken} Resilience lost` : harm ? 'armor holds' : 'no effect'}${f.resilience <= 0 ? (f.fled ? ', runs' : ', finished') : `, ${f.resilience}/${f.max} left`}.`);
     this.checkPhase();
     this.checkBreak();
+    if (this.o.drilled) this.checkNumbers();
     return f;
   }
 
@@ -301,6 +318,14 @@ export class Fight {
       Object.assign(f, { resilience: f.max, fatigue: 0, slipped: 0, exposed: false, proneCost: 0 });
       this.say(`  ${f.name}'s first phase ends.`);
       if (f.drownedCaptain && this.o.parley === 'accept') this.parleyOpen = true;
+    }
+  }
+
+  checkNumbers() {
+    if (this.standing.length >= this.up.length) return;
+    for (const f of this.standing.filter(g => g.cowardly && !g.steeled)) {
+      if (this.pay(1)) { f.steeled = true; this.count('Cowardly paid'); }
+      else { f.fled = true; f.resilience = 0; this.say('  ' + f.name + ' flees when outnumbered.'); }
     }
   }
 
@@ -338,7 +363,7 @@ export class Fight {
     p.relay = false;
     const dv = f.exposed ? 2 : 3;
     f.exposed = false;
-    const r = this.test(p, pool, steps, dv, { afterCap: raging ? 2 : 0 });
+    const r = this.test(p, pool, steps, dv, { thread: 'hex', afterCap: raging ? 2 : 0 });
     this.say(` ${p.name} ${label || (p.weapon === 'bow' ? 'shoots at' : unarmed ? 'strikes' : 'swings at')} ${f.name}: [${r.first.join(' ')}]${r.auto ? ` +${r.auto}` : ''} ${r.position}, ${r.successes} vs DV ${dv}, ${r.outcome}.`);
     if (r.outcome !== 'hit') { p.failed = { f, outcome: r.outcome }; return r; }
     let total = (harm ?? (unarmed ? this.fist(p) : { light: 1, medium: 2, bow: 2, heavy: 3 }[p.weapon] || 1)) + (raging ? 1 : 0);
@@ -376,12 +401,19 @@ export class Fight {
 
   // ─── The exchange ──────────────────────────────────────────────
   run() {
-    if (this.o.talk) this.openOffer();
+    if (this.o.drilled) this.checkNumbers();
+    if (this.clock) this.say(' Vessk wants the ferry loose. At eight ticks it leaves with whoever is aboard.');
+    if (this.clock && this.o.parley === 'offer') {
+      this.parleyOpen = true;
+      this.openOffer();
+      this.say(' The party brings a signed release for the ferry. They ask for time to get everyone ashore first.');
+    } else if (this.o.talk) this.openOffer();
     while (!this.over && this.exchange < MAX_EXCHANGES) {
       this.exchange++;
       this.say(`Exchange ${this.exchange}`);
       this.followerActed = false;
       this.linesHeld = false;
+      this.linesTried = false;
       this.clockPushed = false;
       this.rolled = 0;
       for (const f of this.foes) { f.acts = 0; f.followsUp = null; if (f.slipped) f.slipped--; if (!f.slipped) f.exposed = false; }
@@ -390,7 +422,8 @@ export class Fight {
         if (p.harm >= 3) continue;
         if (this.parleyOpen) { this.parley(); break; }
         this.turn(p);
-        if (!this.parleyOpen) this.gmSpends();
+        if (this.parleyOpen) break; // begin talks next exchange, with fresh actions
+        this.gmSpends();
         if (this.o.terms && !this.over && this.up.length === 1 && this.players > 1) { this.yielded = true; this.say(`  They offer ${this.up[0].name} terms.`); }
       }
       this.endExchange();
@@ -403,6 +436,19 @@ export class Fight {
     if (this.clock && this.standing.some(f => f.drownedCaptain)) {
       if (this.stage() >= 1) this.together(p => { if (this.answerArea(p) !== 'hit') this.tire(p, 1); });
       if (!this.linesHeld) this.tick('end of the exchange');
+    }
+    // Resolve a paid warning only after everyone has had a turn to respond.
+    for (const f of this.standing) {
+      if (f.charge?.due !== this.exchange || this.over) continue;
+      const { target } = f.charge;
+      f.charge = null;
+      if (target.hidden || target.away || target.harm >= 3 || f.proneCost || !this.o.lane) {
+        this.say('  The charge loses its line.');
+        this.count('Charge spoiled');
+      } else {
+        this.count('Lance impact');
+        this.strike(f, target, f.moves['Lance Charge'].harm, 'charges');
+      }
     }
     const floor = Math.ceil(this.party.length / 2); // minimum pressure
     if (!this.over && this.rolled < floor) { this.sb += floor - this.rolled; if (!this.parleyOpen) this.gmSpends(); }
@@ -434,11 +480,25 @@ export class Fight {
     if (this.over) return;
     this.act(p);
     if (p.hound && !this.followerActed && !this.over) this.houndActs(p);
-    Object.assign(p, { pressed: false, shaken: false, prone: false, challenged: null });
+    Object.assign(p, { pressed: false, shaken: false, prone: false, challenged: null, challengePenalty: null });
     if (p.failed) this.followThrough(p, p.failed.f, p.failed.outcome);
   }
 
   act(p) {
+    const incoming = this.standing.find(f => f.charge?.target === p && f.charge.due === this.exchange);
+    if (incoming && this.o.lane && this.o.chargeResponse !== 'ignore') {
+      if (this.o.cover) {
+        p.moved = true;
+        p.away = true;
+        this.count('Take cover');
+        this.say(' ' + p.name + ' ducks behind the parapet and gives up the shot.');
+      } else {
+        this.count('Brace for charge');
+        this.say(' ' + p.name + ' Defends against the lance.');
+      }
+      p.stance = 'defend';
+      return;
+    }
     if (this.standing.every(f => f.faded)) {
       if (this.test(p, p.wits + (p.skills.insight || 0), -p.fatigue, 3).outcome === 'hit') for (const f of this.standing) f.faded = false;
       return;
@@ -446,7 +506,7 @@ export class Fight {
     if (this.offer && this.speaker() === p) { this.plead(p); return; }
     const caster = ['cantor', 'runekeeper', 'wizard', 'summoner'].includes(p.role);
     if (p.harm === 2 && !caster && chance(0.5)) { p.stance = 'defend'; this.say(` ${p.name} drops back and Defends.`); return; }
-    if (this.clock && !this.linesHeld && !p.prone && !p.song && this.clock.filled >= this.clock.size - 2 && ['support', 'cantor', 'protector'].includes(p.role)) { this.haulLines(p); return; }
+    if (this.clock && !this.linesTried && !p.prone && !p.song && this.clock.filled >= this.clock.size - 2 && ['support', 'cantor', 'protector'].includes(p.role)) { this.haulLines(p); return; }
     if (this.armed(p) && (p.prone || p.disarmed)) {
       this.count('Turns lost to control');
       this.say(` ${p.name} ${p.disarmed ? 'recovers the weapon' : 'gets up and Defends'}.`);
@@ -454,8 +514,29 @@ export class Fight {
       p.set = false;
       return;
     }
+    // One band to the fight. A slow crossing uses two successive Moves,
+    // keeping the first Action for Defend. A long weapon already reaches.
+    if (this.o.approach && ['striker', 'rogue', 'protector'].includes(p.role) &&
+        !['heavy', 'bow'].includes(p.weapon) && !p.used.crossed) {
+      p.moved = true;
+      p.approachMoves++;
+      if (p.approachMoves < crossing(p, this.o.approach, this.o.footwork)) {
+        p.stance = 'defend';
+        this.count('Crossing under guard');
+        this.say(` ${p.name} crosses halfway and Defends.`);
+        return;
+      }
+      if (this.o.gate && this.o.drilled && !this.passGate(p)) return;
+      p.used.crossed = true;
+      this.count('Closed ground');
+      this.say(` ${p.name} reaches the line with an Action left.`);
+    }
     if (this.wrath && this.wrath.on === p && !this.up.some(q => q !== p && (q.role === 'protector' || (q.guardian && !q.guardian.wounds))) && p.role !== 'wizard') {
       p.stance = 'defend'; this.say(` ${p.name} braces for the chain.`); return;
+    }
+    if (p.challenged?.resilience > 0 && this.armed(p) && p.weapon !== 'heavy') {
+      this.swing(p, p.challenged);
+      return;
     }
     if (p.tactics.trip) {
       const f = by(this.visible().filter(z => !z.proneCost && !z.incorporeal), z => z.attack.harm / z.attack.cost + z.tl / 10)[0];
@@ -474,7 +555,9 @@ export class Fight {
   }
 
   haulLines(p) {
-    const r = this.test(p, Math.max(this.athletics(p), p.wits + (p.skills.craft || 0)) - this.wounded(p), Math.min(1, 1 - p.fatigue), 3);
+    if (this.linesTried) return;
+    this.linesTried = true;
+    const r = this.test(p, Math.max(this.athletics(p), p.wits + (p.skills.craft || 0)) - this.wounded(p), -p.fatigue, 3, { thread: 'bless' });
     if (r.outcome !== 'miss') this.linesHeld = true;
     if (r.outcome === 'hit') this.clock.filled = Math.max([0, this.clock.first, this.clock.last][this.stage()], this.clock.filled - 1);
     this.count('Hold the Lines');
@@ -500,10 +583,14 @@ export class Fight {
   }
 
   play_protector(p) {
-    const threatened = this.wrath?.on;
+    const threatened = this.wrath?.on || (this.o.screen && this.standing.find(f => f.charge?.due === this.exchange)?.charge.target);
     const weak = by(this.up.filter(q => q !== p), q => q.harm * 2 - q.armor)[0];
     const rogue = this.up.find(q => q.talents.has('Exploit Opening') && !q.used.opening);
     if (threatened && threatened !== p && threatened.harm < 3) p.guarding = threatened;
+    else if (this.o.screen && this.standing.some(soldier)) {
+      const ally = exposed(this.up.filter(q => q !== p && !this.up.some(g => g.guarding === q)));
+      if (ally) p.guarding = ally;
+    }
     else if (weak && weak.harm > 0) p.guarding = weak;
     else if (weak && rogue && this.exchange % 2) p.guarding = rogue;
     if (p.guarding) this.say(` ${p.name} Protects ${p.guarding.name}.`); else this.swing(p, this.target(p));
@@ -513,7 +600,8 @@ export class Fight {
     const stab = (f, label) => { this.count('Backstab'); return this.swing(p, f, { light: true, harm: 1 + p.tier, noArmor: true, label }); };
     const hide = () => {
       const r = this.test(p, p.wits + (p.skills.stealth || 0), -p.fatigue, 3);
-      p.hidden = r.outcome === 'hit' && !(chance(0.33) && this.pay(2)); // the GM can pay to spot them
+      const watch = this.o.drilled && this.o.gate && this.standing.some(f => f.id === 'srd-guard');
+      p.hidden = r.outcome === 'hit' && !(chance(0.33) && this.pay(watch ? 1 : 2)); // the GM can pay to spot them
       this.say(` ${p.name} looks for a shadow: ${r.outcome}${r.outcome === 'hit' && !p.hidden ? ', but is spotted' : ''}.`);
       return r;
     };
@@ -587,6 +675,13 @@ export class Fight {
   }
 
   play_wizard(p) {
+    if (!p.talents.has('Battlemage') && !p.weaving) {
+      p.weaving = true;
+      this.count('Weave');
+      this.say(` ${p.name} starts weaving a strike.`);
+      return;
+    }
+    p.weaving = false;
     const f = this.target(p);
     const pierce = f.armor >= 2 || f.incorporeal; // a Fate strike ignores armor; a Fire strike hits harder
     const r = this.test(p, p.wits + (p.skills.arcana || 0) + (pierce ? 0 : 1) - (p.harm > 1 ? 1 : 0) - (p.shaken ? 1 : 0), this.steps(p, f, p.bonus - (p.slip ? 1 : 0)), 4);
@@ -669,14 +764,16 @@ export class Fight {
 
   argue(p, steps) {
     const o = this.offer;
-    const r = this.test(p, this.sway(p), steps, 3);
+    const knot = this.knot && !this.knot.spent.has(p) && this.knot.owner !== p && !p.away;
+    if (knot) { this.knot.spent.add(p); this.count('Knot of Favor'); }
+    const r = this.test(p, this.sway(p) + Number(!!knot), steps, 3, { thread: 'bless', argument: true });
     o.won += r.outcome === 'hit' ? 2 : r.outcome === 'partial' ? 1 : 0;
     if (Number.isFinite(o.limit)) {
       if (r.outcome === 'miss') o.against++;
       if (r.outcome !== 'hit' && this.pay(1)) o.against++;
     }
     this.say(` ${p.name} argues: ${r.outcome}. Persuasion ${o.won}/${o.need}${Number.isFinite(o.limit) ? `, Opposition ${o.against}/${o.limit}` : ''}.`);
-    if (o.won >= o.need) { this.settled = true; this.say('  They take the offer.'); }
+    if (o.won >= o.need) { this.settled = true; this.say(this.clock && this.o.parley === 'offer' ? '  Everyone goes ashore. Vessk gets the empty ferry.' : '  They take the offer.'); }
     else if (o.against >= o.limit) { this.offer = null; this.parleyOpen = false; this.o.parley = 'refuse'; this.say('  They will not hear it again this scene.'); }
   }
   plead(p) { this.argue(p, Math.min(1, this.o.talkFrom - p.fatigue)); }
@@ -685,13 +782,24 @@ export class Fight {
   parley() {
     this.offer ||= { need: 4, won: 0, against: 0, limit: 4 };
     const speaker = this.speaker();
-    const [helper, ...rest] = this.up.filter(q => q !== speaker);
-    let steps = -speaker.fatigue;
+    const crew = this.up.filter(q => q !== speaker);
+    const witch = !this.knot && crew.find(q => q.tactics.knot && q.talents.has('Craft of the Hedge') && !q.away);
+    if (witch) {
+      this.knot = { owner: witch, spent: new Set() };
+      this.say(` ${witch.name} ties a Knot of Favor for persuasion.`);
+    }
+    const [helper, lineKeeper] = crew.filter(q => q !== witch);
+    let steps = (this.offer.need === 8 ? -1 : 0) - speaker.fatigue;
     if (helper) {
       const best = Math.max(...['insight', 'lore', 'craft', 'stealth'].map(s => helper.wits + (helper.skills[s] || 0)), helper.presence + (helper.skills.performance || 0), helper.body + (helper.skills.athletics || 0));
       if (this.test(helper, best, -helper.fatigue, 2).outcome === 'hit') steps++;
     }
-    if (this.clock) for (const q of rest) if (!this.linesHeld) this.haulLines(q);
+    if (this.clock && lineKeeper) this.haulLines(lineKeeper);
+    if (this.clock && !this.clockPushed && chance(this.o.gm.clockPush) && this.pay(1)) {
+      this.clockPushed = true;
+      this.tick('Vessk eases a line while listening');
+      if (this.over) return;
+    }
     this.argue(speaker, steps);
   }
 
@@ -699,8 +807,12 @@ export class Fight {
   gmSpends() {
     for (let i = 0; i < 12 && !this.over && this.sb > 0; i++) {
       const captain = this.standing.find(f => f.drownedCaptain);
-      const others = this.standing.filter(f => f !== captain);
+      const others = this.standing.filter(f => f !== captain && !f.charge);
       if (captain && this.captainSpends(captain)) continue;
+      if (this.o.drilled && this.o.mounted && this.o.lane && this.up.some(p => this.atFar(p) && !p.hidden && !p.away)) {
+        const rider = others.find(f => f.moves['Lance Charge'] && !f.proneCost && !f.charged);
+        if (rider && this.sb < rider.moves['Lance Charge'].cost) return;
+      }
       if (others.length && this.specialMove(others)) continue;
       if (!others.length || !this.ordinaryAttack(others)) return;
     }
@@ -751,8 +863,84 @@ export class Fight {
     return false;
   }
 
+  // In the causeway scenario bow users start at Far. The riders and
+  // foot soldiers share a budget, but only a charge reaches that lane.
+  atFar(p) { return this.o.mounted && p.weapon === 'bow' && this.up.some(q => q.weapon !== 'bow'); }
+
+  // A gate is a specific choke point, never a general tax on movement.
+  holdLine(guard) {
+    this.lineAt = this.exchange;
+    this.lineGuard = guard;
+    this.count('GM Hold the Line');
+    this.say('  ' + guard.name + ' bars the gate with a spear.');
+  }
+
+  passGate(p) {
+    const guard = this.standing.find(f => f.moves['Hold the Line'] && !f.proneCost);
+    if (!guard || p.hidden) return true;
+    if (this.lineAt !== this.exchange || this.lineGuard !== guard) {
+      if (!this.pay(guard.moves['Hold the Line'].cost)) return true;
+      this.holdLine(guard);
+    }
+    const result = this.answer(p, this.athletics(p), guard);
+    if (result === 'partial') this.tire(p, 1);
+    if (result === 'miss') {
+      // Stopped beside the guard. The Move is gone, the Action remains.
+      this.say('  ' + p.name + ' is stopped beside ' + guard.name + '.');
+      this.swing(p, guard);
+      return false;
+    }
+    return true;
+  }
+
+  martialSpend(others) {
+    const guard = others.find(f => f.moves['Raise the Alarm'] && !f.proneCost);
+    if (guard && this.o.gate && this.lineAt !== this.exchange &&
+        this.up.some(p => !p.hidden && !p.used.crossed && ['striker', 'rogue', 'protector'].includes(p.role) &&
+          !['heavy', 'bow'].includes(p.weapon)) && this.pay(guard.moves['Hold the Line'].cost)) {
+      this.holdLine(guard);
+      return true;
+    }
+    if (guard && this.o.gate && this.o.bell &&
+        (this.alarm || 0) < 4 && this.up.length > others.length &&
+        this.pay(guard.moves['Raise the Alarm'].cost)) {
+      this.alarm = (this.alarm || 0) + 1;
+      this.count('GM Raise the Alarm');
+      this.say('  ' + guard.name + ' rings the bell (' + this.alarm + '/4).');
+      if (this.alarm === 4) {
+        this.count('Reinforcements');
+        this.addFoe('guard', ' A');
+        this.addFoe('guard', ' B');
+        this.say('  Two more guards arrive.');
+      }
+      return true;
+    }
+    const reach = this.up.filter(p => !p.hidden && !p.away);
+    const rider = others.find(f => f.moves['Lance Charge'] && !f.proneCost && !f.charged);
+    const far = reach.find(p => this.atFar(p));
+    if (rider && far && this.o.mounted && this.o.lane && this.pay(rider.moves['Lance Charge'].cost)) {
+      rider.charge = { target: far, due: this.exchange + 1 };
+      rider.charged = true; // only one approach from Far in this scenario
+      this.count('GM Lance Charge');
+      this.say('  ' + rider.name + ' lowers the lance toward ' + far.name + ' across the open lane.');
+      return true;
+    }
+    const leader = others.find(f => f.moves['Dirty Fighting'] && !f.proneCost);
+    const defender = reach.find(p => p.stance === 'defend' && !this.up.some(g => g.guarding === p));
+    if (leader && defender && this.dirtyAt !== this.exchange &&
+        this.pay(leader.moves['Dirty Fighting'].cost + leader.attack.cost)) {
+      this.dirtyAt = this.exchange;
+      this.count('GM Dirty Fighting');
+      this.say('  ' + leader.name + ' throws grit and follows with a sword cut.');
+      this.strike(leader, defender, leader.attack.harm, 'attacks', { dirty: true });
+      return true;
+    }
+    return false;
+  }
+
   /** Named moves worth buying ahead of a plain attack. */
   specialMove(others) {
+    if (this.o.drilled && this.martialSpend(others)) return true;
     const having = name => others.find(f => f.moves[name]);
     const once = (f, name) => { if (f[name]) return false; f[name] = this.exchange; return true; };
     for (const area of ['Tremor', 'Burst']) {
@@ -771,7 +959,8 @@ export class Fight {
       return true;
     }
     const pile = others.filter(f => f.moves['Pile On']);
-    if (pile.length >= 2 && chance(0.4) && this.pay(pile[0].moves['Pile On'].cost)) { this.strike(pile[0], pick(this.up), pile[0].moves['Pile On'].harm || 2, 'and a friend pile on'); return true; }
+    const isolated = this.o.drilled && exposed(this.up.filter(p => !this.up.some(q => q.guarding === p)));
+    if (pile.length >= 2 && (!this.o.drilled || isolated) && chance(0.4) && this.pay(pile[0].moves['Pile On'].cost)) { this.count('GM Pile On'); this.strike(pile[0], isolated || pick(this.up), pile[0].moves['Pile On'].harm || 2, 'and a friend pile on'); return true; }
     const chill = having('Grave Chill');
     if (chill && !chill['Grave Chill'] && chance(0.3) && this.pay(chill.moves['Grave Chill'].cost)) { once(chill, 'Grave Chill'); this.dread(chill, 'Grave Chill'); return true; }
     const leader = having('Rally');
@@ -794,7 +983,7 @@ export class Fight {
   /** Buy a control move. The GM aims it where it hurts. */
   control(f) {
     const m = f.moves;
-    const reach = this.up.filter(p => !p.away);
+    const reach = this.up.filter(p => !p.away && !this.atFar(p) && !(this.o.drilled && (soldier(f) || f.cowardly || f.moves.Rally) && p.hidden));
     const options = [];
     const add = (name, targets, act) => { if (m[name] && this.sb >= m[name].cost && targets.length) options.push({ name, targets, act }); };
     const clumsy = by(reach.filter(p => !p.prone && this.armed(p) && this.athletics(p) <= 4), p => -this.athletics(p)).slice(0, 1);
@@ -802,10 +991,18 @@ export class Fight {
     add('Disarm', by(reach.filter(p => this.armed(p) && !p.disarmed), p => (p.set ? 10 : 0) - this.weaponSkill(p)).slice(0, 1), p => this.applyControl(p, 'Disarm', this.answer(p, this.weaponSkill(p), f)));
     add('Terrifying Roar', this.up.slice(0, 1), () => this.dread(f, 'Terrifying Roar'));
     add('Rearing Charge', clumsy, p => { this.strike(f, p, m['Rearing Charge'].harm, 'rears and drops on'); if (p.harm < 3 && this.answer(p, this.athletics(p), f) !== 'hit') p.prone = true; });
-    if (!f.challenged) add('Challenge', reach.filter(p => p.role === 'rogue' || p.weapon === 'unarmed').slice(0, 1), p => { f.challenged = true; if (this.answer(p, p.spirit + (p.skills.endurance || 0), f, 4) !== 'hit') p.challenged = f; });
+    if (!f.challenged) add('Challenge', reach.filter(p => p.role === 'rogue' || p.weapon === 'unarmed' ||
+      (this.o.drilled && p.role === 'striker' && p.weapon === 'medium')).slice(0, 1), p => {
+      f.challenged = true;
+      const answer = this.answer(p, p.spirit + (p.skills.endurance || 0), f, 4);
+      if (answer === 'miss') p.challenged = f;
+      else if (answer === 'partial') p.challengePenalty = f;
+    });
     if (!options.length) return false;
-    const { name, targets, act } = pick(options);
-    const p = pick(targets);
+    const ready = reach.find(p => p.set && !p.disarmed);
+    const disarm = this.o.drilled && ready && options.find(o => o.name === 'Disarm');
+    const { name, targets, act } = disarm || pick(options);
+    const p = disarm ? ready : pick(targets);
     this.pay(m[name].cost);
     this.count(`GM ${name}`);
     this.say(`  GM: ${f.name} buys ${name}${name === 'Terrifying Roar' ? '' : ` on ${p.name}`}.`);
@@ -821,9 +1018,21 @@ export class Fight {
     const open = this.up.filter(p => p.bled);
     if (f.moves.Maul && open.length && chance(0.6) && this.pay(f.moves.Maul.cost)) { this.strike(f, pick(open), f.moves.Maul.harm, 'mauls'); return true; }
     const base = f.attack.cost + (f.proneCost || 0);
-    let p = pick(this.up);
-    if (p.away && this.sb < base + 1) { const near = this.up.filter(q => !q.away); if (!near.length) return false; p = pick(near); }
+    // One called target per exchange. The unit must still afford the
+    // printed attack, and it cannot see through hiding or bypass Protect.
+    const drilled = this.o.drilled && soldier(f) && this.calledAt !== this.exchange &&
+      others.some(g => g !== f && soldier(g));
+    const called = drilled && exposed(this.up.filter(p => !this.atFar(p)));
+    const visible = this.o.drilled && (soldier(f) || f.cowardly || f.moves.Rally) ? this.up.filter(q => !q.hidden && !this.atFar(q)) : this.up;
+    if (!visible.length) return false;
+    let p = called || pick(visible);
+    if (p.away && this.sb < base + 1) { const near = visible.filter(q => !q.away); if (!near.length) return false; p = pick(near); }
     if (!this.pay(base + (p.away ? 1 : 0))) return false;
+    if (called) {
+      this.calledAt = this.exchange;
+      this.count('Called target');
+      this.say(`  The line calls out ${p.name}.`);
+    }
     Object.assign(f, { proneCost: 0, faded: false, struck: this.exchange });
     p.away = false;
     this.strike(f, p, f.attack.harm, 'attacks');

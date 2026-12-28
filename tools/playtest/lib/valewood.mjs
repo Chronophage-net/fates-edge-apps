@@ -33,6 +33,7 @@
 //   - before they go, one scene of giving back if it's needed. The ending is DV 4 with four or more
 //     green, as many as they came in with, and DV 5 with fewer. None green: the forest wakes,
 //     and it's 1 Position worse as well
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
@@ -69,6 +70,7 @@ export function visit(party, options = {}, n = 1) {
   let sb = 0;
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0) - (p.harm ? 1 : 0);
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('valewood', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, dv, { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -106,7 +108,7 @@ export function visit(party, options = {}, n = 1) {
         t.cut++; for (const x of people) x.harm = Math.min(2, x.harm);
         const f = fight(people, load('scenarios', foes[stage - 1]), { banked: Math.min(4, sb), terms: true }); sb = 0; t.falls += f.falls; for (const x of people) x.harm = Math.min(2, x.harm);
         const won = f.outcome === 'won' || f.outcome === 'talked'; if (won) { t.won++; t.done++; } else t.done = Math.max(0, t.done - 2); say(`    You cut through it. ${won ? "It lets you, and it won't forget" : 'It closes behind you'}.`); turn(-2);
-      } else { t.spoke++; answered.add(q); const c = test(q, v, d); say(`    ${q.name} answers it: ${c}.`); if (c !== 'hit') turn(-1); if (c === 'miss') t.done = Math.max(0, t.done - 1); }
+      } else { t.spoke++; answered.add(q); const c = test(q, v, d, cover(stage, q)); say(`    ${q.name} answers it: ${c}.`); if (c !== 'hit' && !cover.use(stage, 'A guest speaks for the company')) turn(-1); if (c === 'miss') t.done = Math.max(0, t.done - 1); }
       spill(); rest(people);
       if (stage === 2) { t.scenes++; const eat = t.green <= o.supper; if (eat) { t.supper = 1; t.green = 6; } say(`  A Green Neighbor has laid a table for you. ${eat ? 'You eat. Every leaf turns green, and one of you will be back in a year and a day.' : 'You say how lovely it looks, and eat your own bread.'}`); }
       stage++;

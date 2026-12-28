@@ -40,6 +40,7 @@ export const SRD_BESTIARY = Object.freeze([
         resilience: '3 (standard)',
         gear: 'Club or short sword; leather scraps, no conversion.',
         specials: [
+            { name: 'Tactics', text: 'Two watch the pack mule. One keeps the trail behind them clear. Demand a sack of provisions. Shove a blocker aside for 1 SB. Pile On for 2 SB only when two can reach a straggler without cutting off their escape. Let the caravan go when it drops the sack. Apply Cowardly as soon as it triggers.' },
             { name: 'Cowardly', text: 'When a Bandit loses Resilience, or its side is outnumbered, the GM pays 1 SB or it flees. Pay at most once per Bandit per scene.' },
         ],
         sb_spends: [
@@ -63,6 +64,7 @@ export const SRD_BESTIARY = Object.freeze([
         resilience: '3 (standard)',
         gear: 'Spear or short sword; leather.',
         specials: [
+            { name: 'Tactics', text: 'One spear lies across the gate while a partner watches the stairs. Ask for a pass. Spend 1 SB on Hold the Line when someone tries to slip past, or 1 on Grapple to take a lone suspect alive. If outmatched, call for help while another covers the bell. Raise the Alarm costs 1 SB per tick. Silence the bell or draw the watch away to deny that route. Accept lawful surety.' },
             { name: 'Patrol Training', text: 'Spotting a Hidden character costs 1 SB less while a Guard is placed to see them.' },
         ],
         sb_spends: [
@@ -112,6 +114,7 @@ export const SRD_BESTIARY = Object.freeze([
         resilience: '8 (advanced)',
         gear: 'Plate.',
         specials: [
+            { name: 'Tactics', text: 'The Knight puts the oath-holder behind a shield and calls out the fighter closing on them. Challenge for 2 SB to draw that threat away. Disarm a readied blade for 2 SB if the foe must survive. On horseback with a clear lane from Far, lower the lance and name the target for 3 SB. Breaking the lane before impact spoils the charge. Accept a witnessed duel or stand down once the escort is safe.' },
             { name: 'Mounted', text: 'A mounted Knight can use Lance Charge.' },
         ],
         sb_spends: [
@@ -136,7 +139,9 @@ export const SRD_BESTIARY = Object.freeze([
         armor: 2,
         resilience: '8 (advanced)',
         gear: 'Chain.',
-        specials: [],
+        specials: [
+            { name: 'Tactics', text: 'The leader signals two cutters toward the baggage and stays by the ford. Spend 1 SB on Dirty Fighting before a defended target must roll, then pay for the attack separately. Rally for 1 SB if a returning cutter can hold the ford. When the way out starts closing, trade the stolen goods for safe withdrawal.' },
+        ],
         sb_spends: [
             { cost: 2, name: 'Sword', effect: 'One target within Near, Harm 3.' },
             { cost: 1, name: '[TACTICS] Dirty Fighting', effect: 'The target’s next defense or answer roll this scene is at −1 die.' },

@@ -27,6 +27,7 @@
 //     bends, and they arrive as his people
 //   - the ending is 1 Position better with four Virtues whole, 1 worse with two or fewer, and 1 worse
 //     again if Armor Closes filled
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
@@ -59,6 +60,7 @@ export function errand(party, options = {}, n = 1) {
   let sb = 0, beaten = false;
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0) - (p.harm ? 1 : 0);
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('vhasia', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, dv, { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -104,7 +106,7 @@ export function errand(party, options = {}, n = 1) {
       say(`  ♣ ${cap('club')}, and somebody holds the bridge. Challenge ${stage}.`);
       if (pick === 'shut') { t.closed++; const won = battle(stage - 1); beaten = !won; say(`    Gorgets shut, all of you: ${won ? 'the bridge is yours' : "it isn't"}.`); buckle(); if (won) { t.won++; t.done++; } else { bend('Prowess', ''); bend(null, ' as you run'); } }
       else if (pick === 'open') { t.open++; const x = lists(free, Math.min(5, 3 + stage)); used.add(x.p); if (x.won) t.won++; else { bend('Prowess', ''); buckle(); } }
-      else { t.law++; const [q, v] = lawyer; used.add(q); const c = test(q, v, dv); say(`    ${q.name} argues it: ${c}.`); if (c !== 'miss') t.won++; else buckle(); if (c !== 'hit') bend(v[1] === 'sway' ? 'Truth' : 'Courtesy', ''); }
+      else { t.law++; const [q, v] = lawyer; used.add(q); const c = test(q, v, dv, cover(stage, q)); say(`    ${q.name} argues it: ${c}.`); if (c !== 'miss') t.won++; else if (!t.shut && !cover.use(stage, 'The messenger keeps the next gate from closing')) buckle(); if (c !== 'hit') bend(v[1] === 'sway' ? 'Truth' : 'Courtesy', ''); }
       spill(); rest(people);
       if (stage === 2) { t.scenes++; const take = o.seal > 0 && (t.whole <= o.seal || t.armor >= 5) && !t.shut; if (take) { t.sealed = 1; ease = 1; t.armor = Math.max(0, t.armor - 2); bend('Truth', ', and a seal goes on your papers'); } say(`  A duke's officer offers you his seal and a clear road. ${take ? 'You take it.' : 'You thank him, and go on as nobody\'s.'}`); }
       stage++;

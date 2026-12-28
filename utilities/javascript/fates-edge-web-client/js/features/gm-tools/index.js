@@ -43,6 +43,7 @@ import {
     playAmbience, stopAmbience, getCurrentAmbienceId, playSfx
 } from '@core/soundboard.js';
 import { getGmState, updateGmState } from '@core/state.js';
+import { callArgs } from '@core/inline-actions.js';
 import { escHtml } from '@core/utils.js';
 import { showToast } from '@components/Toast.js';
 import { isFeatureVisible, getFeatureAccess } from '@core/feature-toggles.js';

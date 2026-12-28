@@ -130,9 +130,12 @@ Options
                         change a sheet, e.g. "Tove:weapon=medium" or "Yesk:tactics.snare=true" (repeatable)
       --talk            the party's best speaker makes an offer instead of fighting
       --talk-from N     the speaker's Position steps from Controlled (default 0)
-      --parley accept|refuse
-                        what the party does when Vessk offers to talk
+      --parley accept|refuse|offer
+                        accept after phase one, refuse, or offer Vessk an empty ferry up front
       --sb N            Story Beats the GM opens with (default 2 for each player past three)
+      --approach TYPE   one band of open or rough ground
+      --drilled         guards and knights call a visible target
+      --screen          protectors anticipate the line's target
       --as-written      don't fit the foes to the number of players
       --pace rush|steady|leisure
                         campaign: a night, three days or a week of downtime between sessions
@@ -152,6 +155,7 @@ const { values: o, positionals } = parseArgs({
   options: {
     party: { type: 'string', short: 'p', multiple: true }, scenario: { type: 'string', short: 's', multiple: true },
     runs: { type: 'string', short: 'n', default: '2000' }, swap: { type: 'string', multiple: true, default: [] }, set: { type: 'string', multiple: true, default: [] },
+    drilled: { type: 'boolean' }, screen: { type: 'boolean' }, approach: { type: 'string' },
     talk: { type: 'boolean' }, 'talk-from': { type: 'string' }, parley: { type: 'string' }, sb: { type: 'string' }, 'as-written': { type: 'boolean' }, 'no-rest': { type: 'boolean' },
     save: { type: 'string' }, compare: { type: 'string' }, json: { type: 'boolean' }, accept: { type: 'boolean' },
     scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' }, story: { type: 'boolean' },
@@ -168,12 +172,18 @@ const whole = (text, name, min) => {
 
 function options() {
   const out = {};
+  if (o.approach) {
+    if (!['rough', 'open'].includes(o.approach)) throw Error('--approach takes rough or open');
+    out.approach = o.approach;
+  }
+  if (o.drilled) out.drilled = true;
+  if (o.screen) out.screen = true;
   if (o.talk) out.talk = true;
   if (o['talk-from'] !== undefined) out.talkFrom = Number(o['talk-from']);
   if (o['as-written']) out.scale = false;
   if (o.sb !== undefined) out.storyBeats = whole(o.sb, 'sb', 0);
   if (o.parley) {
-    if (!['accept', 'refuse'].includes(o.parley)) throw new Error('--parley takes accept or refuse.');
+    if (!['accept', 'refuse', 'offer'].includes(o.parley)) throw new Error('--parley takes accept, refuse or offer.');
     out.parley = o.parley;
   }
   return out;

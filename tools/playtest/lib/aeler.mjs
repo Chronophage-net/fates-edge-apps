@@ -25,6 +25,7 @@
 //   - it ends as the highest card says; only an Event goes before the crowns
 //   - the crowns' hearing is Persuasion [6] at DV 4 against Opposition [4], the rival
 //     crown ticking it every other round
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd, pick } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
@@ -58,8 +59,9 @@ export function adventure(party, options = {}, n = 1) {
   let sb = 0, over = false;
   const up = () => people.filter(p => p.harm < 3 && !p.gone);
   const best = (a, s, not) => [...up()].filter(p => p !== not).sort((x, y) => y[a] + (y.skills[s] || 0) - x[a] - (x.skills[s] || 0))[0] || up()[0] || people[0];
-  const test = (a, s, dv = 3, p = best(a, s)) => {
-    const r = roll(p[a] + (p.skills[s] || 0) - (p.harm ? 1 : 0) - (w.grain >= 4 && a === 'body' ? 1 : 0) - (w.lit && w.light <= 2 ? 1 : 0), (w.lit ? 0 : -1) - p.fatigue, dv, { boonFrom: p });
+  const cover = parallelJobs('aeler', people, t, o, say, () => sb, beats => { sb += beats; });
+  const test = (a, s, dv = 3, p = best(a, s), shift = 0) => {
+    const r = roll(p[a] + (p.skills[s] || 0) - (p.harm ? 1 : 0) - (w.grain >= 4 && a === 'body' ? 1 : 0) - (w.lit && w.light <= 2 ? 1 : 0), (w.lit ? 0 : -1) - p.fatigue + shift, dv, { boonFrom: p });
     t.rolls++; sb += r.sb; if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
   };
   const check = () => { if (!up().length) over = true; };
@@ -112,7 +114,8 @@ export function adventure(party, options = {}, n = 1) {
     if (w.lit) light(-1); else { t.dark++; deep(1, '  You go on with the lamps out'); }
     if (over) return 'miss';
     if (up().filter(p => p.harm >= 2).length >= 2) { t.rests++; w.grain = Math.min(8, w.grain + 1); for (const p of up()) p.harm = Math.max(0, p.harm - 1); rest(up()); say(`    You rest. Above, they ration. Grain Reserves ${w.grain}/8.`); }
-    const r = test('wits', 'insight'); if (r === 'miss') again(home ? 'On the way up' : 'A wrong turn');
+    const guide = best('wits', 'insight');
+    const r = test('wits', 'insight', 3, guide, home ? 0 : cover(thirds, guide)); if (r === 'miss' && !cover.use(home ? 3 : thirds, 'The lamp bearers recognize the wrong turn')) again(home ? 'On the way up' : 'A wrong turn');
     if (sb >= o.beats && !over) { sb -= 2; if (rnd() < 0.5) deep(1, '    2 Story Beats: a wall that should be cold'); else { say('    2 Story Beats: a wick drowns.'); light(-1); } }
     return r;
   };

@@ -121,6 +121,8 @@ export const DOC_DESCRIPTIONS = {
   'novels/Fates_-_Edge_-_-The-_-Serpents-_-Coil.html': "Comic sword and sorcery: James Dravik, Korvash, and Szik take a father’s money to bring his daughter home from Midh Ahkaz, which offers James everything he thinks he deserves.",
   'novels/Fates_-_Edge_-_-What-_-the-_-Water-_-Kept.html': "At the Lotus Gate in Heugen, Mirrah cuts new names into glass for people who drank from the wells, as a host from the Covenant approaches with writs in their old names.",
   'novels/Fates_-_Edge_-_-The-_-Jamba-_-Tree.html': "A warm sea adventure: Nadira and Captain Devika Sarang sail the monsoon east for the fruit of a legendary tree, with a crew raised on different versions of its story.",
+  'novels/Fates_-_Edge_-_-The-_-Weepers.html': "A small company of hired players is engaged to play Braedyn Fenwood for his own family, who turn out to be a larger and livelier audience than anyone promised.",
+  'novels/Fates_-_Edge_-_-The-_-Weepers-_-Anthology.html': "Six stories of a company of players for hire along the Upper Amaranthine, among them a second funeral in Thepyrgos, a disputed bill in Silkstrand, and applause for sale in Ecktoria.",
 
   // ── Español ─────────────────────────────────────────────────────
   'es/Documento-de-referencia-del-sistema.html': "La entrada al SRD: inicio rápido, principios básicos y mecánica básica, con enlaces a los capítulos de la edición inglesa.",

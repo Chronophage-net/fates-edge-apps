@@ -93,6 +93,8 @@ Fights follow the SRD's *Scaling a Fight to the Party*: tough foes get 2 Resilie
 
 `campaign` takes a Tier I party through ten sessions. Each is a talking scene and two fights, and XP, Harm, Obligation and Corruption carry over. `--pace` sets the time between sessions, and `--crown` lets a Crown Spread's timers decide when the climax comes. The party file needs a `plan` on each character: the order they buy things in. `lib/campaign.mjs` lists the calls the books leave to the table.
 
+Repeated Refrain ticks each Song the first time it is sung in a scene. Singing a ticked Song marks 1 Corruption, and the ticks clear at scene end.
+
 The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sing="wounds"'` (repeat a Song only for Harm 2 or worse) and `"careful"` (never take the mark that fills the timer).
 
 ## Caravan
@@ -283,3 +285,87 @@ They compare builds and rules. They don't predict a table. Both sides play simpl
 - The GM spends Story Beats as they come, sometimes on a Shove, Disarm or named move, and pays the printed price.
 - With `--talk`, the best speaker spends every turn on one offer that covers the whole group, while the others keep fighting. The timer is 4, 6 or 8 by the highest TL.
 - Not modeled: range bands and cover as positions, Setup, Assist, Aim by anyone but a Called Shot archer, psionics and most Patron Rites in a fight, witchcraft beyond the snare, mounted charges and the grid rules.
+
+## A bargain on the ferry
+
+Run these from the apps repository. Compare the same seeds and check the narration before interpreting the totals.
+
+```bash
+npm run playtest -- narrate -p red-thread -s vessk --parley offer --set Nan:tactics.knot=true --set Nan:tactics.thread=speaker
+npm run playtest -- run -p monks -s vessk --parley accept --set Corvane:tactics.thread=danger
+npm run playtest -- run -p red-thread -s bandits --talk
+```
+
+With `offer`, the party has already secured a signed release for the ferry. Vessk can have it if everyone gets ashore first. Obtaining the release happens offscreen. Use the longer early parley from Desperate. With `accept`, fight through phase one and begin the shorter parley next exchange. The crew holds fire during talks. Vessk can still spend a Beat to advance Cast Loose. Only one character may try Hold the Lines per exchange, even on a miss.
+
+Two optional tactics require Craft of the Hedge.
+
+- `knot=true` uses a nonspeaking witch's first ferry parley action for Knot of Favor. Each other nearby speaker gets one extra die once. The model assumes the knot stays tied.
+- `thread=always` tries the proposed Turn the Thread on the first eligible roll below Dominant. Use `danger` for Desperate rolls, `speaker` for persuasion or omit it to disable. A blessing helps an ally argue or haul. A hex helps a PC attack or defend against a foe, including using Protect. One witch can help once per exchange. Each use gives the GM one extra Beat. The model approximates Near with the fight's away flag and assumes a usable sympathetic link. It skips Setup and area rolls.
+
+The ordinary `--talk` tactic sends the speaker to negotiate while allies keep acting. A settlement can come after bloodshed. Report bargains, force wins, escapes, stalls, wipes and Harm separately. Compare parties within the same scenario. The simulator does not price the release or follow the passengers after landfall.
+
+### Invoker timing check
+
+Run `node tools/playtest/invoker.mjs` from the apps root. The CSV compares 10,000 paired trials per tier and loadout. A bailiff removes two witnesses after one round. A companion's 6d DV 3 diversion buys a second round on a Hit. In this scene a Hit saves one witness and +1 Effect covers both. The table counts full rescues only. Base has neither talent, efficient has Efficient Invocation, resonant has Symbol Resonance, both combines them, and fourSymbols adds Crack the Seal Mastery and a fourth Symbol.
+
+Use Controlled, Tier + 4 dice, and the highest available Rite (Low, Standard, then High). Listed costs are 1, 1 and 2. Cast through the same Patron, with no rivals, no Boons and no emergency cracks. The caster knows the deadline before starting. Only completed rolls generate costs and SB in the table. The script checks multi-Symbol cracking separately. This measures timing and resource pressure with illustrative builds, without XP matching or a complete fight.
+
+### Parallel jobs during regional crises
+
+Run from the apps repository root with Node. No database or client build is needed.
+
+```sh
+node tools/playtest/run.mjs viterra -p schools --seed 1
+node tools/playtest/regional-cover.mjs 1000 theona,viterra schools,intro
+node tools/playtest/regional-cover.mjs 300 > regional-cover.jsonl
+```
+
+The comparison runs both policies for each seed. The default roster is the four-person parties with an 80 XP budget plus intro (Dorrin, Corvane, Tamsin and Ilse). The optional second and third arguments select comma-separated regions and parties. Results are counts per pairing. Aeler and Mistlands have no separate clean result. Each region keeps its own ending conditions. A seed fixes the opening hand. Extra rolls change the subsequent random sequence.
+
+At selected crises the GM can spend one banked SB on a local threat. A different available party member can take a job alongside the lead, such as escorting a Viterran witness or holding a passage for Theonan mourners. One attempt per phase. No job if nobody qualifies or the bank is empty. The simulator chooses the best relevant attribute plus skill after wounds and fatigue, requiring at least four. It excludes absent characters, Harm 3 and anyone explicitly committed to the simultaneous task. Jobs use no Boons and add no scene. Force and skirmishing use DV 4 and generate one extra SB on a non-Hit for noise. Other jobs use DV 3. Rolled SB enter the regional pool. A Hit improves the lead's Position one step, a Partial holds it steady, and a Miss worsens it one step. These are simulator assumptions for a GM ruling. They never award a verdict or resolve the main objective directly.
+
+Individual runs expose contributions with helper, lead, phase, target, action, outcome, Position shift, rolled SB and noise. Aggregate regional results report coverAttempts, coverHits, coverMisses and coverSB per adventure. The GM spends one SB per attempt, and may spend another on a later alarm. The comparison also totals individual helpers. A Hit records a Position assist, not proof that an outcome was reversed. Pass { cover: false } to a region function for the previous behavior.
+
+### Consequences in later phases
+
+A successful job can also protect its objective once in a later phase of the same adventure. The first eligible earlier Hit is consumed when a specific consequence would occur. In Viterra a returning witness corroborates a Partial in an equity hearing before a bond is called. This cannot resolve a question of precedent, a duel or a bribe. In Theona a mourner guards a candle. In Sihai a duplicate preserves one slip. Each region chooses its own trigger. Unused opportunities expire at the end of the adventure.
+
+A noisy breach or skirmish leaves a risk. At a later crisis the GM can spend one available SB to bring the watch or reinforcements. That reaction takes the phase's job slot and worsens the lead's Position one step. It cannot repeat for the same incident. Records attach the reason and later phase to the original job. Subtract both attempts and alarms from generated SB for net job-related SB. The simulator uses no extra player-facing tracker.
+
+From the apps root run these examples to see a witness return, replay pursuit and compare the two policies.
+
+```sh
+node tools/playtest/run.mjs viterra -p good-behavior --seed 1
+node tools/playtest/run.mjs zakov -p schools --seed 4
+node tools/playtest/regional-cover.mjs 300 '' '' immediate > consequences.jsonl
+```
+
+The fourth argument selects the comparison baseline. The default `original` disables jobs. Use `immediate` to retain jobs and suppress later consequences only, equivalent to passing `{ followUp: false }` to one region. The after column always includes both. FollowUps and alarms are counts of resolved later events, attributed to the original helper. Do not infer a saved adventure from each event.
+
+### Martial encounters
+
+From tools/playtest run these commands.
+
+```sh
+node run.mjs narrate -p gatewrights -s knight --approach rough --drilled --screen
+node martial.mjs
+```
+
+- `--approach open|rough` puts melee strikers, rogues and protectors one band short of striking distance. Heavy weapons begin in reach and still need Set. Bows have a clear shot. Ordinary rough ground takes two Moves. The slow policy Defends on the first turn. Battlefield Footwork lets a character with Body 3+, Athletics 2+ and Melee or Ranged 2+ move in and act immediately. Moving spends the opportunity to Observe. This models a single approach. It does not track a map, flanking, blocked doors or hazards.
+- `--drilled` lets two or more guards or knights call one visible target in reach per exchange for a paid ordinary attack. Wounds, fatigue, light protection, weaving and loss of footing or weapon attract attention. Other attacks use normal selection.
+- `--screen` asks protectors to anticipate that choice and spend their Action on Protect. An interception consumes the screen. The normal Protect roll decides the counterattack.
+- In all modes a wizard without Battlemage spends an Action weaving before a strike. A Battlemage can strike immediately. This is a timing model for the wizard role, without automatic interruption on a hit.
+
+The benchmark uses Kwame, Yesk, Ilse and Maud with seeds 1–1000 per row. Ordinary, drilled and screen add tactics in sequence. Open, slow and trained use both tactics and vary the approach. Slow disables Footwork. Trip adds repeated Trip attempts by Yesk against tough foes. Sword and swordSlow swap his heavy weapon for a medium weapon, with and without Footwork for the whole party. Fall means at least one party member fell. Calls and Trips are means per fight. The final table samples 10,000 first rolls per cell using illustrative attribute and skill progressions. It excludes resources, armor, Observe and talent bonuses. These are accuracy checks only.
+
+### What trained opponents spend for
+
+Run `node tactics.mjs` for paired comparisons or `node run.mjs narrate -p gatewrights -s lance-road` for one example. Both new scenarios enable drilled tactics. Existing scenes accept `--drilled` for comparison.
+
+- In `watch-gate`, one Hold the Line payment covers visible attempts to cross that guard's lane in the exchange. A stopped melee fighter can still strike the guard. Patrol Training discounts spotting at this watched gate. Outnumbered guards ring an accessible bell for 1 SB per tick. Four ticks bring two guards. Set `bell: false` to model a cut rope.
+- In `lance-road`, a bow user starts at Far while companions hold the front. The mounted knight saves 3 SB for a clear lane, announces the target, and commits to the approach. At the end of the following exchange, resolve the warning without another payment. The target normally Defends. Compare `chargeResponse: 'ignore'`, nearby `cover: true` at the cost of the shot, or `lane: false` from the outset. The scene provides one approach from Far.
+- Along the road, outnumbered bandits check Cowardly. Two can Pile On an unscreened opponent. A leader can spend 1 SB for grit and 2 for a sword cut against a defending target. The grit affects one defense die. Rally can bring a fleeing bandit back.
+- These are policies for particular situations. They grant no new spending limits. The simulations use abstract distance, a shared GM budget and combat outcomes. Arrest via Grapple, the terms of a duel, safe passage, withdrawal with loot and the Varkh squad remain table adjudications. A far target is approximated by weapon type. The model does not track each soldier's position.
+
+The tactics CSV uses 1,000 seeds per row. Success and Fall are fractions. The remaining numeric columns are mean uses per fight, including the number of times the reserve arrived. A warned rider can be defeated before impact.

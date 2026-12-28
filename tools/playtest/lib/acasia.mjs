@@ -34,6 +34,7 @@
 //   - after the second return a child with no shadow offers directions. `child`: followed at this much
 //     Curse or more. The road marks 2, and they arrive without knowing why they came
 //   - the ending is DV 4, 1 Position worse with the Curse at 8 or more, and 2 at 10
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
@@ -69,6 +70,7 @@ export function road(party, options = {}, n = 1) {
   let sb = 0, beaten = false;
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0) - (p.harm ? 1 : 0);
   const best = (ps, how, edge = 0) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) + (y[0].known ? edge : 0) - pool(...x) - (x[0].known ? edge : 0))[0];
+  const cover = parallelJobs('acasia', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, dv, { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -98,8 +100,8 @@ export function road(party, options = {}, n = 1) {
         const f = fight(people, load('scenarios', foes[stage - 1]), { banked: Math.min(4, sb), terms: true }); sb = 0; t.falls += f.falls; for (const z of people) z.harm = Math.min(2, z.harm);
         const won = f.outcome === 'won' || f.outcome === 'talked'; beaten = !won; say(`    You fight for the road: ${won ? "it's yours, for now" : "it isn't yours"}.`); if (won) { t.won++; t.done++; curse(-1); } else { t.done = Math.max(0, t.done - 2); curse(1); }
       } else if (how === 'word' && free) { words.push(free); t.word++; say(`    ${free.name} gives them a word: it will be done.`); curse(-1); }
-      else if (how === 'use') { const c = test(u, x, d - ease(u)); say(`    ${u.name} gives the old order, and the dead march: ${c}.`); if (c !== 'miss') t.done += c === 'hit' ? 2 + ease(u) : 1; curse(t.used ? 2 : 1); t.used++; }
-      else { const c = test(q, v, d - ease(q)); t.rested++; spoke.push(q); say(`    ${q.name} ${chat ? 'talks them into going home' : 'asks what they were owed, and pays it, and tells them they can go'}: ${c}.`); curse(c === 'hit' ? -1 - ease(q) : c === 'partial' ? 0 : 1); }
+      else if (how === 'use') { const c = test(u, x, d - ease(u), cover(stage, u)); say(`    ${u.name} gives the old order, and the dead march: ${c}.`); if (c !== 'miss') t.done += c === 'hit' ? 2 + ease(u) : 1; curse(t.used ? 2 : 1); t.used++; }
+      else { const c = test(q, v, d - ease(q), cover(stage, q)); t.rested++; spoke.push(q); say(`    ${q.name} ${chat ? 'talks them into going home' : 'asks what they were owed, and pays it, and tells them they can go'}: ${c}.`); curse(c === 'hit' ? -1 - ease(q) : c === 'partial' || cover.use(stage, 'The procession remembers the debt and quiets the dead') ? 0 : 1); }
       spill(); rest(people);
       if (stage === 2) { t.scenes++; const follow = t.curse >= o.child; if (follow) { t.child = 1; t.done += 2; } say(`  A child with no shadow offers you directions. ${follow ? 'You follow. You will get there, and somebody will have to tell you why.' : 'You give her some bread, and go on lost.'}`); }
       stage++;

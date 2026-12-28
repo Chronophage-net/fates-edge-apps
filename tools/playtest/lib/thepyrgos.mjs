@@ -23,6 +23,7 @@
 //   - the sweep: Spirit + Endurance at DV 4, and a Boon or a memory gets each person out. Then 2
 //   - at 5 on the Stair they may take the Ninth's answer: 2 segments, for a memory. `ninth`
 //   - at 6 a memory is given up to lower it by 2. Full, the Coterie is there first: 1 Position worse
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
@@ -55,6 +56,7 @@ export function proof(party, options = {}, n = 1) {
   let sb = 0;
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0);
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('thepyrgos', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, dv, { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -91,10 +93,10 @@ export function proof(party, options = {}, n = 1) {
     if (magic(way) || steel(way)) press(); if (r !== 'hit') stair();
     if (sb >= o.beats) { sb -= o.beats; say('    2 Story Beats: a step creaks.'); stair(); }
     while (stage <= 3 && t.done >= stage * need / 3) {
-      const d = 2 + stage, [q, v, show] = speaker(people.filter(x => x !== last), [WAYS.books, ['presence', 'lore'], WAYS.people, WAYS.watching]), c = test(q, v, d); t.scenes++; last = q;
+      const d = 2 + stage, [q, v, show] = speaker(people.filter(x => x !== last), [WAYS.books, ['presence', 'lore'], WAYS.people, WAYS.watching]), c = test(q, v, d, cover(stage, q)); t.scenes++; last = q;
       say(`  Landing ${stage}. ♣ ${cap('club')} (DV ${d}). ${q.name} ${show ? 'shows them' : 'defends it'}: ${c}.`);
       if (show) { t.demos++; press(); }
-      if (c === 'partial') { t.buts++; say('    It is carved, with a "but" after it that someone else wrote.'); }
+      if (c === 'partial' && !cover.use(stage, 'The lecturer catches the inserted qualification')) { t.buts++; say('    It is carved, with a "but" after it that someone else wrote.'); }
       if (c === 'miss') { t.down++; t.done--; stair(); say(`    You are walked back down, with witnesses. ${t.done}/${need}.`); if (t.done < stage * need / 3) break; }
       stage++; rest(people);
     }

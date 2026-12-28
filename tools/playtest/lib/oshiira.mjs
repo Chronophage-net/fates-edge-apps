@@ -26,6 +26,7 @@
 //   - after the second Club, someone offers to make the grain good quietly. `quiet`: taken with
 //     Supply at `takeAt` or more. It clears Supply and costs a witness
 //   - two witnesses at the counter are worth 1 Position at the end, and none cost 1
+import { parallelJobs } from './cover.mjs';
 import { roll, seed, rnd } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
@@ -60,6 +61,7 @@ export function figure(party, options = {}, n = 1) {
   let sb = 0, laid = false;
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0);
   const best = (ps, how) => how.flatMap(w => ps.map(p => [p, w])).sort((x, y) => pool(...y) - pool(...x))[0];
+  const cover = parallelJobs('oshiira', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (p, w, dv, position = 0) => {
     const r = roll(pool(p, w), position - p.fatigue, dv, { boonFrom: p }); sb += r.sb;
     if (r.outcome !== 'hit') p.boons = Math.min(5, p.boons + (r.outcome === 'miss' ? 2 : 1)); return r.outcome;
@@ -92,9 +94,9 @@ export function figure(party, options = {}, n = 1) {
     }
     if (sb >= o.beats) { sb -= o.beats; say('    2 Story Beats: somebody is asking about you.'); cost(); }
     if (t.done >= (t.stage + 1) * need / 3) {
-      const [q, v] = best(people, THREAT[hand.club]), c = test(q, v, dv); t.scenes++; t.stage++;
+      const [q, v] = best(people, THREAT[hand.club]), c = test(q, v, dv, cover(t.stage, q)); t.scenes++; t.stage++;
       say(`  ♣ ${cap('club')}, ${['a delay', 'a worse one', 'and everyone is watching'][t.stage - 1]} (DV ${dv}). ${q.name}: ${c}.`);
-      if (c === 'partial') cost(); if (c === 'miss') { scare(); short(); } rest(people);
+      if (c === 'partial' && !cover.use(t.stage - 1, 'A witness supplies the missing detail')) cost(); if (c === 'miss') { scare(); short(); } rest(people);
       if (t.stage === 2 && o.lay > 2) { t.scenes++; const take = o.quiet && t.supply >= o.takeAt && !t.hungry; if (take) { t.quiet = 1; t.supply = 0; } say(`  Somebody offers to make the grain good tonight, and quietly. ${take ? 'You let them. People eat' : 'You say no'}.`); if (take) scare(); }
       if (t.stage >= o.lay) laid = true;
     }
