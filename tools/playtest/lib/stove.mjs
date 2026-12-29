@@ -11,7 +11,7 @@
 //
 // Our own calls, where the books leave it to the table
 //   - everybody has `list` things waiting at home. When one's lost they remember it. They've stopped minding
-//   - each scene somebody goes in front, and it's whatever it is to them: a road (Wits + Survival or Wits + Insight), people
+//   - each scene somebody goes in front, and it's whatever it is to them: a road (Wits + Insight), people
 //     to ask (Presence + Sway or
 //     Spirit + Lore), a job that wants doing (Body + Endurance or Wits + Craft) or holding the rope (Spirit +
 //     Endurance or Body + Athletics). Nobody goes twice running, and nothing's done twice running. DV 4/5/5. A
@@ -39,7 +39,7 @@ export const NAMES = {
   diamond: ['a compass', 'a braid of hair', 'something to hang over a bed', 'a compass with no needle', 'a river stone', 'a dry doorway', 'a blue light', 'a pair of shears', 'an old debt, let go', 'three paths', 'the knack of it', 'a bell', 'a short word'],
 };
 export const WAY = {
-  road: [['wits', 'survival'], ['wits', 'insight']],
+  road: [['wits', 'insight']],
   ask: [['presence', 'sway'], ['spirit', 'lore']],
   job: [['body', 'endurance'], ['wits', 'craft']],
   rope: [['spirit', 'endurance'], ['body', 'athletics']],

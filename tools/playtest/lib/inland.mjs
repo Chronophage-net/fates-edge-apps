@@ -18,7 +18,7 @@
 //     first is whoever's turn it is, and there's no roll. After that it's Presence + Sway, Presence + Performance,
 //     Spirit + Insight or Spirit + Lore, at DV 3, 4, 5. On a Partial they say yes, and it's 1 Fatigue, because
 //     there's a stove. On a Miss they say that road's closed for repairs, and it has to be held instead
-//   - hold: Wits + Craft, Wits + Survival, Body + Athletics or Body + Craft, at DV 3/4/5. On a Partial it holds, and
+//   - hold: Wits + Craft, Wits + Insight, Body + Athletics or Body + Craft, at DV 3/4/5. On a Partial it holds, and
 //     it's cracked. On a Miss it goes
 //   - when a place goes, it's lost, and one of them runs to get everybody out: 1 Harm
 //   - the Club returns at each third: Spirit + Endurance, Body + Endurance, Wits + Insight or Spirit + Lore, a
@@ -41,7 +41,7 @@ export const NAMES = {
   diamond: ['a bell-charter', 'a tide-bead', 'a counting stone', 'a copper key', 'a mallet', 'a pickled plum', 'a length of bell-rope', 'a pouch of pebbles', 'an untuned bell', 'a clay cylinder', 'a shard of green glass', 'a bone flute', 'a bell that\'s only for one thing'],
 };
 export const HOMES = ['the school', 'the net-loft', 'the widow Tali\'s', 'the plum cellar', 'the ferry-house', 'the bathhouse', 'the bell-store', 'the noodle shop', 'the brothers who don\'t speak', 'the house with all the cats'];
-const HOLD = { joins: ['wits', 'craft'], reads: ['wits', 'survival'], hauls: ['body', 'athletics'], hammers: ['body', 'craft'] };
+const HOLD = { joins: ['wits', 'craft'], reads: ['wits', 'insight'], hauls: ['body', 'athletics'], hammers: ['body', 'craft'] };
 const ASK = [['presence', 'sway'], ['presence', 'performance'], ['spirit', 'insight'], ['spirit', 'lore']];
 const STAND = [['spirit', 'endurance'], ['body', 'endurance'], ['wits', 'insight'], ['spirit', 'lore']];
 const TOLD = { joins: 'cuts the joint so the water tightens it', reads: 'waits for the slack, and sets it then', hauls: 'gets a shoulder under it', hammers: 'wedges it, and wedges the wedge' };

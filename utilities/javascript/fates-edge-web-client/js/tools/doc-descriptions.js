@@ -122,6 +122,11 @@ export const DOC_DESCRIPTIONS = {
   'novels/Fates_-_Edge_-_-What-_-the-_-Water-_-Kept.html': "At the Lotus Gate in Heugen, Mirrah cuts new names into glass for people who drank from the wells, as a host from the Covenant approaches with writs in their old names.",
   'novels/Fates_-_Edge_-_-The-_-Jamba-_-Tree.html': "A warm sea adventure: Nadira and Captain Devika Sarang sail the monsoon east for the fruit of a legendary tree, with a crew raised on different versions of its story.",
   'novels/Fates_-_Edge_-_-The-_-Weepers.html': "A small company of hired players is engaged to play Braedyn Fenwood for his own family, who turn out to be a larger and livelier audience than anyone promised.",
+  'novels/Fates_-_Edge_-_-A-_-Good-_-Likeness.html': "In Marcott, the Weepers are hired to play a hide merchant’s last supper for his widow while his son sits in irons for the death. Rehearsing the fall, they find it doesn’t go the way everyone swears it did.",
+  'novels/Fates_-_Edge_-_-The-_-Second-_-Funeral.html': "In Thepyrgos, an old woman wants a second funeral for the brother the sea took when they were children. He is still in the house, and still asking for her.",
+  'novels/Fates_-_Edge_-_-At-_-Their-_-Pleasure.html': "A comedy told partly as an invoice: a Silkstrand shoe magnate has ordered six husbands to walk at her funeral, and the real ones would all like a place.",
+  'novels/Fates_-_Edge_-_-The-_-Surviving-_-Company.html': "At a tile kiln an army has passed through, a girl of sixteen left in charge of twenty children asks three strangers to help bury her brother, and then to play him.",
+  'novels/Fates_-_Edge_-_-The-_-Price-_-of-_-Applause.html': "In Ecktoria, Senn comes to bury the woman she never stopped quarreling with, and finds the bank paying for the funeral has plans for the mourners’ street.",
   'novels/Fates_-_Edge_-_-The-_-Weepers-_-Anthology.html': "Six stories of a company of players for hire along the Upper Amaranthine, among them a second funeral in Thepyrgos, a disputed bill in Silkstrand, and applause for sale in Ecktoria.",
 
   // ── Español ─────────────────────────────────────────────────────

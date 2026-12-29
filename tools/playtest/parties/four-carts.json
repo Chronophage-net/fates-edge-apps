@@ -6,7 +6,7 @@
   "characters": [
     { "name": "Renji", "concept": "Wandering swordsman, pours first", "attributes": { "body": 4, "wits": 2, "spirit": 3, "presence": 2 }, "skills": { "melee": 3, "endurance": 2, "insight": 1 }, "talents": [], "weapon": "medium", "armor": "none", "role": "striker" },
     { "name": "Hana", "concept": "Rings the bell, and dances", "attributes": { "body": 2, "wits": 2, "spirit": 3, "presence": 4 }, "skills": { "performance": 3, "sway": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" },
-    { "name": "Jiro", "concept": "Cart builder, no nails", "attributes": { "body": 3, "wits": 4, "spirit": 2, "presence": 1 }, "skills": { "craft": 3, "athletics": 2, "survival": 1 }, "talents": [], "weapon": "medium", "armor": "none", "role": "protector" },
+    { "name": "Jiro", "concept": "Cart builder, no nails", "attributes": { "body": 3, "wits": 4, "spirit": 2, "presence": 1 }, "skills": { "craft": 3, "athletics": 2, "insight": 1 }, "talents": [], "weapon": "medium", "armor": "none", "role": "protector" },
     { "name": "Nami", "concept": "Keeps the pouches dry", "attributes": { "body": 1, "wits": 3, "spirit": 5, "presence": 1 }, "skills": { "lore": 3, "insight": 2 }, "talents": [], "weapon": "light", "armor": "none", "role": "support" }
   ]
 }

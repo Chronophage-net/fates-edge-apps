@@ -12,8 +12,8 @@
 // Our own calls, where the books leave it to the table
 //   - each scene somebody keeps things moving: the carts (Wits + Craft, Body + Endurance or Body +
 //     Athletics), the sky (Wits + Lore
-//     or Wits + Survival), the pouches (Spirit + Lore or Spirit + Insight), the people whose road it is
-//     (Presence + Sway or Presence + Command) or the back of the line (Body + Melee or Wits + Stealth). Nobody goes twice running, and nothing's done twice running.
+//     or Wits + Insight), the pouches (Spirit + Lore or Spirit + Insight), the people whose road it is
+//     (Presence + Sway) or the back of the line (Body + Melee or Wits + Stealth). Nobody goes twice running, and nothing's done twice running.
 //     DV 3/4/5. A Success or a Partial marks 1. On a Partial or a Miss a pouch gets wet
 //   - at each third there's a crossroads, and somebody there. They drink, and say what they're carrying. Turn a
 //     card. Black's `proud`, and wants them to carry it. Red's `tired`, and can't carry it much further
@@ -43,9 +43,9 @@ export const NAMES = {
 };
 export const ROAD = {
   carts: [['wits', 'craft'], ['body', 'endurance'], ['body', 'athletics']],
-  sky: [['wits', 'lore'], ['wits', 'survival']],
+  sky: [['wits', 'lore'], ['wits', 'insight']],
   pouches: [['spirit', 'lore'], ['spirit', 'insight']],
-  people: [['presence', 'sway'], ['presence', 'command']],
+  people: [['presence', 'sway']],
   back: [['body', 'melee'], ['wits', 'stealth']],
 };
 export const DUEL = { strikes: ['body', 'melee'], leaps: ['body', 'athletics'], waits: ['spirit', 'endurance'], turns: ['presence', 'performance'], sees: ['wits', 'insight'] };

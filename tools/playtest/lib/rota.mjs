@@ -11,7 +11,7 @@
 // Our own calls, where the books leave it to the table
 //   - there are as many mornings as the timer has segments, and a job for each, all written up on the first
 //     night: threads (Wits + Craft), salt (Body + Endurance or Body + Athletics), breakfast (Presence + Sway,
-//     Spirit + Insight or Wits + Survival), the bell (Wits + Stealth or Spirit + Endurance) or the book (Wits +
+//     Spirit + Insight or Wits + Insight), the bell (Wits + Stealth or Spirit + Endurance) or the book (Wits +
 //     Lore or Wits + Insight)
 //   - before anything's rolled they write a name against every job. Everybody gets a fair share, give or take 1,
 //     and nobody has two mornings running. Without `plan` they just go round in order
@@ -43,7 +43,7 @@ export const NAMES = {
 export const JOBS = {
   threads: [['wits', 'craft']],
   salt: [['body', 'endurance'], ['body', 'athletics']],
-  breakfast: [['presence', 'sway'], ['spirit', 'insight'], ['wits', 'survival']],
+  breakfast: [['presence', 'sway'], ['spirit', 'insight'], ['wits', 'insight']],
   bell: [['wits', 'stealth'], ['spirit', 'endurance']],
   book: [['wits', 'lore'], ['wits', 'insight']],
 };

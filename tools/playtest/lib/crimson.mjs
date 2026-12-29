@@ -21,7 +21,7 @@
 //   - putting back: Body + Endurance, Presence + Performance, Wits + Craft or Spirit + Insight, at DV 3. A Success
 //     takes off up to 3 stones. A Partial takes off up to 2. On a Miss they overdo it, and somebody has to bring
 //     something back: 1 more
-//   - the Club returns at each third: Body + Athletics, Wits + Craft, Spirit + Endurance or Presence + Command, a
+//   - the Club returns at each third: Body + Athletics, Wits + Craft, Spirit + Endurance or Presence + Sway, a
 //     different one of them each time, at DV 4/5/5, and 1 Position worse for each 3 stones. On a Partial somebody
 //     catches them: a stone. On a Miss a strand goes
 //   - `ask` is the help they ask for: a number, or `fit` for two when they're sure of themselves, and otherwise
@@ -48,7 +48,7 @@ export const WAYS = [
   { witness: ['spirit', 'lore'], ask: ['presence', 'insight'], recall: ['wits', 'lore'] },
 ];
 const BACK = { carry: ['body', 'endurance'], sing: ['presence', 'performance'], mend: ['wits', 'craft'], sit: ['spirit', 'insight'] };
-const STAND = [['body', 'athletics'], ['wits', 'craft'], ['spirit', 'endurance'], ['presence', 'command']];
+const STAND = [['body', 'athletics'], ['wits', 'craft'], ['spirit', 'endurance'], ['presence', 'sway']];
 const TOLD = { bind: 'ties it, and ties it again', climb: 'takes the line out over the drop', hang: 'holds the far end until it\'s fast', lead: 'gives the count', match: 'watches their hands instead of the song', pull: 'pulls when they pull', witness: 'names who\'s watching', ask: 'asks somebody what they\'d promise', recall: 'has the words right', carry: 'carries water up', sing: 'takes a turn at the singing', mend: 'mends a basket with plain thread', sit: 'sits with somebody\'s grandfather' };
 const size = r => (r === 12 ? 10 : r >= 9 ? 8 : r >= 4 ? 6 : 4), num = n => `${n} stone${n === 1 ? '' : 's'}`;
 

@@ -14,7 +14,7 @@
 //     favor, good once, on the job: a Miss becomes a Partial, or a Partial a Success. They use one on any Miss,
 //     and on a Partial when it's loud, or in the last third
 //   - there are three ways to do anything. The wall (Body + Athletics, Wits + Stealth or Wits + Craft), the sword
-//     (Body + Melee, Presence + Performance or Presence + Command) and the smile (Presence + Deception, Presence
+//     (Body + Melee, Presence + Performance or Presence + Sway) and the smile (Presence + Deception, Presence
 //     + Sway or Wits + Insight). They choose, but can't use a way again until they've used the other two, and
 //     nobody leads twice running. DV 3/4/5
 //   - a Success marks 1. A Partial marks 1, and the noise goes up 1. A Miss only makes noise. So do `beats` Story
@@ -46,7 +46,7 @@ export const PAYERS = ['the Khatun', 'the Bronze Court', 'the Dust Market', 'the
 const FAVOR = ['The Khatun\'s horses happen to be standing there', 'There\'s a stamp for that', 'The auctioneer said there\'d be a rope', 'It\'s only a sip'];
 export const WAYS = [
   { climb: ['body', 'athletics'], creep: ['wits', 'stealth'], pick: ['wits', 'craft'] },
-  { fight: ['body', 'melee'], dance: ['presence', 'performance'], roar: ['presence', 'command'] },
+  { fight: ['body', 'melee'], dance: ['presence', 'performance'], roar: ['presence', 'sway'] },
   { lie: ['presence', 'deception'], charm: ['presence', 'sway'], guess: ['wits', 'insight'] },
 ];
 const TOLD = { climb: 'goes up the wall with a knife in his teeth, and regrets the knife', creep: 'isn\'t there, and then is', pick: 'has the lock open before anybody\'s finished whispering', fight: 'explains it to four guards', dance: 'has the whole room looking the wrong way', roar: 'gives an order, and three men obey it before they\'ve thought', lie: 'has come about the carpets', charm: 'is offered a seat, and some lamb', guess: 'knows which door has been painted shut' };

@@ -12,7 +12,7 @@
 //   - the cord has `slack` slack. At 0 it draws blood: the Heart loses the use of the hand, and that can't be a
 //     clean ending. It stays at 0 till somebody gives it some more
 //   - each scene somebody asks: the silk (Wits + Craft), the river (Spirit + Lore or Presence + Performance), the
-//     landing (Wits + Survival or Wits + Lore) or the people (Wits + Insight or Presence + Sway). Nobody goes
+//     landing (Wits + Insight or Wits + Lore) or the people (Wits + Insight or Presence + Sway). Nobody goes
 //     twice running, and nothing's asked twice running. DV 3/4/5. A Success or a Partial marks 1. A Partial or
 //     a Miss costs 1 slack
 //   - at each third they learn one thing: what was said, then what happened, then what was meant. Turn a card.
@@ -22,7 +22,7 @@
 //                slack each time they tell the landing anything, for each thing they weren't sure of
 //       improve  they make it a little better than it was. It gives 1 slack, and whoever said it has a strand
 //                round their own wrist
-//   - then the Club: Spirit + Endurance, Body + Athletics, Wits + Survival or Spirit + Lore, a different one of
+//   - then the Club: Spirit + Endurance, Body + Athletics, Wits + Insight or Spirit + Lore, a different one of
 //     them each time, DV 4/5/5. On a Partial it's 1 slack, and on a Miss 2
 //   - anybody can put a finger under the cord, once each: 1 Harm, and 1 slack
 //   - the ending is a new promise, at DV 4. It's 1 Position better if everything was told plain, and 1 worse if there's blood. Each strand on
@@ -45,10 +45,10 @@ export const NAMES = {
 export const ASK = {
   silk: [['wits', 'craft']],
   river: [['spirit', 'lore'], ['presence', 'performance']],
-  landing: [['wits', 'survival'], ['wits', 'lore']],
+  landing: [['wits', 'insight'], ['wits', 'lore']],
   people: [['wits', 'insight'], ['presence', 'sway']],
 };
-const STAND = [['spirit', 'endurance'], ['body', 'athletics'], ['wits', 'survival'], ['spirit', 'lore']];
+const STAND = [['spirit', 'endurance'], ['body', 'athletics'], ['wits', 'insight'], ['spirit', 'lore']];
 const TOLD = { silk: 'reads the knots', river: 'asks the river, and waits', landing: 'finds the mark the water left', people: 'has them both say it again, slower' };
 const LEARN = ['what was said', 'what happened', 'what was meant'];
 const size = r => (r === 12 ? 10 : r >= 9 ? 8 : r >= 4 ? 6 : 4);
