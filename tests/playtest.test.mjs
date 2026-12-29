@@ -839,6 +839,28 @@ test('The Thorn Remembers leaves one thorn a scene, for 1 Fatigue', () => {
   assert.ok(left > 15);
 });
 
+test('A curse laid before the fight starts the thorn at 2', () => {
+  for (const curse of [true, false]) {
+    let seen = 0;
+    for (let i = 1; i <= 30; i++) {
+      seed(i);
+      const f = new Fight(muster(load('parties', 'crooked-table')), load('scenarios', 'knight'));
+      const sive = f.party[2], knight = f.foes.find(z => z.tl >= 4);
+      sive.tactics.curse = curse;
+      assert.equal(f.cursed, knight);
+      assert.equal(f.target(sive), knight);
+      knight.resilience = knight.max = 99;
+      if (f.swing(sive, knight).outcome !== 'hit') continue;
+      seen++;
+      assert.equal(knight.thorn.depth, curse ? 1 : 0);
+      const before = knight.resilience;
+      f.exchange = 1; f.thornDigs(knight);
+      assert.equal(before - knight.resilience, curse ? 2 : 1);
+    }
+    assert.ok(seen > 10);
+  }
+});
+
 test('The Courtesy of Blades answers one hit a scene for a Boon and makes the next cost more', () => {
   let turned = 0;
   for (let i = 1; i <= 40; i++) {

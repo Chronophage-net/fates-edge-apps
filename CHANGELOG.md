@@ -5,7 +5,7 @@
 - **Playtest suite** (`npm run playtest`, in `tools/playtest`): plays thousands of fights between ready-made parties and SRD foes, narrates single fights, runs a day of fights, tries build changes, and compares results with a saved baseline. Dice, foe numbers, Story Beat prices and talent XP are read from the web client each time.
 - Playtest suite: `barefoot-coven`, a party of four witch-monks, with Embodied Witchcraft and The Thorn Remembers simulated. Turn the Thread gives the GM a Story Beat only when the helped roll is not a Success.
 - Playtest suite: `crooked-table`, three witches of different Orders and a shield-bearer, with The Courtesy of Blades, Cord of Flesh, Widow's Measure and The Hand That Collects simulated.
-- Playtest suite: The Thorn Remembers plays by its new rule: a thorn that deals 1, 2, then 3 Harm through Armor as the wounded foe attacks.
+- Playtest suite: The Thorn Remembers plays by its new rule: a thorn that deals 1, 2, then 3 Harm through Armor as the wounded foe attacks. `tactics.curse` starts it at 2.
 
 ### Fixed
 - Playtest suite: after a Bloom in a fight, a Cantor's Corruption timer keeps at least three segments empty, as the rules say. A Spirit 3 Cantor at Tier III used to restart with one mark.

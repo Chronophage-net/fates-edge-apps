@@ -53,6 +53,7 @@ export class Fight {
     this.offer = null;
     const captain = this.foes.find(f => f.drownedCaptain);
     this.clock = captain ? { name: 'Cast Loose', size: 8, first: 3, last: 5, filled: 0 } : null;
+    this.cursed = by(this.foes.filter(f => f.tl > 3), f => f.max + f.armor)[0] || null;
     for (const p of party) this.startScene(p);
   }
 
@@ -411,7 +412,8 @@ export class Fight {
     this.damage(f, total, { p, ignore, noArmor, margin: r.successes - dv, tens: r.tens });
     if (unarmed && f.resilience > 0 && f.tl > 3 && !f.thorn && !p.used.thorn && p.fatigue < 2 && p.talents.has('The Thorn Remembers')) {
       p.used.thorn = true; this.tire(p, 1);
-      f.thorn = { owner: p, depth: 0, last: 0 };
+      // tactics.curse: she cursed the toughest foe before the fight, so its thorn starts at 2.
+      f.thorn = { owner: p, depth: p.tactics.curse && f === this.cursed ? 1 : 0, last: 0 };
       this.count('Thorn left');
       this.say(`   ${p.name} leaves a thorn in ${f.name}.`);
     }
@@ -451,6 +453,7 @@ export class Fight {
   visible() { const seen = this.standing.filter(f => !f.faded); return seen.length ? seen : this.standing; }
   target(p) {
     if (!p.used.thorn && p.talents.has('The Thorn Remembers')) {
+      if (p.tactics.curse && this.cursed?.resilience > 0 && !this.cursed.thorn) return this.cursed;
       const big = by(this.standing.filter(f => !f.thorn && f.tl > 3), f => f.max + f.armor)[0];
       if (big) return big;
     }
