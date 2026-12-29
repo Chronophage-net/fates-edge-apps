@@ -15,6 +15,9 @@
  * @returns {string} Unique ID
  */
 export function generateId(length = 8) {
+    // Many callers pass a prefix ('timer_'); that is not a length, and used to
+    // return an empty id.
+    if (typeof length === 'string') return length + generateId();
     // Use crypto.randomUUID if available for stronger uniqueness
     if (typeof crypto !== 'undefined' && crypto.randomUUID) {
         const uuid = crypto.randomUUID().replace(/-/g, '');

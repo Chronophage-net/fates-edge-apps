@@ -3,10 +3,11 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { canonicalTag, getTag } from '../../js/features/spellcraft/tags.js';
 import { hasTalent } from '../../js/features/spellcraft/path-requirements.js';
+import { ritualPaths } from '../../js/features/spellcraft/ritual-rules.js';
 
 const source = readFileSync(new URL('../../js/features/spellcraft/index.js', import.meta.url), 'utf8');
 const helperSource = source.slice(source.indexOf('function hasHedgeAccess('), source.indexOf('export async function renderActiveTabContent(')).replace('export function', 'function');
-const available = vm.runInNewContext(`${helperSource}; getAvailableTabs;`, { hasTalent });
+const available = vm.runInNewContext(`${helperSource}; getAvailableTabs;`, { hasTalent, ritualPaths });
 
 describe('Spellcraft calculator tags', () => {
     it('recognizes calculator tags in the spellbook regardless of case', () => {
@@ -60,6 +61,17 @@ describe('Spellcraft tool access', () => {
             assert(available({magicPath:path}).some(tab=>tab.id==='greater-rites'),path);
         }
         assert(!available({magicPath:'none'}).some(tab=>tab.id==='greater-rites'));
+    });
+    it('offers the ritual tool to every path the character owns, and not for a path in name only', () => {
+        const owners = {
+            'free-caster': {talents:[{id:'spellcraft'}]}, runekeeper: {patron:'mykkiel',talents:[{id:'familiar'},{id:'codex'}]}, invoker: {symbols:['mykkiel']},
+            cantor: {talents:[{id:'cantors-path'}]}, summoner: {talents:[{id:'pact-whisperer'}]}, psion: {skills:{psionics:1}}
+        };
+        for (const [path, sheet] of Object.entries(owners)) {
+            assert(available({magicPath:path,...sheet}).some(tab=>tab.id==='rituals'),path);
+            assert(!available({magicPath:path}).some(tab=>tab.id==='rituals'),`${path} in name only`);
+        }
+        assert(available({magicPath:'none',talents:[{id:'spellcraft'}]}).some(tab=>tab.id==='rituals'), 'no path chosen');
     });
     it('does not open Witchcraft on the Witch path without Craft of the Hedge', () => {
         assert(!available({magicPath:'witch'}).some(tab=>tab.id==='witchcraft'));

@@ -1,11 +1,48 @@
 import { describe, it, assert, assertEqual, assertTrue, assertFalse } from '../runner.js';
 import { castingOutcome, backlashText, castingOdds, dvCeiling, BACKLASH_MENU, elementalFlavor } from '../../js/features/spellcraft/casting.js';
+import { generateId } from '../../js/core/utils.js';
+import { ritualPaths, ritualMarks, ritualDv, ritualPool, resolveRitual } from '../../js/features/spellcraft/ritual-rules.js';
 import { APPROACHES, workingDv, positionWith, resolveWorking, readPrices, payPrice, resolveIdentityCheck, IDENTITY_MAX } from '../../js/features/spellcraft/witchcraft-rules.js';
 
 describe('witchcraft: Quick Working pools', () => {
     it('offers the four pools in the book, Craft for work done by hand', () => {
         assertEqual(Object.values(APPROACHES).map(a => a.label).join(', '), 'Wits + Lore, Spirit + Insight, Presence + Sway, Wits + Craft');
         assertEqual(APPROACHES['wits-craft'].skill, 'craft');
+    });
+});
+
+describe('rituals: any path', () => {
+    it('gives every saved entry an id of its own when a prefix is asked for', () => {
+        const a = generateId('timer_'), b = generateId('timer_');
+        assert(/^timer_\w{8}$/.test(a), a); assert(a !== b); assertEqual(generateId(6).length, 6);
+    });
+    it('lists the paths a character owns, the chosen one first', () => {
+        const char = { magicPath: 'cantor', talents: ['Spellcraft', "Cantor's Path"], skills: {} };
+        assertEqual(ritualPaths(char).join(','), 'cantor,free-caster');
+        assertEqual(ritualPaths({ magicPath: 'witch', talents: ['Craft of the Hedge'] }).length, 0);
+    });
+    it('marks 1, 2, 3 or 4 by size, 1 less for a shown Symbol, and nothing for a caster', () => {
+        assertEqual([3, 4, 5, 6].map(s => ritualMarks(s, 'runekeeper')).join(','), '1,2,3,4');
+        assertEqual([3, 4, 5].map(s => ritualMarks(s, 'invoker')).join(','), '1,1,2');
+        assertEqual(ritualMarks(5, 'free-caster'), 0);
+    });
+    it('lets helpers take 2 off the DV at most', () => {
+        assertEqual(ritualDv(5, 1), 4); assertEqual(ritualDv(5, 9), 3); assertEqual(ritualDv(3, 2), 2);
+    });
+    it('rolls each path its own way', () => {
+        const char = { body: 1, wits: 4, spirit: 3, presence: 2, fatigue: 2, skills: { arcana: 2, lore: 1, performance: 3, sway: 1, psionics: 2 } };
+        assertEqual(ritualPool(char, 'free-caster', 'wits').dice, 6);
+        assertEqual(ritualPool(char, 'free-caster', 'body').attribute, 'wits');
+        assertEqual(ritualPool(char, 'cantor').dice, 5);
+        assertEqual(ritualPool(char, 'summoner').dice, 3);
+        assertEqual(ritualPool(char, 'psion', 'spirit').dice, 4);
+    });
+    it('pays on a Success or a Partial, never on a Miss, and gives only casters Backlash', () => {
+        assertTrue(resolveRitual({ successes: 4, storyBeats: 0 }, 4, 'cantor').paysPrice);
+        const partial = resolveRitual({ successes: 1, storyBeats: 0 }, 4, 'free-caster');
+        assertTrue(partial.paysPrice && partial.flawed && !!partial.backlash);
+        const miss = resolveRitual({ successes: 0, storyBeats: 1 }, 4, 'runekeeper');
+        assertFalse(miss.paysPrice); assertEqual(miss.backlash, null); assertEqual(miss.boons, 2);
     });
 });
 

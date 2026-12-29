@@ -1,6 +1,7 @@
 ## Unreleased
 
 ### Added
+- Spellcraft: a **Ritual** tab for every magic path. It names the change and the price, rolls the path's own way, and marks the Obligation, Corruption, Leash or Mental Strain. Witches keep Full Rituals on the Witchcraft tab, which now open to anyone with Craft of the Hedge.
 - **Playtest suite** (`npm run playtest`, in `tools/playtest`): plays thousands of fights between ready-made parties and SRD foes, narrates single fights, runs a day of fights, tries build changes, and compares results with a saved baseline. Dice, foe numbers, Story Beat prices and talent XP are read from the web client each time.
 - Playtest suite: `barefoot-coven`, a party of four witch-monks, with Embodied Witchcraft and The Thorn Remembers simulated. Turn the Thread gives the GM a Story Beat only when the helped roll is not a Success.
 
@@ -13,6 +14,8 @@
 - Shelf descriptions for the five standalone Weepers stories, which the full-library build requires.
 - `aelinnel` playtest: *Do what you do* uses Spirit + Lore in place of Spirit + Insight, and only a skill of 3 or more gives quiet back and ignores Story Beats, as the book now says. The home party comes first again.
 - SRD pages synced: shadow-walking past a Lesser Wardstone is Spirit + Arcana.
+- Spells, spirits, talents, timers and rituals added by hand were saved with an empty id, so removing one could remove others. New ones get their own.
+- Ritual Mastery has one version, open to any magic path.
 
 ## [5.17.0] - 2026-12-24
 
