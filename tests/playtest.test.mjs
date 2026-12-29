@@ -796,7 +796,7 @@ test('Embodied Witchcraft hampers one tough foe a scene, for 1 Fatigue', () => {
 
 test('Cord of Flesh ties Fatigue into Knots, and The Hand That Collects spends them on a debtor', () => {
   const f = new Fight(muster(load('parties', 'crooked-table')), load('scenarios', 'knight'));
-  const orla = f.party[1], knight = f.foes.find(z => z.tl >= 4), guard = f.foes.find(z => z.tl <= 3);
+  const orla = f.party[1], knight = f.foes.find(z => z.tl >= 4);
   f.tire(orla, 4);
   assert.deepEqual([orla.knots, orla.fatigue], [3, 1], 'only Body in Knots');
   f.exchange = 1;
@@ -807,9 +807,36 @@ test('Cord of Flesh ties Fatigue into Knots, and The Hand That Collects spends t
   orla.knots = 0; orla.fatigue = 0; f.exchange++;
   f.widowsMeasure(orla, knight);
   assert.deepEqual([orla.knots, orla.fatigue], [0, 1], 'Fatigue paid for it is not a Knot');
-  const sive = f.party[2]; // minions don't track Fatigue
-  for (let i = 1; i < 30 && guard.resilience > 0; i++) { seed(i); sive.echo = guard; guard.resilience = 50; f.swing(sive, guard); }
-  assert.equal(guard.fatigue, 0);
+});
+
+test('The Thorn Remembers digs 1, 2, 3 through Armor, once an exchange, when the foe attacks', () => {
+  seed(3);
+  const f = new Fight(muster(load('parties', 'crooked-table')), load('scenarios', 'knight'));
+  const sive = f.party[2], knight = f.foes.find(z => z.tl >= 4);
+  knight.moves = {}; knight.max = 99;
+  const left = [];
+  knight.thorn = { owner: sive, depth: 0, last: 0 };
+  for (f.exchange = 1; f.exchange <= 4; f.exchange++) {
+    knight.resilience = 50;
+    f.thornDigs(knight); f.thornDigs(knight);
+    left.push(50 - knight.resilience);
+  }
+  assert.deepEqual(left, [1, 2, 3, 0]);
+});
+
+test('The Thorn Remembers leaves one thorn a scene, for 1 Fatigue', () => {
+  let left = 0;
+  for (let i = 1; i <= 30; i++) {
+    seed(i);
+    const f = new Fight(muster(load('parties', 'crooked-table')), load('scenarios', 'knight'));
+    const sive = f.party[2], knight = f.foes.find(z => z.tl >= 4);
+    sive.used.embodied = true; knight.resilience = knight.max = 99;
+    f.swing(sive, knight); f.swing(sive, knight); f.swing(sive, knight);
+    assert.ok((f.stats.uses['Thorn left'] || 0) <= 1);
+    assert.equal(sive.fatigue, f.stats.uses['Thorn left'] || 0);
+    left += sive.fatigue;
+  }
+  assert.ok(left > 15);
 });
 
 test('The Courtesy of Blades answers one hit a scene for a Boon and makes the next cost more', () => {

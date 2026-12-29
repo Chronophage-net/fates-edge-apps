@@ -71,7 +71,7 @@ export class Fight {
     Object.assign(p, {
       approachMoves: 0, weaving: false, sceneBoons: 0, boons: Math.min(2, p.boons), used: {}, stance: null, guarding: null, hidden: p.role === 'rogue',
       set: false, smite: false, prone: false, disarmed: false, pressed: false, shaken: false, away: false, bled: false, closed: false,
-      song: null, songs: {}, bonus: 0, relay: false, opening: null, aim: null, rage: 0, challenged: null, lifted: -9, leash: null, reaction: 0, echo: null,
+      song: null, songs: {}, bonus: 0, relay: false, opening: null, aim: null, rage: 0, challenged: null, lifted: -9, leash: null, reaction: 0,
     });
   }
 
@@ -170,11 +170,20 @@ export class Fight {
   }
 
   /** An adversary's announced hit, with every defense the party has ready. */
-  /** One hit from a foe. The Thorn Remembers names the first foe that gets through. */
+  /** One attack from a foe. A thorn in it works deeper once the attack resolves. */
   strike(f, p, ...hit) {
-    const before = p.harm;
     this.land(f, p, ...hit);
-    if (p.harm > before && !p.used.thorn && p.talents.has('The Thorn Remembers')) { p.used.thorn = true; p.echo = f; }
+    this.thornDigs(f);
+  }
+  /** The Thorn Remembers: 1 Harm, then 2, then 3, ignoring Armor, at most once an exchange. */
+  thornDigs(f) {
+    const t = f.thorn;
+    if (!t || f.resilience <= 0 || t.last === this.exchange) return;
+    t.last = this.exchange; t.depth++;
+    if (t.depth >= 3) f.thorn = null;
+    this.count('The Thorn Remembers');
+    this.say(`   The thorn works deeper in ${f.name}: Harm ${t.depth}.`);
+    this.damage(f, t.depth, { p: t.owner, noArmor: true, magic: true });
   }
   land(f, p, harm, label, { ignoreArmor = false, dirty = false } = {}) {
     this.say(`  GM: ${f.name} ${label} ${p.name} for Harm ${harm}.`);
@@ -392,7 +401,6 @@ export class Fight {
       if (caught) { f.proneCost = 2; this.tireFoe(f, 1); this.count('Embodied Witchcraft'); }
       this.say(`   ${p.name} ties a Working into the blow: ${caught ? `${f.name} is hampered` : 'it slips'}.`);
     }
-    if (unarmed && p.echo === f) { p.echo = null; if (f.tl > 3) this.tireFoe(f, 2); this.count('The Thorn Remembers'); this.say(`   The thorn remembers ${f.name}.`); }
     let total = (harm ?? (unarmed ? this.fist(p) : { light: 1, medium: 2, bow: 2, heavy: 3 }[p.weapon] || 1)) + (raging ? 1 : 0);
     if (p.talents.has('Open Hand Technique') && !p.closed && (p.talents.has('Sweeping Hand') ? p.swept !== this.exchange : !p.used.sweep)) {
       p.used.sweep = true; p.swept = this.exchange; this.drop(f);
@@ -401,6 +409,12 @@ export class Fight {
     }
     total += this.strikeDeeper(p, f, r, total, { ignore, noArmor });
     this.damage(f, total, { p, ignore, noArmor, margin: r.successes - dv, tens: r.tens });
+    if (unarmed && f.resilience > 0 && f.tl > 3 && !f.thorn && !p.used.thorn && p.fatigue < 2 && p.talents.has('The Thorn Remembers')) {
+      p.used.thorn = true; this.tire(p, 1);
+      f.thorn = { owner: p, depth: 0, last: 0 };
+      this.count('Thorn left');
+      this.say(`   ${p.name} leaves a thorn in ${f.name}.`);
+    }
     if (unarmed && f.resilience > 0 && f.tl > 3 && p.talents.has('The Open Palm, Closed Cord')) this.widowsMeasure(p, f);
     return r;
   }
@@ -436,7 +450,10 @@ export class Fight {
   strongest() { return by(this.visible(), f => f.max + f.armor)[0]; }
   visible() { const seen = this.standing.filter(f => !f.faded); return seen.length ? seen : this.standing; }
   target(p) {
-    if (p.echo?.resilience > 0) return p.echo;
+    if (!p.used.thorn && p.talents.has('The Thorn Remembers')) {
+      const big = by(this.standing.filter(f => !f.thorn && f.tl > 3), f => f.max + f.armor)[0];
+      if (big) return big;
+    }
     if (p.talents.has('The Hand That Collects')) { const debtor = this.standing.find(f => f.owes === p) || this.strongest(); if (debtor.tl > 3) return debtor; }
     if (p.challenged && p.challenged.resilience > 0) return p.challenged;
     if (this.clock && this.clock.filled >= this.clock.first) { const captain = this.standing.find(f => f.drownedCaptain); if (captain) return captain; }
