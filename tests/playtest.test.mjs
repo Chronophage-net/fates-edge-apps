@@ -257,6 +257,8 @@ test('intrigue: legal builds, repeatable scenes, and cards of different suits', 
   for (const dv of [2, 3, 4, 5]) assert.equal(new Set(drawCards('suits', dv)).size, dv - 1);
   const duo = [CAST.telepath, CAST.face];
   assert.ok(trial('hearing', duo, 1500, { block: 0 }).won > trial('hearing', duo, 1500).won, 'a closed mind should cost the telepath');
+  const nurse = prepared => trial('inquiry', [CAST.daughter], 1500, { prepared }).won;
+  assert.ok(nurse(true) > nurse(false), 'debts already owed should help a Daughter');
 });
 
 test('a campaign carries XP, wounds, Obligation and Corruption, and repeats for a seed', () => {
