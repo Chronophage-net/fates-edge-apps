@@ -32,7 +32,7 @@
 //   - `read` knocks at 3 Attention or more, and keeps walking otherwise
 //   - the ending is DV 4, 1 Position better if nobody was struck, and 1 worse for each person who was
 //   - `clean` is the barge, and nobody struck. `unknown` is that with no door ever opened
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
 import { kindOf } from './hand.mjs';
@@ -94,7 +94,7 @@ export function walk(party, options = {}, n = 1) {
     if (o.way !== 'out' && t.eye >= 5 && t.opened < o.doors) { t.scenes--; go--; say('  Too close.'); knock(); continue; }
     const [k, w] = Object.entries(WAYS).filter(([x]) => !NEEDS[x] || p.talents.has(NEEDS[x])).sort((a, b) => worth(p, b) - worth(p, a))[0], r = test(p, w, dv);
     ways[k] = (ways[k] || 0) + 1; tries[i]++; if (r !== 'miss') { t.done++; share[i]++; }
-    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (r === 'miss') eye(1, 'Somebody looked up.'); else if (r === 'partial' && w[0] === 'body' && k !== 'fight') eye(1, 'That was a lot of man for one sack.'); else if (k === 'fight') { t.fights++; eye(1, 'They heard that.'); } spill();
+    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (missed(r)) eye(1, 'Somebody looked up.'); else if (r === 'partial' && w[0] === 'body' && k !== 'fight') eye(1, 'That was a lot of man for one sack.'); else if (k === 'fight') { t.fights++; eye(1, 'They heard that.'); } spill();
     if (t.done >= stage * need / 3) {
       t.scenes++; say(`  ♣ ${COMPANY[stage - 1]}`); eye(1, 'It goes in the file.');
       if (t.opened < o.doors && (o.way === 'knock' || (o.way === 'read' && t.eye >= o.at))) knock();

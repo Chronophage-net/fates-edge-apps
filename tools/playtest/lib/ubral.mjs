@@ -31,7 +31,7 @@
 //   - the counting: with seven or more it's DV 4, with five or six DV 5, and with fewer it's DV 5 and 1
 //     Position worse. 1 Position worse if the feud is awake
 import { parallelJobs } from './cover.mjs';
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
 import { rest } from './day.mjs';
@@ -88,7 +88,7 @@ export function drove(party, options = {}, n = 1) {
     const i = go++ % people.length, p = people[i], dv = 2 + stage; t.scenes++;
     const [k, w] = Object.entries(DAY).filter(([x]) => !NEEDS[x] || p.talents.has(NEEDS[x])).sort((a, b) => pool(p, b[1]) - pool(p, a[1]))[0], r = test(p, w, dv);
     ways[k] = (ways[k] || 0) + 1; tries[i]++; if (r !== 'miss') { t.done++; share[i]++; }
-    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (r === 'miss') lose(1); spill();
+    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (missed(r)) lose(1); spill();
     if (t.done >= stage * need / 3) {
       t.scenes += 2; const d = dv, x = left.splice(Math.floor(rnd() * left.length), 1)[0], { a, b, f, g } = plan(x, left); led.add(b);
       say(`  ♣ Night. ${cap('club')}. ${a.name} sits down at ${HOSTS[stage - 1]}. ${b.name} stays out, and ${SAID[x]}.`);

@@ -26,7 +26,7 @@
 //   - the crowns' hearing is Persuasion [6] at DV 4 against Opposition [4], the rival
 //     crown ticking it every other round
 import { parallelJobs } from './cover.mjs';
-import { roll, seed, rnd, pick } from './rules.mjs';
+import { roll, seed, rnd, pick, missed } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
 import { rest } from './day.mjs';
@@ -87,14 +87,14 @@ export function adventure(party, options = {}, n = 1) {
     const phase = Math.floor(w.deep / 2); if (phase <= w.phase) return; w.phase = phase;
     if (phase === 1) { say('    Someone hears their own name, said kindly.'); sb++; }
     if (phase === 2 || phase === 3) { if (phase === 3) say('    It says there is a shorter way.'); knock(); }
-    if (phase === 4) { t.harvest = 1; say('    The Harvest.'); for (const p of [...up()]) if (test('spirit', 'endurance', 4, p) === 'miss') { p.gone = true; t.taken++; say(`    ${p.name} is gone.`); } w.deep = 5; check(); }
+    if (phase === 4) { t.harvest = 1; say('    The Harvest.'); for (const p of [...up()]) if (missed(test('spirit', 'endurance', 4, p))) { p.gone = true; t.taken++; say(`    ${p.name} is gone.`); } w.deep = 5; check(); }
   };
   const again = why => { // the Club comes back, a step worse
     if (over) return; w.worse = Math.min(3, w.worse + 1); t.returns++; t.scenes++; t.worst = w.worse;
     const dv = 2 + w.worse; say(`  ♣ ${why}: ${the('club')} again, ${['a warning', 'closer', 'all of it'][w.worse - 1]} (DV ${dv}).`);
     if (!w.helped && w.knows && w.worse >= 2) { w.helped = true; say(`    What ${the('heart')} told you gets you through.`); return; }
     if (law) { const r = test(ta, ts, dv); if (r === 'miss') { w.against++; if (w.worse >= 2) battle(`Guards, over ${the('club')}`); else say('    They write it down.'); } else if (r === 'partial') { w.grain = Math.min(8, w.grain + 1); say(`    A day lost at a sealed door. Grain Reserves ${w.grain}/8.`); } return; }
-    for (const p of [...up()]) { const r = test(ta, ts, dv, p); if (r === 'miss') { hurt(p); say(`    ${p.name} is hurt.`); } }
+    for (const p of [...up()]) { const r = test(ta, ts, dv, p); if (missed(r)) { hurt(p); say(`    ${p.name} is hurt.`); } }
     if (w.worse >= 2) light(-1);
   };
 
@@ -115,7 +115,7 @@ export function adventure(party, options = {}, n = 1) {
     if (over) return 'miss';
     if (up().filter(p => p.harm >= 2).length >= 2) { t.rests++; w.grain = Math.min(8, w.grain + 1); for (const p of up()) p.harm = Math.max(0, p.harm - 1); rest(up()); say(`    You rest. Above, they ration. Grain Reserves ${w.grain}/8.`); }
     const guide = best('wits', 'insight');
-    const r = test('wits', 'insight', 3, guide, home ? 0 : cover(thirds, guide)); if (r === 'miss' && !cover.use(home ? 3 : thirds, 'The lamp bearers recognize the wrong turn')) again(home ? 'On the way up' : 'A wrong turn');
+    const r = test('wits', 'insight', 3, guide, home ? 0 : cover(thirds, guide)); if (missed(r) && !cover.use(home ? 3 : thirds, 'The lamp bearers recognize the wrong turn')) again(home ? 'On the way up' : 'A wrong turn');
     if (sb >= o.beats && !over) { sb -= 2; if (rnd() < 0.5) deep(1, '    2 Story Beats: a wall that should be cold'); else { say('    2 Story Beats: a wick drowns.'); light(-1); } }
     return r;
   };

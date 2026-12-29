@@ -27,7 +27,7 @@
 //     Club once. Someone the fog took is called home at dawn, or for the Diamond spent early
 //   - it ends as the highest card says; only an Event looks for someone to blame
 import { parallelJobs } from './cover.mjs';
-import { roll, seed, rnd, pick } from './rules.mjs';
+import { roll, seed, rnd, pick, missed } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
 import { rest } from './day.mjs';
@@ -35,7 +35,7 @@ import { FIGHTS, asCast } from './campaign.mjs';
 import { scene } from './intrigue.mjs';
 import { ending, kindOf } from './hand.mjs';
 
-export const DEFAULTS = { ask: true, salt: 3, beats: 2, scenes: 5, log: null };
+export const DEFAULTS = { ask: true, press: false, salt: 3, beats: 2, scenes: 5, log: null };
 export const NAMES = {
   spade: ['the Reed-Fen Causeway', 'the Bell-Line Levee', 'the Ghost-Ferry Slip', 'the Pall Watch-Tower', 'a Mist-Chapel', 'the Dead-Cut Canal', 'the Drowned Copse', 'Fogmill Ridge', 'the Salt-Pan Terraces', 'the Fort-Stair', 'Witchlight Bridge', 'the High-Mist Pass', 'the Weeping Gate'],
   heart: ['a reed-cutter', 'a salt-monk', 'a bell-warden', 'an oath-ferryman', 'a lantern acolyte', 'a mist-pilot', 'a Protectorate clerk', 'a shroud-diver', 'a Direwood refugee', 'a fog-knight', 'the Legate of Mists', 'the Lord Warden', 'a mist-seer'],
@@ -59,6 +59,8 @@ export function night(party, options = {}, n = 1) {
   let sb = 0, over = false;
   const up = () => people.filter(p => p.harm < 3 && !p.gone);
   const best = (a, s, not) => [...up()].filter(p => p !== not).sort((x, y) => y[a] + (y.skills[s] || 0) - x[a] - (x.skills[s] || 0))[0] || up()[0] || people[0];
+  // `press`: the GM spends 1 Story Beat to worsen Position for whoever's on the Line
+  const press = () => { if (!o.press || !sb) return 0; sb--; return -1; };
   const cover = parallelJobs('mistlands', people, t, o, say, () => sb, beats => { sb += beats; });
   const test = (a, s, dv = 3, p = best(a, s), shift = 0) => {
     const r = roll(p[a] + (p.skills[s] || 0) - (p.harm ? 1 : 0), shift - p.fatigue - (p.marked && a === 'spirit' ? 1 : 0), dv, { boonFrom: p });
@@ -75,7 +77,7 @@ export function night(party, options = {}, n = 1) {
   };
   const fog = k => {
     if (over) return; w.fog = Math.max(0, w.fog + k); say(`    Fog Attention ${Math.min(6, w.fog)}/6.`);
-    if (w.fog >= 6) { w.fog = 3; t.ninth++; t.scenes++; say('    The Ninth Bell rings.'); for (const p of [...up()]) if (test('spirit', 'endurance', 4, p) === 'miss') { p.fatigue = Math.min(p.fatigueCap, p.fatigue + 1); mark(p); } }
+    if (w.fog >= 6) { w.fog = 3; t.ninth++; t.scenes++; say('    The Ninth Bell rings.'); for (const p of [...up()]) if (missed(test('spirit', 'endurance', 4, p))) { p.fatigue = Math.min(p.fatigueCap, p.fatigue + 1); mark(p); } }
   };
   const battle = why => {
     if (over) return; for (const p of people) p.harm = Math.min(2, p.harm); t.fights++; const here = up();
@@ -86,12 +88,12 @@ export function night(party, options = {}, n = 1) {
     if (over) return; w.worse = Math.min(3, w.worse + 1); t.returns++; t.scenes++; const dv = 2 + w.worse;
     say(`  ♣ ${why}: ${the('club')}, ${['a warning', 'closer', 'all of it'][w.worse - 1]} (DV ${dv}).`); fog(1); if (over) return;
     if (!w.helped && w.worse >= 2 && t.truth) { w.helped = true; say(`    You know what ${the('heart')} did, so you know what to do.`); return; }
-    if (cost === 'name') { for (const p of [...up()]) if (test(ta, ts, dv, p) === 'miss') mark(p); return; }
+    if (cost === 'name') { for (const p of [...up()]) if (missed(test(ta, ts, dv, p))) mark(p); return; }
     const r = test(ta, ts, dv); if (r === 'hit') return;
     if (cost === 'salt') { w.salt = Math.max(0, w.salt - (r === 'miss' ? 2 : 1)); say(`    The salt is spoiling. ${w.salt} left.`); }
     if (cost === 'bell') fog(r === 'miss' ? 2 : 1);
     if (cost === 'fight') { if (r === 'miss' || w.worse === 3) battle(cap('club')); else fog(1); }
-    if (cost === 'body') for (const p of [...up()]) if (r === 'miss') { p.harm = Math.min(3, p.harm + 1); check(); }
+    if (cost === 'body') for (const p of [...up()]) if (missed(r)) { p.harm = Math.min(3, p.harm + 1); check(); }
     if (cost === 'law') { if (r === 'miss') w.against++; w.salt = Math.max(0, w.salt - 1); say(`    They take a share of the salt, by law. ${w.salt} left.`); }
   };
   const able = (a, s) => [...up()].sort((x, y) => y[a] + (y.skills[s] || 0) - x[a] - (x.skills[s] || 0));
@@ -107,9 +109,9 @@ export function night(party, options = {}, n = 1) {
   while (at < long && !over && t.watches < 40) {
     t.watches++;
     const free = up().filter(p => !p.marked), p = pick(free.length ? free : up()); // someone walks the Line
-    if (w.salt > 0) w.salt--; else { t.bare++; say(`    ${p.name} walks the Line with no salt.`); if (test('spirit', 'endurance', 3, p) === 'miss') mark(p); }
+    if (w.salt > 0) w.salt--; else { t.bare++; say(`    ${p.name} walks the Line with no salt.`); if (missed(test('spirit', 'endurance', 3, p, press()))) mark(p); }
     if (over) break;
-    const r = test('wits', 'craft', 3, p, cover(thirds, p)); if (r === 'miss' && !cover.use(thirds, 'The salt carrier repairs the gap before the fog enters')) fog(1); at++; // the night passes either way
+    const r = test('wits', 'craft', 3, p, cover(thirds, p) + press()); if (missed(r) && !cover.use(thirds, 'The salt carrier repairs the gap before the fog enters')) fog(1); at++; // the night passes either way
     if (sb >= o.beats && !over) { sb -= 2; if (rnd() < 0.5 && w.salt) { w.salt--; say(`    2 Story Beats: damp in the salt. ${w.salt} left.`); } else fog(1); }
     say(`  Watch ${at}/${long}. Ward-Salt ${w.salt}, Fog Attention ${w.fog}/6.`);
     if (at >= (thirds + 1) * long / 3 && thirds < 3) { thirds++; again(['Out of the fog', 'After midnight', 'Just before dawn'][thirds - 1]); }

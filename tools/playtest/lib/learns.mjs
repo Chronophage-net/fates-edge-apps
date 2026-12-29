@@ -29,7 +29,7 @@
 //   - at `down` Harm somebody can't go on without a shoulder. They put down the last thing they took
 //   - `haul` is how many thirds' worth they got out with. `clean` is getting out with everything they took, and
 //     nobody on a shoulder
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { muster } from './data.mjs';
 import { kindOf } from './hand.mjs';
 
@@ -101,7 +101,7 @@ export function descent(party, options = {}, n = 1) {
   for (let m = 0; m < back && t.scenes < 60;) { floor = Math.max(1, Math.ceil(t.depth * (1 - m / back))); if (past(`${m + 1}/${back} out`)) m++;  }
   t.scenes++; const how = kind === 'spade' ? ['climbs', 'picks'] : kind === 'heart' ? ['talks', 'reads', 'creeps'] : kind === 'club' ? ['fights', 'climbs', 'creeps'] : ['reads', 'picks'];
   const [, p, k] = fit().flatMap(q => how.map(x => [pool(q, WAYS[x]) - 2 * seen[x], q, x])).sort((a, b) => b[0] - a[0])[0], d = 3 + Math.max(1, Math.min(2, seen[k])), r = test(p, WAYS[k], d);
-  if (r === 'miss') t.haul = Math.max(0, t.haul - 1);
+  if (missed(r)) t.haul = Math.max(0, t.haul - 1);
   t.well = Number(t.haul > 0); t.clean = Number(r !== 'miss' && !t.carried && t.haul === t.took);
   say(`The Last Door. ${p.name} ${TOLD[k]}: ${r}. ${r === 'miss' ? 'It lets them out, and keeps something.' : 'They\'re out. It\'s raining, and it\'s lovely.'} They've ${t.haul} of the ${t.took} things they took.`);
   t.sessions = t.scenes / o.perSession; t.share = share.map((x, i) => (tries[i] ? x / tries[i] : 0)); t.ways = ways;

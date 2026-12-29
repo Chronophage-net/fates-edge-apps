@@ -32,7 +32,7 @@
 //     most). A Success tells it all. A Partial keeps the good verses and one plain one, and a Miss
 //     only the good ones. Presence + Sway or Spirit + Lore will do, but a Success is only a Partial
 import { parallelJobs } from './cover.mjs';
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
 import { rest } from './day.mjs';
@@ -95,7 +95,7 @@ export function voyage(party, options = {}, n = 1) {
     ways[k] = (ways[k] || 0) + 1; tries[i]++; if (r !== 'miss') { t.done++; share[i]++; }
     say(`  ${p.name} ${boast ? 'says what might go wrong, and ' : ''}${TOLD[k]}: ${r}. ${t.done}/${need}.`);
     if (boast) { t.boasts++; verse(p, r !== 'hit'); if (r !== 'hit') hurt(p, r === 'miss' ? 2 : 1); }
-    if (r === 'miss') rough(); spill();
+    if (missed(r)) rough(); spill();
     if (t.done >= stage * need / 3) {
       t.scenes++; const sore = people.reduce((a, q) => a + q.harm, 0), go = o.meet === 'out' || (o.meet === 'read' && sore < people.length + 1);
       say(`  ♣ ${cap('club')}. Meeting ${stage}.`);

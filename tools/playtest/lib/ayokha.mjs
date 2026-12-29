@@ -26,7 +26,7 @@
 //   - if it doesn't rain while they're here, the baskets they've kept are as good as a harvest
 //   - the ending is DV 4, 1 Position better with 6 or more, 1 worse with fewer than 4, and 1 worse again with
 //     fewer than 2. `clean` is a good ending and `enough` baskets
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
 import { kindOf } from './hand.mjs';
@@ -71,7 +71,7 @@ export function sowing(party, options = {}, n = 1) {
     const i = go++ % people.length, p = people[i], dv = 2 + stage; t.scenes++;
     const [k, w] = Object.entries(WAYS).filter(([x]) => !NEEDS[x] || p.talents.has(NEEDS[x])).sort((a, b) => pool(p, b[1]) - pool(p, a[1]))[0], r = test(p, w, dv);
     ways[k] = (ways[k] || 0) + 1; tries[i]++; if (r !== 'miss') { t.done++; share[i]++; } if (r === 'hit') { signs++; t.signs++; }
-    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.${r === 'hit' ? ' That\'s a sign.' : ''}`); if (r === 'miss') lose('Damp.'); spill();
+    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.${r === 'hit' ? ' That\'s a sign.' : ''}`); if (missed(r)) lose('Damp.'); spill();
     if (t.done >= stage * need / 3) {
       t.scenes++; const [q, v] = best(people.filter(x => !tier.has(x)), READ), r2 = test(q, v, Math.max(2, 5 - signs)); tier.add(q);
       const tonight = night === stage, knows = r2 !== 'miss'; if (knows) t.knew++; if (r2 === 'partial') lose('Somebody was listening, and wants paying.');

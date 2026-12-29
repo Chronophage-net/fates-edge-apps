@@ -32,7 +32,7 @@
 //     guest who went without, for a broken third cup, and for two or more left at the second
 //   - `clean` is everybody watered, a cup for the cushion, and no third cup broken. `settled` is that
 //     with both the others bound
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
 import { kindOf } from './hand.mjs';
@@ -81,7 +81,7 @@ export function well(party, options = {}, n = 1) {
     if (o.watch && !watched) { watched = true; go--; const [q, w] = best(people.filter(z => !seen.has(z)), WATCH), r = test(q, w, dv); seen.add(q); say(`  ${q.name} watches ${WHO[g]}: ${r}.`); if (r === 'hit') { known = g !== false3; if (!known) caught = true; t.knew++; say(`    ${known ? 'This one keeps the cup.' : 'This one has lifted a third cup before, and put it down, and gone home and slept.'}`); } spill(); continue; }
     const [k, w] = Object.entries(WAYS).filter(([x]) => !NEEDS[x] || p.talents.has(NEEDS[x])).sort((a, b) => pool(p, b[1]) - pool(p, a[1]))[0], r = test(p, w, dv);
     ways[k] = (ways[k] || 0) + 1; tries[i]++; if (r !== 'miss') { t.done++; share[i]++; }
-    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (r === 'miss') water(-1, 'A cup goes on the sand.'); spill();
+    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (missed(r)) water(-1, 'A cup goes on the sand.'); spill();
     if (t.done >= stage * need / 3) {
       t.scenes++; const d = Math.min(5, 3 + stage), left = people.filter(q => !poured.has(q)), [q, v] = best(left, TALK), r2 = test(q, v, d); poured.add(q);
       let ask = Math.max(1, GUESTS[g] + (r2 === 'hit' ? -2 : r2 === 'miss' ? 1 : 0));

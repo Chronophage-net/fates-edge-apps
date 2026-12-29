@@ -35,7 +35,7 @@
 //     Curse or more. The road marks 2, and they arrive without knowing why they came
 //   - the ending is DV 4, 1 Position worse with the Curse at 8 or more, and 2 at 10
 import { parallelJobs } from './cover.mjs';
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
 import { rest } from './day.mjs';
@@ -87,7 +87,7 @@ export function road(party, options = {}, n = 1) {
     const i = go++ % people.length, p = people[i], dv = Math.min(5, 2 + stage + (t.curse >= 4 ? 1 : 0)); t.scenes++;
     const [k, w] = Object.entries(WAYS).filter(([x]) => !NEEDS[x] || p.talents.has(NEEDS[x])).sort((a, b) => pool(p, b[1]) - pool(p, a[1]))[0], r = test(p, w, dv);
     ways[k] = (ways[k] || 0) + 1; tries[i]++; if (r !== 'miss') { t.done++; share[i]++; }
-    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (r === 'miss') curse(1); spill();
+    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (missed(r)) curse(1); spill();
     if (t.done >= stage * need / 3) {
       t.scenes++; say(`  ♣ The same post, and the same four roads. ${living ? cap('club') : `${ghost[0].toUpperCase()}${ghost.slice(1)}`}, still here.`);
       if (t.curse >= 8) { t.done = Math.max(0, t.done - 1); say('    You have been going the wrong way. 1 off.'); }

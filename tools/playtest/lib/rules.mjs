@@ -72,8 +72,15 @@ export function roll(pool, steps, dv, { boonFrom = null, afterCap = 0 } = {}) {
   }
   const code = getRollOutcomeCode(successes, dv, sb);
   const outcome = code === OUTCOME_CODES.PARTIAL ? 'partial' : code === OUTCOME_CODES.MISS ? 'miss' : 'hit';
+  slipped = outcome === 'partial' && position === 'desperate';
   return { successes, sb, auto, dice, first, position, outcome, boonSpent, tens: dice.filter(die => die === 10).length };
 }
+
+// At Desperate, a Partial also sets off whatever the rules only say happens "on a Miss".
+// missed() asks about the last roll made, so ask before anybody rolls again. Where the book
+// says what a Partial does, or a Partial gets them through, test for 'miss' and not this.
+let slipped = false;
+export const missed = outcome => outcome === 'miss' || (outcome === 'partial' && slipped);
 
 /** Armor conversion (SRD): Harm above the Step gets through; the rest tires. */
 export function convert(harm, armorStep) {

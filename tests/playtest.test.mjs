@@ -5,7 +5,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dice from '../utilities/javascript/fates-edge-web-client/js/core/dice.js';
 import { SRD_BESTIARY } from '../utilities/javascript/fates-edge-web-client/js/features/encounters/srd-bestiary.js';
-import { roll, seed, convert } from '../tools/playtest/lib/rules.mjs';
+import { roll, seed, convert, missed } from '../tools/playtest/lib/rules.mjs';
 import { audit, foe, fromSheet, listFiles, load, muster, ready, fingerprints } from '../tools/playtest/lib/data.mjs';
 import { SUPPORTED_TALENTS } from '../tools/playtest/lib/talents.mjs';
 import { Fight, fight, openingBeats, scaleFoes } from '../tools/playtest/lib/fight.mjs';
@@ -883,6 +883,19 @@ test('Hexes: the Burr taxes three exchanges, the Caught Breath stops a foe, and 
     seen++; assert.equal(foe.thorn.depth, 1);
   }
   assert.ok(seen > 10 && isolde);
+});
+
+test('At Desperate, a Partial brings the Miss with it, and one Beat of Position frightens a specialist', () => {
+  let slips = 0;
+  for (let i = 1; i <= 400; i++) {
+    seed(i); const calm = roll(3, 0, 4); assert.equal(missed(calm.outcome), calm.outcome === 'miss');
+    seed(i); const dire = roll(3, -1, 4); assert.equal(missed(dire.outcome), dire.outcome !== 'hit');
+    slips += dire.outcome === 'partial';
+  }
+  assert.ok(slips > 50);
+  const home = load('parties', 'whoevers-hand'), eased = nights(home, {}, 600), pressed = nights(home, { press: true }, 600);
+  assert.ok(pressed.marked > eased.marked * 1.5);
+  assert.ok(pressed.well > eased.well - 0.05);
 });
 
 test('In the Mistlands, a party built for the dark keeps its names better than fighters do', () => {

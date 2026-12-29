@@ -28,7 +28,7 @@
 //   - the ending is 1 Position better with four Virtues whole, 1 worse with two or fewer, and 1 worse
 //     again if Armor Closes filled
 import { parallelJobs } from './cover.mjs';
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
 import { rest } from './day.mjs';
@@ -99,7 +99,7 @@ export function errand(party, options = {}, n = 1) {
     ways[k] = (ways[k] || 0) + 1; tries[i]++; if (r !== 'miss') { t.done++; share[i]++; }
     say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`);
     if (r === 'partial') { if (t.armor < 3) buckle(); else bend(null, ' a little'); }
-    if (r === 'miss') buckle(); spill();
+    if (missed(r)) buckle(); spill();
     if (t.done >= stage * need / 3) {
       t.scenes++; const free = fresh(), rider = best(free, TILT), lawyer = best(free, LAW), hurt = people.reduce((a, q) => a + q.harm, 0);
       const pick = o.gorget !== 'read' ? o.gorget : pool(...rider) >= 6 ? 'open' : pool(...lawyer) >= dv + 2 ? 'law' : hurt < people.length && !beaten ? 'shut' : 'law';

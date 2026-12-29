@@ -35,7 +35,7 @@
 //   - the ending is DV 4, 1 Position better with three stones, and DV 5 and 1 worse with fewer than
 //     two. If the Shadow has filled it's treason, and 1 Position worse
 import { parallelJobs } from './cover.mjs';
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
 import { kindOf } from './hand.mjs';
@@ -111,11 +111,11 @@ export function suit(party, options = {}, n = 1) {
   while (stage <= 3 && go < 90) {
     const i = go++ % people.length, p = people[i], dv = 2 + stage; t.scenes++;
     if (o.spy && !known && pool(...best([p], SPY)) >= 6) {
-      const r = test(...best([p], SPY), dv); t.spied++; if (r !== 'miss') known = true; if (r === 'hit') t.done++; say(`  ${p.name} finds out what the other side has: ${r}. ${t.done}/${need}.`); if (r === 'miss') mark(1); spill(); if (t.done < stage * need / 3) continue; sitting(); continue;
+      const r = test(...best([p], SPY), dv); t.spied++; if (r !== 'miss') known = true; if (r === 'hit') t.done++; say(`  ${p.name} finds out what the other side has: ${r}. ${t.done}/${need}.`); if (missed(r)) mark(1); spill(); if (t.done < stage * need / 3) continue; sitting(); continue;
     }
     const [k, w] = Object.entries(WAYS).filter(([x]) => !NEEDS[x] || p.talents.has(NEEDS[x])).sort((a, b) => pool(p, b[1]) - pool(p, a[1]))[0], r = test(p, w, dv);
     ways[k] = (ways[k] || 0) + 1; tries[i]++; if (r !== 'miss') { t.done++; share[i]++; }
-    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (r === 'miss') mark(1); spill();
+    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (missed(r)) mark(1); spill();
     if (t.done >= stage * need / 3) sitting();
   }
   t.scenes++; const won = Math.min(3, t.stones), dv = won < 2 ? 5 : 4, position = (won === 3 ? 1 : won < 2 ? -1 : 0) - t.treason;

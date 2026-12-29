@@ -31,7 +31,7 @@
 //     for two or more things left behind, and if the wind has gone
 //   - `clean` is three houses speaking, at least two things kept, and the ship not gone. `whole` is that
 //     with all three kept
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
 import { kindOf } from './hand.mjs';
@@ -78,7 +78,7 @@ export function climb(party, options = {}, n = 1) {
     if (o.ask && !askedNow) { askedNow = true; go--; const [q, w] = best(people.filter(z => !heard.has(z)), ASK), r = test(q, w, dv); heard.add(q); say(`  ${q.name} asks how the founder of ${HOUSES[stage - 1]} came here: ${r}.`); if (r === 'hit') { easier = 1; t.asked++; say('    On foot, and at night, and somebody opened the door.'); } spill(); continue; }
     const [k, w] = Object.entries(WAYS).filter(([x]) => !NEEDS[x] || p.talents.has(NEEDS[x])).sort((a, b) => pool(p, b[1]) - pool(p, a[1]))[0], r = test(p, w, dv);
     ways[k] = (ways[k] || 0) + 1; tries[i]++; if (r !== 'miss') { t.done++; share[i]++; }
-    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (r === 'miss') wind(-1, 'That was a day.'); spill();
+    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (missed(r)) wind(-1, 'That was a day.'); spill();
     if (t.done >= stage * need / 3) {
       t.scenes++; const house = HOUSES[stage - 1], take = why => { say(`    ${why} ${THINGS[t.taken][0].toUpperCase() + THINGS[t.taken].slice(1)} stays here.`); t.taken++; t.speak++; };
       say(`  ♣ ${house[0].toUpperCase() + house.slice(1)}.`);

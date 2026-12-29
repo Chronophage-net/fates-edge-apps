@@ -29,7 +29,7 @@
 //   - `well` is a good ending. `clean` is a good ending, knowing who it was, with nothing loose
 //   - `plan` is `watch`, `copy`, which copies till they know and then calls them in, or `mix`, which copies first
 //     and then watches. `leave` is copy without calling any of them in
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { muster } from './data.mjs';
 import { kindOf } from './hand.mjs';
 
@@ -84,11 +84,11 @@ export function palace(party, options = {}, n = 1) {
     else act = o.plan === 'mix' && t.made >= 2 ? 'watch' : toCome ? 'copy' : 'watch';
     const [p, w] = best(people.filter(q => q !== last), DO[act]), r = test(p, w, 2 + stage); last = p; const i = people.indexOf(p); tries[i]++; ways[act] = (ways[act] || 0) + 1; if (r !== 'miss') share[i]++;
     let what = '';
-    if (act === 'watch') { const free = [...left].filter(x => !out.includes(x)), x = (free.length ? free : [...left])[0]; if (r === 'hit') what = learn(x); if (r === 'miss') t.interest++; what = `watches ${HOUSE[x]}: ${r}. ${what}`; }
+    if (act === 'watch') { const free = [...left].filter(x => !out.includes(x)), x = (free.length ? free : [...left])[0]; if (r === 'hit') what = learn(x); if (missed(r)) t.interest++; what = `watches ${HOUSE[x]}: ${r}. ${what}`; }
     else if (act === 'copy') {
-      const k = r === 'hit' ? o.each : r === 'partial' ? o.each - 1 : 0, to = [...left].slice(0, k); out = to; t.made += to.length; t.loose += to.length; if (r === 'miss') t.interest++;
+      const k = r === 'hit' ? o.each : r === 'partial' ? o.each - 1 : 0, to = [...left].slice(0, k); out = to; t.made += to.length; t.loose += to.length; if (missed(r)) t.interest++;
       what = `makes a copy with a mistake in it: ${r}. ${to.map(x => `${HOUSE[x][0].toUpperCase() + HOUSE[x].slice(1)} gets ${MISTAKES[blunder++ % 8]}.`).join(' ')}`;
-    } else if (act === 'call') { t.loose = Math.max(0, t.loose - (r === 'hit' ? 2 : r === 'partial' ? 1 : 0)); if (r === 'miss') t.interest++; what = `goes and gets one back: ${r}.`; }
+    } else if (act === 'call') { t.loose = Math.max(0, t.loose - (r === 'hit' ? 2 : r === 'partial' ? 1 : 0)); if (missed(r)) t.interest++; what = `goes and gets one back: ${r}.`; }
     else { t.interest = Math.max(0, t.interest - (r === 'hit' ? 2 : r === 'partial' ? 1 : 0)); what = `pays a call, and talks about chrysanthemums: ${r}.`; }
     say(`  ${p.name} ${what} ${state(m)}`);
     while (stage <= 3 && m >= stage * need / 3) {

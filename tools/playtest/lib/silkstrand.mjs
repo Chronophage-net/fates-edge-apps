@@ -24,7 +24,7 @@
 //   - a duel is the first to two of three passes, each won by blade, by form or by reading them.
 //     The duelist takes the first, and a second may take one
 import { parallelJobs } from './cover.mjs';
-import { roll, seed, rnd, pick } from './rules.mjs';
+import { roll, seed, rnd, pick, missed } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
 import { FIGHTS } from './campaign.mjs';
@@ -79,7 +79,7 @@ export function affair(party, options = {}, n = 1) {
       const can = passes.filter(([name]) => name !== last), who = us + them === 1 ? up() : [lead]; // the second takes the middle pass
       const [p, w] = best(who, can.map(([, w]) => w)), name = passes.find(x => x[1] === w)[0]; last = name;
       const r = test(p, w, dv, position); if (r === 'miss' || (r === 'partial' && rnd() < 0.5)) them++; else us++;
-      if (r === 'miss' && name === 'blade') p.harm = Math.min(3, p.harm + 1);
+      if (missed(r) && name === 'blade') p.harm = Math.min(3, p.harm + 1);
       say(`    ${p.name}, ${{ blade: 'by the blade', form: 'by the form', read: 'reading them' }[name]}: ${r}. ${us}-${them}.`);
     }
     lost = them; if (us > them) t.duelsWon++; return us > them;
@@ -89,11 +89,11 @@ export function affair(party, options = {}, n = 1) {
     const how = THREAT[hand.club]; t.scenes++;
     say(`  ♣ ${cap('club')}, ${['a warning', 'closer', 'all of it'][nightNo - 1]} (DV ${dv}).`);
     if (how === 'duel') {
-      if (nightNo === 1) { const [p, w] = best(up(), [WAYS.watching, WAYS.salon]); if (test(p, w, dv, cover(nightNo, p)) === 'miss') owe(1); } // first it's only a name on a door
+      if (nightNo === 1) { const [p, w] = best(up(), [WAYS.watching, WAYS.salon]); if (missed(test(p, w, dv, cover(nightNo, p)))) owe(1); } // first it's only a name on a door
       else if (nightNo === 2) { t.scenes--; if (!duel(dv)) owe(2); }
       else {
         const [p, w] = best(up(), [WAYS.window, WAYS.salon]);
-        if (test(p, w, dv, cover(nightNo, p)) === 'miss') knives();
+        if (missed(test(p, w, dv, cover(nightNo, p)))) knives();
       }
     } else {
       const [p, w] = best(up(), how), r = test(p, w, dv, (nightNo > 1 ? favor() : 0) + cover(nightNo, p));

@@ -32,7 +32,7 @@
 //   - the ending is DV 4, 1 Position better if they have, and 1 worse if they haven't, for each question
 //     that wasn't answered, and for each time the fire burned lower
 //   - `clean` is consistent, with three answers, and the fire no lower than they found it
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
 import { kindOf } from './hand.mjs';
@@ -75,7 +75,7 @@ export function watch(party, options = {}, n = 1) {
     if (!lie && t.untold) { t.untold--; t.told++; t.first++; say(`    Somebody tells it something they have never told anybody. First bowl. ${t.untold} left.`); return; }
     if (!lie) { t.lower++; say('    There is nothing left to say, and it burns lower.'); return; }
     const [q, w] = best(people.filter(z => z !== last), INSIST), r = roll(pool(q, w), -q.fatigue, dv, { boonFrom: q }).outcome; t.second++; last = q;
-    say(`    ${q.name} insists that it's fine: ${r}. Second bowl.`); if (r === 'miss') { t.lower++; say('    It burns lower.'); }
+    say(`    ${q.name} insists that it's fine: ${r}. Second bowl.`); if (missed(r)) { t.lower++; say('    It burns lower.'); }
   };
   const spill = dv => { while (sb >= o.beats) { sb -= o.beats; gutter('A door bangs somewhere.', dv); } };
 
@@ -87,7 +87,7 @@ export function watch(party, options = {}, n = 1) {
     if (o.listen && !heard) { heard = true; go--; const [q, w] = best(people.filter(z => !ears.has(z)), LISTEN), r = test(q, w, dv); ears.add(q); say(`  ${q.name} listens: ${r}.`); if (r === 'miss') gutter('They stop talking when somebody comes in.', dv); else if (r === 'hit') { t.untold += 2; t.heard += 2; say(`    Somebody says something they have carried a long way, and then the rest of it. ${t.untold} to give.`); } else say('    Weather, mostly.'); spill(dv); continue; }
     const [k, w] = Object.entries(WAYS).filter(([x]) => !NEEDS[x] || p.talents.has(NEEDS[x])).sort((a, b) => pool(p, b[1]) - pool(p, a[1]))[0], r = test(p, w, dv);
     ways[k] = (ways[k] || 0) + 1; tries[i]++; if (r !== 'miss') { t.done++; share[i]++; }
-    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (r === 'miss') gutter('Nearly.', dv); spill(dv);
+    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (missed(r)) gutter('Nearly.', dv); spill(dv);
     if (t.done >= stage * need / 3) {
       t.scenes++; const left = people.filter(z => !asked.has(z)), a = best(left, ASK1), b = best(left, ASK2);
       const second = flame === 'second' || (flame === 'mixed' && pool(...b) > pool(...a)), [q, v] = second ? b : a, r2 = test(q, v, Math.min(5, 3 + stage)); asked.add(q); t[second ? 'second' : 'first']++;

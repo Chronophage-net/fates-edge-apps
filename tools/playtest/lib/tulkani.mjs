@@ -29,7 +29,7 @@
 //   - the ending is DV 4, 1 Position better if all three strands are tied, 1 worse for each that isn't,
 //     and 1 worse if half the knots have gone
 //   - `clean` is all three tied, the cord no shorter than when they came, and the visitor satisfied
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
 import { kindOf } from './hand.mjs';
@@ -82,7 +82,7 @@ export function circle(party, options = {}, n = 1) {
     const i = go++ % people.length, p = people[i], dv = 2 + stage; t.scenes++;
     const [k, w] = Object.entries(WAYS).filter(([x]) => !NEEDS[x] || p.talents.has(NEEDS[x])).sort((a, b) => pool(p, b[1]) - pool(p, a[1]))[0], r = test(p, w, dv);
     ways[k] = (ways[k] || 0) + 1; tries[i]++; if (r !== 'miss') { t.done++; share[i]++; }
-    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (r === 'miss') asks(dv); spill(dv);
+    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (missed(r)) asks(dv); spill(dv);
     if (t.done >= stage * need / 3) {
       t.scenes++; const left = people.filter(q => !tier.has(q)), [s, q, v] = [...open].map(x => [x, ...best(left, STRANDS[x])]).sort((a, b) => pool(b[1], b[2]) - pool(a[1], a[2]))[0], r2 = test(q, v, dv); tier.add(q); open.delete(s);
       say(`  ♣ The ${NIGHT[stage - 1]} night. ${q.name} ties ${{ place: 'the place', person: 'the person', thing: 'what you\'d carry away' }[s]}: ${r2}.`);

@@ -18,7 +18,7 @@
 //   - the way out is half as many zones, rounded up, with nothing new drawn unless a roll Misses
 //   - the Ace of Spades met early is a way to glimpse the Heart; it shows a crack
 //   - a crack, once known, gives one try to end the boss without a fight at DV 4
-import { roll, seed, rnd, pick } from './rules.mjs';
+import { roll, seed, rnd, pick, missed } from './rules.mjs';
 import { load, muster } from './data.mjs';
 import { fight } from './fight.mjs';
 import { rest } from './day.mjs';
@@ -70,7 +70,7 @@ export function delve(party, options = {}, n = 1) {
   const light = k => { w.light = Math.max(0, Math.min(6, w.light + k)); if (k < 0) t.light -= k; if (!w.light && w.spare) { w.spare--; w.light = 6; say('    You fill the lamp from the spare oil.'); } };
   const air = k => {
     if (k > 0) t.air += k; w.air = Math.max(0, w.air + k);
-    if (w.air >= 6) { t.stifled++; w.air = 6; say('    The air is gone.'); for (const p of up()) if (roll(p.body + (p.skills.endurance || 0), 0, 4, { boonFrom: p }).outcome === 'miss') p.harm = Math.min(3, p.harm + 1); if (!up().length) over = true; }
+    if (w.air >= 6) { t.stifled++; w.air = 6; say('    The air is gone.'); for (const p of up()) if (missed(roll(p.body + (p.skills.endurance || 0), 0, 4, { boonFrom: p }).outcome)) p.harm = Math.min(3, p.harm + 1); if (!up().length) over = true; }
   };
   const noise = k => { w.noise = Math.max(0, w.noise + k); if (k > 0) t.noise += k; if (w.noise >= 4 && !over) { w.noise = 0; t.patrols++; t.scenes++; battle(foes.warm, 'Something heard you'); } };
   const eye = k => {
@@ -83,14 +83,14 @@ export function delve(party, options = {}, n = 1) {
 
   const ZONE = [
     () => { if (test('body', 'endurance', 3) !== 'hit') air(1); },
-    () => { noise(1); if (test('wits', 'craft', 4) === 'miss') eye(1); },
+    () => { noise(1); if (missed(test('wits', 'craft', 4))) eye(1); },
     () => { if (use('Reed-Charm')) return; if (test('body', 'athletics', 4) !== 'hit') light(-1); if (test('wits', 'lore', 3) === 'hit') { far(1); tire(); } },
     () => { const r = test('wits', 'craft', 3); if (r === 'hit') { if (w.light <= 3) light(1); else if (w.air > 1) air(-1); else w.eye = Math.max(0, w.eye - 1); } else if (r === 'miss') noise(1); },
     () => { if (test('wits', 'lore', 2) === 'hit') { light(1); up().forEach(p => { p.fatigue = Math.max(0, p.fatigue - 1); }); } else tire(); },
     () => { if (use('Bell-Wire Spool')) return; if (test('wits', 'craft', 4) !== 'hit' && test('wits', 'stealth', 3, -1) !== 'hit') noise(2); },
     () => { if (use('Keystone Courtesy')) return; const p = up().find(q => q.boons > 0); if (p) p.boons--; else { eye(1); if (test('body', 'athletics', 5) === 'miss') { hurt(1, true); noise(2); } } },
     () => { tire(); },
-    () => { if (test('wits', 'lore', 4) === 'miss') { hurt(1); noise(1); } },
+    () => { if (missed(test('wits', 'lore', 4))) { hurt(1); noise(1); } },
     () => { t.treasure++; if (test('presence', 'insight', 3) === 'miss') battle(foes.warm, "The hoard's guardian"); else found(draw('diamond')); },
     () => { if (test('wits', 'insight', 3) !== 'hit') tire(); w.help++; },
     () => { crack('The Observatory'); eye(1); },
@@ -98,18 +98,18 @@ export function delve(party, options = {}, n = 1) {
   ];
   const PERSON = [
     () => far(1), () => { w.held.push('Pressure Map'); }, () => { w.sure = true; }, () => { w.sure = true; }, () => { if (w.light <= 4) light(1); else air(-1); },
-    () => { eye(1); }, () => { w.help++; }, () => { if (test('wits', 'lore', 3) === 'miss') tire(); }, () => { t.treasure++; }, () => { light(1); tire(); },
-    () => { if (test('presence', 'sway', 3) === 'miss') eye(1); }, () => { crack('The knight'); }, () => { if (down) far(1); crack('The Voice'); },
+    () => { eye(1); }, () => { w.help++; }, () => { if (missed(test('wits', 'lore', 3))) tire(); }, () => { t.treasure++; }, () => { light(1); tire(); },
+    () => { if (missed(test('presence', 'sway', 3))) eye(1); }, () => { crack('The knight'); }, () => { if (down) far(1); crack('The Voice'); },
   ];
   const TROUBLE = [
-    () => { for (const p of up()) if (roll(p.body + (p.skills.athletics || 0), -p.fatigue, 3, { boonFrom: p }).outcome === 'miss') p.harm = Math.min(3, p.harm + 1); if (!up().length) over = true; noise(1); },
-    () => { light(-1); }, () => { air(1); if (test('body', 'endurance', 3) === 'miss') tire(); },
-    () => { if (use('Bell-Wire Spool')) return; if (test('wits', 'endurance', 4) === 'miss') { eye(1); tire(); } },
-    () => { if (test('wits', 'stealth', 3) === 'miss') battle(foes.warm, 'The bloom'); },
-    () => { if (down) far(-1); if (test('body', 'athletics', 3) === 'miss') hurt(1); },
-    () => {}, () => { eye(1); if (test('wits', 'stealth', 4) === 'miss') tire(); }, () => { if (test('wits', 'stealth', 3, -1) === 'miss') noise(2); },
+    () => { for (const p of up()) if (missed(roll(p.body + (p.skills.athletics || 0), -p.fatigue, 3, { boonFrom: p }).outcome)) p.harm = Math.min(3, p.harm + 1); if (!up().length) over = true; noise(1); },
+    () => { light(-1); }, () => { air(1); if (missed(test('body', 'endurance', 3))) tire(); },
+    () => { if (use('Bell-Wire Spool')) return; if (missed(test('wits', 'endurance', 4))) { eye(1); tire(); } },
+    () => { if (missed(test('wits', 'stealth', 3))) battle(foes.warm, 'The bloom'); },
+    () => { if (down) far(-1); if (missed(test('body', 'athletics', 3))) hurt(1); },
+    () => {}, () => { eye(1); if (missed(test('wits', 'stealth', 4))) tire(); }, () => { if (missed(test('wits', 'stealth', 3, -1))) noise(2); },
     () => { if (use('Pressure Map')) return; if (test('wits', 'lore', 4) === 'hit') found(draw('diamond')); else if (down) far(-2); else w.steps++; },
-    () => { tire(); if (test('wits', 'insight', 3) === 'miss' && down) far(-1); },
+    () => { tire(); if (missed(test('wits', 'insight', 3)) && down) far(-1); },
     () => { if (test('wits', 'craft', 4) !== 'hit') noise(1); },
     () => { eye(6 - w.eye); },
   ];
@@ -146,7 +146,7 @@ export function delve(party, options = {}, n = 1) {
     const cards = [draw('spade')];
     if (o.cards === 'four') cards.push(...['heart', 'club', 'diamond'].sort(() => rnd() - 0.5).map(s => draw(s)));
     if (o.cards === 'two') cards.push(draw(pick(['heart', 'club', 'diamond'])));
-    if (r === 'miss') cards.push(draw('club'));
+    if (missed(r)) cards.push(draw('club'));
     for (const c of cards) resolve(c);
     beats();
   }
@@ -158,7 +158,7 @@ export function delve(party, options = {}, n = 1) {
   down = false;
   if (t.boss && !over) {
     w.steps = o.out ? Math.ceil(t.zones / 2) : 0;
-    while (w.steps-- > 0 && !over) { const at = `Out, ${w.steps + 1} to go. ${show()}.`; const [r, , intent] = step(); say(`${at} ${intent === 'plain' ? '' : `${intent}: `}${r}.`); if (r === 'miss') resolve(draw('club')); beats(); }
+    while (w.steps-- > 0 && !over) { const at = `Out, ${w.steps + 1} to go. ${show()}.`; const [r, , intent] = step(); say(`${at} ${intent === 'plain' ? '' : `${intent}: `}${r}.`); if (missed(r)) resolve(draw('club')); beats(); }
     t.out = Number(!over); if (t.out) say('Daylight.');
   }
   t.lost = Number(over); t.sessions = t.scenes / o.scenes; t.hurt = people.reduce((s, p) => s + p.harm, 0);

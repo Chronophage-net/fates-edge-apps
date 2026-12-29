@@ -15,7 +15,7 @@
 //   - a party with 3 or 4 Supply marked stops for a day to forage: Wits + Insight at DV 3
 //   - when the land manifests, the Wilds Timer goes back to `after`
 //   - `amends`: the camp boon of a story for a road spirit also takes 1 off the Wilds Timer
-import { roll, seed, rnd, pick, chance } from './rules.mjs';
+import { roll, seed, rnd, pick, chance, missed } from './rules.mjs';
 import { audit, load, ready } from './data.mjs';
 import { getTierFromXp } from '../../../utilities/javascript/fates-edge-web-client/js/core/tiers.js';
 import { fight } from './fight.mjs';
@@ -122,7 +122,7 @@ export function expedition(party, options = {}, n = 1) {
     () => { w.supply = 0; offer(1, 'water taken'); },
     () => { thirst(-1); offer(1, 'a fire used'); },
     () => { if (test('wits', 'insight', 4) === 'hit') found(draw('diamond')); else tick(1, 'a ruin disturbed'); },
-    () => { if (test('body', 'athletics', 4) === 'miss') { thirst(1); tick(1, 'bad ground'); } },
+    () => { if (missed(test('body', 'athletics', 4))) { thirst(1); tick(1, 'bad ground'); } },
     () => { w.help++; },
     () => offer(2, 'a boundary crossed'),
     () => { if (test('wits', 'craft', 3) === 'hit') thirst(-1); offer(1, 'tools taken'); },
@@ -132,11 +132,11 @@ export function expedition(party, options = {}, n = 1) {
   const guided = from => { if (offer(1, 'a kindness unpaid')) clue(from); };
   const PERSON = [
     () => guided('the child'), () => { w.help++; clue('the guide'); },
-    () => { if (test('presence', 'sway', 3) === 'miss') stray(); }, () => { w.help++; thirst(-1); },
+    () => { if (missed(test('presence', 'sway', 3))) stray(); }, () => { w.help++; thirst(-1); },
     () => { day(); for (const p of people) p.boons = Math.min(5, p.boons + 1); offer(2, "the shrine's question"); },
     () => clue('the poachers'), () => { for (const p of people) p.harm = Math.max(0, p.harm - 1); },
     () => { day(); found(draw('diamond')); },
-    () => { if (test('presence', 'sway', 4) === 'miss') battle('warm', 'The war-band'); },
+    () => { if (missed(test('presence', 'sway', 4))) battle('warm', 'The war-band'); },
     () => { if (test('wits', 'lore', 4) === 'miss') tick(2, 'a blood-debt'); else { battle('warm', 'The lair', foes() > 1 ? 'beasts' : null); found(draw('diamond')); } },
     () => { w.supply = 0; }, () => { w.help++; clue('the chief'); }, () => { if (o.respect) clue('the Stranger'); },
   ];
@@ -144,15 +144,15 @@ export function expedition(party, options = {}, n = 1) {
     () => { if (spare('Weather Window')) return; w.nav = -1; tire(); tick(1, 'the weather turns'); },
     () => { if (spare('Route Song', 'Right-of-Pass')) return; if (test('wits', 'lore', 4) !== 'hit') { stray(); if (chance(0.5)) tick(1, 'your own prints'); } },
     () => { if (test('wits', 'stealth', 4) !== 'hit') battle('warm', 'The prowlers'); },
-    () => { if (test('body', 'athletics', 4) === 'miss') { tire(); tick(1, 'the rocks shift'); } },
-    () => { if (spare("Warden's Favor")) return; if (test('presence', 'sway', 4) === 'miss') stray(); },
-    () => { if (w.supply <= 2) { thirst(1); say('    You leave it food.'); } else if (test('wits', 'stealth', 4) === 'miss') battle('main', 'The beast'); },
+    () => { if (missed(test('body', 'athletics', 4))) { tire(); tick(1, 'the rocks shift'); } },
+    () => { if (spare("Warden's Favor")) return; if (missed(test('presence', 'sway', 4))) stray(); },
+    () => { if (w.supply <= 2) { thirst(1); say('    You leave it food.'); } else if (missed(test('wits', 'stealth', 4))) battle('main', 'The beast'); },
     () => { if (spare('Weather Window')) return; if (test('body', 'athletics', 4) !== 'hit') hurt(1); },
-    () => { if (spare('Favor Owed')) return; const r = test('presence', 'sway', 4); if (r === 'hit') w.held.push('Favor Owed'); if (r === 'miss') tick(2, 'the wrong side'); },
+    () => { if (spare('Favor Owed')) return; const r = test('presence', 'sway', 4); if (r === 'hit') w.held.push('Favor Owed'); if (missed(r)) tick(2, 'the wrong side'); },
     () => { if (spare('Water Deed', 'Cache Token')) { w.supply = 0; return; } if (test('wits', 'insight', 3) === 'hit') { thirst(-1); offer(1, 'no thanks given'); } else thirst(1); },
     () => { if (spare('Remount Hire', 'Truce Cord')) return; if (w.supply < 3) thirst(1); else battle('warm', 'The hunters'); },
     () => { if (o.respect && !chance(o.forget)) w.help++; else tick(2, 'an omen ignored'); },
-    () => { if (spare("Warden's Favor", 'Road Commission')) return; if (test('presence', 'sway', 4) === 'miss') battle('main', 'The levy'); },
+    () => { if (spare("Warden's Favor", 'Road Commission')) return; if (missed(test('presence', 'sway', 4))) battle('main', 'The levy'); },
     () => { if (spare("Earth's Exception")) return; if (test('wits', 'insight', 5) !== 'hit') { for (const p of people) p.harm = Math.min(2, p.harm + 2); } },
   ];
   function found([, r]) { const name = FINDS[r]; say(`    You come away with ${name}.`); if (name === 'Private Audience') clue('the audience'); else if (name === 'Cache Token' && w.supply >= 2) w.supply -= 2; else w.held.push(name); }

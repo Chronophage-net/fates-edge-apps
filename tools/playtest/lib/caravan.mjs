@@ -28,7 +28,7 @@
 //     rival ticking Opposition every other round. A party stuck at 0 or 1 scrip is offered
 //     well-paid work with a catch: 2 scrip for 1 Exposure
 //   - three days at each market, two weeks when a circuit ends
-import { roll, seed, rnd, pick } from './rules.mjs';
+import { roll, seed, rnd, pick, missed } from './rules.mjs';
 import { audit, load, ready } from './data.mjs';
 import { getTierFromXp } from '../../../utilities/javascript/fates-edge-web-client/js/core/tiers.js';
 import { fight } from './fight.mjs';
@@ -117,11 +117,11 @@ export function caravan(party, options = {}, n = 1) {
         const [suit, rank] = meet[met++];
         if (suit === 'spade') { // hard ground
           const p = best(people, 'wits', 'insight'); const out = test(p, 'wits', 'insight', rank > 10 ? 4 : 3);
-          if (out === 'miss') { w.mounts++; say('  Hard ground: a camel goes lame.'); }
+          if (missed(out)) { w.mounts++; say('  Hard ground: a camel goes lame.'); }
         } else if (suit === 'club') {
           const p = best(people, 'body', 'endurance'); const out = test(p, 'body', 'endurance', season === 'summer' ? 4 : 3);
           if (out !== 'hit') hungry(1);
-          if (out === 'miss') for (const q of people) q.fatigue = Math.min(q.fatigueCap, q.fatigue + 1);
+          if (missed(out)) for (const q of people) q.fatigue = Math.min(q.fatigueCap, q.fatigue + 1);
           say(`  Pressure (${season === 'summer' ? 'heat' : 'weather and thirst'}): ${out}.`);
         } else if (suit === 'heart') {
           if (rank % 2) {
@@ -130,7 +130,7 @@ export function caravan(party, options = {}, n = 1) {
             if (++w.feud >= 4) { row.feuds++; w.feud = 0; say('  The feud comes due.'); w.met = true; if (!pay(2) && battle('main', 'Blood-price', o.story) && o.story) w.witnesses.push('beat him fairly'); }
           } else if (favor('past the toll')) { /* waved through */ } else if (!(w.scrip > 1 && pay(1))) {
             const out = test(best(people, 'presence', 'sway'), 'presence', 'sway');
-            if (out === 'miss') { row.days++; w.exposure++; }
+            if (missed(out)) { row.days++; w.exposure++; }
             say(`  A toll you can't pay: talk, ${out}.`);
           } else say('  A toll, paid.');
         } else { // leverage: a shortcut, a friendly face

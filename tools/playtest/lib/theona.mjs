@@ -35,7 +35,7 @@
 //   - the burying is DV 4, 1 Position better with all three burning, 1 worse for each one that's out,
 //     and 1 worse at a count of eight
 import { parallelJobs } from './cover.mjs';
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
 import { kindOf } from './hand.mjs';
@@ -92,7 +92,7 @@ export function wake(party, options = {}, n = 1) {
     quiet = false;
     const [k, w] = Object.entries(DAY).filter(([x]) => !NEEDS[x] || p.talents.has(NEEDS[x])).sort((a, b) => pool(p, b[1]) - pool(p, a[1]))[0], r = test(p, w, dv);
     ways[k] = (ways[k] || 0) + 1; tries[i]++; if (r !== 'miss') { t.done++; share[i]++; }
-    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (r === 'miss') mark(1); spill();
+    say(`  ${p.name} ${TOLD[k]}: ${r}. ${t.done}/${need}.`); if (missed(r)) mark(1); spill();
     if (t.done >= stage * need / 3) {
       t.scenes++; const f = order[stage - 1], d = Math.min(5, 3 + stage), left = people.filter(q => !spoke.has(q));
       // the best answer tonight, with the other nights in mind

@@ -24,7 +24,7 @@
 //   - at 5 on the Stair they may take the Ninth's answer: 2 segments, for a memory. `ninth`
 //   - at 6 a memory is given up to lower it by 2. Full, the Coterie is there first: 1 Position worse
 import { parallelJobs } from './cover.mjs';
-import { roll, seed, rnd } from './rules.mjs';
+import { roll, seed, rnd, missed } from './rules.mjs';
 import { muster } from './data.mjs';
 import { rest } from './day.mjs';
 import { asCast } from './campaign.mjs';
@@ -72,7 +72,7 @@ export function proof(party, options = {}, n = 1) {
   const press = () => {
     t.pressure++; say(`    Someone saw a lantern lean toward you. Commissariat Pressure ${t.pressure}/4.`);
     if (t.pressure < 4) return; t.pressure = 2; t.sweeps++; t.scenes++; let held = 0;
-    for (const p of people) if (test(p, ['spirit', 'endurance'], 4) === 'miss') { held++; if (p.boons > 0) p.boons--; else forget(`${p.name} is asked who their mother was, and has to leave the answer behind.`); }
+    for (const p of people) if (missed(test(p, ['spirit', 'endurance'], 4))) { held++; if (p.boons > 0) p.boons--; else forget(`${p.name} is asked who their mother was, and has to leave the answer behind.`); }
     say(`    A sweep. ${held ? `${held} held, and talked out by morning` : 'Nobody is held'}.`);
   };
 
