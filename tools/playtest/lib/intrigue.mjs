@@ -26,6 +26,7 @@ export const CAST = {
   runekeeper: { name: 'Runekeeper', about: 'The Witness', presence: 3, wits: 3, spirit: 3, sway: 2, insight: 3, lore: 2, talents: { Familiar: 2, Codex: 4, 'Silver Tongue': 2 }, swayDice: 1, path: 'runekeeper' },
   invoker: { name: 'Invoker', about: 'Witness, Silent Choir, Maelstraeus', presence: 3, wits: 3, spirit: 2, sway: 2, insight: 3, lore: 2, talents: { 'three Symbols': 12, 'Borrowed Grace': 3, 'Silver Tongue': 2 }, swayDice: 1, path: 'invoker' },
   caster: { name: 'Free caster', about: '[FATE][TRUTH], DV 3', presence: 3, wits: 4, spirit: 2, sway: 2, insight: 1, arcana: 3, talents: { Spellcraft: 6, 'Silver Tongue': 2 }, swayDice: 1, path: 'caster' },
+  daughter: { name: 'Daughter of the Cord', about: "Widow's Measure", presence: 3, wits: 3, spirit: 3, sway: 1, insight: 2, lore: 1, talents: { 'Body 2 and Melee 2': 12, 'Disciplined Body': 3, 'Gray Thread': 2, 'The Open Palm, Closed Cord': 8 }, path: 'daughter' },
 };
 export const cost = c => ['presence', 'wits', 'spirit'].reduce((s, a) => s + ATTR[c[a]], 0)
   + ['sway', 'insight', 'lore', 'psionics', 'arcana'].reduce((s, k) => s + SKILL[c[k] || 0], 0) + Object.values(c.talents).reduce((a, b) => a + b, 0);
@@ -189,9 +190,21 @@ export function scene(kind, cast, options = {}) {
     else if (r.outcome === 'partial') { gain(p, 1); if (chance(0.4)) against(1); } else { s.sb++; against(1); }
     say(`${p.name} casts for the truth: ${r.outcome}.`);
   };
-  const seek = p => ({ telepath: telepathy, clairvoyant: clairvoyance, runekeeper, invoker, caster }[p.path] || study)(p);
+  const daughter = p => { // Widow's Measure by kindness, then a truth called in
+    if (p.reads >= o.people) return study(p); // one Promise each
+    const r = test(p, p.spirit + p.insight, o.dv, { position: useSetup() });
+    p.reads++;
+    if (r.outcome === 'miss') { say(`${p.name} is thanked, and nothing's owed.`); return; } // nobody thinks worse of a nurse
+    if (r.outcome === 'partial') s.sb++; // they know they owe
+    if (s.sb >= 3 && chance(o.block)) { s.sb -= 2; s.spentSb += 2; p.owed = (p.owed || 0) + 1; say(`${p.name} is owed a truth. The GM pays to keep it back.`); return; }
+    gain(p, 2);
+    if (p.owed) { p.owed--; gain(p, 2); }
+    say(`${p.name} is owed a truth, and has it: ${r.outcome}.`);
+  };
+  const seek = p => ({ daughter, telepath: telepathy, clairvoyant: clairvoyance, runekeeper, invoker, caster }[p.path] || study)(p);
 
   if (o.prepared) for (const p of party) if (p.path === 'invoker') { p.listen = 2; if (hearing) { p.gaze = 1; owe(p, 1); s.levers++; } else gain(p, 2); }
+  if (o.prepared) for (const p of party) if (p.path === 'daughter') gain(p, 4); // two people here already owe her
   const over = () => s.won >= o.need || s.against >= o.limit;
   while (!over() && s.round < o.rounds) {
     s.round++; s.slip = false;

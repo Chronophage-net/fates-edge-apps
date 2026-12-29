@@ -259,7 +259,7 @@ const commands = {
   intrigue() {
     const runs = whole(o.runs, 'runs', 1), pct = x => `${Math.round(100 * x)}%`;
     const others = { alone: [], 'with a Face': [CAST.face], 'with a Face and an Investigator': [CAST.face, CAST.investigator] };
-    const rows = (friends, level) => [...Object.values(CAST), { ...CAST.invoker, name: 'Invoker, Rites ready', prepared: true }].map(c => {
+    const rows = (friends, level) => [...Object.values(CAST), { ...CAST.invoker, name: 'Invoker, Rites ready', prepared: true }, { ...CAST.daughter, name: 'Daughter, two people owe her', prepared: true }].map(c => {
       const set = { level, prepared: !!c.prepared };
       const a = trial('inquiry', [c, ...friends], runs, set), b = trial('hearing', [c, ...friends], runs, set);
       return [c.name, c.about, pct(a.won), pct(b.won), a.rounds.toFixed(1), b.rounds.toFixed(1), (a.oblig + b.oblig).toFixed(1), (a.strain + b.strain).toFixed(1)];

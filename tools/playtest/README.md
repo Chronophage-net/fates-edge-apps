@@ -87,7 +87,7 @@ Fights follow the SRD's *Scaling a Fight to the Party*: tough foes get 2 Resilie
 
 ## Intrigue
 
-`intrigue` plays two scenes on timers: an inquiry (Secret against Suspicion) and a hearing (Persuasion against Opposition). It compares seven 80 XP builds alone and beside a Face. `lib/intrigue.mjs` lists the calls the books leave to the table, and has options for trying other versions of a rule, such as how clairvoyance uses cards. Its psionics and Rites come from the Docs books, so `check` can't watch them.
+`intrigue` plays two scenes on timers: an inquiry (Secret against Suspicion) and a hearing (Persuasion against Opposition). It compares eight 80 XP builds alone and beside a Face. `lib/intrigue.mjs` lists the calls the books leave to the table, and has options for trying other versions of a rule, such as how clairvoyance uses cards. Its psionics and Rites come from the Docs books, so `check` can't watch them.
 
 ## Campaign
 
