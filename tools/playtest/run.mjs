@@ -401,7 +401,7 @@ const commands = {
     notes([party]);
   },
   mistlands() {
-    const [party] = chosen('parties', o.party, ['gatewrights']);
+    const [party] = chosen('parties', o.party, ['whoevers-hand']);
     tailor([party]);
     if (o.seed !== undefined) { const log = []; night(party, { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
     const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;

@@ -885,6 +885,12 @@ test('Hexes: the Burr taxes three exchanges, the Caught Breath stops a foe, and 
   assert.ok(seen > 10 && isolde);
 });
 
+test('In the Mistlands, a party built for the dark keeps its names better than fighters do', () => {
+  const home = nights(load('parties', 'whoevers-hand'), {}, 400), steel = nights(load('parties', 'gatewrights'), {}, 400);
+  assert.ok(home.marked < steel.marked / 2);
+  assert.ok(home.well > steel.well);
+});
+
 test('The Poppet makes hampering hurt, through armor, for the scene', () => {
   let hits = 0;
   for (let i = 1; i <= 30; i++) {

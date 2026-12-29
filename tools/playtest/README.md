@@ -115,7 +115,7 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 
 ## Mistlands
 
-`mistlands` plays the Worldbook's *Running a Mistlands Night*: one hand of four cards, and a place to hold until dawn. `--seed 27` tells one.
+`mistlands` plays the Worldbook's *Running a Mistlands Night*: one hand of four cards, and a place to hold until dawn. It uses `whoevers-hand`, built by the Worldbook's advice for the region: Spirit after dark, Craft by day, and somebody steady. Try `-p gatewrights` to see fighters do it. `--seed 27` tells one.
 
 ## Silkstrand
 

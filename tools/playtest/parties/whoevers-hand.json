@@ -1,0 +1,12 @@
+{
+  "name": "Whoever's Hand",
+  "tier": "II",
+  "budget": 80,
+  "about": "A steady reed-cutter, a bell-mender, a hedge witch who used to be a salt-monk, and a clerk who's afraid of the dark. They decided early who holds whose hand. Made for the Mistlands.",
+  "characters": [
+    { "name": "Vidar", "concept": "Reed-cutter, the steady one", "attributes": { "body": 3, "wits": 2, "spirit": 4, "presence": 1 }, "skills": { "endurance": 3, "insight": 1, "athletics": 1, "melee": 1 }, "talents": ["Iron Skin", "Keen Senses", "Stand Firm", "Defensive Survival"], "weapon": "medium", "armor": "light", "role": "protector" },
+    { "name": "Signe", "concept": "Bell-mender", "attributes": { "body": 2, "wits": 4, "spirit": 2, "presence": 1 }, "skills": { "craft": 3, "lore": 2, "endurance": 2, "insight": 1, "athletics": 1 }, "talents": ["Keen Senses", "Stand Firm"], "weapon": "light", "armor": "light", "role": "support" },
+    { "name": "Pia", "concept": "Hedge witch, once a salt-monk", "attributes": { "body": 2, "wits": 2, "spirit": 4, "presence": 1 }, "skills": { "insight": 3, "lore": 2, "endurance": 2 }, "talents": ["Craft of the Hedge", "The Quiet Hand", "The Burr"], "costs": { "Craft of the Hedge": 4, "The Quiet Hand": 4, "The Burr": 4 }, "weapon": "light", "armor": "light", "role": "witch" },
+    { "name": "Stian", "concept": "Runaway clerk, afraid of the dark", "attributes": { "body": 1, "wits": 3, "spirit": 2, "presence": 4 }, "skills": { "sway": 3, "insight": 1, "lore": 1, "endurance": 2, "deception": 1 }, "talents": ["Silver Tongue"], "weapon": "none", "armor": "none", "role": "support" }
+  ]
+}
