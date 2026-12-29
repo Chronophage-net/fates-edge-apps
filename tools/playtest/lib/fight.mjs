@@ -71,7 +71,7 @@ export class Fight {
 
   startScene(p) {
     Object.assign(p, {
-      approachMoves: 0, weaving: false, sceneBoons: 0, boons: Math.min(2, p.boons), used: {}, stance: null, guarding: null, hidden: p.role === 'rogue',
+      approachMoves: 0, ground: 0, weaving: false, sceneBoons: 0, boons: Math.min(2, p.boons), used: {}, stance: null, guarding: null, hidden: p.role === 'rogue',
       set: false, smite: false, prone: false, disarmed: false, pressed: false, shaken: false, away: false, bled: false, closed: false,
       song: null, songs: {}, bonus: 0, relay: false, opening: null, aim: null, rage: 0, challenged: null, lifted: -9, leash: null, reaction: 0,
     });
@@ -595,7 +595,9 @@ export class Fight {
         !['heavy', 'bow'].includes(p.weapon) && !p.used.crossed) {
       p.moved = true;
       p.approachMoves++;
-      if (p.approachMoves < crossing(p, this.o.approach, this.o.footwork)) {
+      // The Short Road: two bands to a Move, rough or not.
+      p.ground += this.blessed(p, 'The Short Road') ? 2 : 1 / crossing(p, this.o.approach, this.o.footwork);
+      if (p.ground < (this.o.bands || 1)) {
         p.stance = 'defend';
         this.count('Crossing under guard');
         this.say(` ${p.name} crosses halfway and Defends.`);
@@ -925,7 +927,8 @@ export class Fight {
   /** A witch who isn't a fighter: a blessing, a hex, the next blessing, then a snare every turn. */
   play_witch(p) {
     if (!this.standing.some(f => f.tl >= TOUGH)) { this.swing(p, this.target(p)); return; }
-    if (this.castBlessing(p, 'The Borrowed Coat') || (this.hexOf(p) && this.castHex(p)) || this.castBlessing(p, 'The Quiet Hand') || this.hamper(p)) return;
+    const walking = this.o.approach && this.up.some(q => ['striker', 'rogue', 'protector'].includes(q.role) && !['heavy', 'bow'].includes(q.weapon) && !q.used.crossed);
+    if ((walking && this.castBlessing(p, 'The Short Road')) || this.castBlessing(p, 'The Borrowed Coat') || (this.hexOf(p) && this.castHex(p)) || this.castBlessing(p, 'The Quiet Hand') || this.hamper(p)) return;
     this.swing(p, this.target(p));
   }
   hamper(p) {

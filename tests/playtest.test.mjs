@@ -903,6 +903,21 @@ test('Blessings cover the company once a scene, one at a time', () => {
   assert.ok(laid > 5);
 });
 
+test('The Short Road covers two bands of rough ground in one Move', () => {
+  const cup = load('parties', 'mended-cup'), options = { approach: 'rough', bands: 2 };
+  for (const road of [true, false]) {
+    const f = new Fight(muster(cup), load('scenarios', 'knight'), options), runa = f.party[1];
+    f.exchange = 1;
+    if (road) runa.bless = { name: 'The Short Road', until: 3 };
+    f.turn(runa); assert.equal(!!runa.used.crossed, road);
+    if (!road) { f.turn(runa); f.turn(runa); assert.ok(!runa.used.crossed); f.turn(runa); assert.ok(runa.used.crossed); }
+  }
+  const walk = structuredClone(cup), ride = structuredClone(cup);
+  walk.characters[0].talents = ['Craft of the Hedge']; ride.characters[0].talents = ['Craft of the Hedge', 'The Short Road'];
+  const wins = p => matchup(p, load('scenarios', 'vessk'), { runs: 400, options }).success;
+  assert.ok(wins(ride) > wins(walk) + 0.2);
+});
+
 test('A witch with blessings and a hex keeps more people standing than one with a knife', () => {
   const cup = load('parties', 'mended-cup'), knife = structuredClone(cup);
   knife.characters[0].role = 'striker'; knife.characters[0].talents = ['Craft of the Hedge'];
