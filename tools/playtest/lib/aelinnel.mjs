@@ -16,9 +16,10 @@
 //       watch  Wits + Insight, Wits + Lore or Wits + Craft, at the DV of the third. On a Success they know. On a
 //              Partial they know, and there's 1 thorn. On a Miss there's 1 thorn. It hasn't been said aloud
 //   - then they get on with the evening, and nobody leads again until everybody who can has. DV 3/4/5
-//       own    the thing they know too much about: Wits + Lore, Wits + Craft, Spirit + Insight or Presence +
-//              Performance. If they know the rule, a Success gives them 1 quiet back, and their Story Beats don't
-//              count. If they don't, it's 1 DV harder, it gives nothing back, and a Partial is 1 thorn
+//       own    the thing they know too much about: Wits + Lore, Wits + Craft, Spirit + Lore or Presence +
+//              Performance. If they know the rule, and have `deep` or more in the skill, a Success gives them 1
+//              quiet back, and their Story Beats don't count. If they don't know the rule, it's 1 DV harder, it
+//              gives nothing back, and a Partial is 1 thorn
 //       copy   they do what everybody else does: Presence + Performance, Presence + Sway, Presence + Deception or
 //              Wits + Insight. It doesn't matter what the rule is. It costs 1 quiet
 //     A Success or a Partial marks 1. A Miss is 1 thorn. Otherwise every `beats` Story Beats cost whoever's
@@ -39,7 +40,7 @@ import { muster } from './data.mjs';
 import { rest } from './day.mjs';
 import { kindOf } from './hand.mjs';
 
-export const DEFAULTS = { plan: 'mix', quiet: 3, beats: 1, per: 2, use: 1, thorns: 6, perSession: 5, log: null };
+export const DEFAULTS = { plan: 'mix', quiet: 3, beats: 1, per: 2, use: 1, thorns: 6, deep: 3, perSession: 5, log: null };
 export const NAMES = {
   spade: ['the tide-rift steps', 'the moonwell', 'the dolmen stair', 'the charcoal coppice', 'the organ cliffs', 'the Stag Road', 'the quartz spring', 'the elf-causey', 'the root gallery', 'the barrow gallery', 'the Thorn Court', 'the Hall of Aelinnel', 'the Green Gate'],
   heart: ['a goat-herd', 'a charcoal-burner', 'a hedge-witch', 'a stone-singer', 'a forester-warden', 'a reed-net fisher', 'an oath-carver', 'the way-keeper', 'a green-market broker', 'the Green Knight', 'the Lady of Thorns', 'the Stone Prince', 'the Huntsman'],
@@ -47,7 +48,7 @@ export const NAMES = {
   diamond: ['a hazel token', 'a salt license', 'a carving-right', 'a guest-bough', 'a quarry allotment', 'a voucher for one truth', 'an oath-bead', 'a tide-path key', 'a leaf', 'an escort', 'an audience', 'a pebble', 'a silver bell'],
 };
 export const RULES = ['nobody says thank you, because it sounds as if they\'re leaving', 'if you like a thing, you praise the thing next to it', 'nobody answers till they\'ve been asked twice', 'when you\'re told to make yourself at home, you don\'t', 'the best chair\'s for somebody who isn\'t coming', 'when you\'re asked how you are, there\'s one answer', 'nobody mentions the weather indoors'];
-const OWN = { facts: ['wits', 'lore'], mends: ['wits', 'craft'], moths: ['spirit', 'insight'], sings: ['presence', 'performance'] };
+const OWN = { facts: ['wits', 'lore'], mends: ['wits', 'craft'], moths: ['spirit', 'lore'], sings: ['presence', 'performance'] };
 const COPY = { acts: ['presence', 'performance'], charms: ['presence', 'sway'], lies: ['presence', 'deception'], mirrors: ['wits', 'insight'] };
 const WATCH = [['wits', 'insight'], ['wits', 'lore'], ['wits', 'craft']];
 const STAND = [['spirit', 'endurance'], ['body', 'athletics'], ['wits', 'insight']];
@@ -99,8 +100,8 @@ export function evening(party, options = {}, n = 1) {
       if (o.plan !== 'blunder' && !(o.plan !== 'copy' && known && quiet[i] < 3)) for (const [k, w] of Object.entries(COPY)) opts.push([pool(p, w) - (o.plan === 'copy' ? -9 : 1) + quiet[i] / 2 + rnd() / 9, i, k, w, 'copy']);
     });
     const [, i, k, w, how] = opts.sort((a, b) => b[0] - a[0])[0], p = people[i]; led.add(p); tries[i]++; ways[k] = (ways[k] || 0) + 1;
-    const was = sb, r = test(p, w, how === 'own' && !known ? Math.min(5, dv + 1) : dv); if (how === 'own' && known) sb = was;
-    if (how === 'copy') { lose(i); t.copied++; } else if (r === 'hit' && known) gain(i);
+    const was = sb, r = test(p, w, how === 'own' && !known ? Math.min(5, dv + 1) : dv); const deep = (p.skills[w[1]] || 0) >= o.deep; if (how === 'own' && known && deep) sb = was;
+    if (how === 'copy') { lose(i); t.copied++; } else if (r === 'hit' && known && deep) gain(i);
     if (r !== 'miss') { t.done++; share[i]++; } if (r === 'miss' || (r === 'partial' && how === 'own' && !known)) thorn();
     say(`  ${p.name} ${TOLD[k]}: ${r}. ${state()}`); spill(i);
     while (stage <= 3 && t.done >= stage * need / 3 && t.thorns < o.thorns) {
@@ -113,7 +114,7 @@ export function evening(party, options = {}, n = 1) {
   if (t.thorns >= o.thorns) say(`They're invited to stay. Everybody's very kind about it, and the door's a hedge. They run. ${state()}`);
   else {
     say(`The Last Cup. This was ${{ spade: 'a Place', heart: 'a Person', club: 'an Event', diamond: 'an Idea' }[kind]}. ${state()}`);
-    const able = fit().length ? fit() : people, [p, w] = best(able, kind === 'spade' ? [OWN.mends, OWN.facts] : kind === 'heart' ? [COPY.mirrors, COPY.charms, OWN.moths] : kind === 'club' ? STAND : [OWN.facts, OWN.sings, OWN.mends]);
+    const able = fit().length ? fit() : people, [p, w] = best(able, kind === 'spade' ? [OWN.mends, OWN.facts] : kind === 'heart' ? [COPY.mirrors, COPY.charms, ['spirit', 'insight']] : kind === 'club' ? STAND : [OWN.facts, OWN.sings, OWN.mends]);
     let r = test(p, w, Math.min(5, 4 + Math.floor(t.thorns / o.per))); const first = r; let used = 0;
     while (r !== 'hit' && used < Math.min(o.use, t.said)) { used++; r = r === 'miss' ? 'partial' : 'hit'; }
     const ok = r !== 'miss'; if (r === 'partial') people.forEach((x, i) => lose(i)); t.well = Number(ok); t.empty = quiet.filter(q => q === 0).length; t.clean = Number(ok && !t.empty);
