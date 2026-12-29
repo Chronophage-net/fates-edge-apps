@@ -8,6 +8,8 @@
 
 - Retired skill names: new characters on the socket server start with the twelve core skills (no Unarmed, Subterfuge, Investigation or Medicine). Ten regional playtests and six of their parties use Insight and Sway in place of Survival and Command.
 - Shelf descriptions for the five standalone Weepers stories, which the full-library build requires.
+- `aelinnel` playtest: *Do what you do* uses Spirit + Lore in place of Spirit + Insight, and only a skill of 3 or more gives quiet back and ignores Story Beats, as the book now says. The home party comes first again.
+- SRD pages synced: shadow-walking past a Lesser Wardstone is Spirit + Arcana.
 
 ## [5.17.0] - 2026-12-24
 
