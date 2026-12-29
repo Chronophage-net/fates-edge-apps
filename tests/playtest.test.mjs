@@ -861,6 +861,55 @@ test('A curse laid before the fight starts the thorn at 2', () => {
   }
 });
 
+test('Hexes: the Burr taxes three exchanges, the Caught Breath stops a foe, and either starts the thorn at 2', () => {
+  seed(4);
+  const f = new Fight(muster(load('parties', 'mended-cup')), load('scenarios', 'knight'));
+  const [nettie, , isolde] = f.party, knight = f.foes.find(z => z.tl >= 4);
+  f.exchange = 1; f.layHex(nettie, knight);
+  f.sb = 9; f.pay(2, knight); assert.equal(f.sb, 6);
+  f.pay(2); assert.equal(f.sb, 4);
+  f.exchange = 4; f.pay(2, knight); assert.equal(f.sb, 2);
+  nettie.tactics.hex = 'breath'; f.layHex(nettie, knight);
+  assert.ok(f.still(knight));
+  knight.hex.broken = true; assert.ok(!f.still(knight));
+  let seen = 0;
+  for (let i = 1; i <= 30; i++) {
+    seed(i);
+    const g = new Fight(muster(load('parties', 'mended-cup')), load('scenarios', 'knight'));
+    const thorn = g.party[2], foe = g.foes.find(z => z.tl >= 4);
+    foe.resilience = foe.max = 99; g.exchange = 1; thorn.tactics.hex = 'burr';
+    g.layHex(thorn, foe);
+    if (g.swing(thorn, foe).outcome !== 'hit') continue;
+    seen++; assert.equal(foe.thorn.depth, 1);
+  }
+  assert.ok(seen > 10 && isolde);
+});
+
+test('Blessings cover the company once a scene, one at a time', () => {
+  let laid = 0;
+  for (let i = 1; i <= 20; i++) {
+    seed(i);
+    const f = new Fight(muster(load('parties', 'mended-cup')), load('scenarios', 'knight'));
+    const nettie = f.party[0];
+    f.exchange = 1;
+    assert.ok(f.castBlessing(nettie, 'The Borrowed Coat'));
+    assert.ok(!f.castBlessing(nettie, 'The Borrowed Coat'));
+    if (!f.blessed(nettie)) continue;
+    laid++;
+    assert.ok(f.up.every(q => f.blessed(q, 'The Borrowed Coat')));
+    assert.ok(!f.castBlessing(nettie, 'The Quiet Hand'));
+    f.exchange = 4; assert.ok(!f.blessed(nettie));
+  }
+  assert.ok(laid > 5);
+});
+
+test('A witch with blessings and a hex keeps more people standing than one with a knife', () => {
+  const cup = load('parties', 'mended-cup'), knife = structuredClone(cup);
+  knife.characters[0].role = 'striker'; knife.characters[0].talents = ['Craft of the Hedge'];
+  const falls = p => matchup(p, load('scenarios', 'knight'), { runs: 600 }).someoneFalls;
+  assert.ok(falls(cup) < falls(knife) - 0.1);
+});
+
 test('The Courtesy of Blades answers one hit a scene for a Boon and makes the next cost more', () => {
   let turned = 0;
   for (let i = 1; i <= 40; i++) {

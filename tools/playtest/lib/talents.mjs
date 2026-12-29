@@ -12,5 +12,6 @@ export const SUPPORTED_TALENTS = new Set([
   'Field Dressing', 'Tactical Relay', 'Inspire', 'Silver Tongue',
   // Magic
   "Cantor's Path", 'Spellcraft', 'Unweave', 'Craft of the Hedge', 'Embodied Witchcraft', 'The Thorn Remembers',
+  'The Burr', 'The Long Road', 'The Caught Breath', 'The Borrowed Coat', 'The Quiet Hand',
   'The Courtesy of Blades', 'Cord of Flesh', 'The Open Palm, Closed Cord', 'The Hand That Collects', 'Codex', 'Familiar', 'Radiant Smite', 'Pact-Whisperer', 'Greater Pactwright',
 ]);

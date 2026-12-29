@@ -1,0 +1,142 @@
+{
+  "name": "The Mended Cup",
+  "tier": "II",
+  "budget": 80,
+  "about": "A witch who doesn't fight, and three people who do. Made to see what hexes and blessings are worth.",
+  "characters": [
+    {
+      "name": "Nettie",
+      "concept": "Hedge witch and midwife",
+      "attributes": {
+        "body": 1,
+        "wits": 4,
+        "spirit": 2,
+        "presence": 1
+      },
+      "skills": {
+        "lore": 3,
+        "insight": 2,
+        "melee": 1
+      },
+      "talents": [
+        "Craft of the Hedge",
+        "The Borrowed Coat",
+        "The Quiet Hand",
+        "The Burr"
+      ],
+      "weapon": "light",
+      "armor": "light",
+      "role": "witch",
+      "costs": {
+        "Craft of the Hedge": 4,
+        "The Borrowed Coat": 7,
+        "The Quiet Hand": 4,
+        "The Burr": 4
+      }
+    },
+    {
+      "name": "Runa",
+      "concept": "Daughter of the Unbroken Cord",
+      "attributes": {
+        "body": 3,
+        "wits": 2,
+        "spirit": 2,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 3,
+        "lore": 1
+      },
+      "talents": [
+        "Disciplined Body",
+        "Craft of the Hedge",
+        "Embodied Witchcraft",
+        "Hard Hands I",
+        "Gray Thread",
+        "Cord of Flesh",
+        "The Open Palm, Closed Cord",
+        "The Hand That Collects",
+        "Iron Skin"
+      ],
+      "weapon": "unarmed",
+      "armor": "none",
+      "role": "striker",
+      "costs": {
+        "Craft of the Hedge": 4,
+        "Embodied Witchcraft": 4,
+        "Gray Thread": 2,
+        "Cord of Flesh": 8,
+        "The Open Palm, Closed Cord": 8,
+        "The Hand That Collects": 5
+      }
+    },
+    {
+      "name": "Isolde",
+      "concept": "Witch of the Thorns of Malachai",
+      "attributes": {
+        "body": 4,
+        "wits": 2,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 3,
+        "lore": 1
+      },
+      "talents": [
+        "Disciplined Body",
+        "Craft of the Hedge",
+        "Embodied Witchcraft",
+        "Hard Hands I",
+        "The Thorn Remembers",
+        "Hard Hands II",
+        "Flowing Step",
+        "Iron Skin"
+      ],
+      "weapon": "unarmed",
+      "armor": "none",
+      "role": "striker",
+      "costs": {
+        "Craft of the Hedge": 4,
+        "Embodied Witchcraft": 4,
+        "The Thorn Remembers": 5
+      }
+    },
+    {
+      "name": "Bertil",
+      "concept": "The witch's brother, with a shield",
+      "attributes": {
+        "body": 4,
+        "wits": 2,
+        "spirit": 2,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 1,
+        "endurance": 2
+      },
+      "talents": [
+        "Defensive Survival",
+        "Stand Firm",
+        "Iron Skin",
+        "Shield Bearer",
+        "Conditioning"
+      ],
+      "weapon": "medium",
+      "armor": "heavy",
+      "role": "protector",
+      "shield": true,
+      "gear": {
+        "Heater shield": 2,
+        "Heavy armor": 4
+      },
+      "followers": [
+        {
+          "type": "hireling",
+          "cap": 1
+        }
+      ]
+    }
+  ]
+}
