@@ -18,7 +18,7 @@
 //     + Sway or Wits + Insight). They choose, but can't use a way again until they've used the other two, and
 //     nobody leads twice running. DV 3/4/5
 //   - a Success marks 1. A Partial marks 1, and the noise goes up 1. A Miss only makes noise. So do `beats` Story
-//     Beats. At `up` noise the whole place is awake, and it's 1 DV harder until it isn't
+//     Beats. At `up` noise the whole place is awake, and it's 1 DV harder, to 5, until it isn't
 //   - the Club returns at each third: Body + Melee, Body + Athletics, Wits + Stealth or Spirit + Endurance, a
 //     different one of them each time, at DV 4/5/5, and 1 Position worse for each 3 noise. On a Success the noise
 //     halves. On a Partial there's 1 Harm. On a Miss there's 1 Harm and 1 more noise. Then each purse after the
@@ -79,7 +79,7 @@ export function caper(party, options = {}, n = 1) {
   t.scenes++; say(`The Black Goat. It's at ${the('spade')}, and ${the('heart')} has it. There's ${the('club')} as well. They take money for it from ${payers.map(x => PAYERS[x]).join(', and from ')}.`);
   let stage = 1, last = -1; const used = new Set();
   while (t.done < need && t.scenes < 90) {
-    t.scenes++; const dv = 2 + stage + (t.noise >= o.up ? 1 : 0); if (used.size === 3) used.clear();
+    t.scenes++; const dv = Math.min(5, 2 + stage + (t.noise >= o.up ? 1 : 0)); if (used.size === 3) used.clear();
     const [, i, f, k, w] = people.flatMap((p, x) => (x === last ? [] : WAYS.flatMap((m, y) => (used.has(y) ? [] : Object.entries(m).map(([a, b]) => [pool(p, b) + rnd() / 9, x, y, a, b]))))).sort((a, b) => b[0] - a[0])[0], p = people[i];
     last = i; used.add(f); tries[i]++; ways[k] = (ways[k] || 0) + 1; let r = test(p, w, dv);
     if (r === 'miss' || (r === 'partial' && (stage === 3 || t.noise >= o.up - 1))) r = favor(r);

@@ -7,6 +7,7 @@
 - Playtest suite: `crooked-table`, three witches of different Orders and a shield-bearer, with The Courtesy of Blades, Cord of Flesh, Widow's Measure and The Hand That Collects simulated.
 - Playtest suite: The Thorn Remembers plays by its new rule: a thorn that deals 1, 2, then 3 Harm through Armor as the wounded foe attacks. `tactics.curse` starts it at 2.
 - Playtest suite: hexes (The Burr, The Long Road, The Caught Breath, The Poppet) and blessings (The Borrowed Coat, The Quiet Hand), a `witch` role for somebody who isn't a fighter, and the party `mended-cup`.
+- Playtest suite: `midh` no longer pushes a DV past 5, as the Worldbook now says.
 - Playtest suite: `whoevers-hand`, a home party for the Mistlands, and now the default for `mistlands`.
 - Playtest suite: The Short Road, and `--bands N` for an approach longer than one band.
 
