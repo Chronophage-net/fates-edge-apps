@@ -865,7 +865,7 @@ test('Hexes: the Burr taxes three exchanges, the Caught Breath stops a foe, and 
   seed(4);
   const f = new Fight(muster(load('parties', 'mended-cup')), load('scenarios', 'knight'));
   const [nettie, , isolde] = f.party, knight = f.foes.find(z => z.tl >= 4);
-  f.exchange = 1; f.layHex(nettie, knight);
+  f.exchange = 1; nettie.tactics.hex = 'burr'; f.layHex(nettie, knight);
   f.sb = 9; f.pay(2, knight); assert.equal(f.sb, 6);
   f.pay(2); assert.equal(f.sb, 4);
   f.exchange = 4; f.pay(2, knight); assert.equal(f.sb, 2);
@@ -883,6 +883,21 @@ test('Hexes: the Burr taxes three exchanges, the Caught Breath stops a foe, and 
     seen++; assert.equal(foe.thorn.depth, 1);
   }
   assert.ok(seen > 10 && isolde);
+});
+
+test('The Poppet makes hampering hurt, through armor, for the scene', () => {
+  let hits = 0;
+  for (let i = 1; i <= 30; i++) {
+    seed(i);
+    const f = new Fight(muster(load('parties', 'mended-cup')), load('scenarios', 'knight'));
+    const nettie = f.party[0], knight = f.foes.find(z => z.tl >= 4);
+    f.exchange = 1; f.hamper(nettie);
+    assert.equal(knight.resilience, knight.max);
+    f.layHex(nettie, knight); f.exchange = 9;
+    f.hamper(nettie);
+    if (knight.resilience < knight.max) { hits++; assert.equal(knight.resilience, knight.max - 2); }
+  }
+  assert.ok(hits > 10);
 });
 
 test('Blessings cover the company once a scene, one at a time', () => {

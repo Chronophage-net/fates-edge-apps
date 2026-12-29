@@ -8,30 +8,30 @@
       "name": "Nettie",
       "concept": "Hedge witch and midwife",
       "attributes": {
-        "body": 1,
+        "body": 2,
         "wits": 4,
         "spirit": 2,
         "presence": 1
       },
       "skills": {
         "lore": 3,
-        "insight": 2,
+        "insight": 1,
         "melee": 1
       },
       "talents": [
         "Craft of the Hedge",
         "The Borrowed Coat",
         "The Quiet Hand",
-        "The Burr"
+        "The Poppet"
       ],
       "weapon": "light",
-      "armor": "light",
+      "armor": "medium",
       "role": "witch",
       "costs": {
         "Craft of the Hedge": 4,
         "The Borrowed Coat": 7,
         "The Quiet Hand": 4,
-        "The Burr": 4
+        "The Poppet": 7
       }
     },
     {

@@ -405,7 +405,7 @@ export class Fight {
     if (r.outcome !== 'hit') { p.failed = { f, outcome: r.outcome }; return r; }
     if (working) {
       this.tire(p, 1);
-      const caught = r.successes >= 3;
+      const caught = r.successes >= (['breath', 'poppet'].includes(this.hexOf(p)) ? 4 : 3);
       if (caught) this.count('Embodied Witchcraft');
       if (caught && this.hexOf(p)) this.layHex(p, f);
       else if (caught) { f.proneCost = 2; this.tireFoe(f, 1); }
@@ -581,7 +581,7 @@ export class Fight {
     if (this.offer && this.speaker() === p) { this.plead(p); return; }
     const caster = ['cantor', 'runekeeper', 'wizard', 'summoner'].includes(p.role);
     if (p.harm === 2 && !caster && chance(0.5)) { p.stance = 'defend'; this.say(` ${p.name} drops back and Defends.`); return; }
-    if (this.clock && !this.linesTried && !p.prone && !p.song && this.clock.filled >= this.clock.size - 2 && ['support', 'cantor', 'protector'].includes(p.role)) { this.haulLines(p); return; }
+    if (this.clock && !this.linesTried && !p.prone && !p.song && this.clock.filled >= this.clock.size - 2 && ['support', 'cantor', 'protector', 'witch'].includes(p.role)) { this.haulLines(p); return; }
     if (this.armed(p) && (p.prone || p.disarmed)) {
       this.count('Turns lost to control');
       this.say(` ${p.name} ${p.disarmed ? 'recovers the weapon' : 'gets up and Defends'}.`);
@@ -885,17 +885,18 @@ export class Fight {
   // The Burr: each move with the foe costs 1 SB more for three exchanges.
   // The Long Road: coming to someone out of reach costs 2 SB more for three exchanges.
   // The Caught Breath: no move until her next turn, unless the GM pays 3 SB.
-  // tactics.hex ('burr', 'road' or 'breath') gives one to a witch who hasn't bought it.
+  // The Poppet: for the scene, hampering that foe also deals Harm 2, ignoring Armor.
+  // tactics.hex ('burr', 'road', 'breath' or 'poppet') gives one to a witch who hasn't bought it.
   hexOf(p) {
-    return p.tactics.hex || (p.talents.has('The Burr') ? 'burr' : p.talents.has('The Long Road') ? 'road' : p.talents.has('The Caught Breath') ? 'breath' : null);
+    return p.tactics.hex || (p.talents.has('The Burr') ? 'burr' : p.talents.has('The Long Road') ? 'road' : p.talents.has('The Caught Breath') ? 'breath' : p.talents.has('The Poppet') ? 'poppet' : null);
   }
   still(f) { return f.hex?.kind === 'breath' && !f.hex.broken && f.hex.until >= this.exchange; }
   road(f) { return f.hex?.kind === 'road' && f.hex.until >= this.exchange ? 2 : 0; }
   layHex(p, f) {
     const kind = this.hexOf(p);
-    f.hex = { kind, by: p, until: this.exchange + (kind === 'breath' ? 1 : 2) };
+    f.hex = { kind, by: p, until: kind === 'poppet' ? Infinity : this.exchange + (kind === 'breath' ? 1 : 2) };
     this.count('Hex laid');
-    this.say(`   ${p.name} lays ${{ burr: 'the Burr', road: 'the Long Road', breath: 'the Caught Breath' }[kind]} on ${f.name}.`);
+    this.say(`   ${p.name} lays ${{ burr: 'the Burr', road: 'the Long Road', breath: 'the Caught Breath', poppet: 'the Poppet' }[kind]} on ${f.name}.`);
   }
   /** A Quick Working: one action, on the best of the four pools. */
   quickWorking(p, dv) {
@@ -906,10 +907,12 @@ export class Fight {
   }
   castHex(p) {
     const f = by(this.standing.filter(z => z.tl > 3 && !z.hex), z => z.max + z.armor)[0];
-    if (!f || p.used.hex) return false;
+    const kind = this.hexOf(p);
+    // She casts most hexes once a fight. A Poppet she tries again until one foe is held.
+    if (!f || (kind === 'poppet' ? this.poppet(p) : p.used.hex)) return false;
     p.used.hex = true;
     this.say(` ${p.name} says a hex under her breath.`);
-    if (this.quickWorking(p, this.hexOf(p) === 'breath' ? 4 : 3)) this.layHex(p, f);
+    if (this.quickWorking(p, ['breath', 'poppet'].includes(kind) ? 4 : 3)) this.layHex(p, f);
     return true;
   }
   // ─── Blessings ─────────────────────────────────────────────────
@@ -928,14 +931,20 @@ export class Fight {
   play_witch(p) {
     if (!this.standing.some(f => f.tl >= TOUGH)) { this.swing(p, this.target(p)); return; }
     const walking = this.o.approach && this.up.some(q => ['striker', 'rogue', 'protector'].includes(q.role) && !['heavy', 'bow'].includes(q.weapon) && !q.used.crossed);
-    if ((walking && this.castBlessing(p, 'The Short Road')) || this.castBlessing(p, 'The Borrowed Coat') || (this.hexOf(p) && this.castHex(p)) || this.castBlessing(p, 'The Quiet Hand') || this.hamper(p)) return;
+    if ((walking && this.castBlessing(p, 'The Short Road')) || this.castBlessing(p, 'The Borrowed Coat') || (this.hexOf(p) && this.castHex(p)) || (this.poppet(p) && this.hamper(p)) || this.castBlessing(p, 'The Quiet Hand') || this.hamper(p)) return;
     this.swing(p, this.target(p));
   }
+  poppet(p) { return this.standing.find(f => f.hex?.kind === 'poppet' && f.hex.by === p); }
   hamper(p) {
-    const f = by(this.standing.filter(z => (z.proneCost || 0) < 2 && !this.still(z)), z => z.attack.harm / z.attack.cost + z.tl / 10)[0];
+    const held = this.poppet(p);
+    const f = held || by(this.standing.filter(z => (z.proneCost || 0) < 2 && !this.still(z)), z => z.attack.harm / z.attack.cost + z.tl / 10)[0];
     if (!f) return false;
     this.say(` ${p.name} works a snare under ${f.name}.`);
-    if (this.quickWorking(p, 3)) { f.proneCost = 2; this.tireFoe(f, 1); this.count('Hampered'); }
+    if (this.quickWorking(p, 3)) {
+      if ((f.proneCost || 0) < 2) { f.proneCost = 2; this.tireFoe(f, 1); }
+      this.count('Hampered');
+      if (held) { this.count('The Poppet'); this.damage(f, 2, { p, noArmor: true, magic: true }); }
+    }
     return true;
   }
 
