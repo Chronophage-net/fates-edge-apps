@@ -48,11 +48,11 @@ DEFAULT_PLAYER_DATA = {
     "identity": {"name": "", "heritage": "", "patron": "", "tier": 1, "xp": 0},
     "attributes": {"body": 1, "wits": 1, "spirit": 1, "presence": 1},
     "skills": {
-        # Core 16 skills
-        "melee": 0, "ranged": 0, "unarmed": 0,
+        # The twelve core skills
+        "melee": 0, "ranged": 0,
         "athletics": 0, "stealth": 0, "endurance": 0, "craft": 0,
-        "sway": 0, "deception": 0, "subterfuge": 0, "performance": 0, "insight": 0,
-        "lore": 0, "investigation": 0, "medicine": 0, "arcana": 0
+        "sway": 0, "deception": 0, "performance": 0, "insight": 0,
+        "lore": 0, "arcana": 0
     },
     "resources": {
         "fatigue": 0, "harm": 0, "boons": 0, "momentum": 0,
@@ -66,6 +66,26 @@ DEFAULT_PLAYER_DATA = {
     "strings": "",
     "notes": ""
 }
+
+# Skills the rules no longer have, and the one that took each over. Matches
+# RETIRED_SKILLS in the web client's js/core/state.js.
+RETIRED_SKILLS = {
+    "unarmed": "melee", "brawl": "melee", "subterfuge": "deception",
+    "investigation": "insight", "tactics": "insight", "survival": "insight",
+    "medicine": "craft", "ritual": "lore", "command": "sway",
+    "resolve": "endurance",
+}
+
+
+def current_skills(skills):
+    """Return `skills` on the twelve-skill list. A retired skill folds into the
+    one that replaced it, keeping the higher rating. Others are kept."""
+    result = dict(DEFAULT_PLAYER_DATA["skills"])
+    for name, rating in (skills or {}).items():
+        key = RETIRED_SKILLS.get(name, name)
+        result[key] = max(result.get(key, 0), int(rating or 0))
+    return result
+
 
 DEFAULT_GM_DATA = {
     "campaign": {
@@ -124,7 +144,7 @@ def player_data_to_room_character(player_data):
     """Map this tool's local (lowercase) character schema onto the shape
     the socket server's live room.characters dict expects: capitalized
     attribute/skill keys matching server/room.js's ALL_SKILLS /
-    DEFAULT_ATTRIBUTES exactly (Melee, Ranged, Unarmed, ... / Body, Wits,
+    DEFAULT_ATTRIBUTES exactly (Melee, Ranged, Athletics, ... / Body, Wits,
     Spirit, Presence). The server just shallow-merges whatever character
     object it's given, so extra fields (harm, fatigue, boons, ...) ride
     along safely without needing a stricter contract."""
@@ -279,10 +299,8 @@ class FateEdgeApp:
                 for key in DEFAULT_PLAYER_DATA:
                     if key not in self.player_data:
                         self.player_data[key] = DEFAULT_PLAYER_DATA[key]
-                # Ensure all skills exist (in case of old version)
-                for sk in DEFAULT_PLAYER_DATA["skills"]:
-                    if sk not in self.player_data["skills"]:
-                        self.player_data["skills"][sk] = 0
+                # Older saves may use retired skills
+                self.player_data["skills"] = current_skills(self.player_data["skills"])
             except Exception as e:
                 print(f"Error loading player data: {e}")
                 self.player_data = DEFAULT_PLAYER_DATA.copy()
@@ -875,10 +893,10 @@ class FateEdgeApp:
         middle_pane.add(skill_frame, weight=2)
         # Reorganize skills into groups
         skill_groups = [
-            ("Combat", ["melee", "ranged", "unarmed"]),
+            ("Combat", ["melee", "ranged"]),
             ("Physical", ["athletics", "stealth", "endurance", "craft"]),
-            ("Social & Subtle", ["sway", "deception", "subterfuge", "performance", "insight"]),
-            ("Knowledge & Magic", ["lore", "investigation", "medicine", "arcana"])
+            ("Social & Subtle", ["sway", "deception", "performance", "insight"]),
+            ("Knowledge & Magic", ["lore", "arcana"])
         ]
         self.skill_vars = {}
         self.skill_cost_vars = {}
@@ -1198,7 +1216,7 @@ class FateEdgeApp:
         scrollbar.pack(side='right', fill='y')
 
         self.dice_skill_vars = {}
-        # Core 16 skills
+        # The twelve core skills
         skill_list = list(DEFAULT_PLAYER_DATA["skills"].keys())
         for idx, skill in enumerate(skill_list):
             frame = ttk.Frame(scrollable_frame)
@@ -2102,9 +2120,8 @@ class FateEdgeApp:
             for key in DEFAULT_PLAYER_DATA:
                 if key not in self.player_data:
                     self.player_data[key] = DEFAULT_PLAYER_DATA[key]
-            for sk in DEFAULT_PLAYER_DATA["skills"]:
-                if sk not in self.player_data["skills"]:
-                    self.player_data["skills"][sk] = 0
+            # Older saves may use retired skills
+            self.player_data["skills"] = current_skills(self.player_data["skills"])
             self.save_player_data()
         if "gm" in data:
             self.gm_data = data["gm"]

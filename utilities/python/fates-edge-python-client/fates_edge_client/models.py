@@ -11,7 +11,7 @@ from dataclasses import dataclass, field, asdict
 from typing import Any, Dict, List, Optional
 
 from .config import (
-    ALL_SKILLS, BASE_START_XP, SUIT_SYMBOLS, SUIT_NAMES, RANK_NAMES, SUIT_COLORS,
+    current_skills, BASE_START_XP, SUIT_SYMBOLS, SUIT_NAMES, RANK_NAMES, SUIT_COLORS,
 )
 
 
@@ -93,8 +93,7 @@ class Character:
     vtt: bool = False
 
     def __post_init__(self):
-        if not self.skills:
-            self.skills = {s.lower(): 0 for s in ALL_SKILLS}
+        self.skills = current_skills(self.skills)
         if not self.talents:
             self.talents = []
         if not self.assets:

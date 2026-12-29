@@ -3,7 +3,7 @@
  *
  * Quick Working: name a threshold, a layer and a tag; set Position; set the DV
  * by scope (2 subtle, 3 situational, 4 scene-shaping); roll Wits + Lore,
- * Spirit + Insight or Presence + Sway. A plain working pays the book's cost
+ * Spirit + Insight, Presence + Sway, or Wits + Craft for one made by hand. A plain working pays the book's cost
  * column (a Miss starts a Promise Timer [4] and costs 1 Fatigue or a Condition;
  * a success with SB costs only the complication); an expanded working names one of the Three Prices before the roll
  * and pays it on a success or a partial, never on a Miss.
@@ -28,6 +28,7 @@ export const APPROACHES = {
     'wits-lore': { attribute: 'wits', skill: 'lore', label: 'Wits + Lore' },
     'spirit-insight': { attribute: 'spirit', skill: 'insight', label: 'Spirit + Insight' },
     'presence-sway': { attribute: 'presence', skill: 'sway', label: 'Presence + Sway' },
+    'wits-craft': { attribute: 'wits', skill: 'craft', label: 'Wits + Craft' },
 };
 
 export const RITUAL_APPROACHES = {

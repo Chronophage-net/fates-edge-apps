@@ -45,11 +45,30 @@ logger = logging.getLogger("fates-edge")
 # ----------------------------------------------------------------------
 
 ALL_SKILLS = [
-    'Melee', 'Ranged', 'Brawl', 'Tactics', 'Athletics', 'Stealth',
-    'Endurance', 'Craft', 'Survival', 'Sway', 'Command', 'Deception',
-    'Performance', 'Insight', 'Lore', 'Investigation', 'Medicine',
-    'Arcana', 'Ritual'
+    'Melee', 'Ranged', 'Athletics', 'Stealth', 'Endurance', 'Craft',
+    'Sway', 'Deception', 'Performance', 'Insight', 'Lore', 'Arcana'
 ]
+
+# Skills the rules no longer have, and the one that took each over. Matches
+# RETIRED_SKILLS in the web client's js/core/state.js.
+RETIRED_SKILLS = {
+    'unarmed': 'melee', 'brawl': 'melee', 'subterfuge': 'deception',
+    'investigation': 'insight', 'tactics': 'insight', 'survival': 'insight',
+    'medicine': 'craft', 'ritual': 'lore', 'command': 'sway',
+    'resolve': 'endurance',
+}
+
+
+def current_skills(skills):
+    """Return `skills` on the twelve-skill list. A retired skill folds into
+    the one that replaced it, keeping the higher rating. Any other skill, such
+    as Psionics from an expansion, is kept."""
+    result = {s.lower(): 0 for s in ALL_SKILLS}
+    for name, rating in (skills or {}).items():
+        key = str(name).lower()
+        key = RETIRED_SKILLS.get(key, key)
+        result[key] = max(result.get(key, 0), int(rating or 0))
+    return result
 
 BASE_START_XP = 32
 MAX_START_XP = 36
@@ -145,8 +164,7 @@ class Character:
     vtt: bool = False
 
     def __post_init__(self):
-        if not self.skills:
-            self.skills = {s.lower(): 0 for s in ALL_SKILLS}
+        self.skills = current_skills(self.skills)
         if not self.talents:
             self.talents = []
         if not self.assets:
@@ -908,7 +926,7 @@ def cmd_characters(args, store: DataStore):
                 if '=' not in kv:
                     continue
                 k, v = kv.split('=', 1)
-                key = k.lower()
+                key = RETIRED_SKILLS.get(k.lower(), k.lower())
                 if key in c.skills:
                     c.skills[key] = int(v)
         store.characters.append(c)

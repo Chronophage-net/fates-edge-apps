@@ -34,8 +34,22 @@ def test_deck_state_round_trip():
 def test_character_default_skills_populated():
     c = Character(id=1)
     assert c.skills['melee'] == 0
-    assert 'ritual' in c.skills
-    assert len(c.skills) == 19
+    assert 'ritual' not in c.skills
+    assert len(c.skills) == 12
+
+
+def test_character_saved_under_the_old_skill_list_keeps_its_ratings():
+    c = Character.from_dict({'id': 2, 'skills': {
+        'insight': 1, 'survival': 3, 'tactics': 2, 'medicine': 2, 'craft': 3,
+        'command': 2, 'ritual': 1, 'brawl': 0, 'melee': 2, 'psionics': 2}})
+    assert c.skills['insight'] == 3
+    assert c.skills['craft'] == 3
+    assert c.skills['sway'] == 2
+    assert c.skills['lore'] == 1
+    assert c.skills['melee'] == 2
+    assert c.skills['psionics'] == 2
+    assert not {'survival', 'tactics', 'medicine', 'command', 'ritual', 'brawl'} & set(c.skills)
+    assert Character.from_dict(c.to_dict()).skills == c.skills
 
 
 def test_character_round_trip():

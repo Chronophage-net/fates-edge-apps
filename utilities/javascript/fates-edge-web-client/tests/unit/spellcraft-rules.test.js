@@ -1,6 +1,13 @@
 import { describe, it, assert, assertEqual, assertTrue, assertFalse } from '../runner.js';
 import { castingOutcome, backlashText, castingOdds, dvCeiling, BACKLASH_MENU, elementalFlavor } from '../../js/features/spellcraft/casting.js';
-import { workingDv, positionWith, resolveWorking, readPrices, payPrice, resolveIdentityCheck, IDENTITY_MAX } from '../../js/features/spellcraft/witchcraft-rules.js';
+import { APPROACHES, workingDv, positionWith, resolveWorking, readPrices, payPrice, resolveIdentityCheck, IDENTITY_MAX } from '../../js/features/spellcraft/witchcraft-rules.js';
+
+describe('witchcraft: Quick Working pools', () => {
+    it('offers the four pools in the book, Craft for work done by hand', () => {
+        assertEqual(Object.values(APPROACHES).map(a => a.label).join(', '), 'Wits + Lore, Spirit + Insight, Presence + Sway, Wits + Craft');
+        assertEqual(APPROACHES['wits-craft'].skill, 'craft');
+    });
+});
 
 describe('free casting: Backlash', () => {
     it('gives no Backlash on a clean success or a single 1', () => {

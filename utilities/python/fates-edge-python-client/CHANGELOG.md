@@ -6,6 +6,14 @@ versions follow [Semantic Versioning](https://semver.org/). This package
 is versioned independently of the rest of the `fates-edge-apps` monorepo
 -- see the root `VERSIONING.md`.
 
+## Unreleased
+
+### Changed
+- Characters use the twelve current skills. A character saved, imported or
+  added with a retired skill (Brawl, Tactics, Survival, Command,
+  Investigation, Medicine, Ritual) keeps the rating on the skill that
+  replaced it, whichever of the two is higher. Skills from expansions are kept.
+
 ## [5.2.0] - 2026-08-19
 
 ### Added
