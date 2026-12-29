@@ -4,8 +4,10 @@
 - Spellcraft: a **Ritual** tab for every magic path. It names the change and the price, rolls the path's own way, and marks the Obligation, Corruption, Leash or Mental Strain. Witches keep Full Rituals on the Witchcraft tab, which now open to anyone with Craft of the Hedge.
 - **Playtest suite** (`npm run playtest`, in `tools/playtest`): plays thousands of fights between ready-made parties and SRD foes, narrates single fights, runs a day of fights, tries build changes, and compares results with a saved baseline. Dice, foe numbers, Story Beat prices and talent XP are read from the web client each time.
 - Playtest suite: `barefoot-coven`, a party of four witch-monks, with Embodied Witchcraft and The Thorn Remembers simulated. Turn the Thread gives the GM a Story Beat only when the helped roll is not a Success.
+- Playtest suite: `crooked-table`, three witches of different Orders and a shield-bearer, with The Courtesy of Blades, Cord of Flesh, Widow's Measure and The Hand That Collects simulated.
 
 ### Fixed
+- Playtest suite: The Thorn Remembers no longer puts Fatigue on minions, which don't track it, and its owner now goes after the foe she named.
 - Playtest suite: after a Bloom in a fight, a Cantor's Corruption timer keeps at least three segments empty, as the rules say. A Spirit 3 Cantor at Tier III used to restart with one mark.
 
 - Retired skill names: new characters on the socket server start with the twelve core skills (no Unarmed, Subterfuge, Investigation or Medicine). Ten regional playtests and six of their parties use Insight and Sway in place of Survival and Command.

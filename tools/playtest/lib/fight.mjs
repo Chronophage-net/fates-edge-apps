@@ -132,8 +132,10 @@ export class Fight {
   }
 
   // ─── Harm to a character ───────────────────────────────────────
-  tire(p, n) {
+  /** Cord of Flesh ties Fatigue into Knots, up to Body. `plain` Fatigue can't become a Knot. */
+  tire(p, n, plain = false) {
     for (let i = 0; i < n; i++) {
+      if (!plain && p.knots < p.body && p.talents.has('Cord of Flesh')) { p.knots++; this.count('Cord of Flesh'); continue; }
       if (p.fatigue >= p.fatigueCap) { p.harm = Math.min(3, p.harm + 1); p.fatigue = 0; }
       p.fatigue++;
     }
@@ -193,6 +195,15 @@ export class Fight {
       this.say(`   ${p.name} defends: ${r.successes} vs DV ${harm}, ${r.outcome}.`);
       if (r.outcome === 'hit') return undefined;
       this.hurt(p, r.outcome === 'partial' ? halfUp(harm) : harm - (p.talents.has('Stand Firm') ? 1 : 0), { ignoreArmor });
+      return this.followThrough(p, f, r.outcome);
+    }
+    if (harm >= 2 && p.boons > 0 && !p.used.courtesy && p.talents.has('The Courtesy of Blades')) {
+      p.used.courtesy = true; p.boons--;
+      const r = this.test(p, this.sway(p), Math.min(1, -p.fatigue + edge), harm, { thread: 'hex' });
+      this.count('The Courtesy of Blades');
+      this.say(`   ${p.name} salutes ${f.name}: ${r.successes} vs DV ${harm}, ${r.outcome}.`);
+      if (r.outcome === 'hit') { f.saluted = p; return undefined; }
+      this.hurt(p, r.outcome === 'partial' ? halfUp(harm) : harm, { ignoreArmor });
       return this.followThrough(p, f, r.outcome);
     }
     if (p.talents.has('Answering Palm') && !p.closed && p.reaction !== this.exchange) {
@@ -381,7 +392,7 @@ export class Fight {
       if (caught) { f.proneCost = 2; this.tireFoe(f, 1); this.count('Embodied Witchcraft'); }
       this.say(`   ${p.name} ties a Working into the blow: ${caught ? `${f.name} is hampered` : 'it slips'}.`);
     }
-    if (unarmed && p.echo === f) { p.echo = null; this.tireFoe(f, 2); this.count('The Thorn Remembers'); this.say(`   The thorn remembers ${f.name}.`); }
+    if (unarmed && p.echo === f) { p.echo = null; if (f.tl > 3) this.tireFoe(f, 2); this.count('The Thorn Remembers'); this.say(`   The thorn remembers ${f.name}.`); }
     let total = (harm ?? (unarmed ? this.fist(p) : { light: 1, medium: 2, bow: 2, heavy: 3 }[p.weapon] || 1)) + (raging ? 1 : 0);
     if (p.talents.has('Open Hand Technique') && !p.closed && (p.talents.has('Sweeping Hand') ? p.swept !== this.exchange : !p.used.sweep)) {
       p.used.sweep = true; p.swept = this.exchange; this.drop(f);
@@ -390,7 +401,22 @@ export class Fight {
     }
     total += this.strikeDeeper(p, f, r, total, { ignore, noArmor });
     this.damage(f, total, { p, ignore, noArmor, margin: r.successes - dv, tens: r.tens });
+    if (unarmed && f.resilience > 0 && f.tl > 3 && p.talents.has('The Open Palm, Closed Cord')) this.widowsMeasure(p, f);
     return r;
+  }
+
+  /** Widow's Measure by hand (the scene's first deals its Harm too), then The Hand That Collects on later hits. */
+  widowsMeasure(p, f) {
+    if (f.owes !== p) {
+      if (p.used.measure) return;
+      p.used.measure = true; f.owes = p; this.count("Widow's Measure");
+      this.say(`   ${f.name} owes ${p.name} a grief.`);
+    } else if (p.talents.has('The Hand That Collects') && p.collected !== this.exchange && (p.knots || p.fatigue < 1)) {
+      p.collected = this.exchange;
+      if (p.knots) p.knots--; else this.tire(p, 1, true);
+      this.tireFoe(f, 2); this.count('The Hand That Collects');
+      this.say(`   ${p.name} collects: ${f.name} marks 2 Fatigue.`);
+    }
   }
 
   /** 1 Boon (or 1 Fatigue with Overreach) for +1 Harm, when it would matter. */
@@ -410,6 +436,8 @@ export class Fight {
   strongest() { return by(this.visible(), f => f.max + f.armor)[0]; }
   visible() { const seen = this.standing.filter(f => !f.faded); return seen.length ? seen : this.standing; }
   target(p) {
+    if (p.echo?.resilience > 0) return p.echo;
+    if (p.talents.has('The Hand That Collects')) { const debtor = this.standing.find(f => f.owes === p) || this.strongest(); if (debtor.tl > 3) return debtor; }
     if (p.challenged && p.challenged.resilience > 0) return p.challenged;
     if (this.clock && this.clock.filled >= this.clock.first) { const captain = this.standing.find(f => f.drownedCaptain); if (captain) return captain; }
     return this.weakest();
@@ -1042,8 +1070,10 @@ export class Fight {
     const visible = this.o.drilled && (soldier(f) || f.cowardly || f.moves.Rally) ? this.up.filter(q => !q.hidden && !this.atFar(q)) : this.up;
     if (!visible.length) return false;
     let p = called || pick(visible);
-    if (p.away && this.sb < base + 1) { const near = visible.filter(q => !q.away); if (!near.length) return false; p = pick(near); }
-    if (!this.pay(base + (p.away ? 1 : 0))) return false;
+    const more = q => Number(!!q.away) + Number(f.saluted === q); // out of reach, or an opponent she has saluted
+    if (more(p) && this.sb < base + more(p)) { const near = visible.filter(q => !more(q)); if (!near.length) return false; p = pick(near); }
+    if (!this.pay(base + more(p))) return false;
+    if (f.saluted === p) f.saluted = null;
     if (called) {
       this.calledAt = this.exchange;
       this.count('Called target');

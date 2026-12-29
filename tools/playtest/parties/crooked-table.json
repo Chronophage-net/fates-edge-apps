@@ -1,0 +1,145 @@
+{
+  "name": "The Crooked Table",
+  "tier": "II",
+  "budget": 80,
+  "about": "Three witch-monks of different Orders (Mab, the Unbroken Cord, Malachai) and a shield-bearer.",
+  "characters": [
+    {
+      "name": "Maelis",
+      "concept": "Witch of the Night Court of Mab",
+      "attributes": {
+        "body": 3,
+        "wits": 2,
+        "spirit": 1,
+        "presence": 3
+      },
+      "skills": {
+        "melee": 2,
+        "sway": 2,
+        "lore": 1
+      },
+      "talents": [
+        "Disciplined Body",
+        "Craft of the Hedge",
+        "Embodied Witchcraft",
+        "Hard Hands I",
+        "The Courtesy of Blades",
+        "Open Hand Technique",
+        "Sweeping Hand",
+        "Answering Palm"
+      ],
+      "weapon": "unarmed",
+      "armor": "none",
+      "role": "striker",
+      "costs": {
+        "Craft of the Hedge": 4,
+        "Embodied Witchcraft": 4,
+        "The Courtesy of Blades": 5
+      }
+    },
+    {
+      "name": "Orla",
+      "concept": "Daughter of the Unbroken Cord",
+      "attributes": {
+        "body": 3,
+        "wits": 2,
+        "spirit": 2,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 3,
+        "lore": 1
+      },
+      "talents": [
+        "Disciplined Body",
+        "Craft of the Hedge",
+        "Embodied Witchcraft",
+        "Hard Hands I",
+        "Gray Thread",
+        "Cord of Flesh",
+        "The Open Palm, Closed Cord",
+        "The Hand That Collects",
+        "Iron Skin"
+      ],
+      "weapon": "unarmed",
+      "armor": "none",
+      "role": "striker",
+      "costs": {
+        "Craft of the Hedge": 4,
+        "Embodied Witchcraft": 4,
+        "Gray Thread": 2,
+        "Cord of Flesh": 8,
+        "The Open Palm, Closed Cord": 8,
+        "The Hand That Collects": 5
+      }
+    },
+    {
+      "name": "Sive",
+      "concept": "Witch of the Thorns of Malachai",
+      "attributes": {
+        "body": 4,
+        "wits": 2,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 3,
+        "lore": 1
+      },
+      "talents": [
+        "Disciplined Body",
+        "Craft of the Hedge",
+        "Embodied Witchcraft",
+        "Hard Hands I",
+        "The Thorn Remembers",
+        "Hard Hands II",
+        "Flowing Step",
+        "Iron Skin"
+      ],
+      "weapon": "unarmed",
+      "armor": "none",
+      "role": "striker",
+      "costs": {
+        "Craft of the Hedge": 4,
+        "Embodied Witchcraft": 4,
+        "The Thorn Remembers": 5
+      }
+    },
+    {
+      "name": "Holt",
+      "concept": "Shield-bearer to three witches",
+      "attributes": {
+        "body": 4,
+        "wits": 2,
+        "spirit": 2,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 1,
+        "endurance": 2
+      },
+      "talents": [
+        "Defensive Survival",
+        "Stand Firm",
+        "Iron Skin",
+        "Shield Bearer",
+        "Conditioning"
+      ],
+      "weapon": "medium",
+      "armor": "heavy",
+      "role": "protector",
+      "shield": true,
+      "gear": {
+        "Heater shield": 2,
+        "Heavy armor": 4
+      },
+      "followers": [
+        {
+          "type": "hireling",
+          "cap": 1
+        }
+      ]
+    }
+  ]
+}

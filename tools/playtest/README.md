@@ -284,7 +284,7 @@ They compare builds and rules. They don't predict a table. Both sides play simpl
 - "Won" is by force. "Foe got away" is Vessk's ferry breaking loose. "Stalled" is 14 exchanges without an end.
 - The GM spends Story Beats as they come, sometimes on a Shove, Disarm or named move, and pays the printed price.
 - With `--talk`, the best speaker spends every turn on one offer that covers the whole group, while the others keep fighting. The timer is 4, 6 or 8 by the highest TL.
-- Not modeled: range bands and cover as positions, Setup, Assist, Aim by anyone but a Called Shot archer, psionics and most Patron Rites in a fight, witchcraft beyond the snare, Turn the Thread and Embodied Witchcraft, mounted charges and the grid rules.
+- Not modeled: range bands and cover as positions, Setup, Assist, Aim by anyone but a Called Shot archer, psionics and most Patron Rites in a fight, witchcraft beyond the snare, Turn the Thread, Embodied Witchcraft and three Order techniques, mounted charges and the grid rules.
 
 ## A bargain on the ferry
 
@@ -303,7 +303,9 @@ Two optional tactics require Craft of the Hedge.
 - `knot=true` uses a nonspeaking witch's first ferry parley action for Knot of Favor. Each other nearby speaker gets one extra die once. The model assumes the knot stays tied.
 - `thread=always` uses Turn the Thread on the first eligible roll below Dominant. Use `danger` for Desperate rolls, `speaker` for persuasion or omit it to disable. A blessing helps an ally argue or haul. A hex helps a PC attack or defend against a foe, including using Protect. One witch can help once per exchange. The GM gains one extra Beat unless the helped roll is a Success. The model approximates Near with the fight's away flag and assumes a usable sympathetic link. It skips Setup and area rolls.
 
-`barefoot-coven` is four witch-monks. With Embodied Witchcraft, a monk ties one hampering Quick Working (DV 3) into the first blow at a tough foe, if they have no Fatigue. If the blow lands they mark 1 Fatigue, the foe marks 1, and its next move costs 2 SB more. The Thorn Remembers is the only Order technique simulated. Hedge Gifts are not. To see what the Thread adds:
+`crooked-table` is a witch of Mab, a Daughter of the Cord and a Thorn of Malachai with a shield-bearer. It plays The Courtesy of Blades, Cord of Flesh, Widow's Measure by hand, The Hand That Collects (always for 2 Fatigue) and The Thorn Remembers. The Daughter works on the toughest foe. Calling a Promise in, and what Knots cost when the session ends, are not simulated.
+
+`barefoot-coven` is four witch-monks. With Embodied Witchcraft, a monk ties one hampering Quick Working (DV 3) into the first blow at a tough foe, if they have no Fatigue. If the blow lands they mark 1 Fatigue, the foe marks 1, and its next move costs 2 SB more. Hedge Gifts, Order rites and curses are not simulated. To see what the Thread adds:
 
 ```bash
 npm run playtest -- -p barefoot-coven -s knights

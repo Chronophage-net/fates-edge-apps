@@ -794,6 +794,38 @@ test('Embodied Witchcraft hampers one tough foe a scene, for 1 Fatigue', () => {
   assert.ok(landed > 10);
 });
 
+test('Cord of Flesh ties Fatigue into Knots, and The Hand That Collects spends them on a debtor', () => {
+  const f = new Fight(muster(load('parties', 'crooked-table')), load('scenarios', 'knight'));
+  const orla = f.party[1], knight = f.foes.find(z => z.tl >= 4), guard = f.foes.find(z => z.tl <= 3);
+  f.tire(orla, 4);
+  assert.deepEqual([orla.knots, orla.fatigue], [3, 1], 'only Body in Knots');
+  f.exchange = 1;
+  f.widowsMeasure(orla, knight);
+  assert.deepEqual([orla.knots, knight.fatigue], [3, 0], 'the first hit only marks the Promise');
+  f.widowsMeasure(orla, knight); f.widowsMeasure(orla, knight);
+  assert.deepEqual([orla.knots, knight.fatigue], [2, 2], 'once per exchange');
+  orla.knots = 0; orla.fatigue = 0; f.exchange++;
+  f.widowsMeasure(orla, knight);
+  assert.deepEqual([orla.knots, orla.fatigue], [0, 1], 'Fatigue paid for it is not a Knot');
+  const sive = f.party[2]; // minions don't track Fatigue
+  for (let i = 1; i < 30 && guard.resilience > 0; i++) { seed(i); sive.echo = guard; guard.resilience = 50; f.swing(sive, guard); }
+  assert.equal(guard.fatigue, 0);
+});
+
+test('The Courtesy of Blades answers one hit a scene for a Boon and makes the next cost more', () => {
+  let turned = 0;
+  for (let i = 1; i <= 40; i++) {
+    seed(i);
+    const f = new Fight(muster(load('parties', 'crooked-table')), load('scenarios', 'knight'));
+    const maelis = f.party[0], knight = f.foes.find(z => z.tl >= 4);
+    f.exchange = 1; maelis.boons = 2;
+    f.strike(knight, maelis, 2, 'attacks'); f.strike(knight, maelis, 2, 'attacks');
+    assert.equal(f.stats.uses['The Courtesy of Blades'], 1);
+    if (knight.saluted === maelis) turned++;
+  }
+  assert.ok(turned > 5 && turned < 40);
+});
+
 test('early ferry offer uses long clocks, spends on the ferry and ties one persuasion knot', () => {
   seed(1);
   const party = muster(load('parties', 'red-thread')), log = [];

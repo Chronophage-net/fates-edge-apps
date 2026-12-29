@@ -136,7 +136,7 @@ export function ready(c, tier = 2) {
   return {
     name: c.name, body, wits, spirit, presence, tier, skills: { ...c.skills }, talents, tactics: { ...c.tactics },
     role: c.role, weapon: c.weapon, armor: ARMOR[c.armor], shield: !!c.shield,
-    fatigueCap: body + (talents.has('Conditioning') ? 1 : 0), fatigue: 0, harm: 0, boons: 0, obligation: 0, corruption: 0,
+    fatigueCap: body + (talents.has('Conditioning') ? 1 : 0), fatigue: 0, knots: 0, harm: 0, boons: 0, obligation: 0, corruption: 0,
     guardian: (c.followers || []).filter(f => f.type === 'guardian').map(f => ({ cap: f.cap, armor: 2, fatigue: 0, wounds: 0, standFirm: !!f.standFirm }))[0] || null,
     hound: (c.followers || []).find(f => f.type === 'hound') || null,
     drill: (c.followers || []).some(f => f.passive === 'melee') ? 1 : 0,
