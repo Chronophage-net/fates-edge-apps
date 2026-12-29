@@ -11,5 +11,5 @@ export const SUPPORTED_TALENTS = new Set([
   // Support and face
   'Field Dressing', 'Tactical Relay', 'Inspire', 'Silver Tongue',
   // Magic
-  "Cantor's Path", 'Spellcraft', 'Unweave', 'Craft of the Hedge', 'Codex', 'Familiar', 'Radiant Smite', 'Pact-Whisperer', 'Greater Pactwright',
+  "Cantor's Path", 'Spellcraft', 'Unweave', 'Craft of the Hedge', 'Embodied Witchcraft', 'The Thorn Remembers', 'Codex', 'Familiar', 'Radiant Smite', 'Pact-Whisperer', 'Greater Pactwright',
 ]);

@@ -753,11 +753,43 @@ test('Thread respects Dominant, one use each exchange and held area Beats', () =
   f.held = { sb: 0 };
   const r = check(-1);
   assert.equal(r.position, 'controlled');
-  assert.equal(f.held.sb, r.sb + 1);
+  assert.equal(f.held.sb, r.sb + (r.outcome === 'hit' ? 0 : 1));
   assert.equal(f.sb, before);
   assert.equal(check(0).position, 'controlled');
   f.exchange++;
   assert.equal(check(0).position, 'dominant');
+});
+
+test('Thread gives the GM a Beat only when the roll is not a Success', () => {
+  const seen = new Set();
+  for (let i = 1; i <= 60; i++) {
+    seed(i);
+    const f = new Fight(muster(load('parties', 'red-thread')), load('scenarios', 'vessk'));
+    f.party[0].tactics.thread = 'always';
+    f.exchange = 1;
+    f.held = { sb: 0 };
+    const r = f.test(f.party[1], 4, 0, 3, { thread: 'bless' });
+    assert.equal(f.held.sb, r.sb + (r.outcome === 'hit' ? 0 : 1));
+    seen.add(r.outcome);
+  }
+  assert.deepEqual([...seen].sort(), ['hit', 'miss', 'partial']);
+});
+
+test('Embodied Witchcraft hampers one tough foe a scene, for 1 Fatigue', () => {
+  let landed = 0;
+  for (let i = 1; i <= 40; i++) {
+    seed(i);
+    const f = new Fight(muster(load('parties', 'barefoot-coven')), load('scenarios', 'knight'));
+    const monk = f.party[2], knight = f.foes.find(z => z.tl >= 4);
+    knight.resilience = knight.max = 99;
+    const r = f.swing(monk, knight);
+    assert.equal(monk.used.embodied, true);
+    assert.equal(monk.fatigue, r.outcome === 'hit' ? 1 : 0);
+    if (r.outcome === 'hit') { landed++; assert.equal(knight.proneCost, 2); }
+    f.swing(monk, knight);
+    assert.ok((f.stats.uses['Embodied Witchcraft'] || 0) <= 1);
+  }
+  assert.ok(landed > 10);
 });
 
 test('early ferry offer uses long clocks, spends on the ferry and ties one persuasion knot', () => {

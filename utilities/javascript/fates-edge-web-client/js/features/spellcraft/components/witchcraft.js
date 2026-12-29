@@ -529,6 +529,10 @@ function renderHedgeGiftsSection(gifts, uniqueGifts) {
                     <button class="btn btn-xs btn-secondary" data-call="witchAddGiftFromSelect" data-i18n="feature.spellcraft.components.witchcraft.add">+ Add</button>
                 </div>
             </div>
+            <div class="witch-thread" style="font-size:0.7rem;color:var(--text2);margin-bottom:0.3rem;padding:0.2rem 0.3rem;border-inline-start:2px solid var(--gold);">
+                <strong data-i18n="feature.spellcraft.components.witchcraft.turnTheThread">🧵 Turn the Thread</strong>
+                <span data-i18n="feature.spellcraft.components.witchcraft.turnTheThreadRule">Once per exchange, before the dice fall: improve one roll's Position by one step, for an ally within Near or against an adversary within Near. Below Dominant only, one Thread per roll. The GM gains 1 SB unless that roll is a Success.</span>
+            </div>
             <div style="display:flex;flex-direction:column;gap:0.15rem;max-height:200px;overflow-y:auto;">
                 ${gifts.length === 0 ? `
                     <div style="font-size:0.75rem;color:var(--text3);text-align:center;padding:0.5rem 0;">

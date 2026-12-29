@@ -71,7 +71,7 @@ export class Fight {
     Object.assign(p, {
       approachMoves: 0, weaving: false, sceneBoons: 0, boons: Math.min(2, p.boons), used: {}, stance: null, guarding: null, hidden: p.role === 'rogue',
       set: false, smite: false, prone: false, disarmed: false, pressed: false, shaken: false, away: false, bled: false, closed: false,
-      song: null, songs: {}, bonus: 0, relay: false, opening: null, aim: null, rage: 0, challenged: null, lifted: -9, leash: null, reaction: 0,
+      song: null, songs: {}, bonus: 0, relay: false, opening: null, aim: null, rage: 0, challenged: null, lifted: -9, leash: null, reaction: 0, echo: null,
     });
   }
 
@@ -98,7 +98,7 @@ export class Fight {
         : ` ${witch.name} knots a strand of red wool for ${p.name}.`);
     }
     const r = roll(pool, steps + Number(!!witch), dv, { boonFrom: p, ...options });
-    if (witch) this.bank(1);
+    if (witch && r.outcome !== 'hit') this.bank(1); // the thread pulls back unless the roll is a Success
     this.bank(r.sb);
     if (r.sb >= 3) this.stats.overflows++;
     if (r.outcome !== 'hit' && p.sceneBoons < 2) {
@@ -168,7 +168,13 @@ export class Fight {
   }
 
   /** An adversary's announced hit, with every defense the party has ready. */
-  strike(f, p, harm, label, { ignoreArmor = false, dirty = false } = {}) {
+  /** One hit from a foe. The Thorn Remembers names the first foe that gets through. */
+  strike(f, p, ...hit) {
+    const before = p.harm;
+    this.land(f, p, ...hit);
+    if (p.harm > before && !p.used.thorn && p.talents.has('The Thorn Remembers')) { p.used.thorn = true; p.echo = f; }
+  }
+  land(f, p, harm, label, { ignoreArmor = false, dirty = false } = {}) {
     this.say(`  GM: ${f.name} ${label} ${p.name} for Harm ${harm}.`);
     const edge = Math.min(f.fatigue, 3);
     const guard = this.up.find(q => q !== p && q.guarding === p);
@@ -363,9 +369,19 @@ export class Fight {
     p.relay = false;
     const dv = f.exposed ? 2 : 3;
     f.exposed = false;
+    // Embodied Witchcraft: one hampering Working a scene (DV 3), carried by the blow.
+    const working = unarmed && p.talents.has('Embodied Witchcraft') && !p.used.embodied && p.fatigue < 1 && f.tl >= TOUGH && (f.proneCost || 0) < 2;
+    if (working) p.used.embodied = true;
     const r = this.test(p, pool, steps, dv, { thread: 'hex', afterCap: raging ? 2 : 0 });
     this.say(` ${p.name} ${label || (p.weapon === 'bow' ? 'shoots at' : unarmed ? 'strikes' : 'swings at')} ${f.name}: [${r.first.join(' ')}]${r.auto ? ` +${r.auto}` : ''} ${r.position}, ${r.successes} vs DV ${dv}, ${r.outcome}.`);
     if (r.outcome !== 'hit') { p.failed = { f, outcome: r.outcome }; return r; }
+    if (working) {
+      this.tire(p, 1);
+      const caught = r.successes >= 3;
+      if (caught) { f.proneCost = 2; this.tireFoe(f, 1); this.count('Embodied Witchcraft'); }
+      this.say(`   ${p.name} ties a Working into the blow: ${caught ? `${f.name} is hampered` : 'it slips'}.`);
+    }
+    if (unarmed && p.echo === f) { p.echo = null; this.tireFoe(f, 2); this.count('The Thorn Remembers'); this.say(`   The thorn remembers ${f.name}.`); }
     let total = (harm ?? (unarmed ? this.fist(p) : { light: 1, medium: 2, bow: 2, heavy: 3 }[p.weapon] || 1)) + (raging ? 1 : 0);
     if (p.talents.has('Open Hand Technique') && !p.closed && (p.talents.has('Sweeping Hand') ? p.swept !== this.exchange : !p.used.sweep)) {
       p.used.sweep = true; p.swept = this.exchange; this.drop(f);

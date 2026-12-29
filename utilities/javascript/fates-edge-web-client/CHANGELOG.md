@@ -2,6 +2,10 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-28 — Witchcraft: Turn the Thread
+
+- The Witchcraft panel and the SRD pages now include **Turn the Thread**, which comes with Craft of the Hedge. The GM gains 1 additional SB unless the helped roll is a Success.
+
 ## 2026-12-28 — Cantor: ticked Songs
 
 - **Repeated Refrain** is now worded as ticks, as in the books: a Song is ticked the first time you sing it in a scene, and singing a ticked Song marks 1 Corruption. The app already counted it this way; the Cantor panel now shows which Songs are ticked.
