@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from ...config import RETIRED_SKILLS
 from ...io_utils import export_character, import_character
 from ...models import Character
 from ...store import DataStore, save_data
@@ -45,7 +46,7 @@ def run(args, store: DataStore) -> None:
                 if '=' not in kv:
                     continue
                 k, v = kv.split('=', 1)
-                key = k.lower()
+                key = RETIRED_SKILLS.get(k.lower(), k.lower())
                 if key in c.skills:
                     c.skills[key] = int(v)
         store.characters.append(c)

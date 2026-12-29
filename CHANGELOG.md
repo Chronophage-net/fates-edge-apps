@@ -7,6 +7,8 @@
 - Playtest suite: after a Bloom in a fight, a Cantor's Corruption timer keeps at least three segments empty, as the rules say. A Spirit 3 Cantor at Tier III used to restart with one mark.
 
 - Retired skill names: new characters on the socket server start with the twelve core skills (no Unarmed, Subterfuge, Investigation or Medicine). Ten regional playtests and six of their parties use Insight and Sway in place of Survival and Command.
+- Witchcraft: a Quick Working can roll Wits + Craft, for one made with your hands.
+- Python clients: the command-line client and the desktop tool use the twelve current skills. Old saves keep the higher rating when a retired skill folds into its replacement.
 - Shelf descriptions for the five standalone Weepers stories, which the full-library build requires.
 - `aelinnel` playtest: *Do what you do* uses Spirit + Lore in place of Spirit + Insight, and only a skill of 3 or more gives quiet back and ignores Story Beats, as the book now says. The home party comes first again.
 - SRD pages synced: shadow-walking past a Lesser Wardstone is Spirit + Arcana.
