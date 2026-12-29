@@ -37,6 +37,8 @@ import { renderMonks } from './components/monks.js';
 import { renderCantor } from './components/cantor.js';
 import { renderPsion } from './components/psionics.js';
 import { renderGreaterRites } from './components/greater-rites.js';
+import { renderRituals } from './components/rituals.js';
+import { ritualPaths } from './ritual-rules.js';
 import { openPathWizard } from './components/path-wizard.js';
 import { checkPath, requirementSummary, hasTalent } from './path-requirements.js';
 
@@ -653,6 +655,7 @@ const TAB_HELP = {
     psionics: 'Work with disciplines and keep an eye on Mental Strain.',
     summoning: 'Manage summoned spirits, terms, and the Leash.',
     monks: 'Choose a tradition and practice its techniques and meditation.',
+    rituals: 'Perform a ritual: one lasting change, for a price you name first.',
     'greater-rites': 'Keep the tally of a Greater Rite: its stages, its Unraveling, and the Resonances the circle lends.'
 };
 
@@ -1235,6 +1238,12 @@ export function getAvailableTabs(char) {
         tabs.push({ id: 'witchcraft', label: 'Witchcraft', icon: '🧹' });
     }
 
+    // A ritual is open to every path the character owns, chosen or not. A
+    // witch's Full Rituals are on the Witchcraft tab.
+    if (ritualPaths(char).length) {
+        tabs.push({ id: 'rituals', label: 'Ritual', icon: '🌒' });
+    }
+
     if (path === 'none') return tabs;
 
     if (path === 'free-caster') {
@@ -1311,6 +1320,9 @@ export async function renderActiveTabContent() {
                 break;
             case 'monks':
                 await renderMonks(wrapper);
+                break;
+            case 'rituals':
+                await renderRituals(wrapper);
                 break;
             case 'greater-rites':
                 await renderGreaterRites(wrapper);

@@ -421,14 +421,14 @@ export async function renderWitchcraft(el) {
             ${hasHedgeAccess ? renderPromiseTimersSection(timers) : ''}
 
             <!-- ─── Full Rituals (Witches only) ─────────────────── -->
-            ${isWitch ? renderFullRitualsSection(rituals) : ''}
+            ${hasTalent(char, 'craft-of-the-hedge') ? renderFullRitualsSection(rituals) : ''}
 
             <!-- ─── Quick Reference ─────────────────────────────── -->
             ${hasHedgeAccess ? `
                 <div class="witchcraft-quickref" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0.1rem;font-size:0.6rem;color:var(--text3);background:var(--bg2);border-radius:var(--radius);padding:0.15rem 0.3rem;border:1px solid var(--border);">
                     <div>🌿 <strong>Gifts:</strong> No-roll, limited scope</div>
                     <div>⚡ <strong>Quick:</strong> Single action, roll required</div>
-                    ${isWitch ? `<div>🕯️ <strong>Ritual:</strong> Extended, lasting effects</div>` : ''}
+                    ${hasTalent(char, 'craft-of-the-hedge') ? `<div>🕯️ <strong>Ritual:</strong> Extended, lasting effects</div>` : ''}
                     <div>⏳ <strong>Timer:</strong> When full, price comes due</div>
                     <div>👁️ <strong>Witness:</strong> +1 Position · <strong>Scrutiny:</strong> +1 DV</div>
                     ${isWitch ? `<div>💠 <strong>Prices:</strong> paid on a success or partial, never on a Miss</div>` : ''}
@@ -861,8 +861,8 @@ window.witchFullRitual = function() {
     const char = getCharacterData();
     if (!char) return;
 
-    if (char.magicPath !== 'witch' || !hasTalent(char, 'craft-of-the-hedge')) {
-        showToast(i18nText("feature.spellcraft.components.witchcraft.fullRitualsRequireTheWitchMagicPath", null, "Full rituals require the Witch magic path."), 'error');
+    if (!hasTalent(char, 'craft-of-the-hedge')) {
+        showToast(i18nText("feature.spellcraft.components.witchcraft.fullRitualsRequireCraftOfTheHedge", null, "Full rituals require the Craft of the Hedge talent."), 'error');
         return;
     }
 

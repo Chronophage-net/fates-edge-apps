@@ -16,6 +16,7 @@ const FILES = {
     'encounters/npc-rules.js': 'encounters.rules',
     'encounters/npc-wizard.js': 'encounters.wizard',
     'spellcraft/components/greater-rites.js': 'spellcraft.greater-rites',
+    'spellcraft/components/rituals.js': 'spellcraft.rituals',
     'characters/talent-chains.js': 'characters.talent-chains',
     'characters/follower-row.js': 'characters.followers',
     'kon-reh/outcome-overlay.js': 'kon-reh.outcome-overlay',
