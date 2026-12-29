@@ -2729,6 +2729,8 @@
     "spellcraft.components.trackers.spiritsBound.other": "{{count}} espíritus obligados",
     "spellcraft.components.trackers.threshold": "¡Umbral!",
     "spellcraft.components.trackers.tierValue": "Nivel {{tier}}",
+    "spellcraft.components.witchcraft.turnTheThread": "🧵 Torcer el hilo",
+    "spellcraft.components.witchcraft.turnTheThreadRule": "Una vez por intercambio, antes de tirar los dados: mejora en un paso la Posición de una tirada, para un aliado a distancia Cercana o contra un adversario a distancia Cercana. Solo por debajo de Dominante, un hilo por tirada. El DJ gana 1 SB salvo que esa tirada sea un Éxito.",
     "spellcraft.components.witchcraft.add": "+ Añadir",
     "spellcraft.components.witchcraft.alreadyLearnedThisGift": "Ya aprendió este regalo.",
     "spellcraft.components.witchcraft.bindLIGHTSILENCE": "CENTRO, LUZ, SILENCE...",

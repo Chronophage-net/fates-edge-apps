@@ -1,0 +1,135 @@
+{
+  "name": "The Barefoot Coven",
+  "tier": "II",
+  "budget": 80,
+  "about": "Four witch-monks: a striker, two controllers and a defender, all with Embodied Witchcraft.",
+  "characters": [
+    {
+      "name": "Ysolt",
+      "concept": "Striker witch-monk",
+      "attributes": {
+        "body": 4,
+        "wits": 2,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 2,
+        "lore": 1
+      },
+      "talents": [
+        "Disciplined Body",
+        "Craft of the Hedge",
+        "Hard Hands I",
+        "Hard Hands II",
+        "Flowing Step",
+        "Embodied Witchcraft",
+        "Iron Skin"
+      ],
+      "weapon": "unarmed",
+      "armor": "none",
+      "role": "striker",
+      "costs": {
+        "Craft of the Hedge": 4,
+        "Embodied Witchcraft": 4
+      }
+    },
+    {
+      "name": "Bram",
+      "concept": "Controller witch-monk",
+      "attributes": {
+        "body": 4,
+        "wits": 2,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 2,
+        "lore": 1
+      },
+      "talents": [
+        "Disciplined Body",
+        "Craft of the Hedge",
+        "Hard Hands I",
+        "Open Hand Technique",
+        "Sweeping Hand",
+        "Answering Palm",
+        "Embodied Witchcraft",
+        "Iron Skin"
+      ],
+      "weapon": "unarmed",
+      "armor": "none",
+      "role": "striker",
+      "costs": {
+        "Craft of the Hedge": 4,
+        "Embodied Witchcraft": 4
+      }
+    },
+    {
+      "name": "Hedy",
+      "concept": "Defender witch-monk",
+      "attributes": {
+        "body": 4,
+        "wits": 2,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 2,
+        "lore": 1
+      },
+      "talents": [
+        "Disciplined Body",
+        "Craft of the Hedge",
+        "Hard Hands I",
+        "Open Hand Technique",
+        "Answering Palm",
+        "Iron Shirt",
+        "Embodied Witchcraft",
+        "Iron Skin"
+      ],
+      "weapon": "unarmed",
+      "armor": "none",
+      "role": "striker",
+      "costs": {
+        "Craft of the Hedge": 4,
+        "Embodied Witchcraft": 4
+      }
+    },
+    {
+      "name": "Tamsin",
+      "concept": "Controller witch-monk of the Thorns",
+      "attributes": {
+        "body": 4,
+        "wits": 2,
+        "spirit": 1,
+        "presence": 1
+      },
+      "skills": {
+        "melee": 3,
+        "athletics": 2,
+        "lore": 1
+      },
+      "talents": [
+        "Disciplined Body",
+        "Craft of the Hedge",
+        "Hard Hands I",
+        "Open Hand Technique",
+        "Sweeping Hand",
+        "Embodied Witchcraft",
+        "The Thorn Remembers"
+      ],
+      "weapon": "unarmed",
+      "armor": "none",
+      "role": "striker",
+      "costs": {
+        "Craft of the Hedge": 4,
+        "Embodied Witchcraft": 4,
+        "The Thorn Remembers": 5
+      }
+    }
+  ]
+}

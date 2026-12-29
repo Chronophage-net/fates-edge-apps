@@ -2729,6 +2729,8 @@
     "spellcraft.components.trackers.spiritsBound.other": "{{count}} spirits bound",
     "spellcraft.components.trackers.threshold": "Threshold!",
     "spellcraft.components.trackers.tierValue": "Tier {{tier}}",
+    "spellcraft.components.witchcraft.turnTheThread": "🧵 Turn the Thread",
+    "spellcraft.components.witchcraft.turnTheThreadRule": "Once per exchange, before the dice fall: improve one roll's Position by one step, for an ally within Near or against an adversary within Near. Below Dominant only, one Thread per roll. The GM gains 1 SB unless that roll is a Success.",
     "spellcraft.components.witchcraft.add": "+ Add",
     "spellcraft.components.witchcraft.alreadyLearnedThisGift": "Already learned this gift.",
     "spellcraft.components.witchcraft.bindLIGHTSILENCE": "BIND, LIGHT, SILENCE...",
