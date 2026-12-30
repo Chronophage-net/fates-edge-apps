@@ -35,6 +35,8 @@ import { renderChains } from './talent-chains.js';
 import { followerCost, skillCapViolations, shieldConflict, complicationBeats } from './creation-rules.js';
 import { followerRowHTML, readFollowerRow, followerLimitHTML } from './follower-row.js';
 import { heritageSummary } from './heritage-rules.js';
+import { HERITAGES, heritageOptionsHtml, regionOptionsHtml, heritageChoicesHtml, heritageNoteText, readHeritageChoices } from './peoples.js';
+export { HERITAGES };
 import { t as i18nText } from '@core/i18n.js';
 import { getState, addCharacter, getCharacter, updateCharacter, deleteCharacter } from '@core/state.js';
 import { generateId, escHtml, safeParseInt, clamp, getTierFromXp as coreTierFromXp, TIERS } from '@core/utils.js';
@@ -78,19 +80,6 @@ export const SKILL_ATTRIBUTES = {
     performance: 'presence', insight: 'wits', lore: 'wits', arcana: 'wits'
 };
 
-export const HERITAGES = [
-    { id: 'human', label: 'Human — The Adaptable', note: 'No attribute adjustments. Endless Reach talent (free)' },
-    { id: 'aelaerem', label: 'Aelaerem (Halfling) — Hearth & Hollow', note: 'Affinity: Presence or Stealth; Limit: Body. Small Folk traits' },
-    { id: 'aelinnel', label: 'Aelinnel (Gnome) — Stone, Bough, Bright Things', note: 'Affinity: Wits or Craft; Limit: Body. Small Folk traits' },
-    { id: 'aeler', label: 'Aeler (Dwarf) — Crowns & Under-Vaults', note: 'Affinity: Body or Craft; Limit: Presence. Stone-sense' },
-    { id: 'lethai-al', label: 'Lethai-al (Wood Elf) — Root, River, Roof-Tree', note: 'Affinity: Wits or Stealth; Limit: Presence' },
-    { id: 'lethai-thora', label: 'Lethai-thora (High Elf) — Mind\'s Eye & Civic Measure', note: 'Affinity: Wits or Lore; Limit: Body' },
-    { id: 'lethai-ar', label: 'Lethai-ar (Dark Elf) — The Oathbound', note: 'Affinity: Presence or Deception; Limit: Spirit' },
-    { id: 'ykrul', label: 'Ykrul (Orc) — Wolf Standards, Winter Camps', note: 'Affinity: Body or Endurance; Limit: Presence' },
-    { id: 'narethi', label: 'Narethi — The Unburied of the Deep Desert', note: 'Affinity: Spirit or Arcana; Limit: Body. Resonance Leash' },
-    { id: 'mixed', label: 'Mixed Heritage — Half-Elves, Half-Ykrul, Half-Others', note: 'Choose one +1 and one -1 from parent cultures' }
-];
-
 const ARMOR_TYPES = [
     { id: 'none', label: 'No Armor', xpCost: 0, conversion: 'Step 0: Take all Harm, then mark 1 Fatigue per damaging hit', penalty: 'None' },
     // After creation, gear is found, bought or made in play: no XP cost.
@@ -128,14 +117,6 @@ const TALENT_TIERS = [
     { id: 'major', label: 'Major', xpRange: '4–6 XP', min: 4, max: 6 },
     { id: 'prestige', label: 'Prestige', xpRange: '7–10 XP', min: 7, max: 10 },
     { id: 'epic', label: 'Epic', xpRange: '11+ XP', min: 11, max: 999 }
-];
-
-const REGIONS = [
-    'Acasia', 'Aelaerem', 'Aeler', 'Aelinnel', 'Black Banners', 'Ecktoria',
-    'Linn', 'Mistlands', 'Silkstrand', 'Theona', 'Thepyrgos', 'Ubral',
-    'Valewood', 'Vhasia', 'Viterra', 'Ykrul', 'Zakov', 'Vilikari',
-    'Kahfagia', 'Fhara', 'Pereshi', 'Kuvani', 'Tulkani', 'Ashaan',
-    'Sekogo', 'Taharka', 'Sidhi', 'Ngomebe', 'Dhahara', 'Oshiira'
 ];
 
 const MAGIC_PATHS = [
@@ -1124,13 +1105,12 @@ function validateSkillCap(skillKey, label) {
 
 function updateHeritageNote() {
     const heritageId = document.getElementById('ce-heritage')?.value || 'human';
-    const heritage = HERITAGES.find(h => h.id === heritageId);
     const noteEl = document.getElementById('ce-heritage-note');
-    if (noteEl && heritage) {
-        noteEl.textContent = heritageSummary(heritageId) || heritage.note;
-    }
+    if (noteEl) noteEl.textContent = heritageNoteText(heritageId);
     const mixed = document.getElementById('ce-mixed-heritage');
-    if (mixed) mixed.hidden = heritageId !== 'mixed';
+    if (mixed) mixed.style.display = heritageId === 'mixed' ? 'grid' : 'none';
+    const choices = document.getElementById('ce-heritage-choices');
+    if (choices) choices.innerHTML = heritageChoicesHtml(heritageId, getCharacter(editorState.currentId) || {}, 'ce');
 }
 
 // ============================================================
@@ -1303,12 +1283,8 @@ function buildEditorHTML(c) {
         }
     }
 
-    const heritageOptions = HERITAGES.map(h => 
-        `<option value="${h.id}" ${c.heritage === h.id ? 'selected' : ''}>${escHtml(h.label)}</option>`
-    ).join('');
-    const regionOptions = REGIONS.map(r => 
-        `<option value="${r}" ${c.region === r ? 'selected' : ''}>${r}</option>`
-    ).join('');
+    const heritageOptions = heritageOptionsHtml(c.heritage || 'human');
+    const regionOptions = regionOptionsHtml(c.region || '');
     const magicPathOptions = MAGIC_PATHS.map(p => 
         `<option value="${p.id}" ${c.magicPath === p.id ? 'selected' : ''}>${escHtml(p.label)}</option>`
     ).join('');
@@ -1408,13 +1384,14 @@ function buildEditorHTML(c) {
                 <div>
                     <label data-i18n="feature.characters.editor.heritage">Heritage</label>
                     <select id="ce-heritage">${heritageOptions}</select>
-                    <div id="ce-heritage-note" style="font-size:0.7rem;color:var(--text3);margin-top:0.2rem;">${escHtml(heritageSummary(c.heritage || 'human') || heritage?.note || '')}</div>
-                    <div id="ce-mixed-heritage" ${c.heritage === 'mixed' ? '' : 'hidden'} style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.3rem;margin-top:0.3rem;font-size:0.75rem;">
+                    <div id="ce-heritage-note" style="font-size:0.7rem;color:var(--text3);margin-top:0.2rem;">${escHtml(heritageNoteText(c.heritage || 'human'))}</div>
+                    <div id="ce-mixed-heritage" style="display:${c.heritage === 'mixed' ? 'grid' : 'none'};grid-template-columns:1fr 1fr 1fr;gap:0.3rem;margin-top:0.3rem;font-size:0.75rem;">
                         ${[['ce-mixed-aff-attr', 'Affinity Attribute', ['body', 'wits', 'spirit', 'presence'], c.heritageAffinity?.attr],
                            ['ce-mixed-aff-skill', 'Affinity Skill', ALL_SKILLS.map(s => s.toLowerCase()), c.heritageAffinity?.skill],
                            ['ce-mixed-limit', 'Limit Attribute', ['body', 'wits', 'spirit', 'presence'], c.heritageLimit]]
                           .map(([id, label, list, sel]) => `<label>${label}<select id="${id}"><option value="">—</option>${list.map(x => `<option value="${x}" ${x === sel ? 'selected' : ''}>${x[0].toUpperCase() + x.slice(1)}</option>`).join('')}</select></label>`).join('')}
                     </div>
+                    <div id="ce-heritage-choices" style="display:grid;gap:0.3rem;margin-top:0.3rem;font-size:0.75rem;">${heritageChoicesHtml(c.heritage, c, 'ce')}</div>
                 </div>
                 <div>
                     <label data-i18n="feature.characters.editor.region">Region</label>
@@ -1858,6 +1835,7 @@ export function saveEditor() {
             c.heritageAffinity = { attr: v('#ce-mixed-aff-attr'), skill: v('#ce-mixed-aff-skill') };
             c.heritageLimit = v('#ce-mixed-limit');
         }
+        readHeritageChoices(c, field => v(`#ce-${field}`));
 
         c.magicPath = v('#ce-magic-path') || 'none';
         c.patron = v('#ce-patron');

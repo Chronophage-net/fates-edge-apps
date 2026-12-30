@@ -6,6 +6,7 @@
 import { t as i18nText } from '@core/i18n.js';
 import { escHtml } from '@core/utils.js';
 import { getTierFromXp, maxBoonsForXp } from '@core/tiers.js';
+import { heritageById } from '../characters/peoples.js';
 
 const L = (key, fallback, params = null) => i18nText(`feature.home.cards.${key}`, params, fallback);
 
@@ -15,11 +16,7 @@ export const SKILL_ATTRIBUTES = {
     endurance: 'body', craft: 'wits', sway: 'presence', deception: 'presence',
     performance: 'presence', insight: 'wits', lore: 'wits', arcana: 'wits',
 };
-const HERITAGE_LABELS = {
-    human: 'Human', aelaerem: 'Aelaerem', aelinnel: 'Aelinnel', aeler: 'Aeler',
-    'lethai-al': 'Lethai-al', 'lethai-thora': 'Lethai-thora', 'lethai-ar': 'Lethai-ar',
-    ykrul: 'Ykrul', narethi: 'Narethi', mixed: 'Mixed heritage',
-};
+const heritageLabel = id => heritageById(id)?.label.split(' — ')[0].replace(/ \(.*\)$/, '') || '';
 const PATH_LABELS = {
     witch: '🕯️ Witchcraft', 'hedge-gifts': '🕯️ Hedge Gifts', runekeeper: '📜 Runekeeper', 'familiar-only': '🐾 Familiar',
     invoker: '🔯 Invoker', cantor: '🎵 Cantor', summoner: '👁️ Summoner', 'free-caster': '✨ Free caster',
@@ -93,7 +90,7 @@ export function characterCard(char = {}, { mode = 'roster' } = {}) {
     const xp = Number(char.totalXp) || 32;
     const tier = getTierFromXp(xp);
     const pool = bestPool(char);
-    const heritage = char.heritage ? L(`heritage.${char.heritage}`, HERITAGE_LABELS[char.heritage] || cap(char.heritage)) : '';
+    const heritage = char.heritage ? L(`heritage.${char.heritage}`, heritageLabel(char.heritage) || cap(char.heritage)) : '';
     const kicker = [heritage, char.region, L('tier', 'Tier {{value0}}', { value0: tier.tier })].filter(Boolean).join(' · ');
     const concept = char.tagline || char.background || char.culturalAffinity || '';
     const path = PATH_LABELS[char.magicPath] ? L(`path.${char.magicPath}`, PATH_LABELS[char.magicPath]) : '';

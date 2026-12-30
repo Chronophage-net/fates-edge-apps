@@ -37,6 +37,7 @@
 
 import { startingXp as computeStartingXp, startingHooks, followerCost, skillCapViolations, shieldConflict } from './creation-rules.js';
 import { heritageSummary } from './heritage-rules.js';
+import { HERITAGES, heritageOptionsHtml, regionOptionsHtml, heritageChoicesHtml, readHeritageChoices, heritageChoiceSummary } from './peoples.js';
 import { followerRowHTML, readFollowerRow, followerLimitHTML, followerSummary } from './follower-row.js';
 import { checkPath, planPath, requirementSummary, SYMBOL_COST } from '@features/spellcraft/path-requirements.js';
 import { t as i18nText } from '@core/i18n.js';
@@ -59,19 +60,6 @@ const SKILL_ATTRIBUTES = {
     endurance: 'body', craft: 'wits', sway: 'presence', deception: 'presence',
     performance: 'presence', insight: 'wits', lore: 'wits', arcana: 'wits'
 };
-
-const HERITAGES = [
-    { id: 'human', label: 'Human — The Adaptable', adj: 'Affinity: any Skill you have no ranks in • No Limit', note: 'Endless Reach (free): once per scene, +1 Position on a roll with an untrained Skill — and you may attempt it at all.' },
-    { id: 'aelaerem', label: 'Aelaerem (Halfling) — Hearth & Hollow', adj: 'Affinity: Presence or Stealth • Limit: Body', note: 'Small Folk: Lucky break (improve Position 1/scene). Cannot use Heavy Armor.' },
-    { id: 'aelinnel', label: 'Aelinnel (Gnome) — Stone, Bough, Bright Things', adj: 'Affinity: Wits or Craft • Limit: Body', note: 'Small Folk: Short Step (teleport) or Knack (handy item). Cannot use Heavy Armor.' },
-    { id: 'aeler', label: 'Aeler (Dwarf) — Crowns & Under-Vaults', adj: 'Affinity: Body or Craft • Limit: Presence', note: 'Stone-sense, breath-counting, oath-cords. Heavy armor proficiency.' },
-    { id: 'lethai-al', label: 'Lethai-al (Wood Elf) — Root, River, Roof-Tree', adj: 'Affinity: Wits or Stealth • Limit: Presence', note: 'Root-law, tree-speak, green ward in forests.' },
-    { id: 'lethai-thora', label: 'Lethai-thora (High Elf) — Mind\'s Eye & Civic Measure', adj: 'Affinity: Wits or Lore • Limit: Body', note: 'Lorekeeper, weave anchor, academic immunity.' },
-    { id: 'lethai-ar', label: 'Lethai-ar (Dark Elf) — The Oathbound', adj: 'Affinity: Presence or Deception • Limit: Spirit', note: 'Mask-right, vow-touch, serpent\'s shed.' },
-    { id: 'ykrul', label: 'Ykrul (Orc) — Wolf Standards, Winter Camps', adj: 'Affinity: Body or Endurance • Limit: Presence', note: 'Blood memory, hostage strings, kon\'reh intuition. Mounted archery discount.' },
-    { id: 'narethi', label: 'Narethi — The Unburied of the Deep Desert', adj: 'Affinity: Spirit or Arcana • Limit: Body', note: 'Natural telepathy, sunken eyes (darkvision), resonance sense. Resonance Leash [4].' },
-    { id: 'mixed', label: 'Mixed Heritage — Half-Elves, Half-Ykrul, Half-Others', adj: "Affinity: one parent's • Limit: the other's", note: 'Take one parent Affinity and the other parent Limit. Access both talent lists.' }
-];
 
 // ─── No hardcoded PATRONS! We load them dynamically from the patrons feature ───
 
@@ -99,14 +87,6 @@ const WEAPON_CLASSES = [
     { id: 'ranged-light', label: 'Light Ranged Weapon (free)', xpCost: 0, close: '+0d', near: '+1d', note: 'Harm 1, Fast. Throwing knives, hand crossbow, sling: move and shoot; no Far.' },
     { id: 'ranged', label: 'Medium Ranged Weapon (free)', xpCost: 0, close: '−2d', near: '+2d', note: 'Harm 2, Standard. Longbow, crossbow: Aim for Harm 3; Reach as Near, +1d at Far.' },
     { id: 'ranged-heavy', label: 'Heavy Ranged Weapon (4 XP)', xpCost: 4, close: '−2d', near: '+1d', note: 'Harm 3, Slow. Heavy crossbow, arbalest: Set one turn, shoot the next (Desperate if you moved while loading); +3d at Far.' }
-];
-
-const REGIONS = [
-    '', 'Acasia', 'Aelaerem', 'Aeler', 'Aelinnel', 'Black Banners', 'Ecktoria',
-    'Linn', 'Mistlands', 'Silkstrand', 'Theona', 'Thepyrgos', 'Ubral',
-    'Valewood', 'Vhasia', 'Viterra', 'Ykrul', 'Zakov', 'Vilikari',
-    'Kahfagia', 'Fhara', 'Pereshi', 'Kuvani', 'Tulkani', 'Ashaan',
-    'Sekogo', 'Taharka', 'Sidhi', 'Ngomebe', 'Dhahara', 'Oshiira'
 ];
 
 
@@ -723,6 +703,7 @@ function collectIdentity(d) {
     } else {
         delete d.heritageAffinity; delete d.heritageLimit;
     }
+    readHeritageChoices(d, field => getVal(`#wz-${field}`));
     d.region = getVal('#wz-region');
     d.culturalAffinity = getVal('#wz-cultural-affinity');
     d.background = getVal('#wz-background');
@@ -1084,7 +1065,7 @@ const ATTR_KEYS = ['body', 'wits', 'spirit', 'presence'];
 const capWord = s => s[0].toUpperCase() + s.slice(1);
 function mixedHeritageHtml(d) {
     const opt = (list, sel) => ['<option value="">—</option>', ...list.map(v => `<option value="${v}" ${v === sel ? 'selected' : ''}>${capWord(v)}</option>`)].join('');
-    return `<div id="wz-mixed-heritage" class="wizard-field-grid" ${d.heritage === 'mixed' ? '' : 'hidden'} style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.4rem;margin-top:0.4rem;">
+    return `<div id="wz-mixed-heritage" class="wizard-field-grid" style="display:${d.heritage === 'mixed' ? 'grid' : 'none'};grid-template-columns:1fr 1fr 1fr;gap:0.4rem;margin-top:0.4rem;">
         <label>Affinity Attribute<select id="wz-mixed-aff-attr">${opt(ATTR_KEYS, d.heritageAffinity?.attr)}</select></label>
         <label>Affinity Skill<select id="wz-mixed-aff-skill">${opt(ALL_SKILLS.map(s => s.toLowerCase()), d.heritageAffinity?.skill)}</select></label>
         <label>Limit Attribute<select id="wz-mixed-limit">${opt(ATTR_KEYS, d.heritageLimit)}</select></label>
@@ -1093,13 +1074,8 @@ function mixedHeritageHtml(d) {
 }
 
 function renderStep0Identity(d) {
-    const heritageOptions = HERITAGES.map(h => 
-        `<option value="${h.id}" ${d.heritage === h.id ? 'selected' : ''}>${escHtml(h.label)}</option>`
-    ).join('');
-    
-    const regionOptions = REGIONS.map(r => 
-        `<option value="${r}" ${d.region === r ? 'selected' : ''}>${r || 'Select region…'}</option>`
-    ).join('');
+    const heritageOptions = heritageOptionsHtml(d.heritage || 'human');
+    const regionOptions = regionOptionsHtml(d.region || '');
     
     const heritage = HERITAGES.find(h => h.id === d.heritage);
     
@@ -1108,7 +1084,7 @@ function renderStep0Identity(d) {
             <h3 style="margin-top:0;" data-i18n="feature.characters.wizard.step1IdentityConcept">🪪 Step 1 — Identity & Concept</h3>
             <div class="info-box">
                 Write one sentence describing your character's origin, profession, and one defining trait.
-                Choose your ancestry. Heritage never adds or removes dice: its <strong>Affinity</strong> improves your Position one step on rolls using the Attribute or Skill it names, and its <strong>Limit</strong> worsens it on rolls using one Attribute.
+                Choose your ancestry. For most peoples, heritage never adds or removes dice: its <strong>Affinity</strong> improves your Position one step on rolls using the Attribute or Skill it names, and its <strong>Limit</strong> worsens it on rolls using one Attribute.
             </div>
             
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-top:0.5rem;">
@@ -1121,10 +1097,11 @@ function renderStep0Identity(d) {
                     <label data-i18n="feature.characters.wizard.heritageAncestry">Heritage / Ancestry</label>
                     <select id="wz-heritage">${heritageOptions}</select>
                     <div class="heritage-note" id="wz-heritage-note">
-                        <strong>Position:</strong> ${escHtml(heritage?.adj || 'None')}<br>
+                        <strong>What it does:</strong> ${escHtml(heritage?.adj || 'None')}<br>
                         ${escHtml(heritage?.note || '')}
                     </div>
                     ${mixedHeritageHtml(d)}
+                    <div id="wz-heritage-choices" class="wizard-field-grid" style="display:grid;gap:0.4rem;margin-top:0.4rem;">${heritageChoicesHtml(d.heritage, d)}</div>
                 </div>
                 <div>
                     <label data-i18n="feature.characters.wizard.regionOfOrigin">Region of Origin</label>
@@ -1706,7 +1683,7 @@ function renderStep4BondsAndSummary(d) {
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.talents_ee2oc">Talents:</span> ${(d.talents || []).length}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.assets">Assets:</span> ${(d.assets || []).length}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.followers">Followers:</span> ${(d.followers || []).map(f => escHtml(followerSummary(f))).join(', ') || 'None'}</div>
-                    <div><span class="text-muted" data-i18n="feature.characters.wizard.heritage">Heritage:</span> ${escHtml(d.heritage === 'mixed' && d.heritageAffinity?.attr ? `Affinity ${capWord(d.heritageAffinity.attr)}${d.heritageAffinity.skill ? ' or ' + capWord(d.heritageAffinity.skill) : ''} • Limit ${capWord(d.heritageLimit || '—')}` : heritageSummary(d.heritage))}</div>
+                    <div><span class="text-muted" data-i18n="feature.characters.wizard.heritage">Heritage:</span> ${escHtml(d.heritage === 'mixed' && d.heritageAffinity?.attr ? `Affinity ${capWord(d.heritageAffinity.attr)}${d.heritageAffinity.skill ? ' or ' + capWord(d.heritageAffinity.skill) : ''} • Limit ${capWord(d.heritageLimit || '—')}` : [heritageSummary(d.heritage), heritageChoiceSummary(d)].filter(Boolean).join(' • '))}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.bonds_15v65">Bonds:</span> ${(d.bonds || []).length} (${bondCount} for +XP)</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.complications_gdizb">Complications:</span> ${(d.complications || []).length} (${compCount} for +XP)</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.armor_148gn">Armor:</span> ${escHtml(ARMOR_TYPES.find(a => a.id === d.armorType)?.label.split('(')[0] || 'None')}</div>
@@ -2016,6 +1993,59 @@ function attachEvents() {
             return;
         }
 
+        // Catalog add button
+        if (target.matches('.catalog-add-btn')) {
+            const name = target.dataset.name;
+            const cost = parseInt(target.dataset.cost, 10);
+            addTalentFromCatalog(name, cost);
+            e.preventDefault();
+            return;
+        }
+
+        // Add custom talent
+        if (target.matches('#wz-add-custom-talent')) {
+            addCustomTalentRow();
+            e.preventDefault();
+            return;
+        }
+
+        // ─── Add Symbol button ────────────────────────────────────
+        if (target.matches('#wz-add-symbol-btn')) {
+            const select = document.getElementById('wz-add-symbol-select');
+            if (!select) return;
+            const patronId = select.value;
+            if (!patronId) {
+                showToast(i18nText("feature.characters.wizard.pleaseSelectAPatron", null, "Please select a patron."), 'warning');
+                return;
+            }
+            if (!state.data.symbols) state.data.symbols = [];
+            if (state.data.symbols.includes(patronId)) {
+                showToast(i18nText("feature.characters.wizard.symbolAlreadyAdded", null, "Symbol already added."), 'info');
+                return;
+            }
+            state.data.symbols.push(patronId);
+            // Also add as asset
+            const patronName = getPatronLabel(patronId) || patronId;
+            const assetName = `Symbol of ${patronName}`;
+            if (!state.data.assets) state.data.assets = [];
+            if (!state.data.assets.some(a => a.name === assetName)) {
+                state.data.assets.push({ name: assetName, cost: SYMBOL_COST });
+            }
+            renderStep();
+            showToast(i18nText("feature.characters.wizard.addedSymbolOfValue", { value0: patronName }, "Added Symbol of {{value0}}"), 'success');
+            e.preventDefault();
+            return;
+        }
+    };
+    addListener(document, 'click', clickHandler);
+
+    // ─── Dropdowns and checkboxes ────────────────────────────────
+    // `change`, not `click`: a phone's picker (and the keyboard) changes a
+    // select without ever clicking it again.
+    const changeHandler = (e) => {
+        if (!state.isOpen) return;
+        const target = e.target;
+
         // Bond/Complication start checkbox
         if (target.matches('.wz-bond-start, .wz-comp-start')) {
             if (state.isOpen && state.step === 4) {
@@ -2029,10 +2059,12 @@ function attachEvents() {
             const heritage = HERITAGES.find(h => h.id === target.value);
             const noteEl = document.getElementById('wz-heritage-note');
             if (noteEl && heritage) {
-                noteEl.innerHTML = `<strong>Position:</strong> ${escHtml(heritage.adj)}<br>${escHtml(heritage.note)}`;
+                noteEl.innerHTML = `<strong>What it does:</strong> ${escHtml(heritage.adj)}<br>${escHtml(heritage.note)}`;
             }
             const mixed = document.getElementById('wz-mixed-heritage');
-            if (mixed) mixed.hidden = target.value !== 'mixed';
+            if (mixed) mixed.style.display = target.value === 'mixed' ? 'grid' : 'none';
+            const choices = document.getElementById('wz-heritage-choices');
+            if (choices) choices.innerHTML = heritageChoicesHtml(target.value, state.data || {});
             return;
         }
 
@@ -2085,52 +2117,8 @@ function attachEvents() {
             }
             return;
         }
-
-        // Catalog add button
-        if (target.matches('.catalog-add-btn')) {
-            const name = target.dataset.name;
-            const cost = parseInt(target.dataset.cost, 10);
-            addTalentFromCatalog(name, cost);
-            e.preventDefault();
-            return;
-        }
-
-        // Add custom talent
-        if (target.matches('#wz-add-custom-talent')) {
-            addCustomTalentRow();
-            e.preventDefault();
-            return;
-        }
-
-        // ─── Add Symbol button ────────────────────────────────────
-        if (target.matches('#wz-add-symbol-btn')) {
-            const select = document.getElementById('wz-add-symbol-select');
-            if (!select) return;
-            const patronId = select.value;
-            if (!patronId) {
-                showToast(i18nText("feature.characters.wizard.pleaseSelectAPatron", null, "Please select a patron."), 'warning');
-                return;
-            }
-            if (!state.data.symbols) state.data.symbols = [];
-            if (state.data.symbols.includes(patronId)) {
-                showToast(i18nText("feature.characters.wizard.symbolAlreadyAdded", null, "Symbol already added."), 'info');
-                return;
-            }
-            state.data.symbols.push(patronId);
-            // Also add as asset
-            const patronName = getPatronLabel(patronId) || patronId;
-            const assetName = `Symbol of ${patronName}`;
-            if (!state.data.assets) state.data.assets = [];
-            if (!state.data.assets.some(a => a.name === assetName)) {
-                state.data.assets.push({ name: assetName, cost: SYMBOL_COST });
-            }
-            renderStep();
-            showToast(i18nText("feature.characters.wizard.addedSymbolOfValue", { value0: patronName }, "Added Symbol of {{value0}}"), 'success');
-            e.preventDefault();
-            return;
-        }
     };
-    addListener(document, 'click', clickHandler);
+    addListener(document, 'change', changeHandler);
 
     // ─── Input handlers ──────────────────────────────────────────
     const inputHandler = (e) => {
