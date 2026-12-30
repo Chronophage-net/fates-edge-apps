@@ -59,6 +59,9 @@ const CATEGORY_MAP = {
   // Travel-category books are chaptered directories built by
   // fates-edge-docs/tools/build_travel_books.py.
   'complete-worldbook': { id: 'travel', label: 'World', path: '/data/docs/complete-worldbook/', book: true },
+  'southern-realms': { id: 'travel', label: 'World', path: '/data/docs/southern-realms/', book: true },
+  'way-of-silk': { id: 'travel', label: 'World', path: '/data/docs/way-of-silk/', book: true },
+  'kingdoms-of-brass': { id: 'travel', label: 'World', path: '/data/docs/kingdoms-of-brass/', book: true },
   'eastern-realms': { id: 'travel', label: 'World', path: '/data/docs/eastern-realms/', book: true },
   'amaranthine': { id: 'travel', label: 'World', path: '/data/docs/amaranthine/', book: true },
 };

@@ -17,6 +17,9 @@ export const DOC_DESCRIPTIONS = {
   // ── World ───────────────────────────────────────────────────────
   'amaranthine/index.html': "The core setting book, told by three travelers: the Amaranthine Sea and northern shores, the Northern Reaches, the Eastern Dolmis, the Spaces Between, and twelve tales to run.",
   'complete-worldbook/index.html': "A gazetteer of the known realms in four voices: the Amaranthine Sea, the north, the Valewood, Akilan, the Way of Silk, Dhahara and the Brass Coast, the Eastern Realms, and the roads between.",
+  'kingdoms-of-brass/index.html': "Follow Govind from the pepper auctions of Dhahara to the Himadri mines. Includes a bestiary, twelve tales and two longer adventures.",
+  'way-of-silk/index.html': "Join Sarnai on the caravan roads of five peoples. Includes the wagon court, a bestiary, twelve tales and two longer adventures.",
+  'southern-realms/index.html': "Travel Akilan with Kofi through the canal kitchens, walking cities and silk crossings. Includes a bestiary, twelve tales and two longer adventures.",
   'eastern-realms/index.html': "Sihai, Nihori, and Ayokha, framed by a censor’s report: their peoples and monastic orders, the Seven Bell Court, eastern equipment, gateways and travel, and tales to run.",
 
   // ── Quickstarts and other games ─────────────────────────────────
