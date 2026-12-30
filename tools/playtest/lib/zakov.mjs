@@ -9,6 +9,8 @@
 //              flood water for trading, slack for negotiation", and Weight (0-3)
 //   Compass    the Club sizing the main timer, its DVs, and the ending the highest card asks for
 //   The suite  a deck that's held is a whole fight
+//   Zakov      an Event is one more deck: hold it, or swing at DV 5, which costs a rope even on a
+//              Success. `pier`: 'read' holds with three fighters or 6 armor between them, else swings
 //
 // Our own calls, where the books leave it to the table
 //   - each player names a rope, a way out that's already there. Scenes are taken in turn, each
@@ -33,7 +35,7 @@ import { fight } from './fight.mjs';
 import { rest } from './day.mjs';
 import { kindOf } from './hand.mjs';
 
-export const DEFAULTS = { deck: 'read', coin: 1, tide: true, beats: 2, perSession: 5, log: null };
+export const DEFAULTS = { deck: 'read', pier: 'read', coin: 1, tide: true, beats: 2, perSession: 5, log: null };
 export const NAMES = {
   spade: ['the Salt Wharf', 'Bone-Yard Beach', "the Smuggler's Gate", 'the Shallows', 'the Dregs Quarter', 'the Iron Pier', "the Crow's Roost", 'the Black Bazaar', 'the Rigging Road', 'the Sunken Quarter', 'the Crimson Docks', 'Anchorhead', "the Serpent's Spine"],
   heart: ['a dock-rat', 'a fence', 'the Water-Grandfather', 'a corsair lieutenant', 'the dock-master', 'a smuggler captain', 'the Drowned Bride', 'an exiled admiral', 'the Pirate Queen', 'the Silent Syndicate', "the Kraken's Tongue", 'the Salt Prince', 'the Drowned Admiral'],
@@ -50,6 +52,8 @@ export const WAYS = { // the last entry is the water it suits
 const TOLD = { sneak: 'goes in under the pilings', lift: 'takes a padlock off with a cutlass', wade: 'walks across the bottom, breathing through a reed', trade: 'knows what that crate is really worth', forge: 'makes a manifest while they wait', bluff: 'is the harbor inspector', parley: 'buys the right man a drink', listen: 'hears which crew is short a hand', shanty: 'gets the whole tavern singing, and the guards too', climb: 'goes up the ratlines with it', shoot: 'puts out a lantern from the yard', omen: 'pours the first cup for the Grandfather', fog: 'asks the fog in' };
 const NEEDS = { fog: 'Spellcraft' };
 const FOES = { 1: ['roadside', 'toughs', 'guards'], 2: ['bandits', 'knight', 'knights'], 3: ['knight', 'knights', 'knights'] };
+// three who can fight, or plenty of armor. Below that, the last deck is lost nearly every time
+const soldiers = ps => ps.filter(p => Math.max(p.body + (p.skills.melee || 0), p.wits + (p.skills.ranged || 0)) >= 6).length >= 3 || ps.reduce((a, p) => a + p.armor, 0) >= 6;
 const size = r => (r === 12 ? 10 : r >= 9 ? 8 : r >= 4 ? 6 : 4);
 
 export function run(party, options = {}, n = 1) {
@@ -59,7 +63,7 @@ export function run(party, options = {}, n = 1) {
   const hand = o.cards || Object.fromEntries(['spade', 'heart', 'club', 'diamond'].map(s => [s, Math.floor(rnd() * 13)]));
   const the = s => NAMES[s][hand[s]], cap = s => the(s)[0].toUpperCase() + the(s).slice(1), kind = kindOf(hand);
   const people = muster(party), need = size(hand.club), foes = FOES[{ I: 1, II: 2, III: 3 }[party.tier] || 2];
-  const t = { need, scenes: 0, done: 0, ropes: people.length, low: people.length, weight: 0, called: 0, held: 0, won: 0, swung: 0, left: 0, falls: 0, coin: 0, suited: 0, turns: 0, prize: 0, well: 0, clean: 0 };
+  const t = { need, scenes: 0, done: 0, ropes: people.length, low: people.length, weight: 0, called: 0, held: 0, won: 0, swung: 0, left: 0, falls: 0, coin: 0, away: 0, suited: 0, turns: 0, prize: 0, well: 0, clean: 0 };
   const share = people.map(() => 0), tries = people.map(() => 0), ways = {};
   let sb = 0, beaten = false, water = 0; const led = new Set();
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0) + (s === 'sway' && p.talents.has('Silver Tongue') ? 1 : 0) - (p.harm ? 1 : 0);
@@ -108,7 +112,12 @@ export function run(party, options = {}, n = 1) {
   }
   t.scenes++; let ok, position = t.ropes ? 0 : -1;
   say(`The Pier. This was ${{ spade: 'a Place', heart: 'a Person', club: 'an Event', diamond: 'an Idea' }[kind]}. Ropes: ${t.ropes}.`);
-  if (kind === 'club') ok = deck(2);
+  const [leader, how] = best(people, [WAYS.climb, WAYS.sneak, WAYS.bluff]);
+  const away = kind === 'club' && (o.pier === 'swing' || (o.pier === 'read' && !soldiers(people)));
+  if (away) {
+    t.away = 1; const r = test(leader, how, 5, position); ok = r !== 'miss'; say(`  They come over the rail once more, and ${leader.name} gets everybody away: ${r}.`);
+    rope(-1, 'The last swing always costs a rope.'); if (r === 'partial') rope(-1, 'And another on the way out.');
+  } else if (kind === 'club') ok = deck(2);
   else {
     const talker = best(people, [WAYS.parley])[0], others = people.filter(p => p !== talker);
     const [p, w] = kind === 'spade' ? best(people, [WAYS.climb, WAYS.sneak, WAYS.wade]) : kind === 'heart' ? best(others, [['presence', 'insight'], ['spirit', 'insight'], WAYS.shanty, WAYS.omen]) : best(people, [WAYS.parley, WAYS.bluff, WAYS.trade]);

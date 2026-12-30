@@ -151,7 +151,7 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 
 ## Zakov
 
-`zakov` plays the Worldbook's *A Run on the Zakov Tide*: a prize, three boardings, and getting everybody off the pier. It compares swinging away with holding the deck, and working with the tide with ignoring it. `--seed 21` tells one.
+`zakov` plays the Worldbook's *A Run on the Zakov Tide*: a prize, three boardings, and getting everybody off the pier. It compares swinging away with holding the deck, and working with the tide with ignoring it. When an Event ends it, a party with three fighters or 6 armor holds the last deck and anyone else swings, and the last column has them all hold. `--seed 21` tells one.
 
 ## The Linns
 

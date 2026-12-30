@@ -533,13 +533,13 @@ const commands = {
     const rows = parties.map(p => {
       const each = Object.fromEntries(['read', 'swing', 'hold'].map(deck => [deck, tideRuns(p, { deck }, count)]));
       const [way, best] = Object.entries(each).sort((a, b) => b[1].clean - a[1].clean)[0];
-      return { party: p.name, ...best, way: way === 'read' ? 'a mix' : way, mix: each.read.clean, swing: each.swing.clean, stand: each.hold.clean, dry: tideRuns(p, { deck: way, tide: false }, count).clean };
+      return { party: p.name, ...best, way: way === 'read' ? 'a mix' : way, mix: each.read.clean, swing: each.swing.clean, stand: each.hold.clean, dry: tideRuns(p, { deck: way, tide: false }, count).clean, pier: tideRuns(p, { deck: way, pier: 'hold' }, count).well };
     });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
-    console.log(`## A run in Zakov\n\nPer run, ${count} runs each. The first columns use whichever way suits the party. Then the same party doing one thing at every boarding, and the best way again with no thought for the tide.\n`);
-    console.log(table(rows.map(t => [t.party, t.way, f(t.sessions), f(t.low), f(t.called), pc(t.clean), pc(t.well), pc(t.mix), pc(t.swing), pc(t.stand), pc(t.dry)]),
-      ['Party', 'Way', 'Sessions', 'Fewest ropes', 'Weight called in', 'Ends clean', 'Ends well', 'Clean, a mix', 'Clean, swinging', 'Clean, holding', 'Clean, ignoring the tide']));
+    console.log(`## A run in Zakov\n\nPer run, ${count} runs each. The first columns use whichever way suits the party. Then the same party doing one thing at every boarding, and the best way again, first with no thought for the tide, then holding the pier at the end of an Event whoever they are.\n`);
+    console.log(table(rows.map(t => [t.party, t.way, f(t.sessions), f(t.low), f(t.called), pc(t.clean), pc(t.well), pc(t.mix), pc(t.swing), pc(t.stand), pc(t.dry), pc(t.pier)]),
+      ['Party', 'Way', 'Sessions', 'Fewest ropes', 'Weight called in', 'Ends clean', 'Ends well', 'Clean, a mix', 'Clean, swinging', 'Clean, holding', 'Clean, ignoring the tide', 'Well, always holding the pier']));
     notes(parties);
   },
   linn() {
