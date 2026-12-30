@@ -259,6 +259,8 @@ test('intrigue: legal builds, repeatable scenes, and cards of different suits', 
   assert.ok(trial('hearing', duo, 1500, { block: 0 }).won > trial('hearing', duo, 1500).won, 'a closed mind should cost the telepath');
   const nurse = prepared => trial('inquiry', [CAST.daughter], 1500, { prepared }).won;
   assert.ok(nurse(true) > nurse(false), 'debts already owed should help a Daughter');
+  const backed = trial('inquiry', [CAST.daughter], 1500, { level: 'hostile', prepared: true, sisterDebts: 2 }).won;
+  assert.ok(backed > trial('inquiry', [CAST.daughter], 1500, { level: 'hostile', prepared: true }).won, 'a coven behind her should help');
 });
 
 test('a campaign carries XP, wounds, Obligation and Corruption, and repeats for a seed', () => {

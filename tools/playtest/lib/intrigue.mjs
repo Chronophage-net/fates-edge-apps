@@ -46,7 +46,7 @@ export const LEVELS = {
   hard: { dv: 4, position: 0, need: 8, limit: 4, rival: 3 },
   hostile: { dv: 4, position: -1, need: 8, limit: 4, rival: 2 },
 };
-export const DEFAULTS = { ...LEVELS.hard, guard: 0, block: 0.5, blockPrice: 0, blockLimit: 1, blockTo: 'none', answers: 0.6, partial: 0.5, rounds: 10, storyBeats: 2, people: 4, prepared: false, draw: 'suits', formal: true };
+export const DEFAULTS = { ...LEVELS.hard, guard: 0, block: 0.5, blockPrice: 0, blockLimit: 1, blockTo: 'none', answers: 0.6, partial: 0.5, rounds: 10, storyBeats: 2, people: 4, prepared: false, shared: true, ownDebts: 2, sisterDebts: 0, sisterCalls: 1, draw: 'suits', formal: true };
 
 /**
  * What a clairvoyant's card is good for. `draw`:
@@ -191,9 +191,10 @@ export function scene(kind, cast, options = {}) {
     say(`${p.name} casts for the truth: ${r.outcome}.`);
   };
   const daughter = p => { // Widow's Measure by kindness, then a truth called in
-    if (p.reads >= o.people) return study(p); // one Promise each
+    const tab = o.shared ? s : p; // sisters keep one tab: a person owes the Cord once
+    if ((tab.marked || 0) >= o.people) return study(p); // one Promise each
     const r = test(p, p.spirit + p.insight, o.dv, { position: useSetup() });
-    p.reads++;
+    tab.marked = (tab.marked || 0) + 1;
     if (r.outcome === 'miss') { say(`${p.name} is thanked, and nothing's owed.`); return; } // nobody thinks worse of a nurse
     if (r.outcome === 'partial') s.sb++; // they know they owe
     if (s.sb >= 3 && chance(o.block)) { s.sb -= 2; s.spentSb += 2; p.owed = (p.owed || 0) + 1; say(`${p.name} is owed a truth. The GM pays to keep it back.`); return; }
@@ -204,7 +205,16 @@ export function scene(kind, cast, options = {}) {
   const seek = p => ({ daughter, telepath: telepathy, clairvoyant: clairvoyance, runekeeper, invoker, caster }[p.path] || study)(p);
 
   if (o.prepared) for (const p of party) if (p.path === 'invoker') { p.listen = 2; if (hearing) { p.gaze = 1; owe(p, 1); s.levers++; } else gain(p, 2); }
-  if (o.prepared) for (const p of party) if (p.path === 'daughter') gain(p, 4); // two people here already owe her
+  if (o.prepared) for (const p of party) if (p.path === 'daughter') {
+    // Debts from earlier scenes: her own, then what absent sisters are owed.
+    const tab = o.shared ? s : p, free = () => o.people - (tab.marked || 0);
+    const calls = Math.min(free(), o.ownDebts);
+    const more = Math.min(free() - calls, o.sisterDebts, o.sisterCalls);
+    for (let i = 0; i < calls + more; i++) {
+      tab.marked = (tab.marked || 0) + 1;
+      if (s.sb >= 3 && chance(o.block)) { s.sb -= 2; s.spentSb += 2; p.owed = (p.owed || 0) + 1; } else gain(p, 2);
+    }
+  }
   const over = () => s.won >= o.need || s.against >= o.limit;
   while (!over() && s.round < o.rounds) {
     s.round++; s.slip = false;
