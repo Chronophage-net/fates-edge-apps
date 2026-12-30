@@ -2,6 +2,10 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-29 — The Fourth Chair
+
+- The bookshelf lists *Builds, Archetypes, and Talents* under its new title, *The Fourth Chair*. Links to it still work.
+
 ## 2026-12-29 — Every people and region in the character wizard
 
 - The wizard and the editor offer **20 more peoples** from Peoples and Cultures I–IV, grouped by where their rules are: Beastfolk, Dragonfolk and the Others; Ostkin, Ghyll, Kuvani, Ashen, Pereshi, Tideborn, Brasswrought and Trow; and the branches of the Aelinnel, Aelaerem, Aeler and Lethai.
