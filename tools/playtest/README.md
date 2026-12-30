@@ -229,7 +229,7 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 
 `crimson` plays the Worldbook's *One Night's Bridge*: weaving a bridge by morning in the Crimson Valley, and giving back exactly as much help as they took. It compares `even-hands` with other parties, and asking for one or two people with asking for nobody or three. `--seed N` tells one.
 
-`midh` plays the Worldbook's *Everybody's Money*: one theft in Midh Ahkaz, and up to four people who've paid for it. It compares `black-goat` with other parties, and taking two people's money with taking one, three or four. `--seed N` tells one.
+`midh` plays the Worldbook's *Everybody's Money*: one theft in Midh-Akhaz, and up to four people who've paid for it. It compares `black-goat` with other parties, and taking two people's money with taking one, three or four. `--seed N` tells one.
 
 `aelinnel` plays the Worldbook's *It Would Be Rude to Say*: one evening at a table with three rules that nobody explains. It compares `stair-sitters` with other parties, and asking what the rule is with watching, copying everybody else, or doing as you like. `--seed N` tells one.
 

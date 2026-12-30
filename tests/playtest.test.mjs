@@ -634,7 +634,7 @@ test('Crimson Valley: ask for some help, and not all of it', () => {
   assert.ok(run.clean > weavings(load('parties', 'gatewrights'), {}, 800).clean + 0.12);
 });
 
-test('Midh Ahkaz: greed pays, up to a point', () => {
+test('Midh-Akhaz: greed pays, up to a point', () => {
   const party = load('parties', 'black-goat'), of = purses => capers(party, { purses }, 800), [one, two, three, four] = [1, 2, 3, 4].map(of);
   assert.deepEqual(caper(party, {}, 5), caper(party, {}, 5));
   assert.ok(two.kept > one.kept + 0.5 && three.kept < two.kept + 0.5 && four.kept < two.kept);

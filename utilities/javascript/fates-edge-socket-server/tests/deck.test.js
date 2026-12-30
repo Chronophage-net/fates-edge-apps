@@ -13,7 +13,7 @@ const FIXTURE_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'fe-deck-'));
 const REGION_FIXTURES = {
     'black_banners.json': 'Black Banners',
     'the_wilds.json': 'The Wilds',
-    'midh_ahkaz.json': 'Midh Ahkaz',
+    'midh_akhaz.json': 'Midh-Akhaz',
     'the_ways_between.json': 'The Ways Between',
 };
 fs.mkdirSync(path.join(FIXTURE_ROOT, 'data', 'regions'), { recursive: true });
@@ -41,7 +41,7 @@ describe('deck.js region-slug resolution (loadRegionData)', () => {
     const cases = [
         ['Black Banners', 'black_banners.json'],
         ['The Wilds', 'the_wilds.json'],
-        ['Midh Ahkaz', 'midh_ahkaz.json'],
+        ['Midh-Akhaz', 'midh_akhaz.json'],
         ['The Ways Between', 'the_ways_between.json'],
     ];
 

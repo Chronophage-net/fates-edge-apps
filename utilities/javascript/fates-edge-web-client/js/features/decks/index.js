@@ -492,7 +492,9 @@ function renderSynthesisHtml(text) {
 // ============================================================
 
 export function getRegionSlug(name) {
-    return name.toLowerCase().replace(/[\s-]/g, '_').replace(/[^a-z0-9_]/g, '');
+    const slug = name.toLowerCase().replace(/[\s-]/g, '_').replace(/[^a-z0-9_]/g, '');
+    // Decks saved before the spelling was settled still ask for the old name.
+    return slug === 'midh_ahkaz' ? 'midh_akhaz' : slug;
 }
 
 export function transformRegionData(raw) {

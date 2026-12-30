@@ -60,7 +60,7 @@ describe('heritage: the peoples of Peoples and Cultures', () => {
             assertTrue(HERITAGES.some(h => h.id === id), id);
         }
         assertEqual(new Set(REGIONS).size, REGIONS.length);
-        for (const r of ['Nihori', 'Sihai', 'Ayokha', 'Midh Ahkaz', 'Crimson Valley', 'Brass Coast']) assertTrue(REGIONS.includes(r), r);
+        for (const r of ['Nihori', 'Sihai', 'Ayokha', 'Midh-Akhaz', 'Crimson Valley', 'Brass Coast']) assertTrue(REGIONS.includes(r), r);
     });
     it('rolls a branch as the people it comes from', () => {
         assertEqual(heritageShift({ heritage: 'mazereth' }, 'wits', 'craft').steps, 1);

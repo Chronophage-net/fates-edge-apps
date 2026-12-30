@@ -16,7 +16,7 @@ const REAL_REGION_FILE_STEMS = [
     'ecktoria',
     'kahfagia',
     'linn',
-    'midh_ahkaz',
+    'midh_akhaz',
     'mistlands',
     'silkstrand',
     'the_ways_between',
@@ -45,7 +45,7 @@ const DISPLAY_NAME_TO_SLUG = {
     'Ecktoria': 'ecktoria',
     'Kahfagia': 'kahfagia',
     'Linn': 'linn',
-    'Midh Ahkaz': 'midh_ahkaz',
+    'Midh-Akhaz': 'midh_akhaz',
     'Mistlands': 'mistlands',
     'Silkstrand': 'silkstrand',
     'The Ways Between': 'the_ways_between',
@@ -82,17 +82,18 @@ describe('decks: getRegionSlug', () => {
         // name.replace(/ /g, '-') (hyphens) while data/regions/*.json
         // filenames use underscores. This is the exact multi-word case
         // that broke: a naive hyphen-join would produce
-        // "black-banners.json" / "the-wilds.json" / "midh-ahkaz.json" /
+        // "black-banners.json" / "the-wilds.json" / "midh-akhaz.json" /
         // "the-ways-between.json", none of which exist on disk.
         assertEqual(getRegionSlug('Black Banners'), 'black_banners');
         assertEqual(getRegionSlug('The Wilds'), 'the_wilds');
-        assertEqual(getRegionSlug('Midh Ahkaz'), 'midh_ahkaz');
+        assertEqual(getRegionSlug('Midh-Akhaz'), 'midh_akhaz');
+        assertEqual(getRegionSlug('Midh Ahkaz'), 'midh_akhaz'); // the old spelling, in saved decks
         assertEqual(getRegionSlug('The Ways Between'), 'the_ways_between');
 
         // Explicitly assert the hyphenated (buggy) forms are NOT produced.
         assert(getRegionSlug('Black Banners') !== 'black-banners');
         assert(getRegionSlug('The Wilds') !== 'the-wilds');
-        assert(getRegionSlug('Midh Ahkaz') !== 'midh-ahkaz');
+        assert(getRegionSlug('Midh-Akhaz') !== 'midh-akhaz');
         assert(getRegionSlug('The Ways Between') !== 'the-ways-between');
     });
 

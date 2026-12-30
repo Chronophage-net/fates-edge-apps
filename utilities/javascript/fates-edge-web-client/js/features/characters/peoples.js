@@ -68,7 +68,7 @@ export const heritageById = id => HERITAGES.find(h => h.id === id) || null;
 export const REGIONS = [
     'Acasia', 'Aelaerem', 'Aelaerem of the Eastern Realms', 'Aeler', 'Aelinnel', 'Aelinnel of the Inland Sea',
     'Ashaan', 'Ayokha', 'Black Banners', 'Brass Coast', 'Crimson Valley', 'Dhahara', 'Ecktoria', 'Fhara',
-    'Himadri Foothills', 'Kahfagia', 'Kuvani', 'Lethai-al', 'Lethai-ar', 'Lethai-thora', 'Linn', 'Midh Ahkaz',
+    'Himadri Foothills', 'Kahfagia', 'Kuvani', 'Lethai-al', 'Lethai-ar', 'Lethai-thora', 'Linn', 'Midh-Akhaz',
     'Mistlands', 'Ngomebe', 'Nihori', 'Oshiira', 'Pereshi', 'Sekogo', 'Sidhi', 'Sihai', 'Silkstrand', 'Taharka',
     'Theona', 'Thepyrgos', 'Tulkani', 'Ubral', 'Valewood', 'Vhasia', 'Vilikari', 'Viterra', 'Ways Between',
     'Wilds', 'Ykrul', 'Zakov'

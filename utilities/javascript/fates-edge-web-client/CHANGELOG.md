@@ -11,7 +11,7 @@ All notable changes to the Fate's Edge Web Client are logged here. This file sta
 - The wizard and the editor offer **20 more peoples** from Peoples and Cultures I–IV, grouped by where their rules are: Beastfolk, Dragonfolk and the Others; Ostkin, Ghyll, Kuvani, Ashen, Pereshi, Tideborn, Brasswrought and Trow; and the branches of the Aelinnel, Aelaerem, Aeler and Lethai.
 - **Beastfolk and Dragonfolk** choose an Instinct or Echo and The Mark You Carry; the Others choose a Liminal Axis and what binds them. The choices are saved with the character.
 - An Affinity or Limit that depends on the scene is a reminder on the roll, not an automatic step.
-- **14 more regions**, among them Nihori, Sihai, Ayokha, Midh Ahkaz, the Brass Coast and the Crimson Valley. The editor keeps a blank region instead of turning it into Acasia.
+- **14 more regions**, among them Nihori, Sihai, Ayokha, Midh-Akhaz, the Brass Coast and the Crimson Valley. The editor keeps a blank region instead of turning it into Acasia.
 - Both screens read one list, `js/features/characters/peoples.js`.
 - **Fixed:** the wizard's dropdowns answered clicks, not changes, so on a phone or by keyboard the notes and path fields didn't follow your choice. The Mixed Heritage fields also showed for everybody.
 

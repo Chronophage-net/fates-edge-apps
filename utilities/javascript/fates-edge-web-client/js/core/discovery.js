@@ -47,7 +47,7 @@ const KNOWN_RELIGION_SLUGS = [
 // Used only as a fallback if manifest.json cannot be fetched.
 const KNOWN_REGION_SLUGS = [
     'acasia', 'aelaerem', 'aeler', 'aelinnel', 'black_banners',
-    'dungeons', 'ecktoria', 'kahfagia', 'linn', 'midh_ahkaz', 'mistlands',
+    'dungeons', 'ecktoria', 'kahfagia', 'linn', 'midh_akhaz', 'mistlands',
     'silkstrand', 'the_ways_between', 'the_wilds', 'theona', 'thepyrgos',
     'ubral', 'valewood', 'vhasia', 'vilikari', 'viterra',
     'ykrul', 'zakov'
@@ -202,7 +202,8 @@ export async function discoverRegions(regionDir = './data/regions', force = fals
             if (res.ok) {
                 // Convert slug to display name (capitalized, spaces)
                 const name = slug.replace(/-/g, ' ').replace(/_/g, ' ')
-                    .replace(/\b\w/g, c => c.toUpperCase());
+                    .replace(/\b\w/g, c => c.toUpperCase())
+                    .replace('Midh Akhaz', 'Midh-Akhaz');
                 found.push(name);
             }
         } catch (_) { /* ignore */ }

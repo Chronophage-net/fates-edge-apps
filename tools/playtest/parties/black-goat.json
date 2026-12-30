@@ -2,7 +2,7 @@
   "name": "The Black Goat's Best Table",
   "tier": "II",
   "budget": 80,
-  "about": "A captain without a company, a very large friend, a thief with good hair and a dancer who's nobody's prize. Made for Midh Ahkaz.",
+  "about": "A captain without a company, a very large friend, a thief with good hair and a dancer who's nobody's prize. Made for Midh-Akhaz.",
   "characters": [
     { "name": "Marek", "concept": "Captain of a company that isn't there", "attributes": { "body": 3, "wits": 2, "spirit": 1, "presence": 4 }, "skills": { "melee": 3, "deception": 3 }, "talents": [], "weapon": "medium", "armor": "light", "role": "striker" },
     { "name": "Bojan", "concept": "Vilikari, lifts things", "attributes": { "body": 5, "wits": 1, "spirit": 3, "presence": 1 }, "skills": { "athletics": 3, "melee": 2 }, "talents": [], "weapon": "heavy", "armor": "light", "role": "protector" },

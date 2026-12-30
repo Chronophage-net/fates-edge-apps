@@ -237,7 +237,9 @@ function loadRegionDataSync(regionName) {
         return regionCache.get(regionName);
     }
 
-    const slug = regionName.toLowerCase().replace(/[\s-]/g, '_').replace(/[^a-z0-9_]/g, '');
+    const slug = regionName.toLowerCase().replace(/[\s-]/g, '_').replace(/[^a-z0-9_]/g, '')
+        // Decks saved before the spelling was settled still ask for the old name.
+        .replace(/^midh_ahkaz$/, 'midh_akhaz');
     const filePath = path.join(REGION_DIR, `${slug}.json`);
 
     try {

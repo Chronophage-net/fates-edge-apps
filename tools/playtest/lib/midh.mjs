@@ -1,11 +1,11 @@
-// One night in Midh Ahkaz, from one hand of four cards: a thing to be stolen, four people who'll all pay for
+// One night in Midh-Akhaz, from one hand of four cards: a thing to be stolen, four people who'll all pay for
 // it, and only one of it.
 //
 //   Spade    where it is            Heart    who's got it, and won't like this
 //   Club     what else is going on  Diamond  what they know at the end, for next time
 //
 // Rules used
-//   Midh Ahkaz  the four card tables, and four powers that don't get on
+//   Midh-Akhaz  the four card tables, and four powers that don't get on
 //   Compass     the Club sizing the main timer, its DVs, and the ending the highest card asks for
 //
 // Our own calls, where the books leave it to the table

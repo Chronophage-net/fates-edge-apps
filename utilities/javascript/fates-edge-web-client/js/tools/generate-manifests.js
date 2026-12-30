@@ -166,7 +166,7 @@ const DOC_METADATA = {
   'adventures/Fates_-_Edge_-_-The-_-Nameless.html': { description: "Tier II–IV · 8–12 sessions, or 1–2 as a one-shot. A thirty-floor penitential megadungeon beneath a sealed archive: hold the Penitent Lich to account, or free him." },
   'adventures/Fates_-_Edge_-_-The-_-Ninth-_-Proof.html': { description: "Tier II–III · 3–4 sessions. Cosmic horror at the University of Thepyrgos: a missing scholar, a secret society, and Kon’reh, a game that may be a doorway." },
   'adventures/Fates_-_Edge_-_-The-_-Recursive-_-Garden.html': { description: "Tier II–III · 3 sessions. Fae logic horror in Aelinnel: out-think a garden that proves its own beauty and has begun looping back on itself." },
-  "adventures/Fates_-_Edge_-_-The-_-Serpent's-_-Coil.html": { description: "Tier II only · 3 sessions; the joke needs heroes who can still fail. Comic sword and sorcery: not-very-sharp heroes stumble into a serpent cult in Midh Ahkaz." },
+  "adventures/Fates_-_Edge_-_-The-_-Serpent's-_-Coil.html": { description: "Tier II only · 3 sessions; the joke needs heroes who can still fail. Comic sword and sorcery: not-very-sharp heroes stumble into a serpent cult in Midh-Akhaz." },
   "adventures/Fates_-_Edge_-_-The-_-Usurper's-_-Gambit.html": { description: "Tier III (playable up to IV) · 4–5 sessions. Court intrigue in Ecktoria: a popular pretender and a lawful heir contest the Mandate of Everflame, and the party decides who deserves the crown." },
   'adventures/Fates_-_Edge_-_-Whispers-_-in-_-the-_-Tunnels.html': { description: "Tier II–III · 3 sessions. Cosmic horror beneath Thepyrgos: trapped in the flooded tunnels as the Deep Drake stirs and the whispers multiply." },
 };

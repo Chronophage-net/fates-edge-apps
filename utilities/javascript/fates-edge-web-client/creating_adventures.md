@@ -182,7 +182,7 @@ An encounter is a specific challenge with a roll and outcome branches:
 ```json
 {
   "id": "faction-serpent-cult",
-  "name": "The Serpent Cult of Midh Ahkaz",
+  "name": "The Serpent Cult of Midh-Akhaz",
   "goals": "Complete the ritual of transformation.",
   "relationship": "The cult is the primary antagonist."
 }
