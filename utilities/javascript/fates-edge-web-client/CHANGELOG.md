@@ -2,6 +2,10 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-30 — Printing prints all of it
+
+- **Fixed:** the Print button in the library stopped after one page of Campfire Mode, Essentials and the other printable books. The whole document prints now, without the app's top bar, bottom bar and X-card button over it.
+
 ## 2026-12-30 — Foes fight like themselves
 
 - Every SRD foe has its own free **Follow-through** and one **Signature**, once per scene: a Wraith's hand comes up through the floor, a mounted Knight rides you down, wolves cut one of you out.

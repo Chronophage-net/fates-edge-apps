@@ -3005,8 +3005,24 @@ body.xcard-active .app-shell {
    ============================================================ */
 @media print {
     body.print-active #sidebar,
+    body.print-active .mobile-topbar,
+    body.print-active .player-nav,
+    body.print-active #xcard-toggle,
     body.print-active #toast-container {
         display: none !important;
+    }
+
+    /* The app shell is one screen tall and scrolls inside itself. On paper
+       that clips everything after the first page, so let it grow. */
+    html:has(> body.print-active),
+    body.print-active,
+    body.print-active #app-content,
+    body.print-active #main-content {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        padding-block-end: 0 !important;
+        overflow: visible !important;
     }
 
     /* Character sheet (js/features/characters/editor.js). openEditor()
