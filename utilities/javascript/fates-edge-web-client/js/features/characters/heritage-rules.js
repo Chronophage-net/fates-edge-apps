@@ -1,28 +1,31 @@
 /**
  * Heritage Affinity and Limit (Player's Guide, Peoples: Mechanics).
  *
- * - Affinity (+1 Position): one Attribute and one Skill. A roll using either
- *   improves Position one step (using both is still one step).
- * - Limit (-1 Position): one Attribute. A roll using it worsens Position one step.
+ * - Affinity (+1 Position): a people's way of going about things, and one Skill
+ *   it practices. Using both is still one step.
+ * - Limit (-1 Position): going about it against the grain.
  * - A roll touching both cancels. A heritage shift never becomes dice: at
  *   Dominant an Affinity does nothing, at Desperate a Limit does nothing.
- * - Humans: Affinity on any Skill in which they have no ranks; no Limit.
+ * - Only the table knows how somebody goes about a thing, so the player says so
+ *   on the roll: `stance` is 'with', 'against' or nothing. The Skill is automatic.
+ * - Humans: their Skill is any in which they have no ranks.
  * - Branches (Mazereth, Umbral Kin...) roll as the people they come from.
  * - Most peoples in Peoples and Cultures have an Affinity and Limit that depend
- *   on the scene. `when` names the rolls it might touch: those get a reminder in
- *   the note and no step, because only the table knows if it applies.
- * - Mixed heritage: the character records the parent Affinity and Limit it
- *   chose (heritageAffinity: {attr, skill}, heritageLimit: attr).
+ *   on the scene. `when` names the rolls they might touch: those get a reminder
+ *   in the note until the player picks a stance.
+ * - Mixed heritage: the character records whose way it follows and which Skill
+ *   (heritageAffinity: {way: peopleId, skill}), and whose Limit (heritageLimit: peopleId).
  */
 export const HERITAGE_TRAITS = {
-    aelaerem: { affinity: { attr: 'presence', skill: 'stealth' }, limit: 'body' },
-    aelinnel: { affinity: { attr: 'wits', skill: 'craft' }, limit: 'body' },
-    aeler: { affinity: { attr: 'body', skill: 'craft' }, limit: 'presence' },
-    'lethai-al': { affinity: { attr: 'wits', skill: 'stealth' }, limit: 'presence' },
-    'lethai-thora': { affinity: { attr: 'wits', skill: 'lore' }, limit: 'body' },
-    'lethai-ar': { affinity: { attr: 'presence', skill: 'deception' }, limit: 'spirit' },
-    ykrul: { affinity: { attr: 'body', skill: 'endurance' }, limit: 'presence' },
-    narethi: { affinity: { attr: 'spirit', skill: 'arcana' }, limit: 'body' },
+    human: { name: 'Human', affinity: { skill: 'untrained' }, way: 'making an old thing new', limit: 'leaning on what’s older than living memory' },
+    aelaerem: { name: 'Aelaerem', affinity: { skill: 'stealth' }, way: 'working through table, guest and threshold', limit: 'treating a host as a stranger' },
+    aelinnel: { name: 'Aelinnel', affinity: { skill: 'craft' }, way: 'counting a thing, and finding what was missed', limit: 'taking a thing whole, on trust' },
+    aeler: { name: 'Aeler', affinity: { skill: 'craft' }, way: 'giving a promise a body (cord, mark, witness)', limit: 'relying on a bare word' },
+    'lethai-al': { name: 'Lethai-al', affinity: { skill: 'stealth' }, way: 'dealing with the land as a party present', limit: 'dealing with living land as property' },
+    'lethai-thora': { name: 'Lethai-thora', affinity: { skill: 'lore' }, way: 'giving a claim its history and its argument', limit: 'acting on a feeling as it stands' },
+    'lethai-ar': { name: 'Lethai-ar', affinity: { skill: 'deception' }, way: 'finding the room inside an oath’s wording', limit: 'setting an oath aside' },
+    ykrul: { name: 'Ykrul', affinity: { skill: 'endurance' }, way: 'naming a hard truth and standing in it', limit: 'hiding what’s true to keep the peace' },
+    narethi: { name: 'Narethi', affinity: { skill: 'arcana' }, way: 'showing rather than saying, or letting silence carry the meaning', limit: 'relying on words alone' },
 
     // Peoples and Cultures I: these use another people's baseline
     'umbral-kin': { as: 'aelaerem' }, mazereth: { as: 'aelinnel' }, 'archive-keepers': { as: 'aelinnel' },
@@ -55,45 +58,63 @@ const traitsOf = id => (HERITAGE_TRAITS[id]?.as ? HERITAGE_TRAITS[HERITAGE_TRAIT
 
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
 
+const skillText = s => (s === 'untrained' ? 'any Skill you have no ranks in' : `any roll using ${cap(s)}`);
+
+/** The core peoples, for a Mixed heritage to choose from: [id, name]. */
+export const CORE_PEOPLES = Object.entries(HERITAGE_TRAITS).filter(([, t]) => t.way).map(([id, t]) => [id, t.name]);
+
 /** Plain-language Affinity / Limit for a heritage id. */
 export function heritageSummary(id) {
-    if (id === 'human') return 'Affinity: any Skill you have no ranks in • No Limit';
     if (id === 'mixed') return "Affinity: one parent's • Limit: the other's";
     if (MOVES[id]) return MOVES[id];
     const t = traitsOf(id);
     if (t?.up) return `Affinity: ${t.up} • Limit: ${t.down}`;
-    return t ? `Affinity: ${cap(t.affinity.attr)} or ${cap(t.affinity.skill)} • Limit: ${cap(t.limit)}` : '';
+    return t ? `Affinity: ${t.way}, or ${skillText(t.affinity.skill)} • Limit: ${t.limit}` : '';
+}
+
+/** The same for a character, with a Mixed heritage's own choices filled in. */
+export function characterHeritageSummary(char) {
+    if (char?.heritage !== 'mixed') return heritageSummary(char?.heritage);
+    const t = traitsFor(char);
+    if (!t) return heritageSummary('mixed');
+    const affinity = [t.way, t.affinity.skill && skillText(t.affinity.skill)].filter(Boolean).join(', or ');
+    return `Affinity: ${affinity || '—'} • Limit: ${t.limit || '—'}`;
 }
 
 function traitsFor(char) {
     if (!char) return null;
     if (char.heritage === 'mixed') {
-        return char.heritageAffinity || char.heritageLimit ? { affinity: char.heritageAffinity || {}, limit: char.heritageLimit || '' } : null;
+        const way = HERITAGE_TRAITS[char.heritageAffinity?.way]?.way || '', limit = HERITAGE_TRAITS[char.heritageLimit]?.limit || '';
+        const skill = char.heritageAffinity?.skill || '';
+        return way || skill || limit ? { affinity: { skill }, way, limit } : null;
     }
     return traitsOf(char.heritage);
 }
 
+/** Does this character have a way, or a Limit, for the player to call on? */
+export function hasStance(char) {
+    const t = traitsFor(char);
+    return !!t && !!(t.way || t.limit || t.up || t.down);
+}
+
 /**
  * Net heritage step for a roll: +1, -1 or 0.
+ * @param {'with'|'against'|''} [stance] how the player says they're going about it
  * @returns {{steps:number, note:string}}
  */
-export function heritageShift(char, attrKey, skillKey) {
-    if (!char || !attrKey) return { steps: 0, note: '' };
-    let affinity = false, limit = false;
-    if (char.heritage === 'human') {
-        affinity = !!skillKey && !(Number(char.skills?.[skillKey]) > 0);
-    } else {
-        const t = traitsFor(char);
-        if (!t) return { steps: 0, note: '' };
-        affinity = attrKey === t.affinity?.attr || (!!skillKey && skillKey === t.affinity?.skill);
-        limit = attrKey === t.limit;
-    }
+export function heritageShift(char, attrKey, skillKey, stance = '') {
+    const t = traitsFor(char);
+    if (!t || !attrKey) return { steps: 0, note: '' };
+    const attr = String(attrKey).toLowerCase(), skill = t.affinity?.skill;
+    const practiced = !!skillKey && (skill === 'untrained' ? !(Number(char.skills?.[skillKey]) > 0) : skillKey === skill);
+    const affinity = practiced || (stance === 'with' && !!(t.way || t.up));
+    const limit = stance === 'against' && !!(t.limit || t.down);
     if (affinity && limit) return { steps: 0, note: 'Heritage: Affinity and Limit cancel' };
     if (affinity) return { steps: 1, note: 'Heritage Affinity: +1 step' };
     if (limit) return { steps: -1, note: 'Heritage Limit: −1 step' };
-    const t = traitsFor(char), touches = w => !!w && (w.attr === attrKey || !!w.skills?.includes(skillKey));
-    if (touches(t?.when?.up)) return { steps: 0, note: `Heritage: +1 step if this is ${t.up}` };
-    if (touches(t?.when?.down)) return { steps: 0, note: `Heritage: −1 step if this is ${t.down}` };
+    const touches = w => !!w && (w.attr === attr || !!w.skills?.includes(skillKey));
+    if (touches(t.when?.up)) return { steps: 0, note: `Heritage: +1 step if this is ${t.up}` };
+    if (touches(t.when?.down)) return { steps: 0, note: `Heritage: −1 step if this is ${t.down}` };
     return { steps: 0, note: '' };
 }
 

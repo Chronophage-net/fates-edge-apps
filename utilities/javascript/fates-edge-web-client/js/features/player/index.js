@@ -17,6 +17,7 @@ import { escHtml } from '../../core/utils.js';
 import { isConnectedToServer, getRoomCode } from '../../core/websocket.js';
 import { isReadOnlyRole } from '../../core/feature-toggles.js';
 import { rollForCharacter, calculateDicePool } from '../characters/roller.js';
+import { characterHeritageSummary, hasStance } from '../characters/heritage-rules.js';
 import { strikeDeeperOptions, strikeDeeperHtml, payStrikeDeeper, isAttackSkill } from '../characters/strike-deeper.js';
 import { characterTracks, canAct, skillRows, abilityGroups, complications, sceneSummary, recentRolls } from './summary.js';
 
@@ -25,6 +26,7 @@ const ROLL_KEY = 'fates-edge-player-roll';
 const REFRESH_MS = 5000;
 const POSITIONS = ['desperate', 'controlled', 'dominant'];
 const DVS = [2, 3, 4, 5];
+const STANCES = ['', 'with', 'against'];
 const OUTCOME_ICON = { clean: '✅', success_sb: '⚡', partial: '⚠️', miss: '❌' };
 
 let container = null;
@@ -53,6 +55,7 @@ function rollSettings(c) {
         position: POSITIONS.includes(s.position) ? s.position : 'controlled',
         dv: DVS.includes(Number(s.dv)) ? Number(s.dv) : 3,
         boons: Math.min(Math.max(0, Number(s.boons) || 0), Number(c?.boons) || 0),
+        stance: hasStance(c) && STANCES.includes(s.stance) ? s.stance : '',
     };
 }
 
@@ -70,6 +73,7 @@ function dicePool(c, row, s) {
             position: s.position, boonDice: s.boons, character: c, attrKey: row.attr, skillKey: row.key,
             armorType: c.armorType || null, weaponClass: c.weaponClass || null, weaponTags: c.weaponTags || null,
             shieldType: c.shieldType || null, physicalSkill: PHYSICAL.has(row.key),
+            heritageStance: s.stance,
         }).pool;
     } catch {
         return row.pool;
@@ -124,7 +128,10 @@ function rollHtml(c) {
                 <select data-roll-setting="dv">${opt(DVS, s.dv, v => String(v))}</select></label>
             <label>${escHtml(P('spendBoons', 'Boons to spend'))}
                 <select data-roll-setting="boons">${opt(Array.from({ length: (Number(c.boons) || 0) + 1 }, (_, i) => i), s.boons, v => String(v))}</select></label>
+            ${hasStance(c) ? `<label>${escHtml(P('stance', 'How you go about it'))}
+                <select data-roll-setting="stance">${opt(STANCES, s.stance, v => P(`stances.${v || 'neither'}`, { with: "Your people's way: +1 Position", against: 'Against the grain: −1 Position' }[v] || 'Neither (most rolls)'))}</select></label>` : ''}
         </div>
+        ${hasStance(c) ? `<p class="text-muted text-sm">${escHtml(characterHeritageSummary(c))}</p>` : ''}
         <div class="player-skill-grid">
             ${skillRows(c).map(r => ({ ...r, pool: dicePool(c, r, s) })).map(r => `
             <button type="button" class="btn player-skill" data-roll-skill="${r.key}" ${able ? '' : 'disabled'}
@@ -286,11 +293,11 @@ function attachEvents() {
         const c = selectedCharacter();
         if (!c || isReadOnlyRole()) return;
         const s = rollSettings(c);
-        const result = rollForCharacter(c.id, { skillKeyName: btn.dataset.rollSkill, dv: s.dv, position: s.position, boons: s.boons });
+        const result = rollForCharacter(c.id, { skillKeyName: btn.dataset.rollSkill, dv: s.dv, position: s.position, boons: s.boons, heritageStance: s.stance });
         if (!result) return;
         lastRoll = { ...result, strike: { result: { successes: result.successes, dv: result.dv }, attack: isAttackSkill(btn.dataset.rollSkill), boonsSpent: s.boons } };
-        // Boons spent are gone: don't offer to spend them again by default.
-        if (s.boons) writeJSON(ROLL_KEY, { ...readJSON(ROLL_KEY, {}), boons: 0 });
+        // Boons spent are gone, and how they went about it was for this roll only.
+        if (s.boons || s.stance) writeJSON(ROLL_KEY, { ...readJSON(ROLL_KEY, {}), boons: 0, stance: '' });
         const fresh = getCharacter(c.id);
         const roll = el.querySelector('#player-roll');
         if (roll && fresh) roll.innerHTML = rollHtml(fresh);

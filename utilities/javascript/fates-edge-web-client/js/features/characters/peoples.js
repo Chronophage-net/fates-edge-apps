@@ -5,7 +5,7 @@
  * Sources: Player's Guide, "Peoples: Mechanics"; Peoples and Cultures I-IV.
  * What a people does to a roll lives in heritage-rules.js.
  */
-import { heritageSummary } from './heritage-rules.js';
+import { heritageSummary, CORE_PEOPLES } from './heritage-rules.js';
 
 const CORE = "Player's Guide", KIN = 'Branches and kin', MORE = 'More peoples (Peoples and Cultures)', RARE = 'Rare and mythic (ask your GM)';
 
@@ -37,7 +37,7 @@ export const HERITAGES = [
     { group: CORE, id: 'lethai-ar', label: 'Lethai-ar (Dark Elf) — The Oathbound', note: 'Mask-right, vow-touch, serpent\'s shed.' },
     { group: CORE, id: 'ykrul', label: 'Ykrul (Orc) — Wolf Standards, Winter Camps', note: 'Blood memory, hostage strings, kon\'reh intuition. Mounted archery discount.' },
     { group: CORE, id: 'narethi', label: 'Narethi — The Unburied of the Deep Desert', note: 'Natural telepathy, sunken eyes (darkvision), resonance sense. Resonance Leash [4].' },
-    { group: CORE, id: 'mixed', label: 'Mixed Heritage — Half-Elves, Half-Ykrul, Half-Others', note: 'Take one parent Affinity and the other parent Limit. Access both talent lists.' },
+    { group: CORE, id: 'mixed', label: 'Mixed Heritage — Half-Elves, Half-Ykrul, Half-Others', note: 'Take one parent’s Affinity and the other’s Limit, or both from the people who raised you. Access both talent lists.' },
 
     { group: KIN, id: 'umbral-kin', label: 'Umbral Kin — Ghost-Walkers of the Aelaerem', note: 'As Aelaerem, with Shadow Blend and Reflection Reading. Choose 2 Gifts and 1 Complication. Peoples and Cultures I.' },
     { group: KIN, id: 'mazereth', label: 'Mazereth — Deep Tunnelers of the Aelinnel', note: 'As Aelinnel, with Strata Sense and Pressure Adaptation. Choose 2 Gifts and 1 Complication. Peoples and Cultures I.' },
@@ -98,6 +98,27 @@ export function regionOptionsHtml(selected = '') {
 export function heritageChoicesHtml(id, values = {}, prefix = 'wz') {
     return (heritageById(id)?.choices || []).map(c => `<label>${esc(c.label)}<select id="${prefix}-${c.field}"><option value="">—</option>${c.options
         .map(o => `<option value="${esc(o)}" ${o === values[c.field] ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`).join('');
+}
+
+/** Whose way, which Skill and whose Limit a Mixed heritage follows. `prefix` is 'wz' or 'ce'; `skills` is a list of names. */
+export function mixedHeritageFields(char = {}, skills = [], prefix = 'wz') {
+    const names = skills.map(s => [s.toLowerCase(), s]);
+    const field = (id, label, list, chosen) => `<label>${label}<select id="${prefix}-${id}"><option value="">—</option>${list
+        .map(([v, name]) => `<option value="${esc(v)}" ${v === chosen ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
+    return field('mixed-way', 'Whose way', CORE_PEOPLES, char.heritageAffinity?.way)
+        + field('mixed-aff-skill', 'Affinity Skill', [...names, ['untrained', 'Any untrained (Human)']], char.heritageAffinity?.skill)
+        + field('mixed-limit', 'Whose Limit', CORE_PEOPLES, char.heritageLimit);
+}
+
+/** Put a Mixed heritage's choices on the character, or clear them. */
+export function readMixedHeritage(char, read) {
+    if (char.heritage === 'mixed') {
+        char.heritageAffinity = { way: read('mixed-way') || '', skill: read('mixed-aff-skill') || '' };
+        char.heritageLimit = read('mixed-limit') || '';
+    } else {
+        delete char.heritageAffinity; delete char.heritageLimit;
+    }
+    return char;
 }
 
 /** Put the chosen Instinct, Echo or Axis on the character, and clear one left from another people. */

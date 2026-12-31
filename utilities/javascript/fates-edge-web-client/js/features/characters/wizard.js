@@ -36,8 +36,8 @@
  */
 
 import { startingXp as computeStartingXp, startingHooks, followerCost, skillCapViolations, shieldConflict } from './creation-rules.js';
-import { heritageSummary } from './heritage-rules.js';
-import { HERITAGES, heritageOptionsHtml, regionOptionsHtml, heritageChoicesHtml, readHeritageChoices, heritageChoiceSummary } from './peoples.js';
+import { characterHeritageSummary } from './heritage-rules.js';
+import { HERITAGES, heritageOptionsHtml, regionOptionsHtml, heritageChoicesHtml, readHeritageChoices, heritageChoiceSummary, mixedHeritageFields, readMixedHeritage } from './peoples.js';
 import { followerRowHTML, readFollowerRow, followerLimitHTML, followerSummary } from './follower-row.js';
 import { checkPath, planPath, requirementSummary, SYMBOL_COST } from '@features/spellcraft/path-requirements.js';
 import { t as i18nText } from '@core/i18n.js';
@@ -693,16 +693,7 @@ function collectIdentity(d) {
     d.heritage = getVal('#wz-heritage') || 'human';
     const heritage = HERITAGES.find(h => h.id === d.heritage);
     d.heritageNote = heritage?.note || '';
-    if (d.heritage === 'mixed') {
-        d.heritageAffinity = { attr: getVal('#wz-mixed-aff-attr'), skill: getVal('#wz-mixed-aff-skill') };
-        d.heritageLimit = getVal('#wz-mixed-limit');
-        if (d.heritageLimit && d.heritageLimit === d.heritageAffinity.attr) {
-            showToast(i18nText("feature.characters.wizard.aMixedHeritageTakesItsAffinityFrom", null, "A Mixed heritage takes its Affinity from one parent and its Limit from the other — pick a different Limit Attribute."), 'error');
-            return false;
-        }
-    } else {
-        delete d.heritageAffinity; delete d.heritageLimit;
-    }
+    readMixedHeritage(d, field => getVal(`#wz-${field}`));
     readHeritageChoices(d, field => getVal(`#wz-${field}`));
     d.region = getVal('#wz-region');
     d.culturalAffinity = getVal('#wz-cultural-affinity');
@@ -1061,15 +1052,11 @@ function renderXpBudget(d) {
 
 // ─── Step Renderers ────────────────────────────────────────────────
 
-const ATTR_KEYS = ['body', 'wits', 'spirit', 'presence'];
 const capWord = s => s[0].toUpperCase() + s.slice(1);
 function mixedHeritageHtml(d) {
-    const opt = (list, sel) => ['<option value="">—</option>', ...list.map(v => `<option value="${v}" ${v === sel ? 'selected' : ''}>${capWord(v)}</option>`)].join('');
     return `<div id="wz-mixed-heritage" class="wizard-field-grid" style="display:${d.heritage === 'mixed' ? 'grid' : 'none'};grid-template-columns:1fr 1fr 1fr;gap:0.4rem;margin-top:0.4rem;">
-        <label>Affinity Attribute<select id="wz-mixed-aff-attr">${opt(ATTR_KEYS, d.heritageAffinity?.attr)}</select></label>
-        <label>Affinity Skill<select id="wz-mixed-aff-skill">${opt(ALL_SKILLS.map(s => s.toLowerCase()), d.heritageAffinity?.skill)}</select></label>
-        <label>Limit Attribute<select id="wz-mixed-limit">${opt(ATTR_KEYS, d.heritageLimit)}</select></label>
-        <span class="field-hint" style="grid-column:1/-1;" data-i18n="feature.characters.wizard.takeOneParentSAffinityAndThe">Take one parent's Affinity and the other parent's Limit.</span>
+        ${mixedHeritageFields(d, ALL_SKILLS)}
+        <span class="field-hint" style="grid-column:1/-1;" data-i18n="feature.characters.wizard.takeOneParentSAffinityAndThe">Take one parent's Affinity and the other parent's Limit, or both from the people who raised you.</span>
     </div>`;
 }
 
@@ -1084,7 +1071,7 @@ function renderStep0Identity(d) {
             <h3 style="margin-top:0;" data-i18n="feature.characters.wizard.step1IdentityConcept">🪪 Step 1 — Identity & Concept</h3>
             <div class="info-box">
                 Write one sentence describing your character's origin, profession, and one defining trait.
-                Choose your ancestry. For most peoples, heritage never adds or removes dice: its <strong>Affinity</strong> improves your Position one step on rolls using the Attribute or Skill it names, and its <strong>Limit</strong> worsens it on rolls using one Attribute.
+                Choose your ancestry. For most peoples, heritage never adds or removes dice: its <strong>Affinity</strong> improves your Position one step when you go about something your people's way, or use the Skill it practices, and its <strong>Limit</strong> worsens it one step when you go against the grain.
             </div>
             
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-top:0.5rem;">
@@ -1683,7 +1670,7 @@ function renderStep4BondsAndSummary(d) {
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.talents_ee2oc">Talents:</span> ${(d.talents || []).length}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.assets">Assets:</span> ${(d.assets || []).length}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.followers">Followers:</span> ${(d.followers || []).map(f => escHtml(followerSummary(f))).join(', ') || 'None'}</div>
-                    <div><span class="text-muted" data-i18n="feature.characters.wizard.heritage">Heritage:</span> ${escHtml(d.heritage === 'mixed' && d.heritageAffinity?.attr ? `Affinity ${capWord(d.heritageAffinity.attr)}${d.heritageAffinity.skill ? ' or ' + capWord(d.heritageAffinity.skill) : ''} • Limit ${capWord(d.heritageLimit || '—')}` : [heritageSummary(d.heritage), heritageChoiceSummary(d)].filter(Boolean).join(' • '))}</div>
+                    <div><span class="text-muted" data-i18n="feature.characters.wizard.heritage">Heritage:</span> ${escHtml([characterHeritageSummary(d), heritageChoiceSummary(d)].filter(Boolean).join(' • '))}</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.bonds_15v65">Bonds:</span> ${(d.bonds || []).length} (${bondCount} for +XP)</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.complications_gdizb">Complications:</span> ${(d.complications || []).length} (${compCount} for +XP)</div>
                     <div><span class="text-muted" data-i18n="feature.characters.wizard.armor_148gn">Armor:</span> ${escHtml(ARMOR_TYPES.find(a => a.id === d.armorType)?.label.split('(')[0] || 'None')}</div>

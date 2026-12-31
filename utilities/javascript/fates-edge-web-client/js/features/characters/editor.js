@@ -35,7 +35,7 @@ import { renderChains } from './talent-chains.js';
 import { followerCost, skillCapViolations, shieldConflict, complicationBeats } from './creation-rules.js';
 import { followerRowHTML, readFollowerRow, followerLimitHTML } from './follower-row.js';
 import { heritageSummary } from './heritage-rules.js';
-import { HERITAGES, heritageOptionsHtml, regionOptionsHtml, heritageChoicesHtml, heritageNoteText, readHeritageChoices } from './peoples.js';
+import { HERITAGES, heritageOptionsHtml, regionOptionsHtml, heritageChoicesHtml, heritageNoteText, readHeritageChoices, mixedHeritageFields, readMixedHeritage } from './peoples.js';
 export { HERITAGES };
 import { t as i18nText } from '@core/i18n.js';
 import { getState, addCharacter, getCharacter, updateCharacter, deleteCharacter } from '@core/state.js';
@@ -1386,10 +1386,7 @@ function buildEditorHTML(c) {
                     <select id="ce-heritage">${heritageOptions}</select>
                     <div id="ce-heritage-note" style="font-size:0.7rem;color:var(--text3);margin-top:0.2rem;">${escHtml(heritageNoteText(c.heritage || 'human'))}</div>
                     <div id="ce-mixed-heritage" style="display:${c.heritage === 'mixed' ? 'grid' : 'none'};grid-template-columns:1fr 1fr 1fr;gap:0.3rem;margin-top:0.3rem;font-size:0.75rem;">
-                        ${[['ce-mixed-aff-attr', 'Affinity Attribute', ['body', 'wits', 'spirit', 'presence'], c.heritageAffinity?.attr],
-                           ['ce-mixed-aff-skill', 'Affinity Skill', ALL_SKILLS.map(s => s.toLowerCase()), c.heritageAffinity?.skill],
-                           ['ce-mixed-limit', 'Limit Attribute', ['body', 'wits', 'spirit', 'presence'], c.heritageLimit]]
-                          .map(([id, label, list, sel]) => `<label>${label}<select id="${id}"><option value="">—</option>${list.map(x => `<option value="${x}" ${x === sel ? 'selected' : ''}>${x[0].toUpperCase() + x.slice(1)}</option>`).join('')}</select></label>`).join('')}
+                        ${mixedHeritageFields(c, ALL_SKILLS, 'ce')}
                     </div>
                     <div id="ce-heritage-choices" style="display:grid;gap:0.3rem;margin-top:0.3rem;font-size:0.75rem;">${heritageChoicesHtml(c.heritage, c, 'ce')}</div>
                 </div>
@@ -1831,10 +1828,7 @@ export function saveEditor() {
             showToast(i18nText("feature.characters.editor.aSkillCanTBeRatedAbove", { value0: over.map(o => `${o.skill} ${o.skillValue} > ${o.attr} ${o.attrValue}`).join(', ') }, "A Skill can't be rated above its Attribute: {{value0}}."), 'error');
             return;
         }
-        if (c.heritage === 'mixed') {
-            c.heritageAffinity = { attr: v('#ce-mixed-aff-attr'), skill: v('#ce-mixed-aff-skill') };
-            c.heritageLimit = v('#ce-mixed-limit');
-        }
+        readMixedHeritage(c, field => v(`#ce-${field}`));
         readHeritageChoices(c, field => v(`#ce-${field}`));
 
         c.magicPath = v('#ce-magic-path') || 'none';

@@ -1,7 +1,7 @@
 import { describe, it, assertEqual, assertTrue, assertFalse } from '../runner.js';
 import { startingXp, startingHooks, followerCost, skillCapViolations, shieldConflict } from '../../js/features/characters/creation-rules.js';
-import { heritageShift, applyHeritage, heritageSummary } from '../../js/features/characters/heritage-rules.js';
-import { HERITAGES, REGIONS, heritageOptionsHtml, regionOptionsHtml, heritageChoicesHtml, readHeritageChoices, heritageChoiceSummary } from '../../js/features/characters/peoples.js';
+import { heritageShift, applyHeritage, heritageSummary, characterHeritageSummary, hasStance, CORE_PEOPLES } from '../../js/features/characters/heritage-rules.js';
+import { HERITAGES, REGIONS, heritageOptionsHtml, regionOptionsHtml, heritageChoicesHtml, readHeritageChoices, heritageChoiceSummary, mixedHeritageFields, readMixedHeritage } from '../../js/features/characters/peoples.js';
 import { calculateDicePool } from '../../js/features/characters/roller.js';
 
 describe('character creation: starting XP', () => {
@@ -27,27 +27,54 @@ describe('character creation: starting XP', () => {
 });
 
 describe('heritage: Affinity and Limit', () => {
-    it('reads the Player’s Guide traits', () => {
+    it('knows the Skill, and asks the player about the rest', () => {
         assertEqual(heritageShift({ heritage: 'ykrul' }, 'wits', 'endurance').steps, 1);
-        assertEqual(heritageShift({ heritage: 'ykrul' }, 'presence', 'sway').steps, -1);
-        assertEqual(heritageShift({ heritage: 'lethai-thora' }, 'body', 'lore').steps, 0);
-        assertEqual(heritageShift({ heritage: 'narethi' }, 'spirit', 'arcana').steps, 1);
-        assertEqual(heritageSummary('narethi'), 'Affinity: Spirit or Arcana • Limit: Body');
+        assertEqual(heritageShift({ heritage: 'ykrul' }, 'body', 'melee').steps, 0);
+        assertEqual(heritageShift({ heritage: 'ykrul' }, 'presence', 'sway').steps, 0);
+        assertEqual(heritageShift({ heritage: 'ykrul' }, 'presence', 'sway', 'with').steps, 1);
+        assertEqual(heritageShift({ heritage: 'ykrul' }, 'presence', 'sway', 'against').steps, -1);
     });
-    it('gives Humans Affinity on untrained Skills only', () => {
+    it('is one step at most, and cancels', () => {
+        assertEqual(heritageShift({ heritage: 'aeler' }, 'wits', 'craft', 'with').steps, 1);
+        assertEqual(heritageShift({ heritage: 'aeler' }, 'wits', 'craft', 'against').steps, 0);
+    });
+    it('never names an Attribute, for any core people', () => {
+        for (const [id] of CORE_PEOPLES) {
+            assertFalse(/\b(Body|Wits|Spirit|Presence)\b/.test(heritageSummary(id)), id);
+            for (const attr of ['body', 'wits', 'spirit', 'presence']) assertEqual(heritageShift({ heritage: id, skills: { melee: 1 } }, attr, 'melee').steps, 0);
+            assertEqual(heritageShift({ heritage: id, skills: { melee: 1 } }, 'body', 'melee', 'against').steps, -1);
+        }
+        assertEqual(CORE_PEOPLES.length, 9);
+    });
+    it('gives Humans Affinity on untrained Skills, and a Limit like anybody', () => {
         assertEqual(heritageShift({ heritage: 'human', skills: { stealth: 0 } }, 'wits', 'stealth').steps, 1);
         assertEqual(heritageShift({ heritage: 'human', skills: { stealth: 1 } }, 'wits', 'stealth').steps, 0);
+        assertEqual(heritageShift({ heritage: 'human', skills: { sway: 1 } }, 'presence', 'sway', 'against').steps, -1);
     });
-    it('uses a Mixed heritage’s chosen traits', () => {
-        const c = { heritage: 'mixed', heritageAffinity: { attr: 'wits', skill: 'lore' }, heritageLimit: 'body' };
-        assertEqual(heritageShift(c, 'body', 'melee').steps, -1);
+    it('uses a Mixed heritage’s own choices', () => {
+        const picks = { 'mixed-way': 'aeler', 'mixed-aff-skill': 'lore', 'mixed-limit': 'ykrul' };
+        const c = readMixedHeritage({ heritage: 'mixed' }, f => picks[f]);
+        assertEqual(heritageShift(c, 'wits', 'lore').steps, 1);
+        assertEqual(heritageShift(c, 'body', 'melee', 'against').steps, -1);
+        assertTrue(characterHeritageSummary(c).includes('bare word') === false && characterHeritageSummary(c).includes('giving a promise a body'));
+        assertTrue(mixedHeritageFields(c, ['Lore']).includes('value="aeler" selected'));
+        assertEqual(readMixedHeritage({ ...c, heritage: 'human' }, f => picks[f]).heritageLimit, undefined);
+    });
+    it('leaves an older Mixed sheet blank rather than wrong', () => {
+        const old = { heritage: 'mixed', heritageAffinity: { attr: 'wits', skill: 'lore' }, heritageLimit: 'body' };
+        assertEqual(heritageShift(old, 'body', 'melee').steps, 0);
+        assertEqual(heritageShift(old, 'wits', 'lore').steps, 1);
+    });
+    it('offers a stance only to a people that has one', () => {
+        assertTrue(hasStance({ heritage: 'narethi' })); assertTrue(hasStance({ heritage: 'ghyll' }));
+        assertFalse(hasStance({ heritage: 'beastfolk' })); assertFalse(hasStance(null));
     });
     it('never turns into dice', () => {
         assertEqual(applyHeritage('dominant', 1), 'dominant');
         assertEqual(applyHeritage('desperate', -1), 'desperate');
         const pool = calculateDicePool(3, 2, { position: 'dominant', character: { heritage: 'aeler', skills: {} }, attrKey: 'body', skillKey: 'craft' });
         assertEqual(pool.pool, 5); assertEqual(pool.positionAfterFatigue, 'dominant');
-        const limited = calculateDicePool(2, 1, { position: 'controlled', character: { heritage: 'aeler', skills: {} }, attrKey: 'presence', skillKey: 'sway' });
+        const limited = calculateDicePool(2, 1, { position: 'controlled', character: { heritage: 'aeler', skills: {} }, attrKey: 'presence', skillKey: 'sway', heritageStance: 'against' });
         assertEqual(limited.positionAfterFatigue, 'desperate'); assertEqual(limited.pool, 3);
     });
 });
@@ -64,13 +91,15 @@ describe('heritage: the peoples of Peoples and Cultures', () => {
     });
     it('rolls a branch as the people it comes from', () => {
         assertEqual(heritageShift({ heritage: 'mazereth' }, 'wits', 'craft').steps, 1);
-        assertEqual(heritageShift({ heritage: 'umbral-kin' }, 'body', 'melee').steps, -1);
+        assertEqual(heritageShift({ heritage: 'umbral-kin' }, 'body', 'melee', 'against').steps, -1);
     });
     it('reminds, and moves nothing, when only the table can tell', () => {
         const up = heritageShift({ heritage: 'ghyll' }, 'body', 'athletics');
         assertEqual(up.steps, 0); assertTrue(up.note.includes('confined ground'));
         const down = heritageShift({ heritage: 'web-sworn' }, 'body', 'melee');
         assertEqual(down.steps, 0); assertTrue(down.note.includes('without preparation'));
+        assertEqual(heritageShift({ heritage: 'web-sworn' }, 'body', 'melee', 'against').steps, -1);
+        assertEqual(heritageShift({ heritage: 'ghyll' }, 'body', 'athletics', 'with').steps, 1);
         assertEqual(heritageShift({ heritage: 'web-sworn' }, 'wits', 'insight').steps, 1);
         assertEqual(heritageShift({ heritage: 'beastfolk' }, 'body', 'melee').steps, 0);
     });

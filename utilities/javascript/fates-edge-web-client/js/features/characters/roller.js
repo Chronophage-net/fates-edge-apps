@@ -17,7 +17,7 @@
  * - Regions match the guide's world chapter
  */
 
-import { heritageShift, applyHeritage } from './heritage-rules.js';
+import { heritageShift, applyHeritage, characterHeritageSummary, hasStance } from './heritage-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getCharacter, updateCharacter, addRoll, saveState, getState, getMacros, addMacro, deleteMacro } from '@core/state.js';
 import { performRoll, shiftPosition, capPool, MAX_POOL } from '@core/dice.js';
@@ -318,7 +318,8 @@ export function calculateDicePool(attr, skill, options = {}) {
         weaponTags = null,
         weaponRange = null,
         shieldType = null,
-        physicalSkill = false
+        physicalSkill = false,
+        heritageStance = '' // 'with' or 'against' the grain: see heritage-rules.js
     } = options;
 
     let pool = attr + skill;
@@ -359,7 +360,7 @@ export function calculateDicePool(attr, skill, options = {}) {
     // Heritage Affinity / Limit: one step, applied last, and never turned
     // into dice (Player's Guide, Peoples: Mechanics).
     if (character && attrKey) {
-        const heritage = heritageShift(character, attrKey, skillKey);
+        const heritage = heritageShift(character, attrKey, skillKey, heritageStance);
         if (heritage.steps) {
             const before = positionAfterFatigue;
             positionAfterFatigue = applyHeritage(positionAfterFatigue, heritage.steps);
@@ -527,7 +528,7 @@ function executeRoll(attr, skill, dv, position, boonsSpent, characterData = {}) 
     const {
         fatigue = 0, fatigueMax = 0, harm = 0, assistDice = 0,
         character = null, attrKey = null, skillKey = null,
-        armorType = null, weaponClass = null, weaponTags = null, weaponRange = null, shieldType = null, physicalSkill = false
+        armorType = null, weaponClass = null, weaponTags = null, weaponRange = null, shieldType = null, physicalSkill = false, heritageStance = ''
     } = characterData;
 
     // Calculate pool with modifiers. Each Boon spent improves Position by one
@@ -535,7 +536,7 @@ function executeRoll(attr, skill, dv, position, boonsSpent, characterData = {}) 
     // calculateDicePool.
     const poolInfo = calculateDicePool(attr, skill, {
         fatigue, fatigueMax, harm, position, assistDice, boonDice: boonsSpent || 0,
-        character, attrKey, skillKey, armorType, weaponClass, weaponTags, weaponRange, shieldType, physicalSkill
+        character, attrKey, skillKey, armorType, weaponClass, weaponTags, weaponRange, shieldType, physicalSkill, heritageStance
     });
 
     if (poolInfo.incapacitated) {
@@ -676,7 +677,8 @@ export function rollForCharacter(id, options = {}) {
         // Narrative range band the player was told by the GM before rolling
         // (close|near|reach|far|absent — see encounters/combat.js RANGE_BANDS).
         // Optional; only affects physical rolls (Melee/Ranged).
-        range = null
+        range = null,
+        heritageStance = ''
     } = options;
 
     // Check for incapacitation
@@ -771,7 +773,8 @@ export function rollForCharacter(id, options = {}) {
         weaponTags: c.weaponTags || null,
         weaponRange: range,
         shieldType: c.shieldType || null,
-        physicalSkill: skillName ? PHYSICAL_SKILLS.has(skillName.toLowerCase()) : false
+        physicalSkill: skillName ? PHYSICAL_SKILLS.has(skillName.toLowerCase()) : false,
+        heritageStance
     };
 
     try {
@@ -958,7 +961,8 @@ export function customRoll(config = {}) {
         weaponTags = null,
         weaponRange = null,
         shieldType = null,
-        physicalSkill = false
+        physicalSkill = false,
+        heritageStance = ''
     } = config;
     
     if (attr < 1 || attr > 5) {
@@ -979,7 +983,7 @@ export function customRoll(config = {}) {
     try {
         const result = executeRoll(attr, skill, dv, position, boons, {
             fatigue, harm, assistDice,
-            character, attrKey: attrName || null, skillKey, armorType, weaponClass, weaponTags, weaponRange, shieldType, physicalSkill
+            character, attrKey: attrName || null, skillKey, armorType, weaponClass, weaponTags, weaponRange, shieldType, physicalSkill, heritageStance
         });
         if (!result) {
             if (!silent) showToast(i18nText("feature.characters.roller.rollFailedDicePoolMustBeAt", null, "Roll failed: dice pool must be at least 1 die."), 'error');
@@ -1081,6 +1085,17 @@ export async function renderRollerUI(el) {
         `<option value="${r.key}" ${r.key === '' ? 'selected' : ''}>${r.label}</option>`
     ).join('');
 
+    const roller = getState().characters?.find(c => c.active !== false) || null;
+    const stanceField = hasStance(roller) ? `<div class="field">
+                        <label for="roller-stance" data-i18n="feature.characters.roller.howYouGoAboutIt">How you go about it</label>
+                        <select id="roller-stance" title="${escHtml(characterHeritageSummary(roller))}">
+                            <option value="" data-i18n="feature.characters.roller.stanceNeither">Neither (most rolls)</option>
+                            <option value="with" data-i18n="feature.characters.roller.stanceWith">Your people's way: +1 Position</option>
+                            <option value="against" data-i18n="feature.characters.roller.stanceAgainst">Against the grain: −1 Position</option>
+                        </select>
+                    </div>
+                    <span class="field-hint" style="grid-column:1/-1;order:1;">${escHtml(roller.name || '')}. ${escHtml(characterHeritageSummary(roller))}</span>` : '';
+
     container.innerHTML = `
         <div class="roller-container">
             <!-- Quick Roll Panel -->
@@ -1119,6 +1134,7 @@ export async function renderRollerUI(el) {
                         <label data-i18n="feature.characters.roller.position">Position</label>
                         <select id="roller-position">${positionOptions}</select>
                     </div>
+                    ${stanceField}
                     <div class="field">
                         <label data-i18n="feature.characters.roller.boonsToSpend">Boons to Spend</label>
                         <input type="number" id="roller-boons" value="0" min="0" max="7" title="Boons spent before the roll: each improves Position one step (past Dominant, +1 die)" / data-i18n-attr="title:feature.characters.roller.preRollBoonSpendEG1d">
@@ -1304,8 +1320,12 @@ function handleRollerRoll() {
         weaponTags: activeChar?.weaponTags || null,
         shieldType: activeChar?.shieldType || null,
         weaponRange,
-        physicalSkill: skillKeyRaw ? PHYSICAL_SKILLS.has(skillKeyRaw) : false
+        physicalSkill: skillKeyRaw ? PHYSICAL_SKILLS.has(skillKeyRaw) : false,
+        heritageStance: document.getElementById('roller-stance')?.value || ''
     });
+    // It belongs to one roll: the next thing they do is a new question.
+    const stance = document.getElementById('roller-stance');
+    if (result && stance) stance.value = '';
 
     if (result) displayRollResult(result, attrName, skillName);
 }
@@ -1579,7 +1599,7 @@ function displayRollResult(result, attrName = '', skillName = '') {
                 </div>
                 <div style="font-size:0.85rem;color:var(--text3);text-align: end;">
                     ${attrName && skillName ? `${attrName}+${skillName} = ${result.pool}d` : `${result.pool}d`} vs DV ${result.dv}<br>
-                    Position: ${posInfo.label}${positionChanged ? ` → <span style="color:${effectivePosInfo.color};">${effectivePosInfo.label}</span> <small>(fatigue)</small>` : ''}
+                    Position: ${posInfo.label}${positionChanged ? ` → <span style="color:${effectivePosInfo.color};">${effectivePosInfo.label}</span>` : ''}
                     ${result.range ? `<br><span style="color:var(--gold);">📏 ${RANGE_BAND_LABEL_MAP[result.range] || result.range} range</span>` : ''}
                 </div>
             </div>
