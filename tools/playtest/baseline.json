@@ -3,198 +3,230 @@
     "party": "gatewrights",
     "scenario": "bandits",
     "runs": 4000,
-    "success": 0.9998,
-    "margin": 0.0005,
+    "success": 1,
+    "margin": 0,
     "outcomes": {
-      "won": 0.9998,
+      "won": 1,
       "talked": 0,
       "escaped": 0,
       "wiped": 0,
-      "stalled": 0.0003
+      "stalled": 0
     },
-    "someoneFalls": 0.0683,
-    "exchanges": 3.88,
-    "harm": 1.55,
-    "storyBeats": 12.6,
+    "someoneFalls": 0.0563,
+    "exchanges": 3.67,
+    "harm": 1.39,
+    "storyBeats": 12.2,
     "damage": {
-      "Pell": 5.13,
-      "Maud": 4.11,
-      "Yesk": 3.75,
-      "Dorrin": 3.51
+      "Pell": 5.11,
+      "Maud": 4.37,
+      "Yesk": 3.72,
+      "Dorrin": 3.6
     },
     "uses": {
-      "Follow-through": 2.81,
+      "Follow-through": 2.68,
+      "Free Grab and Run": 2.01,
       "Backstab": 2,
-      "Strike deeper": 1.29,
-      "Turns lost to control": 1.12,
-      "GM Shove": 1,
-      "Protect": 0.91,
-      "GM Disarm": 0.05
+      "Strike deeper": 1.38,
+      "GM Pile On": 1.19,
+      "Protect": 0.87,
+      "Free Cheap Shot": 0.67,
+      "GM Shove": 0.66,
+      "Turns lost to control": 0.23,
+      "Big: Make Off with It": 0.13,
+      "GM Disarm": 0.09,
+      "Held the goods": 0.07,
+      "Big: Blade at the Throat": 0.06,
+      "Turns lost breaking free": 0.01,
+      "Goods lost": 0,
+      "Hit the captive": 0
     }
   },
   {
     "party": "gatewrights",
     "scenario": "knight",
     "runs": 4000,
-    "success": 0.996,
-    "margin": 0.002,
+    "success": 0.998,
+    "margin": 0.0014,
     "outcomes": {
-      "won": 0.996,
+      "won": 0.998,
       "talked": 0,
       "escaped": 0,
-      "wiped": 0.0015,
-      "stalled": 0.0025
+      "wiped": 0.001,
+      "stalled": 0.001
     },
-    "someoneFalls": 0.3495,
-    "exchanges": 4.66,
-    "harm": 3.57,
-    "storyBeats": 14.6,
+    "someoneFalls": 0.3775,
+    "exchanges": 4.37,
+    "harm": 3.67,
+    "storyBeats": 14,
     "damage": {
-      "Pell": 4.95,
-      "Yesk": 3.49,
-      "Dorrin": 2.64,
-      "Maud": 2.25
+      "Pell": 4.93,
+      "Yesk": 3.42,
+      "Dorrin": 2.66,
+      "Maud": 2.35
     },
     "uses": {
-      "Follow-through": 3.29,
-      "Backstab": 2.1,
-      "GM Shove": 1.78,
-      "Strike deeper": 1.51,
-      "Turns lost to control": 1.5,
-      "Protect": 1.48,
-      "GM Disarm": 0.17,
-      "GM Challenge": 0.14
+      "Follow-through": 3.15,
+      "Free Catch Hold": 2.19,
+      "Backstab": 2.06,
+      "Protect": 1.55,
+      "Strike deeper": 1.49,
+      "Free Lock Blades": 0.96,
+      "Big: Shut the Gate": 0.27,
+      "GM Disarm": 0.23,
+      "Turns lost to control": 0.22,
+      "Big: The Full Weight": 0.17,
+      "GM Challenge": 0.17,
+      "Turns lost opening the way": 0.12
     }
   },
   {
     "party": "gatewrights",
     "scenario": "knights",
     "runs": 4000,
-    "success": 0.9535,
+    "success": 0.9543,
     "margin": 0.0065,
     "outcomes": {
-      "won": 0.9535,
+      "won": 0.9543,
       "talked": 0,
       "escaped": 0,
-      "wiped": 0.0032,
-      "stalled": 0.0432
+      "wiped": 0.01,
+      "stalled": 0.0357
     },
-    "someoneFalls": 0.4903,
-    "exchanges": 7.28,
-    "harm": 5.28,
-    "storyBeats": 21.9,
+    "someoneFalls": 0.531,
+    "exchanges": 7.27,
+    "harm": 5.77,
+    "storyBeats": 22.9,
     "damage": {
-      "Pell": 7.7,
-      "Yesk": 5.21,
-      "Dorrin": 1.49,
-      "Maud": 1.36
+      "Pell": 7.62,
+      "Yesk": 5.14,
+      "Dorrin": 1.67,
+      "Maud": 1.27
     },
     "uses": {
-      "Follow-through": 4.54,
-      "Backstab": 2.73,
-      "GM Shove": 2.59,
-      "Strike deeper": 2.52,
-      "Turns lost to control": 2.02,
-      "Protect": 1.49,
-      "GM Disarm": 0.54,
-      "GM Challenge": 0.4
+      "Follow-through": 4.9,
+      "Free Lock Blades": 4.9,
+      "Backstab": 2.65,
+      "Strike deeper": 2.43,
+      "Protect": 1.78,
+      "GM Disarm": 0.98,
+      "GM Challenge": 0.6,
+      "Turns lost to control": 0.43,
+      "Big: The Full Weight": 0.29
     }
   },
   {
     "party": "gatewrights",
     "scenario": "beasts",
     "runs": 4000,
-    "success": 0.9265,
-    "margin": 0.0081,
+    "success": 0.928,
+    "margin": 0.008,
     "outcomes": {
-      "won": 0.9265,
+      "won": 0.928,
       "talked": 0,
       "escaped": 0,
-      "wiped": 0.0717,
-      "stalled": 0.0018
+      "wiped": 0.0705,
+      "stalled": 0.0015
     },
-    "someoneFalls": 0.6538,
-    "exchanges": 4.73,
-    "harm": 5.78,
-    "storyBeats": 15.4,
+    "someoneFalls": 0.637,
+    "exchanges": 4.57,
+    "harm": 5.82,
+    "storyBeats": 15,
     "damage": {
-      "Pell": 4.27,
-      "Yesk": 3.88,
-      "Dorrin": 3.14,
-      "Maud": 1.89
+      "Pell": 4.35,
+      "Yesk": 3.75,
+      "Dorrin": 3.1,
+      "Maud": 1.97
     },
     "uses": {
-      "Follow-through": 2.52,
-      "Backstab": 1.76,
-      "Protect": 1.63,
-      "Strike deeper": 1.13,
-      "Turns lost to control": 1.01,
-      "GM Shove": 0.35,
+      "Follow-through": 2.85,
+      "Free Rake It Loose": 1.91,
+      "Backstab": 1.8,
+      "Protect": 1.75,
+      "Strike deeper": 1.01,
+      "Free Drag Down": 0.93,
+      "Turns lost to control": 0.4,
+      "Big: Carry One Off": 0.28,
+      "Big: Cut One Out": 0.18,
+      "GM Rearing Charge": 0.11,
       "GM Terrifying Roar": 0.1,
-      "GM Rearing Charge": 0.09
+      "Turns lost breaking free": 0.07,
+      "Hit the captive": 0
     }
   },
   {
     "party": "gatewrights",
     "scenario": "wraith",
     "runs": 4000,
-    "success": 0.9925,
-    "margin": 0.0027,
+    "success": 0.9798,
+    "margin": 0.0044,
     "outcomes": {
-      "won": 0.9925,
+      "won": 0.9798,
       "talked": 0,
       "escaped": 0,
-      "wiped": 0.0032,
-      "stalled": 0.0043
+      "wiped": 0.0083,
+      "stalled": 0.012
     },
-    "someoneFalls": 0.3827,
-    "exchanges": 6.61,
-    "harm": 5.04,
-    "storyBeats": 20.4,
+    "someoneFalls": 0.3688,
+    "exchanges": 6.75,
+    "harm": 5.14,
+    "storyBeats": 21.9,
     "damage": {
-      "Yesk": 5.21,
-      "Maud": 4.68,
-      "Pell": 4,
-      "Dorrin": 3.1
+      "Yesk": 5.37,
+      "Maud": 4.58,
+      "Pell": 4.08,
+      "Dorrin": 3.05
     },
     "uses": {
-      "Strike deeper": 3.27,
+      "Follow-through": 5.58,
+      "Free Hand Through the Floor": 4.07,
+      "Strike deeper": 3.75,
       "Backstab": 3.04,
-      "Protect": 2.25
+      "Protect": 2.28,
+      "Free Blood Sign": 1.34,
+      "Big: Open the Door": 0.21,
+      "Big: Drag Them Through": 0.2,
+      "Free Pass Through": 0.16,
+      "Big: Fill the Room": 0.03
     }
   },
   {
     "party": "gatewrights",
     "scenario": "vessk",
     "runs": 4000,
-    "success": 0.5198,
+    "success": 0.5172,
     "margin": 0.0155,
     "outcomes": {
-      "won": 0.5198,
+      "won": 0.5172,
       "talked": 0,
-      "escaped": 0.469,
-      "wiped": 0.002,
-      "stalled": 0.0092
+      "escaped": 0.4798,
+      "wiped": 0.001,
+      "stalled": 0.002
     },
-    "someoneFalls": 0.422,
-    "exchanges": 6.12,
-    "harm": 5.91,
-    "storyBeats": 21.4,
+    "someoneFalls": 0.3685,
+    "exchanges": 5.74,
+    "harm": 5.5,
+    "storyBeats": 20.2,
     "damage": {
-      "Pell": 6.49,
-      "Yesk": 5.8,
-      "Maud": 3.67,
-      "Dorrin": 3.62
+      "Pell": 6.44,
+      "Yesk": 5.63,
+      "Maud": 3.84,
+      "Dorrin": 3.55
     },
     "uses": {
-      "Follow-through": 4.64,
+      "Follow-through": 4.42,
+      "Free Disarm": 3.46,
       "Backstab": 2.45,
       "Strike deeper": 2.38,
-      "Turns lost to control": 1.89,
-      "Hold the Lines": 1.65,
-      "Protect": 1.39,
-      "GM Shove": 1.14,
-      "GM Disarm": 0.15
+      "Turns lost to control": 1.43,
+      "Protect": 1.33,
+      "Hold the Lines": 1.31,
+      "GM Shove": 0.99,
+      "Free Grab and Run": 0.97,
+      "GM Pile On": 0.63,
+      "Held the goods": 0.21,
+      "Big: Make Off with It": 0.18,
+      "GM Disarm": 0.14,
+      "Goods lost": 0.02
     }
   },
   {
@@ -210,28 +242,486 @@
       "wiped": 0,
       "stalled": 0
     },
-    "someoneFalls": 0.085,
-    "exchanges": 4.64,
-    "harm": 2.35,
-    "storyBeats": 15.6,
+    "someoneFalls": 0.059,
+    "exchanges": 4.37,
+    "harm": 2.17,
+    "storyBeats": 14.9,
     "damage": {
-      "Hestrel": 6.93,
-      "Rook": 4.46,
+      "Hestrel": 7.22,
+      "Rook": 4.41,
       "Garrick": 3.65,
-      "Liss": 3.18
+      "Liss": 3.1
     },
     "uses": {
-      "Strike deeper": 3.39,
-      "Follow-through": 2.92,
-      "Guardian": 1.89,
-      "GM Shove": 1.51,
-      "Turns lost to control": 1.43,
-      "Protect": 0.4,
-      "GM Disarm": 0.3
+      "Strike deeper": 3.46,
+      "Follow-through": 2.82,
+      "Guardian": 1.82,
+      "Free Grab and Run": 1.54,
+      "Free Cheap Shot": 1.27,
+      "GM Pile On": 0.79,
+      "GM Disarm": 0.53,
+      "Protect": 0.37,
+      "GM Shove": 0.36,
+      "Turns lost to control": 0.35,
+      "Big: Blade at the Throat": 0.18,
+      "Big: Make Off with It": 0.04,
+      "Turns lost breaking free": 0.03,
+      "Hit the captive": 0,
+      "Held the goods": 0
     }
   },
   {
     "party": "long-table",
+    "scenario": "knight",
+    "runs": 4000,
+    "success": 0.9955,
+    "margin": 0.0021,
+    "outcomes": {
+      "won": 0.9955,
+      "talked": 0,
+      "escaped": 0,
+      "wiped": 0.0025,
+      "stalled": 0.002
+    },
+    "someoneFalls": 0.3167,
+    "exchanges": 5.81,
+    "harm": 3.94,
+    "storyBeats": 19.1,
+    "damage": {
+      "Hestrel": 6.01,
+      "Rook": 3.18,
+      "Garrick": 2.21,
+      "Liss": 1.5
+    },
+    "uses": {
+      "Strike deeper": 3.42,
+      "Follow-through": 3.4,
+      "Guardian": 3.1,
+      "Free Lock Blades": 2.2,
+      "Free Catch Hold": 1.2,
+      "Protect": 1.14,
+      "GM Disarm": 0.98,
+      "Turns lost to control": 0.61,
+      "Big: The Full Weight": 0.35,
+      "Big: Shut the Gate": 0.32,
+      "Turns lost opening the way": 0.11
+    }
+  },
+  {
+    "party": "long-table",
+    "scenario": "knights",
+    "runs": 4000,
+    "success": 0.8985,
+    "margin": 0.0094,
+    "outcomes": {
+      "won": 0.8985,
+      "talked": 0,
+      "escaped": 0,
+      "wiped": 0.0393,
+      "stalled": 0.0622
+    },
+    "someoneFalls": 0.4657,
+    "exchanges": 9.17,
+    "harm": 5.88,
+    "storyBeats": 30.2,
+    "damage": {
+      "Hestrel": 5.43,
+      "Rook": 3.9,
+      "Garrick": 2.81,
+      "Liss": 1.23
+    },
+    "uses": {
+      "Follow-through": 5.08,
+      "Free Lock Blades": 5.08,
+      "Strike deeper": 4.94,
+      "Guardian": 4.27,
+      "GM Disarm": 2.13,
+      "Protect": 1.84,
+      "Turns lost to control": 1.21,
+      "Big: The Full Weight": 0.47
+    }
+  },
+  {
+    "party": "long-table",
+    "scenario": "beasts",
+    "runs": 4000,
+    "success": 0.6022,
+    "margin": 0.0152,
+    "outcomes": {
+      "won": 0.6022,
+      "talked": 0,
+      "escaped": 0,
+      "wiped": 0.3975,
+      "stalled": 0.0003
+    },
+    "someoneFalls": 0.8752,
+    "exchanges": 5.8,
+    "harm": 9.33,
+    "storyBeats": 20.8,
+    "damage": {
+      "Hestrel": 6.35,
+      "Garrick": 3.6,
+      "Rook": 3,
+      "Liss": 1.9
+    },
+    "uses": {
+      "Follow-through": 4.16,
+      "Free Rake It Loose": 3.6,
+      "Guardian": 2.92,
+      "Strike deeper": 2.83,
+      "Protect": 1.81,
+      "Free Drag Down": 0.56,
+      "Big: Carry One Off": 0.54,
+      "Turns lost to control": 0.46,
+      "GM Terrifying Roar": 0.41,
+      "GM Rearing Charge": 0.41,
+      "Big: Cut One Out": 0.4,
+      "Turns lost breaking free": 0.24,
+      "Hit the captive": 0.01
+    }
+  },
+  {
+    "party": "long-table",
+    "scenario": "wraith",
+    "runs": 4000,
+    "success": 1,
+    "margin": 0,
+    "outcomes": {
+      "won": 1,
+      "talked": 0,
+      "escaped": 0,
+      "wiped": 0,
+      "stalled": 0
+    },
+    "someoneFalls": 0.179,
+    "exchanges": 5.61,
+    "harm": 3.78,
+    "storyBeats": 20.3,
+    "damage": {
+      "Hestrel": 6.79,
+      "Rook": 4.22,
+      "Liss": 2.89,
+      "Garrick": 2.62
+    },
+    "uses": {
+      "Strike deeper": 5.22,
+      "Follow-through": 4.6,
+      "Free Hand Through the Floor": 3.65,
+      "Guardian": 3.34,
+      "Protect": 1.35,
+      "Free Blood Sign": 0.74,
+      "Big: Open the Door": 0.31,
+      "Big: Drag Them Through": 0.28,
+      "Free Pass Through": 0.2,
+      "Big: Fill the Room": 0.04
+    }
+  },
+  {
+    "party": "long-table",
+    "scenario": "vessk",
+    "runs": 4000,
+    "success": 0.6498,
+    "margin": 0.0148,
+    "outcomes": {
+      "won": 0.6498,
+      "talked": 0,
+      "escaped": 0.3443,
+      "wiped": 0.0057,
+      "stalled": 0.0003
+    },
+    "someoneFalls": 0.1968,
+    "exchanges": 5.72,
+    "harm": 4.11,
+    "storyBeats": 20,
+    "damage": {
+      "Hestrel": 8.15,
+      "Garrick": 5.55,
+      "Rook": 5.54,
+      "Liss": 2.71
+    },
+    "uses": {
+      "Strike deeper": 5.31,
+      "Follow-through": 2.97,
+      "Guardian": 2.96,
+      "Free Grab and Run": 1.53,
+      "Free Disarm": 1.44,
+      "Hold the Lines": 1.14,
+      "Turns lost to control": 1.05,
+      "Protect": 0.72,
+      "GM Shove": 0.65,
+      "GM Pile On": 0.45,
+      "Big: Make Off with It": 0.21,
+      "GM Disarm": 0.15,
+      "Held the goods": 0.09,
+      "Goods lost": 0
+    }
+  },
+  {
+    "party": "four-candles",
+    "scenario": "bandits",
+    "runs": 4000,
+    "success": 1,
+    "margin": 0,
+    "outcomes": {
+      "won": 1,
+      "talked": 0,
+      "escaped": 0,
+      "wiped": 0,
+      "stalled": 0
+    },
+    "someoneFalls": 0.0335,
+    "exchanges": 4.46,
+    "harm": 1.55,
+    "storyBeats": 13.8,
+    "damage": {
+      "Ilse": 7.68,
+      "Ansel": 7.05,
+      "Oru": 2.51
+    },
+    "uses": {
+      "Follow-through": 3.46,
+      "Free Cheap Shot": 1.8,
+      "Strike deeper": 1.78,
+      "Free Grab and Run": 1.66,
+      "Healing": 1.1,
+      "GM Pile On": 0.71,
+      "GM Disarm": 0.49,
+      "Turns lost to control": 0.38,
+      "GM Shove": 0.38,
+      "Big: Blade at the Throat": 0.15,
+      "Turns lost breaking free": 0.08,
+      "Big: Make Off with It": 0.06,
+      "Bloom": 0.05,
+      "Hit the captive": 0.01,
+      "Held the goods": 0
+    }
+  },
+  {
+    "party": "four-candles",
+    "scenario": "knight",
+    "runs": 4000,
+    "success": 1,
+    "margin": 0,
+    "outcomes": {
+      "won": 1,
+      "talked": 0,
+      "escaped": 0,
+      "wiped": 0,
+      "stalled": 0
+    },
+    "someoneFalls": 0.057,
+    "exchanges": 4.26,
+    "harm": 1.88,
+    "storyBeats": 13.2,
+    "damage": {
+      "Ilse": 5.75,
+      "Ansel": 5.48,
+      "Oru": 0.96
+    },
+    "uses": {
+      "Follow-through": 3.39,
+      "Free Lock Blades": 2.17,
+      "Healing": 1.29,
+      "Free Catch Hold": 1.21,
+      "Strike deeper": 1.06,
+      "GM Disarm": 0.61,
+      "Turns lost to control": 0.44,
+      "Big: Shut the Gate": 0.29,
+      "Turns lost opening the way": 0.26,
+      "Big: The Full Weight": 0.24,
+      "Bloom": 0.08
+    }
+  },
+  {
+    "party": "four-candles",
+    "scenario": "knights",
+    "runs": 4000,
+    "success": 0.998,
+    "margin": 0.0014,
+    "outcomes": {
+      "won": 0.998,
+      "talked": 0,
+      "escaped": 0,
+      "wiped": 0.0018,
+      "stalled": 0.0003
+    },
+    "someoneFalls": 0.1955,
+    "exchanges": 5.73,
+    "harm": 2.79,
+    "storyBeats": 18.6,
+    "damage": {
+      "Ilse": 8.13,
+      "Ansel": 4.73,
+      "Oru": 1.18
+    },
+    "uses": {
+      "Follow-through": 4.67,
+      "Free Lock Blades": 4.67,
+      "Healing": 3.83,
+      "Strike deeper": 1.47,
+      "GM Disarm": 1.35,
+      "Turns lost to control": 0.77,
+      "Bloom": 0.67,
+      "Big: The Full Weight": 0.21
+    }
+  },
+  {
+    "party": "four-candles",
+    "scenario": "beasts",
+    "runs": 4000,
+    "success": 0.765,
+    "margin": 0.0131,
+    "outcomes": {
+      "won": 0.765,
+      "talked": 0,
+      "escaped": 0,
+      "wiped": 0.235,
+      "stalled": 0
+    },
+    "someoneFalls": 0.9002,
+    "exchanges": 5.46,
+    "harm": 7.78,
+    "storyBeats": 16.7,
+    "damage": {
+      "Ilse": 6.9,
+      "Ansel": 3.52,
+      "Oru": 2.23
+    },
+    "uses": {
+      "Healing": 4.68,
+      "Follow-through": 4.25,
+      "Free Rake It Loose": 3.78,
+      "Strike deeper": 1.14,
+      "Free Drag Down": 0.47,
+      "Bloom": 0.37,
+      "Turns lost to control": 0.35,
+      "Big: Cut One Out": 0.33,
+      "Big: Carry One Off": 0.32,
+      "Turns lost breaking free": 0.28,
+      "GM Rearing Charge": 0.23,
+      "GM Terrifying Roar": 0.22,
+      "Hit the captive": 0.02
+    }
+  },
+  {
+    "party": "four-candles",
+    "scenario": "wraith",
+    "runs": 4000,
+    "success": 1,
+    "margin": 0,
+    "outcomes": {
+      "won": 1,
+      "talked": 0,
+      "escaped": 0,
+      "wiped": 0,
+      "stalled": 0
+    },
+    "someoneFalls": 0.0403,
+    "exchanges": 4.27,
+    "harm": 1.59,
+    "storyBeats": 18.3,
+    "damage": {
+      "Ilse": 5.65,
+      "Ansel": 5.59,
+      "Oru": 1.91
+    },
+    "uses": {
+      "Follow-through": 3.79,
+      "Free Hand Through the Floor": 3.1,
+      "Unweave": 2.7,
+      "Strike deeper": 1.88,
+      "Healing": 1.35,
+      "Free Blood Sign": 0.59,
+      "Big: Open the Door": 0.3,
+      "Big: Drag Them Through": 0.23,
+      "Bloom": 0.11,
+      "Free Pass Through": 0.1,
+      "Big: Fill the Room": 0.03
+    }
+  },
+  {
+    "party": "four-candles",
+    "scenario": "vessk",
+    "runs": 4000,
+    "success": 0.405,
+    "margin": 0.0152,
+    "outcomes": {
+      "won": 0.405,
+      "talked": 0,
+      "escaped": 0.5938,
+      "wiped": 0.0013,
+      "stalled": 0
+    },
+    "someoneFalls": 0.156,
+    "exchanges": 5.62,
+    "harm": 4.26,
+    "storyBeats": 18.3,
+    "damage": {
+      "Ilse": 8.61,
+      "Ansel": 7.11,
+      "Oru": 2.39
+    },
+    "uses": {
+      "Follow-through": 3.51,
+      "Free Disarm": 2.44,
+      "Strike deeper": 2.42,
+      "Healing": 2.17,
+      "Turns lost to control": 1.73,
+      "Free Grab and Run": 1.07,
+      "Hold the Lines": 1.07,
+      "GM Shove": 0.58,
+      "Unweave": 0.33,
+      "GM Pile On": 0.3,
+      "GM Disarm": 0.14,
+      "Bloom": 0.11,
+      "Big: Make Off with It": 0.11,
+      "Held the goods": 0.03,
+      "Goods lost": 0
+    }
+  },
+  {
+    "party": "monks",
+    "scenario": "bandits",
+    "runs": 4000,
+    "success": 0.9992,
+    "margin": 0.0008,
+    "outcomes": {
+      "won": 0.9992,
+      "talked": 0,
+      "escaped": 0,
+      "wiped": 0.0005,
+      "stalled": 0.0003
+    },
+    "someoneFalls": 0.1757,
+    "exchanges": 3.21,
+    "harm": 1.74,
+    "storyBeats": 10.2,
+    "damage": {
+      "Sefa": 7.82,
+      "Bao": 4.18,
+      "Wren": 3.47,
+      "Corvane": 3.32
+    },
+    "uses": {
+      "Follow-through": 2.14,
+      "Free Grab and Run": 1.63,
+      "Strike deeper": 1.3,
+      "Backstab": 1.25,
+      "GM Pile On": 1.09,
+      "GM Shove": 0.67,
+      "Answering Palm": 0.55,
+      "Free Cheap Shot": 0.51,
+      "Turns lost to control": 0.23,
+      "GM Disarm": 0.15,
+      "Big: Blade at the Throat": 0.14,
+      "Big: Make Off with It": 0.1,
+      "Turns lost breaking free": 0.01,
+      "Hit the captive": 0,
+      "Goods lost": 0
+    }
+  },
+  {
+    "party": "monks",
     "scenario": "knight",
     "runs": 4000,
     "success": 0.9938,
@@ -240,546 +730,179 @@
       "won": 0.9938,
       "talked": 0,
       "escaped": 0,
-      "wiped": 0.0025,
-      "stalled": 0.0037
-    },
-    "someoneFalls": 0.351,
-    "exchanges": 6.29,
-    "harm": 4.06,
-    "storyBeats": 20,
-    "damage": {
-      "Hestrel": 5.85,
-      "Rook": 3.35,
-      "Garrick": 2.08,
-      "Liss": 1.59
-    },
-    "uses": {
-      "Follow-through": 3.54,
-      "Strike deeper": 3.49,
-      "Guardian": 3.11,
-      "GM Shove": 2.63,
-      "Turns lost to control": 2.12,
-      "Protect": 1.21,
-      "GM Disarm": 0.54
-    }
-  },
-  {
-    "party": "long-table",
-    "scenario": "knights",
-    "runs": 4000,
-    "success": 0.8785,
-    "margin": 0.0101,
-    "outcomes": {
-      "won": 0.8785,
-      "talked": 0,
-      "escaped": 0,
-      "wiped": 0.021,
-      "stalled": 0.1005
-    },
-    "someoneFalls": 0.4677,
-    "exchanges": 9.69,
-    "harm": 5.72,
-    "storyBeats": 30.6,
-    "damage": {
-      "Hestrel": 5.27,
-      "Rook": 4.12,
-      "Garrick": 2.58,
-      "Liss": 1.33
-    },
-    "uses": {
-      "Strike deeper": 5.24,
-      "Follow-through": 5.08,
-      "Guardian": 4.08,
-      "GM Shove": 3.97,
-      "Turns lost to control": 3.27,
-      "Protect": 1.74,
-      "GM Disarm": 1.08
-    }
-  },
-  {
-    "party": "long-table",
-    "scenario": "beasts",
-    "runs": 4000,
-    "success": 0.6245,
-    "margin": 0.015,
-    "outcomes": {
-      "won": 0.6245,
-      "talked": 0,
-      "escaped": 0,
-      "wiped": 0.373,
-      "stalled": 0.0025
-    },
-    "someoneFalls": 0.8785,
-    "exchanges": 6.48,
-    "harm": 9.23,
-    "storyBeats": 22.4,
-    "damage": {
-      "Hestrel": 6.41,
-      "Garrick": 3.63,
-      "Rook": 3.02,
-      "Liss": 1.78
-    },
-    "uses": {
-      "Follow-through": 4.41,
-      "Guardian": 3.28,
-      "Strike deeper": 3.11,
-      "Protect": 1.91,
-      "Turns lost to control": 1.87,
-      "GM Shove": 1.39,
-      "GM Terrifying Roar": 0.39,
-      "GM Rearing Charge": 0.35
-    }
-  },
-  {
-    "party": "long-table",
-    "scenario": "wraith",
-    "runs": 4000,
-    "success": 0.9998,
-    "margin": 0.0005,
-    "outcomes": {
-      "won": 0.9998,
-      "talked": 0,
-      "escaped": 0,
-      "wiped": 0.0003,
+      "wiped": 0.0063,
       "stalled": 0
     },
-    "someoneFalls": 0.1852,
+    "someoneFalls": 0.4335,
+    "exchanges": 3.24,
+    "harm": 3.35,
+    "storyBeats": 9.6,
+    "damage": {
+      "Sefa": 5.61,
+      "Corvane": 3,
+      "Bao": 2.81,
+      "Wren": 2.47
+    },
+    "uses": {
+      "Strike deeper": 1.9,
+      "Follow-through": 1.79,
+      "Backstab": 1.14,
+      "Free Catch Hold": 0.91,
+      "Free Lock Blades": 0.88,
+      "Answering Palm": 0.54,
+      "GM Disarm": 0.28,
+      "Big: Shut the Gate": 0.25,
+      "GM Challenge": 0.23,
+      "Turns lost to control": 0.17,
+      "Big: The Full Weight": 0.16
+    }
+  },
+  {
+    "party": "monks",
+    "scenario": "knights",
+    "runs": 4000,
+    "success": 0.9287,
+    "margin": 0.008,
+    "outcomes": {
+      "won": 0.9287,
+      "talked": 0,
+      "escaped": 0,
+      "wiped": 0.066,
+      "stalled": 0.0053
+    },
+    "someoneFalls": 0.7725,
     "exchanges": 5.43,
-    "harm": 3.71,
-    "storyBeats": 18.6,
-    "damage": {
-      "Hestrel": 6.64,
-      "Rook": 4.18,
-      "Liss": 2.84,
-      "Garrick": 2.53
-    },
-    "uses": {
-      "Strike deeper": 4.47,
-      "Guardian": 3.46,
-      "Protect": 1.29
-    }
-  },
-  {
-    "party": "long-table",
-    "scenario": "vessk",
-    "runs": 4000,
-    "success": 0.6328,
-    "margin": 0.0149,
-    "outcomes": {
-      "won": 0.6328,
-      "talked": 0,
-      "escaped": 0.348,
-      "wiped": 0.0152,
-      "stalled": 0.004
-    },
-    "someoneFalls": 0.2333,
-    "exchanges": 5.96,
-    "harm": 4.54,
-    "storyBeats": 20.7,
-    "damage": {
-      "Hestrel": 8.05,
-      "Rook": 5.52,
-      "Garrick": 5.42,
-      "Liss": 2.68
-    },
-    "uses": {
-      "Strike deeper": 5.21,
-      "Follow-through": 3.09,
-      "Guardian": 3.08,
-      "Turns lost to control": 1.63,
-      "Hold the Lines": 1.3,
-      "GM Shove": 0.74,
-      "Protect": 0.7,
-      "GM Disarm": 0.16
-    }
-  },
-  {
-    "party": "four-candles",
-    "scenario": "bandits",
-    "runs": 4000,
-    "success": 1,
-    "margin": 0,
-    "outcomes": {
-      "won": 1,
-      "talked": 0,
-      "escaped": 0,
-      "wiped": 0,
-      "stalled": 0
-    },
-    "someoneFalls": 0.0423,
-    "exchanges": 4.86,
-    "harm": 1.52,
-    "storyBeats": 14.7,
-    "damage": {
-      "Ilse": 8.56,
-      "Ansel": 6.13,
-      "Oru": 2.54
-    },
-    "uses": {
-      "Follow-through": 3.63,
-      "Turns lost to control": 1.64,
-      "Strike deeper": 1.62,
-      "GM Shove": 1.51,
-      "Healing": 1.33,
-      "GM Disarm": 0.26,
-      "Bloom": 0.12
-    }
-  },
-  {
-    "party": "four-candles",
-    "scenario": "knight",
-    "runs": 4000,
-    "success": 1,
-    "margin": 0,
-    "outcomes": {
-      "won": 1,
-      "talked": 0,
-      "escaped": 0,
-      "wiped": 0,
-      "stalled": 0
-    },
-    "someoneFalls": 0.0578,
-    "exchanges": 4.69,
-    "harm": 1.7,
-    "storyBeats": 14,
-    "damage": {
-      "Ilse": 6.21,
-      "Ansel": 4.99,
-      "Oru": 0.98
-    },
-    "uses": {
-      "Follow-through": 3.48,
-      "GM Shove": 1.82,
-      "Turns lost to control": 1.73,
-      "Healing": 1.52,
-      "Strike deeper": 1.02,
-      "GM Disarm": 0.36,
-      "Bloom": 0.14
-    }
-  },
-  {
-    "party": "four-candles",
-    "scenario": "knights",
-    "runs": 4000,
-    "success": 0.9992,
-    "margin": 0.0008,
-    "outcomes": {
-      "won": 0.9992,
-      "talked": 0,
-      "escaped": 0,
-      "wiped": 0.0008,
-      "stalled": 0
-    },
-    "someoneFalls": 0.1633,
-    "exchanges": 5.91,
-    "harm": 2.39,
-    "storyBeats": 18.3,
-    "damage": {
-      "Ilse": 8.41,
-      "Ansel": 4.55,
-      "Oru": 1.17
-    },
-    "uses": {
-      "Follow-through": 4.48,
-      "Healing": 3.64,
-      "Turns lost to control": 2.39,
-      "GM Shove": 2.27,
-      "Strike deeper": 1.66,
-      "Bloom": 0.67,
-      "GM Disarm": 0.65
-    }
-  },
-  {
-    "party": "four-candles",
-    "scenario": "beasts",
-    "runs": 4000,
-    "success": 0.8985,
-    "margin": 0.0094,
-    "outcomes": {
-      "won": 0.8985,
-      "talked": 0,
-      "escaped": 0,
-      "wiped": 0.1013,
-      "stalled": 0.0003
-    },
-    "someoneFalls": 0.7278,
-    "exchanges": 5.75,
-    "harm": 6.15,
-    "storyBeats": 17.7,
-    "damage": {
-      "Ilse": 7.76,
-      "Ansel": 3.12,
-      "Oru": 2.25
-    },
-    "uses": {
-      "Healing": 4.61,
-      "Follow-through": 4.47,
-      "Turns lost to control": 2.13,
-      "GM Shove": 1.32,
-      "Strike deeper": 1.12,
-      "Bloom": 0.53,
-      "GM Terrifying Roar": 0.22,
-      "GM Rearing Charge": 0.19
-    }
-  },
-  {
-    "party": "four-candles",
-    "scenario": "wraith",
-    "runs": 4000,
-    "success": 1,
-    "margin": 0,
-    "outcomes": {
-      "won": 1,
-      "talked": 0,
-      "escaped": 0,
-      "wiped": 0,
-      "stalled": 0
-    },
-    "someoneFalls": 0.0415,
-    "exchanges": 4.19,
-    "harm": 1.46,
-    "storyBeats": 16,
-    "damage": {
-      "Ansel": 5.55,
-      "Ilse": 5.24,
-      "Oru": 1.96
-    },
-    "uses": {
-      "Unweave": 2.46,
-      "Strike deeper": 1.71,
-      "Healing": 1.29,
-      "Bloom": 0.09
-    }
-  },
-  {
-    "party": "four-candles",
-    "scenario": "vessk",
-    "runs": 4000,
-    "success": 0.4125,
-    "margin": 0.0153,
-    "outcomes": {
-      "won": 0.4125,
-      "talked": 0,
-      "escaped": 0.5835,
-      "wiped": 0.004,
-      "stalled": 0
-    },
-    "someoneFalls": 0.1893,
-    "exchanges": 5.79,
-    "harm": 4.58,
-    "storyBeats": 18.7,
-    "damage": {
-      "Ilse": 8.76,
-      "Ansel": 6.95,
-      "Oru": 2.36
-    },
-    "uses": {
-      "Follow-through": 3.6,
-      "Strike deeper": 2.33,
-      "Healing": 2.27,
-      "Turns lost to control": 2.06,
-      "Hold the Lines": 1.14,
-      "GM Shove": 0.62,
-      "Unweave": 0.33,
-      "GM Disarm": 0.15,
-      "Bloom": 0.13
-    }
-  },
-  {
-    "party": "monks",
-    "scenario": "bandits",
-    "runs": 4000,
-    "success": 0.9988,
-    "margin": 0.0011,
-    "outcomes": {
-      "won": 0.9988,
-      "talked": 0,
-      "escaped": 0,
-      "wiped": 0.0008,
-      "stalled": 0.0005
-    },
-    "someoneFalls": 0.2355,
-    "exchanges": 3.48,
-    "harm": 2.17,
-    "storyBeats": 10.8,
-    "damage": {
-      "Sefa": 8.2,
-      "Bao": 4.41,
-      "Corvane": 3.27,
-      "Wren": 3.13
-    },
-    "uses": {
-      "Follow-through": 2.25,
-      "Strike deeper": 1.36,
-      "Backstab": 1.27,
-      "GM Shove": 1.06,
-      "Turns lost to control": 0.76,
-      "Answering Palm": 0.63,
-      "GM Disarm": 0.1
-    }
-  },
-  {
-    "party": "monks",
-    "scenario": "knight",
-    "runs": 4000,
-    "success": 0.9925,
-    "margin": 0.0027,
-    "outcomes": {
-      "won": 0.9925,
-      "talked": 0,
-      "escaped": 0,
-      "wiped": 0.0073,
-      "stalled": 0.0003
-    },
-    "someoneFalls": 0.4188,
-    "exchanges": 3.36,
-    "harm": 3.4,
-    "storyBeats": 9.8,
-    "damage": {
-      "Sefa": 5.78,
-      "Corvane": 3.04,
-      "Bao": 2.84,
-      "Wren": 2.23
-    },
-    "uses": {
-      "Strike deeper": 2.05,
-      "Follow-through": 1.87,
-      "Backstab": 1.17,
-      "GM Shove": 1.11,
-      "Answering Palm": 0.6,
-      "Turns lost to control": 0.59,
-      "GM Disarm": 0.2,
-      "GM Challenge": 0.17
-    }
-  },
-  {
-    "party": "monks",
-    "scenario": "knights",
-    "runs": 4000,
-    "success": 0.9445,
-    "margin": 0.0071,
-    "outcomes": {
-      "won": 0.9445,
-      "talked": 0,
-      "escaped": 0,
-      "wiped": 0.0495,
-      "stalled": 0.006
-    },
-    "someoneFalls": 0.7348,
-    "exchanges": 5.4,
-    "harm": 5.43,
-    "storyBeats": 15.4,
-    "damage": {
-      "Sefa": 6.3,
-      "Corvane": 3.7,
-      "Bao": 3.17,
-      "Wren": 2.3
-    },
-    "uses": {
-      "Strike deeper": 4.25,
-      "Follow-through": 2.73,
-      "Backstab": 1.4,
-      "GM Shove": 1.31,
-      "Turns lost to control": 0.73,
-      "Answering Palm": 0.72,
-      "GM Disarm": 0.45,
-      "GM Challenge": 0.39
-    }
-  },
-  {
-    "party": "monks",
-    "scenario": "beasts",
-    "runs": 4000,
-    "success": 0.8253,
-    "margin": 0.0118,
-    "outcomes": {
-      "won": 0.8253,
-      "talked": 0,
-      "escaped": 0,
-      "wiped": 0.1737,
-      "stalled": 0.001
-    },
-    "someoneFalls": 0.8605,
-    "exchanges": 4.19,
-    "harm": 7.06,
-    "storyBeats": 11.8,
-    "damage": {
-      "Sefa": 7.22,
-      "Bao": 4.27,
-      "Corvane": 2.53,
-      "Wren": 1.58
-    },
-    "uses": {
-      "Follow-through": 2.16,
-      "Strike deeper": 1.53,
-      "Backstab": 1,
-      "Answering Palm": 0.94,
-      "Turns lost to control": 0.34,
-      "GM Shove": 0.34,
-      "GM Terrifying Roar": 0.23,
-      "GM Rearing Charge": 0.08
-    }
-  },
-  {
-    "party": "monks",
-    "scenario": "wraith",
-    "runs": 4000,
-    "success": 0.999,
-    "margin": 0.001,
-    "outcomes": {
-      "won": 0.999,
-      "talked": 0,
-      "escaped": 0,
-      "wiped": 0.001,
-      "stalled": 0
-    },
-    "someoneFalls": 0.3277,
-    "exchanges": 4.02,
-    "harm": 3.25,
-    "storyBeats": 12.7,
-    "damage": {
-      "Sefa": 8.04,
-      "Bao": 3.95,
-      "Wren": 2.9,
-      "Corvane": 2.1
-    },
-    "uses": {
-      "Strike deeper": 3.37,
-      "Backstab": 1.54,
-      "Answering Palm": 0.69
-    }
-  },
-  {
-    "party": "monks",
-    "scenario": "vessk",
-    "runs": 4000,
-    "success": 0.775,
-    "margin": 0.0129,
-    "outcomes": {
-      "won": 0.775,
-      "talked": 0,
-      "escaped": 0.2223,
-      "wiped": 0.0027,
-      "stalled": 0
-    },
-    "someoneFalls": 0.4108,
-    "exchanges": 4.65,
-    "harm": 4.01,
+    "harm": 5.78,
     "storyBeats": 15.9,
     "damage": {
-      "Sefa": 10.09,
-      "Bao": 5.53,
-      "Wren": 4.04,
-      "Corvane": 3.97
+      "Sefa": 6.26,
+      "Corvane": 3.63,
+      "Bao": 3.18,
+      "Wren": 2.34
     },
     "uses": {
-      "Strike deeper": 3.46,
-      "Follow-through": 2.66,
-      "Backstab": 1.53,
-      "Turns lost to control": 1.13,
-      "GM Shove": 0.83,
-      "Answering Palm": 0.82,
-      "GM Disarm": 0.17
+      "Strike deeper": 4.13,
+      "Follow-through": 2.8,
+      "Free Lock Blades": 2.8,
+      "Backstab": 1.36,
+      "GM Disarm": 0.76,
+      "Answering Palm": 0.75,
+      "GM Challenge": 0.51,
+      "Turns lost to control": 0.29,
+      "Big: The Full Weight": 0.18
+    }
+  },
+  {
+    "party": "monks",
+    "scenario": "beasts",
+    "runs": 4000,
+    "success": 0.8455,
+    "margin": 0.0112,
+    "outcomes": {
+      "won": 0.8455,
+      "talked": 0,
+      "escaped": 0,
+      "wiped": 0.1535,
+      "stalled": 0.001
+    },
+    "someoneFalls": 0.8785,
+    "exchanges": 4.29,
+    "harm": 7.09,
+    "storyBeats": 11.9,
+    "damage": {
+      "Sefa": 7.25,
+      "Bao": 4.31,
+      "Corvane": 2.63,
+      "Wren": 1.57
+    },
+    "uses": {
+      "Follow-through": 1.62,
+      "Strike deeper": 1.53,
+      "Backstab": 1.02,
+      "Answering Palm": 0.98,
+      "Free Rake It Loose": 0.9,
+      "Free Drag Down": 0.72,
+      "GM Terrifying Roar": 0.29,
+      "Big: Carry One Off": 0.17,
+      "Turns lost to control": 0.15,
+      "GM Rearing Charge": 0.12,
+      "Big: Cut One Out": 0.03,
+      "Turns lost breaking free": 0.03,
+      "Hit the captive": 0.01
+    }
+  },
+  {
+    "party": "monks",
+    "scenario": "wraith",
+    "runs": 4000,
+    "success": 0.998,
+    "margin": 0.0014,
+    "outcomes": {
+      "won": 0.998,
+      "talked": 0,
+      "escaped": 0,
+      "wiped": 0.0015,
+      "stalled": 0.0005
+    },
+    "someoneFalls": 0.2853,
+    "exchanges": 3.91,
+    "harm": 2.98,
+    "storyBeats": 13.2,
+    "damage": {
+      "Sefa": 7.83,
+      "Bao": 3.74,
+      "Wren": 3.1,
+      "Corvane": 2.18
+    },
+    "uses": {
+      "Strike deeper": 3.83,
+      "Follow-through": 2.91,
+      "Free Hand Through the Floor": 2.12,
+      "Backstab": 1.52,
+      "Answering Palm": 0.61,
+      "Free Blood Sign": 0.6,
+      "Big: Open the Door": 0.29,
+      "Free Pass Through": 0.2,
+      "Big: Drag Them Through": 0.14,
+      "Big: Fill the Room": 0.02
+    }
+  },
+  {
+    "party": "monks",
+    "scenario": "vessk",
+    "runs": 4000,
+    "success": 0.8015,
+    "margin": 0.0124,
+    "outcomes": {
+      "won": 0.8015,
+      "talked": 0,
+      "escaped": 0.1963,
+      "wiped": 0.0022,
+      "stalled": 0
+    },
+    "someoneFalls": 0.399,
+    "exchanges": 4.55,
+    "harm": 3.85,
+    "storyBeats": 15.6,
+    "damage": {
+      "Sefa": 9.96,
+      "Bao": 5.45,
+      "Wren": 4.23,
+      "Corvane": 4.08
+    },
+    "uses": {
+      "Strike deeper": 3.45,
+      "Follow-through": 2.62,
+      "Backstab": 1.56,
+      "Free Grab and Run": 1.48,
+      "Free Disarm": 1.14,
+      "Turns lost to control": 0.84,
+      "GM Shove": 0.81,
+      "Answering Palm": 0.79,
+      "GM Pile On": 0.41,
+      "GM Disarm": 0.17,
+      "Big: Make Off with It": 0.08,
+      "Goods lost": 0
     }
   }
 ]

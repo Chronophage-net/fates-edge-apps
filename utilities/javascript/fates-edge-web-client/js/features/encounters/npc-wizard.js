@@ -207,10 +207,10 @@ function renderStep(id) {
                 <button type="button" class="btn btn-ghost" data-wiz="remove" aria-label="${esc(L('removeAbility', 'Remove ability'))}">✕</button></div>`).join('')}
             <button type="button" class="btn btn-secondary" data-wiz="add" data-list="specials">${esc(L('addSpecial', '+ Special ability'))}</button>
             <h3 class="npc-sub">${esc(L('sbMoves', 'Story Beat moves'))}</h3>
-            <p class="enc-muted">${esc(L('sbMovesHint', 'The creature’s personality in mechanical form: write moves only this thing would make. Two to {{value0}}; 1 SB is a jab, 2 turns the scene, 3 changes the situation.', { value0: maxMoves(tl) }))} ${esc(signatureOk ? L('signatureOpen', 'One Signature move may cost 4 or 5.') : L('signatureLocked', 'Signature moves (4–5 SB) open at TL 5.'))}</p>
+            <p class="enc-muted">${esc(L('sbMovesHint', 'The creature’s personality in mechanical form: write moves only this thing would make. Two to {{value0}}; 1 SB is a jab, 2 turns the scene, 3 changes the situation.', { value0: maxMoves(tl) }))} ${esc(signatureOk ? L('signatureOpen', 'One Signature move, once per scene, costs 4 or 5. A Follow-through is free.') : L('signatureLocked', 'One Signature move, once per scene, costs 3 below TL 5. A Follow-through is free.'))}</p>
             <datalist id="npc-move-tags">${FUNCTION_TAGS.map(t => `<option value="${t}">`).join('')}</datalist>
             ${(d.sb_spends || []).map((m, i) => `<div class="npc-row npc-move" data-list="sb_spends" data-index="${i}">
-                ${field(esc(L('cost', 'Cost')), `<select data-item="cost">${[1, 2, 3, 4, 5].map(c => `<option value="${c}" ${Number(m.cost) === c ? 'selected' : ''} ${c >= 4 && !signatureOk ? 'disabled' : ''}>${c} SB${c >= 4 ? ` · ${esc(L('signature', 'Signature'))}` : ''}</option>`).join('')}</select>`)}
+                ${field(esc(L('cost', 'Cost')), `<select data-item="cost"><option value="0" ${m.follow_through ? 'selected' : ''}>${esc(L('followThrough', 'Free · Follow-through'))}</option>${['1', '2', '3', ...(signatureOk ? ['4', '5'] : ['3s'])].map(c => `<option value="${c}" ${!m.follow_through && c === (m.signature && Number(m.cost) === 3 && !signatureOk ? '3s' : String(m.cost)) ? 'selected' : ''}>${parseInt(c, 10)} SB${c === '3s' || Number(c) >= 4 ? ` · ${esc(L('signature', 'Signature'))}` : ''}</option>`).join('')}</select>`)}
                 ${field(esc(L('tag', 'Tag')), `<input type="text" data-item="tag" list="npc-move-tags" value="${esc(m.tag || '')}" placeholder="TACTICS">`)}
                 ${field(esc(L('name', 'Name')), `<input type="text" data-item="name" value="${esc(m.name)}">`)}
                 ${field(esc(L('effect', 'Effect')), `<textarea data-item="effect" rows="2">${esc(m.effect)}</textarea>`)}
@@ -241,7 +241,7 @@ function renderReview() {
             ${record.summary ? `<p><em>${esc(record.summary)}</em></p>` : ''}
             <dl class="npc-band">${lines.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(String(v))}</dd>`).join('')}</dl>
             ${record.specials.length ? `<h4>${esc(L('special', 'Special'))}</h4><ul>${record.specials.map(s => `<li><strong>${esc(s.name)}</strong>${s.text ? ` — ${esc(s.text)}` : ''}</li>`).join('')}</ul>` : ''}
-            ${record.sb_spends.length ? `<h4>${esc(L('sbMovesShort', 'SB moves'))}</h4><ul>${record.sb_spends.map(m => `<li><strong>${m.cost} SB${m.signature ? ` · ${esc(L('signature', 'Signature'))}` : ''}</strong> ${esc(m.name)}${m.effect ? ` — ${esc(m.effect)}` : ''}</li>`).join('')}</ul>` : ''}
+            ${record.sb_spends.length ? `<h4>${esc(L('sbMovesShort', 'SB moves'))}</h4><ul>${record.sb_spends.map(m => `<li><strong>${m.follow_through ? esc(L('followThrough', 'Free · Follow-through')) : `${m.cost} SB`}${m.signature ? ` · ${esc(L('signature', 'Signature'))}` : ''}</strong> ${esc(m.name)}${m.effect ? ` — ${esc(m.effect)}` : ''}</li>`).join('')}</ul>` : ''}
         </article>
         ${encounters.length ? field(esc(L('alsoAdd', 'Also add to an encounter')), `<select data-field="_encounter"><option value="">${esc(L('bestiaryOnly', 'Bestiary only'))}</option>${encounters.map(e => `<option value="${esc(e.id)}" ${String(e.id) === String(d._encounter || '') ? 'selected' : ''}>${esc(e.title || L('untitledEncounter', 'Untitled encounter'))}</option>`).join('')}</select>`, esc(L('alsoAddHint', 'Draft encounters only; a running encounter takes new creatures in its tracker.'))) : ''}
         <p class="enc-muted">${esc(open.editing ? L('saveReplaces', 'Saving replaces this creature in your bestiary. Encounters that already use it keep their copy.') : L('saveJoins', 'Saved creatures join the shared bestiary under “Your creatures”, for the encounter builder, the editor, the tracker and adventures.'))}</p>`;
@@ -257,8 +257,8 @@ function onInput(event) {
         const row = target.closest('[data-list]');
         const item = d[row.dataset.list]?.[Number(row.dataset.index)];
         if (!item) return;
-        item[target.dataset.item] = target.dataset.item === 'cost' ? Number(target.value) : target.value;
-        if (target.dataset.item === 'cost') item.signature = Number(target.value) >= 4;
+        item[target.dataset.item] = target.dataset.item === 'cost' ? parseInt(target.value, 10) : target.value; // '3s' is a 3 SB Signature
+        if (target.dataset.item === 'cost') { item.signature = target.value === '3s' || item.cost >= 4; item.follow_through = item.cost === 0; }
         open.dirty = true;
         if (event.type === 'change') refreshChecks();
         return;
@@ -273,7 +273,7 @@ function onInput(event) {
         if (Number(d.fatigue) === before.fatigue) d.fatigue = after.fatigue;
         d.tl = tl;
         if (tl === 10) d.puzzle = true;
-        for (const m of d.sb_spends) if (Number(m.cost) >= 4 && tl < 5) { m.cost = 3; m.signature = false; }
+        for (const m of d.sb_spends) if (Number(m.cost) >= 4 && tl < 5) { m.cost = 3; m.signature = true; }
         render();
         return;
     }

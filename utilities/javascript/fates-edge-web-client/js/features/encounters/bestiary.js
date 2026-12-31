@@ -15,6 +15,7 @@
  */
 
 import { commonWant } from './common-wants.js';
+import { moveLabel } from './npc-rules.js';
 import { loadBestiary, SOURCE_LABELS } from './bestiary-registry.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState } from '@core/state.js';
@@ -239,7 +240,7 @@ function formatSBMove(move) {
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
                 <strong style="color:var(--red);">${escHtml(name)}</strong>
                 <button class="btn btn-xs btn-danger sb-spend-btn" data-cost="${cost}" data-label="${escHtml(name)}" title="Spend ${cost} SB">
-                    ${cost} SB
+                    ${moveLabel(move, cost)}
                 </button>
             </div>
             <div style="color:var(--text2);margin-top:0.2rem;">${escHtml(effect)}</div>

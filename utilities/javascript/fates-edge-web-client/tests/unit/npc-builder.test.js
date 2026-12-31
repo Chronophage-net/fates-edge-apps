@@ -4,7 +4,7 @@ import { describe, it, assert, assertEqual, assertTrue, assertFalse, assertDeepE
 import { mergeBestiary, srdCreatures, usingSrdFallback, adventureCreatures, packCreatures, customCreatures, saveCustomCreature, deleteCustomCreature, findByKey } from '../../js/features/encounters/bestiary-registry.js';
 import { SRD_BESTIARY } from '../../js/features/encounters/srd-bestiary.js';
 import {
-    validateCreature, creatureFromDraft, draftFromCreature, bandDefaults, resilienceLabel,
+    validateCreature, moveLabel, creatureFromDraft, draftFromCreature, bandDefaults, resilienceLabel,
     tlForCardRank, npcDraftFromHeartsCard, TL_BANDS, rosterToAdversaries, rosterReading, adversaryFromCreature,
 } from '../../js/features/encounters/npc-rules.js';
 import { addToRoster, changeCount, emptyBuilder, renderBuilderList, renderRoster, bestiarySourceLine } from '../../js/features/encounters/builder.js';
@@ -89,10 +89,27 @@ describe('SRD bestiary', () => {
     it('gives the beasts their SRD moves', () => {
         const bear = srdCreatures().find(e => e.name === 'Dire Bear');
         assertEqual(adversaryTrack(bear).resilienceMax, 8);
-        assertDeepEqual(bear.sb_spends.map(m => [m.name.replace(/^\[\w+\] /, ''), m.cost]), [['Claw', 1], ['Rearing Charge', 2], ['Terrifying Roar', 2], ['Maul', 3], ['Shove', 1]]);
+        assertDeepEqual(bear.sb_spends.map(m => [m.name.replace(/^\[\w+\] /, ''), m.cost]), [['Claw', 1], ['Rearing Charge', 2], ['Terrifying Roar', 2], ['Maul', 3], ['Rake It Loose', 0], ['Carry One Off', 3]]);
         const wolf = srdCreatures().find(e => e.name === 'Wolf');
         assertTrue(wolf.specials[0].text.length > 0);
         assertTrue(wolf.sb_spends.some(m => /Drag Down/.test(m.name)));
+    });
+    it('gives every template a Follow-through or a common move, and one Signature', () => {
+        for (const e of srdCreatures().filter(c => c.tl)) {
+            assertTrue(e.sb_spends.some(m => m.follow_through || /Shove|Disarm/.test(m.name)), `${e.name} has nothing to follow through with`);
+            const big = e.sb_spends.filter(m => m.signature);
+            assertEqual(big.length, 1, `${e.name} has one Signature`);
+            assertTrue(e.tl < 5 ? big[0].cost === 3 : big[0].cost >= 4, `${e.name} Signature price`);
+            assertDeepEqual(validateCreature(draftFromCreature(e)).warnings.filter(w => /Signature|moves is a lot/.test(w)), [], e.name);
+        }
+    });
+    it('keeps a Follow-through free through the wizard and on its button', () => {
+        const wolf = srdCreatures().find(e => e.name === 'Wolf');
+        const again = creatureFromDraft(draftFromCreature(wolf), { now: 1, id: 'w' });
+        const drag = again.sb_spends.find(m => m.name === 'Drag Down');
+        assertEqual(drag.cost, 0);
+        assertTrue(drag.follow_through);
+        assertEqual(moveLabel(drag), 'Free');
     });
 });
 

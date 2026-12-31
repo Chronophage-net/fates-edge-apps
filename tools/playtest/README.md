@@ -282,7 +282,7 @@ Talents that exist only in the Player's Guide have no page in the app, so `check
 They compare builds and rules. They don't predict a table. Both sides play simple, steady tactics, and players will do better by being clever.
 
 - "Won" is by force. "Foe got away" is Vessk's ferry breaking loose. "Stalled" is 14 exchanges without an end.
-- The GM spends Story Beats as they come, sometimes on a Shove, Disarm or named move, and pays the printed price.
+- The GM spends Story Beats as they come, sometimes on a Shove, Disarm or named move, and pays the printed price. Each foe uses its own Follow-through and buys its Signature at most once. `gm.save` makes the GM hold Story Beats for the Signature, and `signatures: false` brings back the old free Shove or Disarm. The starters from *Follow-throughs by kind* are not simulated.
 - With `--talk`, the best speaker spends every turn on one offer that covers the whole group, while the others keep fighting. The timer is 4, 6 or 8 by the highest TL.
 - Not modeled: range bands and cover as positions, Setup, Assist, Aim by anyone but a Called Shot archer, psionics and most Patron Rites in a fight, witchcraft beyond the snare, Turn the Thread, Embodied Witchcraft and three Order techniques, mounted charges and the grid rules.
 

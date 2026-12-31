@@ -1224,7 +1224,7 @@ test('Dirty Fighting pays for grit and sword and reduces the defense pool by one
 
 test('A warned bow user can give up a shot to Defend or break the lane', () => {
   for (const cover of [false, true]) {
-    const f = new Fight(muster(load('parties','gatewrights')), load('scenarios','lance-road'), { storyBeats: 3, cover });
+    const f = new Fight(muster(load('parties','gatewrights')), load('scenarios','lance-road'), { storyBeats: 3, cover, signatures: false });
     f.exchange = 1;
     f.gmSpends();
     f.exchange++;
@@ -1246,4 +1246,25 @@ test('Bandits cannot buy courage twice or use Pile On with only one fighter', ()
   assert.equal(f.standing[0].steeled, true);
   f.o.gm.control = 0;
   assert.equal(f.specialMove(f.standing), false);
+});
+
+test('A foe follows through its own way, and its Signature is bought once', () => {
+  const tally = (scenario, o = {}) => {
+    const t = {};
+    for (let i = 1; i <= 60; i++) {
+      seed(i);
+      for (const [k, v] of Object.entries(new Fight(muster(load('parties', 'first-company')), load('scenarios', scenario), o).run().uses)) {
+        t[k] = (t[k] || 0) + v;
+        if (k.startsWith('Big: ')) assert.equal(v, 1, `${k} once per scene`);
+      }
+    }
+    return t;
+  };
+  const wraith = tally('wraith', { gm: { save: true } });
+  assert.ok(wraith['Free Hand Through the Floor'] > 0);
+  assert.equal(wraith['Free Shove'], undefined);
+  assert.equal(wraith['Big: Drag Them Through'], 60);
+  const beasts = tally('beasts', { gm: { save: true } });
+  assert.ok(beasts['Free Drag Down'] > 0 && beasts['Free Rake It Loose'] > 0);
+  assert.equal(tally('beasts', { signatures: false })['Free Rake It Loose'], undefined);
 });

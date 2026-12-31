@@ -47,6 +47,8 @@ export const SRD_BESTIARY = Object.freeze([
             { cost: 1, name: 'Club', effect: 'One target within Near, Harm 1.' },
             { cost: 2, name: 'Pile On', effect: 'Needs two Bandits near the target. One hit, Harm 2.' },
             { cost: 1, name: 'Shove', effect: 'The target rolls Body + Athletics, DV 3. Miss: pushed one band or knocked Prone, GM’s choice. Partial: pushed one band, still standing.' },
+            { cost: 0, follow_through: true, name: 'Grab and Run', effect: 'A pack, a purse or a quiver is in the Bandit’s hands. If the Bandit gets away, so does it. Answer: Body + Athletics. Partial: half of it spills at the character’s feet.' },
+            { cost: 3, signature: true, name: '[TIMER] Make Off with It', effect: 'Once per scene. The mule, the wagon or the chest is moving, with a Bandit at its head. Start Gone [4] and tick it at the end of each exchange. Once per exchange a character may spend an Action to hold it back, DV 3: a Success clears 1 segment and stops the tick, and a Partial stops the tick. When it fills, the goods are gone, and the Bandits have no reason to stay.' },
         ],
     },
     {
@@ -69,10 +71,11 @@ export const SRD_BESTIARY = Object.freeze([
         ],
         sb_spends: [
             { cost: 1, name: 'Spear', effect: 'One target within Near, Harm 2.' },
-            { cost: 1, name: 'Shove', effect: 'The target rolls Body + Athletics, DV 3. Miss: pushed one band or knocked Prone, GM’s choice. Partial: pushed one band, still standing.' },
             { cost: 1, name: 'Grapple', effect: 'The target rolls Body + Athletics, DV 3. Miss: Grappled, −1 die and can’t move apart until an action breaks it (DV 3). Partial: Grappled until the end of their next turn.' },
             { cost: 1, name: 'Hold the Line', effect: 'Until the next exchange, moving past the Guard needs Body + Athletics, DV 3. Partial: you get by and mark 1 Fatigue. Miss: you stop beside it.' },
             { cost: 1, name: '[TIMER] Raise the Alarm', effect: 'Tick Guards Incoming [4]. When it fills, two more Guards arrive.' },
+            { cost: 0, follow_through: true, name: 'Catch Hold', effect: 'A fist in the collar. The character is Grappled until they break it with an action, DV 3, or the Guard goes down. Answer: Body + Athletics. Partial: only until the end of their next turn.' },
+            { cost: 3, signature: true, name: '[ENVIRONMENT] Shut the Gate', effect: 'Once per scene. A gate, a door or a row of shields closes, with one character on the wrong side of it. They dive through on Body + Athletics, DV 3. Partial: they make it and mark 1 Fatigue. Miss: they are cut off, and nobody can Protect them, until someone spends an action to open the way, DV 3, or has the key.' },
         ],
     },
     {
@@ -97,6 +100,8 @@ export const SRD_BESTIARY = Object.freeze([
             { cost: 1, name: 'Knife', effect: 'One target within Near, Harm 1.' },
             { cost: 2, name: '[CURSE] Ritual Chant', effect: 'Once per exchange. Needs three Cultists able to speak. One target within Near takes Harm 2 that ignores mundane armor. Defend applies, and Unweave can counter it at DV 3.' },
             { cost: 1, name: 'Martyr', effect: 'When a hit lands on an ally within Near, the Cultist takes it instead.' },
+            { cost: 0, follow_through: true, name: 'Blood Sign', effect: 'A wet thumb marks the character’s forehead. Ritual Chant costs 1 SB against them until they spend a Move to wipe it off. Answer: Body + Melee. Partial: it dries and flakes away at the end of the exchange.' },
+            { cost: 3, signature: true, name: '[REINFORCEMENT] Open the Door', effect: 'Once per scene. One Cultist gives up their life, gladly. Something looks in through them. Everyone within Near who isn’t sworn to it rolls Spirit + Endurance, DV 3, as one area test. A Partial marks 1 Fatigue. A Miss leaves them Shaken. Then a Lesser Spirit steps out of the body.' },
         ],
     },
     {
@@ -119,10 +124,12 @@ export const SRD_BESTIARY = Object.freeze([
         ],
         sb_spends: [
             { cost: 2, name: 'Longsword', effect: 'One target within Near, Harm 3.' },
-            { cost: 1, name: 'Shove', effect: 'The target rolls Body + Athletics, DV 3. Miss: pushed one band or knocked Prone, GM’s choice. Partial: pushed one band, still standing.' },
             { cost: 2, name: 'Disarm', effect: 'A weapon user rolls Body + Melee or Wits + Ranged, DV 3. Miss: the weapon lands one band away. Partial: it falls at their feet.' },
             { cost: 2, name: 'Challenge', effect: 'Once per scene. The target rolls Spirit + Endurance, DV 4. Miss: their next action must be against the Knight. Partial: it is one Position step worse if it isn’t.' },
             { cost: 3, name: 'Lance Charge', effect: 'Mounted only. Name a target the Knight can reach from Far. Next exchange, threaten Harm 4 if the path is still open. Pay only on the warning.' },
+            { cost: 0, follow_through: true, name: 'Lock Blades', effect: 'On foot. Hilt against hilt, close enough to talk. The character’s next action must be against the Knight. Answer: Body + Melee. Partial: it is one Position step worse if it isn’t.' },
+            { cost: 0, follow_through: true, name: 'Ride Down', effect: 'In the saddle. The horse goes through them and leaves them Prone, and the Knight ends up to one band beyond. Answer: Body + Athletics. Partial: they are thrown aside one band, still standing.' },
+            { cost: 4, signature: true, name: 'The Full Weight', effect: 'Once per scene. Mounted: the Knight rides through one band and out the other side. Everyone in the way rolls Body + Athletics, DV 3, as one area test. A Partial takes Harm 1. A Miss takes Harm 3 and is Prone. Set spears, a ditch or a wall across the path spoils it. On foot: the Knight drives one character backward through whatever is behind them, Harm 3. Use the normal defense procedure. If any Harm lands, they and one character behind them each go Prone unless they answer it, Body + Athletics, DV 3.' },
         ],
     },
     {
@@ -146,8 +153,9 @@ export const SRD_BESTIARY = Object.freeze([
             { cost: 2, name: 'Sword', effect: 'One target within Near, Harm 3.' },
             { cost: 1, name: '[TACTICS] Dirty Fighting', effect: 'The target’s next defense or answer roll this scene is at −1 die.' },
             { cost: 2, name: 'Disarm', effect: 'A weapon user rolls Body + Melee or Wits + Ranged, DV 3. Miss: the weapon lands one band away. Partial: it falls at their feet.' },
-            { cost: 1, name: 'Shove', effect: 'The target rolls Body + Athletics, DV 3. Miss: pushed one band or knocked Prone, GM’s choice. Partial: pushed one band, still standing.' },
             { cost: 1, name: 'Rally', effect: 'Once per scene. One Bandit within Near regains 2 Resilience, up to its full 3, or one who fled this scene returns with 2.' },
+            { cost: 0, follow_through: true, name: 'Cheap Shot', effect: 'A knee, a pommel, a fistful of grit. The character’s next roll is at −1 die. Answer: Body + Endurance. Partial: it is one Position step worse instead.' },
+            { cost: 4, signature: true, name: '[BARGAIN] Blade at the Throat', effect: 'Once per scene. The leader seizes one character within Near and says what he wants. Answer: Body + Athletics, DV 3. Partial: they are Grappled until the end of their next turn. Miss: he holds them, and any attack on him that isn’t a Success deals Harm 2 to them instead. It ends when they break free with an action, DV 3, when he loses Resilience, or when someone meets his price.' },
         ],
     },
     {
@@ -172,6 +180,8 @@ export const SRD_BESTIARY = Object.freeze([
             { cost: 1, name: 'Touch', effect: 'One target within Near, Harm 1.' },
             { cost: 1, name: 'Slip Through', effect: 'It passes any gap or obstacle to a spot within Near and provokes nothing.' },
             { cost: 1, name: '[ENVIRONMENT] Snuff', effect: 'One light goes out. Until the end of the next exchange, sight-based rolls in that space are one Position step worse.' },
+            { cost: 0, follow_through: true, name: 'Pass Through', effect: 'It goes in at the chest and out between the shoulders, and ends anywhere within Near. The character marks 1 Fatigue. Answer: Spirit + Endurance. Partial: it passes, and leaves only a chill.' },
+            { cost: 3, signature: true, name: '[ENVIRONMENT] Fill the Room', effect: 'Once per scene. Until the end of the next exchange the whole room is made of it: dark, smoke or sparks. Sight-based rolls are one Position step worse, and it can touch anyone in the room from any wall, floor or flame. Daylight, or a door thrown wide, ends it.' },
         ],
     },
     {
@@ -196,6 +206,8 @@ export const SRD_BESTIARY = Object.freeze([
             { cost: 2, name: 'Strike', effect: 'One target within Near, Harm 3.' },
             { cost: 1, name: 'Interpose', effect: 'When a hit lands on something it guards within Near, the Guardian takes it instead.' },
             { cost: 3, name: '[STONE] Tremor', effect: 'Everyone within Near rolls Body + Athletics, DV 3, as one area test. Partial costs their next Move. Miss leaves them Prone.' },
+            { cost: 0, follow_through: true, name: 'Set in Stone', effect: 'The floor closes over one foot. The character can’t leave their band until an action frees them, DV 3. Answer: Body + Athletics. Partial: they pull free and lose their next Move.' },
+            { cost: 4, signature: true, name: '[STONE] Bring It Down', effect: 'Once per scene. Dust falls from one band’s ceiling, or stones slide on the slope above it. At the same point next exchange it comes down. Everyone still there rolls Body + Athletics, DV 3, as one area test. A Partial takes Harm 1. A Miss takes Harm 3. Whatever way out lay through that band is closed.' },
         ],
     },
     {
@@ -220,6 +232,8 @@ export const SRD_BESTIARY = Object.freeze([
             { cost: 2, name: 'Strike', effect: 'One target within Near, Harm 3.' },
             { cost: 3, name: '[FIRE] Burst', effect: 'Everyone within Close rolls Body + Athletics, DV 3, as one area test. Partial takes Harm 1. Miss takes Harm 2.' },
             { cost: 1, name: '[TIMER] Kindle', effect: 'Something nearby catches. Start or tick a Fire [4] Threat Timer.' },
+            { cost: 0, follow_through: true, name: 'Catch Fire', effect: 'Their clothes are burning. The character marks 1 Fatigue at the end of each exchange until they or a friend spend a Move to beat it out. Answer: Body + Athletics. Partial: they mark 1 Fatigue, and it goes out.' },
+            { cost: 4, signature: true, name: '[FIRE] Everything Burns', effect: 'Once per scene. Every flame within Far stands up at once, and one band is on fire until something puts it out. Everyone in it rolls Body + Athletics, DV 3, as one area test. A Partial takes Harm 1. A Miss takes Harm 2. Anyone who starts a turn there or crosses it marks 1 Fatigue.' },
         ],
     },
     {
@@ -238,10 +252,12 @@ export const SRD_BESTIARY = Object.freeze([
         gear: 'Incorporeal: takes half physical Harm.',
         specials: [],
         sb_spends: [
-            { cost: 1, name: 'Cold Touch', effect: 'One target within Close, Harm 2.' },
+            { cost: 1, name: 'Cold Touch', effect: 'One target within Near, Harm 2. The hand comes through any wall, floor, door or shield. A shield doesn’t help against it.' },
             { cost: 2, name: '[HAUNT] Grave Chill', effect: 'Once per scene. Everyone within Near rolls Spirit + Endurance, DV 3, as one area test. Partial marks 1 Fatigue. Miss leaves them Shaken: −1 die on their next action.' },
-            { cost: 1, name: 'Fade', effect: 'The Wraith becomes Hidden until it next acts.' },
+            { cost: 1, name: 'Fade', effect: 'The Wraith sinks into the nearest wall or floor and is Hidden until it next acts.' },
             { cost: 1, name: '[HAUNT] Life Drain', effect: 'After a touch hit, the target marks 1 Fatigue and the wraith clears 1 Fatigue. Resolve the attack separately.' },
+            { cost: 0, follow_through: true, name: 'Hand Through the Floor', effect: 'Cold fingers close around an ankle, from below. The character is Grappled by something they can’t grip, and strength won’t break it: use Spirit + Endurance. It also lets go when the Wraith loses Resilience. Answer: Spirit + Endurance. Partial: only until the end of their next turn.' },
+            { cost: 4, signature: true, name: '[HAUNT] Drag Them Through', effect: 'Once per scene. The Wraith takes hold of one character and pulls them through the nearest wall or floor. Answer: Spirit + Endurance, DV 3. Partial: they stay, Grappled until the end of their next turn. Miss: they are on the other side of it, alone with the Wraith. Nobody can Protect them, and only they can strike it, until a friend finds the way around with an action or the next exchange ends. Price it at 3 SB for a TL 4 Wraith.' },
         ],
     },
     {
@@ -261,7 +277,8 @@ export const SRD_BESTIARY = Object.freeze([
             { name: 'Pack Tactics', text: 'While two or more wolves are within Close of the same character, that character acts one Position step worse on any test to move away from them or past them.' },
         ],
         sb_spends: [
-            { cost: 1, name: '[TACTICS] Drag Down', effect: 'After a wolf’s bite hits, another wolf within Close takes the target’s footing. The target goes prone unless they answer it (Body + Athletics, DV 3). Standing uses their Move.' },
+            { cost: 0, follow_through: true, name: 'Drag Down', effect: 'Needs a second wolf within Close of the character. It takes their footing, and they go Prone. Answer: Body + Athletics. Partial: they stay up and lose their next Move.' },
+            { cost: 3, signature: true, name: '[TACTICS] Cut One Out', effect: 'Once per scene. Needs three wolves. The pack comes between one character and everybody else, and drives them one band away. Answer: Body + Athletics, DV 3. Partial: they are driven off, but a friend is still beside them. Miss: they are alone. Nobody can Protect them until a friend spends a Move to reach them. Fire or a great noise breaks the ring.' },
         ],
     },
     {
@@ -283,7 +300,8 @@ export const SRD_BESTIARY = Object.freeze([
             { cost: 2, name: 'Rearing Charge', effect: 'The bear crosses from Near to Close and drops its weight on one target: Harm 3, and the impact takes their footing. They go prone unless they answer it (Body + Athletics, DV 3). Standing uses their Move.' },
             { cost: 2, name: '[OMEN] Terrifying Roar', effect: 'Everyone within Near rolls Spirit + Endurance against DV 3, as one area test. Success shrugs it off, Partial marks 1 Fatigue, and Miss leaves the character Shaken on the Fear Track. No Harm.' },
             { cost: 3, name: 'Maul', effect: 'Name one character within Close who is prone or took Harm from the bear this exchange. The bear bears down on them: Harm 4. Use the normal defense procedure; Protect applies.' },
-            { cost: 1, name: 'Shove', effect: 'The target rolls Body + Athletics, DV 3. Miss: pushed one band or knocked Prone, GM’s choice. Partial: pushed one band, still standing.' },
+            { cost: 0, follow_through: true, name: 'Rake It Loose', effect: 'Claws take a shield off its strap or tear a plate away. The shield is gone, or their armor counts one Step lower, until someone spends an action to fix it. Answer: Body + Melee. Partial: it hangs on until the end of the next exchange. It does nothing to someone without either.' },
+            { cost: 3, signature: true, name: 'Carry One Off', effect: 'Once per scene. The jaws close on a character who is Prone or has any Harm, and the bear goes, dragging them one band toward the trees. Answer: Body + Athletics, DV 3. Partial: they tear free where they are, Prone. Miss: they are Grappled in its jaws, nobody can Protect them, and it drags them another band and deals Harm 1 at the end of each exchange. It lets go as soon as it loses Resilience, or when they break free with an action, DV 3.' },
         ],
     },
     {

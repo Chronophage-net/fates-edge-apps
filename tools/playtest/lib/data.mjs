@@ -73,14 +73,18 @@ export function foe(id, bestiary = SRD_BESTIARY) {
   for (const spend of entry.sb_spends || []) {
     moves[bare(spend.name)] = { cost: Number(spend.cost), harm: Number(/Harm (\d+)/.exec(spend.effect || '')?.[1] || 0) };
   }
+  // Its follow-through costs nothing; its big spend is bought once a scene. Vessk's Undertow is his own.
+  const follow = (entry.sb_spends || []).find(s => s.follow_through);
+  const big = /vessk/.test(entry.id) ? null : (entry.sb_spends || []).find(s => s.signature);
   const special = text => (entry.specials || []).some(s => s.name === text);
   // An ordinary attack is the first plain priced hit on the menu. A foe that
   // prints none (the Wolf) attacks for 1 SB at its listed Harm, at most 2 from TL 6.
-  const notPlain = /^(Pile On|Ritual Chant|Rearing Charge|Maul|Lance Charge|Tremor|Burst|Undertow|Relentless Assault|Drowned Captain's Wrath)$/;
+  const notPlain = /^(Pile On|Ritual Chant|Rearing Charge|Maul|Lance Charge|Tremor|Burst|Undertow|Relentless Assault|Drowned Captain's Wrath|The Full Weight|Everything Burns|Bring It Down|Carry One Off)$/;
   const named = Object.entries(moves).find(([name, m]) => m.harm > 0 && !notPlain.test(name));
   const attack = named ? { name: named[0], ...named[1] } : { name: 'Attack', cost: 1, harm: entry.tl >= 6 ? Math.min(2, entry.harm) : entry.harm };
   return {
     id: entry.id, name: entry.name.replace(/ the Drowned Captain$/, '').replace(/^Greater Spirit[^A-Za-z]*/, '').replace(/[()]/g, ''),
+    follow: follow && bare(follow.name), big: big && { name: bare(big.name), cost: Number(big.cost) },
     tl: entry.tl, armor: Number(entry.armor) || 0, fatigueCap: Number(entry.fatigue) || 3,
     resilience: parseInt(entry.resilience, 10) || 3, attack, moves,
     cowardly: special('Cowardly'), fanatic: special('Fanatic'),

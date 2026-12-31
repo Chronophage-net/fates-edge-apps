@@ -19,6 +19,7 @@
  *    never appear in turn order and are never "active".
  */
 
+import { moveLabel } from './npc-rules.js';
 import { t as i18nText } from '@core/i18n.js';
 import { getState, saveState } from '@core/state.js';
 import { showToast } from '@components/Toast.js';
@@ -217,13 +218,13 @@ const DEFAULT_SB_MOVES = [
 ];
 
 function formatSBMove(move, label) {
-    const cost = parseInt(move.cost, 10) || 1;
+    const cost = move.follow_through ? 0 : parseInt(move.cost, 10) || 1;
     return `
         <div class="sb-move-card" style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:0.45rem 0.6rem;font-size:0.78rem;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
                 <strong style="color:var(--text);">${escHtml(move.name)}</strong>
                 <button class="btn btn-xs btn-danger sb-spend-btn" data-cost="${cost}" data-label="${attr(label || move.name)}" style="font-size:0.65rem;">
-                    ${cost} SB
+                    ${moveLabel(move, cost)}
                 </button>
             </div>
             ${move.source ? `<div style="font-size:0.65rem;color:var(--text3);margin:0.1rem 0;">${escHtml(move.source)}</div>` : ''}

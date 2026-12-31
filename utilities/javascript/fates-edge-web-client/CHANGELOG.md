@@ -2,6 +2,11 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-30 — Foes fight like themselves
+
+- Every SRD foe has its own free **Follow-through** and one **Signature**, once per scene: a Wraith's hand comes up through the floor, a mounted Knight rides you down, wolves cut one of you out.
+- The encounter tracker, the bestiary and the creature wizard know a Follow-through is free, and that a Signature costs 3 SB below TL 5.
+
 ## 2026-12-29 — The Fourth Chair
 
 - The bookshelf lists *Builds, Archetypes, and Talents* under its new title, *The Fourth Chair*. Links to it still work.

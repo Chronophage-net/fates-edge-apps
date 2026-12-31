@@ -60,6 +60,9 @@ export function bandDefaults(tl) {
     return { harm: TL_BANDS[n].harm[0], fatigue: defaultFatigueTrack(n), armor: 0, puzzle: n === 10 };
 }
 
+/** What a move's button says: its price, or that it's free, and whether it is the Signature. */
+export const moveLabel = (m, cost = Number(m.cost)) => m.follow_through ? L('freeMove', 'Free') : `${cost} SB${m.signature ? ` · ${L('signatureShort', 'Signature')}` : ''}`;
+
 /** Most moves a creature should carry: five, or seven for a TL 7+ boss. */
 export const maxMoves = tl => clampTl(tl) >= 7 ? 7 : 5;
 
@@ -98,13 +101,14 @@ export function validateCreature(draft = {}) {
         const cost = Number(m.cost);
         const label = blank(m.name) ? L('moveN', 'Move {{value0}}', { value0: i + 1 }) : m.name;
         if (blank(m.name)) errors.push(L('moveNeedsName', '{{value0}} needs a name.', { value0: label }));
-        if (!Number.isInteger(cost) || cost < 1 || cost > 5) errors.push(L('moveCost', '{{value0}}: a move costs 1 to 3 SB, or 4–5 for a Signature.', { value0: label }));
-        else if (cost >= 4 && n < 5) errors.push(L('signatureTl', '{{value0}}: a Signature move (4–5 SB) needs TL 5 or higher.', { value0: label }));
-        else if (m.signature && cost < 4) warnings.push(L('signatureCheap', '{{value0}} is marked Signature but costs {{value1}} SB; a Signature usually costs 4 or 5.', { value0: label, value1: cost }));
+        if (!Number.isInteger(cost) || cost < (m.follow_through ? 0 : 1) || cost > 5) errors.push(L('moveCost', '{{value0}}: a move costs 1 to 3 SB, a Signature up to 5, and a Follow-through nothing.', { value0: label }));
+        else if (cost >= 4 && n < 5) errors.push(L('signatureTl', '{{value0}}: a Signature move costs 3 SB below TL 5, and 4 or 5 from TL 5 up.', { value0: label }));
+        else if (m.signature && cost < (n < 5 ? 3 : 4)) warnings.push(L('signatureCheap', '{{value0}} is marked Signature but costs {{value1}} SB; a Signature costs 3 at TL 1–4, and 4 or 5 from TL 5 up.', { value0: label, value1: cost }));
     });
     if (signatures.length > 1) errors.push(L('oneSignature', 'A creature gets one Signature move; there is no second.'));
-    if (moves.length && moves.length < 2) warnings.push(L('fewMoves', 'Two to five SB moves is the norm; one leaves the GM little to buy.'));
-    if (moves.length > maxMoves(n)) warnings.push(n >= 7 ? L('bossMoves', '{{value0}} moves: even a boss runs to seven at most.', { value0: moves.length }) : L('manyMoves', '{{value0}} moves is a lot below TL 7; five is generous and three is usually better.', { value0: moves.length }));
+    const priced = moves.filter(m => !m.follow_through); // a Follow-through is free and doesn't count
+    if (priced.length === 1) warnings.push(L('fewMoves', 'Two to five SB moves is the norm; one leaves the GM little to buy.'));
+    if (priced.length > maxMoves(n)) warnings.push(n >= 7 ? L('bossMoves', '{{value0}} moves: even a boss runs to seven at most.', { value0: priced.length }) : L('manyMoves', '{{value0}} moves is a lot below TL 7; five is generous and three is usually better.', { value0: priced.length }));
     if (!moves.length) warnings.push(L('noMoves', 'No SB moves yet: the GM falls back on the general complication menu.'));
 
     const specials = (draft.specials || []).filter(s => !blank(s?.name));
@@ -136,8 +140,9 @@ export function creatureFromDraft(draft, { now = Date.now(), id } = {}) {
         specials: (draft.specials || []).map(s => ({ name: clean(s?.name), text: clean(s?.text) })).filter(s => s.name),
         sb_spends: (draft.sb_spends || []).filter(m => clean(m?.name)).map(m => {
             const tag = clean(m.tag).replace(/^\[|\]$/g, '').toUpperCase();
-            const move = { cost: Math.trunc(Number(m.cost)) || 1, name: tag ? `[${tag}] ${clean(m.name)}` : clean(m.name), effect: clean(m.effect) };
-            if (m.signature || move.cost >= 4) move.signature = true;
+            const move = { cost: m.follow_through ? 0 : Math.trunc(Number(m.cost)) || 1, name: tag ? `[${tag}] ${clean(m.name)}` : clean(m.name), effect: clean(m.effect) };
+            if (m.follow_through) move.follow_through = true;
+            else if (m.signature || move.cost >= 4) move.signature = true;
             return move;
         }),
         created: draft.created || now,
@@ -175,7 +180,7 @@ export function draftFromCreature(entry = {}) {
         specials: (entry.specials || []).map(s => ({ name: s.name || '', text: s.text || '' })),
         sb_spends: (entry.sb_spends || []).map(m => {
             const [, tag = '', name = ''] = String(m.name || m.label || '').match(/^\s*(?:\[([^\]]+)\])?\s*(.*)$/) || [];
-            return { cost: Number(m.cost) || 1, tag, name, effect: m.effect || m.description || '', signature: !!m.signature };
+            return { cost: m.follow_through ? 0 : Number(m.cost) || 1, tag, name, effect: m.effect || m.description || '', signature: !!m.signature, ...(m.follow_through ? { follow_through: true } : {}) };
         }),
         secret: entry.secret || '', wants: entry.wants || '', carries: entry.carries || '', debt: entry.debt || '', price: typeof entry.price === 'string' ? entry.price : '',
         tags: entry.tags || [], origin: entry.origin || null,

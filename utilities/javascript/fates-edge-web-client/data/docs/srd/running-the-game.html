@@ -428,9 +428,9 @@
 <h4 id="srd-sb-moves">SB Moves</h4>
 <p>An adversary has no separate initiative turn. It <strong>costs Story Beats</strong>. Every stat block lists a short menu of things the GM can buy with the SB the players hand over by rolling 1s, and that menu is the creature's entire personality in mechanical form — write the moves that only <em>this</em> thing would make.</p>
 <ul>
-<li><strong>Two to five moves.</strong> A TL 7+ creature may run to seven, because a boss needs options; below that, five is already generous and three is usually better.</li>
+<li><strong>Two to five moves.</strong> A TL 7+ creature may run to seven, because a boss needs options; below that, five is already generous and three is usually better. A Follow-through is free and doesn’t count toward them.</li>
 <li><strong>Cost 1 to 3.</strong> One is a jab, two turns the scene, three changes the situation.</li>
-<li><strong>One Signature move</strong> may cost <strong>4 or 5</strong>, and only on a creature of <strong>TL 5 or higher</strong>. This is the thing it is remembered for. A creature gets one; there is no second Signature.</li>
+<li><strong>One Signature move.</strong> The thing it is remembered for, bought once per scene however many of them there are. It costs 3 at TL 1 to 4, and 4 or 5 from TL 5 up. Save for it: the players should feel it coming. A creature gets one; there is no second Signature.</li>
 </ul>
 <h4 id="srd-move-tags">Move Tags</h4>
 <p>A move may be prefixed with a bracketed tag. Tags are a filing convenience, not a rule; nothing keys off them mechanically. Keeping to one vocabulary means a GM scanning a page finds the lever they want. There are two kinds, and they do not mix.</p>
@@ -483,7 +483,21 @@
 </tbody>
 </table></div>
 </div>
-<p><strong>Follow-through.</strong> Once per exchange, when an adversary’s hit lands on a character, or a character’s attack or defense ends in a Partial or Miss, the GM may add one Shove or Disarm against them for free. An adversary present must have the move in its entry. After a landed hit, the target answers it as usual. After a failed roll, that roll was the answer: a Partial gives the lesser form and a Miss the full effect.</p>
+<p><strong>Follow-through.</strong> Once per exchange, when an adversary’s hit lands on a character, or a character’s attack or defense ends in a Partial or Miss, the GM may add one Follow-through against them for free. Use the one in the entry of an adversary present. If it has none, use a Shove or Disarm from its entry, or one that fits from <em>Follow-throughs by kind</em>. After a landed hit, the target answers it as usual, DV 3. After a failed roll, that roll was the answer: a Partial gives the lesser form and a Miss the full effect. A Follow-through never deals Harm.</p>
+<p id="follow-throughs-by-kind"><strong>Follow-throughs by kind.</strong> Many foes already have their own. Thieves use the Bandit’s, watchmen the Guard’s, zealots the Cultist’s, champions and riders the Knight’s, packs the Wolf’s, great beasts the Dire Bear’s and ghosts the Wraith’s. For anything else, start here and make it stranger. Every answer is DV 3, and a Partial gives half of it or a shorter time. The last column is a Signature, at 3 SB up to TL 4 and 4 SB from TL 5.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Kind</th><th>Follow-through</th><th>Signature</th></tr></thead>
+<tbody>
+<tr><td>Walking corpses</td><td><strong>Dead Weight.</strong> It falls on them and holds on. Grappled. Answer: Body + Athletics</td><td><strong>They Get Up.</strong> Two of the dead in this room stand and fight. Use Bandit, but they never flee</td></tr>
+<tr><td>Vampires</td><td><strong>A Taste.</strong> One drop. Until dawn they can’t hide from it. Answer: Body + Endurance</td><td><strong>Look at Me.</strong> One character lowers their weapon. On a Miss they spend their next action walking to its side. On a Partial they stop halfway and lose their next Move. Answer: Spirit + Endurance</td></tr>
+<tr><td>Lycanthropes</td><td><strong>Worry at It.</strong> Teeth in the sleeve, shaking. What they held is on the floor. Answer: Body + Melee</td><td><strong>The Rest of It.</strong> It finishes changing and regains 2 Resilience. Whoever knew the person rolls Spirit + Endurance or is Shaken</td></tr>
+<tr><td>Fey</td><td><strong>Small Theft.</strong> It takes their voice, their shadow or the color of their eyes. A stolen voice can’t cast or call out. They ask for it back politely, as an action, or wait for the scene to end. Answer: Spirit + Endurance</td><td><strong>Manners.</strong> Until the end of the next exchange, anyone who attacks without bowing first acts at Desperate</td></tr>
+<tr><td>Giants and ogres</td><td><strong>Flung.</strong> Thrown one band, and Prone. Answer: Body + Athletics</td><td><strong>The Ground Goes.</strong> One band becomes a pit, a slide or a flood. Whoever is in it rolls Body + Athletics or is down there until they climb out with an action</td></tr>
+<tr><td>Demons</td><td><strong>The Right Word.</strong> It says the thing they have told nobody. Shaken. Answer: Spirit + Endurance</td><td><strong>The Offer.</strong> It names what one character wants and holds it out. They take it, at its price, or their next roll is Desperate. The offer is real</td></tr>
+<tr><td>Constructs</td><td><strong>Take the Measure.</strong> It has learned that blow. The same weapon or spell acts one Position step worse against it until the end of the next exchange. Answer: Wits + Craft</td><td><strong>The Last Order.</strong> It ignores everyone and goes to finish what it was made for. At the same point next exchange, it is done. The party has until then to stop it</td></tr>
+<tr><td>Dragons</td><td><strong>The Tail.</strong> Swept one band, and Prone. Answer: Body + Athletics</td><td><strong>Take Wing.</strong> It is in the air until the end of the next exchange, out of reach of anything at Close, and the wind of it puts out every open flame below</td></tr>
+</tbody>
+</table></div>
 <p><strong>Break.</strong> When the last adversary of the highest TL in a fight falls, the GM pays 1 SB for each remaining adversary or it flees. Pay once per adversary. Cultists and others who never flee ignore this. A group that all shares one TL has no one to lose, so Break doesn’t apply.</p>
 <p><strong>Lock stakes before rolling.</strong> Position, DV, Effect, and the announced consequence are fixed when the roll is framed. Resolve that roll before spending its newly generated SB. Those SB can change the next action or subsequent fallout, not retroactively change the roll's Position, DV, success, or damage. Earlier SB may shape a new test only before its stakes are locked.</p>
 </section>
@@ -589,6 +603,8 @@
 <p><strong>Club (1 SB):</strong> one target within Near, Harm 1.</p>
 <p><strong>Pile On (2 SB):</strong> needs two Bandits near the target. One hit, Harm 2.</p>
 <p><strong>Shove (1 SB):</strong> the common move.</p>
+<p><strong>Grab and Run (Follow-through):</strong> a pack, a purse or a quiver is in the Bandit’s hands. If the Bandit gets away, so does it. Answer: Body + Athletics. Partial: half of it spills at the character’s feet.</p>
+<p><strong>Make Off with It (3 SB, Signature):</strong> once per scene. The mule, the wagon or the chest is moving, with a Bandit at its head. Start Gone [4] and tick it at the end of each exchange. Once per exchange a character may spend an Action to hold it back, DV 3: a Success clears 1 segment and stops the tick, and a Partial stops the tick. When it fills, the goods are gone, and the Bandits have no reason to stay.</p>
 <p><strong>Special:</strong> Cowardly — when a Bandit loses Resilience, or its side is outnumbered, the GM pays 1 SB or it flees. Pay at most once per Bandit per scene.</p>
 <p><strong>Bandit tactics.</strong> Two watch the pack mule. One keeps the trail behind them clear. Demand a sack of provisions. Shove a blocker aside for 1 SB. Pile On for 2 SB only when two can reach a straggler without cutting off their escape. Let the caravan go when it drops the sack. Apply Cowardly as soon as it triggers.</p>
 </div>
@@ -602,10 +618,11 @@
 <p><strong>Harm:</strong> 2 (spear or short sword)</p>
 <p><strong>Armor:</strong> Light (leather) — Harm 1 → Fatigue 1.</p>
 <p><strong>Spear (1 SB):</strong> one target within Near, Harm 2.</p>
-<p><strong>Shove (1 SB):</strong> the common move.</p>
 <p><strong>Grapple (1 SB):</strong> the common move.</p>
 <p><strong>Hold the Line (1 SB):</strong> until the next exchange, moving past the Guard needs Body + Athletics, DV 3. On a Partial you get by and mark 1 Fatigue. On a Miss you stop beside it.</p>
 <p><strong>Raise the Alarm (1 SB):</strong> tick Guards Incoming [4]. When it fills, two more Guards arrive.</p>
+<p><strong>Catch Hold (Follow-through):</strong> a fist in the collar. The character is Grappled until they break it with an action, DV 3, or the Guard goes down. Answer: Body + Athletics. Partial: only until the end of their next turn.</p>
+<p><strong>Shut the Gate (3 SB, Signature):</strong> once per scene. A gate, a door or a row of shields closes, with one character on the wrong side of it. They dive through on Body + Athletics, DV 3. Partial: they make it and mark 1 Fatigue. Miss: they are cut off, and nobody can Protect them, until someone spends an action to open the way, DV 3, or has the key.</p>
 <p><strong>Special:</strong> Patrol Training — spotting a Hidden character costs 1 SB less while a Guard is placed to see them.</p>
 <p><strong>Guard tactics.</strong> One spear lies across the gate while a partner watches the stairs. Ask for a pass. Spend 1 SB on Hold the Line when someone tries to slip past, or 1 on Grapple to take a lone suspect alive. If outmatched, call for help while another covers the bell. Raise the Alarm costs 1 SB per tick. Silence the bell or draw the watch away to deny that route. Accept lawful surety.</p>
 </div>
@@ -619,10 +636,12 @@
 <p><strong>Harm:</strong> 3 (lance or longsword)</p>
 <p><strong>Armor:</strong> Heavy (plate) — Harm 3 → Fatigue 2.</p>
 <p><strong>Longsword (2 SB):</strong> one target within Near, Harm 3.</p>
-<p><strong>Shove (1 SB):</strong> the common move.</p>
 <p><strong>Disarm (2 SB):</strong> the common move.</p>
 <p><strong>Challenge (2 SB):</strong> once per scene, the target rolls Spirit + Endurance, DV 4. On a Miss, their next action must be against the Knight. On a Partial, their next action is one Position step worse if it isn’t.</p>
 <p><strong>Lance Charge (3 SB):</strong> mounted only. Name a target the Knight can reach from Far. Next exchange, threaten Harm 4 if the path is still open. Pay only on the warning.</p>
+<p><strong>Lock Blades (Follow-through):</strong> on foot. Hilt against hilt, close enough to talk. The character’s next action must be against the Knight. Answer: Body + Melee. Partial: it is one Position step worse if it isn’t.</p>
+<p><strong>Ride Down (Follow-through):</strong> in the saddle. The horse goes through them and leaves them Prone, and the Knight ends up to one band beyond. Answer: Body + Athletics. Partial: they are thrown aside one band, still standing.</p>
+<p><strong>The Full Weight (4 SB, Signature):</strong> once per scene. Mounted: the Knight rides through one band and out the other side. Everyone in the way rolls Body + Athletics, DV 3, as one area test. A Partial takes Harm 1. A Miss takes Harm 3 and is Prone. Set spears, a ditch or a wall across the path spoils it. On foot: the Knight drives one character backward through whatever is behind them, Harm 3. Use the normal defense procedure. If any Harm lands, they and one character behind them each go Prone unless they answer it, Body + Athletics, DV 3.</p>
 <p><strong>Knight tactics.</strong> The Knight puts the oath-holder behind a shield and calls out the fighter closing on them. Challenge for 2 SB to draw that threat away. Disarm a readied blade for 2 SB if the foe must survive. On horseback with a clear lane from Far, lower the lance and name the target for 3 SB. Breaking the lane before impact spoils the charge. Accept a witnessed duel or stand down once the escort is safe.</p>
 </div>
 </section>
@@ -637,6 +656,8 @@
 <p><strong>Knife (1 SB):</strong> one target within Near, Harm 1.</p>
 <p><strong>Ritual Chant (2 SB):</strong> once per exchange, needs three Cultists able to speak. One target within Near takes Harm 2 that ignores mundane armor. Defend applies, and Unweave can counter it at DV 3.</p>
 <p><strong>Martyr (1 SB):</strong> when a hit lands on an ally within Near, the Cultist takes it instead.</p>
+<p><strong>Blood Sign (Follow-through):</strong> a wet thumb marks the character’s forehead. Ritual Chant costs 1 SB against them until they spend a Move to wipe it off. Answer: Body + Melee. Partial: it dries and flakes away at the end of the exchange.</p>
+<p><strong>Open the Door (3 SB, Signature):</strong> once per scene. One Cultist gives up their life, gladly. Something looks in through them. Everyone within Near who isn’t sworn to it rolls Spirit + Endurance, DV 3, as one area test. A Partial marks 1 Fatigue. A Miss leaves them Shaken. Then a Lesser Spirit steps out of the body.</p>
 <p><strong>Special:</strong> Fanatic — never flees, and is immune to fear effects from their Patron’s domain.</p>
 </div>
 </section>
@@ -651,8 +672,9 @@
 <p><strong>Sword (2 SB):</strong> one target within Near, Harm 3.</p>
 <p><strong>Dirty Fighting (1 SB):</strong> the target’s next defense or answer roll this scene is at −1 die.</p>
 <p><strong>Disarm (2 SB):</strong> the common move.</p>
-<p><strong>Shove (1 SB):</strong> the common move.</p>
 <p><strong>Rally (1 SB):</strong> once per scene, one Bandit within Near regains 2 Resilience, up to its full 3, or one who fled this scene returns with 2.</p>
+<p><strong>Cheap Shot (Follow-through):</strong> a knee, a pommel, a fistful of grit. The character’s next roll is at −1 die. Answer: Body + Endurance. Partial: it is one Position step worse instead.</p>
+<p><strong>Blade at the Throat (4 SB, Signature):</strong> once per scene. The leader seizes one character within Near and says what he wants. Answer: Body + Athletics, DV 3. Partial: they are Grappled until the end of their next turn. Miss: he holds them, and any attack on him that isn’t a Success deals Harm 2 to them instead. It ends when they break free with an action, DV 3, when he loses Resilience, or when someone meets his price.</p>
 <p><strong>Bandit Leader tactics.</strong> The leader signals two cutters toward the baggage and stays by the ford. Spend 1 SB on Dirty Fighting before a defended target must roll, then pay for the attack separately. Rally for 1 SB if a returning cutter can hold the ford. When the way out starts closing, trade the stolen goods for safe withdrawal.</p>
 </div>
 </section>
@@ -673,6 +695,8 @@
 <p><strong>Touch (1 SB):</strong> one target within Near, Harm 1.</p>
 <p><strong>Slip Through (1 SB):</strong> it passes any gap or obstacle to a spot within Near and provokes nothing.</p>
 <p><strong>Snuff (1 SB):</strong> one light goes out. Until the end of the next exchange, sight-based rolls in that space are one Position step worse.</p>
+<p><strong>Pass Through (Follow-through):</strong> it goes in at the chest and out between the shoulders, and ends anywhere within Near. The character marks 1 Fatigue. Answer: Spirit + Endurance. Partial: it passes, and leaves only a chill.</p>
+<p><strong>Fill the Room (3 SB, Signature):</strong> once per scene. Until the end of the next exchange the whole room is made of it: dark, smoke or sparks. Sight-based rolls are one Position step worse, and it can touch anyone in the room from any wall, floor or flame. Daylight, or a door thrown wide, ends it.</p>
 <p><strong>Special:</strong> Incorporeal Movement — passes through small gaps and obstacles. Sunlight Sensitivity — in direct sunlight, rolls against the spirit are one Position step better.</p>
 </div>
 </section>
@@ -690,6 +714,10 @@
 <p><strong>Tremor (Stone Guardian, 3 SB):</strong> everyone within Near rolls Body + Athletics, DV 3, as one area test. A Partial costs their next Move. A Miss leaves them Prone.</p>
 <p><strong>Burst (Flame Elemental, 3 SB):</strong> everyone within Close rolls Body + Athletics, DV 3, as one area test. A Partial takes Harm 1. A Miss takes Harm 2.</p>
 <p><strong>Kindle (Flame Elemental, 1 SB):</strong> something nearby catches. Start or tick a Fire [4] Threat Timer.</p>
+<p><strong>Set in Stone (Stone Guardian, Follow-through):</strong> the floor closes over one foot. The character can’t leave their band until an action frees them, DV 3. Answer: Body + Athletics. Partial: they pull free and lose their next Move.</p>
+<p><strong>Bring It Down (Stone Guardian, 4 SB, Signature):</strong> once per scene. Dust falls from one band’s ceiling, or stones slide on the slope above it. At the same point next exchange it comes down. Everyone still there rolls Body + Athletics, DV 3, as one area test. A Partial takes Harm 1. A Miss takes Harm 3. Whatever way out lay through that band is closed.</p>
+<p><strong>Catch Fire (Flame Elemental, Follow-through):</strong> their clothes are burning. The character marks 1 Fatigue at the end of each exchange until they or a friend spend a Move to beat it out. Answer: Body + Athletics. Partial: they mark 1 Fatigue, and it goes out.</p>
+<p><strong>Everything Burns (Flame Elemental, 4 SB, Signature):</strong> once per scene. Every flame within Far stands up at once, and one band is on fire until something puts it out. Everyone in it rolls Body + Athletics, DV 3, as one area test. A Partial takes Harm 1. A Miss takes Harm 2. Anyone who starts a turn there or crosses it marks 1 Fatigue.</p>
 <p><strong>Special:</strong> Elemental Aura — creatures in Close range suffer 1 Fatigue per round. Immutable — cannot be poisoned or diseased.</p>
 </div>
 </section>
@@ -701,10 +729,12 @@
 <p><strong>Dice:</strong> Stealth 6d (Wits 3 + Stealth 3), Spirit + Endurance 6d (Spirit 3 + Endurance 3)</p>
 <p><strong>Harm:</strong> 2 (a cold touch)</p>
 <p><strong>Armor:</strong> None (incorporeal — half physical Harm).</p>
-<p><strong>Cold Touch (1 SB):</strong> one target within Close, Harm 2.</p>
+<p><strong>Cold Touch (1 SB):</strong> one target within Near, Harm 2. The hand comes through any wall, floor, door or shield. A shield doesn’t help against it.</p>
 <p><strong>Life Drain (1 SB):</strong> after a Cold Touch hits, the target marks 1 Fatigue and the Wraith clears 1 Fatigue. Resolve the attack separately.</p>
 <p><strong>Grave Chill (2 SB):</strong> once per scene, everyone within Near rolls Spirit + Endurance, DV 3, as one area test. A Partial marks 1 Fatigue. A Miss leaves them Shaken: −1 die on their next action.</p>
-<p><strong>Fade (1 SB):</strong> the Wraith becomes Hidden until it next acts.</p>
+<p><strong>Fade (1 SB):</strong> the Wraith sinks into the nearest wall or floor and is Hidden until it next acts.</p>
+<p><strong>Hand Through the Floor (Follow-through):</strong> cold fingers close around an ankle, from below. The character is Grappled by something they can’t grip, and strength won’t break it: use Spirit + Endurance. It also lets go when the Wraith loses Resilience. Answer: Spirit + Endurance. Partial: only until the end of their next turn.</p>
+<p><strong>Drag Them Through (4 SB, Signature):</strong> once per scene. The Wraith takes hold of one character and pulls them through the nearest wall or floor. Answer: Spirit + Endurance, DV 3. Partial: they stay, Grappled until the end of their next turn. Miss: they are on the other side of it, alone with the Wraith. Nobody can Protect them, and only they can strike it, until a friend finds the way around with an action or the next exchange ends. Price it at 3 SB for a TL 4 Wraith.</p>
 </div>
 </section>
 </div>
@@ -721,7 +751,8 @@
 <p><strong>Harm:</strong> 2 (bite)</p>
 <p><strong>Armor:</strong> None</p>
 <p><strong>Special:</strong> Pack Tactics — while two or more wolves are within Close of the same character, that character acts one Position step worse on any test to move away from them or past them.</p>
-<p><strong>Drag Down (1 SB):</strong> after a wolf's bite hits, another wolf within Close takes the target's footing. The target goes prone unless they answer it (Body + Athletics, DV 3; see <em>Answering a move</em>). Standing uses their Move.</p>
+<p><strong>Drag Down (Follow-through):</strong> needs a second wolf within Close of the character. It takes their footing, and they go Prone. Answer: Body + Athletics. Partial: they stay up and lose their next Move.</p>
+<p><strong>Cut One Out (3 SB, Signature):</strong> once per scene. Needs three wolves. The pack comes between one character and everybody else, and drives them one band away. Answer: Body + Athletics, DV 3. Partial: they are driven off, but a friend is still beside them. Miss: they are alone. Nobody can Protect them until a friend spends a Move to reach them. Fire or a great noise breaks the ring.</p>
 </div>
 </section>
 <section class="level3" id="dire-bear">
@@ -734,10 +765,11 @@
 <p><strong>Fatigue:</strong> 4</p>
 <p><strong>Armor:</strong> Medium (thick hide) — Harm 2 → Fatigue 1.</p>
 <p><strong>Claw (1 SB):</strong> one target within Close, Harm 3. Use the normal defense procedure.</p>
-<p><strong>Shove (1 SB):</strong> the common move.</p>
 <p><strong>Rearing Charge (2 SB):</strong> the bear crosses from Near to Close and drops its weight on one target: Harm 3, and the impact takes their footing. They go prone unless they answer it (Body + Athletics, DV 3). Standing uses their Move.</p>
 <p><strong>Terrifying Roar (2 SB):</strong> everyone within Near rolls Spirit + Endurance against DV 3, as one area test (see <em>Area pressure</em>). Success shrugs it off, Partial marks 1 Fatigue, and Miss leaves the character Shaken on the Fear Track. No Harm.</p>
 <p><strong>Maul (3 SB):</strong> name one character within Close who is prone or took Harm from the bear this exchange. The bear bears down on them: Harm 4. Use the normal defense procedure; Protect applies.</p>
+<p><strong>Rake It Loose (Follow-through):</strong> claws take a shield off its strap or tear a plate away. The shield is gone, or their armor counts one Step lower, until someone spends an action to fix it. Answer: Body + Melee. Partial: it hangs on until the end of the next exchange. It does nothing to someone without either.</p>
+<p><strong>Carry One Off (3 SB, Signature):</strong> once per scene. The jaws close on a character who is Prone or has any Harm, and the bear goes, dragging them one band toward the trees. Answer: Body + Athletics, DV 3. Partial: they tear free where they are, Prone. Miss: they are Grappled in its jaws, nobody can Protect them, and it drags them another band and deals Harm 1 at the end of each exchange. It lets go as soon as it loses Resilience, or when they break free with an action, DV 3.</p>
 </div>
 </section>
 </div>
@@ -792,16 +824,16 @@
 <tr><th>NPC</th><th>TL</th><th>Resilience</th><th>Harm</th><th>Armor</th><th>Special and moves</th></tr>
 </thead>
 <tbody>
-<tr><td>Bandit</td><td>2</td><td>3</td><td>1</td><td>0</td><td>Club, Pile On, Shove, Cowardly</td></tr>
-<tr><td>Guard</td><td>3</td><td>3</td><td>2</td><td>1</td><td>Spear, Shove, Grapple, Hold the Line, Raise the Alarm, Patrol Training</td></tr>
-<tr><td>Cultist</td><td>2–3</td><td>3</td><td>1</td><td>0</td><td>Knife, Ritual Chant, Martyr, Fanatic</td></tr>
-<tr><td>Knight</td><td>5</td><td>8</td><td>3</td><td>3</td><td>Longsword, Shove, Disarm, Challenge, Lance Charge</td></tr>
-<tr><td>Bandit Leader</td><td>5</td><td>8</td><td>3</td><td>2</td><td>Sword, Dirty Fighting, Disarm, Shove, Rally</td></tr>
-<tr><td>Lesser Spirit</td><td>2</td><td>3</td><td>1</td><td>0 (incorporeal)</td><td>Touch, Slip Through, Snuff, Incorporeal Movement, Sunlight Sensitivity</td></tr>
-<tr><td>Greater Spirit</td><td>5</td><td>8</td><td>3</td><td>3, or 1 and immune to fire</td><td>Strike, Interpose and Tremor or Burst and Kindle, Elemental Aura, Immutable</td></tr>
-<tr><td>Wraith</td><td>4–5</td><td>8</td><td>2</td><td>0 (incorporeal)</td><td>Cold Touch, Life Drain, Grave Chill, Fade</td></tr>
-<tr><td>Wolf</td><td>2</td><td>3</td><td>2</td><td>0</td><td>Pack Tactics, Drag Down</td></tr>
-<tr><td>Dire Bear</td><td>4</td><td>8</td><td>3</td><td>2</td><td>Claw, Shove, Rearing Charge, Terrifying Roar, Maul</td></tr>
+<tr><td>Bandit</td><td>2</td><td>3</td><td>1</td><td>0</td><td>Club, Pile On, Shove, Grab and Run, Make Off with It, Cowardly</td></tr>
+<tr><td>Guard</td><td>3</td><td>3</td><td>2</td><td>1</td><td>Spear, Grapple, Hold the Line, Raise the Alarm, Catch Hold, Shut the Gate, Patrol Training</td></tr>
+<tr><td>Cultist</td><td>2–3</td><td>3</td><td>1</td><td>0</td><td>Knife, Ritual Chant, Martyr, Blood Sign, Open the Door, Fanatic</td></tr>
+<tr><td>Knight</td><td>5</td><td>8</td><td>3</td><td>3</td><td>Longsword, Disarm, Challenge, Lance Charge, Lock Blades or Ride Down, The Full Weight</td></tr>
+<tr><td>Bandit Leader</td><td>5</td><td>8</td><td>3</td><td>2</td><td>Sword, Dirty Fighting, Disarm, Rally, Cheap Shot, Blade at the Throat</td></tr>
+<tr><td>Lesser Spirit</td><td>2</td><td>3</td><td>1</td><td>0 (incorporeal)</td><td>Touch, Slip Through, Snuff, Pass Through, Fill the Room, Incorporeal Movement, Sunlight Sensitivity</td></tr>
+<tr><td>Greater Spirit</td><td>5</td><td>8</td><td>3</td><td>3, or 1 and immune to fire</td><td>Strike, Interpose, Tremor, Set in Stone and Bring It Down, or Burst, Kindle, Catch Fire and Everything Burns, Elemental Aura, Immutable</td></tr>
+<tr><td>Wraith</td><td>4–5</td><td>8</td><td>2</td><td>0 (incorporeal)</td><td>Cold Touch, Life Drain, Grave Chill, Fade, Hand Through the Floor, Drag Them Through</td></tr>
+<tr><td>Wolf</td><td>2</td><td>3</td><td>2</td><td>0</td><td>Pack Tactics, Drag Down, Cut One Out</td></tr>
+<tr><td>Dire Bear</td><td>4</td><td>8</td><td>3</td><td>2</td><td>Claw, Rearing Charge, Terrifying Roar, Maul, Rake It Loose, Carry One Off</td></tr>
 <tr><td>Vessk the Drowned Captain</td><td>7</td><td>8, two phases</td><td>4</td><td>2</td><td>Cutlass and Crushing Hook, Disarm, Drowned Captain’s Wrath, Undertow, Hands Over the Rail, Relentless Assault, Drowned Plate, Cast Loose [8]</td></tr>
 </tbody>
 </table></div>
