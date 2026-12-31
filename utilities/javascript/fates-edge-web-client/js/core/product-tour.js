@@ -8,7 +8,7 @@ import { t as i18nText } from '@core/i18n.js';
 const TOUR_ID = 'fates-edge-product-tour';
 const HIGHLIGHT_CLASS = 'product-tour-highlight';
 
-const STEPS = [
+const STOPS = [
   {
     route: 'home',
     eyebrow: 'Before the dice',
@@ -31,7 +31,37 @@ const STEPS = [
     route: 'encounters',
     eyebrow: 'When the scene tightens',
     title: 'Track pressure, not every breath',
-    body: 'Use an encounter for a fight, a chase, a locked archive, or a room turning against someone. Keep only what the table needs to see.',
+    body: 'Use an encounter for a fight, a chase, or a room turning against someone. Size it to your party. Every foe has a move of its own, so try to use it.',
+  },
+  {
+    route: 'adventure-manager',
+    eyebrow: 'Before they arrive',
+    title: 'Tonight, all in one place',
+    body: 'Start The Lantern at Dusk, or an adventure of your own. Its scenes, clocks, foes and notes stay together while you run it.',
+  },
+  {
+    route: 'decks',
+    eyebrow: 'When you need a push',
+    title: 'Let the cards suggest something',
+    body: 'Draw one for trouble, or lay a Crown Spread and find a whole adventure. If a card doesn’t fit, go by its suit and rank, or leave it out.',
+  },
+  {
+    route: 'travel-planner',
+    eyebrow: 'On the road',
+    title: 'Getting there counts too',
+    body: 'Draw each leg of a journey: a place, somebody on the road, something pressing, and something to gain from it.',
+  },
+  {
+    route: 'solo',
+    eyebrow: 'By yourself',
+    title: 'Ask the deck instead',
+    body: 'With no GM, put your question to the cards and the dice. They answer, and you decide what it means for the person you’re playing.',
+  },
+  {
+    route: 'vtt',
+    eyebrow: 'Together',
+    title: 'Everyone sees the same table',
+    body: 'Join with the address and room your GM sends you. Rolls, scenes, clocks and chat reach everybody. The red X-card is there on every screen, for anyone to use.',
   },
   {
     route: 'spellcraft',
@@ -47,10 +77,23 @@ const STEPS = [
   },
 ];
 
+// Which stops, for what someone said brings them here (home/intro.js).
+const TOURS = {
+  play: ['characters', 'dice', 'spellcraft', 'vtt', 'docs'],
+  gm: ['adventure-manager', 'encounters', 'decks', 'travel-planner', 'vtt', 'docs'],
+  solo: ['characters', 'dice', 'solo', 'decks', 'docs'],
+  default: ['home', 'characters', 'dice', 'encounters', 'decks', 'docs'],
+};
+
+export function tourStops(role) {
+  return (Object.hasOwn(TOURS, role || '') ? TOURS[role] : TOURS.default).map(route => STOPS.find(stop => stop.route === route));
+}
+
 function stepText(step, field) {
   return i18nText(`feature.core.product-tour.steps.${step.route}.${field}`, null, step[field]);
 }
 
+let steps = [];
 let stepIndex = 0;
 let previousFocus = null;
 let keyHandler = null;
@@ -63,11 +106,11 @@ function injectStyles() {
   style.textContent = `
     #${TOUR_ID} {
       box-sizing: border-box;
-      max-height: calc(100dvh - 2rem);
+      max-height: calc(100dvh - 8rem);
       overflow: auto;
       position: fixed;
       inset-inline-end: clamp(1rem, 3vw, 2.25rem);
-      bottom: clamp(1rem, 3vw, 2.25rem);
+      bottom: 6rem; /* above the X-card, which must never be covered */
       z-index: 12000;
       width: min(25rem, calc(100vw - 2rem));
       color: var(--text, #f4eee1);
@@ -102,6 +145,7 @@ function injectStyles() {
     #${TOUR_ID} .product-tour-progress span.done { background: var(--gold, #c9a227); }
     #${TOUR_ID} .product-tour-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
     #${TOUR_ID} .product-tour-actions .btn:last-child { margin-inline-start: auto; }
+    #${TOUR_ID} .btn-gold:hover { background: var(--gold, #c9a227); color: var(--text-inverse, #fff); filter: brightness(1.08); }
     #${TOUR_ID} .product-tour-count { color: var(--text-muted, #aaa); font-size: .75rem; }
     .${HIGHLIGHT_CLASS} {
       position: relative;
@@ -111,7 +155,7 @@ function injectStyles() {
       box-shadow: 0 0 0 7px rgba(201, 162, 39, .14) !important;
     }
     @media (max-width: 640px) {
-      #${TOUR_ID} { inset-inline-end: .75rem; bottom: .75rem; width: calc(100vw - 1.5rem); }
+      #${TOUR_ID} { inset-inline-end: .75rem; bottom: 9.5rem; max-height: calc(100dvh - 14rem); width: calc(100vw - 1.5rem); }
     }
     @media (prefers-reduced-motion: reduce) {
       #${TOUR_ID}, .${HIGHLIGHT_CLASS} { scroll-behavior: auto; }
@@ -126,7 +170,10 @@ function clearHighlight() {
 
 function highlightRoute(route) {
   clearHighlight();
-  const nav = document.querySelector(`.sidebar-nav [data-tab="${route}"]`);
+  const nav = [...document.querySelectorAll(`.sidebar-nav [data-tab="${route}"], .player-nav [data-route="${route}"]`)].find(el => {
+    const box = el.getBoundingClientRect(); // a closed side menu is laid out, but off to one side
+    return box.width > 0 && box.right > 0 && box.left < window.innerWidth;
+  });
   if (nav) {
     nav.classList.add(HIGHLIGHT_CLASS);
     nav.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -134,21 +181,21 @@ function highlightRoute(route) {
 }
 
 function tourHTML(step) {
-  const finalStep = stepIndex === STEPS.length - 1;
+  const finalStep = stepIndex === steps.length - 1;
   const back = i18nText('feature.core.product-tour.back', null, 'Back');
   const next = finalStep
     ? i18nText('feature.core.product-tour.finish', null, 'Finish')
     : i18nText('feature.core.product-tour.next', null, 'Next');
   return `
     <div class="product-tour-progress" aria-hidden="true">
-      ${STEPS.map((_, index) => `<span class="${index <= stepIndex ? 'done' : ''}"></span>`).join('')}
+      ${steps.map((_, index) => `<span class="${index <= stepIndex ? 'done' : ''}"></span>`).join('')}
     </div>
     <div class="product-tour-eyebrow">${stepText(step, 'eyebrow')}</div>
     <h2 id="product-tour-title">${stepText(step, 'title')}</h2>
     <p>${stepText(step, 'body')}</p>
     <div class="product-tour-actions">
       <button type="button" class="btn btn-sm btn-secondary" data-tour-action="close" data-i18n="feature.core.product-tour.leaveTour">Leave tour</button>
-      <span class="product-tour-count">${i18nText('feature.core.product-tour.stepCount', { current: stepIndex + 1, total: STEPS.length }, '{{current}} of {{total}}')}</span>
+      <span class="product-tour-count">${i18nText('feature.core.product-tour.stepCount', { current: stepIndex + 1, total: steps.length }, '{{current}} of {{total}}')}</span>
       ${stepIndex > 0 ? `<button type="button" class="btn btn-sm btn-secondary" data-tour-action="back">${back}</button>` : ''}
       <button type="button" class="btn btn-sm btn-gold" data-tour-action="next">${next}</button>
     </div>
@@ -159,8 +206,8 @@ async function showStep(index) {
   if (navigating) return;
   navigating = true;
   try {
-  stepIndex = Math.max(0, Math.min(index, STEPS.length - 1));
-  const step = STEPS[stepIndex];
+  stepIndex = Math.max(0, Math.min(index, steps.length - 1));
+  const step = steps[stepIndex];
   const { navigate } = await import('../router.js');
   await navigate(step.route);
   window.history.replaceState(null, '', `#${step.route}`);
@@ -186,6 +233,7 @@ export async function startProductTour(options = {}) {
   closeProductTour();
   injectStyles();
   previousFocus = document.activeElement;
+  steps = tourStops(options.role);
 
   const tour = document.createElement('section');
   tour.id = TOUR_ID;
@@ -199,7 +247,7 @@ export async function startProductTour(options = {}) {
     if (action === 'close') closeProductTour();
     if (action === 'back') showStep(stepIndex - 1);
     if (action === 'next') {
-      if (stepIndex === STEPS.length - 1) closeProductTour();
+      if (stepIndex === steps.length - 1) closeProductTour();
       else showStep(stepIndex + 1);
     }
   });
@@ -213,7 +261,7 @@ export async function startProductTour(options = {}) {
     const nextKey = rtl ? 'ArrowLeft' : 'ArrowRight';
     if (event.key === backKey && stepIndex > 0) showStep(stepIndex - 1);
     if (event.key === nextKey) {
-      if (stepIndex === STEPS.length - 1) closeProductTour();
+      if (stepIndex === steps.length - 1) closeProductTour();
       else showStep(stepIndex + 1);
     }
   };

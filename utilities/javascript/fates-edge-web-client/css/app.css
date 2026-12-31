@@ -4204,9 +4204,10 @@ body::before {
 #char-list .char-item .meta { color:var(--text2); line-height:1.6; }
 #char-list .char-item .actions { display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center; }
 #wizardModal .wizard-content { box-sizing:border-box; }
-#wizardModal .wizard-navigation { position:sticky; inset-block-end:0; background:var(--bg); padding-block-end:0.75rem; z-index:3; }
+#wizardModal .wizard-navigation { position:sticky; inset-block-end:-1.5rem; margin-block-end:-1.5rem; background:var(--bg); padding-block:0.75rem 1.1rem; z-index:3; } /* down to the card's edge, so no field shows below it */
 @media (max-width:600px) {
     #wizardModal .wizard-content { padding:0.75rem; }
+    #wizardModal .wizard-navigation { inset-block-end:-0.75rem; margin-block-end:-0.75rem; }
     #wizardModal .wizard-field-grid { grid-template-columns:minmax(0,1fr) !important; }
     #wizardModal #wizard-progress { gap:0.25rem !important; flex-wrap:wrap; }
     #wizardModal .wizard-progress-step { flex:1 1 28%; }

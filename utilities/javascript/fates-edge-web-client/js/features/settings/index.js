@@ -1693,7 +1693,7 @@ export function attachEvents() {
     // ─── NEW: Tours & Onboarding ──────────────────────────────────────
     document.getElementById('settings-show-product-tour')?.addEventListener('click', () => {
         import('@core/product-tour.js')
-            .then(module => module.startProductTour())
+            .then(module => module.startProductTour({ role: getAppState().app?.introRole }))
             .catch(() => showToast(i18nText("feature.settings.theProductTourCouldNotBeOpened", null, "The product tour could not be opened."), 'error'));
     });
 

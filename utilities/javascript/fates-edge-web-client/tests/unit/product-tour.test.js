@@ -9,10 +9,17 @@ const loadSource = async () => {
 };
 
 describe('Product tour: source guard', () => {
-    it('keeps the tour to six purposeful stops', async () => {
-        const source = await loadSource();
-        const routes = [...source.matchAll(/route:\s*'([^']+)'/g)].map(match => match[1]);
-        assertEqual(routes.join(','), 'home,characters,dice,encounters,spellcraft,docs');
+    it('keeps every tour to six stops at most, all of them real screens', async () => {
+        const { tourStops } = await import('../../js/core/product-tour.js');
+        const { readFileSync } = await import('node:fs');
+        const router = readFileSync(new URL('../../js/router.js', import.meta.url), 'utf8');
+        for (const role of ['play', 'gm', 'solo', undefined, 'constructor']) {
+            const stops = tourStops(role);
+            assertTrue(stops.length >= 5 && stops.length <= 6, `${role}: ${stops.length} stops`);
+            for (const s of stops) assertTrue(s && new RegExp(`['\\s]${s.route}'?:\\s+\\(\\) => import`).test(router), `${role}: ${s?.route}`);
+        }
+        assertEqual(tourStops('gm')[0].route, 'adventure-manager');
+        assertTrue(!tourStops('play').some(s => s.route === 'encounters'), 'players do not need the GM\'s screens');
     });
 
     it('supports leaving and keyboard navigation', async () => {

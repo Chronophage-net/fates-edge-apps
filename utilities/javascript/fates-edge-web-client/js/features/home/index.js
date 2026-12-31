@@ -2,6 +2,7 @@ import { parsePregens, findExistingPregen } from './pregens.js';
 import { characterCard, partyHeading } from './character-cards.js';
 import { tryRollHtml, clampSetup, OUTCOME_ROW } from './try-roll.js';
 import { tableStripHtml } from './table-strip.js';
+import { introHtml, roleCardsHtml, docsHtml } from './intro.js';
 import { performRoll } from '@core/dice.js';
 /**
  * Home feature module – Modern Reactive Landing Page
@@ -27,38 +28,45 @@ const CAMPFIRE_DOC_URL = '/data/docs/quickstart/Fates_-_Edge_-_-Campfire_Mode.ht
 
 // ─── Render Functions ──────────────────────────────────────────────────
 
+const H = (key, fallback, params = null) => escHtml(i18nText(`feature.home.landing.${key}`, params, fallback));
+
 /** Build the full HTML string */
 function buildHTML() {
+  const starter = import.meta.env.HAS_STARTER;
   return `
-    <!-- SLIDE 1: HERO -->
+    <!-- HERO -->
     <section class="home-slide home-hero" id="slide-hero" role="region" aria-label="Hero" data-i18n-attr="aria-label:feature.home.hero">
       <div class="slide-content">
         <div class="hero-badge" data-i18n="feature.home.aRoleplayingGameOfTheAmaranthine">A roleplaying game of the Amaranthine</div>
         <h1 class="hero-title"><span class="gold">Fate's</span> Edge</h1>
-        <p class="hero-subtitle">
-          Dice and cards settle the danger. What you owe one another is harder.
-          <span class="hero-attribution">Free rules and a browser toolkit for players and GMs.</span>
-        </p>
-        <div class="hero-quote">
-          <p>“Eight is the world. Nobody sensible counts past it.”</p>
-        </div>
-        <div class="hero-actions">
-          ${import.meta.env.HAS_STARTER ? `<button class="btn btn-primary btn-large" data-action="quick-start" data-i18n="feature.home.beginTheLanternAtDusk">Begin — The Lantern at Dusk</button>` : ``}
-          <a href="#slide-party" class="btn btn-secondary" data-action="party-link" data-i18n="feature.home.meetTheCharacters">Meet the characters</a>
-          <a href="#" class="btn btn-secondary" data-action="create-char" data-i18n="feature.home.makeSomeone">Make someone</a>
-          <a href="#slide-rules" class="btn btn-ghost" data-action="rules-link" data-i18n="feature.home.readTheRules">Read the rules</a>
-          <a href="#slide-toolkit" class="btn btn-ghost" data-action="toolkit-link" data-i18n="feature.home.openTheToolkit">Open the toolkit</a>
-          <button class="btn btn-ghost" data-action="product-tour" data-i18n="feature.home.takeTheTour">Take the tour</button>
-        </div>
+        <p class="hero-subtitle">${H('subtitle', 'Dice and cards settle the danger. What you owe one another is harder.')}</p>
         <div id="home-table-strip"></div>
-      </div>
-      <div class="scroll-indicator" aria-hidden="true">
-        <span>Further in</span>
-        <div class="scroll-arrow">↓</div>
+        <div class="hero-actions">
+          ${starter ? `<button class="btn btn-primary btn-large" data-action="quick-start" data-i18n="feature.home.beginTheLanternAtDusk">Begin — The Lantern at Dusk</button>` : ``}
+          <button class="btn ${starter ? 'btn-secondary' : 'btn-primary btn-large'}" data-action="new-char">${H('makeSomebody', 'Make somebody')}</button>
+          <a href="#join" class="btn btn-secondary">${H('join', 'Join a table')}</a>
+        </div>
+        <p class="hero-links">
+          <button class="intro-link" data-action="rules-link">${H('rulesLink', 'How it plays')}</button>
+          <button class="intro-link" data-action="toolkit-link">${H('toolsLink', 'What’s in the toolkit')}</button>
+          <button class="intro-link" data-action="product-tour" data-i18n="feature.home.takeTheTour">Take the tour</button>
+        </p>
+        <p class="hero-attribution">${H('free', 'Free rules and a free toolkit. No account: your table is saved in this browser.')}</p>
       </div>
     </section>
 
-    <!-- SLIDE 1b: CHARACTERS — the player's own party, or the starters -->
+    <!-- WHERE TO START: the intro's three roles -->
+    <section class="home-slide home-start" id="slide-start" role="region" aria-labelledby="home-start-title">
+      <div class="slide-content">
+        <div class="section-header">
+          <h2 id="home-start-title">${H('startTitle', 'Where to start')}</h2>
+          <p>${H('startLead', 'It depends which side of the table you’re on tonight.')}</p>
+        </div>
+        ${roleCardsHtml()}
+      </div>
+    </section>
+
+    <!-- CHARACTERS: the player's own party, or the starters -->
     <section class="home-slide home-party" id="slide-party" role="region" aria-labelledby="home-party-title">
       <div class="slide-content">
         <div class="section-header">
@@ -70,90 +78,68 @@ function buildHTML() {
       </div>
     </section>
 
-    <!-- SLIDE 2: CORE RULES -->
-    <section class="home-slide home-rules" id="slide-rules" role="region" aria-label="Core Rules" data-i18n-attr="aria-label:feature.home.coreRules">
+    <!-- HOW IT PLAYS -->
+    <section class="home-slide home-rules" id="slide-rules" role="region" aria-labelledby="home-rules-title">
       <div class="slide-content">
         <div class="section-header">
-          <span class="section-number">01</span>
-          <h2 data-i18n="feature.home.coreMechanics">Core Mechanics</h2>
-          <p>One roll answers two questions: did you do it, and what did it set loose?</p>
+          <h2 id="home-rules-title">${H('rulesTitle', 'How it plays')}</h2>
+          <p>${H('rulesLead', 'One roll answers two questions: did you do it, and what did it set loose?')}</p>
         </div>
-        <div class="golden-rule">
-          <p><strong>When in doubt:</strong> choose the reading that leaves the players with a decision. DV 3, Position Controlled, and let the dice fall.</p>
-        </div>
-        <div class="mechanics-grid">
-          ${buildMechanicsCard('Dice Pool', 'Attribute + Skill', 'Roll d10s. 6+ = success. 10 = 2 successes.')}
-          ${buildMechanicsCard('Difficulty (DV)', '2 – 5+', '2 = routine · 3 = default · 4 = hard · 5+ = extreme')}
-          ${buildMechanicsCard('Position', 'Dominant · Controlled · Desperate', 'Re-roll 1 failure · normal · re-roll 1 success')}
-          ${buildMechanicsCard('Boons', '0–5', 'Earn on a Partial (1) or a Miss (2). Spend before a roll to improve Position one step, to assist an ally, or to activate an Asset.')}
-        </div>
+        <ol class="home-steps">
+          <li><strong>${H('step1', 'Say what you do, and how.')}</strong> ${H('step1Text', '“I slip past the guard, using Wits + Stealth.”')}</li>
+          <li><strong>${H('step2', 'The GM says how hard, and how risky.')}</strong> ${H('step2Text', 'Hard is the DV, from 2 to 5, and usually 3. Risky is your Position: Dominant, Controlled or Desperate.')}</li>
+          <li><strong>${H('step3', 'Roll that many ten-sided dice.')}</strong> ${H('step3Text', 'A 6 or more is a success, and a 10 is two. Every 1 gives the GM a Story Beat, to spend on trouble.')}</li>
+        </ol>
         <div class="matrix-section tr-section">
           <h3 id="home-try-roll-title">${escHtml(i18nText('feature.home.tryRoll.title', null, 'Try a roll'))}</h3>
           <div id="home-try-roll"></div>
         </div>
         ${buildOutcomeMatrix()}
-        <div class="rules-nav">
-          <a href="#slide-characters" class="btn btn-primary" data-action="create-char" data-i18n="feature.home.buildACharacter">Build a character →</a>
-        </div>
+        ${docsHtml(['campfire', 'quickstart', 'essentials'], starter, i18nText('feature.home.landing.keepBy', null, 'Rules to keep by you'))}
       </div>
     </section>
 
-    <!-- SLIDE 3: CHARACTER CREATION -->
-    <section class="home-slide home-characters" id="slide-characters" role="region" aria-label="Character Creation" data-i18n-attr="aria-label:feature.home.characterCreation">
+    <!-- MAKING SOMEBODY -->
+    <section class="home-slide home-characters" id="slide-characters" role="region" aria-labelledby="home-characters-title">
       <div class="slide-content">
         <div class="section-header">
-          <span class="section-number">02</span>
-          <h2 data-i18n="feature.home.characterCreation">Character Creation</h2>
-          <p>Start with a person, then spend 32 XP deciding what they can do. Aim for five dice in the thing they are for.</p>
-        </div>
-        <div class="quick-start">
-          <p><strong>In order:</strong> Concept → Attributes → Skills → Talents → Bonds &amp; Complications</p>
+          <h2 id="home-characters-title">${H('makeTitle', 'Making somebody')}</h2>
+          <p>${H('makeLead', 'Start with a person, then spend 32 XP on what they can do. Aim for five dice in the thing they’re best at.')}</p>
         </div>
         <div class="creation-grid">
-          ${buildCreationCard('', 'Attributes', 'Body · Wits · Spirit · Presence<br />Rated 1–5. Cost: new rating × 3 XP per step.', 'Body 3 costs 15 XP total')}
-          ${buildCreationCard('', 'Skills', 'Twelve skills, rated 0–5 and never above their Attribute. Cost: new level × 2 XP per step.', 'Melee, Stealth, Lore, Arcana, and eight more')}
-          ${buildCreationCard('', 'Talents', 'Training, gifts, and practiced advantages. Minor (2–3 XP), Major (4–6 XP), Prestige (7–10 XP).', 'Keen Senses · Weapon Mastery · Silver Tongue')}
-          ${buildCreationCard('', 'Bonds & Complications', 'Take up to two in total, in any mix. Each gives 2 more XP, to a maximum of 36. A Complication also hands the GM a Story Beat every scene.', '“I left my brother at the gate.” · “The magistrate knows my old name.”')}
+          ${buildCreationCard('', H('who', 'Who they are'), H('whoText', 'A people, a home and a trade. Every people and region in the books is in the wizard, beastfolk and dragonfolk included.'), H('whoExample', 'An Aeler road-guard who won’t go back underground'))}
+          ${buildCreationCard('', H('can', 'What they can do'), H('canText', 'Four Attributes and twelve Skills. You roll one of each, added together.'), H('canExample', 'Body 3 + Melee 2 is five dice'))}
+          ${buildCreationCard('', H('talents', 'What sets them apart'), H('talentsText', 'Talents, from a knack to a calling. Magic is here too, and every path has its own way of going wrong.'), H('talentsExample', 'Keen Senses · Craft of the Hedge · Weapon Mastery'))}
+          ${buildCreationCard('', H('owe', 'Who they owe'), H('oweText', 'Up to two Bonds and Complications, for 2 more XP each. A Complication gives the GM a Story Beat every scene until it’s settled.'), H('oweExample', '“I left my brother at the gate.”'))}
         </div>
         <div class="creation-actions">
-          <button class="btn btn-primary btn-large" data-action="create-char" data-i18n="feature.home.startBuilding">Start building</button>
+          <button class="btn btn-primary btn-large" data-action="new-char">${H('openWizard', 'Open the character wizard')}</button>
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 4: DIGITAL TOOLKIT (NEW) -->
-    <section class="home-slide home-toolkit" id="slide-toolkit" role="region" aria-label="Digital Toolkit" data-i18n-attr="aria-label:feature.home.digitalToolkit">
+    <!-- THE TOOLKIT: every card opens its screen -->
+    <section class="home-slide home-toolkit" id="slide-toolkit" role="region" aria-labelledby="home-toolkit-title">
       <div class="slide-content">
         <div class="section-header">
-          <span class="section-number">03</span>
-          <h2 data-i18n="feature.home.theToolkit">The toolkit</h2>
-          <p>The things most likely to slow a session down, kept in one place.</p>
+          <h2 id="home-toolkit-title" data-i18n="feature.home.theToolkit">The toolkit</h2>
+          <p>${H('toolsLead', 'The things most likely to slow a session down, kept in one place. Pick one to open it.')}</p>
         </div>
         <div class="toolkit-grid">
-          ${buildToolkitCard('', 'Dice Roller', 'Set Position and DV, roll the pool, and count successes and Story Beats.')}
-          ${buildToolkitCard('', 'Character Sheets', 'Keep attributes, skills, talents, Bonds, and Complications together. Export a PDF when paper is easier.')}
-          ${buildToolkitCard('', 'Encounter Tracker', 'Build the opposition, follow the spotlight, and track Resilience, Harm and the clocks that matter.')}
-          ${buildToolkitCard('', 'Faction Manager', 'Record allies, enemies, Followers, Assets, and the obligations tying them together.')}
+          ${buildToolkitCard('characters', '👤', H('toolSheets', 'Character sheets'), H('toolSheetsText', 'A wizard, an editor, and a sheet you can print or save as a PDF.'))}
+          ${buildToolkitCard('dice', '🎲', H('toolDice', 'Dice'), H('toolDiceText', 'Set the DV and Position, see your odds, and roll.'))}
+          ${buildToolkitCard('encounters', '⚔️', H('toolFights', 'Encounters'), H('toolFightsText', 'Foes that each fight their own way, sized to your party, and a tracker to run them.'))}
+          ${buildToolkitCard('decks', '🃏', H('toolCards', 'Cards'), H('toolCardsText', 'Draw trouble, make a stranger, or lay a Crown Spread and find the whole adventure in it.'))}
+          ${buildToolkitCard('travel-planner', '🗺️', H('toolTravel', 'Travel'), H('toolTravelText', 'Draw each leg of the road: a place, a person, a pressure, and something to gain.'))}
+          ${buildToolkitCard('solo', '🌙', H('toolSolo', 'Solo play'), H('toolSoloText', 'No GM tonight? The cards and the dice will answer.'))}
+          ${buildToolkitCard('vtt', '💬', H('toolTable', 'The shared table'), H('toolTableText', 'Rolls, scenes, clocks and chat, seen by everyone at once.'))}
+          ${buildToolkitCard('kon-reh', '⚪', H('toolGames', 'Tavern games'), H('toolGamesText', 'Kon’reh on the board and Toll & Veil with cards, alone or together.'))}
+          ${buildToolkitCard('docs', '📖', H('toolBooks', 'The books'), H('toolBooksText', 'Rules, regions, adventures and stories, all searchable.'))}
         </div>
-        <div class="toolkit-cta">
-          <p>Your table stays in your browser. There is no account to make, and the source is open.</p>
-          <a href="#" class="btn btn-primary" data-action="create-char" data-i18n="feature.home.openTheCharacterEditor">Open the character editor</a>
-          <p class="mt-1"><a href="#about" class="btn btn-ghost" data-i18n="feature.home.aboutLink">What it plays like, and who made it →</a></p>
-        </div>
+        <p class="toolkit-cta"><a href="#about" class="intro-link" data-i18n="feature.home.aboutLink">What it plays like, and who made it →</a></p>
       </div>
     </section>
 
-  `;
-}
-
-/** Helper: mechanics card */
-function buildMechanicsCard(label, value, desc) {
-  return `
-    <div class="mech-card">
-      <div class="mech-label">${label}</div>
-      <div class="mech-value">${value}</div>
-      <div class="mech-desc">${desc}</div>
-    </div>
   `;
 }
 
@@ -169,14 +155,13 @@ function buildCreationCard(icon, title, desc, example) {
   `;
 }
 
-/** Helper: toolkit card */
-function buildToolkitCard(icon, title, desc) {
+/** Helper: toolkit card. Text arrives escaped (see H). */
+function buildToolkitCard(route, icon, title, desc) {
   return `
-    <div class="toolkit-card">
-      <span class="toolkit-icon">${icon}</span>
-      <h3>${title}</h3>
-      <p>${desc}</p>
-    </div>
+    <a class="toolkit-card" href="#${route}">
+      <span class="toolkit-icon" aria-hidden="true">${icon}</span>
+      <span><strong>${title}</strong><span>${desc}</span></span>
+    </a>
   `;
 }
 
@@ -197,31 +182,28 @@ function buildOutcomeMatrix() {
           <tbody>
             <tr data-outcome-row="clean">
               <td class="result-symbol">S ≥ DV, SB = 0</td>
-              <td><strong>Clean Success</strong></td>
-              <td>You get what you want, no cost.</td>
+              <td><strong>${escHtml(i18nText('feature.home.tryRoll.clean', null, 'Clean Success'))}</strong></td>
+              <td>${H('cleanText', 'You get what you want.')}</td>
             </tr>
             <tr data-outcome-row="sb">
               <td class="result-symbol">S ≥ DV, SB &gt; 0</td>
-              <td><strong>Success with SB</strong></td>
-              <td>You succeed, but the world pushes back.</td>
+              <td><strong>${escHtml(i18nText('feature.home.tryRoll.sb', null, 'Success with SB'))}</strong></td>
+              <td>${H('sbText', 'You get it, and something else happens too.')}</td>
             </tr>
             <tr data-outcome-row="partial">
               <td class="result-symbol">0 &lt; S &lt; DV</td>
-              <td><strong>Partial</strong></td>
-              <td>You make progress — gain <strong>1 Boon</strong>.</td>
+              <td><strong>${escHtml(i18nText('feature.home.tryRoll.partial', null, 'Partial'))}</strong></td>
+              <td>${H('partialText', 'You get part of the way, and gain 1 Boon. If you were Desperate, what happens on a Miss happens too.')}</td>
             </tr>
             <tr data-outcome-row="miss">
               <td class="result-symbol">S = 0</td>
-              <td><strong>Miss</strong></td>
-              <td>You fail, things get worse — gain <strong>2 Boons</strong>.</td>
+              <td><strong>${escHtml(i18nText('feature.home.tryRoll.miss', null, 'Miss'))}</strong></td>
+              <td>${H('missText', 'You don’t, and it gets worse. You gain 2 Boons.')}</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div class="matrix-tip">
-        <strong>Keep the scene moving:</strong> a Partial changes the situation. A Miss changes it against you. Neither leaves things where they were.
-        <span class="tip-sub">SB = Story Beats — each die showing a <strong>1</strong> gives the GM a Story Beat to spend on complications.</span>
-      </div>
+      <p class="matrix-tip">${H('boons', 'S is your successes and SB is Story Beats. A Boon is a coin of luck: spend one to re-roll a die, to improve your Position before you roll, or to help a friend.')}</p>
     </div>
   `;
 }
@@ -245,7 +227,7 @@ function injectStyles() {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4rem 1.5rem;
+      padding: 3rem 1.5rem;
       scroll-margin-top: 60px;
       position: relative;
       border-bottom: 1px solid var(--border);
@@ -262,29 +244,6 @@ function injectStyles() {
       width: 100%;
       margin: 0 auto;
     }
-
-    /* ===== SCROLL INDICATOR ===== */
-    .scroll-indicator {
-      position: absolute;
-      bottom: 2rem;
-      left: 50%; /* rtl-physical: viewport centering */
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.3rem;
-      color: var(--text2);
-      font-size: 0.7rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      opacity: 0.6;
-      animation: bob 2s ease-in-out infinite;
-    }
-    @keyframes bob {
-      0%, 100% { transform: translateX(-50%) translateY(0); }
-      50% { transform: translateX(-50%) translateY(-8px); }
-    }
-    .scroll-arrow { font-size: 1.4rem; line-height: 1; }
 
     /* ===== BUTTONS ===== */
     #tab-home .btn {
@@ -335,8 +294,7 @@ function injectStyles() {
     .home-hero {
       background: radial-gradient(ellipse at 30% 20%, rgba(201,168,76,0.06) 0%, transparent 70%);
       text-align: center;
-      min-height: min(720px, 85svh);
-      padding-block: clamp(3rem, 7vw, 6rem);
+      padding-block: clamp(2.5rem, 6vw, 4.5rem);
     }
     .hero-badge {
       display: inline-block;
@@ -371,110 +329,22 @@ function injectStyles() {
       color: var(--text3);
       margin-top: 0.2rem;
     }
-    .hero-quote {
-      margin: 1.5rem auto;
-      padding: 1.5rem;
-      max-width: 700px;
-      background: rgba(201,168,76,0.04);
-      border-radius: var(--radius);
-      border: 1px solid rgba(201,168,76,0.08);
-    }
-    .hero-quote p {
-      color: var(--text);
-      font-style: italic;
-      margin: 0;
-      font-size: 1.05rem;
-    }
     .hero-actions {
       margin: 1.8rem 0;
       display: flex;
       flex-wrap: wrap;
       gap: 0.8rem;
       justify-content: center;
+      align-items: center;
     }
-    .hero-footer {
-      margin-top: 2.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
-      max-width: 620px;
-      margin-inline-start: auto;
-      margin-inline-end: auto;
-      font-style: italic;
-      color: var(--text2);
-      font-size: 0.9rem;
-    }
-    .hero-footer cite {
-      display: block;
-      font-style: normal;
-      color: var(--gold);
-      margin-top: 0.3rem;
-      font-size: 0.85rem;
-    }
-
     /* ===== RULES SLIDE ===== */
-    .section-header { text-align: center; margin-bottom: 2rem; }
-    .section-number {
-      display: inline-block;
-      font-size: 0.7rem;
-      letter-spacing: 0.2em;
-      color: var(--gold);
-      opacity: 0.6;
-      font-weight: 600;
-      margin-bottom: 0.3rem;
-    }
+    #tab-home .section-header { display: block; text-align: center; margin: 0 0 1.6rem; }
     .section-header h2 {
       font-size: clamp(1.8rem, 4vw, 2.6rem);
       color: var(--gold);
       margin-bottom: 0.4rem;
     }
     .section-header p { color: var(--text2); font-size: 1.05rem; }
-
-    .golden-rule {
-      margin: 1.5rem 0;
-      padding: 1rem 1.5rem;
-      background: var(--bg2);
-      border-radius: var(--radius);
-      border-inline-start: 3px solid var(--gold);
-    }
-    .golden-rule p { margin: 0; color: var(--text); }
-
-    .mechanics-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-      margin: 1.5rem 0;
-    }
-    .mech-card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.2rem;
-      text-align: center;
-      transition: all 0.3s ease;
-    }
-    .mech-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(201,168,76,0.3);
-      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
-    }
-    .mech-label {
-      font-size: 0.65rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--text2);
-      margin-bottom: 0.3rem;
-    }
-    .mech-value {
-      font-size: clamp(1rem, 1.6vw, 1.3rem);
-      font-weight: 700;
-      color: var(--gold);
-      margin: 0.2rem 0;
-    }
-    .mech-desc {
-      font-size: 0.8rem;
-      color: var(--text2);
-      line-height: 1.4;
-    }
 
     /* Outcome Matrix */
     .matrix-section { margin: 2rem 0; }
@@ -502,7 +372,7 @@ function injectStyles() {
     .result-symbol { color: var(--gold-light); font-weight: 500; }
     .matrix-tip {
       margin: 1rem 0;
-      padding: 1rem;
+      padding: .8rem 1rem;
       background: var(--bg3);
       border-radius: var(--radius);
       border-inline-start: 2px solid var(--gold);
@@ -518,16 +388,6 @@ function injectStyles() {
     .rules-nav { text-align: center; margin-top: 2rem; }
 
     /* ===== CHARACTER SLIDE ===== */
-    .quick-start {
-      margin: 1.5rem 0;
-      padding: 1rem;
-      background: rgba(201,168,76,0.08);
-      border-radius: var(--radius);
-      border: 1px solid rgba(201,168,76,0.15);
-      text-align: center;
-    }
-    .quick-start p { margin: 0; color: var(--text); }
-
     .creation-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -553,39 +413,45 @@ function injectStyles() {
 
     .creation-actions { text-align: center; margin-top: 1.5rem; }
 
-    /* ===== TOOLKIT SLIDE (NEW) ===== */
-    .toolkit-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1.2rem;
-      margin: 1.5rem 0;
-    }
-    .toolkit-card {
-      text-align: center;
-      padding: 1.5rem;
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      transition: all 0.3s ease;
-    }
-    .toolkit-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(201,168,76,0.2);
-      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
-    }
-    .toolkit-icon { font-size: 2.5rem; display: block; margin-bottom: 0.6rem; }
-    .toolkit-card h3 { color: var(--gold); font-size: 1.1rem; margin-bottom: 0.4rem; }
-    .toolkit-card p { color: var(--text2); font-size: 0.9rem; line-height: 1.5; }
+    .hero-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.4rem; margin: 0 0 1rem; }
+    .home-steps { max-width: 46rem; margin: 0 auto 1.5rem; padding: 0; list-style: none; counter-reset: step; display: grid; gap: .7rem; }
+    .home-steps li { counter-increment: step; position: relative; padding-inline-start: 2.6rem; color: var(--text2); line-height: 1.55; }
+    .home-steps li::before { content: counter(step); position: absolute; inset-inline-start: 0; top: .1rem; width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); font-weight: 700; font-size: .85rem; }
+    .home-steps strong { color: var(--text); }
 
-    .toolkit-cta {
-      text-align: center;
-      margin-top: 1.5rem;
-      padding: 1.5rem;
-      background: rgba(201,168,76,0.04);
-      border-radius: var(--radius);
-      border: 1px solid rgba(201,168,76,0.08);
-    }
-    .toolkit-cta p { margin-bottom: 1rem; color: var(--text2); }
+    /* ===== TOOLKIT: each card is a way in ===== */
+    .toolkit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
+    .toolkit-card { display: flex; gap: .9rem; align-items: flex-start; padding: 1rem 1.1rem; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text2); text-decoration: none; font-size: .9rem; line-height: 1.5; transition: border-color .15s ease, transform .15s ease; }
+    .toolkit-card:hover, .toolkit-card:focus-visible { border-color: var(--gold); transform: translateY(-2px); }
+    .toolkit-card strong { display: block; color: var(--gold); font-size: 1.02rem; }
+    .toolkit-icon { font-size: 1.4rem; line-height: 1.3; }
+    .toolkit-cta { text-align: center; margin: 1.4rem 0 0; }
+
+    /* ===== INTRO: used in the first-run card and on this page ===== */
+    .intro-choices { display: grid; gap: .7rem; text-align: start; }
+    #tab-home .intro-roles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .intro-choice { display: flex; align-items: center; gap: .9rem; width: 100%; min-height: 64px; padding: .85rem 1rem; text-align: start; font: inherit; color: var(--text2); background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+    .intro-choice:hover, .intro-choice:focus-visible { border-color: var(--gold); background: var(--bg3); }
+    .intro-choice[data-first] { border-color: var(--gold); box-shadow: inset 3px 0 0 var(--gold); }
+    [dir=rtl] .intro-choice[data-first] { box-shadow: inset -3px 0 0 var(--gold); }
+    .intro-choice:disabled { opacity: .6; cursor: progress; }
+    .intro-icon { font-size: 1.6rem; line-height: 1; }
+    .intro-text { flex: 1; min-width: 0; line-height: 1.45; font-size: .92rem; }
+    .intro-text strong { display: block; color: var(--text); font-size: 1.05rem; }
+    .intro-go { color: var(--gold); font-size: 1.5rem; line-height: 1; }
+    [dir=rtl] .intro-go { transform: scaleX(-1); }
+    .intro-step { margin: 0; color: var(--gold); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .intro-lead { margin: .3rem auto 1.2rem; max-width: 34rem; color: var(--text2); line-height: 1.55; }
+    .welcome-card h1:focus { outline: none; }
+    .welcome-card h1 + .intro-choices { margin-top: 1.1rem; }
+    .intro-docs { margin: 1.2rem 0 0; text-align: start; font-size: .9rem; color: var(--text2); }
+    .intro-docs p { margin: 0 0 .3rem; font-weight: 600; color: var(--text); }
+    .intro-docs ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .3rem; }
+    .intro-docs a { color: var(--gold); font-weight: 600; }
+    #tab-home .intro-docs { max-width: 46rem; margin-inline: auto; }
+    .intro-note { margin: 1rem 0 0; font-size: .8rem; color: var(--text3); }
+    .intro-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.4rem; margin-top: 1.1rem; }
+    .intro-link { min-height: 44px; padding: .3rem .2rem; font: inherit; font-size: .9rem; color: var(--gold); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
     /* ===== WELCOME SCREEN (inline, not a pop-up) ===== */
     .welcome-overlay {
@@ -640,25 +506,22 @@ function injectStyles() {
 
     /* ===== RESPONSIVE ===== */
     @media (prefers-reduced-motion: reduce) {
-      .home-slide, .scroll-indicator { animation: none; }
+      .home-slide { animation: none; }
       #tab-home .btn { transition: none; }
     }
     @media (max-width: 768px) {
       .home-slide { padding: 3rem 1rem; min-height: auto; }
       .home-hero { min-height: auto; padding-top: 2rem; }
-      .hero-quote { padding: 1rem; margin: 1rem 0; }
-      .mechanics-grid { grid-template-columns: 1fr 1fr; }
       .creation-grid { grid-template-columns: 1fr 1fr; }
       .toolkit-grid { grid-template-columns: 1fr 1fr; }
+      #tab-home .intro-roles { grid-template-columns: 1fr; }
       .table-wrap { font-size: 0.75rem; }
       .table-wrap th, .table-wrap td { padding: 0.4rem 0.6rem; }
-      .scroll-indicator { display: none; }
     }
     @media (max-width: 600px) {
-      .welcome-card { padding: 1.5rem; }
+      .welcome-card { padding: 1.4rem 1.1rem; }
     }
     @media (max-width: 480px) {
-      .mechanics-grid { grid-template-columns: 1fr; }
       .creation-grid { grid-template-columns: 1fr; }
       .toolkit-grid { grid-template-columns: 1fr; }
       .hero-title { font-size: 2.4rem; }
@@ -672,40 +535,25 @@ function injectStyles() {
 
 // ─── WELCOME OVERLAY ──────────────────────────────────────────────────
 
-function showWelcomeOverlay() {
+/** The intro (./intro.js). With a role, it opens at that role's choices. */
+function showWelcomeOverlay(role = null) {
   if (overlayShown) return;
   overlayShown = true;
 
-  // Build the overlay
+  injectStyles(); // on a phone the intro opens over the Player view, before Home has ever rendered
+  const starter = import.meta.env.HAS_STARTER;
   const overlay = document.createElement('div');
   overlay.className = 'welcome-overlay';
   overlay.id = 'welcome-overlay';
-  overlay.innerHTML = `
-    <div class="welcome-card">
-      <span style="font-size:2.6rem;color:var(--gold-dark);" aria-hidden="true">&#10022;</span>
-      <h1 data-i18n="feature.home.welcomeToFateSEdge">Welcome to Fate's Edge</h1>
-      ${import.meta.env.HAS_STARTER ? `<p style="color:var(--text2);font-size:1.05rem;margin:0;" data-i18n="feature.home.welcomeIntro">Try a starter adventure, join your group, or explore the rules.</p>` : `<p>Join your group or explore the rules.</p>`}
-
-      <div class="welcome-docs">
-        <p style="margin:0;font-weight:500;" data-i18n="feature.home.shortWaysIn">The short ways in:</p>
-        <ul>
-          ${import.meta.env.HAS_STARTER ? `<li><a href="/data/docs/resources/Reading-Guide.html" target="_blank" rel="noopener noreferrer" data-i18n="feature.home.linkReadingGuide">Reading guide</a> <span data-i18n="feature.home.linkReadingGuideDesc">— where to find rules, setting, and table aids</span></li>
-          <li><a href="/data/docs/resources/Fates_-_Edge_-_-Essentials.html" target="_blank" rel="noopener noreferrer" data-i18n="feature.home.linkEssentials">Essentials</a> <span data-i18n="feature.home.linkEssentialsDesc">— enough rules to begin</span></li>
-          <li><a href="/data/docs/resources/Fates_-_Edge_-_-Playing-_-and-_-Running-_-Fate's-_-Edge.html" target="_blank" rel="noopener noreferrer" data-i18n="feature.home.linkPlayingRunning">Playing &amp; Running Fate's Edge</a> <span data-i18n="feature.home.linkPlayingRunningDesc">— the complete rules</span></li>
-          <li><a href="${CAMPFIRE_DOC_URL}" target="_blank" rel="noopener noreferrer" data-i18n="feature.home.linkCampfire">Campfire Mode</a> <span data-i18n="feature.home.linkCampfireDesc">— a short version to print and pass around</span></li>
-        ` : `<li><a href="/data/docs/srd/index.html">System Reference Document</a></li>`}</ul>
-      </div>
-
-      <div class="welcome-actions">
-        ${import.meta.env.HAS_STARTER ? `<button class="btn btn-gold btn-lg" data-action="quick-start" data-i18n="feature.home.startTheLantern">Start The Lantern at Dusk</button>
-        <p class="welcome-subtext" data-i18n="feature.home.startTheLanternHelp">Adds the starter adventure and the full ready-made character roster to this browser. Existing starter characters are kept. No account is needed to try it.</p>` : ``}
-        <button class="btn btn-secondary" data-action="join-session" data-i18n="feature.home.joinASession">Join a session</button>
-        <p class="welcome-subtext" data-i18n="feature.home.joinASessionHelp">Have your host’s server address and room details ready. Choose server and campaign details, or paste a managed-room connection.</p>
-        <button class="btn btn-secondary" data-action="dismiss-welcome" data-i18n="feature.home.takeMeToTheToolkit">Take me to the toolkit</button>
-      </div>
-      <p class="welcome-footer" data-i18n="feature.home.welcomeFooter">Solo work is saved in this browser. Use Export Data to keep a backup before changing devices or clearing browser data. Return here from Settings → Show Welcome Card.</p>
-    </div>
-  `;
+  overlay.innerHTML = '<div class="welcome-card"></div>';
+  const card = overlay.firstElementChild;
+  const showStep = step => {
+    card.innerHTML = introHtml({ role: step, starter });
+    card.scrollTop = 0;
+    const heading = card.querySelector('h1');
+    heading.tabIndex = -1;
+    heading.focus();
+  };
 
   // Inline screen — takes over the home view in place instead of floating
   // above it as a pop-up.
@@ -722,27 +570,38 @@ function showWelcomeOverlay() {
     welcomeHiddenSiblings.forEach(({ element, display }) => { element.style.display = display; });
   };
 
-  const heading = overlay.querySelector('h1');
-  heading.tabIndex = -1;
-  heading.focus();
-  overlay.querySelector('[data-action="join-session"]')?.addEventListener('click', () => {
+  showStep(role);
+  overlay.addEventListener('click', event => {
+    const choice = event.target.closest('[data-intro]');
+    if (!choice) return;
+    const { intro: act, id } = choice.dataset;
+    if (act === 'role') { role = id; rememberRole(id); showStep(id); return; }
+    if (act === 'back') { showStep(null); return; }
+    if (act === 'quick-start') { runQuickStart(overlay); return; } // stays open to show who you're playing
     closeWelcome();
     markWelcomeSeen();
-    window.location.hash = '#join';
+    if (act === 'join') window.location.hash = 'join';
+    if (act === 'go') goTo(id);
+    if (act === 'new-char') handlePartyAction('new-char');
+    if (act === 'tour') openTour(role);
+    if (act === 'starters') {
+      if (window.location.hash.slice(1) !== 'home') goTo('home');
+      setTimeout(() => scrollToSlide('slide-party'), 350);
+    }
   });
+}
 
-  // Event listeners
-  const quickBtn = overlay.querySelector('[data-action="quick-start"]');
-  const dismissBtn = overlay.querySelector('[data-action="dismiss-welcome"]');
+/** What someone said brings them here; the tour uses it to pick its stops. */
+function rememberRole(role) {
+  const state = getState();
+  (state.app ||= {}).introRole = role;
+  saveState();
+}
 
-  quickBtn?.addEventListener('click', () => {
-    runQuickStart(overlay);
-  });
-
-  dismissBtn?.addEventListener('click', () => {
-    closeWelcome();
-    markWelcomeSeen();
-  });
+function openTour(role = getState().app?.introRole) {
+  import('@core/product-tour.js')
+    .then(module => module.startProductTour({ role }))
+    .catch(() => showToast(i18nText("feature.home.theTourCouldNotBeOpened", null, "The tour could not be opened."), 'error'));
 }
 
 /**
@@ -756,9 +615,10 @@ function showWelcomeOverlay() {
 async function runQuickStart(overlayEl) {
   if (quickStartInFlight) return;
   quickStartInFlight = true;
-  const button = overlayEl?.querySelector('[data-action="quick-start"]');
-  const originalLabel = button?.textContent;
-  if (button) { button.disabled = true; button.textContent = i18nText("feature.home.preparingYourAdventure", null, "Preparing your adventure…"); }
+  const button = overlayEl?.querySelector('[data-intro="quick-start"]');
+  const label = button?.querySelector('strong');
+  const originalLabel = label?.textContent;
+  if (button) { button.disabled = true; label.textContent = i18nText("feature.home.preparingYourAdventure", null, "Preparing your adventure…"); }
   overlayEl?.setAttribute('aria-busy', 'true');
   try {
     const result = await quickStart();
@@ -768,7 +628,7 @@ async function runQuickStart(overlayEl) {
   } finally {
     quickStartInFlight = false;
     overlayEl?.removeAttribute('aria-busy');
-    if (button?.isConnected) { button.disabled = false; button.textContent = originalLabel; }
+    if (button?.isConnected) { button.disabled = false; label.textContent = originalLabel; }
   }
 }
 
@@ -777,7 +637,12 @@ function renderQuickStartConfirmation(overlayEl, { character, adventure }) {
   const card = overlayEl.querySelector('.welcome-card');
   if (!card) return;
   const strong = text => `<strong>${escHtml(text)}</strong>`;
-  const charLine = character
+  // A GM is handing the characters out, not playing one.
+  const running = getState().app?.introRole === 'gm';
+  if (running) character = null;
+  const charLine = running
+    ? i18nText('feature.home.landing.gmReady', { value0: strong(adventure.title) }, '{{value0}} is loaded, and its three characters are ready to hand out.')
+    : character
     ? `${i18nText('feature.home.characterReadyFor', { value0: strong(character.name), value1: strong(adventure.title) }, '{{value0}} is ready for {{value1}}.')} ${escHtml(character.tagline || '')}`
     : i18nText('feature.home.adventureLoadedChoose', { value0: strong(adventure.title) }, '{{value0}} is loaded. Choose or make a character when you are ready.');
   card.innerHTML = `
@@ -795,7 +660,9 @@ function renderQuickStartConfirmation(overlayEl, { character, adventure }) {
     </div>
     <div class="welcome-actions">
       <button class="btn btn-gold btn-large" data-action="enter-game" style="font-weight:700;border-width:2px;" data-i18n="feature.home.enterTheGame">Enter the Game</button>
-      ${character
+      ${running
+        ? `<button class="btn btn-secondary" data-setup-route="roster">${H('gmRoster', 'See the characters')}</button>`
+        : character
         ? '<button class="btn btn-secondary" data-setup-route="characters" data-i18n="feature.home.readYourCharacter">Read your character</button>'
         : '<button class="btn btn-secondary" data-setup-route="characters" data-i18n="feature.home.makeACharacter">Make a character</button>'}
       <button class="btn btn-secondary" data-setup-route="dice" data-i18n="feature.home.makeAPracticeRoll">Make a practice roll</button>
@@ -815,7 +682,9 @@ function renderQuickStartConfirmation(overlayEl, { character, adventure }) {
       // character" opens their sheet, not the roster, and the practice roll
       // is rolled for them. With no starter loaded, it opens the wizard.
       const route = button.dataset.setupRoute;
-      if (character?.id) {
+      if (route === 'roster') {
+        goTo('characters');
+      } else if (character?.id) {
         selectForTable(character.id);
         handlePartyAction(route === 'characters' ? 'open-sheet' : 'roll-as', character.id);
       } else if (route === 'characters') {
@@ -843,14 +712,15 @@ function markWelcomeSeen() {
   saveState();
 }
 
-function checkWelcomeOverlay() {
+/** Shows the intro once, on whichever page a new visitor lands: Home, or the Player view on a phone. */
+export function checkWelcomeOverlay() {
   const state = getState();
   const welcomeSeen = state.app?.welcomeSeen || false;
   // Already seated at a table: the card's "Join a session" is done, and it
   // covered the screen when a player was sent Home from a GM-only page.
   if (!welcomeSeen && !overlayShown && !isConnectedToServer()) {
     // Delay a bit so the home page renders first
-    setTimeout(showWelcomeOverlay, 400);
+    setTimeout(() => showWelcomeOverlay(), 400);
   }
 }
 
@@ -1003,6 +873,8 @@ function scrollToSlide(id) {
 
 /** Handle click events via delegation */
 function handleContainerClick(e) {
+  const roleCard = e.target.closest('[data-intro="role"]');
+  if (roleCard) { rememberRole(roleCard.dataset.id); showWelcomeOverlay(roleCard.dataset.id); return; }
   const tr = e.target.closest('[data-tr]');
   if (tr) { e.preventDefault(); handleTryRoll(tr.dataset.tr, tr.dataset.value, tr.dataset.focus); return; }
   const target = e.target.closest('[data-action]');
@@ -1033,9 +905,7 @@ function handleContainerClick(e) {
     }
   } else if (action === 'product-tour') {
     e.preventDefault();
-    import('@core/product-tour.js')
-      .then(module => module.startProductTour())
-      .catch(() => showToast(i18nText("feature.home.theTourCouldNotBeOpened", null, "The tour could not be opened."), 'error'));
+    openTour();
   } else if (action === 'dismiss-welcome') {
     e.preventDefault();
     const overlay = document.getElementById('welcome-overlay');
@@ -1135,6 +1005,7 @@ function handlePartyAction(action, id) {
   if (action === 'to-table') { selectForTable(id); goTo('vtt'); return true; }
   if (action === 'adopt-pregen') { adoptPregen(id); return true; }
   if (action === 'new-char') {
+    showToast(i18nText('feature.home.landing.openingWizard', null, 'Opening the character wizard…'), 'info');
     import('@features/characters/wizard.js').then(m => (m.openWizard || m.default?.openWizard || (() => goTo('characters')))()).catch(() => goTo('characters'));
     return true;
   }

@@ -235,6 +235,8 @@ export function render(el) {
         <a href="?view=full#home">${escHtml(t('player.full'))}</a>
         </div>`;
     attachEvents();
+    // A phone opens here, not on Home, so a first visit gets the intro here.
+    if (!chars.length && !state.app?.welcomeSeen) import('../home/index.js').then(home => home.checkWelcomeOverlay()).catch(() => {});
 }
 
 function attachEvents() {

@@ -2,6 +2,13 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-30 — A better way in
+
+- **The first visit** asks what brings you here: playing, running the game, or on your own. Each answer gets three ways to start and a few things to read. It replaces the old welcome card, and it opens on a phone too, where a first visit used to land on an empty Player view.
+- **The landing page** offers the same three starting points, explains a roll in three steps, and gives the current rule for a Partial at Desperate. Every card in the toolkit opens its screen, now including cards, travel, solo play, the shared table, the tavern games and the books.
+- **The tour** follows your answer: players, GMs and solo players see different stops. It no longer covers the X-card, and it points at the bottom bar on a phone.
+- All of it is in Spanish as well.
+
 ## 2026-12-30 — Kon'reh holds still
 
 - **Fixed:** the game was centered in a window shorter than it is, so its top was cut off where no scrolling could reach, and the board jumped whenever a message changed length. It starts at the top now, the board is sized to your window, and the text above it has a fixed space. Toll & Veil had the same cut-off top.

@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 const FILES = {
     'about/index.js': 'about',
     'solo/index.js': 'solo',
+    'home/intro.js': 'home.intro',
     'encounters/workspace.js': 'encounters.workspace',
     'encounters/builder.js': 'encounters.builder',
     'encounters/index.js': 'encounters.builder',
