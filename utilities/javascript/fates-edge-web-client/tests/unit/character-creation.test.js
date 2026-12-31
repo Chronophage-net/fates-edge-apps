@@ -40,9 +40,9 @@ describe('heritage: Affinity and Limit', () => {
     });
     it('never names an Attribute, for any core people', () => {
         for (const [id] of CORE_PEOPLES) {
-            assertFalse(/\b(Body|Wits|Spirit|Presence)\b/.test(heritageSummary(id)), id);
-            for (const attr of ['body', 'wits', 'spirit', 'presence']) assertEqual(heritageShift({ heritage: id, skills: { melee: 1 } }, attr, 'melee').steps, 0);
-            assertEqual(heritageShift({ heritage: id, skills: { melee: 1 } }, 'body', 'melee', 'against').steps, -1);
+            assertFalse(/\b(Body|Wits|Spirit|Presence)\b/.test(heritageSummary(id).replace('Gift of the Body', '')), id);
+            for (const attr of ['body', 'wits', 'spirit', 'presence']) assertEqual(heritageShift({ heritage: id, skills: { performance: 1 } }, attr, 'performance').steps, 0);
+            assertEqual(heritageShift({ heritage: id, skills: { performance: 1 } }, 'body', 'performance', 'against').steps, -1);
         }
         assertEqual(CORE_PEOPLES.length, 9);
     });
@@ -59,6 +59,22 @@ describe('heritage: Affinity and Limit', () => {
         assertTrue(characterHeritageSummary(c).includes('bare word') === false && characterHeritageSummary(c).includes('giving a promise a body'));
         assertTrue(mixedHeritageFields(c, ['Lore']).includes('value="aeler" selected'));
         assertEqual(readMixedHeritage({ ...c, heritage: 'human' }, f => picks[f]).heritageLimit, undefined);
+    });
+    it('gives the Lethai a Gift and its loss, and the Bridge-Born both Gifts', () => {
+        const al = { heritage: 'lethai-al' }, thora = { heritage: 'sundered-elves' };
+        for (const s of ['melee', 'athletics', 'endurance']) assertEqual(heritageShift(al, 'body', s).steps, 1, s);
+        assertEqual(heritageShift(al, 'wits', 'lore').steps, -1);
+        assertEqual(heritageShift(al, 'wits', 'lore', 'with').steps, 0);
+        assertEqual(heritageShift(al, 'wits', 'stealth').steps, 0);
+        for (const s of ['lore', 'insight', 'arcana']) assertEqual(heritageShift(thora, 'wits', s).steps, 1, s);
+        assertEqual(heritageShift(thora, 'body', 'athletics').steps, -1);
+        assertEqual(heritageShift(thora, 'body', 'melee').steps, 0);
+        assertTrue(heritageSummary('lethai-al').endsWith('or any roll using Lore'));
+        const half = { heritage: 'mixed', heritageAffinity: { way: 'lethai-al', skill: 'gift-body' }, heritageLimit: 'human' };
+        assertEqual(heritageShift(half, 'wits', 'lore').steps, -1);
+        half.talents = [{ name: 'Bridge-Born Birthright' }];
+        assertEqual(heritageShift(half, 'wits', 'lore').steps, 1);
+        assertEqual(heritageShift(half, 'body', 'athletics').steps, 1);
     });
     it('leaves an older Mixed sheet blank rather than wrong', () => {
         const old = { heritage: 'mixed', heritageAffinity: { attr: 'wits', skill: 'lore' }, heritageLimit: 'body' };

@@ -9,6 +9,9 @@
  * - Only the table knows how somebody goes about a thing, so the player says so
  *   on the roll: `stance` is 'with', 'against' or nothing. The Skill is automatic.
  * - Humans: their Skill is any in which they have no ranks.
+ * - Lethai-al and Lethai-thora: a Gift (Peoples and Cultures I) takes the place of
+ *   the one Skill, and brings a Skill of its own to the Limit. The Bridge-Born
+ *   have both Gifts and neither loss.
  * - Branches (Mazereth, Umbral Kin...) roll as the people they come from.
  * - Most peoples in Peoples and Cultures have an Affinity and Limit that depend
  *   on the scene. `when` names the rolls they might touch: those get a reminder
@@ -16,13 +19,24 @@
  * - Mixed heritage: the character records whose way it follows and which Skill
  *   (heritageAffinity: {way: peopleId, skill}), and whose Limit (heritageLimit: peopleId).
  */
+const GIFTS = {
+    'gift-body': { name: 'Gift of the Body', skills: ['melee', 'athletics', 'endurance'], loses: 'lore' },
+    'gift-mind': { name: 'Gift of the Mind', skills: ['lore', 'insight', 'arcana'], loses: 'athletics' },
+    'gift-both': { name: 'both Gifts', skills: ['melee', 'athletics', 'endurance', 'lore', 'insight', 'arcana'], loses: '' },
+};
+
+/** The Gifts a Mixed heritage can take in place of a Skill: [id, name]. */
+export const GIFT_CHOICES = ['gift-body', 'gift-mind'].map(id => [id, GIFTS[id].name]);
+
+const bridgeBorn = char => (char?.talents || []).some(t => String(typeof t === 'string' ? t : t?.name || '').startsWith('Bridge-Born Birthright'));
+
 export const HERITAGE_TRAITS = {
     human: { name: 'Human', affinity: { skill: 'untrained' }, way: 'making an old thing new', limit: 'leaning on what’s older than living memory' },
     aelaerem: { name: 'Aelaerem', affinity: { skill: 'stealth' }, way: 'working through table, guest and threshold', limit: 'treating a host as a stranger' },
     aelinnel: { name: 'Aelinnel', affinity: { skill: 'craft' }, way: 'counting a thing, and finding what was missed', limit: 'taking a thing whole, on trust' },
     aeler: { name: 'Aeler', affinity: { skill: 'craft' }, way: 'giving a promise a body (cord, mark, witness)', limit: 'relying on a bare word' },
-    'lethai-al': { name: 'Lethai-al', affinity: { skill: 'stealth' }, way: 'dealing with the land as a party present', limit: 'dealing with living land as property' },
-    'lethai-thora': { name: 'Lethai-thora', affinity: { skill: 'lore' }, way: 'giving a claim its history and its argument', limit: 'acting on a feeling as it stands' },
+    'lethai-al': { name: 'Lethai-al', affinity: { skill: 'gift-body' }, way: 'dealing with the land as a party present', limit: 'dealing with living land as property' },
+    'lethai-thora': { name: 'Lethai-thora', affinity: { skill: 'gift-mind' }, way: 'giving a claim its history and its argument', limit: 'acting on a feeling as it stands' },
     'lethai-ar': { name: 'Lethai-ar', affinity: { skill: 'deception' }, way: 'finding the room inside an oath’s wording', limit: 'setting an oath aside' },
     ykrul: { name: 'Ykrul', affinity: { skill: 'endurance' }, way: 'naming a hard truth and standing in it', limit: 'hiding what’s true to keep the peace' },
     narethi: { name: 'Narethi', affinity: { skill: 'arcana' }, way: 'showing rather than saying, or letting silence carry the meaning', limit: 'relying on words alone' },
@@ -58,7 +72,12 @@ const traitsOf = id => (HERITAGE_TRAITS[id]?.as ? HERITAGE_TRAITS[HERITAGE_TRAIT
 
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
 
-const skillText = s => (s === 'untrained' ? 'any Skill you have no ranks in' : `any roll using ${cap(s)}`);
+const skillText = s => {
+    if (s === 'untrained') return 'any Skill you have no ranks in';
+    const gift = GIFTS[s], names = gift?.skills.map(cap);
+    return gift ? `any roll using ${names.slice(0, -1).join(', ')} or ${names.at(-1)} (${gift.name})` : `any roll using ${cap(s)}`;
+};
+const limitText = t => [t.limit, GIFTS[t.affinity?.skill]?.loses && skillText(GIFTS[t.affinity.skill].loses)].filter(Boolean).join(', or ');
 
 /** The core peoples, for a Mixed heritage to choose from: [id, name]. */
 export const CORE_PEOPLES = Object.entries(HERITAGE_TRAITS).filter(([, t]) => t.way).map(([id, t]) => [id, t.name]);
@@ -69,7 +88,7 @@ export function heritageSummary(id) {
     if (MOVES[id]) return MOVES[id];
     const t = traitsOf(id);
     if (t?.up) return `Affinity: ${t.up} • Limit: ${t.down}`;
-    return t ? `Affinity: ${t.way}, or ${skillText(t.affinity.skill)} • Limit: ${t.limit}` : '';
+    return t ? `Affinity: ${t.way}, or ${skillText(t.affinity.skill)} • Limit: ${limitText(t)}` : '';
 }
 
 /** The same for a character, with a Mixed heritage's own choices filled in. */
@@ -78,14 +97,14 @@ export function characterHeritageSummary(char) {
     const t = traitsFor(char);
     if (!t) return heritageSummary('mixed');
     const affinity = [t.way, t.affinity.skill && skillText(t.affinity.skill)].filter(Boolean).join(', or ');
-    return `Affinity: ${affinity || '—'} • Limit: ${t.limit || '—'}`;
+    return `Affinity: ${affinity || '—'} • Limit: ${limitText(t) || '—'}`;
 }
 
 function traitsFor(char) {
     if (!char) return null;
     if (char.heritage === 'mixed') {
         const way = HERITAGE_TRAITS[char.heritageAffinity?.way]?.way || '', limit = HERITAGE_TRAITS[char.heritageLimit]?.limit || '';
-        const skill = char.heritageAffinity?.skill || '';
+        const skill = bridgeBorn(char) ? 'gift-both' : char.heritageAffinity?.skill || '';
         return way || skill || limit ? { affinity: { skill }, way, limit } : null;
     }
     return traitsOf(char.heritage);
@@ -105,10 +124,10 @@ export function hasStance(char) {
 export function heritageShift(char, attrKey, skillKey, stance = '') {
     const t = traitsFor(char);
     if (!t || !attrKey) return { steps: 0, note: '' };
-    const attr = String(attrKey).toLowerCase(), skill = t.affinity?.skill;
-    const practiced = !!skillKey && (skill === 'untrained' ? !(Number(char.skills?.[skillKey]) > 0) : skillKey === skill);
+    const attr = String(attrKey).toLowerCase(), skill = t.affinity?.skill, gift = GIFTS[skill];
+    const practiced = !!skillKey && (skill === 'untrained' ? !(Number(char.skills?.[skillKey]) > 0) : gift ? gift.skills.includes(skillKey) : skillKey === skill);
     const affinity = practiced || (stance === 'with' && !!(t.way || t.up));
-    const limit = stance === 'against' && !!(t.limit || t.down);
+    const limit = (stance === 'against' && !!(t.limit || t.down)) || (!!skillKey && gift?.loses === skillKey);
     if (affinity && limit) return { steps: 0, note: 'Heritage: Affinity and Limit cancel' };
     if (affinity) return { steps: 1, note: 'Heritage Affinity: +1 step' };
     if (limit) return { steps: -1, note: 'Heritage Limit: −1 step' };

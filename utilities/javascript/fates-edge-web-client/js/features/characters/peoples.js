@@ -5,7 +5,7 @@
  * Sources: Player's Guide, "Peoples: Mechanics"; Peoples and Cultures I-IV.
  * What a people does to a roll lives in heritage-rules.js.
  */
-import { heritageSummary, CORE_PEOPLES } from './heritage-rules.js';
+import { heritageSummary, CORE_PEOPLES, GIFT_CHOICES } from './heritage-rules.js';
 
 const CORE = "Player's Guide", KIN = 'Branches and kin', MORE = 'More peoples (Peoples and Cultures)', RARE = 'Rare and mythic (ask your GM)';
 
@@ -106,7 +106,7 @@ export function mixedHeritageFields(char = {}, skills = [], prefix = 'wz') {
     const field = (id, label, list, chosen) => `<label>${label}<select id="${prefix}-${id}"><option value="">—</option>${list
         .map(([v, name]) => `<option value="${esc(v)}" ${v === chosen ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></label>`;
     return field('mixed-way', 'Whose way', CORE_PEOPLES, char.heritageAffinity?.way)
-        + field('mixed-aff-skill', 'Affinity Skill', [...names, ['untrained', 'Any untrained (Human)']], char.heritageAffinity?.skill)
+        + field('mixed-aff-skill', 'Affinity Skill', [...names, ['untrained', 'Any untrained (Human)'], ...GIFT_CHOICES], char.heritageAffinity?.skill)
         + field('mixed-limit', 'Whose Limit', CORE_PEOPLES, char.heritageLimit);
 }
 
