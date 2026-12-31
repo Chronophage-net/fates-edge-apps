@@ -2,6 +2,12 @@
 
 All notable changes to the Fate's Edge Web Client are logged here. This file starts at 4.2 — earlier versions (up through 4.1.2a) predate this convention and aren't reconstructed retroactively.
 
+## 2026-12-30 — Kon'reh holds still
+
+- **Fixed:** the game was centered in a window shorter than it is, so its top was cut off where no scrolling could reach, and the board jumped whenever a message changed length. It starts at the top now, the board is sized to your window, and the text above it has a fixed space. Toll & Veil had the same cut-off top.
+- **Fixed:** the page froze while the computer or the coach was thinking. They think in the background now, so you can scroll, read the rules or start a new game meanwhile.
+- On a wide screen, the coach's advice, Reforge choices and the numbers sit beside the board.
+
 ## 2026-12-30 — Printing prints all of it
 
 - **Fixed:** the Print button in the library stopped after one page of Campfire Mode, Essentials and the other printable books. The whole document prints now, without the app's top bar, bottom bar and X-card button over it.

@@ -415,7 +415,7 @@ export function openTollVeilModal(config = {}) {
     modalEl.id = 'tv-modal';
     modalEl.className = 'editor-screen-host';
     modalEl.style.cssText = `
-        display: flex; align-items: center; justify-content: center;
+        display: flex; align-items: center; justify-content: flex-start;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 16px 0;
     `;
     const content = document.createElement('div');
