@@ -28,7 +28,10 @@ const GIFTS = {
 /** The Gifts a Mixed heritage can take in place of a Skill: [id, name]. */
 export const GIFT_CHOICES = ['gift-body', 'gift-mind'].map(id => [id, GIFTS[id].name]);
 
-const bridgeBorn = char => (char?.talents || []).some(t => String(typeof t === 'string' ? t : t?.name || '').startsWith('Bridge-Born Birthright'));
+const hasTalent = (char, name) => (char?.talents || []).some(t => String(typeof t === 'string' ? t : t?.name || '').startsWith(name));
+const bridgeBorn = char => hasTalent(char, 'Bridge-Born Birthright');
+/** Worn Smooth (2 XP): they've learned to work across the grain, so the Limit costs nothing. */
+const wornSmooth = char => hasTalent(char, 'Worn Smooth');
 
 export const HERITAGE_TRAITS = {
     human: { name: 'Human', affinity: { skill: 'untrained' }, way: 'making an old thing new', limit: 'leaning on what’s older than living memory' },
@@ -93,11 +96,12 @@ export function heritageSummary(id) {
 
 /** The same for a character, with a Mixed heritage's own choices filled in. */
 export function characterHeritageSummary(char) {
-    if (char?.heritage !== 'mixed') return heritageSummary(char?.heritage);
+    const smooth = wornSmooth(char) && hasStance(char) ? ' (Worn Smooth: no penalty)' : '';
+    if (char?.heritage !== 'mixed') return heritageSummary(char?.heritage) + smooth;
     const t = traitsFor(char);
     if (!t) return heritageSummary('mixed');
     const affinity = [t.way, t.affinity.skill && skillText(t.affinity.skill)].filter(Boolean).join(', or ');
-    return `Affinity: ${affinity || '—'} • Limit: ${limitText(t) || '—'}`;
+    return `Affinity: ${affinity || '—'} • Limit: ${limitText(t) || '—'}${smooth}`;
 }
 
 function traitsFor(char) {
@@ -127,13 +131,15 @@ export function heritageShift(char, attrKey, skillKey, stance = '') {
     const attr = String(attrKey).toLowerCase(), skill = t.affinity?.skill, gift = GIFTS[skill];
     const practiced = !!skillKey && (skill === 'untrained' ? !(Number(char.skills?.[skillKey]) > 0) : gift ? gift.skills.includes(skillKey) : skillKey === skill);
     const affinity = practiced || (stance === 'with' && !!(t.way || t.up));
-    const limit = (stance === 'against' && !!(t.limit || t.down)) || (!!skillKey && gift?.loses === skillKey);
+    const smooth = wornSmooth(char);
+    const limit = !smooth && ((stance === 'against' && !!(t.limit || t.down)) || (!!skillKey && gift?.loses === skillKey));
     if (affinity && limit) return { steps: 0, note: 'Heritage: Affinity and Limit cancel' };
     if (affinity) return { steps: 1, note: 'Heritage Affinity: +1 step' };
     if (limit) return { steps: -1, note: 'Heritage Limit: −1 step' };
+    if (smooth && stance === 'against') return { steps: 0, note: 'Heritage Limit: Worn Smooth, no penalty' };
     const touches = w => !!w && (w.attr === attr || !!w.skills?.includes(skillKey));
     if (touches(t.when?.up)) return { steps: 0, note: `Heritage: +1 step if this is ${t.up}` };
-    if (touches(t.when?.down)) return { steps: 0, note: `Heritage: −1 step if this is ${t.down}` };
+    if (!smooth && touches(t.when?.down)) return { steps: 0, note: `Heritage: −1 step if this is ${t.down}` };
     return { steps: 0, note: '' };
 }
 

@@ -76,6 +76,18 @@ describe('heritage: Affinity and Limit', () => {
         assertEqual(heritageShift(half, 'wits', 'lore').steps, 1);
         assertEqual(heritageShift(half, 'body', 'athletics').steps, 1);
     });
+    it('lets Worn Smooth lift the Limit and nothing else', () => {
+        const talents = ['Worn Smooth (2 XP)'];
+        const al = { heritage: 'lethai-al', talents };
+        assertEqual(heritageShift(al, 'wits', 'lore').steps, 0);
+        assertEqual(heritageShift(al, 'wits', 'lore', 'with').steps, 1);
+        assertEqual(heritageShift(al, 'body', 'melee').steps, 1);
+        const ykrul = { heritage: 'ykrul', talents: [{ name: 'Worn Smooth', cost: 2 }] };
+        assertEqual(heritageShift(ykrul, 'presence', 'sway', 'against').steps, 0);
+        assertTrue(heritageShift(ykrul, 'presence', 'sway', 'against').note.includes('Worn Smooth'));
+        assertTrue(characterHeritageSummary(ykrul).endsWith('(Worn Smooth: no penalty)'));
+        assertEqual(characterHeritageSummary({ heritage: 'beastfolk', talents }), heritageSummary('beastfolk'));
+    });
     it('leaves an older Mixed sheet blank rather than wrong', () => {
         const old = { heritage: 'mixed', heritageAffinity: { attr: 'wits', skill: 'lore' }, heritageLimit: 'body' };
         assertEqual(heritageShift(old, 'body', 'melee').steps, 0);
