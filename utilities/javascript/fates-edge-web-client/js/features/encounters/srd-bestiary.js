@@ -294,7 +294,9 @@ export const SRD_BESTIARY = Object.freeze([
         armor: 2,
         resilience: '8 (advanced)',
         gear: 'Claws and jaws; thick hide.',
-        specials: [],
+        specials: [
+            { name: 'Hungry', text: 'It would rather eat than fight. As an action, throw it a carcass or 1 Supply. If nobody has cost it Resilience, it takes the meal and leaves. If it\'s already hurt, it stops to eat, and the GM can\'t spend SB on it until the end of the next exchange. A hurt bear falls for this once per scene.' },
+        ],
         sb_spends: [
             { cost: 1, name: 'Claw', effect: 'One target within Close, Harm 3. Use the normal defense procedure.' },
             { cost: 2, name: 'Rearing Charge', effect: 'The bear crosses from Near to Close and drops its weight on one target: Harm 3, and the impact takes their footing. They go prone unless they answer it (Body + Athletics, DV 3). Standing uses their Move.' },
