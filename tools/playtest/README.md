@@ -251,6 +251,19 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 
 New regions follow `ttrpg/reference/generators/Region_Sweep_Template.md` in the docs repo.
 
+## The Four Doors, at Tier III
+
+`-p four-doors` is the suite's first Tier III party: four people at about 120 XP, made to be useful anywhere. Their advice to each other is that every problem has four doors.
+
+- **Sarnai, the heavy door.** Ykrul shield-bearer. Body 4, with Melee, Athletics and Endurance at 3. She goes first and stands where the blow is going to land. Out of a fight she sets the pace, holds the rope and says the hard true thing. *She struggles* when courtesy asks her to hide what she thinks. *Next:* Sway 2, then a hostage's household of her own.
+- **Ilvane, the locked door.** Lethai-thora scholar who casts. Wits 4, with Lore, Arcana and Insight at 3. They know whose wall this was and can take a foe's spell apart. *They struggle* with anything that has to be climbed. *Next:* Lore 4, or Worn Smooth.
+- **Maren, the front door.** Human singer. Presence 4, with Performance, Sway and Insight at 3. She gets people talking, and keeps her friends on their feet. Without her the party loses more in the regions than without anybody else. *She struggles* alone, or after singing the same Song twice. *Next:* High Cantor, a long way off.
+- **Dorrun, the back door.** Aeler scout who fixes things. Wits 4, with Ranged, Stealth and Craft at 3. He's been round the other side already, and he's mended the hinge. Without him they beat Vessk 22% of the time and not 64%. *He struggles* when he has to ask a stranger to take his word. *Next:* Athletics 3.
+
+**Playing them.** Let whoever has the right door go first, and somebody else go next. Sarnai Protects whoever a big blow is aimed at, Dorrun marks a target, and Maren sings. All four wear Medium armor, which Body 2 is just enough to cast in.
+
+**How they did.** Over 47 settings they reached the goal 97% of the time, as often as each place's own party grown to the same XP by a simple rule. They did it cleanly 68% of the time, and the locals 75%. Their worst places are Viterra, Himadri and the Inland Sea, at a little over half. Their people's ways, the Lethai Gifts and most of the spell list aren't simulated. Region DVs don't rise with Tier.
+
 ## Staying current
 
 These are read from the web client every time, so they follow the rules by themselves:

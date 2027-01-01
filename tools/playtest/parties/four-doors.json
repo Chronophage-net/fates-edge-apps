@@ -1,0 +1,12 @@
+{
+  "name": "The Four Doors",
+  "tier": "III",
+  "budget": 120,
+  "about": "A Ykrul shield, a Lethai-thora scholar who casts, a human singer and an Aeler scout who fixes things. Made to be useful anywhere.",
+  "characters": [
+    {"name": "Sarnai", "concept": "Ykrul shield-bearer and hostage-broker", "attributes": {"body": 4, "wits": 2, "spirit": 2, "presence": 3}, "skills": {"melee": 3, "athletics": 3, "endurance": 3, "insight": 2, "sway": 1, "stealth": 1}, "talents": ["Defensive Survival", "Stand Firm", "Iron Skin", "Conditioning", "Weapon Master"], "weapon": "medium", "armor": "medium", "shield": true, "gear": {"Heater shield": 2}, "role": "protector"},
+    {"name": "Ilvane", "concept": "Lethai-thora scholar who casts", "attributes": {"body": 2, "wits": 4, "spirit": 3, "presence": 2}, "skills": {"lore": 3, "arcana": 3, "insight": 3, "craft": 1, "endurance": 2, "athletics": 1}, "talents": ["Spellcraft", "Unweave", "Battlemage", "Iron Skin"], "weapon": "none", "armor": "medium", "role": "wizard"},
+    {"name": "Maren", "concept": "Human singer and go-between", "attributes": {"body": 2, "wits": 2, "spirit": 3, "presence": 4}, "skills": {"performance": 3, "sway": 3, "insight": 3, "deception": 1, "lore": 2}, "talents": ["Cantor's Path", "Silver Tongue", "Inspire", "Field Dressing", "Iron Skin"], "weapon": "none", "armor": "medium", "role": "cantor"},
+    {"name": "Dorrun", "concept": "Aeler scout who fixes things", "attributes": {"body": 3, "wits": 4, "spirit": 2, "presence": 2}, "skills": {"ranged": 3, "stealth": 3, "craft": 3, "athletics": 2, "endurance": 2, "insight": 2}, "talents": ["Called Shot", "Spotter's Mark", "Tactical Relay"], "weapon": "bow", "armor": "medium", "role": "archer"}
+  ]
+}
