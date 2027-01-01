@@ -1346,8 +1346,9 @@ test('a longer Campaign Timer takes longer, and the run says what moved it', () 
   const party = load('parties', 'second-company'), go = size => season(party, { pace: 'steady', sessions: 30, crown: { size } }, 40);
   const short = go(4), long = go(12);
   assert.ok(short.climax[1] < long.climax[1]);
-  const { ones, harm, omens } = long.ticks;
-  assert.ok(ones + harm + omens >= 12 && Math.abs(omens - long.omens) < 1e-9);
+  const { danger, omens } = long.ticks, { harm, ones } = long.seen;
+  assert.ok(danger + omens >= 12 && Math.abs(omens - long.omens) < 1e-9);
+  assert.ok(danger >= Math.max(harm, ones) && danger < harm + ones, 'both in one session is one tick');
 });
 
 test('the run count you ask for is the one you get, even when it is the usual default', () => {
