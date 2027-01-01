@@ -119,7 +119,7 @@ Here a scene about a card ticks its timer, as the GM Guide has it. Plain `campai
 `campaign --region brass-coast --campaigns 4` plays four in a row with the same party, and what one leaves behind turns up in the next. `--seed 2` tells it. List several regions to travel: `--region theona,sihai,zakov`.
 
 - An enemy still out there comes back as the Root, or as the Right Hand. A Crown that beat them comes back as the Crown. A debt counts against them at the end, until they win one. Somebody they won over is the next Left Hand.
-- `--carry one` is the Legacy Engine's rule, one unresolved burden each time. `all` brings back everything, and `none` starts clean. Leave it out to compare the three.
+- `--carry one` is the Legacy Engine's rule, one unresolved burden each time. The run treats the other burdens as settled in the epilogue, as the GM Guide's shorter handover does; at the table, debts nobody settled stay on the record. `all` brings back everything, and `none` starts clean. Leave it out to compare the three.
 - `--heirs` plays new characters every time, as successors begin. That's where the rule earns its keep: with one burden the odds stay level, and with all of them they slide. Over twelve generations the troubles level off at about two. They don't spiral.
 
 - `--build` has them found institutions, by the Legacy Engine's Growth and Crisis timers, and the next lot inherit them: a company, an office, a ferry house, an abbey or a school, each good for its own kind of scene. `--keep 1` limits what's handed on.
