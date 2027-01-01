@@ -152,18 +152,25 @@ Options
       --json            print JSON instead of tables
       --accept          with check: record the current rules text as reviewed`;
 
-const { values: o, positionals } = parseArgs({
-  allowPositionals: true,
-  options: {
-    party: { type: 'string', short: 'p', multiple: true }, scenario: { type: 'string', short: 's', multiple: true },
-    runs: { type: 'string', short: 'n', default: '2000' }, swap: { type: 'string', multiple: true, default: [] }, set: { type: 'string', multiple: true, default: [] },
-    drilled: { type: 'boolean' }, screen: { type: 'boolean' }, approach: { type: 'string' }, bands: { type: 'string' },
-    talk: { type: 'boolean' }, 'talk-from': { type: 'string' }, parley: { type: 'string' }, sb: { type: 'string' }, 'as-written': { type: 'boolean' }, 'no-rest': { type: 'boolean' },
-    save: { type: 'string' }, compare: { type: 'string' }, json: { type: 'boolean' }, accept: { type: 'boolean' },
-    scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' }, story: { type: 'boolean' },
-    seed: { type: 'string' }, want: { type: 'string' }, help: { type: 'boolean', short: 'h' },
-  },
-});
+let parsed;
+try {
+  parsed = parseArgs({
+    allowPositionals: true,
+    options: {
+      party: { type: 'string', short: 'p', multiple: true }, scenario: { type: 'string', short: 's', multiple: true },
+      runs: { type: 'string', short: 'n', default: '2000' }, swap: { type: 'string', multiple: true, default: [] }, set: { type: 'string', multiple: true, default: [] },
+      drilled: { type: 'boolean' }, screen: { type: 'boolean' }, approach: { type: 'string' }, bands: { type: 'string' },
+      talk: { type: 'boolean' }, 'talk-from': { type: 'string' }, parley: { type: 'string' }, sb: { type: 'string' }, 'as-written': { type: 'boolean' }, 'no-rest': { type: 'boolean' },
+      save: { type: 'string' }, compare: { type: 'string' }, json: { type: 'boolean' }, accept: { type: 'boolean' },
+      scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' }, story: { type: 'boolean' },
+      seed: { type: 'string' }, want: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+    },
+  });
+} catch (error) {
+  console.error(`${error.message.split('. ')[0].replace(/\.$/, '')}.\nOptions go after "--", as in: npm run playtest -- -p monks -s vessk\n"npm run playtest -- help" lists them all.`);
+  process.exit(2);
+}
+const { values: o, positionals } = parsed;
 const command = o.help ? 'help' : positionals[0] || 'run';
 
 const whole = (text, name, min) => {
@@ -191,6 +198,8 @@ function options() {
   }
   return out;
 }
+
+const SHEET_FIELDS = ['name', 'concept', 'attributes', 'skills', 'talents', 'costs', 'gear', 'weapon', 'armor', 'shield', 'role', 'patron', 'followers', 'tactics', 'plan'];
 
 /** Apply --swap and --set. Each must match someone, so a typo can't pass as "no effect". */
 function tailor(parties) {
@@ -223,6 +232,7 @@ function tailor(parties) {
     try { value = JSON.parse(raw); } catch { /* plain text */ }
     for (const c of find(who)) {
       const keys = path.split('.');
+      if (!SHEET_FIELDS.includes(keys[0])) throw new Error(`No field "${keys[0]}" on a sheet. Fields are ${SHEET_FIELDS.join(', ')}.`);
       const last = keys.pop();
       const spot = keys.reduce((node, k) => (node[k] ??= {}), c);
       spot[last] = value;

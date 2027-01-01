@@ -29,9 +29,10 @@ export function load(folder, name) {
   const known = listFiles(folder);
   const file = known[name] || (extname(name) === '.json' && (isAbsolute(name) ? name : resolve(name)));
   if (!file || !existsSync(file)) {
-    throw new Error(`No ${folder.slice(0, -1)} named "${name}". Known: ${Object.keys(known).join(', ')}. A path to a .json file also works.`);
+    throw new Error(`No ${folder === 'parties' ? 'party' : 'scenario'} named "${name}". Known: ${Object.keys(known).join(', ')}. A path to a .json file also works.`);
   }
-  const data = json(file);
+  let data;
+  try { data = json(file); } catch (error) { throw new Error(`${basename(file)} isn't valid JSON, so look for a missing or extra comma or quote. ${error.message}.`); }
   if (folder === 'parties') return { id: basename(file, '.json'), ...asParty(data, basename(file, '.json')) };
   return { id: basename(file, '.json'), ...data };
 }
@@ -112,6 +113,8 @@ export function talentPrices() {
   return prices;
 }
 
+const WEAPONS = ['none', 'unarmed', 'light', 'medium', 'heavy', 'bow'];
+const ROLES = ['striker', 'protector', 'rogue', 'archer', 'support', 'runekeeper', 'wizard', 'summoner', 'cantor', 'witch', 'monk'];
 const ARMOR = { none: 0, light: 1, medium: 2, heavy: 3 };
 const ladder = (rating, step) => (rating * (rating + 1)) / 2 * step; // 1..rating, each new level costs step x level
 
@@ -136,6 +139,8 @@ export function ready(c, tier = 2) {
   const [body, wits, spirit, presence] = ['body', 'wits', 'spirit', 'presence'].map(a => c.attributes[a]);
   if (![body, wits, spirit, presence].every(v => v >= 1)) throw new Error(`${c.name}: attributes need body, wits, spirit and presence of 1 or more.`);
   if (!(c.armor in ARMOR)) throw new Error(`${c.name}: armor must be ${Object.keys(ARMOR).join(', ')}.`);
+  if (!WEAPONS.includes(c.weapon)) throw new Error(`${c.name}: weapon must be ${WEAPONS.join(', ')}.`);
+  if (!ROLES.includes(c.role)) throw new Error(`${c.name}: role must be ${ROLES.join(', ')}.`);
   const talents = new Set(c.talents);
   return {
     name: c.name, body, wits, spirit, presence, tier, skills: { ...c.skills }, talents, tactics: { ...c.tactics },

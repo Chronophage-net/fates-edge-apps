@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dice from '../utilities/javascript/fates-edge-web-client/js/core/dice.js';
@@ -1279,4 +1281,51 @@ test('A foe follows through its own way, and its Signature is bought once', () =
   const beasts = tally('beasts', { gm: { save: true } });
   assert.ok(beasts['Free Drag Down'] > 0 && beasts['Free Rake It Loose'] > 0);
   assert.equal(tally('beasts', { signatures: false })['Free Rake It Loose'], undefined);
+});
+
+test('the guide works as written: its commands run and its examples are legal', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const guide = readFileSync(join(root, 'tools/playtest/README.md'), 'utf8');
+  const dir = mkdtempSync(join(tmpdir(), 'playtest-'));
+  const play = args => spawnSync(process.execPath, [join(root, 'tools/playtest/run.mjs'), ...args], { cwd: dir, encoding: 'utf8' });
+  const words = line => [...line.matchAll(/"([^"]*)"|(\S+)/g)].map(m => m[1] ?? m[2]);
+
+  // ```bash blocks run as they stand. ```sh blocks need a file or a download.
+  const commands = [...guide.matchAll(/```bash\n([\s\S]*?)```/g)].flatMap(m => m[1].trim().split('\n')).map(l => l.trim().replace(/^npm run playtest -- /, ''));
+  assert.ok(commands.length >= 9);
+  for (const line of commands) {
+    const fights = /^-p|^day/.test(line) ? ['-n', '50'] : line === 'intrigue' ? ['-n', '20'] : [];
+    const r = play([...words(line), ...fights]);
+    assert.equal(r.status, 0, `${line}\n${r.stderr}`);
+  }
+
+  const [party, brawl] = [...guide.matchAll(/```json\n([\s\S]*?)```/g)].map(m => m[1]);
+  writeFileSync(join(dir, 'my-party.json'), party);
+  writeFileSync(join(dir, 'my-fight.json'), brawl);
+  const sheet = load('parties', join(dir, 'my-party.json'));
+  for (const c of sheet.characters) {
+    assert.ok(audit(c).xp <= sheet.budget, `${c.name} costs ${audit(c).xp}`);
+    assert.deepEqual(unmet(c, 1), []);
+  }
+  writeFileSync(join(dir, 'broken.json'), '{ "characters": [], }');
+  assert.match(play(['-p', 'broken.json']).stderr, /^broken\.json isn't valid JSON/);
+  for (const s of ['roadside', 'my-fight.json']) assert.equal(play(['-p', 'my-party.json', '-s', s, '-n', '50']).status, 0, s);
+
+  // Links to the reference land on real headings.
+  const reference = readFileSync(join(root, 'tools/playtest/REFERENCE.md'), 'utf8');
+  const anchors = text => new Set([...text.matchAll(/^#+ (.+)$/gm)].map(m => m[1].toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s/g, '-')));
+  for (const [, file, anchor] of guide.matchAll(/\]\((REFERENCE\.md)?#([\w-]+)\)/g)) assert.ok(anchors(file ? reference : guide).has(anchor), `#${anchor}`);
+});
+
+test('a mistake on the command line gets a sentence, not a stack trace', () => {
+  const play = (...args) => spawnSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), '../tools/playtest/run.mjs'), ...args], { encoding: 'utf8' });
+  for (const [args, says] of [
+    [['--bogus'], /Unknown option '--bogus'\./], [['-p', 'nope'], /No party named "nope"/], [['-p', 'monks', '-s', 'nope'], /No scenario named "nope"/],
+    [['-p', 'monks', '--set', 'Bao:wepon=heavy'], /No field "wepon"/], [['-p', 'monks', '--set', 'Bao:weapon=axe'], /Bao: weapon must be/], [['-p', 'monks', '--set', 'Bao:role=ninja'], /Bao: role must be/],
+  ]) {
+    const r = play(...args);
+    assert.equal(r.status, 2, args.join(' '));
+    assert.match(r.stderr, says);
+    assert.doesNotMatch(r.stderr, /\n\s+at /);
+  }
 });

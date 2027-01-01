@@ -34,6 +34,7 @@ It's a monorepo — one Git repository holding several related projects side by 
 | **Discord bot** | Slash commands for the same campaign surface, plus GM election and admin tools, from inside Discord. | [`utilities/vtt_mods_bots/fates-edge-discord-bot/`](utilities/vtt_mods_bots/fates-edge-discord-bot/) |
 | **Roll20 API script** | The same integration surface as a Roll20 API script. | [`utilities/vtt_mods_bots/fates-edge-roll20/`](utilities/vtt_mods_bots/fates-edge-roll20/) |
 | **Avrae module** | `!fe` commands for tables already living in Avrae-based Discord servers. | `utilities/vtt_mods_bots/avrae_module.txt` |
+| **Playtest suite** | Plays a fight or a region's adventure thousands of times, to try out a character, an encounter or a rules change. Needs Node and nothing else. | [`tools/playtest/`](tools/playtest/README.md) |
 
 Two more pieces round out the ecosystem without living in this repo:
 
@@ -213,6 +214,7 @@ Multiplayer surfaces get the same security treatment as everything else: per-IP 
 | [`COMMUNITY_USE_POLICY.md`](COMMUNITY_USE_POLICY.md) | Plain-language FAQ over what the licenses below actually let you do. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release-by-release history — the place version-specific "what changed" belongs. |
 | [`VERSIONING.md`](VERSIONING.md) | How versions are cut across the ecosystem's repos. |
+| [`tools/playtest/README.md`](tools/playtest/README.md) | How to test your own characters, fights and rules changes, starting from scratch. |
 | Each component's own `README.md` / `DESIGN.md` | What that piece does and how it's built — start there for anything component-specific. |
 
 ## License
