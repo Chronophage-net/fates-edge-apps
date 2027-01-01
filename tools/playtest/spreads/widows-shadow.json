@@ -1,0 +1,9 @@
+{
+  "name": "The Widow's Shadow",
+  "about": "The GM Guide's worked example: an admiral, a smugglers' cove, and a tavern that hears everything.",
+  "region": "brass-coast",
+  "cards": ["7H", "AS", "AC", "10D", "JS", "QH"],
+  "order": ["Right Hand", "Root", "Left Hand", "Crest", "Crown"],
+  "ending": "crossing",
+  "decisions": true
+}

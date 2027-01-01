@@ -97,6 +97,19 @@ Repeated Refrain ticks each Song the first time it is sung in a scene. Singing a
 
 The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sing="wounds"'` (repeat a Song only for Harm 2 or worse) and `"careful"` (never take the mark that fills the timer).
 
+### A Crown campaign in a region
+
+`campaign --region brass-coast` deals six cards from a region's own deck and follows them, one omen at a time, to an ending the Crown's card chooses: a fight, a hearing, a crossing, a rite or a question. `--seed 4` tells one. `--region all` compares all forty-four.
+
+- **The cards.** `lib/spread.mjs` says what each Club comes down to, in one letter a card. That's one reading of each, and `--ending` tries another. People are won over, places are got to, and levers are found.
+- **A spread of your own.** `--spread "7H AS AC 10D JS QH"`, or a file in `spreads/` with `region`, `cards`, and if you like `order`, `ending`, `decisions` and `timer`. `widows-shadow` is the GM Guide's example, and the tests play it.
+- **Who can play.** Any party. One with a `plan` on each sheet grows as it goes. Anybody else keeps the sheet they came with.
+- **What's ours.** `lib/crown.mjs` lists the calls the books leave to the table, such as what having the Left Hand is worth at the end. Vessk stands in for any foe of TL 7.
+
+Here a scene about a card ticks its timer, as the GM Guide has it. Plain `campaign --crown` ticks once a session and always ends with Vessk, so its omens come slower.
+
+`--quiet` shows a gap in the rules. Five omens can't fill a timer of eight, so a campaign with little danger in it can go on for 25 sessions or more. `--all-omens` tries a fix: when every omen has come true, the Crown comes.
+
 ## Caravan
 
 `caravan` runs a trading party around the Way of Silk twice, on the SRD's travel rules, the caravan sheet, the GM Guide's Scrip Timer and a terrestrial Patron who grants favors and Assets for Obligation. `--seed 27` tells one campaign leg by leg, and `--story` adds a rival every season and a Council Moot at the end. The Way of Silk, the Scrip Timer and terrestrial Patrons live in the Docs books, so `check` can't watch them. `lib/caravan.mjs` lists the calls the books leave to the table.

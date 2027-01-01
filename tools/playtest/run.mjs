@@ -10,6 +10,8 @@ import { matchup, report, compare, pc, table } from './lib/suite.mjs';
 import { day } from './lib/day.mjs';
 import { fight } from './lib/fight.mjs';
 import { seed } from './lib/rules.mjs';
+import { crowned, crownedMany } from './lib/crown.mjs';
+import { KIND, REGIONS, fixed, label, region } from './lib/spread.mjs';
 import { caravan, caravans, STOPS } from './lib/caravan.mjs';
 import { expedition, expeditions } from './lib/wilds.mjs';
 import { delve, delves } from './lib/delve.mjs';
@@ -143,6 +145,14 @@ Options
                         campaign: a night, three days or a week of downtime between sessions
       --crown           campaign: let a Crown Spread's timers decide when the climax comes
       --crown-timer N   campaign: the size of its Campaign Timer (default 8)
+  -r, --region NAME     campaign: deal a Crown Spread from a region's own cards, such as brass-coast or theona
+                        (all compares every region; --seed N tells one campaign)
+      --spread NAME     campaign: a spread of your own. widows-shadow, a path to a .json file,
+                        or six cards from Root to Twist with --region, such as "7H AS AC 10D JS QH"
+      --ending KIND     campaign: fight, hearing, crossing, rite or question, whatever the Crown's card says
+      --quiet           campaign: no fights but the ones the cards call for
+      --decisions       campaign: the optional trigger for decisions that can't be undone
+      --all-omens       campaign: a rule to try. The Crown comes when every omen has come true
       --scrip N         caravan: size of the Scrip Timer (default 6)
       --patron none|favors|assets
                         caravan: what the terrestrial Patron gives (default compares all three)
@@ -163,7 +173,7 @@ try {
       drilled: { type: 'boolean' }, screen: { type: 'boolean' }, approach: { type: 'string' }, bands: { type: 'string' },
       talk: { type: 'boolean' }, 'talk-from': { type: 'string' }, parley: { type: 'string' }, sb: { type: 'string' }, 'as-written': { type: 'boolean' }, 'no-rest': { type: 'boolean' },
       save: { type: 'string' }, compare: { type: 'string' }, json: { type: 'boolean' }, accept: { type: 'boolean' },
-      scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' }, 'crown-timer': { type: 'string' }, story: { type: 'boolean' },
+      scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' }, 'crown-timer': { type: 'string' }, region: { type: 'string', short: 'r' }, spread: { type: 'string' }, ending: { type: 'string' }, decisions: { type: 'boolean' }, quiet: { type: 'boolean' }, 'all-omens': { type: 'boolean' }, story: { type: 'boolean' },
       seed: { type: 'string' }, want: { type: 'string' }, help: { type: 'boolean', short: 'h' },
     },
   });
@@ -335,6 +345,7 @@ const commands = {
   },
 
   campaign() {
+    if (o.region || o.spread) return crownCampaign();
     const parties = chosen('parties', o.party, ['first-company', 'second-company']);
     tailor(parties);
     for (const p of parties) if (!p.characters.every(c => c.plan)) throw new Error(`${p.name} has no "plan" for spending XP. Try first-company or second-company.`);
@@ -1014,6 +1025,43 @@ const commands = {
   },
 };
 
+/** `campaign --region`: six cards, followed to the ending the Crown's card chooses. */
+async function crownCampaign() {
+  const parties = chosen('parties', o.party, ['first-company', 'second-company']);
+  tailor(parties);
+  let set = {};
+  if (o.spread && /^\s*(\w+[\s,]+){5}\w+\s*$/.test(o.spread)) set = { cards: o.spread.trim().split(/[\s,]+/) };
+  else if (o.spread) set = load('spreads', o.spread);
+  const where = o.region || set.region;
+  if (!where) throw new Error('Six cards need a --region to come from, such as --region brass-coast.');
+  if (o.ending && !Object.values(KIND).includes(o.ending)) throw new Error(`--ending takes ${Object.values(KIND).join(', ')}.`);
+  const options = {
+    ...(set.cards && { cards: set.cards }), ...(set.order && { order: set.order }), ...((o.ending || set.ending) && { ending: o.ending || set.ending }),
+    size: whole(o['crown-timer'] ?? String(set.timer ?? 8), 'crown-timer', 1), pace: o.pace || 'steady', quiet: !!o.quiet, decisions: !!(o.decisions || set.decisions), allOmens: !!o['all-omens'],
+  };
+  if (o.seed !== undefined) {
+    const land = await region(where), log = [];
+    crowned(parties[0], land, { ...options, log }, whole(o.seed, 'seed', 1));
+    console.log(`${set.name || 'A Crown campaign'}, ${land.id}. ${parties[0].name}.\n\n${log.join('\n')}`);
+    notes([parties[0]]);
+    return;
+  }
+  const everywhere = where === 'all', runs = whole(o.runs ?? (everywhere ? '200' : '500'), 'runs', 1), f = x => (x || 0).toFixed(1);
+  const rows = [];
+  for (const id of everywhere ? Object.keys(REGIONS) : [where]) { const land = await region(id); for (const p of parties) rows.push({ region: land.id, party: p.name, ...crownedMany(p, land, options, runs) }); }
+  if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
+  if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
+  const land = everywhere ? null : await region(where);
+  console.log(`## ${set.name || 'A Crown campaign'}${land ? `, ${land.id}` : ''}\n\n${options.cards ? `${fixed(options.cards).map(c => label(c, land)).join(', ')}.` : 'A fresh spread every time.'} Per campaign, ${runs} campaigns each, give or take ${Math.ceil(100 / Math.sqrt(runs))} points. Campaign Timer [${options.size}].\n`);
+  const kinds = Object.values(KIND).filter(k => rows.some(r => r.endings[k]));
+  console.log(table(rows.map(r => [...(everywhere ? [r.region] : []), r.party, r.climax.join('/'), f(r.omens), f(r.danger), ...(options.decisions ? [f(r.decisions)] : []), pc(r.root), pc(r.lever), pc(r.rival), pc(r.won), ...kinds.map(k => (r.endings[k] ? `${pc(r.endings[k].won)} of ${pc(r.endings[k].played)}` : '-'))]),
+    [...(everywhere ? ['Region'] : []), 'Party', 'Sessions', 'Omens true', 'Danger ticks', ...(options.decisions ? ['Decisions'] : []), 'Root known', 'Left Hand in hand', 'Right Hand in the way', 'Crown won', ...kinds.map(k => `As a ${k}`)]));
+  console.log('\nSessions are the 10th percentile, median and 90th. "90% of 30%" is won nine times in ten, and it was that kind of ending three times in ten.');
+  const stuck = rows.filter(r => r.climax[2] >= 25);
+  if (stuck.length) console.log(`\nSome of these dragged on. Once all five omens have come true, only danger${options.decisions ? ' or a decision' : ''} moves the timer. Try --all-omens${options.decisions ? '' : ' or --decisions'}, or a smaller --crown-timer.`);
+  notes(parties);
+}
+
 function notes(parties) {
   const list = warnings(parties);
   if (list.length) console.log(`\n## Notes\n\n${list.map(w => `- ${w}`).join('\n')}`);
@@ -1021,7 +1069,7 @@ function notes(parties) {
 
 try {
   if (!commands[command]) throw new Error(`Unknown command "${command}".\n\n${HELP}`);
-  commands[command]();
+  await commands[command]();
 } catch (error) {
   console.error(error.message);
   process.exitCode = 2;

@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { crowned, crownedMany, lastFight, ORDER, SEGMENTS } from '../tools/playtest/lib/crown.mjs';
+import { challenge } from '../tools/playtest/lib/challenge.mjs';
+import { REGIONS, PLACES, band, card, deal, fixed, kindOf, nameOf, region } from '../tools/playtest/lib/spread.mjs';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -1294,7 +1297,7 @@ test('the guide works as written: its commands run and its examples are legal', 
   const commands = [...guide.matchAll(/```bash\n([\s\S]*?)```/g)].flatMap(m => m[1].trim().split('\n')).map(l => l.trim().replace(/^npm run playtest -- /, ''));
   assert.ok(commands.length >= 9);
   for (const line of commands) {
-    const fights = /^-p|^day/.test(line) ? ['-n', '50'] : line === 'intrigue' ? ['-n', '20'] : [];
+    const fights = /-n \d/.test(line) ? [] : /^-p|^day/.test(line) ? ['-n', '50'] : line === 'intrigue' ? ['-n', '20'] : [];
     const r = play([...words(line), ...fights]);
     assert.equal(r.status, 0, `${line}\n${r.stderr}`);
   }
@@ -1355,4 +1358,79 @@ test('the run count you ask for is the one you get, even when it is the usual de
   const play = (...args) => spawnSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), '../tools/playtest/run.mjs'), ...args], { encoding: 'utf8' }).stdout;
   assert.match(play('aeler', '-p', 'monks', '-n', '2000'), /2000 adventures each/);
   assert.match(play('aeler', '-p', 'monks'), /1000 adventures each/);
+});
+
+test('every region has a whole deck, and every Club comes down to something', async () => {
+  for (const id of Object.keys(REGIONS)) {
+    const land = await region(id);
+    for (const s of ['heart', 'spade', 'club', 'diamond']) assert.equal(land.names[s].length, 13, `${id} ${s}`);
+    assert.equal(land.clubs.length, 13, id);
+    assert.ok(land.clubs.every(Boolean), id);
+  }
+  assert.equal((await region('The Brass Coast')).id, 'brass-coast');
+  await assert.rejects(region('narnia'), /No region "narnia"/);
+});
+
+test('a Crown Spread is the first card of each suit and then the next two', () => {
+  for (let i = 1; i <= 200; i++) {
+    seed(i);
+    const c = deal();
+    assert.deepEqual(c.slice(0, 4).map(x => x.suit), ['heart', 'spade', 'club', 'diamond']);
+    assert.equal(new Set(c.map(x => x.suit + x.rank)).size, 6);
+  }
+  assert.throws(() => fixed(['7H', 'AS', 'AC', '10D', 'JS']), /six cards/);
+  assert.throws(() => fixed(['AS', '7H', 'AC', '10D', 'JS', 'QH']), /The Root is a heart/);
+  assert.throws(() => fixed(['7H', 'AS', 'AC', '10D', 'AS', 'QH']), /twice/);
+  assert.deepEqual(['AC', '3C', '4C', '6C', '7C', '10C', 'JC', 'KC'].map(x => band(card(x))), [0, 0, 1, 1, 2, 2, 3, 3]);
+});
+
+test("The Widow's Shadow: the GM Guide's spread is the cards it says, and ends in a crossing of four", async () => {
+  const w = load('spreads', 'widows-shadow'), land = await region(w.region), cards = fixed(w.cards);
+  assert.deepEqual(cards.map(c => nameOf(c, land)), ['the admiral', 'a cove at low tide', 'a rockfall', 'a hook', 'a tavern with an unlit lamp', 'a widow who keeps a tavern']);
+  assert.equal(kindOf(cards[2], land), 'crossing');
+  assert.equal(SEGMENTS[band(cards[2])], 4); // Escape [4] against Discovery [4]
+  const party = load('parties', 'first-company'), a = [], b = [];
+  const t = crowned(party, land, { ...w, log: a }, 4);
+  crowned(party, land, { ...w, log: b }, 4);
+  assert.deepEqual(a, b);
+  assert.equal(t.ending, 'crossing');
+  assert.match(a.find(l => /Session 1|Right Hand,/.test(l) && /Right Hand,/.test(l)), /tavern/); // track the Right Hand first
+  const many = crownedMany(party, land, w, 60);
+  assert.ok(many.climax[1] >= 5 && many.climax[1] <= 9 && many.won > 0.7 && Object.keys(many.endings).join() === 'crossing');
+});
+
+test('a Crown campaign counts its timer by the book', async () => {
+  const land = await region('theona'), party = load('parties', 'second-company');
+  for (let i = 1; i <= 40; i++) {
+    const t = crowned(party, land, { decisions: i % 2 === 0 }, i);
+    assert.equal(t.campaign, Math.min(8, t.omens + t.danger + t.decisions));
+    assert.ok(t.danger <= t.sessions - 1 && t.danger >= Math.max(t.harm, t.ones) && t.omens <= 5);
+  }
+  const go = o => crownedMany(party, land, o, 40);
+  assert.ok(go({ size: 4 }).climax[1] < go({ size: 12 }).climax[1]);
+  const slow = go({ quiet: true }), fixedUp = go({ quiet: true, allOmens: true });
+  assert.ok(fixedUp.climax[2] < slow.climax[2] && fixedUp.omens > 4.5);
+  assert.throws(() => crowned(party, land, { order: ['Root'] }, 1), /An order needs each/);
+  // a party with no plan can play, and doesn't grow
+  const doors = load('parties', 'four-doors');
+  assert.equal(crowned(doors, land, {}, 1).xp, crowned(doors, land, {}, 2).xp);
+});
+
+test('the last fight follows the table, and something to use takes one lesser foe away', () => {
+  const tls = foes => Object.entries(foes).flatMap(([id, n]) => Array(n).fill(foe(id).tl)).sort().join('');
+  assert.deepEqual([0, 1, 2, 3].map(b => tls(lastFight(1, b).foes)), ['222', '333', '35', '335']);
+  assert.deepEqual([0, 1, 2, 3].map(b => tls(lastFight(2, b).foes)), ['335', '22225', '33555', '2227']);
+  assert.deepEqual([0, 1, 2, 3].map(b => tls(lastFight(3, b).foes)), ['55', '555', '5555', '2227']);
+  assert.equal(tls(lastFight(2, 3, true).foes), '227');
+  assert.equal(tls(lastFight(3, 0, true).foes), '55');
+});
+
+test('a crossing that goes wrong hurts somebody, and a question only costs the answer', () => {
+  const weak = () => muster(load('parties', 'first-company')).map(p => Object.assign(p, { body: 1, wits: 1, spirit: 1, presence: 1, skills: {}, boons: 0 }));
+  let hurt = 0, asked = 0;
+  for (let i = 1; i <= 60; i++) {
+    seed(i); const a = weak(); if (!challenge('crossing', a, { need: 10 }).won) hurt += a.filter(p => p.harm === 2 && p.broughtLow).length;
+    seed(i); const b = weak(); if (!challenge('question', b, { need: 10 }).won) asked += b.filter(p => p.harm).length;
+  }
+  assert.ok(hurt > 40); assert.equal(asked, 0);
 });

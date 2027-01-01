@@ -29,7 +29,7 @@ export function load(folder, name) {
   const known = listFiles(folder);
   const file = known[name] || (extname(name) === '.json' && (isAbsolute(name) ? name : resolve(name)));
   if (!file || !existsSync(file)) {
-    throw new Error(`No ${folder === 'parties' ? 'party' : 'scenario'} named "${name}". Known: ${Object.keys(known).join(', ')}. A path to a .json file also works.`);
+    throw new Error(`No ${{ parties: 'party', scenarios: 'scenario', spreads: 'spread' }[folder]} named "${name}". Known: ${Object.keys(known).join(', ')}. A path to a .json file also works.`);
   }
   let data;
   try { data = json(file); } catch (error) { throw new Error(`${basename(file)} isn't valid JSON, so look for a missing or extra comma or quote. ${error.message}.`); }

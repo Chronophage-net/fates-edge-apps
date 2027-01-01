@@ -182,6 +182,7 @@ It only reports moves larger than chance. What a *talent* does is written in the
 npm run playtest -- day -p gatewrights
 npm run playtest -- intrigue
 npm run playtest -- viterra --seed 1
+npm run playtest -- campaign --region brass-coast --seed 1
 ```
 
 | Command | What it plays |
@@ -189,10 +190,24 @@ npm run playtest -- viterra --seed 1
 | `day` | Four fights on one set of wounds. |
 | `intrigue` | An inquiry and a hearing. |
 | `campaign` | Ten sessions, with XP, Harm and Obligation carried over. |
+| `campaign --region` | A Crown Spread dealt from a region's own cards, played to its ending. See below. |
 | `caravan`, `wilds`, `delve` | A trading season, an expedition, a dungeon. |
 | A region's name | An evening's adventure there. `viterra`, `zakov`, `sihai` and about forty more are in `help`. |
 
 Add `--seed 1` to a region, or to `caravan`, `wilds` or `delve`, and it tells you one as a story. That's a good way to see how a region is meant to feel before you run it.
+
+### A Crown Spread, before you run it
+
+Have you dealt six cards for your own table? Give them to the suite, Root to Twist, with the region they came from:
+
+```bash
+npm run playtest -- campaign --region brass-coast --spread "7H AS AC 10D JS QH" --seed 4
+npm run playtest -- campaign --spread widows-shadow -n 50
+```
+
+With `--seed` it tells you one campaign, session by session. Without it, you get how long the campaign ran, how many omens came true, and how often the party won each kind of ending. It won't write the story for you. It tells you whether the spread comes to a head in time, and whether the ending is one your party can manage.
+
+Leave out `--spread` to deal fresh cards, or use `--region all` to compare every region. `--quiet` takes out the fights that the cards don't call for.
 
 ## When something goes wrong
 

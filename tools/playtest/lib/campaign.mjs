@@ -139,6 +139,29 @@ export class Crown {
   }
 }
 
+/** Weeks of downtime after a session: some when an arc ends, and whatever the pace gives. */
+export const weeks = (arc, o, pace) => (arc ? o.arcWeeks : pace.weeks || 0);
+
+/** What happens between one session and the next: nights, medicine, downtime, Acts of Service, and XP spent. */
+export function between({ people, sheets, carry, row, arc, pace, o, earned }) {
+  row.service = people.map(() => 0); row.unpaid = 0;
+  const w = weeks(arc, o, pace);
+  if (w) {
+    for (let d = 0; d < 3; d++) night(people, sheets);
+    people.forEach((p, i) => {
+      p.harm = Math.max(0, p.harm - w);
+      const days = Math.min(p.obligation, w * 7);
+      p.obligation -= days; row.service[i] = days;
+      if (o.upkeep === 'pay') { const due = holdings(sheets[i]); row.unpaid += due; sheets[i].bank = Math.max(0, sheets[i].bank - due); }
+      train(sheets[i], numeral(getTierFromXp(earned).tier));
+    });
+  } else {
+    for (let d = 0; d < pace.nights; d++) night(people, sheets);
+    people.forEach((p, i) => { const days = Math.min(p.obligation, pace.service); p.obligation -= days; row.service[i] = days; });
+  }
+  people.forEach((p, i) => Object.assign(carry[i], { harm: p.harm, obligation: p.obligation, corruption: p.corruption }));
+}
+
 export function campaign(party, options = {}, n = 1) {
   const o = { ...DEFAULTS, ...options };
   const pace = PACES[o.pace];
@@ -194,23 +217,8 @@ export function campaign(party, options = {}, n = 1) {
     const gain = o.xp - (row.main ? 0 : 2) + (arc ? o.arcXp : 0);
     earned += gain;
     for (const c of sheets) c.bank += gain;
-    const weeks = arc ? o.arcWeeks : pace.weeks || 0;
-    row.service = people.map(() => 0); row.unpaid = 0;
-    if (weeks) {
-      trained = earned;
-      for (let d = 0; d < 3; d++) night(people, sheets);
-      people.forEach((p, i) => {
-        p.harm = Math.max(0, p.harm - weeks);
-        const days = Math.min(p.obligation, weeks * 7);
-        p.obligation -= days; row.service[i] = days;
-        if (o.upkeep === 'pay') { const due = holdings(sheets[i]); row.unpaid += due; sheets[i].bank = Math.max(0, sheets[i].bank - due); }
-        train(sheets[i], numeral(getTierFromXp(earned).tier));
-      });
-    } else {
-      for (let d = 0; d < pace.nights; d++) night(people, sheets);
-      people.forEach((p, i) => { const days = Math.min(p.obligation, pace.service); p.obligation -= days; row.service[i] = days; });
-    }
-    people.forEach((p, i) => Object.assign(carry[i], { harm: p.harm, obligation: p.obligation, corruption: p.corruption }));
+    if (weeks(arc, o, pace)) trained = earned;
+    between({ people, sheets, carry, row, arc, pace, o, earned });
     rows.push(row);
     if (last) break;
     if (crown) row.crown = crown.turn(row);
