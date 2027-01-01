@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { crowned, crownedMany, lastFight, GRADES, ORDER, SEGMENTS, TWISTS, WHY } from '../tools/playtest/lib/crown.mjs';
+import { crowned, crownedMany, lastFight, FOLLOW, GRADES, ORDER, SEGMENTS, TWISTS, WHY } from '../tools/playtest/lib/crown.mjs';
 import { challenge } from '../tools/playtest/lib/challenge.mjs';
 import { REGIONS, PLACES, band, card, deal, fixed, kindOf, nameOf, region } from '../tools/playtest/lib/spread.mjs';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -1496,4 +1496,26 @@ test('knowing the ground helps one roll of a hearing, and not all of them', () =
   const cast = [CAST.investigator], win = o => { let w = 0; for (let i = 1; i <= 400; i++) { seed(i); w += scene('hearing', cast, { level: 'hard', ...o }).won; } return w / 400; };
   const plain = win({}), once = win({ setup: 1 }), always = win({ position: 1 });
   assert.ok(plain < once && once < always, `${plain} ${once} ${always}`);
+});
+
+test('a wound at the Crown counts even if it was healed before the end', async () => {
+  const w = load('spreads', 'widows-shadow'), land = await region(w.region), party = load('parties', 'first-company');
+  const t = crowned(party, land, { ...w, ending: 'fight' }, 3); // Corin is brought to Harm 2, and then to 1
+  assert.deepEqual([t.won, t.hurt, t.after, t.grade], [1, 1, 0, 'costly']);
+  const r = crownedMany(party, land, { ...w, ending: 'fight' }, 200);
+  assert.ok(r.after < r.hurt);
+  for (let i = 1; i <= 100; i++) { const c = crowned(party, land, { ...w, ending: 'fight' }, i); assert.ok(c.grade !== 'clean' || !c.hurt); }
+});
+
+test('the cards can be followed in other orders, and the one they are on is finished first', async () => {
+  const land = await region('brass-coast'), party = load('parties', 'second-company');
+  const go = follow => crownedMany(party, land, { follow }, 150), by = Object.fromEntries(FOLLOW.map(f => [f, go(f)]));
+  assert.ok(by.order.done.Crown < 0.1 && by.shuffled.done.Crown > 0.4); // every card gets its turn, over many campaigns
+  assert.ok(by.turns.omens < by.order.omens);
+  for (const follow of ['shuffled', 'strong', 'big']) {
+    const log = []; crowned(party, land, { follow, quiet: true, log }, 7);
+    const seen = log.map(l => /^    It.* (Right Hand|Root|Left Hand|Crest|Crown) \d\/4\.$/.exec(l)?.[1]).filter(Boolean);
+    assert.equal(seen.filter((p, i) => p !== seen[i - 1]).length, new Set(seen).size, `${follow}: ${seen}`);
+  }
+  assert.throws(() => crowned(party, land, { follow: 'nose' }, 1), /No way to follow cards/);
 });
