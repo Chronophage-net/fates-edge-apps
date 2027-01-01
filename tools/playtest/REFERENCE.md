@@ -99,7 +99,7 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 
 ### A Crown campaign in a region
 
-`campaign --region brass-coast` deals six cards from a region's own deck and follows them, one omen at a time, to an ending the Crown's card chooses: a fight, a hearing, a crossing, a rite or a question. `--seed 4` tells one. `--region all` compares all forty-four.
+`campaign --region brass-coast` deals six cards from a region's own deck and follows them, one omen at a time, to an ending the Crown's card chooses: a fight, a hearing, a crossing, a rite or a question. `--seed 4` tells one. `--region all` compares all forty-five decks, the Black Banners' included.
 
 - **The cards.** `lib/spread.mjs` says what each Club comes down to, in one letter a card. That's one reading of each, and `--ending` tries another. People are won over, places are got to, and levers are found.
 - **A spread of your own.** `--spread "7H AS AC 10D JS QH"`, or a file in `spreads/` with `region`, `cards`, and if you like `order`, `ending`, `decisions` and `timer`. `widows-shadow` is the GM Guide's example, and the tests play it.
@@ -108,7 +108,7 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 
 Here a scene about a card ticks its timer, as the GM Guide has it. Plain `campaign --crown` ticks once a session and always ends with Vessk, so its omens come slower.
 
-`--quiet` shows a gap in the rules. Five omens can't fill a timer of eight, so a campaign with little danger in it can go on for 25 sessions or more. `--all-omens` tries a fix: when every omen has come true, the Crown comes.
+`--quiet` leaves out the fights that the cards don't call for. The omens mostly set the pace then, and the Crown comes when all five have come true, in session 10 or 11.
 
 ## Caravan
 

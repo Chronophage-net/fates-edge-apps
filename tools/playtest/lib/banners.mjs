@@ -36,7 +36,10 @@ import { rest } from './day.mjs';
 import { kindOf } from './hand.mjs';
 
 export const DEFAULTS = { hand: 'read', turn: true, beats: 2, perSession: 5, log: null };
+// A season takes its places and pressures from the region it's laid over. The Banners' own are for a Crown Spread.
 export const NAMES = {
+  spade: ['a burned village', 'a frozen ford', 'latrine row', 'a pasture full of craters', 'the supply road', 'half a siege tower', 'a cache behind the surgeon\'s tent', 'the command tent', 'a watch-tower nobody likes', 'a keep held by old soldiers', 'the bone fields', 'a fortress with one gate', 'the Singing Wastes'],
+  club: ['late pay', 'orders nobody sent', 'a blizzard, and another company', 'a better offer', 'a company changing its colors', 'camp fever', 'a raid on the supply road', 'two ideas of honor', 'a captured tribune', 'the Black Colonel\'s banner on the wrong field', 'a blood-feast', 'a high chief\'s game', 'every dropped sword getting up'],
   heart: ['a young cadet', 'a veteran sergeant', 'an Ecktorian banner-captain', 'a condotta broker', 'a clan emissary', "a war-chief's second son", 'the surgeon of the Red Book', 'the quartermaster', "a tribune's aide", 'the Black Colonel', 'a clan-mother', 'a high chief', 'the Bannerless One'],
   diamond: ['an emergency requisition', 'a dual contract', 'an honor dispensation', "a rider's pass", 'a safe-conduct token', 'a war-mark', "a surgeon's note", 'a cipher ring', "a captain's seal", 'a field promotion', 'a war-braid', 'a trading charter', 'the Bannerless word'],
 };

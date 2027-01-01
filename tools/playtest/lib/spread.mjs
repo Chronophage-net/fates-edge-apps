@@ -12,7 +12,7 @@ export const PLACES = ['Root', 'Crest', 'Crown', 'Left Hand', 'Right Hand', 'Twi
  */
 export const REGIONS = {
   acasia: { clubs: 'xhfhxfrqfhhxr' }, aelaerem: { clubs: 'xqrrxqxqxqhhf' }, aeler: { clubs: 'xxxqhxhhfxhhx' }, aelinnel: { clubs: 'xhxxrhrqrxhfx' },
-  ashaan: { clubs: 'xhfrhhxfrrhfr' }, ayokha: { clubs: 'xqrqqqhhqrxrr' }, 'brass-coast': { file: 'brass', clubs: 'xfrfhfxxfqhhx' }, 'crimson-valley': { file: 'crimson', clubs: 'xhxhfrqqhxhxr' },
+  ashaan: { clubs: 'xhfrhhxfrrhfr' }, ayokha: { clubs: 'xqrqqqhhqrxrr' }, 'black-banners': { file: 'banners', clubs: 'hqxhfqfhxfhhf' }, 'brass-coast': { file: 'brass', clubs: 'xfrfhfxxfqhhx' }, 'crimson-valley': { file: 'crimson', clubs: 'xhxhfrqqhxhxr' },
   dhahara: { clubs: 'xhffqxrfhqhhf' }, dungeons: { file: 'delve', clubs: 'xxxqfxrxfxqxf' }, ecktoria: { clubs: 'rhhrhrqqfhqhr' }, fhara: { clubs: 'xhhqxhxxhrxqr' },
   himadri: { clubs: 'xxrxrxhrfhxfx' }, 'inland-sea': { file: 'inland', clubs: 'xfxrqrxqqqhxx' }, kahfagia: { clubs: 'xxxxhhfhrqhxx' }, kuvani: { clubs: 'qxxhxrqqhrrfr' },
   'lethai-al': { file: 'crossroads', clubs: 'ffxrxrrxffqfx' }, 'lethai-ar': { file: 'cord', clubs: 'xqrqrqhhhrqxh' }, 'lethai-thora': { file: 'copies', clubs: 'qqhxhqrqhrxhr' }, linn: { clubs: 'xxxfqhhxxfhfx' },

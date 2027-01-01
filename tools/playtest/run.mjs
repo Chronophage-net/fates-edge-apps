@@ -152,7 +152,6 @@ Options
       --ending KIND     campaign: fight, hearing, crossing, rite or question, whatever the Crown's card says
       --quiet           campaign: no fights but the ones the cards call for
       --decisions       campaign: the optional trigger for decisions that can't be undone
-      --all-omens       campaign: a rule to try. The Crown comes when every omen has come true
       --scrip N         caravan: size of the Scrip Timer (default 6)
       --patron none|favors|assets
                         caravan: what the terrestrial Patron gives (default compares all three)
@@ -173,7 +172,7 @@ try {
       drilled: { type: 'boolean' }, screen: { type: 'boolean' }, approach: { type: 'string' }, bands: { type: 'string' },
       talk: { type: 'boolean' }, 'talk-from': { type: 'string' }, parley: { type: 'string' }, sb: { type: 'string' }, 'as-written': { type: 'boolean' }, 'no-rest': { type: 'boolean' },
       save: { type: 'string' }, compare: { type: 'string' }, json: { type: 'boolean' }, accept: { type: 'boolean' },
-      scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' }, 'crown-timer': { type: 'string' }, region: { type: 'string', short: 'r' }, spread: { type: 'string' }, ending: { type: 'string' }, decisions: { type: 'boolean' }, quiet: { type: 'boolean' }, 'all-omens': { type: 'boolean' }, story: { type: 'boolean' },
+      scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' }, 'crown-timer': { type: 'string' }, region: { type: 'string', short: 'r' }, spread: { type: 'string' }, ending: { type: 'string' }, decisions: { type: 'boolean' }, quiet: { type: 'boolean' }, story: { type: 'boolean' },
       seed: { type: 'string' }, want: { type: 'string' }, help: { type: 'boolean', short: 'h' },
     },
   });
@@ -1037,7 +1036,7 @@ async function crownCampaign() {
   if (o.ending && !Object.values(KIND).includes(o.ending)) throw new Error(`--ending takes ${Object.values(KIND).join(', ')}.`);
   const options = {
     ...(set.cards && { cards: set.cards }), ...(set.order && { order: set.order }), ...((o.ending || set.ending) && { ending: o.ending || set.ending }),
-    size: whole(o['crown-timer'] ?? String(set.timer ?? 8), 'crown-timer', 1), pace: o.pace || 'steady', quiet: !!o.quiet, decisions: !!(o.decisions || set.decisions), allOmens: !!o['all-omens'],
+    size: whole(o['crown-timer'] ?? String(set.timer ?? 8), 'crown-timer', 1), pace: o.pace || 'steady', quiet: !!o.quiet, decisions: !!(o.decisions || set.decisions),
   };
   if (o.seed !== undefined) {
     const land = await region(where), log = [];
@@ -1057,8 +1056,6 @@ async function crownCampaign() {
   console.log(table(rows.map(r => [...(everywhere ? [r.region] : []), r.party, r.climax.join('/'), f(r.omens), f(r.danger), ...(options.decisions ? [f(r.decisions)] : []), pc(r.root), pc(r.lever), pc(r.rival), pc(r.won), ...kinds.map(k => (r.endings[k] ? `${pc(r.endings[k].won)} of ${pc(r.endings[k].played)}` : '-'))]),
     [...(everywhere ? ['Region'] : []), 'Party', 'Sessions', 'Omens true', 'Danger ticks', ...(options.decisions ? ['Decisions'] : []), 'Root known', 'Left Hand in hand', 'Right Hand in the way', 'Crown won', ...kinds.map(k => `As a ${k}`)]));
   console.log('\nSessions are the 10th percentile, median and 90th. "90% of 30%" is won nine times in ten, and it was that kind of ending three times in ten.');
-  const stuck = rows.filter(r => r.climax[2] >= 25);
-  if (stuck.length) console.log(`\nSome of these dragged on. Once all five omens have come true, only danger${options.decisions ? ' or a decision' : ''} moves the timer. Try --all-omens${options.decisions ? '' : ' or --decisions'}, or a smaller --crown-timer.`);
   notes(parties);
 }
 

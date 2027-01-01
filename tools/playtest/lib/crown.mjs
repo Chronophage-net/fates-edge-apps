@@ -4,7 +4,8 @@
 // Rules used
 //   Crown Spread   the deal, a Foreshadow Timer [4] for each card but the Twist, the Twist turning when
 //                  the first one fills, and a Campaign Timer [8] that moves for each omen and once a
-//                  session at most for danger: three 1s on one roll, or somebody brought to Harm 2
+//                  session at most for danger: three 1s on one roll, or somebody brought to Harm 2. The Crown
+//                  comes when it fills, or when all five omens have come true
 //   GM Guide       Sizing the Last Fight: foes by Threat Level, from the Tier and the Crown's rank, or a
 //                  Progress Timer [4] to [10] at DV 3 against a Threat [4], or a hearing at Persuasion [6]
 //   campaign.mjs   XP, Tiers, healing, downtime, Obligation and Corruption
@@ -37,7 +38,7 @@ import { PLACES, band, deal, fixed, kindOf, label, nameOf } from './spread.mjs';
 import { DEFAULTS as CAMPAIGN, FIGHTS, PACES, asCast, between, corrupt, numeral, weeks } from './campaign.mjs';
 
 export const ORDER = ['Right Hand', 'Root', 'Left Hand', 'Crest', 'Crown'];
-export const DEFAULTS = { ...CAMPAIGN, pace: 'steady', size: 8, omen: 4, order: ORDER, cards: null, ending: null, decisions: false, quiet: false, allOmens: false, longest: 30, log: null };
+export const DEFAULTS = { ...CAMPAIGN, pace: 'steady', size: 8, omen: 4, order: ORDER, cards: null, ending: null, decisions: false, quiet: false, allOmens: true, longest: 30, log: null };
 const FOES = { 2: ['bandit', 'cultist', 'lesser-spirit', 'wolf'], 3: ['guard'], 5: ['knight', 'bandit-leader', 'greater-spirit-stone-guardian', 'greater-spirit-flame-elemental', 'wraith'], 7: ['vessk-the-drowned-captain'] };
 // Sizing the Last Fight, a row to each band of rank: Threat Level and how many.
 const LAST = {

@@ -66,7 +66,7 @@ import { adventure, adventures } from '../tools/playtest/lib/aeler.mjs';
 import { delve, delves } from '../tools/playtest/lib/delve.mjs';
 import { expedition, expeditions } from '../tools/playtest/lib/wilds.mjs';
 import { caravan, caravans } from '../tools/playtest/lib/caravan.mjs';
-import { campaign, corrupt, season } from '../tools/playtest/lib/campaign.mjs';
+import { Crown, campaign, corrupt, season } from '../tools/playtest/lib/campaign.mjs';
 
 const RUN = join(dirname(fileURLToPath(import.meta.url)), '../tools/playtest/run.mjs');
 const cli = (...args) => spawnSync(process.execPath, [RUN, ...args], { encoding: 'utf8' });
@@ -1361,6 +1361,8 @@ test('the run count you ask for is the one you get, even when it is the usual de
 });
 
 test('every region has a whole deck, and every Club comes down to something', async () => {
+  assert.equal(Object.keys(REGIONS).length, 45); // one for each deck the books print
+  for (const id of ['black-banners', 'dungeons', 'wilds', 'ways-between', 'inland-sea', 'crimson-valley', 'yatsuno']) assert.ok(REGIONS[id], id);
   for (const id of Object.keys(REGIONS)) {
     const land = await region(id);
     for (const s of ['heart', 'spade', 'club', 'diamond']) assert.equal(land.names[s].length, 13, `${id} ${s}`);
@@ -1408,8 +1410,9 @@ test('a Crown campaign counts its timer by the book', async () => {
   }
   const go = o => crownedMany(party, land, o, 40);
   assert.ok(go({ size: 4 }).climax[1] < go({ size: 12 }).climax[1]);
-  const slow = go({ quiet: true }), fixedUp = go({ quiet: true, allOmens: true });
-  assert.ok(fixedUp.climax[2] < slow.climax[2] && fixedUp.omens > 4.5);
+  // five omens can't fill a timer of eight, so the Crown also comes when they've all come true
+  const quiet = go({ quiet: true }), old = go({ quiet: true, allOmens: false });
+  assert.ok(quiet.climax[2] <= 12 && quiet.omens > 4.5 && quiet.climax[2] < old.climax[2]);
   assert.throws(() => crowned(party, land, { order: ['Root'] }, 1), /An order needs each/);
   // a party with no plan can play, and doesn't grow
   const doors = load('parties', 'four-doors');
@@ -1433,4 +1436,14 @@ test('a crossing that goes wrong hurts somebody, and a question only costs the a
     seed(i); const b = weak(); if (!challenge('question', b, { need: 10 }).won) asked += b.filter(p => p.harm).length;
   }
   assert.ok(hurt > 40); assert.equal(asked, 0);
+});
+
+test('the plain campaign brings the Crown when all five omens have come true', () => {
+  const c = new Crown();
+  const quiet = { scene: true, main: true, hurt: false, overflows: 0 };
+  for (let i = 0; i < 19; i++) c.turn(quiet);
+  assert.equal(c.due, false);
+  c.turn(quiet);
+  assert.equal(c.campaign, 5);
+  assert.equal(c.due, true);
 });

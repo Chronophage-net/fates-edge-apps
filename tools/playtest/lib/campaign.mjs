@@ -113,7 +113,7 @@ export const asCast = (p, c) => ({
 /**
  * The Crown Spread's timers (GM Guide): a Foreshadow Timer [4] for each card but the
  * Twist, and a Campaign Timer [8], or whatever `size` says. The Campaign Timer moves whenever an omen comes true,
- * and once a session at most for danger: three 1s on one roll, or someone brought to Harm 2. The climax is it filling.
+ * and once a session at most for danger: three 1s on one roll, or someone brought to Harm 2. The climax is it filling, or all five omens having come true.
  * Our reading: a session gives its card 1 tick, and a lost scene or fight 1 more each.
  * `follow: 'turns'` takes the cards in turn, to show why the guide says to follow one.
  */
@@ -125,7 +125,7 @@ export class Crown {
     this.campaign = 0;
     this.n = 0;
   }
-  get due() { return this.campaign >= this.size; }
+  get due() { return this.campaign >= this.size || this.timers.every(t => t.filled >= t.size); }
   turn(row) {
     const open = this.timers.filter(t => t.filled < t.size);
     const card = this.follow === 'one' ? open[0] : open[this.n++ % Math.max(1, open.length)];
