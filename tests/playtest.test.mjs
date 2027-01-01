@@ -1329,3 +1329,29 @@ test('a mistake on the command line gets a sentence, not a stack trace', () => {
     assert.doesNotMatch(r.stderr, /\n\s+at /);
   }
 });
+
+test("the Campaign Timer counts somebody reaching Harm 2 when it happens, even if they're healed", () => {
+  const f = new Fight(muster(load('parties', 'gatewrights')), load('scenarios', 'toughs'), {});
+  const [a, b, c] = f.party;
+  f.wound(a, 2); a.harm = 0;      // brought low, then healed
+  f.wound(b, 1);                  // hurt, but not that badly
+  c.harm = 2; f.wound(c, 1);      // came in at Harm 2, so it isn't news
+  assert.deepEqual([a, b, c].map(p => !!p.broughtLow), [true, false, false]);
+
+  const party = load('parties', 'first-company'), rows = Array.from({ length: 30 }, (_, i) => campaign(party, { pace: 'steady', sessions: 30, crown: true }, i + 1).rows).flat();
+  assert.ok(rows.some(r => r.hurt && r.endHarm < 2), 'healed by the end, and still counted');
+});
+
+test('a longer Campaign Timer takes longer, and the run says what moved it', () => {
+  const party = load('parties', 'second-company'), go = size => season(party, { pace: 'steady', sessions: 30, crown: { size } }, 40);
+  const short = go(4), long = go(12);
+  assert.ok(short.climax[1] < long.climax[1]);
+  const { ones, harm, omens } = long.ticks;
+  assert.ok(ones + harm + omens >= 12 && Math.abs(omens - long.omens) < 1e-9);
+});
+
+test('the run count you ask for is the one you get, even when it is the usual default', () => {
+  const play = (...args) => spawnSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), '../tools/playtest/run.mjs'), ...args], { encoding: 'utf8' }).stdout;
+  assert.match(play('aeler', '-p', 'monks', '-n', '2000'), /2000 adventures each/);
+  assert.match(play('aeler', '-p', 'monks'), /1000 adventures each/);
+});

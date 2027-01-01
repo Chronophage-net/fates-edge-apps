@@ -112,20 +112,21 @@ export const asCast = (p, c) => ({
 
 /**
  * The Crown Spread's timers (GM Guide): a Foreshadow Timer [4] for each card but the
- * Twist, and a Campaign Timer [8]. The Campaign Timer moves for three 1s on one roll and
+ * Twist, and a Campaign Timer [8], or whatever `size` says. The Campaign Timer moves for three 1s on one roll and
  * for someone brought to Harm 2, each once a session at most, and whenever an omen comes
  * true. The climax is it filling.
  * Our reading: a session gives its card 1 tick, and a lost scene or fight 1 more each.
  * `follow: 'turns'` takes the cards in turn, to show why the guide says to follow one.
  */
 export class Crown {
-  constructor({ follow = 'one' } = {}) {
+  constructor({ follow = 'one', size = 8 } = {}) {
     this.follow = follow;
+    this.size = size;
     this.timers = ['Root', 'Crest', 'Crown', 'Left Hand', 'Right Hand'].map(name => ({ name, size: 4, filled: 0 }));
     this.campaign = 0;
     this.n = 0;
   }
-  get due() { return this.campaign >= 8; }
+  get due() { return this.campaign >= this.size; }
   turn(row) {
     const open = this.timers.filter(t => t.filled < t.size);
     const card = this.follow === 'one' ? open[0] : open[this.n++ % Math.max(1, open.length)];
@@ -178,8 +179,8 @@ export function campaign(party, options = {}, n = 1) {
     const end = last ? 'vessk' : pick(arc ? set.end : set.main);
     const main = fight(people, load('scenarios', end), { banked: warm.carry + (talk.won ? 0 : 2) });
     Object.assign(row, { arc, end, main: main.outcome === 'won', wiped: main.outcome === 'wiped' || warm.outcome === 'wiped' });
-    row.falls += main.falls; row.overflows = warm.overflows + main.overflows; row.last = last;
-    row.hurt = people.some(p => p.harm >= 2);
+    row.falls += main.falls; row.overflows = talk.overflows + warm.overflows + main.overflows; row.last = last;
+    row.hurt = people.some(p => p.broughtLow); // when it happens, not whether it lasted
     people.forEach((p, i) => {
       p.harm = Math.min(2, p.harm);
       if (p.role === 'cantor') { const extra = corrupt(p, o.marks); carry[i].blooms += extra; row.blooms += extra; }
@@ -225,11 +226,13 @@ export function season(party, options = {}, runs = 500) {
   const total = Array.from({ length: n }, blank);
   const blooms = [], ends = [];
   let earned = 0, fullAtAll = party.characters.map(() => 0), losses = 0, clean = 0, omens = 0;
+  const ticks = { ones: 0, harm: 0, omens: 0 };
   for (let i = 1; i <= runs; i++) {
     const c = campaign(party, options, i);
     earned += c.earned; ends.push(c.rows.length);
     blooms.push(c.rows.reduce((t, r) => t + r.blooms, 0));
     const lost = c.rows.filter(r => !r.main).length; losses += lost; clean += lost === 0; omens += c.rows.filter(r => r.crown?.omen).length;
+    for (const r of c.rows) if (r.crown) { ticks.ones += Number(r.overflows > 0) / runs; ticks.harm += Number(r.hurt) / runs; ticks.omens += Number(!!r.crown.omen) / runs; }
     fullAtAll = fullAtAll.map((v, k) => v + c.rows.filter(r => r.full[k]).length);
     c.rows.forEach((r, s) => {
       r.played = 1;
@@ -242,6 +245,6 @@ export function season(party, options = {}, runs = 500) {
     sessions: total.filter(t => t.played).map((t, s) => ({ session: s + 1, ...Object.fromEntries(Object.entries(t).map(([k, v]) => [k, k === 'played' ? v / runs : Array.isArray(v) ? v.map(x => x / t.played) : v / t.played])) })),
     climax: [0.1, 0.5, 0.9].map(q => ends.sort((a, b) => a - b)[Math.floor(runs * q)]),
     earned: earned / runs, blooms: blooms.reduce((a, b) => a + b, 0) / runs, bloomsHigh: blooms[Math.floor(runs * 0.9)],
-    fullSessions: fullAtAll.map(v => v / runs), losses: losses / runs, clean: clean / runs, omens: omens / runs,
+    fullSessions: fullAtAll.map(v => v / runs), losses: losses / runs, clean: clean / runs, omens: omens / runs, ticks,
   };
 }

@@ -124,7 +124,7 @@ const HELP = `Fate's Edge playtest suite
 Options
   -p, --party NAME      a party, or a path to a party or character sheet file (repeatable)
   -s, --scenario NAME   a fight, or a path to a scenario file (repeatable, in order for a day)
-  -n, --runs N          fights per matchup (default 2000)
+  -n, --runs N          how many to play (default 2000 fights, 500 campaigns, 600 or 1000 of most adventures)
       --swap WHO:-TALENT,+TALENT
                         try a build change, e.g. "Pell:-Exploit Opening,+Shadow Dance" (repeatable)
       --set WHO:FIELD=VALUE
@@ -142,6 +142,7 @@ Options
       --pace rush|steady|leisure
                         campaign: a night, three days or a week of downtime between sessions
       --crown           campaign: let a Crown Spread's timers decide when the climax comes
+      --crown-timer N   campaign: the size of its Campaign Timer (default 8)
       --scrip N         caravan: size of the Scrip Timer (default 6)
       --patron none|favors|assets
                         caravan: what the terrestrial Patron gives (default compares all three)
@@ -158,11 +159,11 @@ try {
     allowPositionals: true,
     options: {
       party: { type: 'string', short: 'p', multiple: true }, scenario: { type: 'string', short: 's', multiple: true },
-      runs: { type: 'string', short: 'n', default: '2000' }, swap: { type: 'string', multiple: true, default: [] }, set: { type: 'string', multiple: true, default: [] },
+      runs: { type: 'string', short: 'n' }, swap: { type: 'string', multiple: true, default: [] }, set: { type: 'string', multiple: true, default: [] },
       drilled: { type: 'boolean' }, screen: { type: 'boolean' }, approach: { type: 'string' }, bands: { type: 'string' },
       talk: { type: 'boolean' }, 'talk-from': { type: 'string' }, parley: { type: 'string' }, sb: { type: 'string' }, 'as-written': { type: 'boolean' }, 'no-rest': { type: 'boolean' },
       save: { type: 'string' }, compare: { type: 'string' }, json: { type: 'boolean' }, accept: { type: 'boolean' },
-      scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' }, story: { type: 'boolean' },
+      scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' }, 'crown-timer': { type: 'string' }, story: { type: 'boolean' },
       seed: { type: 'string' }, want: { type: 'string' }, help: { type: 'boolean', short: 'h' },
     },
   });
@@ -272,7 +273,7 @@ const commands = {
   },
 
   intrigue() {
-    const runs = whole(o.runs, 'runs', 1), pct = x => `${Math.round(100 * x)}%`;
+    const runs = whole(o.runs ?? '2000', 'runs', 1), pct = x => `${Math.round(100 * x)}%`;
     const others = { alone: [], 'with a Face': [CAST.face], 'with a Face and an Investigator': [CAST.face, CAST.investigator] };
     const rows = (friends, level) => [...Object.values(CAST), { ...CAST.invoker, name: 'Invoker, Rites ready', prepared: true }, { ...CAST.daughter, name: 'Daughter, two people owe her', prepared: true }, { ...CAST.daughter, name: 'Daughter, two more owe a sister', prepared: true, sisterDebts: 2 }].map(c => {
       const set = { level, prepared: !!c.prepared, sisterDebts: c.sisterDebts || 0 };
@@ -302,7 +303,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['gatewrights', 'long-table', 'four-candles', 'monks']);
     const scenarios = chosen('scenarios', o.scenario, ['bandits', 'knight', 'knights', 'beasts', 'wraith', 'vessk']);
     tailor(parties);
-    const runs = whole(o.runs, 'runs', 1);
+    const runs = whole(o.runs ?? '2000', 'runs', 1);
     const results = parties.flatMap(p => scenarios.map(s => matchup(p, s, { runs, options: options() })));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(results, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(results, null, 2)); return; }
@@ -324,7 +325,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['gatewrights', 'long-table', 'four-candles', 'monks']);
     const scenarios = chosen('scenarios', o.scenario, ['bandits', 'knight', 'beasts', 'vessk']);
     tailor(parties);
-    const runs = whole(o.runs, 'runs', 1);
+    const runs = whole(o.runs ?? '2000', 'runs', 1);
     const results = parties.map(p => ({ party: p.id, ...day(p, scenarios, { runs, resting: !o['no-rest'], options: options() }) }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(results, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(results, null, 2)); return; }
@@ -337,17 +338,18 @@ const commands = {
     const parties = chosen('parties', o.party, ['first-company', 'second-company']);
     tailor(parties);
     for (const p of parties) if (!p.characters.every(c => c.plan)) throw new Error(`${p.name} has no "plan" for spending XP. Try first-company or second-company.`);
-    const runs = o.runs === '2000' ? 500 : whole(o.runs, 'runs', 1);
+    const runs = whole(o.runs ?? '500', 'runs', 1);
+    const crown = o.crown || o['crown-timer'] !== undefined, size = whole(o['crown-timer'] ?? '8', 'crown-timer', 1);
     const paces = o.pace ? [o.pace] : Object.keys(PACES);
-    const all = parties.flatMap(p => paces.map(pace => ({ party: p.id, pace, ...season(p, { pace, ...(o.crown && { crown: true, sessions: 30, arcs: [3, 6, 9, 12, 15, 18, 21, 24, 27] }) }, runs) })));
+    const all = parties.flatMap(p => paces.map(pace => ({ party: p.id, pace, ...season(p, { pace, ...(crown && { crown: { size }, sessions: 30, arcs: [3, 6, 9, 12, 15, 18, 21, 24, 27] }) }, runs) })));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(all, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(all, null, 2)); return; }
     for (const [i, r] of all.entries()) {
       const p = parties[Math.floor(i / paces.length)];
       console.log(`\n## ${p.name}, ${r.pace}: ${PACES[r.pace].about}\n`);
-      console.log(table(r.sessions.filter(s => s.played >= 0.05).map(s => [s.session, s.tier.toFixed(1), pc(s.scene), pc(s.warm), pc(s.main), s.falls.toFixed(1), `${s.startHarm.toFixed(1)} to ${s.endHarm.toFixed(1)}`, s.marked.map(v => v.toFixed(1)).join(' / '), s.blooms.toFixed(1), ...(o.crown ? [pc(s.played)] : [])]),
-        ['Session', 'Tier', 'Scene won', 'First fight', 'Last fight', 'Falls', 'Party Harm', `Obligation marked (${p.characters.map(c => c.name).join(' / ')})`, 'Blooms', ...(o.crown ? ['Reached'] : [])]));
-      console.log(`\nLast fights lost: ${r.losses.toFixed(1)}. Blooms: ${r.blooms.toFixed(1)}. Sessions ending with no room for Obligation: ${p.characters.map((c, k) => `${c.name} ${r.fullSessions[k].toFixed(1)}`).join(', ')}. XP at the end: ${Math.round(r.earned)}.${o.crown ? ` Climax in session ${r.climax.join('/')} (10th percentile, median, 90th), with ${r.omens.toFixed(1)} omens come true.` : ''}`);
+      console.log(table(r.sessions.filter(s => s.played >= 0.05).map(s => [s.session, s.tier.toFixed(1), pc(s.scene), pc(s.warm), pc(s.main), s.falls.toFixed(1), `${s.startHarm.toFixed(1)} to ${s.endHarm.toFixed(1)}`, s.marked.map(v => v.toFixed(1)).join(' / '), s.blooms.toFixed(1), ...(crown ? [pc(s.played)] : [])]),
+        ['Session', 'Tier', 'Scene won', 'First fight', 'Last fight', 'Falls', 'Party Harm', `Obligation marked (${p.characters.map(c => c.name).join(' / ')})`, 'Blooms', ...(crown ? ['Reached'] : [])]));
+      console.log(`\nLast fights lost: ${r.losses.toFixed(1)}. Blooms: ${r.blooms.toFixed(1)}. Sessions ending with no room for Obligation: ${p.characters.map((c, k) => `${c.name} ${r.fullSessions[k].toFixed(1)}`).join(', ')}. XP at the end: ${Math.round(r.earned)}.${crown ? ` Climax in session ${r.climax.join('/')} (10th percentile, median, 90th), with ${r.omens.toFixed(1)} omens come true. The timer [${size}] moved ${r.ticks.harm.toFixed(1)} for Harm 2, ${r.ticks.omens.toFixed(1)} for omens and ${r.ticks.ones.toFixed(1)} for three 1s.` : ''}`);
     }
     notes(parties);
   },
@@ -363,7 +365,7 @@ const commands = {
       console.log(log.join('\n'));
       return;
     }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1);
+    const runs = whole(o.runs ?? '1000', 'runs', 1);
     const all = (o.patron ? [o.patron] : ['none', 'favors', 'assets']).map(patron => ({ patron, ...caravans(party, { ...set, patron }, runs) }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(all, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(all, null, 2)); return; }
@@ -378,7 +380,7 @@ const commands = {
     const [party] = chosen('parties', o.party, ['eighth-cairn']);
     tailor([party]);
     if (o.seed !== undefined) { const log = []; expedition(party, { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1);
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1);
     const ways = [['full legs', {}], ['full legs, no offerings', { respect: false }], ['quick legs', { draw: 'one', sought: true }]].map(([way, set]) => ({ way, ...expeditions(party, set, runs) }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(ways, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(ways, null, 2)); return; }
@@ -391,7 +393,7 @@ const commands = {
     const [party] = chosen('parties', o.party, ['gatewrights']);
     tailor([party]);
     if (o.seed !== undefined) { const log = []; delve(party, { distance: 8, log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1);
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1);
     const ways = [['Distance 6', {}], ['Distance 8', { distance: 8 }], ['Distance 8, no spare oil', { distance: 8, spare: 0 }], ['Distance 8, foul air', { distance: 8, burn: 'air' }], ['Distance 8, nothing runs down', { distance: 8, burn: 'none' }]].map(([way, set]) => ({ way, ...delves(party, set, runs) }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(ways, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(ways, null, 2)); return; }
@@ -404,7 +406,7 @@ const commands = {
     const [party] = chosen('parties', o.party, ['gatewrights']);
     tailor([party]);
     if (o.seed !== undefined) { const log = []; adventure(party, { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const ways = [['As written', {}], ['No second question', { ask: false }], ['No spare flask', { spare: 0 }]].map(([way, set]) => ({ ...adventures(party, set, runs), way }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(ways, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(ways, null, 2)); return; }
@@ -417,7 +419,7 @@ const commands = {
     const [party] = chosen('parties', o.party, ['whoevers-hand']);
     tailor([party]);
     if (o.seed !== undefined) { const log = []; night(party, { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const ways = [['As written', {}], ['No second question', { ask: false }], ['No ward-salt', { salt: 0 }], ['The GM presses', { press: true }]].map(([way, set]) => ({ ...nights(party, set, runs), way }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(ways, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(ways, null, 2)); return; }
@@ -430,7 +432,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['crossed-threads', 'gatewrights', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; affair(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...affairs(p, {}, runs) }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -443,7 +445,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['wind-riders', 'gatewrights', 'monks', 'crossed-threads']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; ridden(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...rides(p, {}, runs) }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -456,7 +458,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['lamp-readers', 'four-candles', 'crossed-threads', 'wind-riders', 'gatewrights', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; proof(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...proofs(p, {}, runs) }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -469,7 +471,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['red-thread', 'crossed-threads', 'lamp-readers', 'four-candles', 'gatewrights', 'wind-riders', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; visit(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const kept = visits(p, { loud: 'always', quieten: false }, runs); return { party: p.name, ...visits(p, {}, runs), keptClean: kept.clean, keptSessions: kept.sessions }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -482,7 +484,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['even-scale', 'red-thread', 'crossed-threads', 'lamp-readers', 'four-candles', 'gatewrights', 'wind-riders', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; figure(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const early = figures(p, { lay: 1 }, runs); return { party: p.name, ...figures(p, {}, runs), earlyWell: early.well, earlyHungry: early.hungry, earlySessions: early.sessions }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -495,7 +497,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['grayboars', 'four-candles', 'gatewrights', 'monks', 'wind-riders', 'lamp-readers', 'red-thread', 'crossed-threads']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; march(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const with_ = p => ({ ...p, characters: p.characters.map((c, i) => (i === 1 ? { ...c, patron: 'Myrmis' } : c)) });
     const rows = parties.map(p => {
       const [red, both, cold] = ['read', 'both', 'cold'].map(hand => seasons(p, { hand }, runs)), best = red.clean >= both.clean ? red : both;
@@ -512,7 +514,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['second-copy', 'red-thread', 'lamp-readers', 'four-candles', 'grayboars', 'even-scale', 'gatewrights', 'wind-riders', 'crossed-threads', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; hearing(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const quick = hearings(p, { copy: 99 }, runs); return { party: p.name, ...hearings(p, {}, runs), quickSessions: quick.sessions, quickSpared: quick.spared, quickWell: quick.well, quickClean: quick.clean }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -525,7 +527,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['gatewrights', 'crossed-threads', 'wind-riders', 'monks', 'grayboars', 'four-candles', 'red-thread', 'second-copy', 'lamp-readers']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; errand(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 600 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '600', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => {
       const each = Object.fromEntries(['open', 'shut', 'law', 'read'].map(gorget => [gorget, errands(p, { gorget }, runs)]));
       const [way, best] = Object.entries(each).sort((a, b) => b[1].clean - a[1].clean)[0];
@@ -542,7 +544,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['gatewrights', 'four-candles', 'wind-riders', 'monks', 'grayboars', 'crossed-threads', 'red-thread', 'second-copy', 'lamp-readers']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; tideRun(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const count = o.runs === '2000' ? 600 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const count = whole(o.runs ?? '600', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => {
       const each = Object.fromEntries(['read', 'swing', 'hold'].map(deck => [deck, tideRuns(p, { deck }, count)]));
       const [way, best] = Object.entries(each).sort((a, b) => b[1].clean - a[1].clean)[0];
@@ -559,7 +561,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['long-stroke', 'four-candles', 'lamp-readers', 'gatewrights', 'crossed-threads', 'monks', 'grayboars', 'red-thread', 'wind-riders', 'second-copy']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; voyage(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 600 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '600', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const mute = p => ({ ...p, characters: p.characters.map(c => ({ ...c, skills: { ...c.skills, performance: 0 } })) });
     const rows = parties.map(p => ({ party: p.name, ...voyages(p, {}, runs), quiet: voyages(p, { boast: 'never' }, runs).everybody, wait: voyages(p, { meet: 'wait' }, runs).clean, mute: voyages(mute(p), {}, runs).clean }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
@@ -573,7 +575,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['green-cord', 'four-candles', 'red-thread', 'lamp-readers', 'second-copy', 'crossed-threads', 'grayboars', 'gatewrights', 'monks', 'wind-riders']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; guests(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => {
       const [mix, ask, take] = ['read', 'ask', 'take'].map(path => guestRuns(p, { path }, runs));
       return { party: p.name, ...ask, mix: mix.clean, mixSessions: mix.sessions, take: take.clean, takeSessions: take.sessions, unheard: guestRuns(p, { path: 'ask', heard: false }, runs).clean, cutClean: guestRuns(p, { answer: 'cut' }, runs).clean };
@@ -589,7 +591,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['green-cord', 'four-candles', 'red-thread', 'lamp-readers', 'second-copy', 'long-stroke', 'crossed-threads', 'grayboars', 'gatewrights', 'monks', 'wind-riders']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; acasian(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => {
       const [rest, last, use, word] = ['rest', 'last', 'use', 'word'].map(dead => acasianRuns(p, { dead, living: 'talk' }, runs));
       return { party: p.name, ...acasianRuns(p, {}, runs), rest: rest.clean, last: last.clean, use: use.well, useSessions: use.sessions, useCurse: use.curse, words: word.clean, unheard: acasianRuns(p, { heard: false }, runs).clean };
@@ -605,7 +607,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['crossed-threads', 'even-scale', 'lamp-readers', 'red-thread', 'long-stroke', 'green-cord', 'wind-riders', 'four-candles', 'second-copy', 'gatewrights', 'grayboars', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; masque(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => {
       const [be, truth, blame, steel] = ['be', 'truth', 'blame', 'steel'].map(asked => masques(p, { asked }, runs));
       return { party: p.name, ...masques(p, {}, runs), be: be.clean, truthful: truth.clean, blame: blame.well, blameList: blame.list, steel: steel.clean, uncovered: masques(p, { mend: false }, runs).clean };
@@ -621,7 +623,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['good-behavior', 'second-copy', 'even-scale', 'lamp-readers', 'crossed-threads', 'monks', 'wind-riders', 'red-thread', 'grayboars', 'gatewrights', 'green-cord', 'long-stroke', 'four-candles']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; suit(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...suits(p, {}, runs), fair: suits(p, { buy: 'never' }, runs).clean, bribed: suits(p, { buy: 'always' }, runs).clean, unspied: suits(p, { spy: false }, runs).clean, unsworn: suits(p, { patron: false }, runs).clean }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -634,7 +636,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['two-collars', 'crossed-threads', 'good-behavior', 'monks', 'second-copy', 'red-thread', 'even-scale', 'green-cord', 'grayboars', 'wind-riders', 'gatewrights', 'four-candles', 'lamp-readers', 'long-stroke']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; crossing(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...crossings(p, {}, runs), alone: crossings(p, { pair: 0 }, runs).clean, roaring: crossings(p, { answer: 'roar', pair: 0 }, runs).clean, foxing: crossings(p, { answer: 'fox', pair: 0 }, runs).clean, lawful: crossings(p, { answer: 'both', pair: 0 }, runs).clean }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -647,7 +649,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['the-drove', 'long-stroke', 'good-behavior', 'second-copy', 'red-thread', 'crossed-threads', 'two-collars', 'four-candles', 'green-cord', 'even-scale', 'lamp-readers', 'grayboars', 'gatewrights', 'monks', 'wind-riders']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; drove(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const t = droves(p, {}, runs), lifted = droves(p, { lift: true }, runs); return { party: p.name, ...t, always: droves(p, { chase: 'always' }, runs).clean, never: droves(p, { chase: 'never' }, runs).clean, liftAwake: lifted.awake }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -660,7 +662,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['the-quiet-house', 'even-scale', 'red-thread', 'good-behavior', 'lamp-readers', 'second-copy', 'the-drove', 'long-stroke', 'two-collars', 'crossed-threads', 'green-cord', 'four-candles', 'wind-riders', 'grayboars', 'gatewrights', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; wake(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...wakes(p, {}, runs), roomy: wakes(p, { answer: 'room' }, runs).clean, loud: wakes(p, { answer: 'say' }, runs).clean, unhushed: wakes(p, { hush: false }, runs).clean }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -673,7 +675,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['dark-lantern', 'even-scale', 'good-behavior', 'crossed-threads', 'the-drove', 'lamp-readers', 'red-thread', 'long-stroke', 'monks', 'two-collars', 'grayboars', 'second-copy', 'green-cord', 'wind-riders', 'gatewrights', 'the-quiet-house', 'four-candles']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; lights(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...lightRuns(p, {}, runs), reading: lightRuns(p, { light: 'read' }, runs).clean, moving: lightRuns(p, { light: 'move' }, runs).clean, movedRocks: lightRuns(p, { light: 'move' }, runs).rocks, helped: lightRuns(p, { light: 'mirror' }, runs).full, unhoused: lightRuns(p, { house: false }, runs).clean }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -686,7 +688,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['empty-cushion', 'even-scale', 'the-quiet-house', 'red-thread', 'lamp-readers', 'dark-lantern', 'good-behavior', 'the-drove', 'second-copy', 'crossed-threads', 'green-cord', 'two-collars', 'long-stroke', 'four-candles', 'grayboars', 'wind-riders', 'gatewrights', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; well(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...wells(p, {}, runs), never: wells(p, { third: 'never' }, runs).clean, trust: wells(p, { third: 'trust' }, runs).clean, unwatched: wells(p, { watch: false }, runs).clean, unsought: wells(p, { look: false }, runs).clean }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -699,7 +701,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['fourth-guest', 'empty-cushion', 'dark-lantern', 'even-scale', 'the-quiet-house', 'red-thread', 'lamp-readers', 'good-behavior', 'green-cord', 'second-copy', 'crossed-threads', 'the-drove', 'four-candles', 'wind-riders', 'two-collars', 'grayboars', 'long-stroke', 'monks', 'gatewrights']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; climb(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...climbs(p, {}, runs), guest: climbs(p, { way: 'guest' }, runs).clean, family: climbs(p, { way: 'family' }, runs).clean, unasked: climbs(p, { ask: false }, runs).clean, unridden: climbs(p, { horse: false }, runs).clean }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -712,7 +714,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['three-knocks', 'crossed-threads', 'dark-lantern', 'red-thread', 'even-scale', 'fourth-guest', 'good-behavior', 'green-cord', 'lamp-readers', 'empty-cushion', 'the-drove', 'the-quiet-house', 'second-copy', 'two-collars', 'gatewrights', 'monks', 'four-candles', 'long-stroke', 'wind-riders', 'grayboars']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; skulls(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...skullNights(p, {}, runs), out: skullNights(p, { way: 'out' }, runs).clean, knock: skullNights(p, { way: 'knock' }, runs).clean, unseen: skullNights(p, { seam: false }, runs).clean }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -725,7 +727,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['night-watch', 'three-knocks', 'even-scale', 'dark-lantern', 'red-thread', 'crossed-threads', 'fourth-guest', 'empty-cushion', 'the-quiet-house', 'lamp-readers', 'the-drove', 'two-collars', 'good-behavior', 'green-cord', 'second-copy', 'four-candles', 'grayboars', 'wind-riders', 'long-stroke', 'monks', 'gatewrights']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; vigil(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...vigils(p, {}, runs), one: vigils(p, { flame: 'first' }, runs).clean, two: vigils(p, { flame: 'second' }, runs).clean, mixed: vigils(p, { flame: 'mixed' }, runs), deaf: vigils(p, { flame: 'first', listen: false }, runs).clean }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -738,7 +740,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['one-rope', 'monks', 'the-drove', 'wind-riders', 'long-stroke', 'two-collars', 'the-quiet-house', 'second-copy', 'green-cord', 'empty-cushion', 'gatewrights', 'night-watch', 'dark-lantern', 'red-thread', 'fourth-guest', 'good-behavior', 'grayboars', 'even-scale', 'crossed-threads', 'four-candles', 'lamp-readers', 'three-knocks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; ascent(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const never = ascents(p, { voice: 'never' }, runs); return { party: p.name, ...ascents(p, {}, runs), never: never.clean, arrive: never.well, always: ascents(p, { voice: 'always' }, runs).well, unroped: ascents(p, { rope: false }, runs).clean, unrested: ascents(p, { camp: false }, runs).clean }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -751,7 +753,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['story-sellers', 'night-watch', 'fourth-guest', 'good-behavior', 'red-thread', 'the-drove', 'even-scale', 'three-knocks', 'the-quiet-house', 'dark-lantern', 'lamp-readers', 'empty-cushion', 'second-copy', 'green-cord', 'four-candles', 'crossed-threads', 'two-collars', 'long-stroke', 'one-rope', 'grayboars', 'wind-riders', 'monks', 'gatewrights']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; circle(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const untie = circles(p, { answer: 'untie' }, runs); return { party: p.name, ...circles(p, {}, runs), untied: untie.knots, cordPays: untie.clean, careful: circles(p, { answer: 'read' }, runs).clean }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -764,7 +766,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['lighthouse-boat', 'one-rope', 'even-scale', 'two-collars', 'dark-lantern', 'red-thread', 'three-knocks', 'the-quiet-house', 'green-cord', 'the-drove', 'empty-cushion', 'second-copy', 'lamp-readers', 'night-watch', 'monks', 'good-behavior', 'crossed-threads', 'fourth-guest', 'story-sellers', 'wind-riders', 'gatewrights', 'grayboars', 'long-stroke', 'four-candles']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; homeward(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const keep = homewards(p, { room: 'keep' }, runs); return { party: p.name, ...homewards(p, {}, runs), kept: keep.left, keep: keep.clean, bare: homewards(p, { room: 'bare' }, runs).clean }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -777,7 +779,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['four-umbrellas', 'even-scale', 'lighthouse-boat', 'crossed-threads', 'red-thread', 'dark-lantern', 'the-quiet-house', 'story-sellers', 'good-behavior', 'the-drove', 'second-copy', 'night-watch', 'empty-cushion', 'one-rope', 'lamp-readers', 'three-knocks', 'fourth-guest', 'green-cord', 'two-collars', 'grayboars', 'wind-riders', 'long-stroke', 'four-candles', 'gatewrights', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; monsoon(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const pass = monsoons(p, { blame: 'pass' }, runs); return { party: p.name, ...monsoons(p, {}, runs), ride: monsoons(p, { blame: 'none' }, runs).clean, quiet: pass.well, framed: pass.passed, pass: pass.clean }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -790,7 +792,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['advance-party', 'good-behavior', 'empty-cushion', 'the-drove', 'crossed-threads', 'fourth-guest', 'lighthouse-boat', 'red-thread', 'the-quiet-house', 'three-knocks', 'even-scale', 'story-sellers', 'second-copy', 'four-umbrellas', 'dark-lantern', 'night-watch', 'green-cord', 'two-collars', 'lamp-readers', 'one-rope', 'monks', 'four-candles', 'grayboars', 'gatewrights', 'long-stroke', 'wind-riders']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; procession(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const promise = processions(p, { soothe: 'promise' }, runs); return { party: p.name, ...processions(p, {}, runs), sulk: processions(p, { soothe: 'sulk' }, runs).clean, owed: promise.promises, pact: promise.well, bought: promise.clean }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -803,7 +805,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['seed-boat', 'even-scale', 'dark-lantern', 'lamp-readers', 'advance-party', 'red-thread', 'good-behavior', 'the-quiet-house', 'one-rope', 'fourth-guest', 'night-watch', 'second-copy', 'empty-cushion', 'the-drove', 'story-sellers', 'three-knocks', 'green-cord', 'grayboars', 'four-umbrellas', 'lighthouse-boat', 'four-candles', 'wind-riders', 'two-collars', 'crossed-threads', 'long-stroke', 'monks', 'gatewrights']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; sowing(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const wait = sowings(p, { trust: 'wait' }, runs); return { party: p.name, ...sowings(p, {}, runs), palace: sowings(p, { trust: 'calendar' }, runs).clean, late: wait.clean, half: wait.good }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -816,7 +818,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['seconds', 'the-quiet-house', 'empty-cushion', 'the-drove', 'red-thread', 'dark-lantern', 'even-scale', 'good-behavior', 'lighthouse-boat', 'crossed-threads', 'lamp-readers', 'fourth-guest', 'second-copy', 'seed-boat', 'four-umbrellas', 'advance-party', 'two-collars', 'story-sellers', 'night-watch', 'three-knocks', 'green-cord', 'four-candles', 'gatewrights', 'long-stroke', 'grayboars', 'wind-riders', 'one-rope', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; contest(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...contests(p, {}, runs), first: contests(p, { call: 'first' }, runs).clean, last: contests(p, { call: 'last' }, runs).clean, draw: contests(p, { rough: true }, runs).well }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -828,7 +830,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['spare-horse', 'even-scale', 'advance-party', 'seconds', 'empty-cushion', 'lighthouse-boat', 'one-rope', 'story-sellers', 'the-drove', 'dark-lantern', 'the-quiet-house', 'red-thread', 'fourth-guest', 'three-knocks', 'crossed-threads', 'second-copy', 'seed-boat', 'good-behavior', 'four-umbrellas', 'night-watch', 'long-stroke', 'lamp-readers', 'two-collars', 'green-cord', 'grayboars', 'four-candles', 'wind-riders', 'gatewrights', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; census(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...censuses(p, {}, runs), save: censuses(p, { write: 'save' }, runs).clean, exact: censuses(p, { write: 'exact' }, runs).clean, skip: censuses(p, { write: 'skip' }, runs).clean }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -840,7 +842,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['long-ladder', 'lighthouse-boat', 'seconds', 'the-quiet-house', 'the-drove', 'good-behavior', 'advance-party', 'crossed-threads', 'empty-cushion', 'red-thread', 'even-scale', 'four-umbrellas', 'dark-lantern', 'story-sellers', 'one-rope', 'second-copy', 'green-cord', 'night-watch', 'fourth-guest', 'seed-boat', 'three-knocks', 'two-collars', 'spare-horse', 'lamp-readers', 'long-stroke', 'grayboars', 'gatewrights', 'four-candles', 'monks', 'wind-riders']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; harvest(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const b = harvests(p, { way: 'bloom' }, runs); return { party: p.name, ...harvests(p, {}, runs), late: harvests(p, { way: 'late' }, runs).clean, honey: harvests(p, { way: 'honey' }, runs).clean, blossom: b.well, cost: b.bloom }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -852,7 +854,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['two-hammers', 'even-scale', 'one-rope', 'the-quiet-house', 'seconds', 'seed-boat', 'advance-party', 'red-thread', 'long-stroke', 'spare-horse', 'dark-lantern', 'second-copy', 'the-drove', 'empty-cushion', 'lamp-readers', 'story-sellers', 'crossed-threads', 'wind-riders', 'four-umbrellas', 'night-watch', 'lighthouse-boat', 'three-knocks', 'fourth-guest', 'good-behavior', 'two-collars', 'gatewrights', 'grayboars', 'green-cord', 'long-ladder', 'monks', 'four-candles']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; migration(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...migrations(p, {}, runs), ring: migrations(p, { pace: 'ring' }, runs).clean, push: migrations(p, { pace: 'push' }, runs).clean, beside: migrations(p, { pace: 'share' }, runs).clean }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -864,7 +866,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['even-hands', 'spare-horse', 'two-hammers', 'even-scale', 'red-thread', 'dark-lantern', 'four-umbrellas', 'story-sellers', 'the-quiet-house', 'one-rope', 'seconds', 'seed-boat', 'lighthouse-boat', 'the-drove', 'long-stroke', 'advance-party', 'crossed-threads', 'empty-cushion', 'second-copy', 'two-collars', 'lamp-readers', 'wind-riders', 'good-behavior', 'long-ladder', 'three-knocks', 'night-watch', 'fourth-guest', 'grayboars', 'green-cord', 'four-candles', 'gatewrights', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; weaving(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => ({ party: p.name, ...weavings(p, {}, runs), none: weavings(p, { ask: 0 }, runs).clean, all: weavings(p, { ask: 3 }, runs).clean, late: weavings(p, { back: 9 }, runs).clean }));
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -876,7 +878,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['black-goat', 'crossed-threads', 'dark-lantern', 'four-umbrellas', 'grayboars', 'seconds', 'even-scale', 'monks', 'gatewrights', 'lighthouse-boat', 'second-copy', 'long-stroke', 'two-collars', 'good-behavior', 'spare-horse', 'the-drove', 'long-ladder', 'wind-riders', 'three-knocks', 'green-cord', 'red-thread', 'empty-cushion', 'the-quiet-house', 'two-hammers', 'one-rope', 'seed-boat', 'four-candles', 'even-hands', 'story-sellers', 'night-watch', 'advance-party', 'fourth-guest', 'lamp-readers']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; caper(parties[0], { log, purses: 3 }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const [a, c, d] = [1, 3, 4].map(purses => capers(p, { purses }, runs)); return { party: p.name, ...capers(p, {}, runs), one: a.kept, three: c.clean, threeKept: c.kept, four: d.clean, fourKept: d.kept }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -888,7 +890,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['stair-sitters', 'black-goat', 'advance-party', 'lamp-readers', 'the-drove', 'grayboars', 'second-copy', 'wind-riders', 'story-sellers', 'crossed-threads', 'the-quiet-house', 'even-hands', 'empty-cushion', 'two-hammers', 'night-watch', 'four-umbrellas', 'fourth-guest', 'long-ladder', 'gatewrights', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; evening(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const [ask, watch, copy, blunder] = ['ask', 'watch', 'copy', 'blunder'].map(plan => evenings(p, { plan }, runs).clean); return { party: p.name, ...evenings(p, {}, runs), ask, watch, copy, blunder }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -900,7 +902,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['spring-tide', 'two-hammers', 'even-hands', 'seed-boat', 'stair-sitters', 'black-goat', 'four-umbrellas', 'wind-riders', 'crossed-threads', 'one-rope', 'empty-cushion', 'advance-party', 'gatewrights', 'lighthouse-boat', 'grayboars', 'lamp-readers', 'story-sellers', 'monks', 'long-ladder', 'fourth-guest']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; tide(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const [none, most, plank] = [{ open: 0 }, { open: 0.7 }, { plank: true }].map(x => tides(p, x, runs)); return { party: p.name, ...tides(p, {}, runs), none: none.clean, noneDry: none.dry, most: most.clean, mostDry: most.dry, plank: plank.clean, plankDry: plank.dry }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -912,7 +914,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['east-thread', 'one-rope', 'seed-boat', 'empty-cushion', 'spring-tide', 'even-hands', 'lighthouse-boat', 'two-hammers', 'crossed-threads', 'advance-party', 'the-drove', 'four-umbrellas', 'long-ladder', 'wind-riders', 'fourth-guest', 'story-sellers', 'stair-sitters', 'gatewrights', 'monks', 'lamp-readers', 'black-goat', 'grayboars']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; week(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const [order, once, often] = [{ plan: false }, { again: false }, { leave: 0, again: false }].map(x => weeks(p, x, runs)); return { party: p.name, ...weeks(p, {}, runs), order: order.clean, once: once.clean, often: often.clean, oftenWell: often.well }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -924,7 +926,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['noon-lamp', 'spring-tide', 'four-umbrellas', 'empty-cushion', 'advance-party', 'even-hands', 'stair-sitters', 'crossed-threads', 'lighthouse-boat', 'seed-boat', 'two-hammers', 'east-thread', 'lamp-readers', 'the-quiet-house', 'story-sellers', 'fourth-guest', 'long-ladder', 'one-rope', 'wind-riders', 'monks', 'black-goat', 'grayboars', 'gatewrights']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; cord(parties[0], { log, tell: 'careful' }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const [careful, omit, improve] = ['careful', 'omit', 'improve'].map(tell => cords(p, { tell }, runs)); return { party: p.name, ...cords(p, {}, runs), careful: careful.clean, carefulBlood: careful.blood, omit: omit.clean, omitBlood: omit.blood, improve: improve.clean, improveBlood: improve.blood }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -936,7 +938,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['four-carts', 'black-goat', 'advance-party', 'empty-cushion', 'east-thread', 'spring-tide', 'four-umbrellas', 'noon-lamp', 'crossed-threads', 'stair-sitters', 'seconds', 'one-rope', 'fourth-guest', 'long-stroke', 'story-sellers', 'wind-riders', 'even-hands', 'grayboars', 'seed-boat', 'gatewrights', 'monks', 'two-hammers', 'lamp-readers']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; circuit(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const [win, lose] = ['win', 'lose'].map(plan => circuits(p, { plan }, runs)); return { party: p.name, ...circuits(p, {}, runs), win: win.clean, winHeavier: win.heavier, lose: lose.clean, loseLifted: lose.lifted }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -948,7 +950,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['water-writers', 'four-umbrellas', 'crossed-threads', 'black-goat', 'advance-party', 'empty-cushion', 'fourth-guest', 'spring-tide', 'noon-lamp', 'east-thread', 'monks', 'dark-lantern', 'gatewrights', 'second-copy', 'stair-sitters', 'story-sellers', 'one-rope', 'four-carts', 'grayboars', 'wind-riders', 'two-hammers', 'even-hands', 'lamp-readers']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; palace(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const [watch, leave] = ['watch', 'leave'].map(plan => palaces(p, { plan }, runs)); return { party: p.name, ...palaces(p, {}, runs), watch: watch.clean, watchKnew: watch.knew, leave: leave.knew, leaveLoose: leave.loose }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -960,7 +962,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['back-by-thursday', 'spring-tide', 'stair-sitters', 'four-carts', 'water-writers', 'east-thread', 'empty-cushion', 'advance-party', 'one-rope', 'noon-lamp', 'even-hands', 'crossed-threads', 'four-umbrellas', 'fourth-guest', 'the-quiet-house', 'black-goat', 'wind-riders', 'two-hammers', 'gatewrights', 'grayboars', 'story-sellers', 'lamp-readers', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; wayfare(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const [none, two, three] = [0, 2, 3].map(stay => wayfares(p, { stay }, runs)); return { party: p.name, ...wayfares(p, {}, runs), none: none.clean, two: two.clean, twoEarly: two.early, threeEarly: three.early }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -972,7 +974,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['down-and-back', 'over-the-next-hill', 'back-by-thursday', 'spring-tide', 'stair-sitters', 'four-carts', 'water-writers', 'east-thread', 'advance-party', 'one-rope', 'noon-lamp', 'crossed-threads', 'four-umbrellas', 'fourth-guest', 'black-goat', 'wind-riders', 'two-hammers', 'gatewrights', 'grayboars', 'story-sellers', 'lamp-readers', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; descent(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const [one, two, plain, habit] = [{ deep: 1 }, { deep: 2 }, { bluff: false }, { habit: true }].map(x => descents(p, x, runs)); return { party: p.name, ...descents(p, {}, runs), one: one.clean, two: two.clean, twoHaul: two.haul, plain: plain.clean, habit: habit.clean }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
@@ -984,7 +986,7 @@ const commands = {
     const parties = chosen('parties', o.party, ['over-the-next-hill', 'down-and-back', 'back-by-thursday', 'spring-tide', 'stair-sitters', 'four-carts', 'water-writers', 'east-thread', 'advance-party', 'one-rope', 'noon-lamp', 'crossed-threads', 'four-umbrellas', 'fourth-guest', 'black-goat', 'wind-riders', 'two-hammers', 'gatewrights', 'grayboars', 'story-sellers', 'lamp-readers', 'monks']);
     tailor(parties);
     if (o.seed !== undefined) { const log = []; trek(parties[0], { log }, whole(o.seed, 'seed', 1)); console.log(log.join('\n')); return; }
-    const runs = o.runs === '2000' ? 1000 : whole(o.runs, 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
+    const runs = whole(o.runs ?? '1000', 'runs', 1), f = x => (x || 0).toFixed(1), pc = x => `${Math.round(100 * (x || 0))}%`;
     const rows = parties.map(p => { const [never, always] = ['never', 'always'].map(plan => treks(p, { plan }, runs)); return { party: p.name, ...treks(p, {}, runs), never: never.clean, always: always.clean }; });
     if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
     if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }

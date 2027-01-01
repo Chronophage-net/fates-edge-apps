@@ -91,7 +91,7 @@ Fights follow the SRD's *Scaling a Fight to the Party*: tough foes get 2 Resilie
 
 ## Campaign
 
-`campaign` takes a Tier I party through ten sessions. Each is a talking scene and two fights, and XP, Harm, Obligation and Corruption carry over. `--pace` sets the time between sessions, and `--crown` lets a Crown Spread's timers decide when the climax comes. The party file needs a `plan` on each character: the order they buy things in. `lib/campaign.mjs` lists the calls the books leave to the table.
+`campaign` takes a Tier I party through ten sessions. Each is a talking scene and two fights, and XP, Harm, Obligation and Corruption carry over. `--pace` sets the time between sessions, and `--crown` lets a Crown Spread's timers decide when the climax comes. `--crown-timer 10` tries another size of Campaign Timer, and the line under each table says what moved it: Harm 2, omens or three 1s. Every session here has two fights, so it runs faster than a quieter campaign would. The party file needs a `plan` on each character: the order they buy things in. `lib/campaign.mjs` lists the calls the books leave to the table.
 
 Repeated Refrain ticks each Song the first time it is sung in a scene. Singing a ticked Song marks 1 Corruption, and the ticks clear at scene end.
 

@@ -69,14 +69,14 @@ export function scene(kind, cast, options = {}) {
   const o = { ...DEFAULTS, ...(LEVELS[options.level] || {}), ...options };
   const hearing = kind === 'hearing';
   const party = cast.map(c => ({ ...c, boons: 1, oblig: c.oblig || 0, used: 0, reads: 0, listen: 0, gaze: 0, fatigue: 0, busy: 0, share: 0, asked: 0 }));
-  const s = { won: 0, against: 0, sb: o.storyBeats, levers: hearing ? 1 + (o.levers || 0) : 0, setup: 0, tell: 0, slip: false, round: 0, spentSb: 0, blocks: 0, log: [] };
+  const s = { won: 0, against: 0, sb: o.storyBeats, levers: hearing ? 1 + (o.levers || 0) : 0, overflows: 0, setup: 0, tell: 0, slip: false, round: 0, spentSb: 0, blocks: 0, log: [] };
   const speaker = [...party].sort((a, b) => b.presence + b.sway - a.presence - a.sway)[0];
   const say = text => { if (o.log) s.log.push(text); };
 
   const gain = (p, half) => { if (half === 1) half = 2 * o.partial; // half-levers in, or segments of the Secret
     if (hearing) { s.levers += half / 2; p.share += half / 2; } else { s.won += half; p.share += half; }
   };
-  const mark = r => { s.sb += r.sb; if (r.outcome !== 'hit') s.slip = true; };
+  const mark = r => { s.sb += r.sb; if (r.sb >= 3) s.overflows++; if (r.outcome !== 'hit') s.slip = true; };
   const boon = (p, r) => { p.boons = Math.min(5, p.boons + (r.outcome === 'partial' ? 1 : r.outcome === 'miss' ? 2 : 0)); };
   const against = n => { s.against += n; };
   const test = (p, pool, dv, { position = 0, boonOk = true, unseen = false } = {}) => {
@@ -227,7 +227,7 @@ export function scene(kind, cast, options = {}) {
     if (!over() && o.rival && s.round % o.rival === 0) against(1);
     if (!over() && s.slip && s.sb > 0) { s.sb--; s.spentSb++; against(1); say('The GM spends a Beat: the mood turns.'); }
   }
-  return { won: s.won >= o.need, lost: s.against >= o.limit, against: s.against, rounds: s.round, blocks: s.blocks, party, levers: s.levers, log: s.log };
+  return { won: s.won >= o.need, lost: s.against >= o.limit, against: s.against, rounds: s.round, blocks: s.blocks, overflows: s.overflows, party, levers: s.levers, log: s.log };
 }
 
 /** Win rate, rounds, and what it cost the character in seat `who`. */

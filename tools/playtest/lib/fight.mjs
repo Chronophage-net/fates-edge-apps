@@ -140,11 +140,18 @@ export class Fight {
   }
 
   // ─── Harm to a character ───────────────────────────────────────
+  /** Every level of Harm goes through here. `broughtLow` remembers somebody reaching Harm 2, even if they're healed later. */
+  wound(p, n) {
+    const before = p.harm;
+    p.harm = Math.min(3, p.harm + n);
+    if (before < 2 && p.harm >= 2) p.broughtLow = true;
+  }
+
   /** Cord of Flesh ties Fatigue into Knots, up to Body. `plain` Fatigue can't become a Knot. */
   tire(p, n, plain = false) {
     for (let i = 0; i < n; i++) {
       if (!plain && p.knots < p.body && p.talents.has('Cord of Flesh')) { p.knots++; this.count('Cord of Flesh'); continue; }
-      if (p.fatigue >= p.fatigueCap) { p.harm = Math.min(3, p.harm + 1); p.fatigue = 0; }
+      if (p.fatigue >= p.fatigueCap) { this.wound(p, 1); p.fatigue = 0; }
       p.fatigue++;
     }
   }
@@ -165,7 +172,7 @@ export class Fight {
     absorb('discipline', through === 1 && p.talents.has('Disciplined Body'));
     if (p.rage > 0 && through === 1 && p.shrugged !== this.exchange) { p.shrugged = this.exchange; through = 0; }
     const before = p.harm;
-    if (through) { p.fatigue = 0; p.harm = Math.min(3, p.harm + through); p.bled = true; }
+    if (through) { p.fatigue = 0; this.wound(p, through); p.bled = true; }
     this.tire(p, fatigue);
     if (p.harm >= 3 && before < 3) {
       const medic = this.up.find(q => q !== p && q.talents.has('Field Dressing') && !q.used.dressing);
