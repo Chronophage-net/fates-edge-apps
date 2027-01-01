@@ -3,7 +3,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { audit, load, listFiles, muster, drift, fingerprints, lockFile, foe, HERE } from './lib/data.mjs';
+import { unmet } from './lib/talents.mjs';
+import { audit, load, listFiles, muster, tierNumber, drift, fingerprints, lockFile, foe, HERE } from './lib/data.mjs';
 import { SRD_BESTIARY } from '../../utilities/javascript/fates-edge-web-client/js/features/encounters/srd-bestiary.js';
 import { matchup, report, compare, pc, table } from './lib/suite.mjs';
 import { day } from './lib/day.mjs';
@@ -235,6 +236,8 @@ function warnings(parties) {
   for (const p of parties) for (const c of p.characters) {
     const a = audit(c);
     if (p.budget && a.xp > p.budget) out.push(`${c.name} costs ${a.xp} XP, over the party's ${p.budget}.`);
+    const lacks = unmet(c, tierNumber(p.tier));
+    if (lacks.length) out.push(`${c.name}: ${lacks.join('; ')}.`);
     if (a.unknown.length) out.push(`${c.name}: no XP price found for ${a.unknown.join(', ')}.`);
     for (const t of a.idle) idle.set(t, [...(idle.get(t) || []), c.name]);
   }

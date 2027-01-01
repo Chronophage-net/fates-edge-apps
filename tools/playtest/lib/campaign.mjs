@@ -16,6 +16,7 @@
 //   - foes are picked for the party's Tier, and session 10 is always Vessk.
 import { roll, seed, pick } from './rules.mjs';
 import { audit, ready, load, talentPrices } from './data.mjs';
+import { unmet } from './talents.mjs';
 import { getTierFromXp } from '../../../utilities/javascript/fates-edge-web-client/js/core/tiers.js';
 import { fight } from './fight.mjs';
 import { rest } from './day.mjs';
@@ -49,7 +50,7 @@ export function step(c, want, tier) {
   if (GEAR[want]) return { cost: GEAR[want][0], ok: true, take: () => { GEAR[want][1](c); (c.gear ??= {})[want] = GEAR[want][0]; } };
   const cost = c.costs?.[want] ?? talentPrices().get(want.toLowerCase());
   if (cost === undefined) throw new Error(`${c.name}'s plan has "${want}", which has no price.`);
-  return { cost, ok: true, take: () => c.talents.push(want) };
+  return { cost, ok: !unmet({ ...c, talents: [...c.talents, want] }, tier, [want]).length, take: () => c.talents.push(want) };
 }
 
 /** Spend XP down the plan, in order, passing over anything the Tier doesn't allow yet. */

@@ -39,8 +39,8 @@
       "concept": "Daughter of the Unbroken Cord",
       "attributes": {
         "body": 3,
-        "wits": 2,
-        "spirit": 2,
+        "wits": 1,
+        "spirit": 3,
         "presence": 1
       },
       "skills": {
@@ -51,12 +51,10 @@
         "Disciplined Body",
         "Craft of the Hedge",
         "Embodied Witchcraft",
-        "Hard Hands I",
         "Gray Thread",
         "Cord of Flesh",
         "The Open Palm, Closed Cord",
-        "The Hand That Collects",
-        "Iron Skin"
+        "The Hand That Collects"
       ],
       "weapon": "unarmed",
       "armor": "none",
@@ -64,7 +62,7 @@
       "costs": {
         "Craft of the Hedge": 4,
         "Embodied Witchcraft": 4,
-        "Gray Thread": 2,
+        "Gray Thread": 4,
         "Cord of Flesh": 8,
         "The Open Palm, Closed Cord": 8,
         "The Hand That Collects": 5

@@ -284,6 +284,7 @@ Talents that exist only in the Player's Guide have no page in the app, so `check
 ## Adding to it
 
 - **A party:** a JSON file in `parties/`. Copy one. `role` picks the tactics: `striker`, `protector`, `rogue`, `archer`, `support`, `runekeeper`, `wizard`, `summoner` or `cantor`. Give a price in `costs` for any talent the app doesn't list.
+- **Prerequisites:** `PREREQUISITES` in `lib/talents.mjs` says what each talent asks for. The tests fail if a bundled sheet doesn't meet them, or has a talent that isn't listed, and a run warns about your own. A campaign won't buy a talent until its prerequisites are met.
 - **Tactics:** `tactics.trip` makes a character Trip tough foes instead of attacking them. `tactics.fist: "open"` keeps a monk with Hard Hands II or III on the open hand. `tactics.snare` uses the hedge-witch's snare.
 - **A plan:** for `campaign`, an ordered list of attributes, skills, gear and talents, each raised or bought once per mention.
 - **A Patron's Gift:** give the character `Familiar` and set `tactics.gift` to true to wake it in front of tough foes, or `"ready"` to wake it before the fight. Set `patron` to `The Witness` for a Runekeeper who uses its Rites in talking scenes.

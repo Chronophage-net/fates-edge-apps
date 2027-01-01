@@ -51,13 +51,13 @@
       "concept": "Knife in the dark",
       "attributes": {
         "body": 2,
-        "wits": 3,
+        "wits": 2,
         "spirit": 1,
         "presence": 1
       },
       "skills": {
-        "stealth": 1,
-        "melee": 1
+        "stealth": 2,
+        "melee": 2
       },
       "talents": [
         "Backstab"
@@ -66,8 +66,7 @@
       "armor": "light",
       "role": "rogue",
       "plan": [
-        "stealth",
-        "melee",
+        "wits",
         "Exploit Opening",
         "stealth",
         "wits",
@@ -131,11 +130,12 @@
       "attributes": {
         "body": 1,
         "wits": 1,
-        "spirit": 2,
+        "spirit": 1,
         "presence": 3
       },
       "skills": {
-        "performance": 1
+        "performance": 2,
+        "lore": 1
       },
       "talents": [
         "Cantor's Path"
@@ -144,7 +144,7 @@
       "armor": "light",
       "role": "cantor",
       "plan": [
-        "performance",
+        "spirit",
         "body",
         "craft",
         "performance",

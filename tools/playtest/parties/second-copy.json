@@ -6,7 +6,7 @@
   "characters": [
     {"name": "Ning", "concept": "Clerk and advocate", "attributes": {"body": 1, "wits": 4, "spirit": 2, "presence": 3}, "skills": {"lore": 2, "insight": 2, "sway": 2}, "talents": ["Silver Tongue", "Keen Senses"], "weapon": "none", "armor": "none", "role": "support"},
     {"name": "Huan", "concept": "Ghost-speaker, sworn to the Jade Censor", "attributes": {"body": 2, "wits": 2, "spirit": 4, "presence": 2}, "skills": {"lore": 3, "insight": 2, "performance": 1}, "talents": ["Familiar", "Codex"], "costs": {"Familiar": 2, "Codex": 4}, "weapon": "light", "armor": "light", "role": "runekeeper"},
-    {"name": "Ping", "concept": "Copyist and forger", "attributes": {"body": 2, "wits": 4, "spirit": 1, "presence": 2}, "skills": {"craft": 3, "stealth": 2, "deception": 2, "melee": 1}, "talents": ["Exploit Opening"], "weapon": "light", "armor": "light", "role": "rogue"},
-    {"name": "Zhang", "concept": "Road-school monk", "attributes": {"body": 4, "wits": 2, "spirit": 3, "presence": 1}, "skills": {"melee": 3, "athletics": 1, "endurance": 2}, "talents": ["Disciplined Body", "Sweeping Hand"], "weapon": "unarmed", "armor": "none", "role": "monk"}
+    {"name": "Ping", "concept": "Copyist and forger", "attributes": {"body": 2, "wits": 4, "spirit": 1, "presence": 2}, "skills": {"craft": 3, "stealth": 2, "deception": 2, "melee": 2}, "talents": ["Backstab"], "weapon": "light", "armor": "light", "role": "rogue"},
+    {"name": "Zhang", "concept": "Road-school monk", "attributes": {"body": 4, "wits": 2, "spirit": 3, "presence": 1}, "skills": {"melee": 3, "athletics": 1, "endurance": 2}, "talents": ["Disciplined Body", "Open Hand Technique", "Sweeping Hand"], "weapon": "unarmed", "armor": "none", "role": "monk"}
   ]
 }

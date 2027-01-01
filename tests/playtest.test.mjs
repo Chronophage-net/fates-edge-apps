@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import dice from '../utilities/javascript/fates-edge-web-client/js/core/dice.js';
 import { SRD_BESTIARY } from '../utilities/javascript/fates-edge-web-client/js/features/encounters/srd-bestiary.js';
 import { roll, seed, convert, missed } from '../tools/playtest/lib/rules.mjs';
-import { audit, foe, fromSheet, listFiles, load, muster, ready, fingerprints } from '../tools/playtest/lib/data.mjs';
-import { SUPPORTED_TALENTS } from '../tools/playtest/lib/talents.mjs';
+import { audit, foe, fromSheet, listFiles, load, muster, ready, fingerprints, tierNumber } from '../tools/playtest/lib/data.mjs';
+import { PREREQUISITES, SUPPORTED_TALENTS, unmet } from '../tools/playtest/lib/talents.mjs';
 import { Fight, fight, openingBeats, scaleFoes } from '../tools/playtest/lib/fight.mjs';
 import { compare, matchup } from '../tools/playtest/lib/suite.mjs';
 import { CAST, cost, drawCards, scene, trial } from '../tools/playtest/lib/intrigue.mjs';
@@ -111,6 +111,17 @@ test('every bundled party is within its XP and has known prices', () => {
     assert.deepEqual(a.unknown, [], c.name);
     assert.ok(a.xp <= p.budget, `${c.name} costs ${a.xp}`);
   }
+});
+
+test('every bundled character meets the prerequisites of every talent they have', () => {
+  for (const p of parties()) for (const c of p.characters) {
+    for (const t of c.talents) assert.ok(PREREQUISITES[t], `${t} (${c.name}) isn't in PREREQUISITES: look it up and add it`);
+    assert.deepEqual(unmet(c, tierNumber(p.tier)), [], `${p.id}: ${c.name}`);
+  }
+  const maren = load('parties', 'four-doors').characters.find(c => c.name === 'Maren');
+  delete maren.skills.craft;
+  assert.deepEqual(unmet(maren, 3), ['Field Dressing needs Craft 1']);
+  assert.deepEqual(unmet({ attributes: { body: 3 }, skills: {}, talents: ['Iron Shirt', 'Hard Hands III'] }, 2), ['Iron Shirt needs Disciplined Body', 'Hard Hands III needs Hard Hands II', 'Hard Hands III needs Tier III']);
 });
 
 test('every party can play every fight, and tracks stay in bounds', () => {
@@ -272,6 +283,7 @@ test('a campaign carries XP, wounds, Obligation and Corruption, and repeats for 
   for (const c of a.sheets) { // nobody spends XP they didn't earn
     assert.ok(audit(c).xp + c.bank <= a.earned, c.name);
     assert.deepEqual(audit(c).unknown, [], c.name);
+    assert.deepEqual(unmet(c, 3), [], c.name);
   }
   const p = { ...ready(party.characters[3], 3), corruption: 0, spirit: 4 };
   assert.equal(corrupt(p, 4), 1);
