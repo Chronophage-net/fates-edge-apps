@@ -51,6 +51,7 @@ import { rest } from './day.mjs';
 import { scene } from './intrigue.mjs';
 import { WAYS, challenge } from './challenge.mjs';
 import { PLACES, band, deal, fixed, kindOf, label, nameOf, pack } from './spread.mjs';
+import { HOUSES, call, downtime, has, inCrisis, press, resolved } from './estate.mjs';
 import { DEFAULTS as CAMPAIGN, FIGHTS, PACES, asCast, between, corrupt, numeral, weeks } from './campaign.mjs';
 
 export const ORDER = ['Right Hand', 'Root', 'Left Hand', 'Crest', 'Crown'];
@@ -125,8 +126,10 @@ export function crowned(party, land, options = {}, n = 1) {
     if (last) t.why = t.campaign >= o.size ? 'timer' : o.allOmens && t.omens === threads.length ? 'omens' : 'limit';
     t.sessions = s; say(`Session ${s}${last ? ', the last' : ''}.`);
 
-    const brawl = (set, why) => {
-      const r = fight(people, set, {}); fought = true; t.fights++; t.falls += r.falls; row.ones += r.overflows; banked += r.carry;
+    let called = false; // their institutions help once a session
+    const ask = kind => !called && (called = call(o.estate, kind, people, say));
+    const brawl = (set, why, ready) => {
+      const r = fight(people, set, ready ? { storyBeats: 0 } : {}); fought = true; t.fights++; t.falls += r.falls; row.ones += r.overflows; banked += r.carry;
       const won = r.outcome === 'won' || r.outcome === 'talked'; t.fightsLost += Number(!won); row.lost += Number(!won);
       for (const p of people) p.harm = Math.min(p.harm, 2);
       say(`  ${why}: ${set.name}. ${won ? 'Won' : 'Lost'}, in ${r.exchanges} exchanges${r.falls ? `, and ${r.falls === 1 ? 'somebody goes' : `${r.falls} of them go`} down` : ''}.`);
@@ -137,11 +140,12 @@ export function crowned(party, land, options = {}, n = 1) {
       const r = scene('hearing', talkers.map(p => asCast(p, sheets[people.indexOf(p)])), { level: 'easy', need, log: !!o.log, ...extra });
       r.party.forEach((q, i) => { talkers[i].obligation = q.oblig; }); row.ones += r.overflows; for (const l of r.log) say(`    ${l}`); return r.won;
     };
-    const stage = (kind, title) => { // one scene, whatever it's for
+    const stage = (kind, title, need = 4) => { // one scene, whatever it's for
       say(`  ${title} ${{ hearing: 'Winning them over.', crossing: 'Getting there.', question: 'Finding it.', rite: 'Doing it properly.', fight: 'It comes to blows.' }[kind]}`);
-      if (kind === 'fight') return brawl(load('scenarios', pick(FIGHTS[foes].main)), 'They fight');
-      if (kind === 'hearing') return hear(6);
-      const r = challenge(kind, people, { lead: turn, log: o.log }); turn += r.rolls; row.ones += r.overflows; return r.won;
+      const aid = Number(!(last && has(o.estate, ending)) && ask(kind)); // saved for the Crown if it suits
+      if (kind === 'fight') return brawl(load('scenarios', pick(FIGHTS[foes].main)), 'They fight', aid);
+      if (kind === 'hearing') return hear(6, { levers: aid });
+      const r = challenge(kind, people, { need, start: aid, lead: turn, log: o.log }); turn += r.rolls; row.ones += r.overflows; return r.won;
     };
     const reveal = () => {
       const c = spread.Twist, name = nameOf(c, land); t.twist = 1;
@@ -170,6 +174,8 @@ export function crowned(party, land, options = {}, n = 1) {
       return (now = open[0]);
     };
 
+    const trouble = o.estate && inCrisis(o.estate);
+    if (trouble) { called = true; const won = stage(trouble.kind, `Trouble at ${HOUSES[trouble.kind]}.`, 6); say(`    ${HOUSES[trouble.kind][0].toUpperCase() + HOUSES[trouble.kind].slice(1)} ${resolved(o.estate, trouble, won)}.`); called = false; }
     play(next());
     if (!o.quiet && !fought) brawl(load('scenarios', pick(FIGHTS[foes][last ? 'warm' : arc ? 'end' : 'main'])), 'Trouble on the way');
     if (!last) play(next());
@@ -179,7 +185,8 @@ export function crowned(party, land, options = {}, n = 1) {
       Object.assign(t, { root: Number(root), lever: Number(lever), crest: Number(crest), rival: Number(rival) });
       if (dark) { twist = { against: 1, enemy: 1, say: 'was in it all along' }; say(`  They turn the Twist, too late: ${label(spread.Twist, land)}.`); }
       say(`  The Crown, ${nameOf(crown, land)}. ${{ fight: 'A fight', hearing: 'A hearing', crossing: 'A crossing', rite: 'A rite', question: 'A question' }[ending]}.${root ? " They know what the Root wants." : ''}${lever ? ` They have ${nameOf(spread['Left Hand'], land)}.` : ''}${crest ? ' They know the ground.' : ''}${rival ? ` And ${nameOf(spread['Right Hand'], land)} is still in the way.` : ''} ${nameOf(spread.Twist, land)[0].toUpperCase() + nameOf(spread.Twist, land).slice(1)} ${twist.say}.`);
-      const help = Number(lever) + (twist.help || 0), ground = Number(crest) + (twist.ground || 0), owed = old.debts?.length || 0, against = Number(rival) + (twist.against || 0) + owed;
+      const aid = ask(ending); if (aid) o.estate.log.crowned++;
+      const help = Number(lever) + (twist.help || 0) + Number(aid), ground = Number(crest) + (twist.ground || 0), owed = old.debts?.length || 0, against = Number(rival) + (twist.against || 0) + owed;
       if (owed) say(`  And there's ${old.debts.map(c => c.name).join(', and ')}, still owing.`);
       const low = people.map(p => !!p.broughtLow); let fell = 0;
       for (const p of people) p.broughtLow = false; // the Crown's own wounds
@@ -216,12 +223,14 @@ export function crowned(party, land, options = {}, n = 1) {
       if (hurt || row.ones) { t.danger++; mark(`  Somebody ${hurt ? 'got badly hurt' : 'rolled three 1s'}.`); }
       if (o.decisions && gave && !omen) { t.decisions++; mark("  Somebody has a right tonight that they didn't have this morning."); }
     }
+    if (o.estate?.press && old.burdens && !last && banked > 0 && press(o.estate)) banked--;
     if (grows) {
       const gain = o.xp - (row.lost ? 2 : 0) + (arc ? o.arcXp : 0);
       earned += gain; for (const c of sheets) c.bank += gain;
       if (weeks(arc, o, pace)) trained = earned;
     }
     between({ people, sheets, carry, row, arc, pace, o, earned });
+    if (o.estate && weeks(arc, o, pace)) downtime(o.estate, people, { trouble: !!old.burdens || (last && !t.won), wish: ending, say });
     if (last) break;
   }
   t.xp = earned; t.sheets = sheets;

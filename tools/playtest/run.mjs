@@ -159,6 +159,8 @@ Options
       --carry WHAT      campaign: with --campaigns, one burden (the Legacy Engine's rule), all or none.
                         Leave it out to compare them
       --heirs           campaign: with --campaigns, new characters each time
+      --build           campaign: with --campaigns, they found institutions and the next lot inherit them.
+                        --keep N limits how many, and --press has the GM spend Beats on a Crisis
       --quiet           campaign: no fights but the ones the cards call for
       --decisions       campaign: the optional trigger for decisions that can't be undone
       --scrip N         caravan: size of the Scrip Timer (default 6)
@@ -181,7 +183,7 @@ try {
       drilled: { type: 'boolean' }, screen: { type: 'boolean' }, approach: { type: 'string' }, bands: { type: 'string' },
       talk: { type: 'boolean' }, 'talk-from': { type: 'string' }, parley: { type: 'string' }, sb: { type: 'string' }, 'as-written': { type: 'boolean' }, 'no-rest': { type: 'boolean' },
       save: { type: 'string' }, compare: { type: 'string' }, json: { type: 'boolean' }, accept: { type: 'boolean' },
-      scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' }, 'crown-timer': { type: 'string' }, region: { type: 'string', short: 'r' }, spread: { type: 'string' }, ending: { type: 'string' }, follow: { type: 'string' }, campaigns: { type: 'string' }, carry: { type: 'string' }, heirs: { type: 'boolean' }, decisions: { type: 'boolean' }, quiet: { type: 'boolean' }, story: { type: 'boolean' },
+      scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' }, 'crown-timer': { type: 'string' }, region: { type: 'string', short: 'r' }, spread: { type: 'string' }, ending: { type: 'string' }, follow: { type: 'string' }, campaigns: { type: 'string' }, carry: { type: 'string' }, heirs: { type: 'boolean' }, build: { type: 'boolean' }, keep: { type: 'string' }, press: { type: 'boolean' }, decisions: { type: 'boolean' }, quiet: { type: 'boolean' }, story: { type: 'boolean' },
       seed: { type: 'string' }, want: { type: 'string' }, help: { type: 'boolean', short: 'h' },
     },
   });
@@ -1047,7 +1049,7 @@ async function crownCampaign() {
     ...(set.cards && { cards: set.cards }), ...(set.order && { order: set.order }), ...((o.ending || set.ending) && { ending: o.ending || set.ending }),
     size: whole(o['crown-timer'] ?? String(set.timer ?? 8), 'crown-timer', 1), pace: o.pace || 'steady', quiet: !!o.quiet, decisions: !!(o.decisions || set.decisions),
   };
-  if (o.campaigns || o.carry || o.heirs) return legacyCampaigns(parties, where, options);
+  if (o.campaigns || o.carry || o.heirs || o.build) return legacyCampaigns(parties, where, options);
   if (o.seed !== undefined) {
     const land = await region(where), log = [];
     crowned(parties[0], land, { ...options, follow: o.follow || 'order', log }, whole(o.seed, 'seed', 1));
@@ -1079,7 +1081,7 @@ async function legacyCampaigns(parties, where, options) {
   if (options.cards) throw new Error('--campaigns deals its own cards, so leave out --spread.');
   const lands = [];
   for (const id of where === 'all' ? Object.keys(REGIONS) : where.split(',')) lands.push(await region(id));
-  const campaigns = whole(o.campaigns ?? '4', 'campaigns', 1), set = { ...options, follow: o.follow || 'order', campaigns, heirs: !!o.heirs };
+  const campaigns = whole(o.campaigns ?? '4', 'campaigns', 1), set = { ...options, follow: o.follow || 'order', campaigns, heirs: !!o.heirs, build: !!o.build, pressed: !!o.press, ...(o.keep !== undefined && { keep: whole(o.keep, 'keep', 0) }) };
   if (o.seed !== undefined) {
     const log = [];
     saga(parties[0], lands, { ...set, carry: o.carry || 'one', log }, whole(o.seed, 'seed', 1));
@@ -1091,9 +1093,9 @@ async function legacyCampaigns(parties, where, options) {
   if (o.save) writeFileSync(o.save, `${JSON.stringify(rows, null, 2)}\n`);
   if (o.json) { console.log(JSON.stringify(rows, null, 2)); return; }
   console.log(`## ${campaigns} campaigns, ${lands.length > 3 ? `${lands.length} regions` : lands.map(l => l.id).join(', ')}\n\n${o.heirs ? 'New characters every time' : 'The same characters, with everything they learn'}. ${runs} runs each, give or take ${Math.ceil(100 / Math.sqrt(runs))} points. Carrying all of it, one burden, or none.\n`);
-  console.log(table(rows.flatMap(r => r.campaigns.map(t => [r.party, r.carry, t.campaign, f(t.sessions), pc(t.grades.clean), pc(t.grades.costly), pc(t.grades.terms), pc(t.grades.defeat), f(t.carried), f(t.settled), f(t.fresh), f(t.open), pc(t.friend)])),
-    ['Party', 'Carries', 'Campaign', 'Sessions', 'Won clean', 'Won at a cost', 'Lost, on terms', 'Lost', 'Old troubles in it', 'Settled', 'New ones', 'Open at the end', 'Old friend helps']));
-  console.log('\nTroubles are enemies still out there, debts, and a Crown that beat them. With one burden, the epilogue settles the rest.');
+  console.log(table(rows.flatMap(r => r.campaigns.map(t => [r.party, r.carry, t.campaign, f(t.sessions), pc(t.grades.clean), pc(t.grades.costly), pc(t.grades.terms), pc(t.grades.defeat), f(t.carried), f(t.settled), f(t.fresh), f(t.open), pc(t.friend), ...(o.build ? [f(t.houses), pc(t.crowned), f(t.crises), f(t.lost)] : [])])),
+    ['Party', 'Carries', 'Campaign', 'Sessions', 'Won clean', 'Won at a cost', 'Lost, on terms', 'Lost', 'Old troubles in it', 'Settled', 'New ones', 'Open at the end', 'Old friend helps', ...(o.build ? ['Institutions inherited', 'One helps at the Crown', 'Crises', 'Institutions lost'] : [])]));
+  console.log('\nTroubles are enemies still out there, debts, and a Crown that beat them. With one burden, the epilogue settles the rest. "Lost" is a campaign that ended in defeat.');
   notes(parties);
 }
 

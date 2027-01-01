@@ -16,8 +16,10 @@
 //     the rest; 'none' starts clean every time. They keep a friend in both of the first two
 //   - `heirs`: new characters every time, at the XP the party file starts on, as successors begin. What's
 //     left behind is theirs, and what was learned isn't
+//   - `build`: they also found institutions, and the next generation has them. See lib/estate.mjs
 //   - there's a long rest in between: no Harm and no Obligation, and everything they've learned
 import { crowned } from './crown.mjs';
+import { HOUSES, found } from './estate.mjs';
 
 export const CARRY = ['all', 'one', 'none'];
 const nothing = () => ({ enemies: [], debts: [], troubles: [], allies: [] });
@@ -53,8 +55,9 @@ const lighten = l => {
 };
 
 export function saga(party, lands, options = {}, n = 1) {
-  const { campaigns = 4, carry = 'one', heirs = false, log = null, ...rest } = options;
+  const { campaigns = 4, carry = 'one', heirs = false, build = false, keep = Infinity, pressed = false, relief = null, log = null, ...rest } = options;
   if (!CARRY.includes(carry)) throw new Error(`--carry takes ${CARRY.join(', ')}.`);
+  const estate = build ? Object.assign(found(), { press: pressed, relief }) : null;
   let ledger = nothing(), sheets = null, earned = 0;
   const out = [];
   for (let k = 0; k < campaigns; k++) {
@@ -64,10 +67,13 @@ export function saga(party, lands, options = {}, n = 1) {
       for (const [p, c] of Object.entries(used)) log.push(`${{ Root: 'An old enemy is the Root', 'Right Hand': "What's in the way was in the way last time", Crown: 'The Crown that beat them is back', 'Left Hand': 'A friend is the Left Hand' }[p]}: ${c.name}.`);
       for (const c of ledger.debts) log.push(`They still owe for ${c.name}.`);
     }
-    const t = crowned(party, land, { ...rest, log, legacy: { cards: used, debts: ledger.debts, ...(sheets && !heirs && { sheets, earned }) } }, s);
+    const was = estate && { ...estate.log }, had = estate?.houses.length || 0;
+    if (log && had) log.push(`They have ${estate.houses.map(h => HOUSES[h.kind]).join(', ')}.`);
+    const t = crowned(party, land, { ...rest, log, ...(estate && { estate }), legacy: { cards: used, debts: ledger.debts, burdens: burdens(ledger), ...(sheets && !heirs && { sheets, earned }) } }, s);
     const before = burdens(ledger), held = Object.keys(used).filter(p => p !== 'Left Hand').length + ledger.debts.length;
     const next = settle(ledger, used, t.legacy), fresh = t.legacy.enemies.length + t.legacy.debts.length + t.legacy.troubles.length;
-    out.push({ ...t, carried: held, waiting: before - held, settled: before + fresh - burdens(next), fresh, open: burdens(next), friend: Number(!!used['Left Hand']), oldRoot: Number(!!used.Root), oldCrown: Number(!!used.Crown) });
+    out.push({ ...t, carried: held, waiting: before - held, settled: before + fresh - burdens(next), fresh, open: burdens(next), friend: Number(!!used['Left Hand']), oldRoot: Number(!!used.Root), oldCrown: Number(!!used.Crown), houses: had, ...(estate && Object.fromEntries(Object.keys(was).map(k => [k, estate.log[k] - was[k]]))) });
+    if (estate) estate.houses = estate.houses.slice(0, keep);
     ledger = carry === 'all' ? next : carry === 'one' ? lighten(next) : nothing();
     ({ sheets, xp: earned } = t);
   }

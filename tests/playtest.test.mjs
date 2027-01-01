@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { crowned, crownedMany, lastFight, FOLLOW, GRADES, ORDER, SEGMENTS, TWISTS, WHY } from '../tools/playtest/lib/crown.mjs';
 import { burdens, places, saga, sagas, settle } from '../tools/playtest/lib/legacy.mjs';
+import { HOUSES, call, downtime, found, has, house, inCrisis, press, resolved } from '../tools/playtest/lib/estate.mjs';
 import { challenge } from '../tools/playtest/lib/challenge.mjs';
 import { REGIONS, PLACES, band, card, deal, fixed, kindOf, nameOf, region } from '../tools/playtest/lib/spread.mjs';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -1583,4 +1584,42 @@ test('looking in on a card is not the same as having it', async () => {
     }
   }
   assert.ok(asked > 3, `${asked}`);
+});
+
+test('an institution is built on a Growth timer, tended, and called on once for a Boon', () => {
+  const people = muster(load('parties', 'four-doors')).map(p => Object.assign(p, { boons: 1 })), e = found();
+  let rounds = 0;
+  for (seed(1); !e.houses.length; rounds++) { downtime(e, people, { wish: 'rite' }); assert.ok(rounds < 20); }
+  assert.ok(rounds >= 2, 'one action a downtime, 2 at most'); // [6] can't be filled in fewer than three
+  assert.equal(e.houses[0].kind, 'rite');
+  assert.equal(call(e, 'fight', people), false);
+  assert.equal(call(e, 'rite', people), true);
+  assert.equal(people.reduce((t, p) => t + p.boons, 0), 3);
+  for (const p of people) p.boons = 0;
+  assert.equal(call(e, 'rite', people), false); // nobody can pay
+  for (const p of people) p.harm = 3; // nobody can lift a hand
+  downtime(e, people); assert.ok(e.houses[0].strained && !has(e, 'rite'));
+  downtime(e, people); assert.equal(e.houses.length, 0);
+});
+
+test('a Crisis comes to a head at six, and losing it twice loses the place', () => {
+  const e = found(), h = house('question'); e.houses.push(h);
+  for (let i = 0; i < 6; i++) { assert.equal(inCrisis(e), undefined); press(e); }
+  assert.equal(inCrisis(e), h);
+  assert.equal(resolved(e, h, true), 'holds'); assert.equal(h.crisis, 0);
+  assert.equal(resolved(e, h, false), 'is in a bad way'); assert.ok(h.strained);
+  assert.equal(resolved(e, h, false), 'is gone'); assert.equal(e.houses.length, 0);
+});
+
+test('heirs inherit what was built, and it helps with the burden that came with it', async () => {
+  const lands = [await region('brass-coast'), await region('viterra')], party = load('parties', 'second-company');
+  const go = o => sagas(party, lands, { campaigns: 7, heirs: true, carry: 'one', ...o }, 120), bare = go({}), built = go({ build: true }), one = go({ build: true, keep: 1 });
+  assert.equal(built[0].houses, 0);
+  assert.ok(built[6].houses > 2.5 && one.every(t => t.houses <= 1));
+  const late = (r, k) => r.slice(3).reduce((t, x) => t + k(x), 0);
+  assert.ok(late(built, t => t.won) > late(bare, t => t.won));
+  assert.ok(built[6].crowned > 0.6);
+  const log = []; saga(party, lands, { campaigns: 5, heirs: true, build: true, log }, 2);
+  assert.ok(log.some(l => /opens its doors/.test(l)) && log.some(l => /^They have the /.test(l)) && log.some(l => /calls on the/.test(l)));
+  assert.equal(Object.keys(HOUSES).length, 5);
 });
