@@ -1553,3 +1553,34 @@ test('campaigns in a row: the cards carry over, one burden is one burden, and he
   assert.equal(clean[1].carried + clean[1].friend, 0);
   assert.throws(() => saga(party, lands, { carry: 'some' }, 1), /--carry takes/);
 });
+
+test("a Twist nobody turned in time still turns, and it isn't a clean win or the end of it", async () => {
+  const land = await region('brass-coast'), party = load('parties', 'second-company'), cards = ['7H', 'AS', 'AC', '10D', 'JS'];
+  for (const last of ['QH', '2S', '3C', '2D']) {
+    let late = 0;
+    for (let i = 1; i <= 60; i++) {
+      const log = [], t = crowned(party, land, { cards: [...cards, last], follow: 'turns', decisions: true, log }, i);
+      assert.equal(t.twist + t.late, 1);
+      if (!t.late) continue;
+      late++;
+      assert.ok(log.some(l => /They turn the Twist, too late/.test(l)));
+      assert.notEqual(t.grade, 'clean');
+      assert.ok(t.legacy.enemies.some(c => c.suit === fixed([...cards, last])[5].suit), last); // it comes back next time
+    }
+    assert.ok(late > 0, last);
+  }
+});
+
+test('looking in on a card is not the same as having it', async () => {
+  const land = await region('brass-coast'), party = load('parties', 'four-doors');
+  let asked = 0;
+  for (let i = 1; i <= 150; i++) {
+    const log = [], t = crowned(party, land, { follow: 'shuffled', log }, i);
+    for (const [place, key] of [['Left Hand', 'lever'], ['Crest', 'crest']]) {
+      const scenes = log.filter(l => l.startsWith(`  ${place}, `)).length;
+      if (scenes === 1) { asked++; assert.equal(t[key], 0, `seed ${i}, ${place}`); }
+      if (!scenes) assert.equal(t[key], 0);
+    }
+  }
+  assert.ok(asked > 3, `${asked}`);
+});

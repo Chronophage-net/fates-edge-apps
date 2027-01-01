@@ -103,9 +103,10 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 
 - **The cards.** `lib/spread.mjs` says what each Club comes down to, in one letter a card. That's one reading of each, and `--ending` tries another. People are won over, places are got to, and levers are found.
 - **A spread of your own.** `--spread "7H AS AC 10D JS QH"`, or a file in `spreads/` with `region`, `cards`, and if you like `order`, `ending`, `decisions` and `timer`. `widows-shadow` is the GM Guide's example, and the tests play it.
-- **The Twist.** It gets a scene of its own when it's turned, and its suit says what comes of it. A person ends up with them or against them. A place is another way in, or shut. A pressure is dealt with, or still going at the end. A lever works, and has a price.
+- **The Twist.** It gets a scene of its own when it's turned, and its suit says what comes of it. A person ends up with them or against them. A place is another way in, or shut. A pressure is dealt with, or still going at the end. A lever works, and has a price. If nobody has turned it by the last session, it turns then, goes against them, and is still out there afterward.
+- **Having a card.** Asking about the Root tells them what it wants. For the Left Hand, the Crest and the Right Hand they have to do more than ask, so a party can't collect them all by looking in on each.
 - **How it ended.** *Won clean* is the Crown won with nothing owing. *Won at a cost* is won with somebody badly hurt in it (healed or not, and the next column says how often somebody still was), a price to pay, or an enemy still out there. *Lost, on terms* means they know what the Root wants, or have somebody to speak for them, so they come out of it owing. *Lost* is the rest. The same table says whether the timer or the omens brought the Crown.
-- **Which card next.** `--follow` picks: `order` takes the Right Hand, Root, Left Hand, Crest and Crown. `shuffled` changes that every campaign, `strong` goes by what the party does best, `big` takes the highest card, and `turns` a different one every scene. `--follow all` compares them. In a dangerous campaign the last two in `order` rarely come true, so use `shuffled` to test them.
+- **Which card next.** `--follow` picks: `order` takes the Right Hand, Root, Left Hand, Crest and Crown. `shuffled` changes that every campaign, `strong` goes by what the party does best, `big` takes the highest card, and `turns` a different one every scene. `--follow all` compares them. In a dangerous campaign the last two in `order` rarely come true, so use `shuffled` to test them. `turns` wins clean more often, because it takes about a session longer and the Twist comes later, when they're better at talking.
 - **Who can play.** Any party. One with a `plan` on each sheet grows as it goes. Anybody else keeps the sheet they came with.
 - **What's ours.** `lib/crown.mjs` lists the calls the books leave to the table, such as what having the Left Hand is worth at the end. Vessk stands in for any foe of TL 7.
 
@@ -119,7 +120,7 @@ Here a scene about a card ticks its timer, as the GM Guide has it. Plain `campai
 
 - An enemy still out there comes back as the Root, or as the Right Hand. A Crown that beat them comes back as the Crown. A debt counts against them at the end, until they win one. Somebody they won over is the next Left Hand.
 - `--carry one` is the Legacy Engine's rule, one unresolved burden each time. `all` brings back everything, and `none` starts clean. Leave it out to compare the three.
-- `--heirs` plays new characters every time, as successors begin. That's where the rule earns its keep: with one burden the odds stay level, and with all of them they slide.
+- `--heirs` plays new characters every time, as successors begin. That's where the rule earns its keep: with one burden the odds stay level, and with all of them they slide. Over twelve generations the troubles level off at about two. They don't spiral.
 
 `lib/legacy.mjs` lists the calls the books leave to the table.
 

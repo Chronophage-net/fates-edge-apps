@@ -21,7 +21,11 @@
 //     that's shut, a pressure is dealt with or is still going at the end, and a lever works, for a price
 //   - each of those scenes ticks the card's timer, and one they lose ticks it again. If it fills, the
 //     second scene is about the next card
-//   - a thread has gone their way if they won as many of its scenes as they lost
+//   - a thread has gone their way if they won as many of its scenes as they lost. Asking about the Root tells
+//     them what it wants, but asking about the others isn't enough. To have the Left Hand, to know the
+//     ground, or to get the Right Hand out of the way, they have to win a scene of its own kind
+//   - a Twist still face down turns as the last scene opens, and goes against them whatever it is. Nobody
+//     has dealt with it, so it's still out there afterward
 //   - `order` is the order they're followed in. The Right Hand comes first, because it's what's in the way
 //   - `follow` is how the next card is picked: `order`; `shuffled`, a different order every campaign;
 //     `strong`, the kind of scene they're best at; `big`, the highest card still open, Ace high; or
@@ -32,7 +36,7 @@
 //     counts there. The Root their way: the GM opens with no Story Beats. The Left Hand, or a Twist that
 //     helps: one lesser foe fewer, one argument more, or 1 segment already filled. The Crest, or another
 //     way in: they know the ground, for 1 Position on the first roll, or 2 of the GM's Beats. The Right Hand
-//     not their way, a Twist that went against them, or one still face down: 2 more Beats each, or 1 on
+//     not their way, or a Twist that went against them: 2 more Beats each, or 1 on
 //     the Threat, up to 2
 //   - `grade` is how it ended. Clean is the Crown won with nothing owing. Costly is won with somebody badly
 //     hurt in it, even if they were healed before it was over, a price to pay, or somebody who was against them still out there. Terms is the Crown
@@ -77,14 +81,14 @@ export function lastFight(tier, rank, help = 0) {
 }
 
 /** One card's timer, and how its scenes have gone. */
-const thread = (place, card, land) => ({ place, card, kind: kindOf(card, land), ticks: 0, won: 0, lost: 0 });
+const thread = (place, card, land) => ({ place, card, kind: kindOf(card, land), ticks: 0, won: 0, lost: 0, deep: 0 });
 /** How good they are at a kind of scene: their best talker for a hearing, and everybody's best way for the rest. */
 const skill = (people, kind) => {
   const pool = (p, [a, s]) => p[a] + (p.skills[s] || 0), ways = kind === 'fight' ? [['body', 'melee'], ['wits', 'ranged']] : Object.values(WAYS[kind] || {});
   if (kind === 'hearing') return Math.max(...people.map(p => pool(p, ['presence', 'sway'])));
   return people.reduce((t, p) => t + Math.max(...ways.map(w => pool(p, w))), 0) / people.length;
 };
-const theirs = t => t.won + t.lost > 0 && t.won >= t.lost;
+const theirs = t => t.won + t.lost > 0 && t.won >= t.lost && (t.place === 'Root' || t.deep > 0);
 
 export function crowned(party, land, options = {}, n = 1) {
   const o = { ...DEFAULTS, ...options }, pace = PACES[o.pace];
@@ -100,10 +104,10 @@ export function crowned(party, land, options = {}, n = 1) {
   const threads = o.order.map(p => thread(p, spread[p], land));
   const ending = o.ending || kindOf(crown, land), grows = party.characters.every(c => c.plan);
   const sheets = old.sheets ? structuredClone(old.sheets) : structuredClone(party.characters).map(c => ({ ...c, plan: [...(c.plan || [])], bank: grows ? Math.max(0, party.budget - audit(c).xp) : 0 }));
-  if (old.cards?.['Left Hand']) { const d = threads.find(x => x.place === 'Left Hand'); d.ticks = 1; d.won = 1; } // they know each other already
+  if (old.cards?.['Left Hand']) { const d = threads.find(x => x.place === 'Left Hand'); d.ticks = 1; d.won = 1; d.deep = 1; } // they know each other already
   const carry = sheets.map(() => ({ harm: 0, obligation: 0, corruption: 0, blooms: 0 }));
   const own = Math.max(...sheets.map(c => audit(c).xp));
-  const t = { ending, rank: band(crown), sessions: 0, campaign: 0, omens: 0, danger: 0, decisions: 0, harm: 0, ones: 0, scenes: 0, scenesWon: 0, fights: 0, fightsLost: 0, falls: 0, twist: 0, won: 0, root: 0, lever: 0, crest: 0, rival: 0, xp: 0, twistWon: 0, hurt: 0, after: 0, price: 0, enemy: 0, why: '', grade: '', done: [] };
+  const t = { ending, rank: band(crown), sessions: 0, campaign: 0, omens: 0, danger: 0, decisions: 0, harm: 0, ones: 0, scenes: 0, scenesWon: 0, fights: 0, fightsLost: 0, falls: 0, twist: 0, late: 0, won: 0, root: 0, lever: 0, crest: 0, rival: 0, xp: 0, twistWon: 0, hurt: 0, after: 0, price: 0, enemy: 0, why: '', grade: '', done: [] };
   if (o.follow === 'shuffled') for (let i = threads.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [threads[i], threads[j]] = [threads[j], threads[i]]; }
   let now = null, round = 0; // the card they're on
   let twist = {}; // what came of the Twist
@@ -147,9 +151,9 @@ export function crowned(party, land, options = {}, n = 1) {
     };
     const play = d => { // one scene about one card
       if (!d) return;
-      const kind = d.ticks ? d.kind : 'question', name = nameOf(d.card, land); t.scenes++;
+      const asking = !d.ticks, kind = asking ? 'question' : d.kind, name = nameOf(d.card, land); t.scenes++;
       const won = stage(kind, `${d.place}, ${name}.`);
-      if (won) { d.won++; t.scenesWon++; } else { d.lost++; if (kind !== 'fight') banked += 2; }
+      if (won) { d.won++; d.deep += Number(!asking); t.scenesWon++; } else { d.lost++; if (kind !== 'fight') banked += 2; }
       d.ticks = Math.min(o.omen, d.ticks + 1 + Number(!won));
       say(`    ${won ? 'It goes their way' : "It doesn't"}. ${d.place} ${d.ticks}/${o.omen}.`);
       if (d.ticks === o.omen) {
@@ -173,8 +177,9 @@ export function crowned(party, land, options = {}, n = 1) {
       const by = p => theirs(threads.find(d => d.place === p));
       const [root, lever, crest] = ['Root', 'Left Hand', 'Crest'].map(by), rival = !by('Right Hand'), dark = !t.twist;
       Object.assign(t, { root: Number(root), lever: Number(lever), crest: Number(crest), rival: Number(rival) });
-      say(`  The Crown, ${nameOf(crown, land)}. ${{ fight: 'A fight', hearing: 'A hearing', crossing: 'A crossing', rite: 'A rite', question: 'A question' }[ending]}.${root ? " They know what the Root wants." : ''}${lever ? ` They have ${nameOf(spread['Left Hand'], land)}.` : ''}${crest ? ' They know the ground.' : ''}${rival ? ` And ${nameOf(spread['Right Hand'], land)} is still in the way.` : ''}${dark ? ' Nobody ever turned the last card.' : ` ${nameOf(spread.Twist, land)[0].toUpperCase() + nameOf(spread.Twist, land).slice(1)} ${twist.say}.`}`);
-      const help = Number(lever) + (twist.help || 0), ground = Number(crest) + (twist.ground || 0), owed = old.debts?.length || 0, against = Number(rival) + Number(dark) + (twist.against || 0) + owed;
+      if (dark) { twist = { against: 1, enemy: 1, say: 'was in it all along' }; say(`  They turn the Twist, too late: ${label(spread.Twist, land)}.`); }
+      say(`  The Crown, ${nameOf(crown, land)}. ${{ fight: 'A fight', hearing: 'A hearing', crossing: 'A crossing', rite: 'A rite', question: 'A question' }[ending]}.${root ? " They know what the Root wants." : ''}${lever ? ` They have ${nameOf(spread['Left Hand'], land)}.` : ''}${crest ? ' They know the ground.' : ''}${rival ? ` And ${nameOf(spread['Right Hand'], land)} is still in the way.` : ''} ${nameOf(spread.Twist, land)[0].toUpperCase() + nameOf(spread.Twist, land).slice(1)} ${twist.say}.`);
+      const help = Number(lever) + (twist.help || 0), ground = Number(crest) + (twist.ground || 0), owed = old.debts?.length || 0, against = Number(rival) + (twist.against || 0) + owed;
       if (owed) say(`  And there's ${old.debts.map(c => c.name).join(', and ')}, still owing.`);
       const low = people.map(p => !!p.broughtLow); let fell = 0;
       for (const p of people) p.broughtLow = false; // the Crown's own wounds
@@ -189,7 +194,7 @@ export function crowned(party, land, options = {}, n = 1) {
         const r = challenge(ending, people, { need: SEGMENTS[t.rank], start: help, lead: turn, edge: Math.min(1, ground), against: Math.min(2, Math.max(0, against - Number(root))), log: o.log });
         t.won = Number(r.won); row.ones += r.overflows;
       }
-      t.hurt = Number(fell > 0 || people.some(p => p.broughtLow)); t.after = Number(people.some(p => p.harm >= 2));
+      t.hurt = Number(fell > 0 || people.some(p => p.broughtLow)); t.after = Number(people.some(p => p.harm >= 2)); t.late = Number(dark);
       people.forEach((p, i) => { p.broughtLow ||= low[i]; });
       t.price = twist.price || 0; t.enemy = Number(rival || !!twist.enemy);
       t.grade = t.won ? (t.hurt || t.price || t.enemy ? 'costly' : 'clean') : root || twist.ally ? 'terms' : 'defeat';
