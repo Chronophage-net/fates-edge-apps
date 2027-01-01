@@ -10,7 +10,7 @@ import { matchup, report, compare, pc, table } from './lib/suite.mjs';
 import { day } from './lib/day.mjs';
 import { fight } from './lib/fight.mjs';
 import { seed } from './lib/rules.mjs';
-import { crowned, crownedMany } from './lib/crown.mjs';
+import { ORDER, crowned, crownedMany } from './lib/crown.mjs';
 import { KIND, REGIONS, fixed, label, region } from './lib/spread.mjs';
 import { caravan, caravans, STOPS } from './lib/caravan.mjs';
 import { expedition, expeditions } from './lib/wilds.mjs';
@@ -1056,6 +1056,10 @@ async function crownCampaign() {
   console.log(table(rows.map(r => [...(everywhere ? [r.region] : []), r.party, r.climax.join('/'), f(r.omens), f(r.danger), ...(options.decisions ? [f(r.decisions)] : []), pc(r.root), pc(r.lever), pc(r.rival), pc(r.won), ...kinds.map(k => (r.endings[k] ? `${pc(r.endings[k].won)} of ${pc(r.endings[k].played)}` : '-'))]),
     [...(everywhere ? ['Region'] : []), 'Party', 'Sessions', 'Omens true', 'Danger ticks', ...(options.decisions ? ['Decisions'] : []), 'Root known', 'Left Hand in hand', 'Right Hand in the way', 'Crown won', ...kinds.map(k => `As a ${k}`)]));
   console.log('\nSessions are the 10th percentile, median and 90th. "90% of 30%" is won nine times in ten, and it was that kind of ending three times in ten.');
+  const who = r => [...(everywhere ? [r.region] : []), r.party], head = [...(everywhere ? ['Region'] : []), 'Party'], long = rows.some(r => r.why.limit);
+  console.log(`\n## How it ended\n\n${table(rows.map(r => [...who(r), pc(r.why.timer), pc(r.why.omens), ...(long ? [pc(r.why.limit)] : []), pc(r.grades.clean), pc(r.grades.costly), pc(r.grades.terms), pc(r.grades.defeat), pc(r.hurt), pc(r.price), pc(r.enemy)]),
+    [...head, 'Timer filled', 'All omens true', ...(long ? ['Went on too long'] : []), 'Won clean', 'Won at a cost', 'Lost, on terms', 'Lost', 'Badly hurt in it', 'A price owing', 'An enemy left over'])}`);
+  console.log(`\n## Omens that came true\n\n${table(rows.map(r => [...who(r), ...ORDER.map(p => pc(r.done[p]))]), [...head, ...ORDER])}`);
   notes(parties);
 }
 

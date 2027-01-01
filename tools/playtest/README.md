@@ -205,7 +205,7 @@ npm run playtest -- campaign --region brass-coast --spread "7H AS AC 10D JS QH" 
 npm run playtest -- campaign --spread widows-shadow -n 50
 ```
 
-With `--seed` it tells you one campaign, session by session. Without it, you get how long the campaign ran, how many omens came true, and how often the party won each kind of ending. It won't write the story for you. It tells you whether the spread comes to a head in time, and whether the ending is one your party can manage.
+With `--seed` it tells you one campaign, session by session. Without it, you get how long the campaign ran, how many omens came true, how often the party won each kind of ending, and what it cost them. It won't write the story for you. It tells you whether the spread comes to a head in time, and whether the ending is one your party can manage.
 
 Leave out `--spread` to deal fresh cards, or use `--region all` to compare every region. `--quiet` takes out the fights that the cards don't call for.
 

@@ -39,6 +39,7 @@ export const cost = c => ['presence', 'wits', 'spirit'].reduce((s, a) => s + ATT
  * answers: how often someone answers the Uncomfortable Question instead of flinching.
  * partial: what a Partial read is worth, in levers.
  * levers: arguments the party walks in with, past their plain case.
+ * setup: set-ups they walk in with. Each is +1 Position on one roll.
  * guard: added DV against psionics (training or wards).
  */
 export const LEVELS = {
@@ -69,7 +70,7 @@ export function scene(kind, cast, options = {}) {
   const o = { ...DEFAULTS, ...(LEVELS[options.level] || {}), ...options };
   const hearing = kind === 'hearing';
   const party = cast.map(c => ({ ...c, boons: 1, oblig: c.oblig || 0, used: 0, reads: 0, listen: 0, gaze: 0, fatigue: 0, busy: 0, share: 0, asked: 0 }));
-  const s = { won: 0, against: 0, sb: o.storyBeats, levers: hearing ? 1 + (o.levers || 0) : 0, overflows: 0, setup: 0, tell: 0, slip: false, round: 0, spentSb: 0, blocks: 0, log: [] };
+  const s = { won: 0, against: 0, sb: o.storyBeats, levers: hearing ? 1 + (o.levers || 0) : 0, overflows: 0, setup: o.setup || 0, tell: 0, slip: false, round: 0, spentSb: 0, blocks: 0, log: [] };
   const speaker = [...party].sort((a, b) => b.presence + b.sway - a.presence - a.sway)[0];
   const say = text => { if (o.log) s.log.push(text); };
 

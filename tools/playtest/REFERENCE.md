@@ -103,6 +103,8 @@ The Cantor's habits matter most to Corruption. Compare `--set 'Corin:tactics.sin
 
 - **The cards.** `lib/spread.mjs` says what each Club comes down to, in one letter a card. That's one reading of each, and `--ending` tries another. People are won over, places are got to, and levers are found.
 - **A spread of your own.** `--spread "7H AS AC 10D JS QH"`, or a file in `spreads/` with `region`, `cards`, and if you like `order`, `ending`, `decisions` and `timer`. `widows-shadow` is the GM Guide's example, and the tests play it.
+- **The Twist.** It gets a scene of its own when it's turned, and its suit says what comes of it. A person ends up with them or against them. A place is another way in, or shut. A pressure is dealt with, or still going at the end. A lever works, and has a price.
+- **How it ended.** *Won clean* is the Crown won with nothing owing. *Won at a cost* is won with somebody badly hurt in it, a price to pay, or an enemy still out there. *Lost, on terms* means they know what the Root wants, or have somebody to speak for them, so they come out of it owing. *Lost* is the rest. The same table says whether the timer or the omens brought the Crown.
 - **Who can play.** Any party. One with a `plan` on each sheet grows as it goes. Anybody else keeps the sheet they came with.
 - **What's ours.** `lib/crown.mjs` lists the calls the books leave to the table, such as what having the Left Hand is worth at the end. Vessk stands in for any foe of TL 7.
 

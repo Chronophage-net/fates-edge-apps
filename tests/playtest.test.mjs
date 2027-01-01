@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { crowned, crownedMany, lastFight, ORDER, SEGMENTS } from '../tools/playtest/lib/crown.mjs';
+import { crowned, crownedMany, lastFight, GRADES, ORDER, SEGMENTS, TWISTS, WHY } from '../tools/playtest/lib/crown.mjs';
 import { challenge } from '../tools/playtest/lib/challenge.mjs';
 import { REGIONS, PLACES, band, card, deal, fixed, kindOf, nameOf, region } from '../tools/playtest/lib/spread.mjs';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -1446,4 +1446,54 @@ test('the plain campaign brings the Crown when all five omens have come true', (
   c.turn(quiet);
   assert.equal(c.campaign, 5);
   assert.equal(c.due, true);
+});
+
+test('an omen that has come true is done with: its card never gets another scene', async () => {
+  const w = load('spreads', 'widows-shadow'), land = await region(w.region);
+  let finished = 0;
+  for (const id of ['first-company', 'second-company']) for (let i = 1; i <= 60; i++) {
+    const log = [], t = crowned(load('parties', id), land, { ...w, quiet: true, log }, i), done = new Set();
+    for (const line of log) {
+      const ticks = /(Right Hand|Root|Left Hand|Crest|Crown) (\d)\/4\.$/.exec(line);
+      if (!ticks) continue;
+      assert.ok(!done.has(ticks[1]), `${id} seed ${i}: ${line.trim()}`);
+      if (ticks[2] === '4') done.add(ticks[1]);
+    }
+    assert.equal(done.size, t.omens);
+    if (t.omens === 5 && t.why === 'omens') { finished++; const last = log.findIndex(l => /, the last\./.test(l)); assert.match(log[last + 1], /^  The Crown,/); }
+  }
+  assert.ok(finished > 60);
+});
+
+test('the Twist is a card like the others: its suit and how its scene goes change the end', async () => {
+  const land = await region('brass-coast'), party = load('parties', 'second-company');
+  const five = ['7H', 'AS', 'AC', '10D', 'JS'], tell = last => { const log = []; crowned(party, land, { cards: [...five, last], log }, 3); return log.join('\n').split('They turn the Twist')[1].split('\n').slice(1).join('\n'); };
+  assert.notEqual(tell('QH'), tell('2D'));
+  const many = last => crownedMany(party, land, { cards: [...five, last], ending: 'crossing' }, 150);
+  const person = many('QH'), place = many('2S'), lever = many('2D');
+  assert.ok(lever.price > 0.5 && person.price === 0 && place.price === 0); // a lever has a price
+  assert.ok(person.enemy > place.enemy + 0.3);                              // a person can go over to the other side
+  assert.ok(lever.grades.clean < place.grades.clean);
+  for (const s of ['heart', 'spade', 'club', 'diamond']) for (const r of ['won', 'lost']) assert.ok(TWISTS[s][r].say, `${s} ${r}`);
+});
+
+test('every Crown campaign says why it ended and how well, and the shares add up', async () => {
+  const land = await region('viterra');
+  for (const id of ['first-company', 'crossed-threads']) {
+    const r = crownedMany(load('parties', id), land, {}, 120), add = o => Object.values(o).reduce((a, b) => a + b, 0);
+    assert.deepEqual([Object.keys(r.grades), Object.keys(r.why), Object.keys(r.done)], [GRADES, WHY, ORDER]);
+    assert.ok(Math.abs(add(r.grades) - 1) < 1e-9 && Math.abs(add(r.why) - 1) < 1e-9);
+    assert.ok(Math.abs(r.grades.clean + r.grades.costly - r.won) < 1e-9);
+    assert.ok(Math.abs(add(r.done) - r.omens) < 1e-9);
+  }
+  for (let i = 1; i <= 60; i++) {
+    const t = crowned(load('parties', 'first-company'), land, {}, i);
+    assert.equal(t.grade === 'costly', !!(t.won && (t.hurt || t.price || t.enemy)));
+  }
+});
+
+test('knowing the ground helps one roll of a hearing, and not all of them', () => {
+  const cast = [CAST.investigator], win = o => { let w = 0; for (let i = 1; i <= 400; i++) { seed(i); w += scene('hearing', cast, { level: 'hard', ...o }).won; } return w / 400; };
+  const plain = win({}), once = win({ setup: 1 }), always = win({ position: 1 });
+  assert.ok(plain < once && once < always, `${plain} ${once} ${always}`);
 });
