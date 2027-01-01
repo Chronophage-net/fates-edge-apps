@@ -207,6 +207,8 @@ npm run playtest -- campaign --spread widows-shadow -n 50
 
 With `--seed` it tells you one campaign, session by session. Without it, you get how long the campaign ran, how many omens came true, how often the party won each kind of ending, and what it cost them. It won't write the story for you. It tells you whether the spread comes to a head in time, and whether the ending is one your party can manage.
 
+Want to know what comes after? `--campaigns 4` plays four in a row, and brings back whoever they left behind.
+
 Leave out `--spread` to deal fresh cards, or use `--region all` to compare every region. `--quiet` takes out the fights that the cards don't call for.
 
 ## When something goes wrong

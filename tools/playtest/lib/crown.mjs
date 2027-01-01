@@ -46,7 +46,7 @@ import { fight } from './fight.mjs';
 import { rest } from './day.mjs';
 import { scene } from './intrigue.mjs';
 import { WAYS, challenge } from './challenge.mjs';
-import { PLACES, band, deal, fixed, kindOf, label, nameOf } from './spread.mjs';
+import { PLACES, band, deal, fixed, kindOf, label, nameOf, pack } from './spread.mjs';
 import { DEFAULTS as CAMPAIGN, FIGHTS, PACES, asCast, between, corrupt, numeral, weeks } from './campaign.mjs';
 
 export const ORDER = ['Right Hand', 'Root', 'Left Hand', 'Crest', 'Crown'];
@@ -93,11 +93,14 @@ export function crowned(party, land, options = {}, n = 1) {
   if (!FOLLOW.includes(o.follow)) throw new Error(`No way to follow cards called "${o.follow}". Known: ${FOLLOW.join(', ')}.`);
   seed(n);
   const say = t => { if (o.log) o.log.push(t); };
-  const cards = o.cards ? fixed(o.cards) : deal();
+  // What an earlier campaign left behind (lib/legacy.mjs) takes its places first, and the rest is dealt around it.
+  const old = o.legacy || {}, cards = o.cards ? fixed(o.cards) : deal(Object.values(old.cards || {}));
+  PLACES.forEach((p, i) => { if (old.cards?.[p]) cards[i] = old.cards[p]; });
   const spread = Object.fromEntries(PLACES.map((p, i) => [p, cards[i]])), crown = spread.Crown;
   const threads = o.order.map(p => thread(p, spread[p], land));
   const ending = o.ending || kindOf(crown, land), grows = party.characters.every(c => c.plan);
-  const sheets = structuredClone(party.characters).map(c => ({ ...c, plan: [...(c.plan || [])], bank: grows ? Math.max(0, party.budget - audit(c).xp) : 0 }));
+  const sheets = old.sheets ? structuredClone(old.sheets) : structuredClone(party.characters).map(c => ({ ...c, plan: [...(c.plan || [])], bank: grows ? Math.max(0, party.budget - audit(c).xp) : 0 }));
+  if (old.cards?.['Left Hand']) { const d = threads.find(x => x.place === 'Left Hand'); d.ticks = 1; d.won = 1; } // they know each other already
   const carry = sheets.map(() => ({ harm: 0, obligation: 0, corruption: 0, blooms: 0 }));
   const own = Math.max(...sheets.map(c => audit(c).xp));
   const t = { ending, rank: band(crown), sessions: 0, campaign: 0, omens: 0, danger: 0, decisions: 0, harm: 0, ones: 0, scenes: 0, scenesWon: 0, fights: 0, fightsLost: 0, falls: 0, twist: 0, won: 0, root: 0, lever: 0, crest: 0, rival: 0, xp: 0, twistWon: 0, hurt: 0, after: 0, price: 0, enemy: 0, why: '', grade: '', done: [] };
@@ -106,7 +109,7 @@ export function crowned(party, land, options = {}, n = 1) {
   let twist = {}; // what came of the Twist
   let turn = 0; // whose go it is carries over from scene to scene
   const mark = why => { t.campaign = Math.min(o.size, t.campaign + 1); say(`${why} Campaign ${t.campaign}/${o.size}.`); };
-  let earned = grows ? party.budget : own, trained = earned;
+  let earned = old.earned || (grows ? party.budget : own), trained = earned;
 
   say(`${PLACES.map(p => `  ${p.padEnd(10)} ${p === 'Twist' ? 'face down' : label(spread[p], land)}`).join('\n')}\n`);
   for (let s = 1; s <= o.longest; s++) {
@@ -171,7 +174,8 @@ export function crowned(party, land, options = {}, n = 1) {
       const [root, lever, crest] = ['Root', 'Left Hand', 'Crest'].map(by), rival = !by('Right Hand'), dark = !t.twist;
       Object.assign(t, { root: Number(root), lever: Number(lever), crest: Number(crest), rival: Number(rival) });
       say(`  The Crown, ${nameOf(crown, land)}. ${{ fight: 'A fight', hearing: 'A hearing', crossing: 'A crossing', rite: 'A rite', question: 'A question' }[ending]}.${root ? " They know what the Root wants." : ''}${lever ? ` They have ${nameOf(spread['Left Hand'], land)}.` : ''}${crest ? ' They know the ground.' : ''}${rival ? ` And ${nameOf(spread['Right Hand'], land)} is still in the way.` : ''}${dark ? ' Nobody ever turned the last card.' : ` ${nameOf(spread.Twist, land)[0].toUpperCase() + nameOf(spread.Twist, land).slice(1)} ${twist.say}.`}`);
-      const help = Number(lever) + (twist.help || 0), ground = Number(crest) + (twist.ground || 0), against = Number(rival) + Number(dark) + (twist.against || 0);
+      const help = Number(lever) + (twist.help || 0), ground = Number(crest) + (twist.ground || 0), owed = old.debts?.length || 0, against = Number(rival) + Number(dark) + (twist.against || 0) + owed;
+      if (owed) say(`  And there's ${old.debts.map(c => c.name).join(', and ')}, still owing.`);
       const low = people.map(p => !!p.broughtLow); let fell = 0;
       for (const p of people) p.broughtLow = false; // the Crown's own wounds
 
@@ -189,6 +193,13 @@ export function crowned(party, land, options = {}, n = 1) {
       people.forEach((p, i) => { p.broughtLow ||= low[i]; });
       t.price = twist.price || 0; t.enemy = Number(rival || !!twist.enemy);
       t.grade = t.won ? (t.hurt || t.price || t.enemy ? 'costly' : 'clean') : root || twist.ally ? 'terms' : 'defeat';
+      t.legacy = {
+        root, right: !rival, left: lever, paid: !!t.won, // what became of the cards they started with
+        enemies: [rival && !old.cards?.['Right Hand'] && spread['Right Hand'], twist.enemy && spread.Twist].filter(Boolean).map(c => pack(c, land)),
+        debts: [twist.price && spread.Twist, t.grade === 'terms' && (twist.ally ? spread.Twist : spread.Root)].filter(Boolean).map(c => pack(c, land)),
+        troubles: t.grade === 'defeat' && !old.cards?.Crown ? [pack(crown, land)] : [],
+        allies: twist.ally ? [pack(spread.Twist, land)] : [],
+      };
       const owing = [t.hurt && (t.after ? 'somebody is badly hurt' : 'somebody was badly hurt'), t.price && 'there is a price to pay', t.enemy && 'somebody who was against them is still out there'].filter(Boolean).join(', and ');
       say(`  ${{ clean: 'They do it, and nobody is owed anything.', costly: `They do it, but ${owing}.`, terms: "They don't, but there's somebody who'll hear them, and they come out of it owing.", defeat: "They don't." }[t.grade]}`);
     }
@@ -208,7 +219,7 @@ export function crowned(party, land, options = {}, n = 1) {
     between({ people, sheets, carry, row, arc, pace, o, earned });
     if (last) break;
   }
-  t.xp = earned;
+  t.xp = earned; t.sheets = sheets;
   return t;
 }
 

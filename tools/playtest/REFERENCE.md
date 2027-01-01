@@ -113,6 +113,16 @@ Here a scene about a card ticks its timer, as the GM Guide has it. Plain `campai
 
 `--quiet` leaves out the fights that the cards don't call for. The omens mostly set the pace then, and the Crown comes when all five have come true, in session 10 or 11.
 
+### One campaign after another
+
+`campaign --region brass-coast --campaigns 4` plays four in a row with the same party, and what one leaves behind turns up in the next. `--seed 2` tells it. List several regions to travel: `--region theona,sihai,zakov`.
+
+- An enemy still out there comes back as the Root, or as the Right Hand. A Crown that beat them comes back as the Crown. A debt counts against them at the end, until they win one. Somebody they won over is the next Left Hand.
+- `--carry one` is the Legacy Engine's rule, one unresolved burden each time. `all` brings back everything, and `none` starts clean. Leave it out to compare the three.
+- `--heirs` plays new characters every time, as successors begin. That's where the rule earns its keep: with one burden the odds stay level, and with all of them they slide.
+
+`lib/legacy.mjs` lists the calls the books leave to the table.
+
 ## Caravan
 
 `caravan` runs a trading party around the Way of Silk twice, on the SRD's travel rules, the caravan sheet, the GM Guide's Scrip Timer and a terrestrial Patron who grants favors and Assets for Obligation. `--seed 27` tells one campaign leg by leg, and `--story` adds a rival every season and a Council Moot at the end. The Way of Silk, the Scrip Timer and terrestrial Patrons live in the Docs books, so `check` can't watch them. `lib/caravan.mjs` lists the calls the books leave to the table.

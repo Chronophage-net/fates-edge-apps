@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { crowned, crownedMany, lastFight, FOLLOW, GRADES, ORDER, SEGMENTS, TWISTS, WHY } from '../tools/playtest/lib/crown.mjs';
+import { burdens, places, saga, sagas, settle } from '../tools/playtest/lib/legacy.mjs';
 import { challenge } from '../tools/playtest/lib/challenge.mjs';
 import { REGIONS, PLACES, band, card, deal, fixed, kindOf, nameOf, region } from '../tools/playtest/lib/spread.mjs';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -1518,4 +1519,37 @@ test('the cards can be followed in other orders, and the one they are on is fini
     assert.equal(seen.filter((p, i) => p !== seen[i - 1]).length, new Set(seen).size, `${follow}: ${seen}`);
   }
   assert.throws(() => crowned(party, land, { follow: 'nose' }, 1), /No way to follow cards/);
+});
+
+test('what one campaign leaves behind takes its place in the next', () => {
+  const c = (suit, rank, name) => ({ suit, rank, name, kind: 'hearing' });
+  const voss = c('heart', 5, 'the admiral'), widow = c('heart', 10, 'a widow'), tavern = c('spade', 9, 'a tavern'), rock = c('club', 12, 'a rockfall'), friend = c('heart', 2, 'a shipwright'), hook = c('diamond', 8, 'a hook');
+  const l = { enemies: [tavern, voss, widow], debts: [hook], troubles: [rock], allies: [friend] }, used = places(l);
+  assert.deepEqual(used, { Root: voss, 'Right Hand': tavern, Crown: rock, 'Left Hand': friend });
+  assert.equal(places({ ...l, enemies: [voss, widow] })['Right Hand'], widow); // two people: one is the Root and one is in the way
+  assert.equal(burdens(l), 5);
+  const none = { enemies: [], debts: [], troubles: [], allies: [] };
+  const won = settle(l, used, { root: true, right: false, left: true, paid: true, ...none });
+  assert.deepEqual(won, { enemies: [tavern, widow], debts: [], troubles: [], allies: [friend] });
+  const lost = settle(l, used, { root: false, right: true, left: false, paid: false, ...none, debts: [voss] });
+  assert.deepEqual(lost, { enemies: [voss, widow], debts: [hook, voss], troubles: [rock], allies: [] });
+});
+
+test('campaigns in a row: the cards carry over, one burden is one burden, and heirs start again', async () => {
+  const lands = [await region('brass-coast'), await region('theona')], party = load('parties', 'second-company');
+  let returns = 0;
+  for (let i = 1; i <= 40; i++) {
+    const log = [], run = saga(party, lands, { campaigns: 4, carry: 'one', log }, i), text = log.join('\n');
+    assert.ok(run.every(t => t.carried <= 1 && t.waiting === 0));
+    assert.ok(run.every(t => Math.abs(t.carried + t.waiting + t.fresh - t.settled - t.open) < 1e-9));
+    assert.ok(run[3].xp > run[0].xp);
+    for (const m of text.matchAll(/An old enemy is the Root: (.+)\.\n(?:.*\n){0,4}?  Root +\S+ (.+)/g)) { assert.equal(m[1], m[2]); returns++; }
+  }
+  assert.ok(returns > 5);
+  assert.deepEqual(saga(party, lands, { campaigns: 3, carry: 'all' }, 9).map(t => t.grade), saga(party, lands, { campaigns: 3, carry: 'all' }, 9).map(t => t.grade));
+  const heirs = saga(party, lands, { campaigns: 4, heirs: true }, 1);
+  assert.ok(heirs[3].xp < heirs[0].xp * 1.4);
+  const clean = sagas(party, lands, { campaigns: 2, carry: 'none' }, 20);
+  assert.equal(clean[1].carried + clean[1].friend, 0);
+  assert.throws(() => saga(party, lands, { carry: 'some' }, 1), /--carry takes/);
 });

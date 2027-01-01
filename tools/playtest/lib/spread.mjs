@@ -41,10 +41,10 @@ export function card(text) {
   return { suit: { H: 'heart', S: 'spade', C: 'club', D: 'diamond' }[m[2]], rank: RANKS.indexOf(m[1]) };
 }
 
-/** The first card of each suit, then the next two in order. */
-export function deal() {
-  const deck = SUITS.flatMap(suit => RANKS.map((_, rank) => ({ suit, rank })));
-  for (let i = 51; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+/** The first card of each suit, then the next two in order. `out` are cards already on the table. */
+export function deal(out = []) {
+  const deck = SUITS.flatMap(suit => RANKS.map((_, rank) => ({ suit, rank }))).filter(c => !out.some(x => x.suit === c.suit && x.rank === c.rank));
+  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
   const first = {};
   let i = 0;
   for (; Object.keys(first).length < 4; i++) first[deck[i].suit] ??= deck[i];
@@ -61,8 +61,10 @@ export function fixed(cards) {
 }
 
 /** What a card's own scene is. A person is somebody to win over, a place is somewhere to get to, a lever is something to find. */
-export const kindOf = (c, land) => ({ heart: 'hearing', spade: 'crossing', diamond: 'question' }[c.suit] || land.clubs[c.rank]);
-export const nameOf = (c, land) => land.names[c.suit][c.rank];
+/** A card that came from an earlier campaign brings its own name and kind with it. */
+export const pack = (c, land) => ({ ...c, name: nameOf(c, land), kind: kindOf(c, land) });
+export const kindOf = (c, land) => c.kind || ({ heart: 'hearing', spade: 'crossing', diamond: 'question' }[c.suit] || land.clubs[c.rank]);
+export const nameOf = (c, land) => c.name || land.names[c.suit][c.rank];
 export const label = (c, land) => `${RANKS[c.rank]}${MARK[c.suit]} ${nameOf(c, land)}`;
 /** Ace to 3, 4 to 6, 7 to 10, Jack to King. Ace is low when it sizes a challenge. */
 export const band = c => (c.rank === 12 || c.rank <= 1 ? 0 : c.rank <= 4 ? 1 : c.rank <= 8 ? 2 : 3);
