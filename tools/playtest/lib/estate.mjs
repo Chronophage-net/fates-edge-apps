@@ -3,8 +3,9 @@
 // Rules used
 //   The Legacy Engine (Player's Guide)  a Growth [6] timer, one action a downtime: 2 on a Success, 1 on a
 //                                       Partial. It delivers its benefit when it fills, and needs upkeep.
-//                                       A Crisis [6] timer: 1 tick at most a downtime for a trigger, and one
-//                                       action takes off 2 or 1. At six, the crisis is played
+//                                       A Crisis [6] timer: 1 tick at most a downtime for a trigger, and an
+//                                       action takes off 1 on a Success. The GM spends a Beat a session on
+//                                       it while an old enemy or a debt is about. At six, the crisis is played
 //   Downtime (SRD)                      two main actions each
 //   Assets (SRD)                        tended with a scene, or it worsens a step. 1 Boon puts it to use
 //
@@ -14,7 +15,6 @@
 //   - put to use, it's the same as any other thing they have: a segment, an argument, or a GM who opens a
 //     fight with no Story Beats. Once a session, and they save it for the Crown if it suits
 //   - what ticks a Crisis in downtime is trouble from an earlier campaign that isn't settled, or a Crown lost
-//   - `press`: the GM also spends 1 Beat a session on a Crisis while there's an old enemy about
 //   - the crisis is a scene of the institution's own kind, [6] against a Threat [4]. Lose it and it's Strained,
 //     and no use until an action puts it right. Lose one while it's Strained, and it's gone
 //   - `keep`: how many go to the next generation. The Player's Guide lets one heir keep one. Shared ones stay
@@ -36,7 +36,7 @@ const gain = r => ({ hit: 2, partial: 1 }[r] || 0);
 export function downtime(e, people, { trouble = false, wish = null, say = () => {} } = {}) {
   const hands = people.filter(p => p.harm < 3).flatMap(p => [p, p]).sort((a, b) => best(b) - best(a)), act = () => hands.shift();
   const work = p => gain(roll(best(p), 0, 3).outcome);
-  const ease = r => (e.relief ? e.relief[r] || 0 : gain(r)); // `relief` tries another size of reduction
+  const ease = r => (e.relief || { hit: 1 })[r] || 0; // `relief` tries another size of reduction
   for (const h of [...e.houses]) {
     if (!hands.length) { if (h.strained) { e.houses = e.houses.filter(x => x !== h); e.log.lost++; } h.strained = true; continue; }
     hands.pop(); // whoever has least to offer elsewhere keeps the roof on

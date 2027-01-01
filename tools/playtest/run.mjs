@@ -160,7 +160,7 @@ Options
                         Leave it out to compare them
       --heirs           campaign: with --campaigns, new characters each time
       --build           campaign: with --campaigns, they found institutions and the next lot inherit them.
-                        --keep N limits how many, and --press has the GM spend Beats on a Crisis
+                        --keep N limits how many
       --quiet           campaign: no fights but the ones the cards call for
       --decisions       campaign: the optional trigger for decisions that can't be undone
       --scrip N         caravan: size of the Scrip Timer (default 6)
@@ -183,7 +183,7 @@ try {
       drilled: { type: 'boolean' }, screen: { type: 'boolean' }, approach: { type: 'string' }, bands: { type: 'string' },
       talk: { type: 'boolean' }, 'talk-from': { type: 'string' }, parley: { type: 'string' }, sb: { type: 'string' }, 'as-written': { type: 'boolean' }, 'no-rest': { type: 'boolean' },
       save: { type: 'string' }, compare: { type: 'string' }, json: { type: 'boolean' }, accept: { type: 'boolean' },
-      scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' }, 'crown-timer': { type: 'string' }, region: { type: 'string', short: 'r' }, spread: { type: 'string' }, ending: { type: 'string' }, follow: { type: 'string' }, campaigns: { type: 'string' }, carry: { type: 'string' }, heirs: { type: 'boolean' }, build: { type: 'boolean' }, keep: { type: 'string' }, press: { type: 'boolean' }, decisions: { type: 'boolean' }, quiet: { type: 'boolean' }, story: { type: 'boolean' },
+      scrip: { type: 'string' }, patron: { type: 'string' }, pace: { type: 'string' }, crown: { type: 'boolean' }, 'crown-timer': { type: 'string' }, region: { type: 'string', short: 'r' }, spread: { type: 'string' }, ending: { type: 'string' }, follow: { type: 'string' }, campaigns: { type: 'string' }, carry: { type: 'string' }, heirs: { type: 'boolean' }, build: { type: 'boolean' }, keep: { type: 'string' }, decisions: { type: 'boolean' }, quiet: { type: 'boolean' }, story: { type: 'boolean' },
       seed: { type: 'string' }, want: { type: 'string' }, help: { type: 'boolean', short: 'h' },
     },
   });
@@ -1081,7 +1081,7 @@ async function legacyCampaigns(parties, where, options) {
   if (options.cards) throw new Error('--campaigns deals its own cards, so leave out --spread.');
   const lands = [];
   for (const id of where === 'all' ? Object.keys(REGIONS) : where.split(',')) lands.push(await region(id));
-  const campaigns = whole(o.campaigns ?? '4', 'campaigns', 1), set = { ...options, follow: o.follow || 'order', campaigns, heirs: !!o.heirs, build: !!o.build, pressed: !!o.press, ...(o.keep !== undefined && { keep: whole(o.keep, 'keep', 0) }) };
+  const campaigns = whole(o.campaigns ?? '4', 'campaigns', 1), set = { ...options, follow: o.follow || 'order', campaigns, heirs: !!o.heirs, build: !!o.build, ...(o.keep !== undefined && { keep: whole(o.keep, 'keep', 0) }) };
   if (o.seed !== undefined) {
     const log = [];
     saga(parties[0], lands, { ...set, carry: o.carry || 'one', log }, whole(o.seed, 'seed', 1));

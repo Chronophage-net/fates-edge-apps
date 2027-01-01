@@ -122,7 +122,7 @@ Here a scene about a card ticks its timer, as the GM Guide has it. Plain `campai
 - `--carry one` is the Legacy Engine's rule, one unresolved burden each time. `all` brings back everything, and `none` starts clean. Leave it out to compare the three.
 - `--heirs` plays new characters every time, as successors begin. That's where the rule earns its keep: with one burden the odds stay level, and with all of them they slide. Over twelve generations the troubles level off at about two. They don't spiral.
 
-- `--build` has them found institutions, by the Legacy Engine's Growth and Crisis timers, and the next lot inherit them: a company, an office, a ferry house, an abbey or a school, each good for its own kind of scene. `--keep 1` limits what's handed on, and `--press` has the GM spend Beats on a Crisis.
+- `--build` has them found institutions, by the Legacy Engine's Growth and Crisis timers, and the next lot inherit them: a company, an office, a ferry house, an abbey or a school, each good for its own kind of scene. `--keep 1` limits what's handed on.
 
 `lib/legacy.mjs` and `lib/estate.mjs` list the calls the books leave to the table.
 

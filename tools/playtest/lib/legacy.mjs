@@ -55,7 +55,7 @@ const lighten = l => {
 };
 
 export function saga(party, lands, options = {}, n = 1) {
-  const { campaigns = 4, carry = 'one', heirs = false, build = false, keep = Infinity, pressed = false, relief = null, log = null, ...rest } = options;
+  const { campaigns = 4, carry = 'one', heirs = false, build = false, keep = Infinity, pressed = true, relief = null, log = null, ...rest } = options;
   if (!CARRY.includes(carry)) throw new Error(`--carry takes ${CARRY.join(', ')}.`);
   const estate = build ? Object.assign(found(), { press: pressed, relief }) : null;
   let ledger = nothing(), sheets = null, earned = 0;

@@ -1623,3 +1623,10 @@ test('heirs inherit what was built, and it helps with the burden that came with 
   assert.ok(log.some(l => /opens its doors/.test(l)) && log.some(l => /^They have the /.test(l)) && log.some(l => /calls on the/.test(l)));
   assert.equal(Object.keys(HOUSES).length, 5);
 });
+
+test('a Crisis can come to a head even when somebody looks after the place', async () => {
+  const lands = [await region('brass-coast')], party = load('parties', 'first-company');
+  const crises = o => sagas(party, lands, { campaigns: 7, heirs: true, carry: 'one', build: true, ...o }, 100).slice(3).reduce((t, x) => t + x.crises, 0) / 4;
+  assert.ok(crises({}) > 0.3);
+  assert.equal(crises({ relief: { hit: 2, partial: 1 }, pressed: false }), 0); // the old rule
+});
